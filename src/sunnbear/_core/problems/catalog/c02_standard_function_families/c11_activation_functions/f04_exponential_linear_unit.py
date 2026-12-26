@@ -140,33 +140,24 @@ class ExponentialLinearUnitPresentation(FormulaPresentation, formula=Exponential
         ParamPresentation("b", latex_symbol="b"),
     )
     definitions = (
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{y_r}", r"-\param{x0}"),
+        (
+            r"\fn{\mathrm{ELU}}(\x)",
+            r"\begin{cases} \x & \text{if } \x > 0 \\ \param{alpha} (e^{\x} - 1) & \text{otherwise} \end{cases}",
+        ),
     )
-    expression = (
-        r"\begin{cases} "
-        r"\tmp{u} & \text{if } \tmp{y_r} > 0 \text{ and } \tmp{y_r} + \tmp{u} > 0 \\ "
-        r"\param{alpha} (e^{\tmp{y_r} + \tmp{u}} - 1) - \tmp{y_r} "
-        r"& \text{if } \tmp{y_r} > 0 \text{ and } \tmp{y_r} + \tmp{u} \le 0 \\ "
-        r"\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1) "
-        r"& \text{if } \tmp{y_r} \le 0 \text{ and } \tmp{y_r} + \tmp{u} \le 0 \\ "
-        r"\tmp{y_r} + \tmp{u} - \param{alpha} (e^{\tmp{y_r}} - 1) & \text{otherwise} "
-        r"\end{cases}"
-    )
+    expression = r"\fn{\mathrm{ELU}}(\x - \c - \param{x0}) - \fn{\mathrm{ELU}}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"The exponential linear unit, an exponential on the left and a line on the right that meet at a kink, "
         r"with the root on the line, on the exponential or at the kink."
     )
     notes = (
-        r"All cases equal $$\operatorname{ELU}(\tmp{u} - \param{x0}) - \operatorname{ELU}(-\param{x0}),$$ with "
-        r"$\operatorname{ELU}(\x) = \x$ for $\x > 0$ and $\param{alpha} (e^{\x} - 1)$ otherwise.",
-        r"Subtracting the 2 values of ELU would lose every digit next to the root. Where $\x$ lies on the same "
-        r"piece as the root, the expression avoids that subtraction: on the line it is $\tmp{u}$ itself, and on "
-        r"the exponential it is $\param{alpha} e^{\tmp{y_r}} (e^{\tmp{u}} - 1)$, with $e^{\tmp{u}} - 1$ computed "
-        r"by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1.",
-        r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a "
-        r"factor of 1.0507.",
+        r"Subtracting the 2 values of $\fn{\mathrm{ELU}}$ would lose every digit next to the root. Where $\x$ lies on "
+        r"the same piece as the root, $f$ is computed without that subtraction. On the line, it is $\x - \c$, and on "
+        r"the exponential $\param{alpha} e^{-\param{x0}} (e^{\x - \c} - 1)$, with $e^{\x - \c} - 1$ computed by "
+        r"$\operatorname{expm1}$, not by subtracting 1 from a value close to 1.",
+        r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a factor "
+        r"of 1.0507.",
     )
     param_conditions = (r"$\param{alpha} > 0$", r"$\param{a} < 0 < \param{b}$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

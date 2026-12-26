@@ -36,7 +36,7 @@ class ModifiedGanchovskiEtAl2026FunctionF29(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``expm1((y - 3)**5)``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``expm1((u - 3)**5)``.
 
         Category 1 states the rule for ``c_scale``.
         """

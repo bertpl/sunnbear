@@ -111,15 +111,15 @@ class LambertWEquationPresentation(FormulaPresentation, formula=LambertWEquation
         (r"\tmp{u}", r"\x - \param{d} \c"),
         (r"\tmp{r}", r"\param{d} - 1"),
     )
-    expression = r"(\tmp{u} - \tmp{r}) e^{\tmp{u}} + \tmp{r} e^{\tmp{r}} (e^{\tmp{u} - \tmp{r}} - 1)"
+    expression = r"\tmp{u} e^{\tmp{u}} - \tmp{r} e^{\tmp{r}}"
     interval = r"[-1, \param{b}]"
     summary = (
         r"The defining equation of the Lambert W function, $\tmp{u} e^{\tmp{u}} = \tmp{r} e^{\tmp{r}}$, with the "
         r"root next to the minimum of $\tmp{u} e^{\tmp{u}}$ for a small $\param{d}$."
     )
     notes = (
-        r"The expression equals $$\tmp{u} e^{\tmp{u}} - \tmp{r} e^{\tmp{r}};$$ its form keeps full precision next "
-        r"to the root.",
+        r"$f$ is computed as $$(\tmp{u} - \tmp{r}) e^{\tmp{u}} + \tmp{r} e^{\tmp{r}} (e^{\tmp{u} - \tmp{r}} - 1),$$ "
+        r"which keeps full precision next to the root.",
     )
     param_conditions = (
         r"$\param{d} > 0$",

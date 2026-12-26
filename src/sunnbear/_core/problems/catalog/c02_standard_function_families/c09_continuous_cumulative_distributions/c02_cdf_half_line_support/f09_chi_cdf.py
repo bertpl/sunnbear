@@ -1,4 +1,4 @@
-"""This formula is the chi CDF minus its value at the root, ``F(y) - F(r)``, with ``F(y) = P(k/2, y^2/2)``."""
+"""This formula is the chi CDF minus its value at the root, ``F(u) - F(r)``, with ``F(u) = P(k/2, u^2/2)``."""
 
 import math
 
@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -32,7 +33,7 @@ from .helpers import HalfLineRecipeSpec, half_line_recipes
 
 
 class ChiCDF(Formula):
-    """`ChiCDF` is ``F(y) - F(r)``, with ``F(y) = P(k/2, y^2/2)``, the chi CDF.
+    """`ChiCDF` is ``F(u) - F(r)``, with ``F(u) = P(k/2, u^2/2)``, the chi CDF.
 
     ``P`` is the regularized lower incomplete gamma function and ``k`` the degrees of freedom. The docstring of the
     category "Continuous cumulative distributions" describes the form and the other parameters.
@@ -45,14 +46,14 @@ class ChiCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with the CDF difference.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return chi_cdf_difference(y, u, r, k)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return chi_cdf_difference(u, offset, r, k)
+        elif u <= 0.0:
             return -chi_cdf(r, k)
         else:
             return chi_cdf_complement(r, k)
@@ -102,7 +103,7 @@ class ChiCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"k": 3.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root
-        # at k = 2, F(y) = 1 - e^(-y^2/2), so F(2) - F(1) = e^-0.5 - e^-2, at c = 1, where y = x*r/(r + c) = 4*1/2
+        # at k = 2, F(u) = 1 - e^(-u^2/2), so F(2) - F(1) = e^-0.5 - e^-2, at c = 1, where u = x*r/(r + c) = 4*1/2
         FormulaTestCase.value(
             params={"k": 2.0, "r": 1.0, "d1": 0.5, "d2": 2.0},
             x=4.0,
@@ -138,10 +139,9 @@ class ChiCDFPresentation(FormulaPresentation, formula=ChiCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"\frac{\gamma(\param{k}/2, \x^2/2)}{\Gamma(\param{k}/2)}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The chi CDF, which starts as a power of $\x$, has a Gaussian tail and centers on about $\sqrt{\param{k}}$ "
@@ -149,12 +149,13 @@ class ChiCDFPresentation(FormulaPresentation, formula=ChiCDF):
     )
     notes = (
         r"$\fn{F}$ is the CDF of the chi distribution, written with the lower incomplete gamma function $\gamma$.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         CDF_SUPPORT_END_NOTE,
-        r"Named cases on the axis of $\param{k}$: the half-normal CDF at $\param{k} = 1$, the Rayleigh CDF at 2, "
-        r"and the Maxwell CDF at 3.",
+        r"Named cases on the axis of $\param{k}$: the half-normal CDF at $\param{k} = 1$, the Rayleigh CDF at 2, and "
+        r"the Maxwell CDF at 3.",
     )
     param_conditions = (r"$\param{k} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

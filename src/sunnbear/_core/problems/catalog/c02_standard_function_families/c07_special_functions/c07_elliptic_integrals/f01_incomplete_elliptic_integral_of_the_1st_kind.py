@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -193,9 +193,8 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
     definitions = (
         (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
         (r"\tmp{r}", r"\frac{\param{n} \pi}{2} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
     )
-    expression = r"\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})"
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\tmp{r})"
     interval = (
         r"\left[\frac{\param{n} \pi}{2} + \param{d} - \param{d1}, "
         r"\frac{\param{n} \pi}{2} + \param{d} + \param{d2}\right]"
@@ -205,12 +204,13 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         "staircase that this function forms, next to a step, or halfway between 2 steps."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, "
-        r"whose integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd "
-        r"multiple of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
+        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, whose "
+        r"integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd multiple "
+        r"of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula computes $\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})$ with the addition theorem of $\fn{F}$, so "
-        r"that it keeps full precision next to the root.",
+        r"The formula computes $f$ with the addition theorem of $\fn{F}$, so that it keeps full precision next to the "
+        r"root.",
     )
     param_conditions = (
         r"$0 < \param{m1} < 1$",

@@ -1,4 +1,4 @@
-"""This formula is the inverse Gaussian CDF minus its value at the root, ``F(y) - F(r)``, with mean 1."""
+"""This formula is the inverse Gaussian CDF minus its value at the root, ``F(u) - F(r)``, with mean 1."""
 
 import math
 
@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -37,10 +38,10 @@ from .helpers import (
 
 
 class InverseGaussianCDF(Formula):
-    """`InverseGaussianCDF` is ``F(y) - F(r)``, with ``F`` the CDF of the inverse Gaussian distribution with mean 1.
+    """`InverseGaussianCDF` is ``F(u) - F(r)``, with ``F`` the CDF of the inverse Gaussian distribution with mean 1.
 
-    ``F(y) = Phi(z1) + exp(2*lambda)*Phi(-z2)``, with ``Phi`` the standard normal CDF, ``z1 = sqrt(lambda/y)*(y - 1)``
-    and ``z2 = sqrt(lambda/y)*(y + 1)``; ``lambda_`` is the shape. The docstring of the category "Continuous cumulative
+    ``F(u) = Phi(z1) + exp(2*lambda)*Phi(-z2)``, with ``Phi`` the standard normal CDF, ``z1 = sqrt(lambda/u)*(u - 1)``
+    and ``z2 = sqrt(lambda/u)*(u + 1)``; ``lambda_`` is the shape. The docstring of the category "Continuous cumulative
     distributions" describes the form and the other parameters.
     """
 
@@ -51,14 +52,14 @@ class InverseGaussianCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with the CDF difference.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return inverse_gaussian_cdf_difference(y, u, r, lambda_)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return inverse_gaussian_cdf_difference(u, offset, r, lambda_)
+        elif u <= 0.0:
             return -inverse_gaussian_cdf(r, lambda_)
         else:
             return inverse_gaussian_cdf_complement(r, lambda_)
@@ -109,7 +110,7 @@ class InverseGaussianCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"lambda_": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
-        # at lambda = 1/2, F(1) - F(1/2) = Phi(0) + e*Phi(-sqrt(2)) - Phi(-1/2) - e*Phi(-3/2), at c = -1: y = x - c
+        # at lambda = 1/2, F(1) - F(1/2) = Phi(0) + e*Phi(-sqrt(2)) - Phi(-1/2) - e*Phi(-3/2), at c = -1: u = x - c
         FormulaTestCase.value(
             params={"lambda_": 0.5, "r": 0.5, "d1": 0.5, "d2": 2.0},
             x=0.0,
@@ -153,19 +154,19 @@ class InverseGaussianCDFPresentation(FormulaPresentation, formula=InverseGaussia
             r"\Phi\left(\sqrt{\frac{\param{lambda_}}{\x}} (\x - 1)\right) + e^{2 \param{lambda_}} "
             r"\Phi\left(-\sqrt{\frac{\param{lambda_}}{\x}} (\x + 1)\right)",
         ),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         "The inverse Gaussian CDF, which is flat to all orders at the support's end, and skewed with a long tail or "
         "nearly normal, depending on its shape parameter, shifted down by its value at the root."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the inverse Gaussian distribution with mean 1, with $\Phi$ the CDF of the "
-        r"standard normal distribution. The 2nd term of $\fn{F}$ is computed with the Mills ratio "
-        r"$\Phi(-z) / \Phi'(z)$, so that $e^{2 \param{lambda_}}$ does not overflow.",
+        r"$\fn{F}$ is the CDF of the inverse Gaussian distribution with mean 1, with $\Phi$ the CDF of the standard "
+        r"normal distribution. The 2nd term of $\fn{F}$ is computed with the Mills ratio $\Phi(-z) / \Phi'(z)$, so "
+        r"that $e^{2 \param{lambda_}}$ does not overflow.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,

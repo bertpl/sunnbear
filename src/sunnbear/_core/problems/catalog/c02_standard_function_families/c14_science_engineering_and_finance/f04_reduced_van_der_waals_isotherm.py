@@ -2,7 +2,7 @@
 
 import numba
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -55,7 +55,7 @@ class ReducedVanDerWaalsIsotherm(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, T: float, d: float, a: float, b: float) -> float:  # noqa: N803
-        """Evaluate ``P(1 + d + u) - P(1 + d)`` at ``u = x - c - (1 + d)``."""
+        """Evaluate ``P(1 + d + offset) - P(1 + d)`` at ``offset = x - c - (1 + d)``."""
         return van_der_waals_pressure_difference(offset_from_root(x, c, 1.0 + d), d, T)
 
     def interval_bounds(self, T: float, d: float, a: float, b: float) -> tuple[float, float]:  # noqa: N803
@@ -153,26 +153,24 @@ class ReducedVanDerWaalsIsotherm(Formula):
 # `ReducedVanDerWaalsIsotherm.parametrized_fun` calls this function, so numba compiles it, and numba cannot compile a
 # method.
 @numba.njit
-def van_der_waals_pressure_difference(u: float, d: float, temperature: float) -> float:
-    """Return ``P(1 + d + u) - P(1 + d)`` without cancellation next to ``u = 0``, also next to the critical point.
+def van_der_waals_pressure_difference(offset: float, d: float, temperature: float) -> float:
+    """Return ``P(1 + d + offset) - P(1 + d)`` without cancellation next to ``r``, also next to the critical point.
 
     ``P(v) = 8*T/(3*v - 1) - 3/v^2`` is the pressure at the volume ``v``. At the critical temperature, ``P`` has a
     horizontal inflection point at the critical volume ``v = 1``, so the pressures at 2 volumes next to ``v = 1`` agree
     in nearly all of their digits.
 
-    The function computes the difference as a product with the factor ``u``, which does not cancel next to ``u = 0``.
-    Below the critical temperature, the difference can also be 0 at 2 other values of ``u``, and next to those it does
-    lose digits.
+    The function computes the difference as a product with the factor ``offset``, which does not cancel next to ``offset
+    = 0``. Below the critical temperature, the difference can also be 0 at 2 other values of ``offset``, and next to
+    those it does lose digits.
 
-    Args:
-        u: The difference of the 2 volumes, above ``-2/3 - d``, so that the volume ``1 + d + u`` lies right of the pole
-            of ``P`` at 1/3.
-        d: The distance of the reference volume from the critical volume, above -2/3.
+    Args: offset: The difference of the 2 volumes, above ``-2/3 - d``, so that the volume ``1 + d + offset`` lies right
+        of the pole of ``P`` at 1/3. d: The distance of the reference volume from the critical volume, above -2/3.
         temperature: The temperature ``T``.
     """
-    # The function compares the pressures at 2 volumes: ``r``, the reference volume, and ``v = r + u``. ``w`` is the
-    # distance of ``v`` from the critical volume.
-    w = d + u
+    # The function compares the pressures at 2 volumes: ``r``, the reference volume, and ``v = r + offset``. ``w`` is
+    # the distance of ``v`` from the critical volume.
+    w = d + offset
     r = 1.0 + d
     v = 1.0 + w
     v_squared_times_r_squared = v * v * r * r
@@ -180,7 +178,7 @@ def van_der_waals_pressure_difference(u: float, d: float, temperature: float) ->
     # and linear terms are 0, so nothing cancels next to the critical point.
     numerator_at_critical_temperature = -6.0 * (w * w + w * d + d * d) - 21.0 * w * d * (w + d) - 24.0 * w * w * d * d
     numerator = numerator_at_critical_temperature - 24.0 * (temperature - 1.0) * v_squared_times_r_squared
-    return u * numerator / ((3.0 * v - 1.0) * (3.0 * r - 1.0) * v_squared_times_r_squared)
+    return offset * numerator / ((3.0 * v - 1.0) * (3.0 * r - 1.0) * v_squared_times_r_squared)
 
 
 # ==================================================================================================
@@ -197,11 +195,8 @@ class ReducedVanDerWaalsIsothermPresentation(FormulaPresentation, formula=Reduce
         ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
-    definitions = (
-        (r"\fn{P}(\x)", r"\frac{8 \param{T}}{3 \x - 1} - \frac{3}{\x^2}"),
-        (r"\tmp{u}", r"\x - \c - (1 + \param{d})"),
-    )
-    expression = r"\fn{P}(1 + \param{d} + \tmp{u}) - \fn{P}(1 + \param{d})"
+    definitions = ((r"\fn{P}(\x)", r"\frac{8 \param{T}}{3 \x - 1} - \frac{3}{\x^2}"),)
+    expression = r"\fn{P}(\x - \c) - \fn{P}(1 + \param{d})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The pressure of a van der Waals gas as a function of its volume at a constant temperature, minus a level. The "
@@ -210,12 +205,13 @@ class ReducedVanDerWaalsIsothermPresentation(FormulaPresentation, formula=Reduce
     notes = (
         r"$\fn{P}(\x)$ is the van der Waals equation, with the pressure, the volume $\x$ and the temperature divided "
         r"by their values at the gas's critical point, so that every gas has the same equation. An isotherm is the "
-        "curve of the pressure against the volume at a constant temperature.",
-        offset_from_root_note(r"1 + \param{d}"),
-        r"The difference of the 2 pressures is computed as a product that contains $\tmp{u}$ as a factor, so that it "
-        r"keeps full precision next to $\tmp{u} = 0$, also at the triple root.",
-        r"$\fn{P}$ has a pole at $\x = \frac{1}{3}$, the volume of the molecules themselves, so $\param{a}$ "
-        "and the root lie to the right of the pole.",
+        r"curve of the pressure against the volume at a constant temperature.",
+        root_moves_by_c_note(r"1 + \param{d}"),
+        offset_from_root_note(r"(1 + \param{d})"),
+        r"The difference of the 2 pressures is computed as a product that contains $\Delta$ as a factor, so that it "
+        r"keeps full precision next to the root, also at the triple root.",
+        r"$\fn{P}$ has a pole at $\x = \frac{1}{3}$, the volume of the molecules themselves, so $\param{a}$ and the "
+        r"root lie to the right of the pole.",
     )
     param_conditions = (
         r"$\param{T} > 0$",

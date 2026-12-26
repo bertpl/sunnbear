@@ -23,9 +23,9 @@ def test_formula_changes_sign_next_to_its_root(formula_number, mpmath_function, 
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
-    On a flat point of the integral of the 2nd kind, ``E(r + u)`` and ``E(r)`` differ by only about ``sqrt(m1)*u``,
-    with ``r`` the root and ``u`` the offset from it, so subtracting their float64 values would give rounding noise on a
-    band around the root.
+    On a flat point of the integral of the 2nd kind, ``E(r + offset)`` and ``E(r)`` differ by only about
+    ``sqrt(m1)*offset``, with ``r`` the root and ``offset`` the offset from it, so subtracting their float64 values
+    would give rounding noise on a band around the root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)

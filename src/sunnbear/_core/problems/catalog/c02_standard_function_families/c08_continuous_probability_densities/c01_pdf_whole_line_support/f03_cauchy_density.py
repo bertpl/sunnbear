@@ -1,4 +1,4 @@
-"""This formula is the Cauchy density minus its value at the root, ``p(x - c) - p(r)``, with ``p(y) = 1/(1 + y^2)``."""
+"""This formula is the Cauchy density minus its value at the root, ``p(x - c) - p(r)``, with ``p(u) = 1/(1 + u^2)``."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -22,11 +23,11 @@ from .helpers import (
 
 
 class CauchyDensity(Formula):
-    """`CauchyDensity` is ``p(x - c) - p(r)``, with ``p(y) = 1/(1 + y^2)``, the Cauchy density.
+    """`CauchyDensity` is ``p(x - c) - p(r)``, with ``p(u) = 1/(1 + u^2)``, the Cauchy density.
 
     The category's docstring describes the form and its parameters.
 
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes the difference of the 2 values of
+    With ``offset = x - c - r`` from `offset_from_root`, the formula computes the difference of the 2 values of
     ``p`` as 1 fraction, by `cauchy_density_difference`.
     """
 
@@ -38,8 +39,8 @@ class CauchyDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as 1 fraction."""
-        u = offset_from_root(x, c, r)
-        return cauchy_density_difference(u, r)
+        offset = offset_from_root(x, c, r)
+        return cauchy_density_difference(offset, r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -83,11 +84,8 @@ class CauchyDensityPresentation(FormulaPresentation, formula=CauchyDensity):
     """This class declares what a reader sees of `CauchyDensity`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{p}(\x)", r"\frac{1}{1 + \x^2}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"-\frac{\tmp{u} (2 \param{r} + \tmp{u})}{(1 + \param{r}^2) (1 + (\param{r} + \tmp{u})^2)}"
+    definitions = ((r"\fn{p}(\x)", r"\frac{1}{1 + \x^2}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The Cauchy density, a bell with tails that fall as $1 / \x^2$, shifted down by its value at the root, "
@@ -95,12 +93,13 @@ class CauchyDensityPresentation(FormulaPresentation, formula=CauchyDensity):
     )
     notes = (
         r"$\fn{p}$ is the density of the standard Cauchy distribution without its normalizing constant $1 / \pi$.",
-        r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ as 1 fraction, which keeps full "
-        r"precision next to the root, where $\tmp{u}$ is small.",
+        ROOT_MOVES_BY_C_NOTE,
         OFFSET_FROM_ROOT_NOTE,
+        r"$f$ is computed as the fraction $$-\frac{\Delta (2 \param{r} + \Delta)}{(1 + \param{r}^2) (1 + (\param{r} + "
+        r"\Delta)^2)},$$ which keeps full precision next to the root, where $\Delta$ is small.",
         SYMMETRIC_DENSITY_NOTE,
-        r"The Cauchy density is Student's t density at $\nu = 1$; it has a formula of its own because a reader "
-        r"looks for it by name.",
+        r"The Cauchy density is Student's t density at $\nu = 1$; it has a formula of its own because a reader looks "
+        r"for it by name.",
     )
     param_conditions = DENSITY_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

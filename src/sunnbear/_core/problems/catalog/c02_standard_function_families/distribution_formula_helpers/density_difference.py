@@ -15,14 +15,14 @@ _LOG_HIGHEST_DENSITY_VALUE = math.log(HIGHEST_DENSITY_VALUE)
 
 @numba.njit
 def density_difference(log_density_at_root: float, log_density_at_y: float, log_density_ratio: float) -> float:
-    """Return ``p(y) - p(r)`` from ``log p(r)``, ``log p(y)`` and ``log_density_ratio = log p(y) - log p(r)``.
+    """Return ``p(u) - p(r)`` from ``log p(r)``, ``log p(u)`` and ``log_density_ratio = log p(u) - log p(r)``.
 
     `log_density_ratio` is computed with full precision next to the root, so for ``log_density_ratio <= log(2)`` the
     difference is ``p(r)*expm1(log_density_ratio)``.
 
     Above ``log(2)``, or for a NaN `log_density_ratio`, the function subtracts the 2 values: they differ by more than a
     factor 2, so their difference loses at most 1 bit, and ``expm1`` of a large `log_density_ratio` cannot overflow
-    while ``p(r)`` is tiny. Next to a pole, ``p(y)`` is capped at `HIGHEST_DENSITY_VALUE`.
+    while ``p(r)`` is tiny. Next to a pole, ``p(u)`` is capped at `HIGHEST_DENSITY_VALUE`.
     """
     if log_density_ratio <= _LOG_2:
         return math.exp(log_density_at_root) * math.expm1(log_density_ratio)
@@ -52,7 +52,7 @@ def power_limit_at_end(exponent_at_end: float) -> float:
 
 @numba.njit
 def density_difference_off_support(is_at_end: bool, density_at_end: float, log_density_at_root: float) -> float:
-    """Return ``p(y) - p(r)`` for ``y`` at an end of the density's support or past it, where ``log p(y)`` is undefined.
+    """Return ``p(u) - p(r)`` for ``u`` at an end of the density's support or past it, where ``log p(u)`` is undefined.
 
     At the end, ``p`` takes `density_at_end`, its limit from inside the support, capped at `HIGHEST_DENSITY_VALUE`, so
     that a pole gives a finite value; past the end, ``p`` is 0.

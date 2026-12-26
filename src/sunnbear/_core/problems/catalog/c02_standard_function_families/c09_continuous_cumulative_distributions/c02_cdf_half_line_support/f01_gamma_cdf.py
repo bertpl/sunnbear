@@ -1,4 +1,4 @@
-"""This formula is the gamma CDF minus its value at the root, ``F(y) - F(r)``, with ``F(y) = P(k, y)``."""
+"""This formula is the gamma CDF minus its value at the root, ``F(u) - F(r)``, with ``F(u) = P(k, u)``."""
 
 import math
 
@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -32,7 +33,7 @@ from .helpers import HalfLineRecipeSpec, half_line_recipes
 
 
 class GammaCDF(Formula):
-    """`GammaCDF` is ``F(y) - F(r)``, with ``F(y) = P(k, y)``, the gamma CDF.
+    """`GammaCDF` is ``F(u) - F(r)``, with ``F(u) = P(k, u)``, the gamma CDF.
 
     ``P`` is the regularized lower incomplete gamma function and ``k`` the shape. The docstring of the category
     "Continuous cumulative distributions" describes the form and the other parameters.
@@ -45,14 +46,14 @@ class GammaCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with the CDF difference.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return gamma_cdf_difference(y, u, r, k)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return gamma_cdf_difference(u, offset, r, k)
+        elif u <= 0.0:
             return -gamma_cdf(r, k)
         else:
             return gamma_cdf_complement(r, k)
@@ -101,7 +102,7 @@ class GammaCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"k": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root
-        # at k = 1, F(y) = 1 - e^-y, so F(3) - F(2) = e^-2 - e^-3, at c = 1, where y = x*r/(r + c) = 4.5*2/3
+        # at k = 1, F(u) = 1 - e^-u, so F(3) - F(2) = e^-2 - e^-3, at c = 1, where u = x*r/(r + c) = 4.5*2/3
         FormulaTestCase.value(
             params={"k": 1.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
             x=4.5,
@@ -109,7 +110,7 @@ class GammaCDF(Formula):
             expected=math.exp(-2.0) - math.exp(-3.0),
             rtol=1e-14,
         ),
-        # F(1) - F(2) = e^-2 - e^-1 at k = 1, at c = -1, where y = x - c
+        # F(1) - F(2) = e^-2 - e^-1 at k = 1, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"k": 1.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
             x=0.0,
@@ -145,18 +146,17 @@ class GammaCDFPresentation(FormulaPresentation, formula=GammaCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"\frac{\gamma(\param{k}, \x)}{\Gamma(\param{k})}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The gamma CDF, which starts as a power of $\x$ and is skewed or nearly normal, depending on its shape "
         "parameter, shifted down by its value at the root."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the gamma distribution, written with the lower incomplete gamma function "
-        r"$\gamma$.",
+        r"$\fn{F}$ is the CDF of the gamma distribution, written with the lower incomplete gamma function $\gamma$.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,

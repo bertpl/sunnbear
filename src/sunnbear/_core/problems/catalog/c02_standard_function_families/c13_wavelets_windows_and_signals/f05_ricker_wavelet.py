@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -145,8 +146,8 @@ class RickerWaveletPresentation(FormulaPresentation, formula=RickerWavelet):
         ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
-    definitions = ((r"\fn{F}(\x)", r"(1 - \x^2) e^{-\x^2/2} - \param{d}"),)
-    expression = r"\fn{F}(\x - \c)"
+    definitions = ((r"\fn{F}(\x)", r"(1 - \x^2) e^{-\x^2/2}"),)
+    expression = r"\fn{F}(\x - \c) - \param{d}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The Ricker wavelet, also called the Mexican hat, minus a level: a hump between 2 dips. Outside the dips, the "
@@ -155,10 +156,9 @@ class RickerWaveletPresentation(FormulaPresentation, formula=RickerWavelet):
     notes = (
         r"The wavelet is used to analyze seismic signals. It is $-1$ times the 2nd derivative of the bell curve "
         r"$e^{-\x^2/2}$, often multiplied by a constant that the formula leaves out.",
-        r"$\c$ shifts the wavelet along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        "wavelet.",
+        every_root_moves_by_c_note(),
         r"$1 - \x^2$ is computed as $(1 - \x)(1 + \x)$, so that the function keeps full precision next to the "
-        "wavelet's own roots, $-1$ and 1.",
+        r"wavelet's own roots, $-1$ and 1.",
     )
     param_conditions = (
         r"$\param{a} < \param{b}$",

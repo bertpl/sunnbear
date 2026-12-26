@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -160,11 +160,8 @@ class FresnelIntegralCPresentation(FormulaPresentation, formula=FresnelIntegralC
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\fn{C}(\x)", r"\int_0^{\x} \cos\left(\frac{\pi t^2}{2}\right) \, dt"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{C}(\param{r} + \tmp{u}) - \fn{C}(\param{r})"
+    definitions = ((r"\fn{C}(\x)", r"\int_0^{\x} \cos\left(\frac{\pi t^2}{2}\right) \, dt"),)
+    expression = r"\fn{C}(\x - \c) - \fn{C}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The Fresnel integral C minus a level, with 1 root: on the steep rise through 0, or on either side of the "
@@ -172,11 +169,12 @@ class FresnelIntegralCPresentation(FormulaPresentation, formula=FresnelIntegralC
     )
     notes = (
         r"$\fn{C}$ is a Fresnel integral. It is odd, and for a large $\x$ it oscillates about its limit $\frac{1}{2}$. "
-        r"Its maxima on $\x > 0$ lie at $\x = 1, \sqrt{5}, \sqrt{9}, \ldots$, and its minima at "
-        r"$\x = \sqrt{3}, \sqrt{7}, \sqrt{11}, \ldots$",
+        r"Its maxima on $\x > 0$ lie at $\x = 1, \sqrt{5}, \sqrt{9}, \ldots$, and its minima at $\x = \sqrt{3}, "
+        r"\sqrt{7}, \sqrt{11}, \ldots$",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\fn{C}$ about $\param{r}$ without its constant "
-        r"term $\fn{C}(\param{r})$, so that it keeps full precision there.",
+        r"Next to the root, the formula sums the Taylor series of $\fn{C}$ about $\param{r}$ without its constant term "
+        r"$\fn{C}(\param{r})$, so that it keeps full precision there.",
     )
     param_conditions = (
         r"$0 \le \param{r} < \sqrt{3}$, $\param{d1} > 0$ and $\param{d2} > 0$",

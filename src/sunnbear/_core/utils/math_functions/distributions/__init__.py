@@ -9,8 +9,8 @@ Each distribution's module holds:
 Unless its docstring says otherwise, a module uses the textbook density at scale 1 without its normalizing constant, as
 the formulas of the continuous probability densities do.
 
-A log-density ratio keeps full precision where its 2 positions are nearly equal: it takes ``u``, the difference of the
-2 positions, which the caller computes with full precision.
+A log-density ratio keeps full precision where its 2 positions are nearly equal: it takes ``offset``, the difference of
+the 2 positions, which the caller computes with full precision.
 
 Some modules hold more of their distribution, such as its CDF. Three modules hold functions that distributions share:
 

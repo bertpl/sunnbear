@@ -1,4 +1,4 @@
-"""This formula is the polylogarithm, ``Li_s(y)``, with ``y`` the shifted or stretched x."""
+"""This formula is the polylogarithm, ``Li_s(u)``, with ``u`` the shifted or stretched x."""
 
 import math
 
@@ -18,17 +18,17 @@ _HIGHEST_D1 = 2.0**100
 
 
 class Polylogarithm(Formula):
-    """`Polylogarithm` is ``Li_s(y)`` on ``[-d1, 1 - d2]``, with ``Li_s(y) = y + y^2/2^s + y^3/3^s + ...``.
+    """`Polylogarithm` is ``Li_s(u)`` on ``[-d1, 1 - d2]``, with ``Li_s(u) = u + u^2/2^s + u^3/3^s + ...``.
 
-    ``Li_s`` is real up to ``y = 1``, the upper end of its domain, and has its only root at 0. At ``s = 1``, it is
-    ``-ln(1 - y)``.
+    ``Li_s`` is real up to ``u = 1``, the upper end of its domain, and has its only root at 0. At ``s = 1``, it is
+    ``-ln(1 - u)``.
 
     - ``s`` is the order, from -1 to 4, the verified range of `polylogarithm`. The order decides how the
       function behaves at both ends of the interval:
 
       - at 1, the function goes to infinity for ``s <= 1`` and is finite for ``s > 1``, with an infinite slope there for
         ``s <= 2``;
-      - far to the left, the function is flatter for a lower order, and for ``s < 0`` it goes back toward 0 as ``y``
+      - far to the left, the function is flatter for a lower order, and for ``s < 0`` it goes back toward 0 as ``u``
         goes to minus infinity.
 
       At an order below -1, the function has a 2nd root.
@@ -36,7 +36,7 @@ class Polylogarithm(Formula):
     - ``d2`` is the distance from the upper bound to the end of the domain at 1. This distance is less than 1, and may
       be 0 only for ``s > 1``, where the function is finite at 1.
 
-    ``c`` moves the root to ``x = c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``, so that
+    ``c`` moves the root to ``x = c``. ``u`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``, so that
     the end of the domain at 1 never moves into the interval.
 
     References:
@@ -50,12 +50,12 @@ class Polylogarithm(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float, d1: float, d2: float) -> float:
-        """Evaluate ``Li_s(y)``, with ``y = x - c`` for ``c >= 0`` and ``y = (x - c)/(1 - c)`` for ``c < 0``."""
+        """Evaluate ``Li_s(u)``, with ``u = x - c`` for ``c >= 0`` and ``u = (x - c)/(1 - c)`` for ``c < 0``."""
         if c >= 0.0:
-            y = x - c
+            u = x - c
         else:
-            y = (x - c) / (1.0 - c)
-        return polylogarithm(y, s)
+            u = (x - c) / (1.0 - c)
+        return polylogarithm(u, s)
 
     def interval_bounds(self, s: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[-d1, 1 - d2]``."""
@@ -109,11 +109,11 @@ class Polylogarithm(Formula):
         FormulaTestCase.value(params={"s": 1.5, "d1": 8.0, "d2": 0.0}, x=0.0, c=0.0, expected=0.0),
         FormulaTestCase.value(params={"s": 1.5, "d1": 8.0, "d2": 0.0}, x=0.25, c=0.25, expected=0.0),
         FormulaTestCase.value(params={"s": 1.5, "d1": 8.0, "d2": 0.0}, x=-0.25, c=-0.25, expected=0.0),
-        # Li_1(y) = -ln(1 - y)
+        # Li_1(u) = -ln(1 - u)
         FormulaTestCase.value(
             params={"s": 1.0, "d1": 8.0, "d2": 0.25}, x=-7.0, c=0.0, expected=-math.log(8.0), rtol=1e-14
         ),
-        # Li_-1(y) = y/(1 - y)^2
+        # Li_-1(u) = u/(1 - u)^2
         FormulaTestCase.value(params={"s": -1.0, "d1": 8.0, "d2": 0.25}, x=-3.0, c=0.0, expected=-3.0 / 16.0),
         # Li_2(-1) = -pi^2/12
         FormulaTestCase.value(
@@ -123,7 +123,7 @@ class Polylogarithm(Formula):
         FormulaTestCase.value(
             params={"s": 2.0, "d1": 8.0, "d2": 0.0}, x=1.0, c=-0.5, expected=math.pi**2 / 6.0, rtol=1e-14
         ),
-        # c = -1 stretches x about 1 by the factor 1/2, so x = -7 is y = -3
+        # c = -1 stretches x about 1 by the factor 1/2, so x = -7 is u = -3
         FormulaTestCase.value(
             params={"s": 1.0, "d1": 8.0, "d2": 0.25}, x=-7.0, c=-1.0, expected=-math.log(4.0), rtol=1e-14
         ),
@@ -155,12 +155,12 @@ class PolylogarithmPresentation(FormulaPresentation, formula=Polylogarithm):
     )
     definitions = (
         (
-            r"\tmp{y}",
+            r"\tmp{u}",
             r"\begin{cases} \x - \c & \text{for}\: \c \ge 0 \\ \frac{\x - \c}{1 - \c} & \text{for}\: \c < 0 "
             r"\end{cases}",
         ),
     )
-    expression = r"\operatorname{Li}_{\param{s}}(\tmp{y})"
+    expression = r"\operatorname{Li}_{\param{s}}(\tmp{u})"
     interval = r"[-\param{d1}, 1 - \param{d2}]"
     summary = (
         "The polylogarithm of a real order, a family of functions that contains the logarithm, with 1 root, at 0. The "

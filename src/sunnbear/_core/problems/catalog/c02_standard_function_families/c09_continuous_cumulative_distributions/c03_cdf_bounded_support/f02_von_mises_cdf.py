@@ -11,6 +11,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -28,7 +29,7 @@ from .helpers import CIRCLE_NOTE, circle_recipes
 class VonMisesCDF(Formula):
     """`VonMisesCDF` is ``F(x - c) - F(r)``, with ``F`` the CDF of the von Mises distribution on ``[-pi, pi]``.
 
-    The density is ``exp(kappa*cos(y))/(2*pi*I_0(kappa))``, with its mode at 0; ``kappa`` is the concentration. ``F``
+    The density is ``exp(kappa*cos(u))/(2*pi*I_0(kappa))``, with its mode at 0; ``kappa`` is the concentration. ``F``
     is 0 below ``-pi`` and 1 above ``pi``. The category's docstring describes the form and the other parameters.
     """
 
@@ -39,7 +40,7 @@ class VonMisesCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, kappa: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with `von_mises_cdf_difference`, ``u = x - c - r``."""
+        """Evaluate ``F(r + offset) - F(r)`` with `von_mises_cdf_difference`, ``offset = x - c - r``."""
         return von_mises_cdf_difference(offset_from_root(x, c, r), r, kappa)
 
     def interval_bounds(self, kappa: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -121,22 +122,19 @@ class VonMisesCDFPresentation(FormulaPresentation, formula=VonMisesCDF):
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (
-            r"\fn{F}(\x)",
-            r"\frac{1}{2 \pi I_0(\param{kappa})} \int_{-\pi}^{\x} e^{\param{kappa} \cos(t)} \, dt",
-        ),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
+        (r"\fn{F}(\x)", r"\frac{1}{2 \pi I_0(\param{kappa})} \int_{-\pi}^{\x} e^{\param{kappa} \cos(t)} \, dt"),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The von Mises CDF on $[-\pi, \pi]$, which steepens around its median at 0 as its concentration grows, "
         "shifted down by its value at the root, which lies left of the median."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the von Mises distribution, for $-\pi \le \x \le \pi$, with $I_0$ the modified "
-        r"Bessel function of order 0. The code integrates the density by Gauss-Legendre quadrature, whose terms "
-        r"are all positive, and takes $e^{-\param{kappa}} I_0(\param{kappa})$ from a Chebyshev series.",
+        r"$\fn{F}$ is the CDF of the von Mises distribution, for $-\pi \le \x \le \pi$, with $I_0$ the modified Bessel "
+        r"function of order 0. The code integrates the density by Gauss-Legendre quadrature, whose terms are all "
+        r"positive, and takes $e^{-\param{kappa}} I_0(\param{kappa})$ from a Chebyshev series.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         OFFSET_FROM_ROOT_NOTE,
         CIRCLE_NOTE,

@@ -1,4 +1,4 @@
-"""This module holds the Airy functions ``Ai`` and ``Bi``, their values at ``r + u``, and differences of 2 values.
+"""This module holds the Airy functions ``Ai`` and ``Bi``, their values at ``r + offset``, and differences of 2 values.
 
 ``Ai`` and ``Bi`` are the 2 standard solutions of ``y'' = x*y`` (DLMF 9.2.1). For ``x < 0`` both oscillate, with
 zeros that get closer together further left. For ``x > 0``, ``Ai`` decays and ``Bi`` grows, both faster than an
@@ -18,15 +18,15 @@ computing the functions there would need another method.
   ``K_(1/3)`` from Steed's continued fraction;
 - **above 10.5, ``Bi``:** the asymptotic series (DLMF 9.7.7), whose smallest term there is below 1e-19.
 
-`airy_ai_difference` and `airy_bi_difference` compute ``F(r + u) - F(r)``, where ``F`` is ``Ai`` or ``Bi``, without
-cancellation next to ``u = 0``. `airy_ai_of_sum` and `airy_bi_of_sum` compute ``F(r + u)`` without rounding ``r + u`` to
-a float64, which keeps the result accurate next to a zero of ``F``.
+`airy_ai_difference` and `airy_bi_difference` compute ``F(r + offset) - F(r)``, where ``F`` is ``Ai`` or ``Bi``, without
+cancellation next to ``offset = 0``. `airy_ai_of_sum` and `airy_bi_of_sum` compute ``F(r + offset)`` without rounding
+``r + offset`` to a float64, which keeps the result accurate next to a zero of ``F``.
 
 For ``r`` from -11.5 to 8, these 4 functions compute their value in 1 of 2 ways:
 
-- where ``|u|`` is at most ``1/sqrt(1 + |r|)``, they sum the Taylor series of ``F`` about ``r``, whose
+- where ``|offset|`` is at most ``1/sqrt(1 + |r|)``, they sum the Taylor series of ``F`` about ``r``, whose
   terms follow from ``F(r)``, ``F'(r)`` and the differential equation;
-- elsewhere, they compute ``F(r + u)`` with `airy_ai` or `airy_bi`.
+- elsewhere, they compute ``F(r + offset)`` with `airy_ai` or `airy_bi`.
 
 Sources: the function ``CF2_ik`` of Boost.Math's ``bessel_ik.hpp``, for Steed's continued fraction; the formulas of the
 NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/9).
@@ -118,73 +118,73 @@ def airy_bi(x: float) -> float:
 
 
 @numba.njit
-def airy_ai_difference(u: float, r: float) -> float:
-    """Return ``Ai(r + u) - Ai(r)`` for ``r`` from -11.5 to 8, without cancellation next to ``u = 0``.
+def airy_ai_difference(offset: float, r: float) -> float:
+    """Return ``Ai(r + offset) - Ai(r)`` for ``r`` from -11.5 to 8, without cancellation next to ``offset = 0``.
 
-    The result is NaN for another ``r``, for ``r + u`` below -11.5, and where ``u`` or ``r`` is NaN.
+    The result is NaN for another ``r``, for ``r + offset`` below -11.5, and where ``offset`` or ``r`` is NaN.
     """
-    if not (LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and r + u >= LOWEST_AIRY_X):
+    if not (LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and r + offset >= LOWEST_AIRY_X):
         return math.nan
     else:
         ai, _, ai_derivative, _ = _airy_functions_and_derivatives_by_maclaurin_series(r)
-        if _is_within_taylor_series_range(u, r):
-            return _difference_by_taylor_series(u, r, ai, ai_derivative)
+        if _is_within_taylor_series_range(offset, r):
+            return _difference_by_taylor_series(offset, r, ai, ai_derivative)
         else:
-            return airy_ai(r + u) - ai
+            return airy_ai(r + offset) - ai
 
 
 @numba.njit
-def airy_bi_difference(u: float, r: float) -> float:
-    """Return ``Bi(r + u) - Bi(r)`` for ``r`` from -11.5 to 8, without cancellation next to ``u = 0``.
+def airy_bi_difference(offset: float, r: float) -> float:
+    """Return ``Bi(r + offset) - Bi(r)`` for ``r`` from -11.5 to 8, without cancellation next to ``offset = 0``.
 
-    The result is NaN for another ``r``, for ``r + u`` below -11.5, and where ``u`` or ``r`` is NaN.
+    The result is NaN for another ``r``, for ``r + offset`` below -11.5, and where ``offset`` or ``r`` is NaN.
     """
-    if not (LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and r + u >= LOWEST_AIRY_X):
+    if not (LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and r + offset >= LOWEST_AIRY_X):
         return math.nan
     else:
         _, bi, _, bi_derivative = _airy_functions_and_derivatives_by_maclaurin_series(r)
-        if _is_within_taylor_series_range(u, r):
-            return _difference_by_taylor_series(u, r, bi, bi_derivative)
+        if _is_within_taylor_series_range(offset, r):
+            return _difference_by_taylor_series(offset, r, bi, bi_derivative)
         else:
-            return airy_bi(r + u) - bi
+            return airy_bi(r + offset) - bi
 
 
 @numba.njit
-def airy_ai_of_sum(u: float, r: float) -> float:
-    """Return ``Ai(r + u)`` for ``r`` from -11.5 to 8, without rounding ``r + u`` to a float64 next to ``u = 0``.
+def airy_ai_of_sum(offset: float, r: float) -> float:
+    """Return ``Ai(r + offset)`` for ``r`` from -11.5 to 8, without rounding ``r + offset`` to a float64 next to ``r``.
 
-    With ``r`` the float64 nearest to a zero of ``Ai``, the result keeps its relative accuracy also where ``r + u`` lies
-    closer to the zero than the spacing of the floats there.
+    With ``r`` the float64 nearest to a zero of ``Ai``, the result keeps its relative accuracy also where ``r + offset``
+    lies closer to the zero than the spacing of the floats there.
 
-    For ``r`` below -11.5 or above 8, ``r + u`` is rounded. The result is NaN
-    where ``r + u`` is below -11.5, and where ``u`` or ``r`` is NaN.
+    For ``r`` below -11.5 or above 8, ``r + offset`` is rounded. The result is NaN
+    where ``r + offset`` is below -11.5, and where ``offset`` or ``r`` is NaN.
     """
-    if r + u < LOWEST_AIRY_X:
+    if r + offset < LOWEST_AIRY_X:
         return math.nan
-    elif LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(u, r):
+    elif LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(offset, r):
         ai, _, ai_derivative, _ = _airy_functions_and_derivatives_by_maclaurin_series(r)
-        return ai + _difference_by_taylor_series(u, r, ai, ai_derivative)
+        return ai + _difference_by_taylor_series(offset, r, ai, ai_derivative)
     else:
-        return airy_ai(r + u)
+        return airy_ai(r + offset)
 
 
 @numba.njit
-def airy_bi_of_sum(u: float, r: float) -> float:
-    """Return ``Bi(r + u)`` for ``r`` from -11.5 to 8, without rounding ``r + u`` to a float64 next to ``u = 0``.
+def airy_bi_of_sum(offset: float, r: float) -> float:
+    """Return ``Bi(r + offset)`` for ``r`` from -11.5 to 8, without rounding ``r + offset`` to a float64 next to ``r``.
 
-    With ``r`` the float64 nearest to a zero of ``Bi``, the result keeps its relative accuracy also where ``r + u`` lies
-    closer to the zero than the spacing of the floats there.
+    With ``r`` the float64 nearest to a zero of ``Bi``, the result keeps its relative accuracy also where ``r + offset``
+    lies closer to the zero than the spacing of the floats there.
 
-    For ``r`` below -11.5 or above 8, ``r + u`` is rounded. The result is NaN
-    where ``r + u`` is below -11.5, and where ``u`` or ``r`` is NaN.
+    For ``r`` below -11.5 or above 8, ``r + offset`` is rounded. The result is NaN
+    where ``r + offset`` is below -11.5, and where ``offset`` or ``r`` is NaN.
     """
-    if r + u < LOWEST_AIRY_X:
+    if r + offset < LOWEST_AIRY_X:
         return math.nan
-    elif LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(u, r):
+    elif LOWEST_AIRY_X <= r <= HIGHEST_R_OF_AIRY_DIFFERENCE and _is_within_taylor_series_range(offset, r):
         _, bi, _, bi_derivative = _airy_functions_and_derivatives_by_maclaurin_series(r)
-        return bi + _difference_by_taylor_series(u, r, bi, bi_derivative)
+        return bi + _difference_by_taylor_series(offset, r, bi, bi_derivative)
     else:
-        return airy_bi(r + u)
+        return airy_bi(r + offset)
 
 
 # ==================================================================================================
@@ -288,36 +288,36 @@ def _steed_continued_fraction_minus_1(nu: float, z: float) -> float:
 #  Helpers: the Taylor series
 # ==================================================================================================
 @numba.njit
-def _is_within_taylor_series_range(u: float, r: float) -> bool:
-    """Return whether `_difference_by_taylor_series` applies; False where ``r`` or ``u`` is NaN.
+def _is_within_taylor_series_range(offset: float, r: float) -> bool:
+    """Return whether `_difference_by_taylor_series` applies; False where ``r`` or ``offset`` is NaN.
 
-    The exponent or phase of the Airy functions is about ``2/3*|x|^(3/2)``. The condition ``u^2*(1 + |r|) <= 1`` keeps
-    the change of that exponent or phase from ``r`` to ``r + u`` below about 1. That keeps the terms of the series
-    small, so that summing them loses little accuracy.
+    The exponent or phase of the Airy functions is about ``2/3*|x|^(3/2)``. The condition ``offset^2*(1 + |r|) <= 1``
+    keeps the change of that exponent or phase from ``r`` to ``r + offset`` below about 1. That keeps the terms of the
+    series small, so that summing them loses little accuracy.
     """
-    return u * u * (1.0 + abs(r)) <= 1.0
+    return offset * offset * (1.0 + abs(r)) <= 1.0
 
 
 @numba.njit
-def _difference_by_taylor_series(u: float, r: float, y_at_r: float, derivative_at_r: float) -> float:
-    """Return ``y(r + u) - y(r)`` for a solution ``y`` of ``y'' = x*y``, as its Taylor series without the constant term.
+def _difference_by_taylor_series(offset: float, r: float, y_at_r: float, derivative_at_r: float) -> float:
+    """Return ``y(r + offset) - y(r)`` for a solution ``y`` of ``y'' = x*y``, by its Taylor series about ``r``.
 
-    The terms ``a_k`` of the series at ``u`` start
-    with ``a_0 = y(r)`` and ``a_1 = y'(r)*u``. The differential equation then gives the recurrence
-    ``a_(k+2) = (r*u^2*a_k + u^3*a_(k-1))/((k + 1)*(k + 2))``, with ``a_(-1) = 0``.
+    The terms ``a_k`` of the series at ``offset`` start
+    with ``a_0 = y(r)`` and ``a_1 = y'(r)*offset``. The differential equation then gives the recurrence
+    ``a_(k+2) = (r*offset^2*a_k + offset^3*a_(k-1))/((k + 1)*(k + 2))``, with ``a_(-1) = 0``.
 
     The loop does not end for NaN, so the caller rules NaN out first.
     """
-    r_times_u_squared = r * u * u
-    u_cubed = u * u * u
-    a_minus_1, a_0, a_1 = 0.0, y_at_r, derivative_at_r * u
+    r_times_u_squared = r * offset * offset
+    offset_cubed = offset * offset * offset
+    a_minus_1, a_0, a_1 = 0.0, y_at_r, derivative_at_r * offset
     total = a_1
     n_small_terms = 0
     k = 1
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
         # compute a_k from a_(k-2) and a_(k-3)
-        a_2 = (r_times_u_squared * a_0 + u_cubed * a_minus_1) / ((k - 1) * k)
+        a_2 = (r_times_u_squared * a_0 + offset_cubed * a_minus_1) / ((k - 1) * k)
         a_minus_1, a_0, a_1 = a_0, a_1, a_2
         total += a_2
         if abs(a_2) <= _SERIES_TOLERANCE * abs(total):

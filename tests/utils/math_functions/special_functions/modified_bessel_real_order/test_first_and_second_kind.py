@@ -98,7 +98,7 @@ def test_differences_keep_their_relative_accuracy(function_difference, mpmath_fu
     """Each difference agrees with mpmath's ``F(y) - F(r)`` within a relative error of 1e-14, for ``y`` from the floats
     next to ``r`` to far away from ``r``, on both sides, and is exactly 0 at ``y = r``.
 
-    ``u = y - r`` has no rounding error at any of the values of ``y``, which lie on both sides of the limits of the
+    ``offset = y - r`` has no rounding error at any of the values of ``y``, which lie on both sides of the limits of the
     Taylor series.
     """
     # --- arrange ----------------------

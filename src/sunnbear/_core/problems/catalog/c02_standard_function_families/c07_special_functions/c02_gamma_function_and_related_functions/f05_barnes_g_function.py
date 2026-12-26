@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -174,11 +175,11 @@ class BarnesGFunctionPresentation(FormulaPresentation, formula=BarnesGFunction):
         "negative integer, each flatter than the one on its right. The interval holds 1 or more of these roots."
     )
     notes = (
-        r"$G$ is the function without poles that has $G(\x + 1) = \Gamma(\x) G(\x)$ and $G(1) = 1$. At an integer "
-        r"$k > 1$, it is the product of the factorials from $1!$ to $(k - 2)!$.",
+        r"$G$ is the function without poles that has $G(\x + 1) = \Gamma(\x) G(\x)$ and $G(1) = 1$. At an integer $k > "
+        r"1$, it is the product of the factorials from $1!$ to $(k - 2)!$.",
         r"The root at 0 is a simple root, the one at $-1$ a double root, the one at $-2$ a triple root, and so on. The "
-        "function changes sign only at the roots of an odd order.",
-        r"$\c$ shifts the curve along $\x$, so every root moves by $\c$ and stays the same point of the curve.",
+        r"function changes sign only at the roots of an odd order.",
+        every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, so that $f$ keeps full precision next to every root.",
     )
     param_conditions = (

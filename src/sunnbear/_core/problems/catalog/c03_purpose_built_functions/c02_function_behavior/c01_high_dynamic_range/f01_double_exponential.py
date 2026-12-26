@@ -31,9 +31,9 @@ class DoubleExponential(Formula):
     ``c`` shifts x by ``d1 + d2``, the interval's width, per unit of ``c``, so the root lies at
     ``x = r + (d1 + d2)*c``.
 
-    The formula computes f as ``exp(exp(r))*expm1(exp(r)*expm1(u))``, with ``u`` the offset of x from the root. The
-    difference ``E(r + u) - E(r)`` as written would lose its leading digits next to the root, and would be exactly 0
-    where ``r + u`` and ``r`` both lie below about ``z = -37``, because ``E(z)`` rounds to 1 there.
+    The formula computes f as ``exp(exp(r))*expm1(exp(r)*expm1(offset))``, with ``offset`` the offset of x from the
+    root. The difference ``E(r + offset) - E(r)`` as written would lose its leading digits next to the root, and would
+    be exactly 0 where ``r + offset`` and ``r`` both lie below about ``z = -37``, because ``E(z)`` rounds to 1 there.
     """
 
     number = (3, 2, 1, 1)
@@ -43,10 +43,10 @@ class DoubleExponential(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``E(r + u) - E(r)`` through 2 nested ``expm1``, at ``u = x - (d1 + d2)*c - r``."""
-        u = offset_from_root(x, (d1 + d2) * c, r)
+        """Evaluate ``E(r + offset) - E(r)`` through 2 nested ``expm1``, at ``offset = x - (d1 + d2)*c - r``."""
+        offset = offset_from_root(x, (d1 + d2) * c, r)
         exp_r = math.exp(r)
-        return math.exp(exp_r) * math.expm1(exp_r * math.expm1(u))
+        return math.exp(exp_r) * math.expm1(exp_r * math.expm1(offset))
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``."""
@@ -184,23 +184,26 @@ class DoubleExponentialPresentation(FormulaPresentation, formula=DoubleExponenti
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\fn{E}(\x)", r"\exp(\exp(\x))"),
-        (r"\tmp{u}", r"\x - (\param{d1} + \param{d2}) \, \c - \param{r}"),
-    )
-    expression = r"\fn{E}(\param{r} + \tmp{u}) - \fn{E}(\param{r})"
+    definitions = ((r"\fn{E}(\x)", r"\exp(\exp(\x))"),)
+    expression = r"\fn{E}(\x - (\param{d1} + \param{d2}) \, \c) - \fn{E}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The exponential of an exponential minus its value at the root: nearly a straight line on a narrow interval, "
         "and on a wide one a flat left tail followed by growth over many orders of magnitude."
     )
     notes = (
-        r"$\c$ moves the root in units of the interval's width $\param{d1} + \param{d2}$.",
-        offset_from_root_note(r"\param{r}", shift_text=r"the rounded product $(\param{d1} + \param{d2}) \, \c$"),
-        r"The formula computes the difference as $$\exp(\exp(\param{r})) \left(\exp\left(\exp(\param{r}) "
-        r"(\exp(\tmp{u}) - 1)\right) - 1\right),$$ with each $\exp(\cdot) - 1$ computed by a single function, not by a "
-        r"subtraction, so that $f$ keeps full precision next to its root, also in the flat left tail, where both "
-        r"values of $\fn{E}$ round to 1.",
+        r"The root lies at $\x = \param{r} + (\param{d1} + \param{d2}) \, \c$, so $\c$ moves it in units of the "
+        r"interval's width $\param{d1} + \param{d2}$. For every $\c$, the root is the same point of the curve: the "
+        r"point that lies at $\x = \param{r}$ when $\c = 0$.",
+        offset_from_root_note(
+            r"\param{r}",
+            shift_latex=r"(\param{d1} + \param{d2}) \, \c",
+            shift_text=r"the rounded product $(\param{d1} + \param{d2}) \, \c$",
+        ),
+        r"The formula computes the difference as $$\exp(\exp(\param{r})) \left(\exp\left(\exp(\param{r}) (\exp(\Delta) "
+        r"- 1)\right) - 1\right),$$ with each $\exp(\cdot) - 1$ computed by a single function, not by a subtraction, "
+        r"so that $f$ keeps full precision next to its root, also in the flat left tail, where both values of $\fn{E}$ "
+        r"round to 1.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",

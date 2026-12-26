@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -172,11 +172,8 @@ class FresnelIntegralSPresentation(FormulaPresentation, formula=FresnelIntegralS
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\fn{S}(\x)", r"\int_0^{\x} \sin\left(\frac{\pi t^2}{2}\right) \, dt"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{S}(\param{r} + \tmp{u}) - \fn{S}(\param{r})"
+    definitions = ((r"\fn{S}(\x)", r"\int_0^{\x} \sin\left(\frac{\pi t^2}{2}\right) \, dt"),)
+    expression = r"\fn{S}(\x - \c) - \fn{S}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The Fresnel integral S minus a level, with 1 root: at or next to its triple zero, or on either side of the "
@@ -184,11 +181,12 @@ class FresnelIntegralSPresentation(FormulaPresentation, formula=FresnelIntegralS
     )
     notes = (
         r"$\fn{S}$ is a Fresnel integral. It is odd, with a triple zero at $\x = 0$, and for a large $\x$ it "
-        r"oscillates about its limit $\frac{1}{2}$. Its maxima on $\x > 0$ lie at "
-        r"$\x = \sqrt{2}, \sqrt{6}, \sqrt{10}, \ldots$, and its minima at $\x = \sqrt{4}, \sqrt{8}, \sqrt{12}, \ldots$",
+        r"oscillates about its limit $\frac{1}{2}$. Its maxima on $\x > 0$ lie at $\x = \sqrt{2}, \sqrt{6}, \sqrt{10}, "
+        r"\ldots$, and its minima at $\x = \sqrt{4}, \sqrt{8}, \sqrt{12}, \ldots$",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\fn{S}$ about $\param{r}$ without its constant "
-        r"term $\fn{S}(\param{r})$, so that it keeps full precision there.",
+        r"Next to the root, the formula sums the Taylor series of $\fn{S}$ about $\param{r}$ without its constant term "
+        r"$\fn{S}(\param{r})$, so that it keeps full precision there.",
     )
     param_conditions = (
         r"$0 \le \param{r} < 2$, $\param{d1} > 0$ and $\param{d2} > 0$",

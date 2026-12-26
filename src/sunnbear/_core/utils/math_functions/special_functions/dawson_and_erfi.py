@@ -17,10 +17,10 @@ follows:
 - **`erfi`** multiplies the Dawson function by ``exp(x^2)``, with ``x^2`` split into its rounded value and its rounding
   error, so that rounding ``x^2`` costs no accuracy.
 
-`dawson_function_difference` and `erfi_difference` compute ``F(r + u) - F(r)``, where ``F`` is ``D`` or ``erfi``,
-without cancellation next to ``u = 0``:
+`dawson_function_difference` and `erfi_difference` compute ``F(r + offset) - F(r)``, where ``F`` is ``D`` or ``erfi``,
+without cancellation next to ``offset = 0``:
 
-- where ``|u|`` is at most 1/2 and at most ``1/(1 + |r|)``, they sum the Taylor series of the function about ``r``,
+- where ``|offset|`` is at most 1/2 and at most ``1/(1 + |r|)``, they sum the Taylor series of the function about ``r``,
   without its constant term;
 - elsewhere, they return the difference of the 2 values.
 
@@ -76,8 +76,8 @@ _TWO_OVER_SQRT_PI = 1.1283791670955126
 # this limit, the computed value itself overflows to infinity.
 _ERFI_MAX_EVALUATED_X = 27.0
 
-# The Taylor series about r is summed for |u| up to this value. Without this limit, the other condition of
-# `_is_within_taylor_series_range` would let |u| reach 1 at r = 0, where the series needs more terms.
+# The Taylor series about r is summed for |offset| up to this value. Without this limit, the other condition of
+# `_is_within_taylor_series_range` would let |offset| reach 1 at r = 0, where the series needs more terms.
 _SERIES_MAX_OFFSET = 0.5
 # Each Taylor series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum:
 # each term depends on the 2 before it, and at r = 0 every other term is 0, so 1 small term does not show that the sum
@@ -95,17 +95,17 @@ def dawson_function(x: float) -> float:
 
 
 @numba.njit
-def dawson_function_difference(u: float, r: float) -> float:
-    """Return ``D(r + u) - D(r)`` without cancellation next to ``u = 0``; NaN where ``r`` or ``u`` is NaN.
+def dawson_function_difference(offset: float, r: float) -> float:
+    """Return ``D(r + offset) - D(r)`` without cancellation next to ``r``; NaN where ``r`` or ``offset`` is NaN.
 
     The difference keeps its relative accuracy also on the slow decay at a large ``|r|``, but not for ``r`` next to an
     extremum of ``D``, at ±0.9241, where ``D'(r)`` is close to 0.
     """
-    if _is_within_taylor_series_range(u, r):
+    if _is_within_taylor_series_range(offset, r):
         d_at_r, derivative_at_r = _dawson_function_and_derivative(r)
-        return _dawson_function_difference_by_taylor_series(u, r, d_at_r, derivative_at_r)
+        return _dawson_function_difference_by_taylor_series(offset, r, d_at_r, derivative_at_r)
     else:
-        return dawson_function(r + u) - dawson_function(r)
+        return dawson_function(r + offset) - dawson_function(r)
 
 
 @numba.njit
@@ -121,29 +121,29 @@ def erfi(x: float) -> float:
 
 
 @numba.njit
-def erfi_difference(u: float, r: float) -> float:
-    """Return ``erfi(r + u) - erfi(r)`` without cancellation next to ``u = 0``.
+def erfi_difference(offset: float, r: float) -> float:
+    """Return ``erfi(r + offset) - erfi(r)`` without cancellation next to ``offset = 0``.
 
     Where 1 or both of the 2 values overflow float64, the result can be finite, infinite or NaN. It is NaN where ``r``
-    or ``u`` is NaN.
+    or ``offset`` is NaN.
     """
-    if _is_within_taylor_series_range(u, r) and abs(r) <= _ERFI_MAX_EVALUATED_X:
-        return _erfi_difference_by_taylor_series(u, r)
+    if _is_within_taylor_series_range(offset, r) and abs(r) <= _ERFI_MAX_EVALUATED_X:
+        return _erfi_difference_by_taylor_series(offset, r)
     else:
-        return erfi(r + u) - erfi(r)
+        return erfi(r + offset) - erfi(r)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _is_within_taylor_series_range(u: float, r: float) -> bool:
-    """Return whether the Taylor series about ``r`` gives the difference at ``u``; False where ``r`` or ``u`` is NaN.
+def _is_within_taylor_series_range(offset: float, r: float) -> bool:
+    """Return whether the Taylor series about ``r`` gives the difference at `offset`; False where either is NaN.
 
-    Within this range, ``x^2`` changes by at most 2 between ``r`` and ``r + u``, which keeps the terms of the
+    Within this range, ``x^2`` changes by at most 2 between ``r`` and ``r + offset``, which keeps the terms of the
     series of ``D`` and of ``erfi`` small, so that summing them loses little accuracy.
     """
-    return abs(u) <= _SERIES_MAX_OFFSET and abs(u) * (1.0 + abs(r)) <= 1.0
+    return abs(offset) <= _SERIES_MAX_OFFSET and abs(offset) * (1.0 + abs(r)) <= 1.0
 
 
 @numba.njit
@@ -180,26 +180,28 @@ def _dawson_function_and_derivative(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def _dawson_function_difference_by_taylor_series(u: float, r: float, d_at_r: float, derivative_at_r: float) -> float:
-    """Return ``D(r + u) - D(r)`` as the Taylor series of ``D`` about ``r``, without its constant term.
+def _dawson_function_difference_by_taylor_series(
+    offset: float, r: float, d_at_r: float, derivative_at_r: float
+) -> float:
+    """Return ``D(r + offset) - D(r)`` as the Taylor series of ``D`` about ``r``, without its constant term.
 
-    The caller passes ``d_at_r = D(r)`` and ``derivative_at_r = D'(r)``. The terms ``a_k`` of the series at ``u`` start
-    with ``a_0 = D(r)`` and ``a_1 = D'(r)*u``. ``D' = 1 - 2*x*D`` then gives the recurrence
-    ``a_(k+1) = -2*(r*u*a_k + u^2*a_(k-1))/(k + 1)``.
+    The caller passes ``d_at_r = D(r)`` and ``derivative_at_r = D'(r)``. The terms ``a_k`` of the series at ``offset``
+    start with ``a_0 = D(r)`` and ``a_1 = D'(r)*offset``. ``D' = 1 - 2*x*D`` then gives the recurrence ``a_(k+1) =
+    -2*(r*offset*a_k + offset^2*a_(k-1))/(k + 1)``.
 
     The loop does not end for NaN, so the caller rules NaN out first.
     """
-    r_times_u = r * u
-    u_squared = u * u
+    r_times_offset = r * offset
+    offset_squared = offset * offset
     term_previous = d_at_r
-    term = derivative_at_r * u
+    term = derivative_at_r * offset
     total = term
     n_small_terms = 0
     k = 1
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
         # compute a_k from a_(k-1) and a_(k-2)
-        term_previous, term = term, -2.0 * (r_times_u * term + u_squared * term_previous) / k
+        term_previous, term = term, -2.0 * (r_times_offset * term + offset_squared * term_previous) / k
         total += term
         if abs(term) <= _SERIES_TOLERANCE * abs(total):
             n_small_terms += 1
@@ -209,19 +211,19 @@ def _dawson_function_difference_by_taylor_series(u: float, r: float, d_at_r: flo
 
 
 @numba.njit
-def _erfi_difference_by_taylor_series(u: float, r: float) -> float:
-    """Return ``erfi(r + u) - erfi(r)``, by integrating the Taylor series of the derivative of ``erfi``.
+def _erfi_difference_by_taylor_series(offset: float, r: float) -> float:
+    """Return ``erfi(r + offset) - erfi(r)``, by integrating the Taylor series of the derivative of ``erfi``.
 
     The derivative at ``r + t`` is ``2/sqrt(pi)*exp(r^2)*g(t)``, with ``g(t) = exp(2*r*t + t^2)``.
 
-    The terms ``b_k`` of the Taylor series of ``g`` at ``t = u`` start with ``b_0 = 1``, and ``g' = 2*(r + t)*g`` gives
-    the recurrence ``b_(k+1) = 2*(r*u*b_k + u^2*b_(k-1))/(k + 1)``. The integral of ``g`` from 0 to ``u`` is
-    ``u*(sum over k >= 0 of b_k/(k + 1))``.
+    The terms ``b_k`` of the Taylor series of ``g`` at ``t = offset`` start with ``b_0 = 1``, and ``g' = 2*(r + t)*g``
+    gives the recurrence ``b_(k+1) = 2*(r*offset*b_k + offset^2*b_(k-1))/(k + 1)``. The integral of ``g`` from 0 to
+    ``offset`` is ``offset*(sum over k >= 0 of b_k/(k + 1))``.
 
     The loop does not end for NaN, so the caller rules NaN out first.
     """
-    r_times_u = r * u
-    u_squared = u * u
+    r_times_offset = r * offset
+    offset_squared = offset * offset
     b_previous = 0.0
     b = 1.0
     total = 1.0
@@ -230,14 +232,14 @@ def _erfi_difference_by_taylor_series(u: float, r: float) -> float:
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
         # compute b_k from b_(k-1) and b_(k-2)
-        b_previous, b = b, 2.0 * (r_times_u * b + u_squared * b_previous) / k
+        b_previous, b = b, 2.0 * (r_times_offset * b + offset_squared * b_previous) / k
         term = b / (k + 1)
         total += term
         if abs(term) <= _SERIES_TOLERANCE * abs(total):
             n_small_terms += 1
         else:
             n_small_terms = 0
-    return _times_exp_of_square(_TWO_OVER_SQRT_PI * u * total, r)
+    return _times_exp_of_square(_TWO_OVER_SQRT_PI * offset * total, r)
 
 
 @numba.njit

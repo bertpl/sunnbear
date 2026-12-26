@@ -5,13 +5,14 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -31,7 +32,7 @@ from .helpers import (
 
 
 class SkewNormalDensity(Formula):
-    """`SkewNormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)*Phi(alpha*y)``.
+    """`SkewNormalDensity` is ``p(x - c) - p(r)``, with ``p(u) = exp(-u^2/2)*Phi(alpha*u)``.
 
     ``Phi`` is the CDF of the standard normal distribution. ``alpha`` is the skewness: the normal density at 0, the
     half-normal density as it grows.
@@ -47,11 +48,11 @@ class SkewNormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
+        offset = offset_from_root(x, c, r)
         return density_difference(
             skew_normal_log_density(r, alpha),
-            skew_normal_log_density(r + u, alpha),
-            skew_normal_log_density_ratio(u, r, alpha),
+            skew_normal_log_density(r + offset, alpha),
+            skew_normal_log_density_ratio(offset, r, alpha),
         )
 
     def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -125,33 +126,27 @@ class SkewNormalDensityPresentation(FormulaPresentation, formula=SkewNormalDensi
         ),
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
-    definitions = (
-        (r"\fn{p}(\x)", r"e^{-\x^2/2} \normalcdf{\param{alpha} \x}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u}) + "
-            r"\ln\left(\frac{\normalcdf{\param{alpha} (\param{r} + \tmp{u})}}"
-            r"{\normalcdf{\param{alpha} \param{r}}}\right)",
-        ),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"e^{-\x^2/2} \normalcdf{\param{alpha} \x}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The skew normal density, a Gaussian bell skewed to the right, shifted down by its value at the root, "
         r"which lies on either flank."
     )
     notes = (
-        r"$\fn{p}$ is the density of the skew normal distribution without its normalizing constant 2 / "
-        r"$\sqrt{2 \pi}$.",
-        LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the skew normal distribution without its normalizing constant 2 / $\sqrt{2 \pi}$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"-\frac{1}{2} \Delta (2 \param{r} + \Delta) + \ln\left(\frac{\normalcdf{\param{alpha} (\param{r} + "
+            r"\Delta)}}{\normalcdf{\param{alpha} \param{r}}}\right)"
+        ),
         OFFSET_FROM_ROOT_NOTE,
         r"The logarithm of the ratio of the 2 values of $\normalcdf{\x}$ is computed with full precision next to the "
         r"root, also far in the left tail of $\normalcdf{\x}$, where $\normalcdf{\x}$ itself underflows.",
-        r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has "
-        r"a formula of its own.",
-        r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, "
-        r"which moves with $\param{alpha}$.",
+        r"The normal density, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has a "
+        r"formula of its own.",
+        r"The recipes split at the origin $\x - \c = 0$, where a distance of 1 puts a bound, not at the mode, which "
+        r"moves with $\param{alpha}$.",
         r"$\param{alpha}$ ends at $10^{1.5}$, where the left flank's level falls below $2^{-1000}$ for most "
         r"$\param{r}$.",
     )

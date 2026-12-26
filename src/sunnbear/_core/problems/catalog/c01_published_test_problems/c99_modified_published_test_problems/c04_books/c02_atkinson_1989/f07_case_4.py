@@ -44,7 +44,7 @@ class ModifiedAtkinson1989Case4(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, and add ``TINY_LINEAR_TERM_SLOPE*(y - 1)``.
+        """Evaluate the published function at ``u = x - c_scale*c``, and add ``TINY_LINEAR_TERM_SLOPE*(u - 1)``.
 
         Category 1 states the rule for ``c_scale``.
         """

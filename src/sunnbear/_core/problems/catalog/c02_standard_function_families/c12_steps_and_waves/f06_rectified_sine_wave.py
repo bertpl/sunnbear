@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -147,21 +148,21 @@ class RectifiedSineWavePresentation(FormulaPresentation, formula=RectifiedSineWa
     definitions = (
         (
             r"\fn{F}(\x)",
-            r"\max(\sin(\x), 0) + \param{w} \max(-\sin(\x), 0) - \param{d}",
+            r"\max(\sin(\x), 0) + \param{w} \max(-\sin(\x), 0)",
         ),
     )
-    expression = r"\fn{F}(\x - \c)"
+    expression = r"\fn{F}(\x - \c) - \param{d}"
     interval = r"\left[-\pi, 2 \pi \param{n} + \frac{\pi}{2}\right]"
     summary = (
         "A sine wave whose lower half is set to 0 or flipped up, minus a level. The function is a row of humps with a "
         "kink wherever the sine crosses 0, and the level crosses every hump."
     )
     notes = (
-        "A rectifier turns an alternating voltage into one that is never negative. The half-wave form sets the lower "
-        "half of each wave to 0, and the full-wave form, the absolute value of the sine, flips it up.",
+        r"A rectifier turns an alternating voltage into one that is never negative. The half-wave form sets the lower "
+        r"half of each wave to 0, and the full-wave form, the absolute value of the sine, flips it up.",
         r"The recipes hold only these 2 forms, because a wave with $\param{w}$ between 0 and 1 has no name of its own.",
         r"The half-wave form has $2 \param{n} + 1$ roots, and the full-wave form $4 \param{n} + 3$.",
-        r"$\c$ shifts the wave along the x-axis, so every root moves by $\c$ and stays at the same point of the wave.",
+        every_root_moves_by_c_note(),
     )
     param_conditions = (
         r"$0 \le \param{w} \le 1$",

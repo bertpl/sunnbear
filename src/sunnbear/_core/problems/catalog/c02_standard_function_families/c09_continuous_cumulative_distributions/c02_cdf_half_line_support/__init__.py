@@ -1,4 +1,4 @@
-"""This category holds the CDFs of the probability distributions whose support is the half-line ``y > 0``.
+"""This category holds the CDFs of the probability distributions whose support is the half-line ``u > 0``.
 
 The docstring of the `helpers` module describes the kinds of each formula's recipes.
 

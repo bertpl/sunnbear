@@ -111,18 +111,18 @@ def gamma_function(x: float) -> float:
 
 
 @numba.njit
-def gamma_function_difference(u: float, r: float) -> float:
-    """Return ``Gamma(r + u) - Gamma(r)`` with full precision, also next to ``u = 0``.
+def gamma_function_difference(offset: float, r: float) -> float:
+    """Return ``Gamma(r + offset) - Gamma(r)`` with full precision, also next to ``offset = 0``.
 
-    The sum ``r + u`` is exact as a double-double, and the 2 values of ``Gamma``, each with a relative error below
+    The sum ``r + offset`` is exact as a double-double, and the 2 values of ``Gamma``, each with a relative error below
     1e-23, are subtracted as double-doubles. So the difference keeps its relative accuracy as long as it is above
     about 1e-22 of ``Gamma(r)``, also next to an extremum of the gamma function, where the 2 values of ``Gamma`` nearly
     cancel.
 
-    The result is NaN where ``r`` or ``r + u`` is NaN, minus infinity or a pole, and above 171.62, where ``Gamma``
+    The result is NaN where ``r`` or ``r + offset`` is NaN, minus infinity or a pole, and above 171.62, where ``Gamma``
     overflows.
     """
-    x = two_sum(r, u)
+    x = two_sum(r, offset)
     root = DoubleDouble(r, 0.0)
     if _is_gamma_undefined(x) or _is_gamma_undefined(root) or x.hi > _GAMMA_MAX_X or r > _GAMMA_MAX_X:
         return math.nan

@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -156,9 +156,8 @@ class NormalizedSincFunctionPresentation(FormulaPresentation, formula=Normalized
     definitions = (
         (r"\fn{s}(\x)", r"\frac{\sin(\pi \x)}{\pi \x}"),
         (r"\tmp{r}", r"\param{n} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
     )
-    expression = r"\fn{s}(\tmp{r} + \tmp{u}) - \fn{s}(\tmp{r})"
+    expression = r"\fn{s}(\x - \c) - \fn{s}(\tmp{r})"
     interval = r"\left[\max\left(0, \param{n} - \frac{1}{2}\right), \param{n} + \frac{1}{2}\right]"
     summary = (
         "The normalized sinc function minus a level, with 1 root: at a zero of the sinc function between 2 lobes that "
@@ -167,8 +166,9 @@ class NormalizedSincFunctionPresentation(FormulaPresentation, formula=Normalized
     )
     notes = (
         r"$\fn{s}$ is the normalized sinc function, with its limit $\fn{s}(0) = 1$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula adds $\tmp{r}$ and $\tmp{u}$, and subtracts the 2 values of $\fn{s}$, with about 106 bits, so "
+        r"The formula adds $\tmp{r}$ and $\Delta$, and subtracts the 2 values of $\fn{s}$, with about 106 bits, so "
         r"that it keeps full precision next to a root close to the flat maximum at 0.",
     )
     param_conditions = (

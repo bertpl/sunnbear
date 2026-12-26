@@ -49,7 +49,7 @@ class ModifiedChapraCanale2015EquationPt23(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, g: float, m: float, v: float, t: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``(g*m/y)*(-expm1(-(y/m)*t)) - v``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``(g*m/u)*(-expm1(-(u/m)*t)) - v``.
 
         Category 1 states the rule for ``c_scale``.
         """

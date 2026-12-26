@@ -14,8 +14,8 @@ from sunnbear._core.utils.math_functions import (
 )
 
 _MPMATH_DIGITS = 60
-# The difference of an Airy function's values at r + u and r, with |u| down to 2^-50, cancels about 15 digits of these 2
-# values, so the differences need more digits.
+# The difference of an Airy function's values at r + offset and r, with |offset| down to 2^-50, cancels about 15 digits
+# of these 2 values, so the differences need more digits.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 150
 # `airy_ai` and `airy_bi` call `math.exp`, whose errors differ between platforms; the bound leaves 3 ulps of margin
@@ -67,7 +67,7 @@ def test_airy_function_at_special_values(function, x, expected):
 
 
 # The ranges of r leave out the neighborhood of the extrema, where the derivative is close to 0 and the difference is no
-# longer proportional to u.
+# longer proportional to offset.
 @pytest.mark.parametrize(
     "function_difference, mpmath_function, r_low, r_high",
     [
@@ -79,7 +79,7 @@ def test_airy_function_at_special_values(function, x, expected):
 )
 def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_function, r_low, r_high):
     """Where the function sums the Taylor series, its result has a relative error of at most 1e-13 against mpmath, also
-    for a ``u`` many orders of magnitude below ``r``."""
+    for an ``offset`` many orders of magnitude below ``r``."""
     # --- arrange ----------------------
     rng = random.Random(r_low)
     arguments = []
@@ -90,9 +90,9 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
-        for u, r in arguments:
-            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(u)) - mpmath_function(mpmath.mpf(r))
-            assert abs(mpmath.mpf(function_difference(u, r)) - exact) <= 1e-13 * abs(exact), (u, r)
+        for offset, r in arguments:
+            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath_function(mpmath.mpf(r))
+            assert abs(mpmath.mpf(function_difference(offset, r)) - exact) <= 1e-13 * abs(exact), (offset, r)
 
 
 @pytest.mark.parametrize(
@@ -104,17 +104,17 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
 )
 @pytest.mark.parametrize("m", [1, 3, 6])
 def test_function_of_sum_keeps_its_relative_accuracy_next_to_a_zero(function_of_sum, mpmath_function, mpmath_zero, m):
-    """With ``r`` the float64 nearest to a zero, ``F(r + u)`` is within 1e-11 of mpmath's, relatively, for ``|u|`` from
-    2^-44 to 1."""
+    """With ``r`` the float64 nearest to a zero, ``F(r + offset)`` is within 1e-11 of mpmath's, relatively, for
+    ``|offset|`` from 2^-44 to 1."""
     # --- arrange ----------------------
     r = float(mpmath_zero(m))
     offsets = [sign * 2.0**-k for k in range(45) for sign in (-1.0, 1.0)]
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        for u in offsets:
-            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(u))
-            assert abs(mpmath.mpf(function_of_sum(u, r)) - exact) <= 1e-11 * abs(exact), u
+        for offset in offsets:
+            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset))
+            assert abs(mpmath.mpf(function_of_sum(offset, r)) - exact) <= 1e-11 * abs(exact), offset
 
 
 @pytest.mark.parametrize(
@@ -124,19 +124,21 @@ def test_function_of_sum_keeps_its_relative_accuracy_next_to_a_zero(function_of_
         pytest.param(airy_bi_difference, airy_bi_of_sum, airy_bi, id="bi"),
     ],
 )
-@pytest.mark.parametrize("u, r", [(0.0, 1.0), (0.25, 1.0), (3.0, -5.0), (20.0, 4.0), (-3.0, 2.0)])
-def test_difference_and_function_of_sum_agree_with_the_values(function_difference, function_of_sum, function, u, r):
-    """``F(r + u) - F(r)`` and ``F(r + u)`` agree with the values of ``F``, inside and outside the Taylor series'
-    range."""
-    assert function_difference(u, r) == pytest.approx(function(r + u) - function(r), rel=1e-13, abs=1e-15)
-    assert function_of_sum(u, r) == pytest.approx(function(r + u), rel=1e-13, abs=0.0)
+@pytest.mark.parametrize("offset, r", [(0.0, 1.0), (0.25, 1.0), (3.0, -5.0), (20.0, 4.0), (-3.0, 2.0)])
+def test_difference_and_function_of_sum_agree_with_the_values(
+    function_difference, function_of_sum, function, offset, r
+):
+    """``F(r + offset) - F(r)`` and ``F(r + offset)`` agree with the values of ``F``, inside and outside the Taylor
+    series' range."""
+    assert function_difference(offset, r) == pytest.approx(function(r + offset) - function(r), rel=1e-13, abs=1e-15)
+    assert function_of_sum(offset, r) == pytest.approx(function(r + offset), rel=1e-13, abs=0.0)
 
 
 @pytest.mark.parametrize("function", [airy_ai_difference, airy_bi_difference, airy_ai_of_sum, airy_bi_of_sum])
-@pytest.mark.parametrize("u, r", [(math.nan, 1.0), (0.5, math.nan), (-1.0, -11.0), (-0.2, -11.4)])
-def test_difference_and_function_of_sum_are_nan_for_nan_and_left_of_their_range(function, u, r):
-    """Each function is NaN where ``r`` or ``u`` is NaN, and where ``r + u`` lies below -11.5."""
-    assert math.isnan(function(u, r))
+@pytest.mark.parametrize("offset, r", [(math.nan, 1.0), (0.5, math.nan), (-1.0, -11.0), (-0.2, -11.4)])
+def test_difference_and_function_of_sum_are_nan_for_nan_and_left_of_their_range(function, offset, r):
+    """Each function is NaN where ``r`` or ``offset`` is NaN, and where ``r + offset`` lies below -11.5."""
+    assert math.isnan(function(offset, r))
 
 
 @pytest.mark.parametrize("function_difference", [airy_ai_difference, airy_bi_difference])

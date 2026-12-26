@@ -39,8 +39,8 @@ def test_formula_changes_sign_next_to_its_root(c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate that validation's bound-to-width
     check keeps is nonzero, with the same sign as at the bound on that side.
 
-    Next to a level crossing, the 2 values of ``J_nu`` differ by about ``J_nu'(r)*u``, with ``u`` the offset from the
-    root, so a plain difference of the 2 float64 values would be rounding noise on a band around the root.
+    Next to a level crossing, the 2 values of ``J_nu`` differ by about ``J_nu'(r)*offset``, with ``offset`` the offset
+    from the root, so a plain difference of the 2 float64 values would be rounding noise on a band around the root.
 
     At a zero, the root lies up to half the spacing of the floats from the zero of the table; the bound-to-width check
     ensures that ``2^-44`` of the width exceeds 2 such spacings.

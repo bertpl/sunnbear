@@ -1,4 +1,4 @@
-"""This formula is the beta CDF minus its value at the root, ``F(y) - F(r)``."""
+"""This formula is the beta CDF minus its value at the root, ``F(u) - F(r)``."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
@@ -7,6 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_in_two_ended_support,
@@ -25,7 +26,7 @@ from .helpers import TwoEndedRecipeKind
 
 
 class BetaCDF(Formula):
-    """`BetaCDF` is ``F(y) - F(r)``, with ``F(y) = I_y(alpha, beta)``, the CDF of the beta distribution on ``[0, 1]``.
+    """`BetaCDF` is ``F(u) - F(r)``, with ``F(u) = I_y(alpha, beta)``, the CDF of the beta distribution on ``[0, 1]``.
 
     ``I`` is the regularized incomplete beta function. The category's docstring describes the form and the other
     parameters.
@@ -38,9 +39,9 @@ class BetaCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with `beta_cdf_difference`, ``y`` the position of ``x`` on the support."""
-        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
-        return beta_cdf_difference(y, distance_to_upper_end, u, r, alpha, beta)
+        """Evaluate ``F(u) - F(r)`` with `beta_cdf_difference`, ``u`` the position of ``x`` on the support."""
+        u, distance_to_upper_end, offset = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
+        return beta_cdf_difference(u, distance_to_upper_end, offset, r, alpha, beta)
 
     def interval_bounds(self, alpha: float, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*(1 - r)]``."""
@@ -97,12 +98,12 @@ class BetaCDF(Formula):
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.5, "d2": 0.5}, x=0.6, c=0.1, expected=0.0
         ),
-        # F(0.5) - F(0.25) at alpha = beta = 1, the uniform CDF, at c = 0.25, where y = x*r/(r + c) = 1*0.25/0.5
+        # F(0.5) - F(0.25) at alpha = beta = 1, the uniform CDF, at c = 0.25, where u = x*r/(r + c) = 1*0.25/0.5
         FormulaTestCase.value(
             params={"alpha": 1.0, "beta": 1.0, "r": 0.25, "d1": 0.5, "d2": 0.5}, x=1.0, c=0.25, expected=0.25
         ),
-        # F(0.75) - F(0.5) = 0.75^2 - 0.5^2 at alpha = 2 and beta = 1, where F(y) = y^2, at c = -0.25, where
-        # y = 1 - (1 - x)*(1 - r)/(1 - r - c) = 1 - (1 - x)*0.5/0.75, at x = 0.625
+        # F(0.75) - F(0.5) = 0.75^2 - 0.5^2 at alpha = 2 and beta = 1, where F(u) = u^2, at c = -0.25, where
+        # u = 1 - (1 - x)*(1 - r)/(1 - r - c) = 1 - (1 - x)*0.5/0.75, at x = 0.625
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 1.0, "r": 0.5, "d1": 0.5, "d2": 0.5},
             x=0.625,
@@ -160,26 +161,26 @@ class BetaCDFPresentation(FormulaPresentation, formula=BetaCDF):
             r"\frac{1}{\mathrm{B}(\param{alpha}, \param{beta})} \int_0^{\x} t^{\param{alpha} - 1} "
             r"(1 - t)^{\param{beta} - 1} \, dt",
         ),
-        (r"\tmp{y}", position_in_two_ended_domain_latex("1")),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", position_in_two_ended_domain_latex("1")),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = interval_in_two_ended_support_latex("1")
     summary = (
         "The beta CDF on $[0, 1]$, whose slope at each end of the support is 0 or infinite, shifted down by its "
         "value at the root."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the beta distribution, the regularized incomplete beta function, with "
-        r"$\mathrm{B}$ the beta function.",
+        r"$\fn{F}$ is the CDF of the beta distribution, the regularized incomplete beta function, with $\mathrm{B}$ "
+        r"the beta function.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         CDF_SUPPORT_END_NOTE,
-        r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
-        r"mirror images in the upper half.",
-        r"A bound may lie on an end of the support even where the density has a pole there, because the CDF is "
-        r"finite at both ends.",
+        r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the mirror "
+        r"images in the upper half.",
+        r"A bound may lie on an end of the support even where the density has a pole there, because the CDF is finite "
+        r"at both ends.",
     )
     param_conditions = (
         r"$\param{alpha} > 0$ and $\param{beta} > 0$",

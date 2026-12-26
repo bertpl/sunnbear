@@ -23,12 +23,12 @@ from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS, POLE_OFFSET
 
 
 class LogGammaFunction(Formula):
-    """`LogGammaFunction` is ``F(y) - F(r)`` with ``F(y) = ln|Gamma(y)|``, on an interval bounded by an extremum.
+    """`LogGammaFunction` is ``F(u) - F(r)`` with ``F(u) = ln|Gamma(u)|``, on an interval bounded by an extremum.
 
     ``F`` rises to infinity at each pole of the gamma function, at 0 and at every negative integer. Between 2
     neighboring poles, and right of 0, ``F`` is convex, with its minimum at an extremum ``e_n`` of the gamma function.
 
-    For a large ``y``, ``F`` grows a little faster than a line.
+    For a large ``u``, ``F`` grows a little faster than a line.
 
     The parameters ``n``, ``d`` and ``width`` are those of `GammaFunction`:
 
@@ -43,14 +43,14 @@ class LogGammaFunction(Formula):
     A tuple is valid only when the interval holds the root and exactly ``m`` poles, and the value of ``F`` at the bound
     that is an extremum lies below the level ``F(r)``. With ``m = 0``, the root at ``r`` is then the only one.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is ``x - c``, unless that shift would move a neighboring pole toward
-    the root; ``y`` is then x, stretched about that pole.
+    ``c`` moves the root to ``x = r + c``. ``u`` is ``x - c``, unless that shift would move a neighboring pole toward
+    the root; ``u`` is then x, stretched about that pole.
 
     With ``m = 0``, no pole therefore comes closer to the interval. A pole that entered the interval would add roots
     without changing the signs at the bounds, because ``F`` rises to infinity on both sides of a pole.
 
     The poles lie `POLE_OFFSET` right of the integers, so that the function is finite at every x: the formula computes
-    ``F(y)`` as ``ln|Gamma(y - POLE_OFFSET)|``.
+    ``F(u)`` as ``ln|Gamma(u - POLE_OFFSET)|``.
 
     The 2 values of ``F`` are subtracted as double-doubles, because they nearly cancel next to a root close to an
     extremum.
@@ -67,20 +67,20 @@ class LogGammaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, d: float, width: float) -> float:
-        """Evaluate ``F(y) - F(r)`` at ``r = e_n + d``."""
+        """Evaluate ``F(u) - F(r)`` at ``r = e_n + d``."""
         r = EXTREMUM_LOCATIONS[int(n)] + d
         # the function is stretched about its pole at -n for c > 0, and about its pole at 1 - n, if n > 0, for c < 0
         if n == 0.0:
             upper_end = math.inf
         else:
             upper_end = 1.0
-        _, _, u = shifted_or_stretched_position_and_offsets(x + n, c, r + n, upper_end)
-        # u is the offset of y from r, so y = r + u. y is never on a moved pole:
+        _, _, offset = shifted_or_stretched_position_and_offsets(x + n, c, r + n, upper_end)
+        # offset is the offset of u from r, so u = r + offset. u is never on a moved pole:
         #
-        # - the interval holds poles only for m > 0, and r is then above 1.46;
-        # - next to a pole, y is at most about 0, so |u| is above 1;
-        # - a float64 above 1 in magnitude is a multiple of 2^-52, so r, u and their sum y are, and a moved pole is not.
-        log_gamma_at_y = dd_log_abs_gamma(dd_sub(two_sum(r, u), POLE_OFFSET))
+        # - the interval holds poles only for m > 0, and r is then above 1.46; - next to a pole, u is at most about 0,
+        # so |offset| is above 1; - a float64 above 1 in magnitude is a multiple of 2^-52, so r, offset and their sum u
+        # are, and a moved pole is not.
+        log_gamma_at_y = dd_log_abs_gamma(dd_sub(two_sum(r, offset), POLE_OFFSET))
         log_gamma_at_r = dd_log_abs_gamma(dd_sub(DoubleDouble(r, 0.0), POLE_OFFSET))
         return dd_sub(log_gamma_at_y, log_gamma_at_r).hi
 
@@ -206,7 +206,7 @@ class LogGammaFunction(Formula):
             expected=math.log(3.0),
             rtol=1e-15,
         ),
-        # c = -1 shifts x, so x = 3 is y = 4
+        # c = -1 shifts x, so x = 3 is u = 4
         FormulaTestCase.value(
             params={"n": 0.0, "m": 0.0, "d": 3.0 - EXTREMUM_LOCATIONS[0], "width": 4.0},
             x=3.0,
@@ -214,7 +214,7 @@ class LogGammaFunction(Formula):
             expected=math.log(3.0),
             rtol=1e-15,
         ),
-        # c = 1 stretches x about the pole at 0 by the factor 3/4, so x = 16/3 is y = 4
+        # c = 1 stretches x about the pole at 0 by the factor 3/4, so x = 16/3 is u = 4
         FormulaTestCase.value(
             params={"n": 0.0, "m": 0.0, "d": 3.0 - EXTREMUM_LOCATIONS[0], "width": 4.0},
             x=16.0 / 3.0,
@@ -223,7 +223,7 @@ class LogGammaFunction(Formula):
             rtol=1e-14,
         ),
         # with the root at -1/4 = e_1 + d, c = -1/4 stretches x about the pole at 0 by the factor 1/2, so x = -1 is
-        # y = -1/2; Gamma(-1/2) = -2*sqrt(pi), and Gamma(-1/4) = -4.9016...
+        # u = -1/2; Gamma(-1/2) = -2*sqrt(pi), and Gamma(-1/4) = -4.9016...
         FormulaTestCase.value(
             params={"n": 1.0, "m": 0.0, "d": -0.25 - EXTREMUM_LOCATIONS[1], "width": 0.375},
             x=-1.0,
@@ -301,21 +301,17 @@ class LogGammaFunctionPresentation(FormulaPresentation, formula=LogGammaFunction
     )
     definitions = (
         (r"\tmp{\delta}", r"2^{-60} + 2^{-120}"),
+        (r"\fn{F}(\x)", r"\ln\left(\left|\Gamma(\x - \tmp{\delta})\right|\right)"),
         (r"\tmp{r}", r"\xi_{\param{n}} + \param{d}"),
         (
-            r"\tmp{y}",
+            r"\tmp{u}",
             r"\begin{cases} \frac{\tmp{r} + \param{n}}{\tmp{r} + \param{n} + \c} (\x + \param{n}) - \param{n} & "
             r"\text{for}\: \c > 0 \\ 1 - \param{n} - \frac{1 - \param{n} - \tmp{r}}{1 - \param{n} - \tmp{r} - \c} "
             r"(1 - \param{n} - \x) & \text{for}\: \c < 0 \text{ and } \param{n} > 0 \\ \x - \c & \text{otherwise} "
             r"\end{cases}",
         ),
-        (
-            r"\fn{F_r}(\x)",
-            r"\ln\left(\left|\Gamma(\x - \tmp{\delta})\right|\right) - "
-            r"\ln\left(\left|\Gamma(\tmp{r} - \tmp{\delta})\right|\right)",
-        ),
     )
-    expression = r"\fn{F_r}(\tmp{y})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\tmp{r})"
     interval = (
         r"\begin{cases} [\xi_{\param{m}}, \xi_{\param{n}} + \param{width}] & \text{if } \param{m} > 0 \\ "
         r"[\xi_{\param{n}}, \xi_{\param{n}} + \param{width}] & \text{if } \param{m} = 0 \text{ and } \param{d} > 0 \\ "
@@ -328,15 +324,15 @@ class LogGammaFunctionPresentation(FormulaPresentation, formula=LogGammaFunction
     )
     notes = (
         r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, and of a minimum of "
-        r"$\ln\left(|\Gamma|\right)$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, "
-        r"$\xi_2 = -1.5735$, $\xi_3 = -2.6107$ and so on, 1 between each 2 poles.",
+        r"$\ln\left(|\Gamma|\right)$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, $\xi_2 = "
+        r"-1.5735$, $\xi_3 = -2.6107$ and so on, 1 between each 2 poles.",
         root_moves_by_c_note(r"\tmp{r}"),
         r"Where a shift by $\c$ would move a neighboring pole toward the root, $\x$ is stretched about that pole "
         r"instead. $\ln\left(|\Gamma|\right)$ rises to infinity on both sides of a pole, so a pole that enters the "
-        "interval would add roots without changing the signs at the bounds.",
+        r"interval would add roots without changing the signs at the bounds.",
         r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$.",
         r"The 2 logarithms are computed and subtracted with about 75 bits, so that $f$ keeps full precision next to a "
-        "root close to an extremum.",
+        r"root close to an extremum.",
     )
     param_conditions = (
         r"$\param{n}$ and $\param{m}$ are integers from 0 to 16",

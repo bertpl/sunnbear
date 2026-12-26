@@ -1,4 +1,4 @@
-"""This formula is the modified Bessel function of the 1st kind, minus its value at the root: ``I_nu(y) - I_nu(r)``."""
+"""This formula is the modified Bessel function of the 1st kind, minus its value at the root: ``I_nu(u) - I_nu(r)``."""
 
 import math
 
@@ -33,18 +33,18 @@ _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ModifiedBesselFunctionOfTheFirstKind(Formula):
-    """`ModifiedBesselFunctionOfTheFirstKind` is ``I_nu(y) - I_nu(r)`` on ``[0, b]``.
+    """`ModifiedBesselFunctionOfTheFirstKind` is ``I_nu(u) - I_nu(r)`` on ``[0, b]``.
 
     ``I_nu`` is the modified Bessel function of the 1st kind of the real order ``nu``. Unlike the Bessel function of the
-    1st kind, it does not oscillate. ``I_nu`` always increases: it starts as ``(y/2)^nu/Gamma(nu + 1)``, and grows as
-    ``exp(y)/sqrt(2*pi*y)`` for a large ``y``.
+    1st kind, it does not oscillate. ``I_nu`` always increases: it starts as ``(u/2)^nu/Gamma(nu + 1)``, and grows as
+    ``exp(u)/sqrt(2*pi*u)`` for a large ``u``.
 
     - ``nu`` is the order, from 0 to 100. The higher it is, the flatter the function's start.
     - ``r`` is the root at ``c = 0``.
     - ``b`` is the upper bound of the interval, above ``r``.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
-    that ``y`` is never negative; `shifted_or_stretched_position_and_offsets` computes ``y``.
+    ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
+    that ``u`` is never negative; `shifted_or_stretched_position_and_offsets` computes ``u``.
 
     `bessel_iv_difference` computes the difference, with full precision next to the root.
 
@@ -60,9 +60,9 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, b: float) -> float:
-        """Evaluate ``I_nu(y) - I_nu(r)``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        return bessel_iv_difference(nu, y, u, r)
+        """Evaluate ``I_nu(u) - I_nu(r)``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        return bessel_iv_difference(nu, u, offset, r)
 
     def interval_bounds(self, nu: float, r: float, b: float) -> tuple[float, float]:
         """Return the interval ``[0, b]``."""
@@ -127,7 +127,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
             expected=math.sqrt(2.0 / math.pi) * (0.5 * math.sinh(4.0) - math.sinh(1.0)),
             rtol=1e-14,
         ),
-        # c = 1 stretches x about 0 by the factor 1/2, so x = 8 is y = 4
+        # c = 1 stretches x about 0 by the factor 1/2, so x = 8 is u = 4
         FormulaTestCase.value(params={"nu": 0.5, "r": 1.0, "b": 8.0}, x=2.0, c=1.0, expected=0.0),
         FormulaTestCase.value(
             params={"nu": 0.5, "r": 1.0, "b": 8.0},
@@ -162,12 +162,8 @@ class ModifiedBesselFunctionOfTheFirstKindPresentation(
         ParamPresentation("r", latex_symbol="r", meaning=r"The location of the root at $\c = 0$."),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\fn{F_r}(\x)", r"I_{\param{nu}}(\x) - I_{\param{nu}}(\param{r})"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-    )
-    expression = r"\fn{F_r}(\tmp{y})"
+    definitions = ((r"\tmp{u}", HALF_LINE_POSITION_LATEX),)
+    expression = r"I_{\param{nu}}(\tmp{u}) - I_{\param{nu}}(\param{r})"
     interval = r"[0, \param{b}]"
     summary = (
         "The modified Bessel function of the 1st kind of a real order, minus a level, with 1 root. The function starts "
@@ -176,15 +172,15 @@ class ModifiedBesselFunctionOfTheFirstKindPresentation(
     notes = (
         r"$I_{\param{nu}}$ is the modified Bessel function of the 1st kind of order $\param{nu}$. Unlike the Bessel "
         r"function of the 1st kind, it does not oscillate. Next to 0, it is about "
-        r"$\left(\frac{\x}{2}\right)^{\param{nu}} / \Gamma(\param{nu} + 1)$, and for a large $\x$ "
-        r"about $\frac{e^{\x}}{\sqrt{2 \pi \x}}$.",
+        r"$\left(\frac{\x}{2}\right)^{\param{nu}} / \Gamma(\param{nu} + 1)$, and for a large $\x$ about "
+        r"$\frac{e^{\x}}{\sqrt{2 \pi \x}}$.",
         shifts_or_stretches_x_note(),
         root_moves_by_c_note(r"\param{r}"),
-        r"Next to the root, $\fn{F_r}(\tmp{y})$ is computed as the Taylor series of $I_{\param{nu}}$ in powers of "
-        r"$\tmp{u}$, without its constant term, so that the difference keeps full precision there.",
         shifted_or_stretched_position_and_offsets_note(),
+        r"Next to the root, $f$ is computed as the Taylor series of $I_{\param{nu}}$ in powers of $\Delta$, without "
+        r"its constant term, so that it keeps full precision there.",
         r"The recipes take no order above 50, because the difficulty of the test problems hardly rises beyond an order "
-        "of about 40.",
+        r"of about 40.",
     )
     param_conditions = (
         r"$0 \le \param{nu} \le 100$",

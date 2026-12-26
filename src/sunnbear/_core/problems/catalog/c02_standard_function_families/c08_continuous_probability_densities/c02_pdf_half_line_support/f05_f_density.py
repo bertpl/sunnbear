@@ -1,4 +1,4 @@
-"""This formula is the F density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the F density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -30,10 +31,10 @@ from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSI
 
 
 class FDensity(Formula):
-    """`FDensity` is ``p(y) - p(r)``, with ``p(y) = y^(nu1/2 - 1)*(1 + nu1*y/nu2)^(-(nu1 + nu2)/2)``, the F density.
+    """`FDensity` is ``p(u) - p(r)``, with ``p(u) = u^(nu1/2 - 1)*(1 + nu1*u/nu2)^(-(nu1 + nu2)/2)``, the F density.
 
     ``nu1`` and ``nu2`` are the degrees of freedom of the numerator and the denominator: next to the support's end,
-    ``p`` behaves as ``y^(nu1/2 - 1)``, a pole for ``nu1 < 2``, and its tail falls as ``y^(-nu2/2 - 1)``. The category's
+    ``p`` behaves as ``u^(nu1/2 - 1)``, a pole for ``nu1 < 2``, and its tail falls as ``u^(-nu2/2 - 1)``. The category's
     docstring describes the form and the other parameters.
     """
 
@@ -44,18 +45,18 @@ class FDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = f_distribution_log_density(r, nu1, nu2)
-        if 0.0 < y < math.inf:
+        if 0.0 < u < math.inf:
             return density_difference(
                 log_density_at_root,
-                f_distribution_log_density(y, nu1, nu2),
-                f_distribution_log_density_ratio(y, u, r, nu1, nu2),
+                f_distribution_log_density(u, nu1, nu2),
+                f_distribution_log_density_ratio(u, offset, r, nu1, nu2),
             )
         else:
-            # p tends to 0 at y = inf, which y reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, power_limit_at_end(0.5 * nu1 - 1.0), log_density_at_root)
+            # p tends to 0 at u = inf, which u reaches when x - c overflows
+            return density_difference_off_support(u == 0.0, power_limit_at_end(0.5 * nu1 - 1.0), log_density_at_root)
 
     def interval_bounds(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -101,7 +102,7 @@ class FDensity(Formula):
         FormulaTestCase.value(
             params={"nu1": 4.0, "nu2": 4.0, "r": 0.5, "d1": 0.5, "d2": 1.0}, x=1.0, c=0.5, expected=0.0
         ),
-        # p(2) - p(1) = 2/3^4 - 1/2^4, at c = 1, where y = x*r/(r + c) = 4/2
+        # p(2) - p(1) = 2/3^4 - 1/2^4, at c = 1, where u = x*r/(r + c) = 4/2
         FormulaTestCase.value(
             params={"nu1": 4.0, "nu2": 4.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=4.0,
@@ -109,7 +110,7 @@ class FDensity(Formula):
             expected=2.0 / 81.0 - 1.0 / 16.0,
             rtol=1e-14,
         ),
-        # p(3) - p(1) = 3/4^4 - 1/2^4, at c = -1, where y = x - c
+        # p(3) - p(1) = 3/4^4 - 1/2^4, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"nu1": 4.0, "nu2": 4.0, "r": 1.0, "d1": 0.5, "d2": 3.0},
             x=2.0,
@@ -158,37 +159,33 @@ class FDensityPresentation(FormulaPresentation, formula=FDensity):
             r"\x^{\param{nu1}/2 - 1} \left(1 + \frac{\param{nu1} \x}{\param{nu2}}\right)^{-(\param{nu1} + "
             r"\param{nu2})/2}",
         ),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"\left(\frac{\param{nu1}}{2} - 1\right) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - "
-            r"\frac{\param{nu1} + \param{nu2}}{2} \ln\left(1 + \frac{\param{nu1} \tmp{u}}{\param{nu2} + "
-            r"\param{nu1} \param{r}}\right)",
-        ),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The F density, a pole, a falling curve or a skewed bell by its degrees of freedom, each with a power "
         r"tail, shifted down by its value at the root."
     )
     notes = (
-        r"$\fn{p}$ is the density of the F distribution without its normalizing constant "
-        r"$(\param{nu1} / \param{nu2})^{\param{nu1}/2} / \mathrm{B}(\param{nu1}/2, \param{nu2}/2)$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the F distribution without its normalizing constant $(\param{nu1} / "
+        r"\param{nu2})^{\param{nu1}/2} / \mathrm{B}(\param{nu1}/2, \param{nu2}/2)$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"\left(\frac{\param{nu1}}{2} - 1\right) \ln\left(1 + \frac{\Delta}{\param{r}}\right) - \frac{\param{nu1} "
+            r"+ \param{nu2}}{2} \ln\left(1 + \frac{\param{nu1} \Delta}{\param{nu2} + \param{nu1} \param{r}}\right)"
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"$\tmp{D}$ equals $(\param{nu1}/2 - 1) \ln(\tmp{y} / \param{r}) - (\param{nu1} + \param{nu2})/2 "
-        r"\ln((\param{nu2} + \param{nu1} \tmp{y}) / (\param{nu2} + \param{nu1} \param{r}))$; the 2nd ratio is "
-        r"written as $1 + \param{nu1} \tmp{u} / (\param{nu2} + \param{nu1} \param{r})$, which keeps full precision "
-        r"next to the root.",
-        r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and "
-        r"$d_2$; this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
+        r"$D$ equals $(\param{nu1}/2 - 1) \ln(\tmp{u} / \param{r}) - (\param{nu1} + \param{nu2})/2 \ln((\param{nu2} + "
+        r"\param{nu1} \tmp{u}) / (\param{nu2} + \param{nu1} \param{r}))$; the 2nd ratio is written as $1 + \param{nu1} "
+        r"\Delta / (\param{nu2} + \param{nu1} \param{r})$, which keeps full precision next to the root.",
+        r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and $d_2$; "
+        r"this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
         r"The beta prime density is this density on a scaled $\x$-axis, with exponents $\param{nu1}/2$ and "
-        r"$\param{nu2}/2$; the beta prime density has no formula of its own, since its non-integer exponents add "
-        r"no variety that the gamma, Weibull and log-logistic densities lack.",
+        r"$\param{nu2}/2$; the beta prime density has no formula of its own, since its non-integer exponents add no "
+        r"variety that the gamma, Weibull and log-logistic densities lack.",
     )
     param_conditions = (
         r"$\param{nu1} > 0$ and $\param{nu2} > 0$",

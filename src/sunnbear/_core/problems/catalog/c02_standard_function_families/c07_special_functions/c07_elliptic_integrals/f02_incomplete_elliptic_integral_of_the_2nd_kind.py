@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -190,9 +190,8 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
     definitions = (
         (r"\fn{E}(\x)", r"\int_0^{\x} \sqrt{\cos^2(t) + \param{m1} \sin^2(t)} \, dt"),
         (r"\tmp{r}", r"\frac{\param{n} \pi}{2} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
     )
-    expression = r"\fn{E}(\tmp{r} + \tmp{u}) - \fn{E}(\tmp{r})"
+    expression = r"\fn{E}(\x - \c) - \fn{E}(\tmp{r})"
     interval = (
         r"\left[\frac{\param{n} \pi}{2} + \param{d} - \param{d1}, "
         r"\frac{\param{n} \pi}{2} + \param{d} + \param{d2}\right]"
@@ -202,9 +201,10 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
         "function is nearly flat, next to such a point, or halfway between 2 of them."
     )
     notes = (
-        r"$\fn{E}$ is the incomplete elliptic integral of the 2nd kind with the parameter $m = 1 - \param{m1}$, "
-        r"whose integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. $\fn{E}$ has a flat point at each odd "
-        r"multiple of $\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
+        r"$\fn{E}$ is the incomplete elliptic integral of the 2nd kind with the parameter $m = 1 - \param{m1}$, whose "
+        r"integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. $\fn{E}$ has a flat point at each odd multiple of "
+        r"$\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\fn{E}$ about $\tmp{r}$ without its constant term "
         r"$\fn{E}(\tmp{r})$, so that it keeps full precision there.",

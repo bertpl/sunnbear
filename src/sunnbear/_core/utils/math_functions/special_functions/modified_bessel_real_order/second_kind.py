@@ -83,12 +83,12 @@ def bessel_kv(nu: float, x: float) -> float:
 
 
 @numba.njit
-def bessel_kv_difference(nu: float, y: float, u: float, r: float) -> float:
+def bessel_kv_difference(nu: float, y: float, offset: float, r: float) -> float:
     """Return ``K_nu(y) - K_nu(r)`` for ``y >= 0`` and ``r > 0``, with full precision next to ``y = r``.
 
-    `u` is ``y - r``, which the caller computes with full precision next to ``y = r``. Next to ``y = r``, the function
-    sums the Taylor series of ``K_nu`` about ``r``, without its constant term; elsewhere, it subtracts the 2 values of
-    ``K_nu``.
+    `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``. Next to ``y = r``, the
+    function sums the Taylor series of ``K_nu`` about ``r``, without its constant term; elsewhere, it subtracts the 2
+    values of ``K_nu``.
 
     The subtraction loses precision, up to about 2 digits, only for an order close to 0 where ``y`` and ``r`` are both
     far below 1, because ``K_nu`` then changes as slowly as ``-ln(x)``, so the 2 values partly cancel.
@@ -98,10 +98,10 @@ def bessel_kv_difference(nu: float, y: float, u: float, r: float) -> float:
     """
     if not (0.0 <= nu <= LARGEST_ORDER and r > 0.0):
         return math.nan
-    elif is_within_taylor_series_range(nu, u, r):
+    elif is_within_taylor_series_range(nu, offset, r):
         value_at_r, value_of_next_order_at_r = _bessel_kv_and_kv_of_next_order(nu, r)
         derivative_at_r = nu / r * value_at_r - value_of_next_order_at_r  # DLMF 10.29.2
-        return difference_by_taylor_series(nu, u, r, value_at_r, derivative_at_r)
+        return difference_by_taylor_series(nu, offset, r, value_at_r, derivative_at_r)
     else:
         return bessel_kv(nu, y) - bessel_kv(nu, r)
 

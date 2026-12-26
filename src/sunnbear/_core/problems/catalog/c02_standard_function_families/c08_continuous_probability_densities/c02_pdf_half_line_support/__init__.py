@@ -1,4 +1,4 @@
-"""This category holds the probability densities whose support is the half-line ``y > 0``.
+"""This category holds the probability densities whose support is the half-line ``u > 0``.
 
 Each formula takes the root at ``r > 0``, and its recipes split on where the lower bound lies: on the support's end,
 ``d1 = 1``, or inside the support, ``d1 < 1``. A bound on the end is valid only where the density has no pole there.

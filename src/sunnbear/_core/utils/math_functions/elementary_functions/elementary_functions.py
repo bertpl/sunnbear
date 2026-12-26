@@ -213,15 +213,15 @@ def argument_minus_sine(x: float) -> float:
 
 
 @numba.njit
-def log_position_ratio(y: float, u: float, r: float) -> float:
+def log_position_ratio(y: float, offset: float, r: float) -> float:
     """Return ``log(y/r)`` for 2 positive positions ``y`` and ``r`` on an axis, with full precision next to ``y = r``.
 
-    `u` is ``y - r``, which the caller computes with full precision next to ``y = r``. Within ``|u| <= r/2`` the
-    function returns ``log1p(u/r)``; further out, ``y`` and ``r`` differ by at least a factor 3/2, and
-    ``log(y) - log(r)`` loses at most a few bits.
+    `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``. Within ``|offset| <= r/2``
+    the function returns ``log1p(offset/r)``; further out, ``y`` and ``r`` differ by at least a factor 3/2, and ``log(y)
+    - log(r)`` loses at most a few bits.
     """
-    if abs(u) <= 0.5 * r:
-        return math.log1p(u / r)
+    if abs(offset) <= 0.5 * r:
+        return math.log1p(offset / r)
     else:
         return math.log(y) - math.log(r)
 

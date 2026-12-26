@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -27,7 +28,7 @@ from .helpers import CIRCLE_NOTE, circle_recipes
 class WrappedCauchyCDF(Formula):
     """`WrappedCauchyCDF` is ``F(x - c) - F(r)``, with ``F`` the wrapped Cauchy CDF on ``[-pi, pi]``.
 
-    ``F(y) = 1/2 + atan(tan(y/2)/tanh(gamma/2))/pi``, with ``gamma`` the scale of the Cauchy distribution wrapped around
+    ``F(u) = 1/2 + atan(tan(u/2)/tanh(gamma/2))/pi``, with ``gamma`` the scale of the Cauchy distribution wrapped around
     the circle. ``F`` is 0 below ``-pi`` and 1 above ``pi``. The category's docstring
     describes the form and the other parameters.
     """
@@ -39,7 +40,7 @@ class WrappedCauchyCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with `wrapped_cauchy_cdf_difference`, ``u = x - c - r``."""
+        """Evaluate ``F(r + offset) - F(r)`` with `wrapped_cauchy_cdf_difference`, ``offset = x - c - r``."""
         return wrapped_cauchy_cdf_difference(offset_from_root(x, c, r), r, gamma)
 
     def interval_bounds(self, gamma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -126,22 +127,22 @@ class WrappedCauchyCDFPresentation(FormulaPresentation, formula=WrappedCauchyCDF
             r"\fn{F}(\x)",
             r"\frac{1}{2} + \frac{1}{\pi} \arctan\left(\frac{\tan(\x / 2)}{\tanh(\param{gamma} / 2)}\right)",
         ),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The wrapped Cauchy CDF on $[-\pi, \pi]$, which has heavy tails and steepens around its median at 0 as its "
         "scale shrinks, shifted down by its value at the root, which lies left of the median."
     )
     notes = (
-        r"$\fn{F}$ is the CDF of the wrapped Cauchy distribution, the Cauchy distribution wrapped around a circle, "
-        r"for $-\pi \le \x \le \pi$.",
-        r"The code computes the difference of the 2 values of $\arctan$ as 1 angle, from the identity "
-        r"$\arctan(A) - \arctan(B) = \operatorname{atan2}(A - B, 1 + A B)$, with both arguments multiplied by "
-        r"$\cos((\param{r} + \tmp{u}) / 2) \cos(\param{r} / 2)$; $A - B$ then becomes a multiple of "
-        r"$\sin(\tmp{u} / 2)$, so that $f$ keeps full precision next to the root.",
+        r"$\fn{F}$ is the CDF of the wrapped Cauchy distribution, the Cauchy distribution wrapped around a circle, for "
+        r"$-\pi \le \x \le \pi$.",
+        ROOT_MOVES_BY_C_NOTE,
         OFFSET_FROM_ROOT_NOTE,
+        r"The code computes the difference of the 2 values of $\arctan$ as 1 angle, from the identity $\arctan(A) - "
+        r"\arctan(B) = \operatorname{atan2}(A - B, 1 + A B)$, with both arguments multiplied by $\cos((\param{r} + "
+        r"\Delta) / 2) \cos(\param{r} / 2)$; $A - B$ then becomes a multiple of $\sin(\Delta / 2)$, so that $f$ keeps "
+        r"full precision next to the root.",
         CIRCLE_NOTE,
         CDF_SUPPORT_END_NOTE,
     )

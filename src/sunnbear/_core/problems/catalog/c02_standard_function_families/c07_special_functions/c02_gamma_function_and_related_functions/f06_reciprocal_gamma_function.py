@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -187,7 +188,7 @@ class ReciprocalGammaFunctionPresentation(FormulaPresentation, formula=Reciproca
         "than any exponential to a flat tail."
     )
     notes = (
-        r"$\c$ shifts the curve along $\x$, so every root moves by $\c$ and stays the same point of the curve.",
+        every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and the level is subtracted from a value of "
         r"$\frac{1}{\Gamma}$ with about 75 correct bits, so that $f$ keeps full precision next to every root.",
     )

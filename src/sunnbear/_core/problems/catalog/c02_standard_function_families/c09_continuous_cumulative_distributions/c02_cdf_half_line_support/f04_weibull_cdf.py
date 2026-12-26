@@ -1,4 +1,4 @@
-"""This formula is the Weibull CDF minus its value at the root, ``F(y) - F(r)``, with ``F(y) = 1 - exp(-y^k)``."""
+"""This formula is the Weibull CDF minus its value at the root, ``F(u) - F(r)``, with ``F(u) = 1 - exp(-u^k)``."""
 
 import math
 
@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -31,9 +32,9 @@ from .helpers import HARDER_WHEN_WIDER_OR_STEEPER_REMARK, HalfLineRecipeSpec, ha
 
 
 class WeibullCDF(Formula):
-    """`WeibullCDF` is ``F(y) - F(r)``, with ``F(y) = 1 - exp(-y^k)``, the Weibull CDF.
+    """`WeibullCDF` is ``F(u) - F(r)``, with ``F(u) = 1 - exp(-u^k)``, the Weibull CDF.
 
-    ``k`` is the shape. ``F(y) - F(r)`` is computed by an exact identity, ``exp(-r^k)*(1 - exp(-(y^k - r^k)))``, in
+    ``k`` is the shape. ``F(u) - F(r)`` is computed by an exact identity, ``exp(-r^k)*(1 - exp(-(u^k - r^k)))``, in
     which no 2 nearly equal values are subtracted. A valid tuple's density of at least ``2^-1000`` at the root keeps
     ``r^k`` below about 705, so the identity does not overflow below the root. The docstring of the category "Continuous
     cumulative distributions" describes the form and the other parameters.
@@ -46,14 +47,14 @@ class WeibullCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with the CDF difference.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return weibull_cdf_difference(y, u, r, k)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return weibull_cdf_difference(u, offset, r, k)
+        elif u <= 0.0:
             return -weibull_cdf(r, k)
         else:
             return weibull_cdf_complement(r, k)
@@ -105,7 +106,7 @@ class WeibullCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"k": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root
-        # F(2) - F(1) = e^-1 - e^-4 at k = 2, at c = 1, where y = x*r/(r + c) = 4*1/2
+        # F(2) - F(1) = e^-1 - e^-4 at k = 2, at c = 1, where u = x*r/(r + c) = 4*1/2
         FormulaTestCase.value(
             params={"k": 2.0, "r": 1.0, "d1": 0.5, "d2": 2.0},
             x=4.0,
@@ -141,10 +142,9 @@ class WeibullCDFPresentation(FormulaPresentation, formula=WeibullCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"1 - e^{-\x^{\param{k}}}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The Weibull CDF, which starts as a power of $\x$ and steepens around 1 as its shape parameter grows, "
@@ -152,13 +152,14 @@ class WeibullCDFPresentation(FormulaPresentation, formula=WeibullCDF):
     )
     notes = (
         r"$\fn{F}$ is the CDF of the Weibull distribution with scale 1.",
-        r"The expression equals $$e^{-\param{r}^{\param{k}}} \left(1 - e^{-(\tmp{y}^{\param{k}} - "
-        r"\param{r}^{\param{k}})}\right),$$ in which no 2 nearly equal values are subtracted. "
-        r"$\tmp{y}^{\param{k}} - \param{r}^{\param{k}}$ is written as $\param{r}^{\param{k}} "
-        r"(e^{\param{k} v} - 1)$, with $v = \ln(1 + \tmp{u} / \param{r})$, which keeps full precision "
-        r"next to the root; where $\param{k} v > \ln(2)$, the 2 powers are subtracted.",
+        ROOT_MOVES_BY_C_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        r"$f$ is computed as $$e^{-\param{r}^{\param{k}}} \left(1 - e^{-(\tmp{u}^{\param{k}} - "
+        r"\param{r}^{\param{k}})}\right),$$ in which no 2 nearly equal values are subtracted. $\tmp{u}^{\param{k}} - "
+        r"\param{r}^{\param{k}}$ is written as $\param{r}^{\param{k}} (e^{\param{k} v} - 1)$, with $v = \ln(1 + \Delta "
+        r"/ \param{r})$, which keeps full precision next to the root; where $\param{k} v > \ln(2)$, the 2 powers are "
+        r"subtracted.",
         CDF_SUPPORT_END_NOTE,
         r"Named cases on the axis of $\param{k}$: the exponential CDF at $\param{k} = 1$, the Rayleigh CDF at "
         r"$\param{k} = 2$.",

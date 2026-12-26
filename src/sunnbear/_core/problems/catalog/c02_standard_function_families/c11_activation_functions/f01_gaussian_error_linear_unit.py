@@ -110,29 +110,24 @@ class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianE
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{y_r}", r"-\param{x0}"),
-    )
-    expression = (
-        r"\tmp{u} \normalcdf{\tmp{y_r} + \tmp{u}} + \tmp{y_r} \left(\normalcdf{\tmp{y_r} + \tmp{u}} - "
-        r"\normalcdf{\tmp{y_r}}\right)"
-    )
+    definitions = ((r"\fn{\mathrm{GELU}}(\x)", r"\x \normalcdf{\x}"),)
+    expression = r"\fn{\mathrm{GELU}}(\x - \c - \param{x0}) - \fn{\mathrm{GELU}}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"The Gaussian error linear unit, a line on the right and a Gaussian tail with a shallow minimum on the "
         r"left, with the root on the line, in the tail or at the origin."
     )
     notes = (
-        r"The expression equals $$\operatorname{GELU}(\tmp{u} - \param{x0}) - \operatorname{GELU}(-\param{x0}),"
-        r"$$ with $\operatorname{GELU}(\x) = \x \normalcdf{\x}$.",
-        r"Next to the root, $\normalcdf{\tmp{y_r} + \tmp{u}}$ and $\normalcdf{\tmp{y_r}}$ are nearly equal, and "
-        r"subtracting them would lose every digit. Their difference is computed in 1 of 2 ways.",
-        r"Where $|\tmp{u}| (|\tmp{y_r}| + |\tmp{u}|) \le 1$, it is the integral of the normal density over "
-        r"$[\tmp{y_r}, \tmp{y_r} + \tmp{u}]$, by a 12-point Gauss-Legendre quadrature.",
-        r"Elsewhere, it is the difference of the tail on the side of $\tmp{y_r}$ at $\tmp{y_r}$ and at $\tmp{y_r} + "
-        r"\tmp{u}$, where the tail is $\normalcdf{\x}$ for a negative $\tmp{y_r}$ and $1 - \normalcdf{\x}$ for a "
-        "positive one. Those 2 values then differ enough that little precision is lost.",
+        r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$u \normalcdf{y_r + u} + y_r "
+        r"\left(\normalcdf{y_r + u} - \normalcdf{y_r}\right).$$ Subtracting the 2 values of $\fn{\mathrm{GELU}}$ would "
+        r"lose every digit next to the root.",
+        r"Next to the root, $\normalcdf{y_r + u}$ and $\normalcdf{y_r}$ are nearly equal, and subtracting them would "
+        r"lose every digit. Their difference is computed in 1 of 2 ways.",
+        r"Where $|u| (|y_r| + |u|) \le 1$, it is the integral of the normal density over $[y_r, y_r + u]$, by a "
+        r"12-point Gauss-Legendre quadrature.",
+        r"Elsewhere, it is the difference of the tail on the side of $y_r$ at $y_r$ and at $y_r + u$, where the tail "
+        r"is $\normalcdf{\x}$ for a negative $y_r$ and $1 - \normalcdf{\x}$ for a positive one. Those 2 values then "
+        r"differ enough that little precision is lost.",
     )
     param_conditions = (
         r"$\param{a} < 0 < \param{b}$",

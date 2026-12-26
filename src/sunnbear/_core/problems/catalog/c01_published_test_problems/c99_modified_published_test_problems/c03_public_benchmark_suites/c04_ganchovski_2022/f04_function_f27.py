@@ -38,7 +38,7 @@ class ModifiedGanchovski2022FunctionF27(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``(y - 1.88889)**3 * abs(y - 1.88889)``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``(u - 1.88889)**3 * abs(u - 1.88889)``.
 
         Category 1 states the rule for ``c_scale``.
         """

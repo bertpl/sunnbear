@@ -31,12 +31,12 @@ def chi_squared_log_density(y: float, nu: float) -> float:
 
 
 @numba.njit
-def chi_squared_log_density_ratio(y: float, u: float, r: float, nu: float) -> float:
-    """Return ``log p(y) - log p(r) = (nu/2 - 1)*log(y/r) - u/2``, with full precision next to ``u = y - r = 0``.
+def chi_squared_log_density_ratio(y: float, offset: float, r: float, nu: float) -> float:
+    """Return ``log p(y) - log p(r) = (nu/2 - 1)*log(y/r) - offset/2``, with full precision next to ``y = r``.
 
-    `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    return (0.5 * nu - 1.0) * log_position_ratio(y, u, r) - 0.5 * u
+    return (0.5 * nu - 1.0) * log_position_ratio(y, offset, r) - 0.5 * offset
 
 
 @numba.njit
@@ -69,8 +69,8 @@ def chi_squared_cdf_complement(y: float, nu: float) -> float:
     return regularized_incomplete_gamma_complement(0.5 * nu, 0.5 * y)
 
 
-# `chi_squared_cdf_difference(y, u, r, nu)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision also next to
-# ``u = y - r = 0``, as the module `cdf_difference` describes.
+# `chi_squared_cdf_difference(y, offset, r, nu)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision also next
+# to ``offset = y - r = 0``, as the module `cdf_difference` describes.
 chi_squared_cdf_difference = make_cdf_difference(
     support_type=SupportType.POSITIVE_HALF_LINE,
     log_density_ratio=chi_squared_log_density_ratio,

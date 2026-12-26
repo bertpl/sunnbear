@@ -1,6 +1,6 @@
 """This formula is the serpentine curve minus its value at the root, ``F(x - c) - F(r)`` with ``F(x) = x/(1 + x^2)``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -40,14 +40,14 @@ class SerpentineCurve(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(t) - F(r)`` at ``t = r + u``, as ``u*(1 - r*t)/((1 + t^2)*(1 + r^2))``.
+        """Evaluate ``F(t) - F(r)`` at ``t = r + offset``, as ``offset*(1 - r*t)/((1 + t^2)*(1 + r^2))``.
 
-        Here ``u`` is the offset of ``x`` from the root ``r + c``. The product has ``u`` as a factor, so it keeps
-        its precision next to the root, where the difference ``F(t) - F(r)`` would lose digits to cancellation.
+        Here ``offset`` is the offset of ``x`` from the root ``r + c``. The product has ``offset`` as a factor, so it
+        keeps its precision next to the root, where the difference ``F(t) - F(r)`` would lose digits to cancellation.
         """
-        u = offset_from_root(x, c, r)
-        t = r + u
-        return u * (1.0 - r * t) / ((1.0 + t * t) * (1.0 + r * r))
+        offset = offset_from_root(x, c, r)
+        t = r + offset
+        return offset * (1.0 - r * t) / ((1.0 + t * t) * (1.0 + r * r))
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``."""
@@ -138,22 +138,20 @@ class SerpentineCurvePresentation(FormulaPresentation, formula=SerpentineCurve):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (r"\tmp{t}", r"\param{r} + \tmp{u}"),
-    )
-    expression = r"\frac{\tmp{u} (1 - \param{r} \tmp{t})}{(1 + \tmp{t}^2) (1 + \param{r}^2)}"
+    definitions = ((r"\fn{S}(\x)", r"\frac{\x}{1 + \x^2}"),)
+    expression = r"\fn{S}(\x - \c) - \fn{S}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The serpentine curve minus a constant, with 1 root: at the curve's zero, on its rise to the maximum, or on "
         "the slow decay beyond the maximum."
     )
     notes = (
-        r"The expression equals $$\frac{\tmp{t}}{1 + \tmp{t}^2} - \frac{\param{r}}{1 + \param{r}^2},$$ in a form that "
-        "loses no precision to cancellation next to the root.",
-        r"The serpentine curve $\frac{\tmp{t}}{1 + \tmp{t}^2}$, which Newton named, has its minimum $-\frac{1}{2}$ at "
-        r"$\tmp{t} = -1$ and its maximum $\frac{1}{2}$ at $\tmp{t} = 1$.",
+        r"$\fn{S}$ is the serpentine curve, which Newton named. It has its minimum $-\frac{1}{2}$ at $\x = -1$ and its "
+        r"maximum $\frac{1}{2}$ at $\x = 1$.",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
+        r"With $t = \param{r} + \Delta$, $f$ is computed as $$\frac{\Delta (1 - \param{r} t)}{(1 + t^2) (1 + "
+        r"\param{r}^2)},$$ which loses no precision to cancellation next to the root.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",

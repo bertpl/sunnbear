@@ -1,6 +1,6 @@
 """This formula is the Bessel function of the 1st kind minus its value at the root, ``J_nu(x - c) - J_nu(r)``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -219,11 +219,8 @@ class BesselFunctionOfTheFirstKindPresentation(FormulaPresentation, formula=Bess
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the zero to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the zero to the upper bound."),
     )
-    definitions = (
-        (r"\tmp{r}", r"j_{\param{nu},\param{m}} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
-    )
-    expression = r"J_{\param{nu}}(\tmp{r} + \tmp{u}) - J_{\param{nu}}(\tmp{r})"
+    definitions = ((r"\tmp{r}", r"j_{\param{nu},\param{m}} + \param{d}"),)
+    expression = r"J_{\param{nu}}(\x - \c) - J_{\param{nu}}(\tmp{r})"
     interval = r"[j_{\param{nu},\param{m}} - \param{d1}, j_{\param{nu},\param{m}} + \param{d2}]"
     summary = (
         "The Bessel function of the 1st kind of a real order minus a level, with 1 root: either at a zero, from the "
@@ -233,10 +230,11 @@ class BesselFunctionOfTheFirstKindPresentation(FormulaPresentation, formula=Bess
     notes = (
         r"$J_{\param{nu}}$ is the Bessel function of the 1st kind of order $\param{nu}$, and "
         r"$j_{\param{nu},\param{m}}$ its $\param{m}$-th positive zero, which mpmath computed at 40 digits.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $J_{\param{nu}}$ about $\tmp{r}$, from its term in "
-        r"$\tmp{u}$ on, so that it keeps full precision there. At $\param{d} = 0$, $J_{\param{nu}}(\tmp{r})$ is 0, and "
-        r"the formula computes $J_{\param{nu}}(\tmp{r} + \tmp{u})$ alone, from $J_{\param{nu}}$ at the zero rounded to "
+        r"$\Delta$ on, so that it keeps full precision there. At $\param{d} = 0$, $J_{\param{nu}}(\tmp{r})$ is 0, and "
+        r"the formula computes $J_{\param{nu}}(\tmp{r} + \Delta)$ alone, from $J_{\param{nu}}$ at the zero rounded to "
         r"16 digits, plus the same series.",
     )
     param_conditions = (

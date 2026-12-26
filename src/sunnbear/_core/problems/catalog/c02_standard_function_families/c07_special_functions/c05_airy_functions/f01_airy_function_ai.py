@@ -1,6 +1,6 @@
 """This formula is the Airy function Ai with its root at a zero, or Ai minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -207,13 +207,10 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\tmp{r}", r"a_{\param{m}} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
-    )
+    definitions = ((r"\tmp{r}", r"a_{\param{m}} + \param{d}"),)
     expression = (
-        r"\begin{cases} \operatorname{Ai}(\tmp{r} + \tmp{u}) & \text{if } \param{d} = 0 \\ "
-        r"\operatorname{Ai}(\tmp{r} + \tmp{u}) - \operatorname{Ai}(\tmp{r}) & \text{otherwise} \end{cases}"
+        r"\begin{cases} \operatorname{Ai}(\x - \c) & \text{if } \param{d} = 0 \\ "
+        r"\operatorname{Ai}(\x - \c) - \operatorname{Ai}(\tmp{r}) & \text{otherwise} \end{cases}"
     )
     interval = r"[a_{\param{m}} + \param{d} - \param{d1}, a_{\param{m}} + \param{d} + \param{d2}]"
     summary = (
@@ -221,9 +218,10 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         "faster than an exponential."
     )
     notes = (
-        r"$\operatorname{Ai}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are "
-        r"$a_1 = -2.3381$, $a_2 = -4.0879$, $a_3 = -5.5206$ and so on, to the left. Its last maximum, 0.5357, lies at "
-        r"$\x = -1.0188$.",
+        r"$\operatorname{Ai}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are $a_1 = "
+        r"-2.3381$, $a_2 = -4.0879$, $a_3 = -5.5206$ and so on, to the left. Its last maximum, 0.5357, lies at $\x = "
+        r"-1.0188$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\operatorname{Ai}$ about $\tmp{r}$, so that it "
         r"keeps full precision there. At $\param{d} = 0$, it subtracts no level, because $\operatorname{Ai}(\tmp{r})$ "

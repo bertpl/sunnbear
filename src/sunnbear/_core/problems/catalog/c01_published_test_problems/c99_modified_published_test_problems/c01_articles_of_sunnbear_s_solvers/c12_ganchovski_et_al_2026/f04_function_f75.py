@@ -34,9 +34,9 @@ class ModifiedGanchovskiEtAl2026FunctionF75(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, in an equivalent form without cancellation.
+        """Evaluate the published function at ``u = x - c_scale*c``, in an equivalent form without cancellation.
 
-        The form is ``sign(3*y - 1) * ((3*y - 1)**2/81) / (1 + sqrt(1 - (3*y - 1)**2/81))``. Category 1 states the rule
+        The form is ``sign(3*u - 1) * ((3*u - 1)**2/81) / (1 + sqrt(1 - (3*u - 1)**2/81))``. Category 1 states the rule
         for ``c_scale``.
         """
         x = x - 1.0 * c

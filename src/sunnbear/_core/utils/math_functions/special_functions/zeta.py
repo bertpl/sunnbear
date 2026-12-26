@@ -13,15 +13,15 @@
 - **above 10:** ``1 + (zeta(x) - 1)``, with ``zeta(x) - 1`` from the Cephes Math Library's rational approximation up
   to 50, and from the sum of the terms ``n^-x`` above 50.
 
-`riemann_zeta_difference` computes ``zeta(r + u) - zeta(r)`` without cancellation next to ``u = 0``:
+`riemann_zeta_difference` computes ``zeta(r + offset) - zeta(r)`` without cancellation next to ``offset = 0``:
 
-- **above -2,** with ``s = r + u``, the value at ``r`` of each term of the Euler-Maclaurin sum
-  ``1 + 2^-s + ... + 10^-s`` and of its remainder is subtracted from its value at ``s`` in a form whose value is
-  proportional to ``u``, such as ``n^-(r + u) - n^-r = n^-r*expm1(-u*ln(n))``; so the difference keeps its relative
+- **above -2,** with ``s = r + offset``, the value at ``r`` of each term of the Euler-Maclaurin sum ``1 + 2^-s + ... +
+  10^-s`` and of its remainder is subtracted from its value at ``s`` in a form whose value is proportional to
+  ``offset``, such as ``n^-(r + offset) - n^-r = n^-r*expm1(-offset*ln(n))``; so the difference keeps its relative
   accuracy, also on the near-flat approach of ``zeta`` to 1 for a large ``x``;
 - **from -2 down,** where the terms of the sum would cancel, `riemann_zeta_difference` subtracts the 2 values of
-  `riemann_zeta`, with ``sin(pi*(r + u)/2)`` computed from ``r + u`` held without rounding as a double-double; at a
-  trivial zero ``r``, ``zeta(r)`` is 0, so the difference keeps the relative accuracy of `riemann_zeta`.
+  `riemann_zeta`, with ``sin(pi*(r + offset)/2)`` computed from ``r + offset`` held without rounding as a double-double;
+  at a trivial zero ``r``, ``zeta(r)`` is 0, so the difference keeps the relative accuracy of `riemann_zeta`.
 
 The module calls `gamma_function`, not numba's `math.gamma`, whose accuracy differs between platforms. It still calls
 other functions of the platform's math library, such as `math.exp` and `math.pow`, whose errors differ between
@@ -152,23 +152,23 @@ def riemann_zeta(x: float) -> float:
 
 
 @numba.njit
-def riemann_zeta_difference(u: float, r: float) -> float:
-    """Return ``zeta(r + u) - zeta(r)`` with full precision, also next to ``u = 0``.
+def riemann_zeta_difference(offset: float, r: float) -> float:
+    """Return ``zeta(r + offset) - zeta(r)`` with full precision, also next to ``offset = 0``.
 
-    Where ``r`` and ``r + u`` lie above -2, the difference keeps its relative accuracy:
+    Where ``r`` and ``r + offset`` lie above -2, the difference keeps its relative accuracy:
 
-    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + u)`` and ``zeta(r)`` are close to 1;
+    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + offset)`` and ``zeta(r)`` are close to 1;
     - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
 
     Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
     ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
 
-    The result is infinite where ``r`` or ``r + u`` is the pole 1, and NaN where ``r`` or ``u`` is NaN.
+    The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
     """
-    if r > _EULER_MACLAURIN_MIN_S and r + u > _EULER_MACLAURIN_MIN_S:
-        return _zeta_difference_by_euler_maclaurin(u, r)
+    if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
+        return _zeta_difference_by_euler_maclaurin(offset, r)
     else:
-        return _riemann_zeta_of_double_double(two_sum(r, u)) - riemann_zeta(r)
+        return _riemann_zeta_of_double_double(two_sum(r, offset)) - riemann_zeta(r)
 
 
 # ==================================================================================================
@@ -353,25 +353,25 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
 
 
 @numba.njit
-def _zeta_difference_by_euler_maclaurin(u: float, r: float) -> float:
-    """Return ``zeta(r + u) - zeta(r)`` from the Euler-Maclaurin sum, for ``r`` and ``r + u`` from -2 on.
+def _zeta_difference_by_euler_maclaurin(offset: float, r: float) -> float:
+    """Return ``zeta(r + offset) - zeta(r)`` from the Euler-Maclaurin sum, for ``r`` and ``r + offset`` from -2 on.
 
-    With ``s = r + u`` and ``w = 11``, the same term of ``zeta(r)`` is subtracted from each term of ``zeta(s)`` in a
-    form proportional to ``u``, so that no subtraction cancels next to ``u = 0``:
+    With ``s = r + offset`` and ``w = 11``, the same term of ``zeta(r)`` is subtracted from each term of ``zeta(s)`` in
+    a form proportional to ``offset``, so that no subtraction cancels next to ``offset = 0``:
 
-    - ``n^-s - n^-r = n^-r*expm1(-u*ln(n))``, for ``n`` from 2 to 10, and ``w^-s/2 - w^-r/2`` likewise;
-    - ``w^(1 - s)/(s - 1) - w^(1 - r)/(r - 1) = w^(1 - r)*((r - 1)*expm1(-u*ln(w)) - u)/((r - 1)*(s - 1))``, which
-      holds the pole at 1;
-    - ``(s)_m*w^-s - (r)_m*w^-r = w^-r*((s)_m*expm1(-u*ln(w)) + ((s)_m - (r)_m))``, for each Bernoulli term, with
-      ``(s)_m - (r)_m`` from the recurrence ``(s)_(m+1) - (r)_(m+1) = ((s)_m - (r)_m)*(s + m) + (r)_m*u``; where
-      ``w^-u`` lies outside ``(1/2, 3/2)``, the 2 terms differ by enough to be subtracted as they are.
+    - ``n^-s - n^-r = n^-r*expm1(-offset*ln(n))``, for ``n`` from 2 to 10, and ``w^-s/2 - w^-r/2`` likewise;
+    - ``w^(1 - s)/(s - 1) - w^(1 - r)/(r - 1) = w^(1 - r)*((r - 1)*expm1(-offset*ln(w)) - offset)/((r - 1)*(s - 1))``,
+      which holds the pole at 1;
+    - ``(s)_m*w^-s - (r)_m*w^-r = w^-r*((s)_m*expm1(-offset*ln(w)) + ((s)_m - (r)_m))``, for each Bernoulli term, with
+      ``(s)_m - (r)_m`` from the recurrence ``(s)_(m+1) - (r)_(m+1) = ((s)_m - (r)_m)*(s + m) + (r)_m*offset``; where
+      ``w^-offset`` lies outside ``(1/2, 3/2)``, the 2 terms differ by enough to be subtracted as they are.
 
-    For ``r`` from 1 on, every term has the sign of ``-u``, so the sum does not cancel. Below 1, it cancels by less than
-    a factor of 2 for ``r`` from 0 on, and by up to a factor of about 500 at ``r = -2``.
+    For ``r`` from 1 on, every term has the sign of ``-offset``, so the sum does not cancel. Below 1, it cancels by less
+    than a factor of 2 for ``r`` from 0 on, and by up to a factor of about 500 at ``r = -2``.
     """
-    s = r + u
+    s = r + offset
     r_minus_one = r - 1.0
-    s_minus_one = r_minus_one + u
+    s_minus_one = r_minus_one + offset
     if r_minus_one == 0.0:
         return -math.inf
     elif s_minus_one == 0.0:
@@ -381,18 +381,18 @@ def _zeta_difference_by_euler_maclaurin(u: float, r: float) -> float:
         # --- the terms n^-s - n^-r --------------
         total = 0.0
         for n in range(_EULER_MACLAURIN_N - 1, 1, -1):
-            total += math.pow(float(n), -r) * math.expm1(-u * math.log(float(n)))
+            total += math.pow(float(n), -r) * math.expm1(-offset * math.log(float(n)))
         # --- the expansion at w -----------------
         w_power = math.pow(w, -r)
-        w_power_relative_change = math.expm1(-u * math.log(w))
-        total += w * w_power * (r_minus_one * w_power_relative_change - u) / (r_minus_one * s_minus_one)
+        w_power_relative_change = math.expm1(-offset * math.log(w))
+        total += w * w_power * (r_minus_one * w_power_relative_change - offset) / (r_minus_one * s_minus_one)
         total += 0.5 * w_power * w_power_relative_change
         rising_factorial_r = r
         rising_factorial_s = s
-        rising_factorial_difference = u
+        rising_factorial_difference = offset
         power = w_power / w
-        # Where w^-u is far from 1, (s)_m*w_power_relative_change and (s)_m - (r)_m nearly cancel, while (s)_m*w^-u
-        # and (r)_m do not.
+        # Where w^-offset is far from 1, (s)_m*w_power_relative_change and (s)_m - (r)_m nearly cancel, while
+        # (s)_m*w^-offset and (r)_m do not.
         is_w_power_relative_change_small = abs(w_power_relative_change) < 0.5
         for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
             if is_w_power_relative_change_small:
@@ -400,7 +400,7 @@ def _zeta_difference_by_euler_maclaurin(u: float, r: float) -> float:
             else:
                 total += factor * power * (rising_factorial_s * (w_power_relative_change + 1.0) - rising_factorial_r)
             for m in (2.0 * j + 1.0, 2.0 * j + 2.0):
-                rising_factorial_difference = rising_factorial_difference * (s + m) + rising_factorial_r * u
+                rising_factorial_difference = rising_factorial_difference * (s + m) + rising_factorial_r * offset
                 rising_factorial_r *= r + m
                 rising_factorial_s *= s + m
             power /= w * w

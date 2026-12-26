@@ -96,28 +96,24 @@ class SoftplusPresentation(FormulaPresentation, formula=Softplus):
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{y_r}", r"-\param{x0}"),
-    )
-    expression = r"\ln(1 + \logistic{\tmp{y_r}} (e^{\tmp{u}} - 1))"
+    definitions = ((r"\fn{\mathrm{softplus}}(\x)", r"\ln(1 + e^{\x})"),)
+    expression = r"\fn{\mathrm{softplus}}(\x - \c - \param{x0}) - \fn{\mathrm{softplus}}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"Softplus, an exponential on the left and a line on the right, with the root on the line, in the "
         r"exponential or in the bend between them."
     )
     notes = (
-        r"The expression equals $$\operatorname{softplus}(\tmp{u} - \param{x0}) - "
-        r"\operatorname{softplus}(-\param{x0}),$$ with $\operatorname{softplus}(\x) = \ln(1 + e^{\x})$.",
-        r"Subtracting the 2 values of softplus would lose every digit next to the root. In the expression, "
-        r"$e^{\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1, "
-        r"and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so the expression "
-        r"keeps full precision next to the root.",
-        r"Where $\logistic{\tmp{y_r}} (e^{\tmp{u}} - 1) < -1/2$, far left of the root, the logarithm's argument "
-        r"nears 0 and would lose precision; there the 2 values of softplus are subtracted directly instead, "
-        r"because they then differ by more than $\ln(2)$. In that branch, each value of softplus is computed as "
-        r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$; that form and $\logistic{\x}$ both use the exponential of an argument "
-        r"of at most 0, so neither overflows.",
+        r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$\ln(1 + \logistic{y_r} (e^{u} - 1)).$$ "
+        r"Subtracting the 2 values of $\fn{\mathrm{softplus}}$ would lose every digit next to the root.",
+        r"In that form, $e^{u} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to "
+        r"1, and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value, so it keeps full "
+        r"precision next to the root.",
+        r"Where $\logistic{y_r} (e^{u} - 1) < -1/2$, far left of the root, the logarithm's argument nears 0 and would "
+        r"lose precision; there the 2 values of softplus are subtracted directly instead, because they then differ by "
+        r"more than $\ln(2)$. In that branch, each value of softplus is computed as $\max(\x, 0) + \ln(1 + "
+        r"e^{-|\x|})$; that form and $\logistic{\x}$ both use the exponential of an argument of at most 0, so neither "
+        r"overflows.",
     )
     param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -29,15 +29,15 @@ def beta_log_density(y: float, distance_to_upper_end: float, alpha: float, beta:
 
 @numba.njit
 def beta_log_density_ratio(
-    y: float, distance_to_upper_end: float, u: float, r: float, alpha: float, beta: float
+    y: float, distance_to_upper_end: float, offset: float, r: float, alpha: float, beta: float
 ) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+    """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
     The difference is ``(alpha - 1)*log(y/r) + (beta - 1)*log((1 - y)/(1 - r))``. `distance_to_upper_end` is ``1 - y``,
-    and `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    and `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    return (alpha - 1.0) * log_position_ratio(y, u, r) + (beta - 1.0) * log_position_ratio(
-        distance_to_upper_end, -u, 1.0 - r
+    return (alpha - 1.0) * log_position_ratio(y, offset, r) + (beta - 1.0) * log_position_ratio(
+        distance_to_upper_end, -offset, 1.0 - r
     )
 
 
@@ -85,8 +85,8 @@ def beta_cdf_complement(y: float, distance_to_upper_end: float, alpha: float, be
     return regularized_incomplete_beta(beta, alpha, distance_to_upper_end)
 
 
-# `_cdf_difference_inside_support(y, distance_to_upper_end, u, r, alpha, beta)` returns ``F(y) - F(r)`` with full
-# precision, also next to ``u = y - r = 0``, as the module `cdf_difference` describes, for ``y`` and ``r`` inside
+# `_cdf_difference_inside_support(y, distance_to_upper_end, offset, r, alpha, beta)` returns ``F(y) - F(r)`` with full
+# precision, also next to ``offset = y - r = 0``, as the module `cdf_difference` describes, for ``y`` and ``r`` inside
 # ``(0, 1)``.
 _cdf_difference_inside_support = make_cdf_difference(
     support_type=SupportType.UNIT_INTERVAL,
@@ -99,15 +99,17 @@ _cdf_difference_inside_support = make_cdf_difference(
 
 
 @numba.njit
-def beta_cdf_difference(y: float, distance_to_upper_end: float, u: float, r: float, alpha: float, beta: float) -> float:
-    """Return ``F(y) - F(r)`` for ``0 < r < 1``, with full precision next to ``u = y - r = 0``.
+def beta_cdf_difference(
+    y: float, distance_to_upper_end: float, offset: float, r: float, alpha: float, beta: float
+) -> float:
+    """Return ``F(y) - F(r)`` for ``0 < r < 1``, with full precision next to ``offset = y - r = 0``.
 
-    Past a support end, ``F`` is 0 or 1. `distance_to_upper_end` is ``1 - y``, and `u` is ``y - r``, which the caller
-    computes with full precision next to ``y = r``.
+    Past a support end, ``F`` is 0 or 1. `distance_to_upper_end` is ``1 - y``, and `offset` is ``y - r``, which the
+    caller computes with full precision next to ``y = r``.
     """
     if y <= 0.0:
         return -beta_cdf(r, 1.0 - r, alpha, beta)
     elif distance_to_upper_end <= 0.0:
         return beta_cdf_complement(r, 1.0 - r, alpha, beta)
     else:
-        return _cdf_difference_inside_support(y, distance_to_upper_end, u, r, alpha, beta)
+        return _cdf_difference_inside_support(y, distance_to_upper_end, offset, r, alpha, beta)

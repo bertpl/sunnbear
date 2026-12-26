@@ -1,4 +1,4 @@
-"""This formula is the complete elliptic integral of the 1st kind minus its value at the root, ``K(y) - K(1 - d)``."""
+"""This formula is the complete elliptic integral of the 1st kind minus its value at the root, ``K(u) - K(1 - d)``."""
 
 import math
 
@@ -31,7 +31,7 @@ _K_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
 
 
 class CompleteEllipticIntegralOfTheFirstKind(Formula):
-    """`CompleteEllipticIntegralOfTheFirstKind` is ``K(y) - K(1 - d)`` on the interval ``[a, 1 - d2]``.
+    """`CompleteEllipticIntegralOfTheFirstKind` is ``K(u) - K(1 - d)`` on the interval ``[a, 1 - d2]``.
 
     ``K(m)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``pi/2``, as a function of its parameter
     ``m < 1``. It always rises:
@@ -47,10 +47,10 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
     - ``d2`` is the distance from the upper bound to the singularity.
     - ``a`` is the lower bound of the interval.
 
-    ``c`` moves the root to ``x = 1 - d + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
+    ``c`` moves the root to ``x = 1 - d + c``. ``u`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
     so that the singularity never comes closer to the upper bound.
 
-    To compute the difference, the formula takes ``1 - y``, not ``y``, because ``y`` would be rounded next to 1. It uses
+    To compute the difference, the formula takes ``1 - u``, not ``u``, because ``u`` would be rounded next to 1. It uses
     `complete_elliptic_integral_first_kind_difference`, which integrates the derivative of ``K`` next to the root,
     because subtracting 2 values of ``K`` would lose precision there.
 
@@ -66,9 +66,9 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d2: float, a: float) -> float:
-        """Evaluate ``K(y) - K(1 - d)`` from ``1 - y`` and its offset from ``d``."""
-        m1, u = complementary_parameter_and_offset(x, c, d)
-        return complete_elliptic_integral_first_kind_difference(m1, u, d)
+        """Evaluate ``K(u) - K(1 - d)`` from ``1 - u`` and its offset from ``d``."""
+        m1, offset = complementary_parameter_and_offset(x, c, d)
+        return complete_elliptic_integral_first_kind_difference(m1, offset, d)
 
     def interval_bounds(self, d: float, d2: float, a: float) -> tuple[float, float]:
         """Return the interval ``[a, 1 - d2]``."""
@@ -125,7 +125,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
             expected=0.5 * math.pi - _K_AT_ONE_HALF,
             rtol=1e-14,
         ),
-        # c = 1/4 shifts x, so x = 1/4 is y = 0
+        # c = 1/4 shifts x, so x = 1/4 is u = 0
         FormulaTestCase.value(
             params={"d": 0.5, "d2": 0.125, "a": -2.0},
             x=0.25,
@@ -133,7 +133,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
             expected=0.5 * math.pi - _K_AT_ONE_HALF,
             rtol=1e-14,
         ),
-        # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is y = 0
+        # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is u = 0
         FormulaTestCase.value(
             params={"d": 0.5, "d2": 0.125, "a": -2.0},
             x=-1.0,
@@ -172,10 +172,9 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
     definitions = (
         (r"\fn{K}(\x)", r"\int_0^{\frac{\pi}{2}} \frac{1}{\sqrt{1 - \x \sin^2(t)}} \, dt"),
         (r"\tmp{r}", r"1 - \param{d}"),
-        (r"\fn{K_r}(\x)", r"\fn{K}(\x) - \fn{K}(\tmp{r})"),
-        (r"\tmp{y}", POSITION_IN_DOMAIN_UP_TO_1_LATEX),
+        (r"\tmp{u}", POSITION_IN_DOMAIN_UP_TO_1_LATEX),
     )
-    expression = r"\fn{K_r}(\tmp{y})"
+    expression = r"\fn{K}(\tmp{u}) - \fn{K}(\tmp{r})"
     interval = r"[\param{a}, 1 - \param{d2}]"
     summary = (
         "The complete elliptic integral of the 1st kind minus a level, with 1 root, as a function of its parameter. "
@@ -186,11 +185,11 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
         r"$\fn{K}$ gives the period of a pendulum, where $\x$ grows with the size of the swing. The argument of "
         r"$\fn{K}$ is the parameter $m$, not the modulus $k = \sqrt{m}$, which some texts use.",
         root_moves_by_c_note(r"1 - \param{d}"),
-        shifts_or_stretches_x_note(root_latex=r"1 - \param{d}"),
+        shifts_or_stretches_x_note(),
         r"The formula takes $\param{d}$, not the root $\tmp{r}$, because a root extremely close to 1 would be rounded.",
         COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
-        r"Next to the root, the formula computes $\fn{K_r}$ as the integral of the derivative of $\fn{K}$ from the "
-        r"root, so that it never subtracts 2 nearly equal values of $\fn{K}$.",
+        r"Next to the root, the formula computes $f$ as the integral of the derivative of $\fn{K}$ from the root, so "
+        r"that it never subtracts 2 nearly equal values of $\fn{K}$.",
     )
     param_conditions = (
         r"$2^{-53} \le \param{d2} < \param{d}$, so that the root lies left of the upper bound, and the upper bound is "

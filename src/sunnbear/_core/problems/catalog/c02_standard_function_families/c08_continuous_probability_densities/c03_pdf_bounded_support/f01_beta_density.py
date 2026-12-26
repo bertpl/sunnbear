@@ -1,4 +1,4 @@
-"""This formula is the beta density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the beta density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -6,7 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DENSITY_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -30,7 +31,7 @@ from .helpers import two_ended_recipe
 
 
 class BetaDensity(Formula):
-    """`BetaDensity` is ``p(y) - p(r)``, with ``p(y) = y^(alpha - 1)*(1 - y)^(beta - 1)``, the beta density.
+    """`BetaDensity` is ``p(u) - p(r)``, with ``p(u) = u^(alpha - 1)*(1 - u)^(beta - 1)``, the beta density.
 
     The support is ``[0, 1]``. ``alpha`` and ``beta`` set the behavior at the lower and the upper end: a pole where the
     parameter is below 1, a zero where it is above 1. The category's docstring describes the form and the other
@@ -44,16 +45,16 @@ class BetaDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past a support end from the limit of ``p``."""
-        y, distance_to_upper_end, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past a support end from the limit of ``p``."""
+        u, distance_to_upper_end, offset = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
         log_density_at_root = beta_log_density(r, 1.0 - r, alpha, beta)
-        if 0.0 < y < math.inf and distance_to_upper_end > 0.0:
+        if 0.0 < u < math.inf and distance_to_upper_end > 0.0:
             return density_difference(
                 log_density_at_root,
-                beta_log_density(y, distance_to_upper_end, alpha, beta),
-                beta_log_density_ratio(y, distance_to_upper_end, u, r, alpha, beta),
+                beta_log_density(u, distance_to_upper_end, alpha, beta),
+                beta_log_density_ratio(u, distance_to_upper_end, offset, r, alpha, beta),
             )
-        elif y == 0.0:
+        elif u == 0.0:
             return density_difference_off_support(True, power_limit_at_end(alpha - 1.0), log_density_at_root)
         elif distance_to_upper_end == 0.0:
             return density_difference_off_support(True, power_limit_at_end(beta - 1.0), log_density_at_root)
@@ -127,7 +128,7 @@ class BetaDensity(Formula):
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.5, "d2": 0.5}, x=0.6, c=0.1, expected=0.0
         ),
-        # p(0.5) - p(0.6), at c = 0.2, where y = x*r/(r + c) = x*0.6/0.8 = 0.5; p(y) = y*(1 - y)^3
+        # p(0.5) - p(0.6), at c = 0.2, where u = x*r/(r + c) = x*0.6/0.8 = 0.5; p(u) = u*(1 - u)^3
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.6, "d1": 0.5, "d2": 0.5},
             x=0.8 * 0.5 / 0.6,
@@ -135,7 +136,7 @@ class BetaDensity(Formula):
             expected=0.5 * 0.5**3 - 0.6 * 0.4**3,
             rtol=1e-13,
         ),
-        # p(0.6) - p(0.5), at c = -0.25, where y = 1 - (1 - x)*(1 - r)/(1 - r - c) = 1 - (1 - x)*0.5/0.75, at x = 0.4
+        # p(0.6) - p(0.5), at c = -0.25, where u = 1 - (1 - x)*(1 - r)/(1 - r - c) = 1 - (1 - x)*0.5/0.75, at x = 0.4
         FormulaTestCase.value(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.5, "d2": 0.5},
             x=0.4,
@@ -175,37 +176,35 @@ class BetaDensityPresentation(FormulaPresentation, formula=BetaDensity):
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{alpha} - 1} (1 - \x)^{\param{beta} - 1}"),
-        (r"\tmp{y}", position_in_two_ended_domain_latex("1")),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"(\param{alpha} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) + (\param{beta} - 1) "
-            r"\ln\left(1 - \frac{\tmp{u}}{1 - \param{r}}\right)",
-        ),
+        (r"\tmp{u}", position_in_two_ended_domain_latex("1")),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = interval_in_two_ended_support_latex("1")
     summary = (
         r"The beta density on $[0, 1]$, with a pole, a finite value or a zero at each end, shifted down by its "
         r"value at the root."
     )
     notes = (
-        r"$\fn{p}$ is the density of the beta distribution without its normalizing constant "
-        r"$1 / \mathrm{B}(\param{alpha}, \param{beta})$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the beta distribution without its normalizing constant $1 / "
+        r"\mathrm{B}(\param{alpha}, \param{beta})$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"(\param{alpha} - 1) \ln\left(1 + \frac{\Delta}{\param{r}}\right) + (\param{beta} - 1) \ln\left(1 - "
+            r"\frac{\Delta}{1 - \param{r}}\right)"
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"$\param{d2} = 1$, the last value of its axis, puts the upper bound on the support's upper end; a tuple "
-        r"with a pole there is invalid.",
-        r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the "
-        r"mirror images in the upper half.",
-        r"The named cases below have a recipe of their own, because the logarithmic axes of the exponents miss "
-        r"them and they add test problems of the lowest difficulty.",
+        r"$\param{d2} = 1$, the last value of its axis, puts the upper bound on the support's upper end; a tuple with "
+        r"a pole there is invalid.",
+        r"The root lies in the lower half of the support: swapping $\param{alpha}$ and $\param{beta}$ gives the mirror "
+        r"images in the upper half.",
+        r"The named cases below have a recipe of their own, because the logarithmic axes of the exponents miss them "
+        r"and they add test problems of the lowest difficulty.",
         r"The arcsine density, at $\param{alpha} = \param{beta} = 1/2$, has a pole at each end.",
         r"The Wigner semicircle, at $\param{alpha} = \param{beta} = 3/2$, has an infinite slope at each end.",
-        r"The PERT density with its mode at 1/4 lies at $\param{alpha} = 2$ and $\param{beta} = 4$; the symmetric "
-        r"PERT density, at $\param{alpha} = \param{beta} = 3$, is not a named case.",
+        r"The PERT density with its mode at 1/4 lies at $\param{alpha} = 2$ and $\param{beta} = 4$; the symmetric PERT "
+        r"density, at $\param{alpha} = \param{beta} = 3$, is not a named case.",
     )
     param_conditions = (
         r"$\param{alpha} > 0$ and $\param{beta} > 0$",

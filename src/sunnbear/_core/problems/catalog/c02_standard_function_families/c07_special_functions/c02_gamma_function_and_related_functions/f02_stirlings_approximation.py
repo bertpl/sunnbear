@@ -1,4 +1,4 @@
-"""This formula is Stirling's approximation of the factorial, minus its value at the root: ``S(y) - S(r)``."""
+"""This formula is Stirling's approximation of the factorial, minus its value at the root: ``S(u) - S(r)``."""
 
 import math
 
@@ -8,6 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
+from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -22,20 +23,20 @@ from sunnbear._core.utils.math_functions import log_position_ratio
 
 
 class StirlingsApproximation(Formula):
-    """`StirlingsApproximation` is ``S(y) - S(r)`` on ``[0, b]``, with ``S(y) = sqrt(2*pi*y)*(y/e)^y``.
+    """`StirlingsApproximation` is ``S(u) - S(r)`` on ``[0, b]``, with ``S(u) = sqrt(2*pi*u)*(u/e)^u``.
 
-    ``S`` approximates the factorial ``y!`` for a large ``y``. ``S`` always increases: it starts at 0 with a vertical
+    ``S`` approximates the factorial ``u!`` for a large ``u``. ``S`` always increases: it starts at 0 with a vertical
     tangent, bends into a gentle rise, and then grows faster than any exponential.
 
     - ``r`` is the root at ``c = 0``.
     - ``b`` is the upper bound of the interval, above ``r``.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
+    ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that the end of the domain at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes
-    ``y``.
+    ``u``.
 
-    With ``u = y - r``, the formula computes the difference as ``S(r)*expm1(log(S(y)/S(r)))``, with
-    ``log(S(y)/S(r)) = (y + 1/2)*log(y/r) + u*(log(r) - 1)``, which keeps full precision next to the root.
+    With ``offset = u - r``, the formula computes the difference as ``S(r)*expm1(log(S(u)/S(r)))``, with
+    ``log(S(u)/S(r)) = (u + 1/2)*log(u/r) + offset*(log(r) - 1)``, which keeps full precision next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.11(i). https://dlmf.nist.gov/5.11
@@ -48,13 +49,13 @@ class StirlingsApproximation(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, b: float) -> float:
-        """Evaluate ``S(y) - S(r)`` as ``S(r)*expm1(log(S(y)/S(r)))``, and as ``-S(r)`` at ``y = 0``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``S(u) - S(r)`` as ``S(r)*expm1(log(S(u)/S(r)))``, and as ``-S(r)`` at ``u = 0``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         level = math.sqrt(2.0 * math.pi * r) * math.exp(r * (math.log(r) - 1.0))
-        if y == 0.0:
+        if u == 0.0:
             return -level
         else:
-            return level * math.expm1((y + 0.5) * log_position_ratio(y, u, r) + u * (math.log(r) - 1.0))
+            return level * math.expm1((u + 0.5) * log_position_ratio(u, offset, r) + offset * (math.log(r) - 1.0))
 
     def interval_bounds(self, r: float, b: float) -> tuple[float, float]:
         """Return the interval ``[0, b]``."""
@@ -69,7 +70,7 @@ class StirlingsApproximation(Formula):
         - Further right, on wide intervals: ``r`` from 2^-3 to 2^5, and ``b`` from 35 to 60.
 
           The highest ``b`` is the last multiple of 5 at which ``f`` never exceeds `HIGHEST_ABS_FUNCTION_VALUE` for any
-          ``r`` of the recipe. ``f`` is largest at the highest ``y``, which is at most ``b + r``, because ``c`` stays
+          ``r`` of the recipe. ``f`` is largest at the highest ``u``, which is at most ``b + r``, because ``c`` stays
           above ``-r``.
         """
         return (
@@ -115,7 +116,7 @@ class StirlingsApproximation(Formula):
             expected=8.0 * math.sqrt(math.pi) / math.e**2 - math.sqrt(2.0 * math.pi) / math.e,
             rtol=1e-14,
         ),
-        # c = 1 stretches x about 0 by the factor 1/2, so x = 4 is y = 2
+        # c = 1 stretches x about 0 by the factor 1/2, so x = 4 is u = 2
         FormulaTestCase.value(
             params={"r": 1.0, "b": 8.0},
             x=4.0,
@@ -141,10 +142,9 @@ class StirlingsApproximationPresentation(FormulaPresentation, formula=StirlingsA
     )
     definitions = (
         (r"\fn{S}(\x)", r"\sqrt{2 \pi \x} \left(\frac{\x}{e}\right)^{\x}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{S}(\tmp{y}) - \fn{S}(\param{r})"
+    expression = r"\fn{S}(\tmp{u}) - \fn{S}(\param{r})"
     interval = r"[0, \param{b}]"
     summary = (
         "Stirling's approximation of the factorial minus a level, with 1 root. The function starts at 0 with a "
@@ -153,13 +153,13 @@ class StirlingsApproximationPresentation(FormulaPresentation, formula=StirlingsA
     notes = (
         r"$\fn{S}(\x)$ approximates the factorial $\x!$ for a large $\x$. Next to 0, $\fn{S}$ differs from the "
         r"factorial: the factorial starts at 1, and $\fn{S}$ starts at 0.",
+        root_moves_by_c_note(r"\param{r}"),
         shifts_or_stretches_x_note(),
-        r"The difference is computed as $$\fn{S}(\param{r}) \left(\frac{\fn{S}(\tmp{y})}{\fn{S}(\param{r})} - "
-        r"1\right),$$ where the logarithm of the ratio is $$\left(\tmp{y} + \frac{1}{2}\right) "
-        r"\ln\left(\frac{\tmp{y}}{\param{r}}\right) + \tmp{u} (\ln(\param{r}) - 1).$$ A single "
-        "function computes the ratio minus 1 from this logarithm, so that the difference keeps full precision next to "
-        "the root.",
         shifted_or_stretched_position_and_offsets_note(),
+        r"$f$ is computed as $$\fn{S}(\param{r}) \left(\frac{\fn{S}(\tmp{u})}{\fn{S}(\param{r})} - 1\right),$$ where "
+        r"the logarithm of the ratio is $$\left(\tmp{u} + \frac{1}{2}\right) \ln\left(\frac{\tmp{u}}{\param{r}}\right) "
+        r"+ \Delta (\ln(\param{r}) - 1).$$ A single function computes the ratio minus 1 from this logarithm, so that "
+        r"the difference keeps full precision next to the root.",
     )
     param_conditions = (r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",)
     effect_of_c = ShiftsOrStretchesX()

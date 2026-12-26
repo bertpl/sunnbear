@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -147,8 +148,8 @@ class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
             r"large $\x$.",
         ),
     )
-    definitions = ((r"\fn{\mathrm{Si}_d}(\x)", r"\operatorname{Si}(\x) - \left(\frac{\pi}{2} + \param{d}\right)"),)
-    expression = r"\fn{\mathrm{Si}_d}(\x - \c)"
+    definitions = ()
+    expression = r"\operatorname{Si}(\x - \c) - \left(\frac{\pi}{2} + \param{d}\right)"
     interval = r"[0, (2 \param{n} - 1) \pi]"
     summary = (
         "The sine integral Si minus a level. The function rises to its first and highest crest, and then oscillates "
@@ -156,10 +157,9 @@ class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
     )
     notes = (
         r"$\operatorname{Si}(\x)$ is the sine integral: the integral of $\frac{\sin(t)}{t}$ from 0 to $\x$.",
-        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        "curve.",
-        r"For $\param{d} \ge 0$, every wave in the interval crosses the level, so the interval holds "
-        r"$2 \param{n} - 1$ roots at $\c = 0$.",
+        every_root_moves_by_c_note(),
+        r"For $\param{d} \ge 0$, every wave in the interval crosses the level, so the interval holds $2 \param{n} - 1$ "
+        r"roots at $\c = 0$.",
         r"The formula computes $\operatorname{Si}(\x) - \frac{\pi}{2}$ directly, without first computing "
         r"$\operatorname{Si}(\x)$, so that it keeps full precision for a level close to the limit $\frac{\pi}{2}$.",
     )

@@ -130,19 +130,16 @@ class GompertzFunctionPresentation(FormulaPresentation, formula=GompertzFunction
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\fn{G}(\x)", r"e^{-e^{-\x}}"),
-        (r"\tmp{u}", r"\x - \c"),
-    )
-    expression = r"\fn{G}(-\param{x0}) \left(e^{-e^{\param{x0}} (e^{-\tmp{u}} - 1)} - 1\right)"
+    definitions = ((r"\fn{G}(\x)", r"e^{-e^{-\x}}"),)
+    expression = r"\fn{G}(\x - \c - \param{x0}) - \fn{G}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"The Gompertz function, a double exponential, with the root at any level between its flat left tail and "
         r"its approach to 1."
     )
     notes = (
-        r"The expression equals $$\fn{G}(\tmp{u} - \param{x0}) - \fn{G}(-\param{x0});$$ its form keeps full "
-        r"precision next to a root at a level close to 1.",
+        r"$f$ is computed as $$\fn{G}(-\param{x0}) \left(e^{-e^{\param{x0}} (e^{-(\x - \c)} - 1)} - 1\right),$$ which "
+        r"keeps full precision next to a root at a level close to 1.",
     )
     param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

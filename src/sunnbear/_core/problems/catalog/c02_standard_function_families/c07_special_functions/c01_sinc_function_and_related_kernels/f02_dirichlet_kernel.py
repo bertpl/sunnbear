@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -172,10 +173,10 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
     definitions = (
         (
             r"\fn{F}(\x)",
-            r"\frac{\sin\left(\frac{\param{n} \x}{2}\right)}{\param{n} \sin\left(\frac{\x}{2}\right)} - \param{d}",
+            r"\frac{\sin\left(\frac{\param{n} \x}{2}\right)}{\param{n} \sin\left(\frac{\x}{2}\right)}",
         ),
     )
-    expression = r"\fn{F}(\x - \c)"
+    expression = r"\fn{F}(\x - \c) - \param{d}"
     interval = r"[0, (2 \param{m} + 1) \pi]"
     summary = (
         "The Dirichlet kernel, from the theory of Fourier series, minus a level. The kernel is the periodic "
@@ -185,11 +186,10 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
     notes = (
         r"The Dirichlet kernel is scaled to peaks of height 1, which lie at the multiples of $2 \pi$. There, the "
         r"numerator and the denominator are both 0, so the kernel's value is the limit of the quotient.",
-        r"$\c$ shifts the function along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        "curve.",
+        every_root_moves_by_c_note(),
         r"The quotient is computed from the offset of $\x - \c$ from the nearest peak, with about 32 digits, and "
         r"$\param{d}$ is subtracted before the result is rounded, so that the formula keeps full precision next to "
-        "every root.",
+        r"every root.",
     )
     param_conditions = (
         r"$\param{n}$ is an odd integer from 3 to $2^{24}$",

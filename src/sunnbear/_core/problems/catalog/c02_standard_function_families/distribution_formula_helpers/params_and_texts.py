@@ -4,7 +4,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.presentation import ParamPresentation
 
 # `ROOT_AND_DISTANCE_PARAM_NAMES` names the last 3 parameters of every density and CDF formula: the root and the 2
@@ -57,23 +57,10 @@ CDF_PARAM_CONDITIONS = (
     r"$f$ has opposite signs at the 2 bounds at $\c = 0$",
 )
 
-# This is the shared part of `LOG_DENSITY_RATIO_NOTE` and `SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE`.
-_LOG_DENSITY_RATIO_FORM = (
-    r"with $\tmp{D} = \ln(\fn{p}(\param{r} + \tmp{u})) - \ln(\fn{p}(\param{r}))$ written in a form that keeps full "
-    r"precision next to the root, where $\tmp{u}$ is small. Where $\tmp{D} > \ln(2)$, the 2 values of $\fn{p}$ differ "
-    r"by more than a factor 2, and they are subtracted."
-)
+# This is the note of every density and CDF formula on where its root lies.
+ROOT_MOVES_BY_C_NOTE = root_moves_by_c_note(r"\param{r}")
 
-# This is the note of every formula that shifts x and computes f from the logarithm of the ratio of the 2 values of p.
-LOG_DENSITY_RATIO_NOTE = r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
-
-# This is the note of every formula that declares `ShiftsOrStretchesX` and computes f from the logarithm
-# of the ratio of the 2 values of p.
-SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE = (
-    r"The expression equals $$\fn{p}(\tmp{y}) - \fn{p}(\param{r}),$$ " + _LOG_DENSITY_RATIO_FORM
-)
-
-# This is the note of every formula on how it computes u, the signed offset of x from the root.
+# This is the note of every formula that shifts x, on how it computes the offset of x from the root.
 OFFSET_FROM_ROOT_NOTE = offset_from_root_note(r"\param{r}")
 
 # These are the extra conditions, on top of `DENSITY_PARAM_CONDITIONS`, of a density whose support has an end.
@@ -85,7 +72,8 @@ SUPPORT_END_PARAM_CONDITIONS = (
 # This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how c moves the function.
 SHIFTS_OR_STRETCHES_X_NOTE = shifts_or_stretches_x_note(domain_name="support")
 
-# This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how it computes y and u.
+# This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how it computes u and the
+# offset from the root.
 SHIFTS_OR_STRETCHES_X_OFFSET_NOTE = shifted_or_stretched_position_and_offsets_note(domain_name="support")
 
 # This is the note of every formula whose support has an end, on the values of p at the end and past it.
@@ -97,8 +85,9 @@ SUPPORT_END_NOTE = (
 # This is the note of every CDF formula that computes f with its distribution's CDF difference, the function that
 # `make_cdf_difference` builds.
 CDF_DIFFERENCE_NOTE = (
-    r"Next to the root, $\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})$ is computed as the integral of the density "
-    r"$\fn{F}'$ from $\param{r}$ to $\param{r} + \tmp{u}$, by Gauss-Legendre quadrature, so that it keeps full "
+    r"Next to the root, $f$ is computed as the integral of the density $\fn{F}'$ from $\param{r}$ to "
+    r"$\param{r} + \Delta$, with $\Delta$ the offset from the root, by Gauss-Legendre quadrature, so that it keeps "
+    r"full "
     r"precision; further from the root, as the difference of 2 tail probabilities on the root's side: of $\fn{F}$ "
     r"where $\fn{F}(\param{r}) \le 1/2$, and of $1 - \fn{F}$ otherwise."
 )
@@ -108,3 +97,23 @@ CDF_SUPPORT_END_PARAM_CONDITIONS = (r"the interval lies inside the support of th
 
 # This is the note of every CDF formula whose support has an end, on the values of F past an end.
 CDF_SUPPORT_END_NOTE = r"Past an end of its support, $\fn{F}$ is 0 below the support and 1 above it."
+
+
+def log_density_ratio_note(log_density_ratio_latex: str, *, symbols: tuple[tuple[str, str], ...] = ()) -> str:
+    r"""Return the note of a density formula that computes f from the logarithm ``D`` of the ratio of the 2 values of p.
+
+    The note calls the offset from the root ``\Delta``, which another note of the formula explains.
+
+    Args:
+        log_density_ratio_latex: ``D`` in the form that the formula computes, as LaTeX without dollar signs.
+        symbols: The other symbols of that form, each a pair of the symbol and its definition, as LaTeX without dollar
+            signs.
+    """
+    definitions = "".join(f"${symbol} = {definition}$ and " for symbol, definition in symbols)
+    return (
+        r"$f$ is computed as $$\fn{p}(\param{r}) \left(e^{D} - 1\right),$$ with "
+        rf"$$D = {log_density_ratio_latex},$$ where {definitions}"
+        r"$\Delta$ is the offset from the root. $D$ equals "
+        r"$\ln(\fn{p}(\param{r} + \Delta)) - \ln(\fn{p}(\param{r}))$, in a form that keeps full precision next to the "
+        r"root. Where $D > \ln(2)$, the 2 values of $\fn{p}$ differ by more than a factor 2, and they are subtracted."
+    )

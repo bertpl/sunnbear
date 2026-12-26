@@ -45,7 +45,7 @@ class ModifiedScipy2026FunctionAps13F(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, and add ``TINY_LINEAR_TERM_SLOPE*y``.
+        """Evaluate the published function at ``u = x - c_scale*c``, and add ``TINY_LINEAR_TERM_SLOPE*u``.
 
         Category 1 states the rule for ``c_scale``.
         """

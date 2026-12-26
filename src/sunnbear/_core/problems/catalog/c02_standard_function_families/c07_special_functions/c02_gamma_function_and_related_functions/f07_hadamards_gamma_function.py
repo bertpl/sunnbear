@@ -1,4 +1,4 @@
-"""This formula is Hadamard's gamma function minus its value at the root, ``H(y) - H(r)``."""
+"""This formula is Hadamard's gamma function minus its value at the root, ``H(u) - H(r)``."""
 
 import math
 
@@ -26,9 +26,9 @@ _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class HadamardsGammaFunction(Formula):
-    """`HadamardsGammaFunction` is ``H(y) - H(r)`` on ``[a, b]``, with ``H`` Hadamard's gamma function.
+    """`HadamardsGammaFunction` is ``H(u) - H(r)`` on ``[a, b]``, with ``H`` Hadamard's gamma function.
 
-    ``H(y)`` is ``(k - 1)!`` at each integer ``y = k`` above 0, as ``Gamma(y)`` is, but ``H`` has no poles. It is
+    ``H(u)`` is ``(k - 1)!`` at each integer ``u = k`` above 0, as ``Gamma(u)`` is, but ``H`` has no poles. It is
     positive everywhere:
 
     - left of 0, it falls to 0 faster than any exponential;
@@ -42,7 +42,7 @@ class HadamardsGammaFunction(Formula):
 
     A tuple is valid only when the function has opposite signs at both bounds.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``y`` is x stretched about
+    ``c`` moves the root to ``x = r + c``. ``u`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``u`` is x stretched about
     ``b``, because a shift could evaluate ``H`` so far right of ``b`` that ``H`` overflows.
 
     The 2 values of ``H`` are subtracted as double-doubles, because they nearly cancel next to the root.
@@ -61,12 +61,14 @@ class HadamardsGammaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
-        """Evaluate ``H(r + u) - H(r)``, with ``u`` the offset of ``y`` from the root."""
-        u = offset_from_root(x, c, r)
+        """Evaluate ``H(r + offset) - H(r)``, with ``offset`` the offset of ``u`` from the root."""
+        offset = offset_from_root(x, c, r)
         if c < 0.0:
             # stretching x about b multiplies its offset from the moved root, x - c - r, by this factor
-            u *= (b - r) / (b - r - c)
-        return dd_sub(dd_hadamards_gamma_function(two_sum(r, u)), dd_hadamards_gamma_function(DoubleDouble(r, 0.0))).hi
+            offset *= (b - r) / (b - r - c)
+        return dd_sub(
+            dd_hadamards_gamma_function(two_sum(r, offset)), dd_hadamards_gamma_function(DoubleDouble(r, 0.0))
+        ).hi
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
@@ -136,7 +138,7 @@ class HadamardsGammaFunction(Formula):
         # H(4) - H(3) = 3! - 2!
         FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=4.0, c=0.0, expected=4.0, rtol=1e-15),
         FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=4.5, c=0.5, expected=4.0, rtol=1e-15),
-        # c = -1 stretches x about b = 5 by the factor 2/3, so x = 3.5 is y = 4
+        # c = -1 stretches x about b = 5 by the factor 2/3, so x = 3.5 is u = 4
         FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=3.5, c=-1.0, expected=4.0, rtol=1e-14),
         # H(0) - H(3) = log(2) - 2!
         FormulaTestCase.value(
@@ -174,14 +176,13 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
             r"\Gamma(\x) \left(1 + \frac{\sin(\pi \x)}{2 \pi} \left(\psi\left(\frac{\x}{2}\right) - "
             r"\psi\left(\frac{\x + 1}{2}\right)\right)\right)",
         ),
-        (r"\fn{H_r}(\x)", r"\fn{H}(\x) - \fn{H}(\param{r})"),
         (
-            r"\tmp{y}",
+            r"\tmp{u}",
             r"\begin{cases} \x - \c & \text{for}\: \c \ge 0 \\ \param{b} - \frac{\param{b} - \param{r}}{\param{b} - "
             r"\param{r} - \c} (\param{b} - \x) & \text{for}\: \c < 0 \end{cases}",
         ),
     )
-    expression = r"\fn{H_r}(\tmp{y})"
+    expression = r"\fn{H}(\tmp{u}) - \fn{H}(\param{r})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "Hadamard's gamma function minus a level, with 1 or 3 roots. It equals the factorials at the integers above 0, "
@@ -190,13 +191,13 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
     )
     notes = (
         r"$\fn{H}(k) = (k - 1)!$ at every integer $k > 0$, as for $\Gamma$. $\psi$ is the digamma function "
-        r"$\frac{\Gamma'}{\Gamma}$. Its poles and those of $\Gamma$ cancel in $\fn{H}$, whose value at an integer "
-        r"$k \le 0$ is the limit there.",
+        r"$\frac{\Gamma'}{\Gamma}$. Its poles and those of $\Gamma$ cancel in $\fn{H}$, whose value at an integer $k "
+        r"\le 0$ is the limit there.",
         root_moves_by_c_note(r"\param{r}"),
         r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift could evaluate $\fn{H}$ so far "
         r"right of that bound that $\fn{H}$ overflows.",
         r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
-        "precision next to the root.",
+        r"precision next to the root.",
     )
     param_conditions = (
         r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",

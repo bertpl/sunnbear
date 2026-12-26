@@ -20,9 +20,9 @@ def laplace_log_density(y: float) -> float:
 
 
 @numba.njit
-def laplace_log_density_ratio(u: float, r: float) -> float:
-    """Return ``log p(r + u) - log p(r) = -(|r + u| - |r|)``, with ``|r + u| - |r|`` from `abs_value_difference`."""
-    return -abs_value_difference(r, u)
+def laplace_log_density_ratio(offset: float, r: float) -> float:
+    """Return ``log p(r + offset) - log p(r) = -(|r + offset| - |r|)``, by `abs_value_difference`."""
+    return -abs_value_difference(r, offset)
 
 
 @numba.njit
@@ -41,21 +41,21 @@ def laplace_log_normalized_density(y: float) -> float:
 
 
 @numba.njit
-def laplace_cdf_difference(u: float, r: float) -> float:
-    """Return ``F(r + u) - F(r)``, with full precision also next to ``u = 0``.
+def laplace_cdf_difference(offset: float, r: float) -> float:
+    """Return ``F(r + offset) - F(r)``, with full precision also next to ``offset = 0``.
 
-    The CDF is ``F(y) = e^y/2`` for ``y <= 0``, and ``1 - e^-y/2`` above. With ``y = r + u``:
+    The CDF is ``F(y) = e^y/2`` for ``y <= 0``, and ``1 - e^-y/2`` above. With ``y = r + offset``:
 
-    - where ``r`` and ``y`` lie on the same side of 0, the difference is computed from ``expm1(u)``, which keeps full
-      precision next to ``u = 0``;
+    - where ``r`` and ``y`` lie on the same side of 0, the difference is computed from ``expm1(offset)``, which keeps
+      full precision next to ``offset = 0``;
     - where they lie on opposite sides, it is the sum of 2 terms of the same sign, ``-(expm1(-y) + expm1(r))/2`` for
       ``r < 0 < y``, which do not cancel.
     """
-    y = r + u
+    y = r + offset
     if r <= 0.0 and y <= 0.0:
-        return 0.5 * math.exp(r) * math.expm1(u)
+        return 0.5 * math.exp(r) * math.expm1(offset)
     elif r >= 0.0 and y >= 0.0:
-        return -0.5 * math.exp(-r) * math.expm1(-u)
+        return -0.5 * math.exp(-r) * math.expm1(-offset)
     elif r < 0.0:
         return -0.5 * (math.expm1(-y) + math.expm1(r))
     else:

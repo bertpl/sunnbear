@@ -15,13 +15,14 @@ import numba
 
 from sunnbear._core.utils.math_functions.elementary_functions import abs_value_difference
 
-# Up to this |u|, `logistic_cdf_difference` computes the difference as the product of its docstring; beyond it, the 2
-# values of the CDF's tail on the side of r differ by at least a factor 1.46, and their difference loses at most 2 bits.
+# Up to this |offset|, `logistic_cdf_difference` computes the difference as the product of its docstring; beyond it, the
+# 2 values of the CDF's tail on the side of r differ by at least a factor 1.46, and their difference loses at most 2
+# bits.
 _HIGHEST_ABS_U_OF_PRODUCT_FORM = 1.0
 
-# Up to this |delta|, with delta = |r + u| - |r|, `logistic_log_density_ratio` uses the form
-# -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to u = 0. Beyond this
-# |delta|, the 2 terms inside log1p are large and cancel where delta < 0, with r + u closer to the mode than r, and
+# Up to this |delta|, with delta = |r + offset| - |r|, `logistic_log_density_ratio` uses the form
+# -2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2)), which keeps full precision next to offset = 0. Beyond this
+# |delta|, the 2 terms inside log1p are large and cancel where delta < 0, with r + offset closer to the mode than r, and
 # sinh overflows where delta > 0; there the function uses the form in which delta enters exactly.
 _HIGHEST_ABS_DELTA_OF_SINH_FORM = 1.0
 
@@ -34,19 +35,19 @@ def logistic_log_density(y: float) -> float:
 
 
 @numba.njit
-def logistic_log_density_ratio(u: float, r: float) -> float:
-    """Return ``log p(r + u) - log p(r)``, with full precision next to ``u = 0``.
+def logistic_log_density_ratio(offset: float, r: float) -> float:
+    """Return ``log p(r + offset) - log p(r)``, with full precision next to ``offset = 0``.
 
-    With ``delta = |r + u| - |r|`` from `abs_value_difference`, the ratio is
+    With ``delta = |r + offset| - |r|`` from `abs_value_difference`, the ratio is
     ``-2*log1p(2*sinh(delta/4)^2 + tanh(|r|/2)*sinh(delta/2))``, from ``cosh(A + B)/cosh(A) = cosh(B) +
     tanh(A)*sinh(B)``. For ``|delta|`` above `_HIGHEST_ABS_DELTA_OF_SINH_FORM`, where that form loses precision, it is
-    ``-delta - 2*(log1p(e^-|r + u|) - log1p(e^-|r|))``.
+    ``-delta - 2*(log1p(e^-|r + offset|) - log1p(e^-|r|))``.
     """
-    delta = abs_value_difference(r, u)
+    delta = abs_value_difference(r, offset)
     if abs(delta) <= _HIGHEST_ABS_DELTA_OF_SINH_FORM:
         return -2.0 * math.log1p(2.0 * math.sinh(0.25 * delta) ** 2 + math.tanh(0.5 * abs(r)) * math.sinh(0.5 * delta))
     else:
-        return -delta - 2.0 * (math.log1p(math.exp(-abs(r + u))) - math.log1p(math.exp(-abs(r))))
+        return -delta - 2.0 * (math.log1p(math.exp(-abs(r + offset))) - math.log1p(math.exp(-abs(r))))
 
 
 @numba.njit
@@ -66,19 +67,19 @@ def logistic(y: float) -> float:
 
 
 @numba.njit
-def logistic_cdf_difference(u: float, r: float) -> float:
-    """Return ``F(r + u) - F(r)``, with ``F`` the logistic function, with full precision also next to ``u = 0``.
+def logistic_cdf_difference(offset: float, r: float) -> float:
+    """Return ``F(r + offset) - F(r)``, with ``F`` the logistic function, with full precision next to ``r``.
 
-    Up to ``|u| = _HIGHEST_ABS_U_OF_PRODUCT_FORM`` the difference is the product ``F(r)*F(-(r + u))*expm1(u)``, whose 3
-    factors each keep full precision. Further out, it is the difference of the 2 values of the CDF's tail on the side
-    of ``r``: of ``F`` where ``r <= 0``, and of ``1 - F(y) = F(-y)`` otherwise.
+    Up to ``|offset| = _HIGHEST_ABS_U_OF_PRODUCT_FORM`` the difference is the product ``F(r)*F(-(r +
+    offset))*expm1(offset)``, whose 3 factors each keep full precision. Further out, it is the difference of the 2
+    values of the CDF's tail on the side of ``r``: of ``F`` where ``r <= 0``, and of ``1 - F(y) = F(-y)`` otherwise.
     """
-    if abs(u) <= _HIGHEST_ABS_U_OF_PRODUCT_FORM:
-        return logistic(r) * logistic(-(r + u)) * math.expm1(u)
+    if abs(offset) <= _HIGHEST_ABS_U_OF_PRODUCT_FORM:
+        return logistic(r) * logistic(-(r + offset)) * math.expm1(offset)
     elif r <= 0.0:
-        return logistic(r + u) - logistic(r)
+        return logistic(r + offset) - logistic(r)
     else:
-        return logistic(-r) - logistic(-(r + u))
+        return logistic(-r) - logistic(-(r + offset))
 
 
 @numba.njit

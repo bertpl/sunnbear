@@ -101,11 +101,8 @@ class CosinePresentation(FormulaPresentation, formula=Cosine):
             "d", latex_symbol="d", meaning=r"The distance from the maximum at 0 to the root, at $\c = 0$."
         ),
     )
-    definitions = (
-        (r"\tmp{u}", r"\frac{\pi}{2} \x e^{-\c}"),
-        (r"\tmp{v}", r"\frac{\pi}{2} \param{d}"),
-    )
-    expression = r"-2 \sin\left(\frac{\tmp{u} + \tmp{v}}{2}\right) \, \sin\left(\frac{\tmp{u} - \tmp{v}}{2}\right)"
+    definitions = ((r"\tmp{u}", r"\frac{\pi}{2} \x e^{-\c}"),)
+    expression = r"\cos(\tmp{u}) - \cos\left(\frac{\pi}{2} \param{d}\right)"
     interval = "[0, 2]"
     summary = (
         r"The cosine minus a level, with 1 root on the interval; for a small $\param{d}$ the root lies close to "
@@ -113,8 +110,8 @@ class CosinePresentation(FormulaPresentation, formula=Cosine):
         r"root."
     )
     notes = (
-        r"The expression equals $$\cos(\tmp{u}) - \cos(\tmp{v}),$$ in a form that loses no precision to "
-        "cancellation next to the root.",
+        r"With $v = \frac{\pi}{2} \param{d}$, $f$ is computed as $$-2 \sin\left(\frac{\tmp{u} + v}{2}\right) \, "
+        r"\sin\left(\frac{\tmp{u} - v}{2}\right),$$ which loses no precision to cancellation next to the root.",
     )
     param_conditions = (r"$0 < \param{d} \le 1$",)
     effect_of_c = ScalesX()

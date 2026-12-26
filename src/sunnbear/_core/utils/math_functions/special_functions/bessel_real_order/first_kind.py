@@ -7,10 +7,10 @@
 - **Hankel's expansion,** from `hankel_min_x` on;
 - **Miller's backward recurrence,** in between.
 
-`bessel_jv_difference` computes ``J_nu(r + u) - J_nu(r)`` without cancellation next to ``u = 0``, from the Taylor
-series of ``J_nu`` about ``r``, whose coefficients Bessel's differential equation (DLMF 10.2.1) gives from ``J_nu(r)``
-and ``J_nu'(r)``. `bessel_jv_of_sum` computes ``J_nu(r + u)`` without rounding ``r + u`` to a float64, as ``J_nu(r)``
-plus the same series.
+`bessel_jv_difference` computes ``J_nu(r + offset) - J_nu(r)`` without cancellation next to ``offset = 0``, from the
+Taylor series of ``J_nu`` about ``r``, whose coefficients Bessel's differential equation (DLMF 10.2.1) gives from
+``J_nu(r)`` and ``J_nu'(r)``. `bessel_jv_of_sum` computes ``J_nu(r + offset)`` without rounding ``r + offset`` to a
+float64, as ``J_nu(r)`` plus the same series.
 
 `bessel_jv` takes 0.2 to 6 microseconds per value.
 
@@ -28,10 +28,10 @@ from .argument_limits import LARGEST_ORDER, LARGEST_X
 from .hankel_expansion import bessel_by_hankel_expansion, hankel_min_x
 from .miller_recurrence import miller_recurrence_values, normalize_miller_value
 
-# The Taylor series of J_nu about r is summed only where |u| <= r/4 and |u| <= 2: the cap of 2 keeps its largest term,
-# about |u|^k/k! times the size of J_nu, close to the sum, so its terms do not cancel. The series of J_nu about r
-# converges for |u| < r, because the only finite singularity of Bessel's equation lies at 0; rounding errors in its
-# coefficients grow as (|u|/r)^k, so a quarter of r keeps them small.
+# The Taylor series of J_nu about r is summed only where |offset| <= r/4 and |offset| <= 2: the cap of 2 keeps its
+# largest term, about |offset|^k/k! times the size of J_nu, close to the sum, so its terms do not cancel. The series of
+# J_nu about r converges for |offset| < r, because the only finite singularity of Bessel's equation lies at 0; rounding
+# errors in its coefficients grow as (|offset|/r)^k, so a quarter of r keeps them small.
 _SERIES_MAX_RELATIVE_OFFSET = 0.25
 _SERIES_MAX_OFFSET = 2.0
 # The series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum: each
@@ -59,56 +59,56 @@ def bessel_jv(nu: float, x: float) -> float:
 
 
 @numba.njit
-def bessel_jv_difference(nu: float, u: float, r: float) -> float:
-    """Return ``J_nu(r + u) - J_nu(r)`` for ``r > 0``, with full precision, also next to ``u = 0``.
+def bessel_jv_difference(nu: float, offset: float, r: float) -> float:
+    """Return ``J_nu(r + offset) - J_nu(r)`` for ``r > 0``, with full precision, also next to ``offset = 0``.
 
     The difference keeps its relative accuracy, about 1e-15, as long as ``J_nu'(r)`` is not close to 0, that is, as
     long as ``r`` does not lie next to an extremum of ``J_nu``:
 
-    - where ``|u|`` is at most ``r/4`` and at most 2, the function sums the Taylor series of ``J_nu`` about ``r``,
+    - where ``|offset|`` is at most ``r/4`` and at most 2, the function sums the Taylor series of ``J_nu`` about ``r``,
       without its constant term;
     - elsewhere, the result is the difference of the 2 values of ``J_nu``.
 
-    The result is NaN where `bessel_jv` is NaN at ``r`` or ``r + u``, where ``r`` is not positive, and where ``u`` is
-    NaN.
+    The result is NaN where `bessel_jv` is NaN at ``r`` or ``r + offset``, where ``r`` is not positive, and where
+    ``offset`` is NaN.
     """
-    if not (0.0 <= nu <= LARGEST_ORDER and 0.0 < r <= LARGEST_X and r + u <= LARGEST_X):
+    if not (0.0 <= nu <= LARGEST_ORDER and 0.0 < r <= LARGEST_X and r + offset <= LARGEST_X):
         return math.nan
-    elif _is_within_taylor_series_range(u, r):
-        return _bessel_jv_and_difference_by_taylor_series(nu, u, r)[1]
+    elif _is_within_taylor_series_range(offset, r):
+        return _bessel_jv_and_difference_by_taylor_series(nu, offset, r)[1]
     else:
-        return bessel_jv(nu, r + u) - bessel_jv(nu, r)
+        return bessel_jv(nu, r + offset) - bessel_jv(nu, r)
 
 
 @numba.njit
-def bessel_jv_of_sum(nu: float, u: float, r: float) -> float:
-    """Return ``J_nu(r + u)`` for ``r > 0``, without rounding ``r + u`` to a float64.
+def bessel_jv_of_sum(nu: float, offset: float, r: float) -> float:
+    """Return ``J_nu(r + offset)`` for ``r > 0``, without rounding ``r + offset`` to a float64.
 
-    - where ``|u|`` is at most ``r/4`` and at most 2, the result is ``J_nu(r)`` plus the Taylor series that
+    - where ``|offset|`` is at most ``r/4`` and at most 2, the result is ``J_nu(r)`` plus the Taylor series that
       `bessel_jv_difference` sums; so, with ``r`` the float64 nearest to a zero of ``J_nu``, the result has the right
-      sign and an absolute error below 1e-25, as `bessel_jv` has next to a zero, also where ``r + u`` lies closer to
-      the zero than the spacing of the floats there;
-    - elsewhere, the result is `bessel_jv` at the float64 nearest to ``r + u``.
+      sign and an absolute error below 1e-25, as `bessel_jv` has next to a zero, also where ``r + offset`` lies closer
+      to the zero than the spacing of the floats there;
+    - elsewhere, the result is `bessel_jv` at the float64 nearest to ``r + offset``.
 
-    The result is NaN where `bessel_jv` is NaN at ``r`` or ``r + u``, where ``r`` is not positive, and where ``u`` is
-    NaN.
+    The result is NaN where `bessel_jv` is NaN at ``r`` or ``r + offset``, where ``r`` is not positive, and where
+    ``offset`` is NaN.
     """
-    if not (0.0 <= nu <= LARGEST_ORDER and 0.0 < r <= LARGEST_X and r + u <= LARGEST_X):
+    if not (0.0 <= nu <= LARGEST_ORDER and 0.0 < r <= LARGEST_X and r + offset <= LARGEST_X):
         return math.nan
-    elif _is_within_taylor_series_range(u, r):
-        j, difference = _bessel_jv_and_difference_by_taylor_series(nu, u, r)
+    elif _is_within_taylor_series_range(offset, r):
+        j, difference = _bessel_jv_and_difference_by_taylor_series(nu, offset, r)
         return j + difference
     else:
-        return bessel_jv(nu, r + u)
+        return bessel_jv(nu, r + offset)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _is_within_taylor_series_range(u: float, r: float) -> bool:
-    """Return whether `_bessel_jv_and_difference_by_taylor_series` applies: ``|u|`` at most ``r/4`` and at most 2."""
-    return abs(u) <= _SERIES_MAX_RELATIVE_OFFSET * r and abs(u) <= _SERIES_MAX_OFFSET
+def _is_within_taylor_series_range(offset: float, r: float) -> bool:
+    """Return whether `_bessel_jv_and_difference_by_taylor_series` applies: ``|offset|`` is at most ``r/4`` and 2."""
+    return abs(offset) <= _SERIES_MAX_RELATIVE_OFFSET * r and abs(offset) <= _SERIES_MAX_OFFSET
 
 
 @numba.njit
@@ -146,16 +146,16 @@ def _bessel_jv_and_jv_of_next_order(nu: float, x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def _bessel_jv_and_difference_by_taylor_series(nu: float, u: float, r: float) -> tuple[float, float]:
-    """Return ``J_nu(r)``, and ``J_nu(r + u) - J_nu(r)`` as the Taylor series ``sum over k >= 1 of a_k*u^k``.
+def _bessel_jv_and_difference_by_taylor_series(nu: float, offset: float, r: float) -> tuple[float, float]:
+    """Return ``J_nu(r)``, and ``J_nu(r + offset) - J_nu(r)`` as the Taylor series ``sum over k >= 1 of a_k*offset^k``.
 
     ``a_0 = J_nu(r)`` and ``a_1 = J_nu'(r) = nu/r*J_nu(r) - J_(nu+1)(r)`` (DLMF 10.6.2); Bessel's differential equation
     ``x^2*y'' + x*y' + (x^2 - nu^2)*y = 0`` (DLMF 10.2.1), written for ``x = r + t``, gives the recurrence
 
         r^2*(k + 2)*(k + 1)*a_(k+2) = -(r*(k + 1)*(2*k + 1)*a_(k+1) + (k^2 + r^2 - nu^2)*a_k + 2*r*a_(k-1) + a_(k-2))
 
-    with ``a_(-1) = a_(-2) = 0``. Next to ``u = 0`` the sum is about ``a_1*u``, so its relative error is about that of
-    ``a_1``.
+    with ``a_(-1) = a_(-2) = 0``. Next to ``offset = 0`` the sum is about ``a_1*offset``, so its relative error is about
+    that of ``a_1``.
     """
     j, j_next = _bessel_jv_and_jv_of_next_order(nu, r)
     r_squared = r * r
@@ -164,8 +164,8 @@ def _bessel_jv_and_difference_by_taylor_series(nu: float, u: float, r: float) ->
     a_minus_1 = 0.0
     a_0 = j
     a_1 = nu / r * j - j_next
-    power = u
-    total = a_1 * u
+    power = offset
+    total = a_1 * offset
     n_small_terms = 0
     k = 0
     while n_small_terms < _SERIES_N_SMALL_TERMS:
@@ -174,7 +174,7 @@ def _bessel_jv_and_difference_by_taylor_series(nu: float, u: float, r: float) ->
             r * (k + 1) * (2 * k + 1) * a_1 + (k * k + r_squared - nu_squared) * a_0 + 2.0 * r * a_minus_1 + a_minus_2
         )
         a_2 /= r_squared * (k + 2) * (k + 1)
-        power *= u
+        power *= offset
         term = a_2 * power
         total += term
         if abs(term) <= _SERIES_TOLERANCE * abs(total):

@@ -15,12 +15,12 @@ The most common form is ``F(x - c) - F(r)``, with ``F`` the special function at 
   singularity such as a pole, or lies where ``F`` approaches a limit or grows exponentially; the formula's parameters
   place the interval there;
 - ``c`` shifts x, so the root lies at ``x = r + c``;
-- the formula computes ``u = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps ``u``
-  nonzero on every float of x next to the root, and computes ``F(r + u) - F(r)``; where the root is a zero of ``F``
-  that a table holds as a float64, ``F(r)`` is 0, and the formula computes ``F(r + u)`` alone, as the formula's
-  docstring says.
+- the formula computes ``offset = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps
+  ``offset`` nonzero on every float of x next to the root, and computes ``F(r + offset) - F(r)``; where the root is a
+  zero of ``F`` that a table holds as a float64, ``F(r)`` is 0, and the formula computes ``F(r + offset)`` alone, as the
+  formula's docstring says.
 
-Next to the root, ``F(r + u) - F(r)`` keeps its relative accuracy in 2 ways:
+Next to the root, ``F(r + offset) - F(r)`` keeps its relative accuracy in 2 ways:
 
 - where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
   `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;

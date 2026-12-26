@@ -29,13 +29,14 @@ def inverse_gamma_log_density(y: float, alpha: float) -> float:
 
 
 @numba.njit
-def inverse_gamma_log_density_ratio(y: float, u: float, r: float, alpha: float) -> float:
-    """Return ``log p(y) - log p(r) = -(alpha + 1)*log(y/r) + u/(r*y)``, with full precision next to ``u = y - r = 0``.
+def inverse_gamma_log_density_ratio(y: float, offset: float, r: float, alpha: float) -> float:
+    """Return ``log p(y) - log p(r) = -(alpha + 1)*log(y/r) + offset/(r*y)``, with full precision next to ``y = r``.
 
-    The 2nd term is ``1/r - 1/y``. `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    The 2nd term is ``1/r - 1/y``. `offset` is ``y - r``, which the caller computes with full precision next to ``y =
+    r``.
     """
-    # u/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
-    return -(alpha + 1.0) * log_position_ratio(y, u, r) + u / r / y
+    # offset/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
+    return -(alpha + 1.0) * log_position_ratio(y, offset, r) + offset / r / y
 
 
 @numba.njit
@@ -68,8 +69,8 @@ def inverse_gamma_cdf_complement(y: float, alpha: float) -> float:
     return regularized_incomplete_gamma(alpha, 1.0 / y)
 
 
-# `inverse_gamma_cdf_difference(y, u, r, alpha)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision also next
-# to ``u = y - r = 0``, as the module `cdf_difference` describes.
+# `inverse_gamma_cdf_difference(y, offset, r, alpha)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision also
+# next to ``offset = y - r = 0``, as the module `cdf_difference` describes.
 inverse_gamma_cdf_difference = make_cdf_difference(
     support_type=SupportType.POSITIVE_HALF_LINE,
     log_density_ratio=inverse_gamma_log_density_ratio,

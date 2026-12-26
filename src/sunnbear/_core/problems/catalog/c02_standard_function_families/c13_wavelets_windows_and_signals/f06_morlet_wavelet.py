@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -135,20 +136,19 @@ class MorletWaveletPresentation(FormulaPresentation, formula=MorletWavelet):
         ParamPresentation("d", latex_symbol="d", meaning="The level. At 0, every wave crosses it."),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
-    definitions = ((r"\fn{F}(\x)", r"\cos(\param{omega} \x) e^{-\x^2/2} - \param{d}"),)
-    expression = r"\fn{F}(\x - \c)"
+    definitions = ((r"\fn{F}(\x)", r"\cos(\param{omega} \x) e^{-\x^2/2}"),)
+    expression = r"\fn{F}(\x - \c) - \param{d}"
     interval = r"[0, \param{b}]"
     summary = (
         "A cosine wave that fades out under a bell curve, minus a level. At the level 0, the function has a root at "
         "every zero of the cosine; at a level above 0, it has roots only on the highest waves."
     )
     notes = (
-        r"The Morlet wavelet is used to find the frequencies in a signal. It is usually written as "
-        r"$$\left(e^{i \param{omega} \x} - e^{-\param{omega}^2/2}\right) e^{-\x^2/2},$$ times a constant. The formula "
-        r"is the real part of that product, without the constant and without the term $e^{-\param{omega}^2/2}$, which "
-        r"is below $10^{-5}$ for $\param{omega} \ge 5$.",
-        r"$\c$ shifts the wavelet along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        "wavelet.",
+        r"The Morlet wavelet is used to find the frequencies in a signal. It is usually written as $$\left(e^{i "
+        r"\param{omega} \x} - e^{-\param{omega}^2/2}\right) e^{-\x^2/2},$$ times a constant. The formula is the real "
+        r"part of that product, without the constant and without the term $e^{-\param{omega}^2/2}$, which is below "
+        r"$10^{-5}$ for $\param{omega} \ge 5$.",
+        every_root_moves_by_c_note(),
     )
     param_conditions = (
         r"$\param{omega} > 0$, $\param{d} < 1$ and $\param{b} > 0$",

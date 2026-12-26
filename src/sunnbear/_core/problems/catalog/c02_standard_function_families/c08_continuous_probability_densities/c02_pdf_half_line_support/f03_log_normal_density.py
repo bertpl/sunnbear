@@ -1,4 +1,4 @@
-"""This formula is the log-normal density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the log-normal density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
@@ -33,9 +34,9 @@ from .helpers import (
 
 
 class LogNormalDensity(Formula):
-    """`LogNormalDensity` is ``p(y) - p(r)``, with ``p(y) = exp(-log(y)^2/(2*sigma^2))/y``, the log-normal density.
+    """`LogNormalDensity` is ``p(u) - p(r)``, with ``p(u) = exp(-log(u)^2/(2*sigma^2))/u``, the log-normal density.
 
-    ``sigma`` is the standard deviation of ``log(y)``; the median lies at 1, and ``p`` is flat to all orders at the
+    ``sigma`` is the standard deviation of ``log(u)``; the median lies at 1, and ``p`` is flat to all orders at the
     support's end. The category's docstring describes the form and the other parameters.
     """
 
@@ -46,17 +47,17 @@ class LogNormalDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = log_normal_log_density(r, sigma)
-        if 0.0 < y < math.inf:
+        if 0.0 < u < math.inf:
             return density_difference(
-                log_density_at_root, log_normal_log_density(y, sigma), log_normal_log_density_ratio(y, u, r, sigma)
+                log_density_at_root, log_normal_log_density(u, sigma), log_normal_log_density_ratio(u, offset, r, sigma)
             )
         else:
-            # p is flat to all orders at the support's end, so its limit there is 0; p also tends to 0 at y = inf,
-            # which y reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, 0.0, log_density_at_root)
+            # p is flat to all orders at the support's end, so its limit there is 0; p also tends to 0 at u = inf,
+            # which u reaches when x - c overflows
+            return density_difference_off_support(u == 0.0, 0.0, log_density_at_root)
 
     def interval_bounds(self, sigma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -89,7 +90,7 @@ class LogNormalDensity(Formula):
     test_cases = (
         # the root
         FormulaTestCase.value(params={"sigma": 1.0, "r": 2.0, "d1": 0.5, "d2": 1.0}, x=2.5, c=0.5, expected=0.0),
-        # p(2) - p(1) = e^(-ln(2)^2/2)/2 - 1, at c = 1, where y = x*r/(r + c) = 4/2
+        # p(2) - p(1) = e^(-ln(2)^2/2)/2 - 1, at c = 1, where u = x*r/(r + c) = 4/2
         FormulaTestCase.value(
             params={"sigma": 1.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=4.0,
@@ -97,7 +98,7 @@ class LogNormalDensity(Formula):
             expected=math.exp(-0.5 * math.log(2.0) ** 2) / 2.0 - 1.0,
             rtol=1e-14,
         ),
-        # p(3) - p(1) = e^(-ln(3)^2/2)/3 - 1, at c = -1, where y = x - c
+        # p(3) - p(1) = e^(-ln(3)^2/2)/3 - 1, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"sigma": 1.0, "r": 1.0, "d1": 0.5, "d2": 3.0},
             x=2.0,
@@ -133,24 +134,24 @@ class LogNormalDensityPresentation(FormulaPresentation, formula=LogNormalDensity
     )
     definitions = (
         (r"\fn{p}(\x)", r"\frac{1}{\x} e^{-\ln(\x)^2 / (2 \param{sigma}^2)}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (r"\tmp{v}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
-        (r"\tmp{D}", r"-\frac{\tmp{v} (2 \ln(\param{r}) + \tmp{v})}{2 \param{sigma}^2} - \tmp{v}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = r"The log-normal density, a bell with a long right tail, shifted down by its value at the root."
     notes = (
-        r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant "
-        r"$1 / (\param{sigma} \sqrt{2 \pi})$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the log-normal distribution with median 1 without its normalizing constant $1 / "
+        r"(\param{sigma} \sqrt{2 \pi})$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"-\frac{v (2 \ln(\param{r}) + v)}{2 \param{sigma}^2} - v",
+            symbols=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"$\tmp{D}$ equals $-(\ln(\tmp{y})^2 - \ln(\param{r})^2) / (2 \param{sigma}^2) - \tmp{v}$; the difference "
-        r"of the 2 squares is written as $\tmp{v} (2 \ln(\param{r}) + \tmp{v})$, which keeps full precision next "
-        r"to the root, where $\tmp{v}$ is small.",
+        r"$D$ equals $-(\ln(\tmp{u})^2 - \ln(\param{r})^2) / (2 \param{sigma}^2) - v$; the difference of the 2 squares "
+        r"is written as $v (2 \ln(\param{r}) + v)$, which keeps full precision next to the root, where $v$ is small.",
         r"The support's end is flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
     )
     param_conditions = (r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)

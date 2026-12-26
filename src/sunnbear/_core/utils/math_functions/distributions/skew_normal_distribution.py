@@ -42,13 +42,13 @@ def skew_normal_log_density(y: float, alpha: float) -> float:
 
 
 @numba.njit
-def skew_normal_log_density_ratio(u: float, r: float, alpha: float) -> float:
-    """Return ``log p(r + u) - log p(r)``, with full precision next to ``u = 0``.
+def skew_normal_log_density_ratio(offset: float, r: float, alpha: float) -> float:
+    """Return ``log p(r + offset) - log p(r)``, with full precision next to ``offset = 0``.
 
-    The difference is ``-u*(2*r + u)/2 + log(Phi(alpha*(r + u))/Phi(alpha*r))``, whose 2nd term `normal_log_cdf_ratio`
-    gives.
+    The difference is ``-offset*(2*r + offset)/2 + log(Phi(alpha*(r + offset))/Phi(alpha*r))``, whose 2nd term
+    `normal_log_cdf_ratio` gives.
     """
-    return -0.5 * u * (2.0 * r + u) + normal_log_cdf_ratio(alpha * u, alpha * r)
+    return -0.5 * offset * (2.0 * r + offset) + normal_log_cdf_ratio(alpha * offset, alpha * r)
 
 
 @numba.njit
@@ -87,8 +87,8 @@ def skew_normal_cdf_complement(y: float, alpha: float) -> float:
         return _cdf_for_nonnegative_alpha(-y, -alpha)
 
 
-# `skew_normal_cdf_difference(u, r, alpha)` returns ``F(r + u) - F(r)`` with full precision, also next to ``u = 0``, as
-# the module `cdf_difference` describes.
+# `skew_normal_cdf_difference(offset, r, alpha)` returns ``F(r + offset) - F(r)`` with full precision, also next to
+# ``offset = 0``, as the module `cdf_difference` describes.
 skew_normal_cdf_difference = make_cdf_difference(
     support_type=SupportType.WHOLE_LINE,
     log_density_ratio=skew_normal_log_density_ratio,

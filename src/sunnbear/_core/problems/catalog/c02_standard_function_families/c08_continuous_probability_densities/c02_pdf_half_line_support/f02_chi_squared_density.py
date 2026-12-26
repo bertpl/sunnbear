@@ -1,4 +1,4 @@
-"""This formula is the chi-squared density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the chi-squared density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -30,9 +31,9 @@ from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSI
 
 
 class ChiSquaredDensity(Formula):
-    """`ChiSquaredDensity` is ``p(y) - p(r)``, with ``p(y) = y^(nu/2 - 1)*exp(-y/2)``, the chi-squared density.
+    """`ChiSquaredDensity` is ``p(u) - p(r)``, with ``p(u) = u^(nu/2 - 1)*exp(-u/2)``, the chi-squared density.
 
-    ``nu`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(nu/2 - 1)``, a pole for
+    ``nu`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``u^(nu/2 - 1)``, a pole for
     ``nu < 2``. The category's docstring describes the form and the other parameters.
     """
 
@@ -43,16 +44,16 @@ class ChiSquaredDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = chi_squared_log_density(r, nu)
-        if 0.0 < y < math.inf:
+        if 0.0 < u < math.inf:
             return density_difference(
-                log_density_at_root, chi_squared_log_density(y, nu), chi_squared_log_density_ratio(y, u, r, nu)
+                log_density_at_root, chi_squared_log_density(u, nu), chi_squared_log_density_ratio(u, offset, r, nu)
             )
         else:
-            # p tends to 0 at y = inf, which y reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, power_limit_at_end(0.5 * nu - 1.0), log_density_at_root)
+            # p tends to 0 at u = inf, which u reaches when x - c overflows
+            return density_difference_off_support(u == 0.0, power_limit_at_end(0.5 * nu - 1.0), log_density_at_root)
 
     def interval_bounds(self, nu: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -89,7 +90,7 @@ class ChiSquaredDensity(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"nu": 4.0, "r": 1.5, "d1": 0.5, "d2": 0.5}, x=2.0, c=0.5, expected=0.0),  # root
-        # p(2) - p(1) = 2*e^-1 - e^-1/2, at c = 1, where y = x*r/(r + c) = 4/2
+        # p(2) - p(1) = 2*e^-1 - e^-1/2, at c = 1, where u = x*r/(r + c) = 4/2
         FormulaTestCase.value(
             params={"nu": 4.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=4.0,
@@ -97,7 +98,7 @@ class ChiSquaredDensity(Formula):
             expected=2.0 * math.exp(-1.0) - math.exp(-0.5),
             rtol=1e-14,
         ),
-        # p(3) - p(1) = 3*e^-3/2 - e^-1/2, at c = -1, where y = x - c
+        # p(3) - p(1) = 3*e^-3/2 - e^-1/2, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"nu": 4.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=2.0,
@@ -132,32 +133,28 @@ class ChiSquaredDensityPresentation(FormulaPresentation, formula=ChiSquaredDensi
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{nu}/2 - 1} e^{-\x/2}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"\left(\frac{\param{nu}}{2} - 1\right) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - "
-            r"\frac{\tmp{u}}{2}",
-        ),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The chi-squared density, a pole, an exponential or a skewed bell by its degrees of freedom, shifted down "
         r"by its value at the root."
     )
     notes = (
-        r"$\fn{p}$ is the density of the chi-squared distribution without its normalizing constant "
-        r"$1 / (2^{\param{nu}/2} \Gamma(\param{nu}/2))$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the chi-squared distribution without its normalizing constant $1 / "
+        r"(2^{\param{nu}/2} \Gamma(\param{nu}/2))$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"\left(\frac{\param{nu}}{2} - 1\right) \ln\left(1 + \frac{\Delta}{\param{r}}\right) - \frac{\Delta}{2}"
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
         r"This density is the gamma density with shape $\param{nu}/2$ on an $\x$-axis scaled by 2; the chi-squared "
         r"density has a formula of its own because a reader looks for it by name.",
         r"$\param{nu}$ takes every integer up to about 10, then fewer and fewer integers up to 100, where the test "
-        r"problems' difficulty stops rising, so its values differ from the rows 1 to 30 of a usual chi-squared "
-        r"table.",
+        r"problems' difficulty stops rising, so its values differ from the rows 1 to 30 of a usual chi-squared table.",
         r"Named case on the axis of $\param{nu}$: the exponential density at $\param{nu} = 2$.",
     )
     param_conditions = (r"$\param{nu} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)

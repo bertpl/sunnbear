@@ -1,4 +1,4 @@
-"""This formula is the hyperbolic cotangent minus its value at the root, ``coth(y) - coth(r)``."""
+"""This formula is the hyperbolic cotangent minus its value at the root, ``coth(u) - coth(r)``."""
 
 import math
 
@@ -26,10 +26,10 @@ _HIGHEST_R = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class HyperbolicCotangent(Formula):
-    """`HyperbolicCotangent` is ``coth(y) - coth(r)`` on ``[a, b]``, with ``y`` equal to x, shifted or stretched.
+    """`HyperbolicCotangent` is ``coth(u) - coth(r)`` on ``[a, b]``, with ``u`` equal to x, shifted or stretched.
 
-    For a positive ``y``, ``coth(y) = cosh(y)/sinh(y)`` falls from infinity at its pole at 0 toward its limit 1, which
-    it approaches as ``1 + 2*exp(-2*y)``. It has no root of its own.
+    For a positive ``u``, ``coth(u) = cosh(u)/sinh(u)`` falls from infinity at its pole at 0 toward its limit 1, which
+    it approaches as ``1 + 2*exp(-2*u)``. It has no root of its own.
 
     - ``r`` is the root at ``c = 0``, at most 150. Right of the root, ``abs(f)`` is at most about ``2*exp(-2*r)``, which
       would be too small for a solver that squares f if the root lay further right.
@@ -37,8 +37,8 @@ class HyperbolicCotangent(Formula):
       above 0 and below ``r``.
     - ``b`` is the upper bound of the interval, above ``r``.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
-    that the pole never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``y``.
+    ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
+    that the pole never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``u``.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.28, for the definition. https://dlmf.nist.gov/4.28
@@ -51,21 +51,21 @@ class HyperbolicCotangent(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
-        """Evaluate ``coth(y) - coth(r)`` as ``-sinh(u)/(sinh(y)*sinh(r))``, with ``u = y - r``.
+        """Evaluate ``coth(u) - coth(r)`` as ``-sinh(offset)/(sinh(u)*sinh(r))``, with ``offset = u - r``.
 
         The 2 forms are equal. Subtracting the 2 values of ``coth`` would cancel their leading digits next to the root,
         and everywhere right of a large ``r``.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         # Each sinh(t) is written as exp(abs(t))*(1 - exp(-2*abs(t)))/2, up to its sign. The factors exp(abs(t)) of the
-        # 3 values of sinh are combined into 1 exponential, because those of u and y overflow for a large b.
-        denominator = math.expm1(-2.0 * y) * math.expm1(-2.0 * r)
-        if u >= 0.0:
-            # the combined exponential, exp(abs(u) - y - r), is exp(-2*r)
-            return 2.0 * math.exp(-2.0 * r) * math.expm1(-2.0 * u) / denominator
+        # 3 values of sinh are combined into 1 exponential, because those of offset and u overflow for a large b.
+        denominator = math.expm1(-2.0 * u) * math.expm1(-2.0 * r)
+        if offset >= 0.0:
+            # the combined exponential, exp(abs(offset) - u - r), is exp(-2*r)
+            return 2.0 * math.exp(-2.0 * r) * math.expm1(-2.0 * offset) / denominator
         else:
-            # the combined exponential, exp(abs(u) - y - r), is exp(-2*y)
-            return -2.0 * math.exp(-2.0 * y) * math.expm1(2.0 * u) / denominator
+            # the combined exponential, exp(abs(offset) - u - r), is exp(-2*u)
+            return -2.0 * math.exp(-2.0 * u) * math.expm1(2.0 * offset) / denominator
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
@@ -156,12 +156,8 @@ class HyperbolicCotangentPresentation(FormulaPresentation, formula=HyperbolicCot
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
-    definitions = (
-        (r"\fn{F_r}(\x)", r"\coth(\x) - \coth(\param{r})"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-    )
-    expression = r"\fn{F_r}(\tmp{y})"
+    definitions = ((r"\tmp{u}", HALF_LINE_POSITION_LATEX),)
+    expression = r"\coth(\tmp{u}) - \coth(\param{r})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The hyperbolic cotangent minus its value at the root. It falls steeply next to its pole at 0, and is nearly "
@@ -170,10 +166,9 @@ class HyperbolicCotangentPresentation(FormulaPresentation, formula=HyperbolicCot
     notes = (
         root_moves_by_c_note(r"\param{r}"),
         shifts_or_stretches_x_note(),
-        r"$\fn{F_r}(\tmp{y})$ is computed as $$-\frac{\sinh(\tmp{u})}{\sinh(\tmp{y}) \sinh(\param{r})},$$ which equals "
-        "the difference of the 2 hyperbolic cotangents and keeps full precision next to the root, where that "
-        "difference would cancel.",
         shifted_or_stretched_position_and_offsets_note(),
+        r"$f$ is computed as $$-\frac{\sinh(\Delta)}{\sinh(\tmp{u}) \sinh(\param{r})},$$ which equals the difference "
+        r"of the 2 hyperbolic cotangents and keeps full precision next to the root, where that difference cancels.",
     )
     param_conditions = (
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",

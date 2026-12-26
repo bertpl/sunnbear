@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -181,11 +181,8 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
         ParamPresentation("d", latex_symbol="d", meaning=r"The root's offset from the extremum, at $\c = 0$."),
         ParamPresentation("width", latex_symbol="h", meaning="The width of the interval."),
     )
-    definitions = (
-        (r"\tmp{r}", r"\xi_{\param{n}} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
-    )
-    expression = r"\Gamma(\tmp{r} + \tmp{u}) - \Gamma(\tmp{r})"
+    definitions = ((r"\tmp{r}", r"\xi_{\param{n}} + \param{d}"),)
+    expression = r"\Gamma(\x - \c) - \Gamma(\tmp{r})"
     interval = (
         r"\begin{cases} [\xi_{\param{n}}, \xi_{\param{n}} + \param{width}] & \text{if } \param{d} > 0 \\ "
         r"[\xi_{\param{n}} - \param{width}, \xi_{\param{n}}] & \text{otherwise} \end{cases}"
@@ -196,11 +193,12 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
         "extremum, the root and its mirror image across it come close to a double root."
     )
     notes = (
-        r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, a zero of the digamma function "
-        r"$\psi = \Gamma' / \Gamma$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, "
-        r"$\xi_2 = -1.5735$, $\xi_3 = -2.6107$ and so on, 1 between each 2 poles.",
+        r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, a zero of the digamma function $\psi = \Gamma' "
+        r"/ \Gamma$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, $\xi_2 = -1.5735$, $\xi_3 = "
+        r"-2.6107$ and so on, 1 between each 2 poles.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula adds $\tmp{r}$ and $\tmp{u}$ with about 106 bits, and subtracts the 2 values of $\Gamma$ with "
+        r"The formula adds $\tmp{r}$ and $\Delta$ with about 106 bits, and subtracts the 2 values of $\Gamma$ with "
         r"about 75, so that it keeps full precision next to a root close to an extremum.",
     )
     param_conditions = (

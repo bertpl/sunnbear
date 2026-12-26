@@ -1,4 +1,4 @@
-"""This formula is the complete elliptic integral of the 2nd kind minus its value at the root, ``E(y) - E(1 - d)``."""
+"""This formula is the complete elliptic integral of the 2nd kind minus its value at the root, ``E(u) - E(1 - d)``."""
 
 import math
 
@@ -28,7 +28,7 @@ _E_AT_ONE_HALF = math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / 
 
 
 class CompleteEllipticIntegralOfTheSecondKind(Formula):
-    """`CompleteEllipticIntegralOfTheSecondKind` is ``E(y) - E(1 - d)`` on the interval ``[a, 1]``.
+    """`CompleteEllipticIntegralOfTheSecondKind` is ``E(u) - E(1 - d)`` on the interval ``[a, 1]``.
 
     ``E(m)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``pi/2``, as a function of its parameter
     ``m <= 1``. It always falls:
@@ -43,10 +43,10 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
       negative. The formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
     - ``a`` is the lower bound of the interval.
 
-    ``c`` moves the root to ``x = 1 - d + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
+    ``c`` moves the root to ``x = 1 - d + c``. ``u`` is x, shifted for ``c >= 0`` and stretched about 1 for ``c < 0``,
     so that the end of the domain never moves into the interval.
 
-    To compute the difference, the formula takes ``1 - y``, not ``y``, because ``y`` would be rounded next to 1. It uses
+    To compute the difference, the formula takes ``1 - u``, not ``u``, because ``u`` would be rounded next to 1. It uses
     `complete_elliptic_integral_second_kind_difference`, which integrates the derivative of ``E`` next to the root,
     because subtracting 2 values of ``E`` would lose precision there.
 
@@ -62,9 +62,9 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
-        """Evaluate ``E(y) - E(1 - d)`` from ``1 - y`` and its offset from ``d``."""
-        m1, u = complementary_parameter_and_offset(x, c, d)
-        return complete_elliptic_integral_second_kind_difference(m1, u, d)
+        """Evaluate ``E(u) - E(1 - d)`` from ``1 - u`` and its offset from ``d``."""
+        m1, offset = complementary_parameter_and_offset(x, c, d)
+        return complete_elliptic_integral_second_kind_difference(m1, offset, d)
 
     def interval_bounds(self, d: float, a: float) -> tuple[float, float]:
         """Return the interval ``[a, 1]``."""
@@ -112,11 +112,11 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
         FormulaTestCase.value(
             params={"d": 0.5, "a": -2.0}, x=0.0, c=0.0, expected=0.5 * math.pi - _E_AT_ONE_HALF, rtol=1e-14
         ),
-        # c = 1/4 shifts x, so x = 1/4 is y = 0
+        # c = 1/4 shifts x, so x = 1/4 is u = 0
         FormulaTestCase.value(
             params={"d": 0.5, "a": -2.0}, x=0.25, c=0.25, expected=0.5 * math.pi - _E_AT_ONE_HALF, rtol=1e-14
         ),
-        # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is y = 0
+        # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is u = 0
         FormulaTestCase.value(
             params={"d": 0.5, "a": -2.0}, x=-1.0, c=-0.5, expected=0.5 * math.pi - _E_AT_ONE_HALF, rtol=1e-14
         ),
@@ -146,10 +146,9 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
     definitions = (
         (r"\fn{E}(\x)", r"\int_0^{\frac{\pi}{2}} \sqrt{1 - \x \sin^2(t)} \, dt"),
         (r"\tmp{r}", r"1 - \param{d}"),
-        (r"\fn{E_r}(\x)", r"\fn{E}(\x) - \fn{E}(\tmp{r})"),
-        (r"\tmp{y}", POSITION_IN_DOMAIN_UP_TO_1_LATEX),
+        (r"\tmp{u}", POSITION_IN_DOMAIN_UP_TO_1_LATEX),
     )
-    expression = r"\fn{E_r}(\tmp{y})"
+    expression = r"\fn{E}(\tmp{u}) - \fn{E}(\tmp{r})"
     interval = r"[\param{a}, 1]"
     summary = (
         "The complete elliptic integral of the 2nd kind minus a level, with 1 root, as a function of its parameter. "
@@ -160,11 +159,11 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
         r"$\fn{E}$ gives the perimeter of an ellipse, where $\x$ grows as the ellipse gets narrower. The argument of "
         r"$\fn{E}$ is the parameter $m$, not the modulus $k = \sqrt{m}$, which some texts use.",
         root_moves_by_c_note(r"1 - \param{d}"),
-        shifts_or_stretches_x_note(root_latex=r"1 - \param{d}"),
+        shifts_or_stretches_x_note(),
         r"The formula takes $\param{d}$, not the root $\tmp{r}$, because a root extremely close to 1 would be rounded.",
         COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
-        r"Next to the root, the formula computes $\fn{E_r}$ as the integral of the derivative of $\fn{E}$ from the "
-        r"root, so that it never subtracts 2 nearly equal values of $\fn{E}$.",
+        r"Next to the root, the formula computes $f$ as the integral of the derivative of $\fn{E}$ from the root, so "
+        r"that it never subtracts 2 nearly equal values of $\fn{E}$.",
     )
     param_conditions = (
         r"$\param{d} > 0$, so that the root lies left of the upper bound",

@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -160,12 +161,11 @@ class TanXEqualsXWithoutItsPolesPresentation(FormulaPresentation, formula=TanXEq
     notes = (
         r"The formula is $\tan(\x) - \x$ times $\cos(\x)$, which removes the poles and keeps every root. The equation "
         r"gives, for example, the extrema of $\frac{\sin(\x)}{\x}$, and the load at which a column buckles when 1 end "
-        "is clamped and the other is hinged.",
+        r"is clamped and the other is hinged.",
         r"At $\c = 0$, the triple root lies at 0, and the positive roots are those of the Bessel function of the 1st "
         r"kind of order $\frac{3}{2}$. The further out a single root, the closer it lies to an odd multiple of "
         r"$\frac{\pi}{2}$.",
-        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        "curve.",
+        every_root_moves_by_c_note(),
         r"Next to its triple root, $\fn{F}(\x)$ is computed as $$2 \x \sin^2\left(\frac{\x}{2}\right) - (\x - "
         r"\sin(\x)),$$ with $\x - \sin(\x)$ from its Taylor series, so that the function keeps full precision there. "
         r"The 2 terms of $\sin(\x) - \x \cos(\x)$ would cancel.",

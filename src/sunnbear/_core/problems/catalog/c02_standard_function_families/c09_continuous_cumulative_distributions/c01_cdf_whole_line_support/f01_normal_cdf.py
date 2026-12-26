@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -20,7 +21,7 @@ from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, Wh
 
 
 class NormalCDF(Formula):
-    """`NormalCDF` is ``F(x - c) - F(r)``, with ``F(y) = erfc(-y/sqrt(2))/2``, the standard normal CDF.
+    """`NormalCDF` is ``F(x - c) - F(r)``, with ``F(u) = erfc(-u/sqrt(2))/2``, the standard normal CDF.
 
     The category's docstring describes the form and its parameters.
     """
@@ -32,7 +33,7 @@ class NormalCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with `normal_cdf_difference`, ``u`` the offset of ``x`` from the root."""
+        """Evaluate ``F(x - c) - F(r)`` with `normal_cdf_difference`."""
         return normal_cdf_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -85,19 +86,17 @@ class NormalCDFPresentation(FormulaPresentation, formula=NormalCDF):
     """This class declares what a reader sees of `NormalCDF`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{F}(\x)", r"\normalcdf{\x}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    definitions = ((r"\fn{F}(\x)", r"\normalcdf{\x}"),)
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = r"The normal CDF, whose tails fall off as $e^{-\x^2 / 2} / |\x|$, shifted down by its value at the root."
     notes = (
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         OFFSET_FROM_ROOT_NOTE,
         SYMMETRIC_DISTRIBUTION_NOTE,
-        r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, because from $|\param{r}| = 10^{1.58}$ on, the "
-        r"density at the root falls below $2^{-1000}$.",
+        r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$, because from $|\param{r}| = 10^{1.58}$ on, the density "
+        r"at the root falls below $2^{-1000}$.",
     )
     param_conditions = CDF_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

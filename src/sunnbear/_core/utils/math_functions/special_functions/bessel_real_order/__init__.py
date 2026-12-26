@@ -8,8 +8,8 @@ of 1e-12 from a zero, although the terms of the sum or the recurrence that gives
 
 Closer to a zero, their absolute error stays below 1e-25, so their sign stays right.
 
-- `first_kind`: ``J_nu(x)``, its value at ``r + u`` without rounding the sum to a float64, and the difference of 2 of
-  its values;
+- `first_kind`: ``J_nu(x)``, its value at ``r + offset`` without rounding the sum to a float64, and the difference of 2
+  of its values;
 - `second_kind`: ``Y_nu(x)`` and its zeros.
 
 These modules serve the 2 modules above:

@@ -1,4 +1,4 @@
-"""This formula is the log-normal CDF minus its value at the root, ``F(y) - F(r)``, with ``F = Phi(log(y)/sigma)``."""
+"""This formula is the log-normal CDF minus its value at the root, ``F(u) - F(r)``, with ``F = Phi(log(u)/sigma)``."""
 
 import math
 
@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -36,9 +37,9 @@ from .helpers import (
 
 
 class LogNormalCDF(Formula):
-    """`LogNormalCDF` is ``F(y) - F(r)``, with ``F(y) = Phi(log(y)/sigma)``, the log-normal CDF with median 1.
+    """`LogNormalCDF` is ``F(u) - F(r)``, with ``F(u) = Phi(log(u)/sigma)``, the log-normal CDF with median 1.
 
-    ``Phi`` is the standard normal CDF and ``sigma`` the standard deviation of ``log(y)``. ``F(y) - F(r)`` is a
+    ``Phi`` is the standard normal CDF and ``sigma`` the standard deviation of ``log(u)``. ``F(u) - F(r)`` is a
     difference of ``Phi``, which `normal_cdf_difference` computes with full precision next to the root. The docstring of
     the category "Continuous cumulative distributions" describes the form and the other parameters.
     """
@@ -50,14 +51,14 @@ class LogNormalCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with the CDF difference.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return log_normal_cdf_difference(y, u, r, sigma)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return log_normal_cdf_difference(u, offset, r, sigma)
+        elif u <= 0.0:
             return -log_normal_cdf(r, sigma)
         else:
             return log_normal_cdf_complement(r, sigma)
@@ -106,7 +107,7 @@ class LogNormalCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"sigma": 0.5, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
-        # F(e) - F(1) = Phi(1) - 1/2 = erf(1/sqrt(2))/2 at sigma = 1, at c = -1, where y = x - c
+        # F(e) - F(1) = Phi(1) - 1/2 = erf(1/sqrt(2))/2 at sigma = 1, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"sigma": 1.0, "r": 1.0, "d1": 0.5, "d2": 2.0},
             x=math.e - 1.0,
@@ -142,10 +143,9 @@ class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"\normalcdf{\frac{\ln(\x)}{\param{sigma}}}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The log-normal CDF, the normal CDF of $\ln(\x)$, which is flat to all orders at the support's end, shifted "
@@ -153,12 +153,13 @@ class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
     )
     notes = (
         r"$\fn{F}$ is the CDF of the log-normal distribution with median 1.",
-        r"The expression is the difference of the standard normal CDF between $\ln(\param{r}) / \param{sigma}$ "
-        r"and $\ln(\param{r} + \tmp{u}) / \param{sigma}$. Like the normal CDF's formula, this formula "
-        r"computes the difference from the distance $\ln(1 + \tmp{u} / \param{r}) / \param{sigma}$ between the 2 "
-        r"arguments, which keeps full precision next to the root.",
+        ROOT_MOVES_BY_C_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        r"The expression is the difference of the standard normal CDF between $\ln(\param{r}) / \param{sigma}$ and "
+        r"$\ln(\param{r} + \Delta) / \param{sigma}$. Like the normal CDF's formula, this formula computes the "
+        r"difference from the distance $\ln(1 + \Delta / \param{r}) / \param{sigma}$ between the 2 arguments, which "
+        r"keeps full precision next to the root.",
         CDF_SUPPORT_END_NOTE,
     )
     param_conditions = (r"$\param{sigma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)

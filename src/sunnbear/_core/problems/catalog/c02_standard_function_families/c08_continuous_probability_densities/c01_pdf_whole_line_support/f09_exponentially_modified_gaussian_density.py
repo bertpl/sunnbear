@@ -5,13 +5,14 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -32,7 +33,7 @@ from .helpers import (
 class ExponentiallyModifiedGaussianDensity(Formula):
     """`ExponentiallyModifiedGaussianDensity` is ``p(x - c) - p(r)``, with ``p`` the EMG density.
 
-    ``p(y) = exp(lambda^2/2 - lambda*y)*Phi(y - lambda)`` is the density of a standard normal variable plus an
+    ``p(u) = exp(lambda^2/2 - lambda*u)*Phi(u - lambda)`` is the density of a standard normal variable plus an
     exponential one of rate ``lambda``, at ``mu = 0`` and ``sigma = 1``, without its factor ``lambda``; ``Phi`` is the
     CDF of the standard normal distribution.
 
@@ -47,11 +48,11 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
+        offset = offset_from_root(x, c, r)
         return density_difference(
             exponentially_modified_gaussian_log_density(r, lambda_),
-            exponentially_modified_gaussian_log_density(r + u, lambda_),
-            exponentially_modified_gaussian_log_density_ratio(u, r, lambda_),
+            exponentially_modified_gaussian_log_density(r + offset, lambda_),
+            exponentially_modified_gaussian_log_density_ratio(offset, r, lambda_),
         )
 
     def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -126,17 +127,8 @@ class ExponentiallyModifiedGaussianDensityPresentation(
         ),
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
-    definitions = (
-        (r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \normalcdf{\x - \param{lambda_}}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"-\param{lambda_} \tmp{u} + "
-            r"\ln\left(\frac{\normalcdf{\param{r} + \tmp{u} - \param{lambda_}}}"
-            r"{\normalcdf{\param{r} - \param{lambda_}}}\right)",
-        ),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \normalcdf{\x - \param{lambda_}}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The exponentially modified Gaussian density, a bell with a long exponential tail on the right, shifted "
@@ -145,13 +137,17 @@ class ExponentiallyModifiedGaussianDensityPresentation(
     notes = (
         r"$\fn{p}$ is the density of the sum of a standard normal and an exponential variable of rate "
         r"$\param{lambda_}$, without its factor $\param{lambda_}$.",
-        LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"-\param{lambda_} \Delta + \ln\left(\frac{\normalcdf{\param{r} + \Delta - "
+            r"\param{lambda_}}}{\normalcdf{\param{r} - \param{lambda_}}}\right)"
+        ),
         OFFSET_FROM_ROOT_NOTE,
         r"The logarithm of the ratio of the 2 values of $\normalcdf{\x}$ is computed with full precision next to the "
         r"root, also far in the left tail of $\normalcdf{\x}$, where $\normalcdf{\x}$ itself underflows; there, the "
         r"large terms of $\ln(\fn{p})$ that cancel are left out.",
-        r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant "
-        r"$1 / \param{lambda_}$.",
+        r"The rate $\param{lambda_}$, as statistics references write it; chromatography writes the time constant $1 / "
+        r"\param{lambda_}$.",
         r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
     )
     param_conditions = (r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS)

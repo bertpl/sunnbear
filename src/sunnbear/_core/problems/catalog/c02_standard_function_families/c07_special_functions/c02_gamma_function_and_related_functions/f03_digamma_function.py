@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -215,10 +216,10 @@ class DigammaFunctionPresentation(FormulaPresentation, formula=DigammaFunction):
     )
     notes = (
         r"$\psi(\x) = \frac{\Gamma'(\x)}{\Gamma(\x)}$ has a pole at 0 and at every negative integer. $f$ also changes "
-        "sign at every pole, where it has no root.",
+        r"sign at every pole, where it has no root.",
         r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$. "
         r"$\tmp{\delta}$ has 2 terms, because $2^{-60}$ alone would move the pole at 0 to a float.",
-        r"$\c$ shifts the curve along $\x$, so every root moves by $\c$ and stays the same point of the curve.",
+        every_root_moves_by_c_note(),
     )
     param_conditions = (
         r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} < 100$",

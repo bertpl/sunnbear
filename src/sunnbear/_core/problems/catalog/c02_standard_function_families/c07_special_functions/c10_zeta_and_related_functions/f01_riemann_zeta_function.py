@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -217,8 +217,8 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = ((r"\tmp{u}", r"\x - \c - \param{r}"),)
-    expression = r"\zeta(\param{r} + \tmp{u}) - \zeta(\param{r})"
+    definitions = ()
+    expression = r"\zeta(\x - \c) - \zeta(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The Riemann zeta function minus a level, with 1 root: at a trivial zero between 2 humps whose heights grow "
@@ -227,10 +227,11 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
     )
     notes = (
         r"$\zeta$ is the Riemann zeta function, continued to the whole real line apart from its pole at 1.",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"Above $-2$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, each "
-        r"term in a form proportional to $\tmp{u}$, so that the formula keeps full precision next to the root, also "
-        r"where both values lie close to the limit 1.",
+        r"Above $-2$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, each term "
+        r"in a form proportional to $\Delta$, so that the formula keeps full precision next to the root, also where "
+        r"both values lie close to the limit 1.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",

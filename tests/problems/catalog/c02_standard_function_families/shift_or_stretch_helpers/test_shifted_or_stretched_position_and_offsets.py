@@ -27,17 +27,17 @@ def test_shifted_or_stretched_position_and_offsets_keeps_the_ends_and_moves_the_
 
     # --- assert -----------------------
     assert y_at_root == pytest.approx(r, rel=1e-15)
-    # r + c rounds to the nearest float, so u is that rounding error, a fraction of a float, not exactly 0
+    # r + c rounds to the nearest float, so offset is that rounding error, a fraction of a float, not exactly 0
     assert u_at_root == pytest.approx(0.0, abs=1e-16)
-    for x, (y, distance_to_upper_end, u) in zip(x_values, positions, strict=True):
-        assert y == pytest.approx(r + u, rel=1e-14)
-        assert distance_to_upper_end == pytest.approx(upper_end - y, rel=1e-14)
+    for x, (u, distance_to_upper_end, offset) in zip(x_values, positions, strict=True):
+        assert u == pytest.approx(r + offset, rel=1e-14)
+        assert distance_to_upper_end == pytest.approx(upper_end - u, rel=1e-14)
         if c > 0.0:
-            assert y <= x  # the lower end stays at x = 0, so x lies no closer to it on the function's axis
+            assert u <= x  # the lower end stays at x = 0, so x lies no closer to it on the function's axis
         elif c < 0.0 and upper_end < math.inf:
             assert distance_to_upper_end <= upper_end - x  # the upper end stays at x = upper_end
         else:
-            assert y == x - c
+            assert u == x - c
 
 
 # Each case gives c, the upper end, an x-value next to 1 end, and which end: x is 1e-13 from the lower end, or 2^-40
@@ -52,8 +52,8 @@ _CASES_NEXT_TO_AN_END = [
 
 @pytest.mark.parametrize("c, upper_end, x, end", _CASES_NEXT_TO_AN_END)
 def test_shifted_or_stretched_position_and_offsets_keeps_full_precision_next_to_each_end(c, upper_end, x, end):
-    """Next to the lower end, ``y`` is within 1e-14 of its exact value, relatively; next to a finite upper end, so is
-    ``upper_end - y``."""
+    """Next to the lower end, ``u`` is within 1e-14 of its exact value, relatively; next to a finite upper end, so is
+    ``upper_end - u``."""
     # --- arrange ----------------------
     r = 0.3
     with mpmath.workdps(60):
@@ -64,8 +64,8 @@ def test_shifted_or_stretched_position_and_offsets_keeps_full_precision_next_to_
             expected = float(upper_end - exact_y)
 
     # --- act --------------------------
-    y, distance_to_upper_end, _ = shifted_or_stretched_position_and_offsets(x, c, r, upper_end)
+    u, distance_to_upper_end, _ = shifted_or_stretched_position_and_offsets(x, c, r, upper_end)
 
     # --- assert -----------------------
-    value = y if end == "lower" else distance_to_upper_end
+    value = u if end == "lower" else distance_to_upper_end
     assert value == pytest.approx(expected, rel=1e-14)

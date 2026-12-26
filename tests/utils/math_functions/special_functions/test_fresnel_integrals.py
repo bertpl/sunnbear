@@ -58,7 +58,7 @@ def test_fresnel_integral_at_special_values(fresnel_integral, mpmath_function, x
 
 
 # Each range of r leaves out the neighborhood of the extrema of C and S, where the derivative is close to 0 and the
-# difference is no longer proportional to u.
+# difference is no longer proportional to offset.
 @pytest.mark.parametrize("fresnel_integral_difference, mpmath_function", _DIFFERENCE_FUNCTIONS)
 @pytest.mark.parametrize(
     "r_low, r_high", [(0.0, 0.0), (1e-9, 0.1), (-0.9, 0.9), (1.05, 1.35), (1.5, 1.65), (20.01, 20.02)]
@@ -66,8 +66,8 @@ def test_fresnel_integral_at_special_values(fresnel_integral, mpmath_function, x
 def test_fresnel_integral_difference_keeps_its_relative_accuracy(
     fresnel_integral_difference, mpmath_function, r_low, r_high
 ):
-    """Each difference is within 1e-13 of mpmath's ``F(r + u) - F(r)``, relatively, where the function sums the Taylor
-    series, also at the triple zero of ``S`` and where ``u`` is many orders of magnitude below ``r``."""
+    """Each difference is within 1e-13 of mpmath's ``F(r + offset) - F(r)``, relatively, where the function sums the
+    Taylor series, also at the triple zero of ``S`` and where ``offset`` is many orders of magnitude below ``r``."""
     # --- arrange ----------------------
     rng = random.Random(r_low)
     arguments = []
@@ -78,10 +78,10 @@ def test_fresnel_integral_difference_keeps_its_relative_accuracy(
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        for u, r in arguments:
-            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(u)) - mpmath_function(mpmath.mpf(r))
-            value = fresnel_integral_difference(u, r)
-            assert abs(mpmath.mpf(value) - exact) <= 1e-13 * abs(exact), (u, r)
+        for offset, r in arguments:
+            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath_function(mpmath.mpf(r))
+            value = fresnel_integral_difference(offset, r)
+            assert abs(mpmath.mpf(value) - exact) <= 1e-13 * abs(exact), (offset, r)
 
 
 @pytest.mark.parametrize(
@@ -92,7 +92,7 @@ def test_fresnel_integral_difference_keeps_its_relative_accuracy(
     ],
 )
 @pytest.mark.parametrize(
-    "u, r",
+    "offset, r",
     [
         (0.0, 0.0),
         (0.0, 1.25),
@@ -106,8 +106,8 @@ def test_fresnel_integral_difference_keeps_its_relative_accuracy(
         (0.5, math.nan),
     ],
 )
-def test_fresnel_integral_difference_at_special_values(fresnel_integral_difference, fresnel_integral, u, r):
-    """Each function returns the difference of the 2 values for a large ``|u|``, 0 at ``u = 0``, a finite value for a
-    huge ``r``, and NaN where ``r`` or ``u`` is NaN."""
-    expected = fresnel_integral(r + u) - fresnel_integral(r)
-    assert fresnel_integral_difference(u, r) == pytest.approx(expected, abs=1e-15, nan_ok=True)
+def test_fresnel_integral_difference_at_special_values(fresnel_integral_difference, fresnel_integral, offset, r):
+    """Each function returns the difference of the 2 values for a large ``|offset|``, 0 at ``offset = 0``, a finite
+    value for a huge ``r``, and NaN where ``r`` or ``offset`` is NaN."""
+    expected = fresnel_integral(r + offset) - fresnel_integral(r)
+    assert fresnel_integral_difference(offset, r) == pytest.approx(expected, abs=1e-15, nan_ok=True)

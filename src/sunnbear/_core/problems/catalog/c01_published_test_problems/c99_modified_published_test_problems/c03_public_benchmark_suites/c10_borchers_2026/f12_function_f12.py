@@ -50,9 +50,9 @@ class ModifiedBorchers2026FunctionF12(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float, c_scale: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``log1p(s) - s + s**2/2``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``log1p(s) - s + s**2/2``.
 
-        Here ``s = y/sqrt(exp(1)) - 1``; where ``abs(s) < 1/16``, sum the Taylor series of ``log1p(s) - s + s**2/2``.
+        Here ``s = u/sqrt(exp(1)) - 1``; where ``abs(s) < 1/16``, sum the Taylor series of ``log1p(s) - s + s**2/2``.
         Category 1 states the rule for ``c_scale``.
         """
         x = x - c_scale * c

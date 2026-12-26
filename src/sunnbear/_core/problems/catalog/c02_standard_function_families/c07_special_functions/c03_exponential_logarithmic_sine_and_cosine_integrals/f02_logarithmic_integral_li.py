@@ -1,4 +1,4 @@
-"""This formula is the logarithmic integral li minus its value at the root, ``li(y) - li(1 + d)``."""
+"""This formula is the logarithmic integral li minus its value at the root, ``li(u) - li(1 + d)``."""
 
 import math
 
@@ -21,7 +21,7 @@ from sunnbear._core.utils.math_functions import exponential_integral_ei, exponen
 
 
 class LogarithmicIntegralLi(Formula):
-    """`LogarithmicIntegralLi` is ``li(y) - li(1 + d)`` on ``[1 + d1, b]``, right of the singularity of ``li`` at 1.
+    """`LogarithmicIntegralLi` is ``li(u) - li(1 + d)`` on ``[1 + d1, b]``, right of the singularity of ``li`` at 1.
 
     For ``x > 1``, ``li(x)`` is the principal value of the integral of ``1/log(t)`` over ``t`` from 0 to ``x``, which
     equals ``Ei(log(x))``, with ``Ei`` the exponential integral.
@@ -33,15 +33,15 @@ class LogarithmicIntegralLi(Formula):
     - ``d1`` is the distance from the singularity to the lower bound, below ``d``.
     - ``b`` is the upper bound of the interval, above the root.
 
-    ``c`` moves the root to ``x = 1 + d + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 1 for ``c > 0``,
+    ``c`` moves the root to ``x = 1 + d + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 1 for ``c > 0``,
     so that the singularity never moves into the interval; `shifted_or_stretched_position_and_offsets` computes
-    ``y - 1`` from ``x - 1``.
+    ``u - 1`` from ``x - 1``.
 
-    The formula computes the difference of ``Ei`` at ``log(y)`` and at ``log(1 + d)``:
+    The formula computes the difference of ``Ei`` at ``log(u)`` and at ``log(1 + d)``:
 
-    - Next to the root, it passes ``log(y) - log(1 + d) = log1p(u/(1 + d))``, with ``u = y - (1 + d)``, to
+    - Next to the root, it passes ``log(u) - log(1 + d) = log1p(offset/(1 + d))``, with ``offset = u - (1 + d)``, to
       `exponential_integral_ei_difference`, so that the difference does not cancel.
-    - Further from the root, it computes ``log(y)`` as ``log1p(y - 1)``, so that the function keeps full precision next
+    - Further from the root, it computes ``log(u)`` as ``log1p(u - 1)``, so that the function keeps full precision next
       to the singularity.
 
     References:
@@ -55,16 +55,16 @@ class LogarithmicIntegralLi(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float, b: float) -> float:
-        """Evaluate ``li(y) - li(1 + d)`` as ``Ei(log(y)) - Ei(log(1 + d))``."""
-        y_minus_1, _, u = shifted_or_stretched_position_and_offsets(x - 1.0, c, d, math.inf)
+        """Evaluate ``li(u) - li(1 + d)`` as ``Ei(log(u)) - Ei(log(1 + d))``."""
+        u_minus_1, _, offset = shifted_or_stretched_position_and_offsets(x - 1.0, c, d, math.inf)
         log_of_root_at_c_0 = math.log1p(d)
-        if abs(u) < 0.5 * d:
+        if abs(offset) < 0.5 * d:
             # next to the root, the 2 values of Ei nearly cancel, so the difference is computed from
-            # log(y) - log(1 + d)
-            return exponential_integral_ei_difference(math.log1p(u / (1.0 + d)), log_of_root_at_c_0)
+            # log(u) - log(1 + d)
+            return exponential_integral_ei_difference(math.log1p(offset / (1.0 + d)), log_of_root_at_c_0)
         else:
-            # log1p(y - 1) keeps log(y) accurate next to the singularity, where log(y) is close to 0
-            return exponential_integral_ei(math.log1p(y_minus_1)) - exponential_integral_ei(log_of_root_at_c_0)
+            # log1p(u - 1) keeps log(u) accurate next to the singularity, where log(u) is close to 0
+            return exponential_integral_ei(math.log1p(u_minus_1)) - exponential_integral_ei(log_of_root_at_c_0)
 
     def interval_bounds(self, d: float, d1: float, b: float) -> tuple[float, float]:
         """Return the interval ``[1 + d1, b]``."""
@@ -121,7 +121,7 @@ class LogarithmicIntegralLi(Formula):
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=3.0, c=0.0, expected=1.1184248145497035, rtol=1e-14
         ),
-        # li(1.5) - li(2), at the offset u = -d/2 from which the formula subtracts 2 values of Ei
+        # li(1.5) - li(2), at the offset offset = -d/2 from which the formula subtracts 2 values of Ei
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=1.5, c=0.0, expected=-0.9200987938021964, rtol=1e-14
         ),
@@ -129,7 +129,7 @@ class LogarithmicIntegralLi(Formula):
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=1.25, c=0.0, expected=-1.7316522339433643, rtol=1e-14
         ),
-        # c = 1 halves the distance of x from 1, so x = 5 gives y = 3
+        # c = 1 halves the distance of x from 1, so x = 5 gives u = 3
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 8.0}, x=5.0, c=1.0, expected=1.1184248145497035, rtol=1e-14
         ),
@@ -157,15 +157,13 @@ class LogarithmicIntegralLiPresentation(FormulaPresentation, formula=Logarithmic
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
     definitions = (
-        (r"\fn{\mathrm{li}_{1 + d}}(\x)", r"\operatorname{li}(\x) - \operatorname{li}(1 + \param{d})"),
         (
-            r"\tmp{y}",
+            r"\tmp{u}",
             r"\begin{cases} 1 + \frac{\param{d}}{\param{d} + \c} (\x - 1) & \text{for}\: \c > 0 \\ \x - \c & "
             r"\text{for}\: \c \le 0 \end{cases}",
         ),
-        (r"\tmp{u}", r"\tmp{y} - (1 + \param{d})"),
     )
-    expression = r"\fn{\mathrm{li}_{1 + d}}(\tmp{y})"
+    expression = r"\operatorname{li}(\tmp{u}) - \operatorname{li}(1 + \param{d})"
     interval = r"[1 + \param{d1}, \param{b}]"
     summary = (
         "The logarithmic integral li minus a level, with 1 root, right of its singularity at 1. The function rises "
@@ -175,14 +173,14 @@ class LogarithmicIntegralLiPresentation(FormulaPresentation, formula=Logarithmic
         r"For $\x > 1$, $\operatorname{li}(\x)$ is the principal value of the integral of $\frac{1}{\ln(t)}$ from 0 to "
         r"$\x$. In number theory, it estimates how many primes lie below $\x$.",
         r"The formula takes $\x > 1$ as the domain of $\operatorname{li}$, so the end of the domain is the singularity "
-        "at 1.",
-        shifts_or_stretches_x_note(root_latex=r"1 + \param{d}"),
+        r"at 1.",
+        shifts_or_stretches_x_note(),
         root_moves_by_c_note(r"1 + \param{d}"),
-        r"The formula computes $\operatorname{li}(\tmp{y})$ as $\operatorname{Ei}(\ln(\tmp{y}))$, with "
-        r"$\operatorname{Ei}$ the exponential integral. Next to the root, it integrates the derivative $\frac{e^t}{t}$ "
-        r"of $\operatorname{Ei}$ from $\ln(1 + \param{d})$ to $\ln(1 + \param{d}) + \ln\left(1 + \frac{\tmp{u}}"
-        r"{1 + \param{d}}\right)$, so that the difference of the 2 values keeps full precision.",
         shifted_or_stretched_position_and_offsets_note(root_latex=r"(1 + \param{d})"),
+        r"The formula computes $\operatorname{li}(\tmp{u})$ as $\operatorname{Ei}(\ln(\tmp{u}))$, with "
+        r"$\operatorname{Ei}$ the exponential integral. Next to the root, it integrates the derivative $\frac{e^t}{t}$ "
+        r"of $\operatorname{Ei}$ from $\ln(1 + \param{d})$ to $\ln(1 + \param{d}) + \ln\left(1 + \frac{\Delta}{1 + "
+        r"\param{d}}\right)$, so that the difference of the 2 values keeps full precision.",
     )
     param_conditions = (
         r"$0 < \param{d1} < \param{d}$, so that the lower bound lies between the singularity and the root",

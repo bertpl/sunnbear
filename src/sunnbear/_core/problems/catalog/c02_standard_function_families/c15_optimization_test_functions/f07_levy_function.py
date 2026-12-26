@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -137,15 +138,14 @@ class LevyFunctionPresentation(FormulaPresentation, formula=LevyFunction):
         "minimum. A low level has 1 root, close to the minimum."
     )
     notes = (
-        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        "curve.",
-        r"The 2 sines are computed at $\fn{w}(\x) - 1$, not at $\fn{w}(\x)$; both give the same squares. Next to "
-        r"the minimum, rounding $\fn{w}(\x)$ would lose digits of the distance to that minimum, so at a low level the "
-        "function would be less precise.",
-        "The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
-        "sign change.",
+        every_root_moves_by_c_note(),
+        r"The 2 sines are computed at $\fn{w}(\x) - 1$, not at $\fn{w}(\x)$; both give the same squares. Next to the "
+        r"minimum, rounding $\fn{w}(\x)$ would lose digits of the distance to that minimum, so at a low level the "
+        r"function would be less precise.",
+        r"The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
+        r"sign change.",
         r"At $\c = 0$, the minimum lies at $\x = 1$. The function is the same on both sides of its minimum, so the "
-        "interval covers only 1 side.",
+        r"interval covers only 1 side.",
     )
     param_conditions = (
         r"$\param{d} > 0$",

@@ -5,13 +5,14 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -26,7 +27,7 @@ from .helpers import (
 
 
 class GumbelDensity(Formula):
-    """`GumbelDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y - e^-y)``, the Gumbel density.
+    """`GumbelDensity` is ``p(x - c) - p(r)``, with ``p(u) = exp(-u - e^-u)``, the Gumbel density.
 
     The density falls doubly exponentially on the left and exponentially on the right of its mode at 0. The category's
     docstring describes the form and its parameters.
@@ -40,8 +41,10 @@ class GumbelDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
-        return density_difference(gumbel_log_density(r), gumbel_log_density(r + u), gumbel_log_density_ratio(u, r))
+        offset = offset_from_root(x, c, r)
+        return density_difference(
+            gumbel_log_density(r), gumbel_log_density(r + offset), gumbel_log_density_ratio(offset, r)
+        )
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -112,15 +115,8 @@ class GumbelDensityPresentation(FormulaPresentation, formula=GumbelDensity):
     """This class declares what a reader sees of `GumbelDensity`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{p}(\x)", r"e^{-\x - e^{-\x}}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"\tmp{u} \left(e^{-\param{r}} - 1\right) - e^{-\param{r}} \left(e^{-\tmp{u}} - 1 + \tmp{u}\right)",
-        ),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"e^{-\x - e^{-\x}}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The Gumbel density, a skewed bell that falls doubly exponentially on the left and exponentially on the "
@@ -128,13 +124,16 @@ class GumbelDensityPresentation(FormulaPresentation, formula=GumbelDensity):
     )
     notes = (
         r"$\fn{p}$ is the density of the standard Gumbel distribution, which needs no normalizing constant.",
-        LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"\Delta \left(e^{-\param{r}} - 1\right) - e^{-\param{r}} \left(e^{-\Delta} - 1 + \Delta\right)"
+        ),
         OFFSET_FROM_ROOT_NOTE,
-        r"$\tmp{D}$ equals $-\tmp{u} - e^{-\param{r}} (e^{-\tmp{u}} - 1)$; next to the mode, its 2 linear terms "
-        r"cancel, and the form of the expression keeps full precision.",
+        r"$D$ equals $-\Delta - e^{-\param{r}} (e^{-\Delta} - 1)$; next to the mode, its 2 linear terms cancel, and "
+        r"the form of $D$ keeps full precision.",
         r"Both flanks: the left one falls doubly exponentially, the right one exponentially.",
-        r"On the left flank $\param{r}$ ends at $-10^{0.8}$: further out, the level $\fn{p}(\param{r})$ falls "
-        r"below $2^{-1000}$.",
+        r"On the left flank $\param{r}$ ends at $-10^{0.8}$: further out, the level $\fn{p}(\param{r})$ falls below "
+        r"$2^{-1000}$.",
     )
     param_conditions = DENSITY_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

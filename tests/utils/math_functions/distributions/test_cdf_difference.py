@@ -71,7 +71,7 @@ _gamma_cdf_difference = make_cdf_difference(
 def _whole_line_case(prefix, cdf_difference, shape, roots, tolerance):
     """Return a case of a distribution on the whole line, in the form of `_CASES`."""
     return (
-        lambda r, u: cdf_difference(u, r, *shape),
+        lambda r, offset: cdf_difference(offset, r, *shape),
         lambda r, y: MPMATH_CDF_DIFFERENCES[prefix](r, y, *[mpmath.mpf(value) for value in shape]),
         roots,
         (-math.inf, math.inf),
@@ -79,46 +79,46 @@ def _whole_line_case(prefix, cdf_difference, shape, roots, tolerance):
     )
 
 
-def _normal_difference(r, u):
-    """Return `normal_cdf_difference` in the ``(r, u)`` argument order of the cases."""
-    return normal_cdf_difference(u, r)
+def _normal_difference(r, offset):
+    """Return `normal_cdf_difference` in the ``(r, offset)`` argument order of the cases."""
+    return normal_cdf_difference(offset, r)
 
 
 def _make_gamma_difference(k):
-    """Return the gamma CDF difference of shape `k` as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: _gamma_cdf_difference(r + u, u, r, k)
+    """Return the gamma CDF difference of shape `k` as ``(r, offset) -> F(r + offset) - F(r)``."""
+    return lambda r, offset: _gamma_cdf_difference(r + offset, offset, r, k)
 
 
 def _make_beta_difference(alpha, beta):
-    """Return `beta_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: beta_cdf_difference(r + u, 1.0 - (r + u), u, r, alpha, beta)
+    """Return `beta_cdf_difference` as ``(r, offset) -> F(r + offset) - F(r)``."""
+    return lambda r, offset: beta_cdf_difference(r + offset, 1.0 - (r + offset), offset, r, alpha, beta)
 
 
 def _make_logit_normal_difference(mu, sigma):
-    """Return `logit_normal_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: logit_normal_cdf_difference(r + u, 1.0 - (r + u), u, r, mu, sigma)
+    """Return `logit_normal_cdf_difference` as ``(r, offset) -> F(r + offset) - F(r)``."""
+    return lambda r, offset: logit_normal_cdf_difference(r + offset, 1.0 - (r + offset), offset, r, mu, sigma)
 
 
 def _make_irwin_hall_difference(n):
-    """Return `irwin_hall_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: irwin_hall_cdf_difference(r + u, n - (r + u), u, r, n)
+    """Return `irwin_hall_cdf_difference` as ``(r, offset) -> F(r + offset) - F(r)``."""
+    return lambda r, offset: irwin_hall_cdf_difference(r + offset, n - (r + offset), offset, r, n)
 
 
 def _make_von_mises_difference(kappa):
-    """Return `von_mises_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: von_mises_cdf_difference(u, r, kappa)
+    """Return `von_mises_cdf_difference` as ``(r, offset) -> F(r + offset) - F(r)``."""
+    return lambda r, offset: von_mises_cdf_difference(offset, r, kappa)
 
 
 def _make_wrapped_cauchy_difference(gamma):
-    """Return `wrapped_cauchy_cdf_difference` as ``(r, u) -> F(r + u) - F(r)``."""
-    return lambda r, u: wrapped_cauchy_cdf_difference(u, r, gamma)
+    """Return `wrapped_cauchy_cdf_difference` as ``(r, offset) -> F(r + offset) - F(r)``."""
+    return lambda r, offset: wrapped_cauchy_cdf_difference(offset, r, gamma)
 
 
 # ==================================================================================================
 #  Tests
 # ==================================================================================================
 # Each case is a tuple of:
-# - a CDF difference ``(r, u) -> F(r + u) - F(r)``;
+# - a CDF difference ``(r, offset) -> F(r + offset) - F(r)``;
 # - its value in mpmath ``(r, y) -> F(y) - F(r)``;
 # - the values of ``r``;
 # - the support's ends;
@@ -161,7 +161,7 @@ _CASES = {
     "skew normal, alpha = 0.3": _whole_line_case("skew_normal", skew_normal_cdf_difference, (0.3,), [-6.0, 2.0], 1e-12),
     # a negative alpha mirrors the distribution: F(y, alpha) - F(r, alpha) = F(-r, -alpha) - F(-y, -alpha)
     "skew normal, alpha = -2": (
-        lambda r, u: skew_normal_cdf_difference(u, r, -2.0),
+        lambda r, offset: skew_normal_cdf_difference(offset, r, -2.0),
         lambda r, y: MPMATH_CDF_DIFFERENCES["skew_normal"](-y, -r, 2),
         [-1.0, 1.5],
         (-math.inf, math.inf),
@@ -292,7 +292,7 @@ _CASES = {
 
 
 def _offsets(r, lower_end, upper_end):
-    """Return offsets ``u`` from `r`, from 1e-12 to about 3 times its scale on both sides, that stay inside the support.
+    """Return offsets from `r`, from 1e-12 to about 3 times its scale on both sides, that stay inside the support.
 
     The scale is the distance from `r` to the nearer end of the support, or ``max(|r|, 1)`` on the whole line.
     """
@@ -309,24 +309,24 @@ def _offsets(r, lower_end, upper_end):
 
 
 @pytest.mark.parametrize(
-    "case, r, u",
+    "case, r, offset",
     [
-        (case, r, u)
+        (case, r, offset)
         for case, (_, _, roots, (lower_end, upper_end), _) in _CASES.items()
         for r in roots
-        for u in _offsets(r, lower_end, upper_end)
+        for offset in _offsets(r, lower_end, upper_end)
     ],
 )
-def test_cdf_difference_agrees_with_mpmath(case, r, u):
-    """Each CDF difference is within its tolerance of mpmath's value, relatively, from next to ``u = 0``, where
+def test_cdf_difference_agrees_with_mpmath(case, r, offset):
+    """Each CDF difference is within its tolerance of mpmath's value, relatively, from next to ``offset = 0``, where
     subtracting the 2 values of the CDF in float64 would cancel every digit, to past the scale of the density."""
     # --- arrange ----------------------
     cdf_difference, mpmath_difference, _, _, tolerance = _CASES[case]
     with mpmath.workdps(60):
-        expected = float(mpmath_difference(mpmath.mpf(r), mpmath.mpf(r) + mpmath.mpf(u)))
+        expected = float(mpmath_difference(mpmath.mpf(r), mpmath.mpf(r) + mpmath.mpf(offset)))
 
     # --- act --------------------------
-    value = cdf_difference(r, u)
+    value = cdf_difference(r, offset)
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=tolerance, abs=1e-300)
@@ -334,7 +334,7 @@ def test_cdf_difference_agrees_with_mpmath(case, r, u):
 
 @pytest.mark.parametrize("case, r", [(case, roots[0]) for case, (_, _, roots, _, _) in _CASES.items()])
 def test_cdf_difference_is_0_at_an_offset_of_0_and_has_the_sign_of_the_offset(case, r):
-    """Each CDF difference is exactly 0 at ``u = 0``, and has the sign of ``u`` next to it."""
+    """Each CDF difference is exactly 0 at ``offset = 0``, and has the sign of ``offset`` next to it."""
     # --- arrange ----------------------
     cdf_difference = _CASES[case][0]
 
