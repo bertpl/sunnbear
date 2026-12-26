@@ -1,4 +1,4 @@
-"""This module holds the log-density functions and the CDF of the Gumbel distribution.
+"""This module holds the log-density functions, the CDF and the quantile function of the Gumbel distribution.
 
 The functions use ``p(y) = exp(-y - e^-y)``, the density, which needs no normalizing constant. It falls doubly
 exponentially on the left and exponentially on the right of its mode at 0. The CDF is ``F(y) = exp(-e^-y)``.
@@ -54,6 +54,12 @@ def gumbel_cdf(y: float) -> float:
         return 0.0
     else:
         return math.exp(-math.exp(-y))
+
+
+@numba.njit
+def gumbel_quantile(p: float) -> float:
+    """Return the inverse of the Gumbel CDF, ``-log(-log(p))``: the ``y`` with ``F(y) = p``, for ``0 < p < 1``."""
+    return -math.log(-math.log(p))
 
 
 @numba.njit

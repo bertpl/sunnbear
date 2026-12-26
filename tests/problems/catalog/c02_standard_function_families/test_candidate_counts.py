@@ -56,6 +56,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   ``d = 10^7``, and the parameter conditions drop the 10 tuples at ``d = 1`` or ``p = 1``.
 # - `Sine` (2.5.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.5.5) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
+# - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 190 tuples
+#   of its recipe next to the pole, it keeps the 128 with a root above the lower bound.
 # - `NormalizedSincFunction` (2.7.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of
 #   the zeros, and 75 next to the maximum; 8 of the 120 lie at ``d = 0``, the same tuples as 8 of the zeros, so they
 #   count once.
@@ -119,6 +121,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   shape parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the
 #   root and an interval inside the support. For the Irwin-Hall CDF, the root must also lie in the lower half of the
 #   support.
+# - `GumbelQuantileFunction` (2.10.3) has 3 subsets, 2 of which share 1 tuple, at ``d1 = d2 = 2^-30``.
 # - An activation function (2.11) other than `LeakyReLU` (2.11.7) has 3 subsets, which share no tuple. Unless the
 #   formula sets its own counts, the subsets hold:
 #   - 250 tuples with the root right of the activation's origin;
@@ -138,6 +141,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 #     recipe for the fall from it, where a negative level is valid only when the interval ends at the minimum.
 # - `DampedOscillation` (2.13.4) keeps the tuples with a negative value at the upper bound and a decay by at most
 #   10^150: 97 of 330 at the level 0, and 117 of 200 above it.
+# - `RickerWavelet` (2.13.5) keeps every tuple of its recipes with a level of at least 0, and 109 of the 110 tuples of
+#   its recipe with a level below 0: those whose function lies above the level at the upper bound.
+# - `MorletWavelet` (2.13.6) keeps the tuples with a negative value at the upper bound: 172 of 320 at the level 0, and
+#   189 of 190 above it.
 # - The recipes of a formula of science, engineering and finance (2.14) have no tuple in common, and the formula keeps
 #   every tuple, with these exceptions:
 #   - `DiodeInSeriesWithAResistor` (2.14.1): 173 of the 300 tuples of the forward direction, because the exponential of
@@ -155,6 +162,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `GriewankFunction` (2.15.3) has 2 subsets that share 1 tuple, at ``d = 2``.
 # - `RastriginFunction` (2.15.5) keeps only the tuples whose function lies above the level at the upper bound: 82 of the
 #   110 tuples of its recipe "Between high waves".
+# - `LevyFunction` (2.15.7) keeps only the tuples whose function lies above the level at the upper bound: 54 of the 66
+#   tuples of its recipe "Between waves", and 128 of the 130 tuples of its recipe "Waves in a small part of the
+#   interval".
 # - `LogPeriodicOscillation` (2.16.8) and `PompeiuFunction` (2.16.9) each have 2 sweeps, which meet at 1 tuple that
 #   counts once. The recipes of the other pathological functions (2.16) without a subset grid do not meet.
 CANDIDATE_COUNTS = [
@@ -198,6 +208,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 6, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 6, 2), 151, id="hyperbolic_cosine"),
     pytest.param((2, 6, 3), 161 + 514 - 4, id="hyperbolic_tangent"),
+    pytest.param((2, 6, 4), 128 + 180, id="hyperbolic_cotangent"),
     pytest.param((2, 6, 5), 161, id="inverse_hyperbolic_sine"),
     pytest.param((2, 6, 6), 150, id="inverse_hyperbolic_cosine"),
     pytest.param((2, 6, 7), 141, id="inverse_hyperbolic_tangent"),
@@ -281,6 +292,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 9, 3, 5), 150 + 75 + 108 + 101, id="wrapped_cauchy_cdf"),
     pytest.param((2, 10, 1), 180 + 35 + 150, id="tukey_lambda_quantile_function"),
     pytest.param((2, 10, 2), 80 + 168 + 120, id="probit_function"),
+    pytest.param((2, 10, 3), 120 + 90 + 130 - 1, id="gumbel_quantile_function"),
     pytest.param((2, 11, 1), 375 + 116 + 84, id="gaussian_error_linear_unit"),
     pytest.param((2, 11, 2), 250 + 142 + 100, id="swish"),
     pytest.param((2, 11, 3), 250 + 150 + 63, id="softplus"),
@@ -293,6 +305,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 3), 176, id="sawtooth_wave"),
     pytest.param((2, 12, 4), 81 + 76 - 1, id="pulse_wave"),
     pytest.param((2, 12, 5), 84 + 157, id="triangle_wave"),
+    pytest.param((2, 12, 6), 81 + 38 + 250 + 150, id="rectified_sine_wave"),
     pytest.param((2, 12, 7), 96 + 137, id="fourier_partial_sum_of_the_square_wave"),
     pytest.param((2, 12, 8), 156 + 247 - 2, id="butterworth_filter_gain"),
     pytest.param((2, 12, 9), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
@@ -301,18 +314,23 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 13, 2), 52 + 130, id="daubechies_d4_scaling_function"),
     pytest.param((2, 13, 3), 55 + 73, id="daubechies_d4_wavelet"),
     pytest.param((2, 13, 4), 97 + 117, id="damped_oscillation"),
+    pytest.param((2, 13, 5), 75 + 120 + 140 + 109, id="ricker_wavelet"),
+    pytest.param((2, 13, 6), 172 + 189, id="morlet_wavelet"),
     pytest.param((2, 14, 1), 173 + 100, id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
     pytest.param((2, 14, 4), 24 + 150 + 120 + 100, id="reduced_van_der_waals_isotherm"),
     pytest.param((2, 14, 5), 136 + 114 + 100, id="lennard_jones_and_mie_potentials"),
     pytest.param((2, 14, 6), 15 + 130 + 80 + 120, id="keplers_equation"),
+    pytest.param((2, 14, 7), 65 + 260, id="colebrook_equation"),
+    pytest.param((2, 14, 8), 9 + 150 + 190, id="tan_x_equals_x_without_its_poles"),
     pytest.param((2, 15, 1), 150 + 149 + 241, id="ackley_function"),
     pytest.param((2, 15, 2), 200 + 207, id="schwefel_function"),
     pytest.param((2, 15, 3), 120 + 140 + 135 - 1, id="griewank_function"),
     pytest.param((2, 15, 4), 50 + 116 + 110, id="gramacy_lee_function"),
     pytest.param((2, 15, 5), 150 + 82 + 150, id="rastrigin_function"),
     pytest.param((2, 15, 6), 20 + 150 + 96, id="forrester_function"),
+    pytest.param((2, 15, 7), 130 + 54 + 128, id="levy_function"),
     pytest.param((2, 16, 1), 26 + 60 + 375 - 1 - (7 + 15 - 1), id="weierstrass_function"),
     pytest.param((2, 16, 2), 96 + 60, id="riemann_non_differentiable_function"),
     pytest.param((2, 16, 3), 34 + 19 + 875 - 1, id="takagi_landsberg_function"),

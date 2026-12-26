@@ -35,10 +35,16 @@ def _mpmath_normal_quantile(p: mpmath.mpf) -> mpmath.mpf:
         return mpmath.findroot(lambda y: mpmath.log(mpmath.ncdf(y)) - mpmath.log(p), (start, start + 0.5))
 
 
+def _mpmath_gumbel_quantile(p: mpmath.mpf) -> mpmath.mpf:
+    """Return the quantile of the Gumbel distribution at the probability `p`."""
+    return -mpmath.log(-mpmath.log(p))
+
+
 # _MPMATH_QUANTILE_FUNCTIONS maps each formula number to the formula's quantile function in mpmath.
 _MPMATH_QUANTILE_FUNCTIONS = {
     (2, 10, 1): _mpmath_tukey_lambda_quantile,
     (2, 10, 2): _mpmath_normal_quantile,
+    (2, 10, 3): _mpmath_gumbel_quantile,
 }
 
 

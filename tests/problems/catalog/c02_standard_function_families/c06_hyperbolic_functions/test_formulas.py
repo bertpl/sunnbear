@@ -1,5 +1,5 @@
-"""`HyperbolicCosine` and `HyperbolicTangent` keep full precision next to the root, where subtracting 2 nearly equal
-values would cancel their leading digits.
+"""`HyperbolicCosine`, `HyperbolicTangent` and `HyperbolicCotangent` keep full precision next to the root, where
+subtracting 2 nearly equal values would cancel their leading digits.
 """
 
 import math
@@ -8,23 +8,32 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
 
 
-def test_hyperbolic_cosine_has_the_sign_of_x_minus_its_root_next_to_its_root():
-    """At ``c = 0``, `HyperbolicCosine` is 0 at its root ``x = b/2`` and nonzero at the floats next to it, also where
-    ``cosh(x)`` and ``cosh(b/2)`` round to the same float."""
+@pytest.mark.parametrize(
+    "formula_number, root_at_c_0_fun, sign_above_root",
+    [
+        pytest.param((2, 6, 2), lambda b: 0.5 * b, 1.0, id="hyperbolic_cosine"),
+        pytest.param((2, 6, 4), lambda r, a, b: r, -1.0, id="hyperbolic_cotangent"),
+    ],
+)
+def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number, root_at_c_0_fun, sign_above_root):
+    """At ``c = 0``, every candidate is 0 at its root, and has opposite signs at the floats next to it, also where the
+    values of the hyperbolic function there and at the root round to the same float."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 6, 2))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        root = 0.5 * candidate.b
+        root = root_at_c_0_fun(*candidate.id.param_values)
         assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
+        assert sign_above_root * candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
+        assert sign_above_root * candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])
@@ -68,3 +77,22 @@ def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
                 expected = float(one_plus_tanh - d)
                 max_error = 8 * math.ulp(max(float(one_plus_tanh), d))
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
+
+
+@pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
+def test_hyperbolic_cotangent_agrees_with_mpmath(c):
+    """At each recipe's first, middle and last tuple, `HyperbolicCotangent` is within 1e-12 of mpmath, relatively, at
+    x-values from the bounds to a relative distance of ``10^-9`` from the root."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 6, 4))
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        r, a, b = candidate.id.param_values
+        root = r + c
+        for x in (a, 0.5 * (a + root), root * (1.0 - 1e-9), root * (1.0 + 1e-9), 2.0 * root, b):
+            # coth(r) - 1 is about 2*exp(-2*r), so a large r needs more than MPMATH_DIGITS digits
+            with mpmath.workdps(200):
+                y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
+                expected = float(mpmath.coth(y) - mpmath.coth(mpmath.mpf(r)))
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)

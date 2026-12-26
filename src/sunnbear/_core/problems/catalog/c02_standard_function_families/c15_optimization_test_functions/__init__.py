@@ -10,10 +10,14 @@ Most of the functions are a smooth trend with waves on top. They differ in the t
 - `GriewankFunction` has regular waves on a parabola so wide that a level can have many roots;
 - `GramacyLeeFunction` has ripples that get lower with x, on a quartic with a steep rise;
 - `RastriginFunction` has regular, high waves on a parabola so steep that a level has only a few roots;
-- `ForresterFunction` has no trend: it has a triple root, a dip and a steep rise.
+- `ForresterFunction` has no trend: it has a triple root, a dip and a steep rise;
+- `LevyFunction` has waves on a parabola that get higher as the parabola rises, so that the number of roots tends to
+  grow with the level.
 
 **The interval.** The functions of Ackley, Griewank and Rastrigin are even, and Schwefel's function is odd. The
 intervals of these 4 formulas start at 0, because the x-values left of 0 would add nothing new.
+
+The Levy function is symmetric about its minimum at 1, so the interval of `LevyFunction` starts at 1.
 
 **How c enters.** The formulas shift ``x`` by ``c``, except `SchwefelFunction`, which scales ``x`` for the reason in its
 docstring.
@@ -24,6 +28,9 @@ root.
 
 The formulas compute each of these 3 functions as a sum of 2 terms that are never negative, which loses no precision
 next to the minimum.
+
+The usual expression of the Levy function is already a sum of terms that are never negative. `LevyFunction` computes
+each term from the offset of x from the minimum, because rounding ``1 + (x - 1)/4`` would lose digits of that offset.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -35,6 +42,7 @@ from . import (
     f04_gramacy_lee_function,
     f05_rastrigin_function,
     f06_forrester_function,
+    f07_levy_function,
 )
 
 
@@ -45,6 +53,6 @@ class OptimizationTestFunctions(FormulaCategory):
     name = "Optimization test functions"
     description = (
         "Well-known functions for testing minimizers, in 1 dimension: those of Ackley, Schwefel, Griewank, Gramacy and "
-        "Lee, Rastrigin, and Forrester. Here, a level is subtracted from each function so that it has roots. Most of "
-        "them are a smooth trend with waves on top, so that 1 level can have many roots."
+        "Lee, Rastrigin, Forrester, and Levy. Here, a level is subtracted from each function so that it has roots. "
+        "Most of them are a smooth trend with waves on top, so that 1 level can have many roots."
     )

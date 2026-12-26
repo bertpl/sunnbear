@@ -102,6 +102,7 @@ from .gumbel_distribution import (
     gumbel_log_density,
     gumbel_log_density_derivative,
     gumbel_log_density_ratio,
+    gumbel_quantile,
 )
 from .inverse_gamma_distribution import (
     inverse_gamma_cdf,
@@ -305,6 +306,7 @@ __all__ = [
     "gumbel_log_density",
     "gumbel_log_density_derivative",
     "gumbel_log_density_ratio",
+    "gumbel_quantile",
     "inverse_gamma_cdf",
     "inverse_gamma_cdf_complement",
     "inverse_gamma_cdf_difference",

@@ -62,6 +62,34 @@ def _kepler_value_and_level(x, q, r, *_):
     return tuple(angle - (1 - q) * mpmath.sin(angle) for angle in (x, r))
 
 
+def _colebrook_value_and_level(x, eps, reynolds_number, *_):
+    """Return the 2 sides of the Colebrook equation at the friction factor ``x``."""
+    return 1 / mpmath.sqrt(x), -2 * mpmath.log10(eps / mpmath.mpf("3.7") + 2.51 / (reynolds_number * mpmath.sqrt(x)))
+
+
+def _colebrook_root(eps, reynolds_number, *_):
+    """Return the friction factor, from the principal branch of the Lambert W function."""
+    # With s = 1/sqrt(x), g = eps/3.7, h = 2.51/Re and k = log(10)/2, the equation is g + h*s = exp(-k*s), so
+    # w = k*(s + g/h) solves w*exp(w) = (k/h)*exp(k*g/h).
+    g, h, k = eps / mpmath.mpf("3.7"), mpmath.mpf("2.51") / reynolds_number, mpmath.log(10) / 2
+    s = mpmath.lambertw(k / h * mpmath.exp(k * g / h)).real / k - g / h
+    return 1 / s**2
+
+
+def _tan_x_equals_x_value_and_level(x, *_):
+    """Return the 2 sides of ``tan(x) = x``, each times ``cos(x)``."""
+    return mpmath.sin(x), x * mpmath.cos(x)
+
+
+def _tan_x_equals_x_root(a, *_):
+    """Return the root of ``tan(x) = x`` next to the lower bound ``a``: 0 for a negative ``a``, and the 1st positive
+    root for a positive ``a``."""
+    if a < 0:
+        return mpmath.mpf(0)
+    else:
+        return mpmath.besseljzero(mpmath.mpf(3) / 2, 1)
+
+
 # Each entry holds a formula's number and 2 functions. The 1st returns the value of the formula's function and the level
 # that the formula subtracts from it, for the shifted or scaled x and the parameters. The 2nd returns the root at
 # ``c = 0`` for the parameters.
@@ -72,11 +100,19 @@ _FORMULAS = [
     pytest.param((2, 14, 4), _van_der_waals_value_and_level, lambda temperature, d, a, b: 1 + d, id="van_der_waals"),
     pytest.param((2, 14, 5), _lennard_jones_value_and_level, _lennard_jones_root, id="lennard_jones"),
     pytest.param((2, 14, 6), _kepler_value_and_level, lambda q, r, d1, d2: r, id="kepler"),
+    pytest.param((2, 14, 7), _colebrook_value_and_level, _colebrook_root, id="colebrook"),
+    pytest.param((2, 14, 8), _tan_x_equals_x_value_and_level, _tan_x_equals_x_root, id="tan_x_equals_x"),
 ]
 _MPMATH_DIGITS = 60
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_OVER_INTERVAL_WIDTH = -44
+# `test_formula_agrees_with_its_equation` takes ``c`` at 0 and at this distance on both sides of 0. The distance is a
+# power of 2, so that ``x - c`` is exact also at an x where the floats lie far apart.
+_ABS_C = 2.0**-7
+# On some intervals of the Colebrook equation, the pole lies less than `_ABS_C` below the lower bound, so
+# `ColebrookEquation` takes a smaller distance.
+_ABS_C_BY_FORMULA_NUMBER = {(2, 14, 7): 2.0**-21}
 
 
 def test_the_parametrization_names_every_formula_of_the_category():
@@ -112,12 +148,13 @@ def test_formula_changes_sign_next_to_its_root(formula_number, value_and_level_f
 
 
 @pytest.mark.parametrize("formula_number, value_and_level_fun, root_at_c_0_fun", _FORMULAS)
-@pytest.mark.parametrize("c", [0.0, 0.01, -0.01])
-def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, root_at_c_0_fun, c):
+@pytest.mark.parametrize("sign_of_c", [0.0, 1.0, -1.0])
+def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, root_at_c_0_fun, sign_of_c):
     """At each recipe's first, middle and last tuple, and at x-values across the interval, the formula differs from its
     equation in mpmath by at most 1e-12 times the sum of the magnitudes of the function and its level."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
+    c = sign_of_c * _ABS_C_BY_FORMULA_NUMBER.get(formula_number, _ABS_C)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):

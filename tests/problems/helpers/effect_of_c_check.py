@@ -71,11 +71,11 @@ _X_STEP_FRACTION = 1e-6
 # differences' truncation error does too.
 _C_STEP = 1e-4
 # _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value in the difference,
-# that a difference must reach to count: rounding errors of 3 units are a larger fraction of a smaller difference than
-# _RESIDUAL_RTOL allows, so they alone could make the fit fail.
+# that a difference must reach to count: a rounding error of 1 unit is a larger fraction of a smaller difference than
+# _RESIDUAL_RTOL allows, so it alone could make the fit fail.
 # For a way that shifts x, a pair decides only if its step in c is also at least _MIN_SIGNIFICANT_ULPS times the float64
 # spacing at the interval's bound with the larger absolute value.
-_MIN_SIGNIFICANT_ULPS = 3e4
+_MIN_SIGNIFICANT_ULPS = 1e4
 # _RESIDUAL_RTOL is the largest residual of the fit at an x-value, relative to the difference in c there, that still
 # counts as a fit.
 _RESIDUAL_RTOL = 1e-4
