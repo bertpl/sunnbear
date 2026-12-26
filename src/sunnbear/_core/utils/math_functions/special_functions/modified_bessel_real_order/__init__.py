@@ -10,7 +10,7 @@ where the 2 arguments lie close together.
 - `first_kind`: ``I_nu(x)`` and the difference of 2 of its values;
 - `second_kind`: ``K_nu(x)`` and the difference of 2 of its values.
 
-These modules serve `first_kind` and `second_kind`:
+These modules serve `first_kind`, `second_kind` or both:
 
 - `taylor_series`: the difference of 2 values of either function as a Taylor series;
 - `temme_g1_and_g2`: 2 combinations of ``1/Gamma(1 + v)`` and ``1/Gamma(1 - v)``, where ``v`` is the order minus its

@@ -39,16 +39,15 @@ from sunnbear._core.utils.double_double import (
     dd_mul,
     dd_mul_float,
     dd_sqrt,
-    dd_sub,
     two_product,
     two_sum,
 )
+from sunnbear._core.utils.math_functions.special_functions.gamma import dd_reciprocal_gamma
 
 from .exponential_factor import times_exponential
 from .limits_and_tolerance import LARGEST_EVALUATED_X, LARGEST_ORDER, RELATIVE_TOLERANCE
 from .second_kind import bessel_kv_scaled_and_kv_scaled_of_next_order
 from .taylor_series import difference_by_taylor_series, is_within_taylor_series_range
-from .temme_g1_and_g2 import temme_g1_and_g2
 
 _POWER_SERIES_MAX_X = 30.0
 
@@ -124,19 +123,11 @@ def _bessel_iv_by_power_series(nu: float, x: float) -> float:
     """Return ``I_nu(x)`` for ``0 < x <= _POWER_SERIES_MAX_X`` from its power series (DLMF 10.25.2).
 
     The result is ``(x/2)^nu/Gamma(nu + 1)`` times the sum over ``k >= 0`` of
-    ``(x^2/4)^k/(k!*(nu + 1)*...*(nu + k))``. With ``nu = n + v`` and ``|v| <= 1/2``,
-    ``Gamma(nu + 1) = Gamma(1 + v)*(v + 1)*...*(v + n)``.
+    ``(x^2/4)^k/(k!*(nu + 1)*...*(nu + k))``.
     """
     # --- (x/2)^nu/Gamma(nu + 1) -----------------
-    n = math.floor(nu + 0.5)
-    v = nu - n
-    g1, g2 = temme_g1_and_g2(v)
-    reciprocal_gamma_of_1_plus_v = dd_sub(g2, dd_mul_float(g1, v))
-    product = DoubleDouble(1.0, 0.0)
-    for j in range(1, n + 1):
-        product = dd_mul(product, two_sum(v, float(j)))
     power = dd_exp(dd_mul_float(dd_log(DoubleDouble(0.5 * x, 0.0)), nu))
-    prefactor = dd_mul(power, dd_div(reciprocal_gamma_of_1_plus_v, product))
+    prefactor = dd_mul(power, dd_reciprocal_gamma(two_sum(nu, 1.0)))
     # --- the sum --------------------------------
     quarter_x_squared = two_product(0.5 * x, 0.5 * x)
     term = DoubleDouble(1.0, 0.0)
