@@ -2,11 +2,16 @@
 
 
 def root_moves_by_c_note(root_latex: str) -> str:
-    r"""Return the note that the root lies at ``x = r + c``, the same point of the function's curve for every ``c``.
+    r"""Return the note that ``c`` moves a formula's root from ``x = r`` to ``x = r + c``.
 
-    The note holds only for a formula in which ``c`` transforms x such that the root moves by exactly ``c``, as a shift
-    of x by ``c`` and a stretch of x that takes ``r`` to ``r + c`` do. It does not hold where ``c`` multiplies x by a
-    factor such as ``exp(c)``, or where ``c`` is added to the function value.
+    The note also says that the root stays the same point of the function's curve: only its x-value changes with ``c``.
+
+    The note holds only for a formula in which ``c`` transforms x such that the root moves by exactly ``c``:
+
+    - It holds if ``c`` shifts x by ``c``, or stretches x such that the root moves from ``r`` to ``r + c``.
+    - It does not hold if ``c`` stretches x by another factor, such as ``exp(c)``, because the root then moves by
+      another distance.
+    - It does not hold if ``c`` is added to the function value, because the root is then another point of the curve.
 
     Args:
         root_latex: The location ``r`` of the root at ``c = 0``, as LaTeX without dollar signs: a symbol such as
