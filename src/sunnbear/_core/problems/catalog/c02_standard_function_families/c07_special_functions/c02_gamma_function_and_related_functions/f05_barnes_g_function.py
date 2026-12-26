@@ -99,18 +99,20 @@ class BarnesGFunction(Formula):
         if not (n >= 0.0 and n == math.floor(n) and 0.0 < d1 < 1.0 and d2 > 0.0):
             return False
         else:
-            # ``c`` moves ``x - c`` out of the interval by less than 1, because f is 0 at the lower bound once a zero of
-            # ``G`` reaches it. So 2 values show whether f stays within the limit for every ``c``, with ``a - 1`` and
-            # ``b + 1`` each rounded outward to an integer:
+            # The c-range ends where f no longer has opposite signs at the bounds, and f is 0 at the lower bound once a
+            # zero of ``G`` reaches it. ``c`` therefore moves ``x - c`` out of the interval by less than 1.
             #
-            # - on the left, ``|G|`` near the peak of its wave that holds ``a - 1``. A wave lies between 2 neighboring
-            #   integers. Where ``|G|`` nears the limit, each wave is higher than those on its right, and its peak lies
-            #   about 1/3 right of its left end;
-            # - on the right, ``G`` at the first integer from ``b + 1`` on, because ``G`` rises there.
+            # So 2 values show whether f stays within the limit for every ``c``:
+            #
+            # - on the left, ``|G|`` near its peak between the 2 neighboring integers around ``a - 1``. Where ``|G|``
+            #   nears the limit, the peak between 2 neighboring integers is higher than every peak further right, and
+            #   lies about 1/3 above the lower integer;
+            # - on the right, ``G`` at ``b + 1``, rounded up to an integer, because ``G`` rises there once it is well
+            #   above 1. Where ``b + 1`` is at most 0, this value is 0, and the value on the left decides.
             a, b = self.interval_bounds(n, d1, d2)
-            value_near_peak = dd_barnes_g_function(DoubleDouble(math.floor(a - 1.0) + 1.0 / 3.0, 0.0)).hi
+            value_on_left = dd_barnes_g_function(DoubleDouble(math.floor(a - 1.0) + 1.0 / 3.0, 0.0)).hi
             value_on_right = dd_barnes_g_function(DoubleDouble(float(math.ceil(b + 1.0)), 0.0)).hi
-            if max(abs(value_near_peak), abs(value_on_right)) <= _HIGHEST_ABS_FUNCTION_VALUE:
+            if max(abs(value_on_left), abs(value_on_right)) <= _HIGHEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(n, d1, d2)
             else:
                 return False

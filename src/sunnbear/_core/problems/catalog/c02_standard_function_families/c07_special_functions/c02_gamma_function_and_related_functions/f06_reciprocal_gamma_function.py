@@ -122,16 +122,18 @@ class ReciprocalGammaFunction(Formula):
         if not a < b:
             return False
         else:
-            # f changes its sign at a bound once a root reaches it. ``c`` therefore moves ``x - c`` at most 1 further
-            # left where ``|1/Gamma|`` is above 1.13, and at most 1 further right for ``d = 0``. So 2 values show
-            # whether f stays within the limits for every ``c``:
+            # The c-range ends where f no longer has opposite signs at the bounds, and f changes its sign at a bound
+            # once a root reaches it. ``c`` therefore moves ``x - c`` at most 1 further left among the waves left of 0
+            # that are higher than the hump of 1.13, and at most 1 further right for ``d = 0``.
+            #
+            # So 2 values show whether f stays within the limits for every ``c``:
             #
             # - on the left, ``Gamma(2 - a)/pi + |d|``: ``|1/Gamma(y)|`` is ``|sin(pi*y)|*Gamma(1 - y)/pi``, so from
             #   ``y = a - 1`` to 0 it is at most ``Gamma(2 - a)/pi``. Right of 0, it is at most 1.13;
             # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
-            highest_abs_value = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
+            abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
             abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
-            if highest_abs_value <= _HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL:
+            if abs_value_on_left <= _HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL:
                 return self._has_opposite_signs_at_bounds(d, a, b)
             else:
                 return False
@@ -149,7 +151,7 @@ class ReciprocalGammaFunction(Formula):
         FormulaTestCase.value(params={"d": 0.125, "a": 1.0, "b": 1e6}, x=1e6, c=0.0, expected=-0.125),
         FormulaTestCase.invalid(params={"d": 0.0, "a": -96.5, "b": 1.0}),  # f gets too large on the left
         FormulaTestCase.invalid(params={"d": 0.0, "a": -0.5, "b": 97.0}),  # f gets too small on the tail
-        FormulaTestCase.invalid(params={"d": 1e-160, "a": 1.0, "b": 1e3}),
+        FormulaTestCase.invalid(params={"d": 1e-160, "a": 1.0, "b": 1e3}),  # f gets too small on the tail, near -d
         FormulaTestCase.invalid(params={"d": 0.0, "a": 4.0, "b": -0.5}),
         FormulaTestCase.invalid(params={"d": 0.0, "a": -1.5, "b": 4.0}),  # 2 roots, and f is positive at both bounds
         FormulaTestCase.invalid(params={"d": 2.0, "a": 1.0, "b": 4.0}),  # the level lies above the hump

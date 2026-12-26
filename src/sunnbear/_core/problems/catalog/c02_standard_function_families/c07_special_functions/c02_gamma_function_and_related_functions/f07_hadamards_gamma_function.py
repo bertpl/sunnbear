@@ -124,13 +124,14 @@ class HadamardsGammaFunction(Formula):
         if not a < r < b:
             return False
         else:
-            # 2 values show whether f stays within the limits for every ``c``, because ``y`` is at most `b`:
+            # Checking 2 values shows whether f stays within the limits for every ``c``, because ``y`` is at most `b`:
             #
-            # - ``H(b)``: ``H`` is positive, and its highest value left of `b` is at most ``H(b)`` or 1.015;
-            # - the level ``H(r)``, because f approaches ``-H(r)`` on the tail.
+            # - ``H(b)``, for the upper limit: ``H`` is positive, and left of `b` it is at most the larger of ``H(b)``
+            #   and 1.015;
+            # - the level ``H(r)``, for the lower limit: on the tail, ``|f|`` approaches ``H(r)``.
             level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
-            value_at_upper_bound = dd_hadamards_gamma_function(DoubleDouble(b, 0.0)).hi
-            if level >= _LOWEST_LEVEL and value_at_upper_bound <= _HIGHEST_ABS_FUNCTION_VALUE:
+            hadamards_gamma_at_upper_bound = dd_hadamards_gamma_function(DoubleDouble(b, 0.0)).hi
+            if level >= _LOWEST_LEVEL and hadamards_gamma_at_upper_bound <= _HIGHEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(r, a, b)
             else:
                 return False
