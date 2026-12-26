@@ -105,7 +105,8 @@ HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0
 # value, and the square of 10^150 still fits in float64.
 #
 # The search for a test problem's c-range applies the limit at both bounds of the interval. A formula applies the limit
-# itself only where ``abs(f)`` can be larger inside the interval than at its bounds.
+# itself only where ``abs(f)`` can be larger inside the interval than at its bounds. Candidate validation also checks
+# the limit inside the interval, on a grid of x-values, which can miss a narrow peak.
 HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 

@@ -34,9 +34,17 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
 
     def nan_interval_xc_fun(x, c):
         # f is NaN only between the lower bound and 1.5 left of its root, an interval where bisection never evaluates
-        # f; the cubic term keeps f from being linear
-        if -1.0 < x < c - 7 / 6:
+        # f, and only for values of c in the middle of the c-range, because the check of the function values inside the
+        # interval evaluates f at both ends of the c-range; the cubic term keeps f from being linear
+        if c < 0.5 and -1.0 < x < c - 7 / 6:
             return math.nan
+        else:
+            return (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2)
+
+    def high_value_xc_fun(x, c):
+        # f is above the limit only on an interval away from its root and from both bounds
+        if -0.9 < x < -0.7:
+            return -1e160
         else:
             return (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2)
 
@@ -49,6 +57,7 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
         define_formula_cls((99, 904), zero_band_xc_fun, -1.0, 1.0)(),
         define_formula_cls((99, 905), nan_interval_xc_fun, -1.0, 1.0)(),
         define_formula_cls((99, 906), lambda x, c: x - c - 1 / 3, -1.0, 1.0)(),
+        define_formula_cls((99, 907), high_value_xc_fun, -1.0, 1.0)(),
     ]
 
     # --- act --------------------------
@@ -61,6 +70,7 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
     reasons = {
         "f99.902": "bound_to_width_ratio",
         "f99.903": "calibration_no_sign_change_within_limit_at_0",
+        "f99.907": "function_value_not_within_limit_inside_interval",
         "f99.906": "function_linear",
         "f99.904": "bisection_count_not_exact",
         "f99.905": "snuffled_nan_values_detected",

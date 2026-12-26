@@ -9,12 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add `CandidateValidationSettings.max_abs_endpoint_value`, the largest magnitude of a valid test problem's function values at the bounds of its interval
+- Add `CandidateValidationSettings.max_abs_function_value`, the largest magnitude of a valid test problem's function values
 
 ### Changed
 
 - Move "Split slope - linear" to the activation functions (cat. 2) as "Leaky ReLU", which changes the ids of its test problems and of those of 3 other formulas
 - Merge the subcategories of the zeta functions and the polylogarithm, which changes the ids of the test problems of the Riemann zeta function and the Clausen function
+- Reject test problems whose function values exceed 10^150 inside their interval
 - Renumber 7 formulas of the standard function families (cat. 2), which changes the ids of their test problems
 
 ### Deprecated
