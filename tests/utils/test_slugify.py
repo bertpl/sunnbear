@@ -14,6 +14,5 @@ from sunnbear._core.utils.slugify import slugify
     ],
 )
 def test_slugify(name, slug):
-    """Slugify lowercases, drops accents and other non-ASCII characters, writes "=" as "equals", and joins the words
-    with underscores."""
+    """Slugify returns a lowercase identifier with "=" as "equals", without accents or other non-ASCII characters."""
     assert slugify(name) == slug
