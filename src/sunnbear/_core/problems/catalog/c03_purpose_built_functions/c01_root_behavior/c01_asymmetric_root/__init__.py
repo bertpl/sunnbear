@@ -1,4 +1,4 @@
-"""This category holds functions with 1 root whose 2 sides differ in power.
+"""This category holds functions with 1 root and a different power on each side of the root.
 
 In every formula, ``c`` shifts x. In every formula except `XDependentSplitPowerLinear`, only the parameters set how far
 the 2 sides of the root differ.
@@ -7,11 +7,8 @@ the 2 sides of the root differ.
 The 2 powers change along the interval, each the reciprocal of the other, so ``c``, which moves the root, also sets how
 far the 2 sides of the root differ.
 
-A line whose slope changes at its root is leaky ReLU, so its formula, `LeakyReLU`, belongs to the category of activation
-functions.
-
-The recipes of `SplitPowerSerpentine` stay away from a straight line, because the power right of the root is well
-above 1 in all of them.
+This category leaves out a line whose slope changes at its root: that line is leaky ReLU, and its formula, `LeakyReLU`,
+belongs to the category of activation functions.
 
 In every formula except `XDependentSplitPowerLinear`, the larger power lies right of the root. The other orientation
 gives the mirror image, with x, f and ``c`` negated, so the formulas leave it out. In `XDependentSplitPowerLinear`, the
@@ -28,7 +25,7 @@ from . import (
 
 
 class AsymmetricRoot(FormulaCategory):
-    """`AsymmetricRoot` is the category of functions with 1 root whose 2 sides differ in power."""
+    """`AsymmetricRoot` is the category of functions with 1 root and a different power on each side of the root."""
 
     number = (3, 1, 1)
     name = "Asymmetric root"

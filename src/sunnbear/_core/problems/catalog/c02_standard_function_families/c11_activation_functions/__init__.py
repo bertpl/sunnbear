@@ -20,8 +20,8 @@ the interval's width: the activations' own scales, such as softplus's and swish'
 `LeakyReLU` has no ``x0``, ``a`` or ``b``: it is 2 straight lines that always meet at the root, on the fixed interval
 ``[-1, 1]``.
 
-Softsign is the only activation of the category with algebraic tails. Leaky ReLU has no tail, because it is a straight
-line on each side of its root. The others have exponential or Gaussian tails.
+Most activations of the category have exponential or Gaussian tails. Softsign has algebraic ones, and leaky ReLU has no
+tail, because it is a straight line on each side of its root.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

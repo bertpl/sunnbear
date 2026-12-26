@@ -69,8 +69,8 @@ class SplitPowerSerpentine(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the root is flat on its right, and steep, straight or flat on its left.
 
-        - The power right of the root starts at about 3, because smaller powers give easier test problems, of which the
-          catalog holds many.
+        - The power right of the root starts at about 3, well above the power 1 of a straight line, because smaller
+          powers give easier test problems, of which the catalog holds many.
         - ``b`` starts at 1, where for ``c = 0`` the extrema lie on the interval's bounds. A larger ``b`` makes f
           non-monotonic on the interval, and spreads its values over more orders of magnitude.
         """

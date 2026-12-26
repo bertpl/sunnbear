@@ -22,8 +22,8 @@ class LeakyReLU(Formula):
     a small ``w`` the function is nearly a straight line; at a large ``w`` its left side is nearly flat compared with
     its right side.
 
-    The parameter is ``w``, not ``alpha``, so that its values stay round when the 2 slopes barely differ: the slopes 1
-    and ``1 + 1e-6`` give ``w = 1e-6``, but an ``alpha`` of about 0.999999000001.
+    The parameter is ``w``, not ``alpha``, so that the values of ``w`` can be round numbers even when the 2 slopes
+    barely differ: the slopes 1 and ``1 + 1e-6`` give ``w = 1e-6``, but an ``alpha`` of about 0.999999000001.
 
     ``c`` shifts x, so the line bends at its root ``x = c``.
 

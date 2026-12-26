@@ -1,7 +1,7 @@
 """These tests cover these properties of the activation function formulas:
 
 - the full precision of every formula next to its root ``x = c``;
-- the agreement of every formula except `LeakyReLU` with mpmath;
+- the agreement with mpmath of every formula except `LeakyReLU`;
 - the ratio of the 2 slopes of `LeakyReLU`.
 """
 
@@ -52,8 +52,9 @@ def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
 def test_formula_changes_sign_at_the_floats_next_to_its_root(formula_number, c):
     """Every candidate is 0 at its root ``x = c`` and nonzero, with opposite signs, at the 2 floats next to the root.
 
-    In the formulas of `_MPMATH_ACTIVATIONS`, subtracting the 2 values of the activation would make the function exactly
-    0 on an interval around the root. The test leaves out ``c = 0``, where the floats next to the root are subnormal.
+    In the formulas of `_MPMATH_ACTIVATIONS`, subtracting ``A(-x0)`` from ``A(x - c - x0)`` would make the function
+    exactly 0 on an interval around the root. The test leaves out ``c = 0``, where the floats next to the root are
+    subnormal.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
