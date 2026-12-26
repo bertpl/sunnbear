@@ -9,7 +9,8 @@
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
-- `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind;
+- `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
+  kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`:
@@ -21,6 +22,7 @@
   - the Bernoulli numbers;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
+- `jacobi_elliptic_functions`: the Jacobi elliptic function ``sn``, and its quarter period;
 - `modified_bessel_real_order`: the modified Bessel functions of the 1st and 2nd kind of real order, and the difference
   of 2 values of each;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
@@ -30,7 +32,7 @@
 
 These modules serve the modules above:
 
-- `nearest_multiple_of_pi`: the index n of the multiple of pi nearest to x, and the offset of x from n*pi;
+- `nearest_multiple`: the index n of the multiple n*spacing nearest to x, and the offset x - n*spacing;
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``;
 - `sine_and_cosine_integral_taylor_segments`: the Taylor series of the sine and cosine integrals next to their zeros and
@@ -53,6 +55,8 @@ from .clausen_function import clausen_function
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
 from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
 from .elliptic_integrals import (
+    complete_elliptic_integral_first_kind_difference,
+    complete_elliptic_integral_second_kind_difference,
     incomplete_elliptic_integral_first_kind_difference,
     incomplete_elliptic_integral_second_kind_difference,
 )
@@ -74,6 +78,7 @@ from .gamma import (
 )
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
+from .jacobi_elliptic_functions import jacobi_sn, jacobi_sn_quarter_period
 from .modified_bessel_real_order import bessel_iv, bessel_iv_difference, bessel_kv, bessel_kv_difference
 from .sinc import sinc, sinc_difference
 from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
@@ -104,6 +109,8 @@ __all__ = [
     "bessel_yv",
     "bessel_yv_zero",
     "clausen_function",
+    "complete_elliptic_integral_first_kind_difference",
+    "complete_elliptic_integral_second_kind_difference",
     "cosine_integral",
     "daubechies_d4_scaling_function",
     "daubechies_d4_wavelet",
@@ -126,6 +133,8 @@ __all__ = [
     "gamma_function_difference",
     "incomplete_elliptic_integral_first_kind_difference",
     "incomplete_elliptic_integral_second_kind_difference",
+    "jacobi_sn",
+    "jacobi_sn_quarter_period",
     "jacobi_theta_1",
     "log_beta",
     "regularized_incomplete_beta",

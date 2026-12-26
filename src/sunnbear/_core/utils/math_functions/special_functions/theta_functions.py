@@ -19,7 +19,9 @@ import math
 
 import numba
 
-from .nearest_multiple_of_pi import nearest_multiple_of_pi_index_and_offset
+from sunnbear._core.utils.double_double import DD_PI
+
+from .nearest_multiple import nearest_multiple_index_and_offset
 
 # This is exp(-pi), the q at which the Fourier series and the sum of Gaussian functions converge equally fast. Up to
 # this q, `_N_TERMS_OF_FOURIER_SERIES` terms of the Fourier series leave an error below 1e-40.
@@ -43,14 +45,14 @@ def jacobi_theta_1(x: float, q: float) -> float:
     """
     if not (0.0 < q <= _HIGHEST_Q and abs(x) <= _HIGHEST_ABS_X):
         return math.nan
-    n_half_periods, offset = nearest_multiple_of_pi_index_and_offset(x)
+    n_half_periods, offset = nearest_multiple_index_and_offset(x, DD_PI)
     if q <= _HIGHEST_Q_OF_FOURIER_SERIES:
-        abs_theta_1 = _theta_1_by_fourier_series(abs(offset), q)
+        abs_theta_1 = _theta_1_by_fourier_series(abs(offset.hi), q)
     else:
-        abs_theta_1 = _theta_1_by_gaussian_sum(abs(offset), q)
+        abs_theta_1 = _theta_1_by_gaussian_sum(abs(offset.hi), q)
     # theta_1 is positive right of an even multiple of pi, and left of an odd one
     is_n_half_periods_odd = n_half_periods % 2.0 == 1.0
-    if is_n_half_periods_odd == (offset < 0.0):
+    if is_n_half_periods_odd == (offset.hi < 0.0):
         return abs_theta_1
     else:
         return -abs_theta_1

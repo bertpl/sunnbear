@@ -5,6 +5,8 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import (
+    complete_elliptic_integral_first_kind_difference,
+    complete_elliptic_integral_second_kind_difference,
     incomplete_elliptic_integral_first_kind_difference,
     incomplete_elliptic_integral_second_kind_difference,
 )
@@ -15,9 +17,13 @@ from sunnbear._core.utils.math_functions import (
 _MPMATH_DIGITS = 80
 _N_RANDOM_ARGUMENTS = 150
 
-_FUNCTIONS = [
+_INCOMPLETE_INTEGRAL_FUNCTIONS = [
     pytest.param(incomplete_elliptic_integral_first_kind_difference, mpmath.ellipf, id="1st-kind"),
     pytest.param(incomplete_elliptic_integral_second_kind_difference, mpmath.ellipe, id="2nd-kind"),
+]
+_COMPLETE_INTEGRAL_FUNCTIONS = [
+    pytest.param(complete_elliptic_integral_first_kind_difference, mpmath.ellipk, id="1st-kind"),
+    pytest.param(complete_elliptic_integral_second_kind_difference, mpmath.ellipe, id="2nd-kind"),
 ]
 
 
@@ -31,10 +37,12 @@ _PHI_DRAWS = {
 }
 
 
-@pytest.mark.parametrize("function, mpmath_function", _FUNCTIONS)
+@pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
 @pytest.mark.parametrize("phi_draw_name", list(_PHI_DRAWS))
 @pytest.mark.parametrize("log2_u_low, log2_u_high", [(-50.0, -20.0), (-20.0, -2.0), (-2.0, 4.0)])
-def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_draw_name, log2_u_low, log2_u_high):
+def test_incomplete_integral_difference_keeps_its_relative_accuracy(
+    function, mpmath_function, phi_draw_name, log2_u_low, log2_u_high
+):
     """Each difference is within 1e-14 of mpmath's, relatively, plus the effect of rounding ``phi + u`` to float64.
 
     The rounding of ``phi + u`` moves the result by up to half an ulp of ``phi + u`` times the slope at ``phi + u``;
@@ -66,14 +74,14 @@ def test_difference_keeps_its_relative_accuracy(function, mpmath_function, phi_d
             assert error <= 1e-14 * abs(exact) + slope * math.ulp(phi + u), (u, phi, m1)
 
 
-@pytest.mark.parametrize("function, mpmath_function", _FUNCTIONS)
+@pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
 @pytest.mark.parametrize("u", [1e-3, 1.0, 3.0, -5.0, 1e6])
-def test_difference_at_m1_1_is_the_offset(function, mpmath_function, u):
+def test_incomplete_integral_difference_at_m1_1_is_the_offset(function, mpmath_function, u):
     """At ``m1 = 1``, that is ``m = 0``, both integrals are the angle itself."""
     assert function(u, 0.25, 1.0) == pytest.approx(u, rel=1e-14, abs=0.0)
 
 
-@pytest.mark.parametrize("function, mpmath_function", _FUNCTIONS)
+@pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
 @pytest.mark.parametrize(
     "u, phi, m1, expected",
     [
@@ -87,6 +95,69 @@ def test_difference_at_m1_1_is_the_offset(function, mpmath_function, u):
         (1.0, 0.5, math.nan, math.nan),
     ],
 )
-def test_difference_at_special_values(function, mpmath_function, u, phi, m1, expected):
+def test_incomplete_integral_difference_at_special_values(function, mpmath_function, u, phi, m1, expected):
     """Each difference is 0 at ``u = 0``, and NaN for ``m1`` outside ``(0, 1]`` and for an infinite or NaN argument."""
     assert function(u, phi, m1) == pytest.approx(expected, abs=0.0, nan_ok=True)
+
+
+# ==================================================================================================
+#  Complete integrals
+# ==================================================================================================
+@pytest.mark.parametrize("function, mpmath_function", _COMPLETE_INTEGRAL_FUNCTIONS)
+@pytest.mark.parametrize(
+    "log2_relative_offset_low, log2_relative_offset_high, rtol", [(-50.0, -2.0, 1e-14), (-2.0, 1.0, 1e-13)]
+)
+def test_complete_integral_difference_keeps_its_relative_accuracy(
+    function, mpmath_function, log2_relative_offset_low, log2_relative_offset_high, rtol
+):
+    """Each difference is within ``rtol`` of mpmath's, relatively, for ``|u/m1_at_root|`` from 2^-50 to 2."""
+    # --- arrange ----------------------
+    rng = random.Random(log2_relative_offset_low)
+
+    # --- act / assert -----------------
+    with mpmath.workdps(_MPMATH_DIGITS):
+        for _ in range(_N_RANDOM_ARGUMENTS):
+            m1_at_root = 2.0 ** rng.uniform(-50.0, 45.0)
+            relative_offset = 2.0 ** rng.uniform(log2_relative_offset_low, log2_relative_offset_high)
+            # a negative offset stays above -m1_at_root, so that m1 stays above 0
+            if relative_offset < 0.9:
+                relative_offset *= rng.choice([-1.0, 1.0])
+            u = relative_offset * m1_at_root
+            exact = mpmath_function(1 - (mpmath.mpf(m1_at_root) + u)) - mpmath_function(1 - mpmath.mpf(m1_at_root))
+            assert abs(function(m1_at_root + u, u, m1_at_root) - exact) <= rtol * abs(exact), (u, m1_at_root)
+
+
+@pytest.mark.parametrize("function, mpmath_function", _COMPLETE_INTEGRAL_FUNCTIONS)
+def test_complete_integral_difference_is_accurate_between_any_2_parameters(function, mpmath_function):
+    """Each difference is within 1e-13 of mpmath's, relatively, for 2 parameters that can differ by many orders of
+    magnitude."""
+    # --- arrange ----------------------
+    rng = random.Random(2)
+
+    # --- act / assert -----------------
+    with mpmath.workdps(_MPMATH_DIGITS):
+        for _ in range(_N_RANDOM_ARGUMENTS):
+            m1, m1_at_root = 2.0 ** rng.uniform(-50.0, 45.0), 2.0 ** rng.uniform(-50.0, 45.0)
+            exact = mpmath_function(1 - mpmath.mpf(m1)) - mpmath_function(1 - mpmath.mpf(m1_at_root))
+            assert abs(function(m1, m1 - m1_at_root, m1_at_root) - exact) <= 1e-13 * abs(exact), (m1, m1_at_root)
+
+
+@pytest.mark.parametrize(
+    "function, m1, u, m1_at_root, expected",
+    [
+        (complete_elliptic_integral_first_kind_difference, 0.5, 0.0, 0.5, 0.0),
+        (complete_elliptic_integral_first_kind_difference, 0.0, -0.5, 0.5, math.nan),
+        (complete_elliptic_integral_first_kind_difference, 0.5, 0.5, 0.0, math.nan),
+        (complete_elliptic_integral_first_kind_difference, math.inf, math.inf, 0.5, math.nan),
+        (complete_elliptic_integral_first_kind_difference, 0.5, math.nan, 0.5, math.nan),
+        (complete_elliptic_integral_second_kind_difference, 0.5, 0.0, 0.5, 0.0),
+        # the integral of the 2nd kind is 1 at m1 = 0, and pi/2 at m1 = 1
+        (complete_elliptic_integral_second_kind_difference, 0.0, -1.0, 1.0, 1.0 - 0.5 * math.pi),
+        (complete_elliptic_integral_second_kind_difference, -0.5, -1.0, 0.5, math.nan),
+        (complete_elliptic_integral_second_kind_difference, 0.5, 0.5, 0.0, math.nan),
+        (complete_elliptic_integral_second_kind_difference, math.nan, 0.5, 0.5, math.nan),
+    ],
+)
+def test_complete_integral_difference_at_special_values(function, m1, u, m1_at_root, expected):
+    """Each difference is 0 at ``u = 0``, and NaN for an argument outside its range, infinite or NaN."""
+    assert function(m1, u, m1_at_root) == pytest.approx(expected, rel=1e-15, abs=0.0, nan_ok=True)

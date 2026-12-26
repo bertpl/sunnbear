@@ -84,6 +84,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 166 of the 400 tuples of its subset next to the pole, and
 #   233 of the 270 of its subset on the decay: those with the root inside the interval, and with values that a solver
 #   can square for every ``c`` of the benchmark.
+# - `CompleteEllipticIntegralOfTheFirstKind` (2.7.7.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.7.4) keep the
+#   tuples whose interval holds the root: the 1st keeps 155 of 190 and 147 of 190, the 2nd 57 of 58 and 110 of 175.
 # - `RiemannZetaFunction` (2.7.10.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of the
 #   pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
@@ -220,7 +222,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 6, 4), 166 + 233, id="modified_bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 7, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_2nd_kind"),
+    pytest.param((2, 7, 7, 3), 155 + 147, id="complete_elliptic_integral_of_the_1st_kind"),
+    pytest.param((2, 7, 7, 4), 57 + 110, id="complete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 8, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
+    pytest.param((2, 7, 9, 1), 90 + 70 + 90 + 90, id="jacobi_elliptic_function_sn"),
     pytest.param((2, 7, 10, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
     pytest.param((2, 7, 10, 3), 170 + 170, id="clausen_function"),
     pytest.param((2, 8, 1, 1), 200 + 150, id="normal_density"),
