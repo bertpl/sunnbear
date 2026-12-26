@@ -35,8 +35,8 @@ class BarnesG(Formula):
 
     A tuple is valid only when the function has opposite signs at both bounds.
 
-    ``c`` shifts x, so the root lies at ``x = -n + c``. The formula computes ``x - c`` as a double-double, so that its
-    distance to a zero is exact.
+    ``c`` shifts x, so the leftmost root lies at ``x = -n + c``. The formula computes ``x - c`` as a double-double, so
+    that the distance from ``x - c`` to a zero is exact.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.17. https://dlmf.nist.gov/5.17
@@ -62,8 +62,11 @@ class BarnesG(Formula):
         - 1 flat root: the even ``n`` from 2 to 14, with ``d1`` and ``d2`` from 0.05 to 0.95. The difficulty rises with
           ``n`` in steps, but hardly rises beyond ``n = 10``.
         - Several roots: ``n`` from 0 to 14, with ``d1`` from 0.05 to 0.95 and ``d2`` from 1 to 34. The test problems
-          also have difficulties between the steps of the first recipe, so this recipe has more tuples. In the invalid
-          tuples, the function has the same sign at both bounds, or the upper bound lies above `_HIGHEST_UPPER_BOUND`.
+          also have difficulties between those that the even ``n`` give in the recipe with 1 flat root, so this recipe
+          has more tuples.
+
+        In the invalid tuples of the recipe with several roots, the function has the same sign at both bounds, or the
+        upper bound lies above `_HIGHEST_UPPER_BOUND`.
         """
         return (
             ParamSubsetGrid(
@@ -157,8 +160,8 @@ class BarnesGPresentation(FormulaPresentation, formula=BarnesG):
     expression = r"G(\x - \c)"
     interval = r"[-\param{n} - \param{d1}, -\param{n} + \param{d2}]"
     summary = (
-        "The Barnes G function, which grows even faster than the gamma function. It has a root at 0 and at every "
-        "negative integer, each flatter than the one on its right, and the interval holds 1 or more of them."
+        "The Barnes G function, which grows even faster than the gamma function, and has a root at 0 and at every "
+        "negative integer, each flatter than the one on its right. The interval holds 1 or more of these roots."
     )
     notes = (
         r"$G$ is the function without poles that has $G(\x + 1) = \Gamma(\x) G(\x)$ and $G(1) = 1$. At an integer "

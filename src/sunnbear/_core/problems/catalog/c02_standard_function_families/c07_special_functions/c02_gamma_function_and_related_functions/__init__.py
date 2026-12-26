@@ -23,8 +23,8 @@ class GammaFunctionAndRelatedFunctions(FormulaCategory):
         r"each integer $\x \le 0$ and 1 extremum between each 2 adjacent poles; the magnitude of those extrema "
         r"shrinks toward $-\infty$ about as fast as $\Gamma$ grows toward $+\infty$. Stirling's approximation of the "
         r"factorial grows as fast as $\Gamma$, and has neither poles nor extrema. The digamma function "
-        r"$\frac{\Gamma'}{\Gamma}$ and the logarithm of $|\Gamma|$ have the poles of $\Gamma$ and grow slowly for a "
-        r"large $\x$. The Barnes G function, the reciprocal $\frac{1}{\Gamma}$ and Hadamard's gamma function have no "
-        r"poles: the Barnes G function and the reciprocal have a zero at each integer $\x \le 0$, and Hadamard's gamma "
-        "function is positive everywhere."
+        r"$\frac{\Gamma'}{\Gamma}$ and the logarithm of $|\Gamma|$ have the poles of $\Gamma$; for a large $\x$, the "
+        "first grows as slowly as a logarithm, and the second a little faster than a line. The Barnes G function, the "
+        r"reciprocal $\frac{1}{\Gamma}$ and Hadamard's gamma function have no poles: the Barnes G function and the "
+        r"reciprocal have a zero at each integer $\x \le 0$, and Hadamard's gamma function is positive everywhere."
     )

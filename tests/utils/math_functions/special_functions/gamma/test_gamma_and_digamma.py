@@ -116,7 +116,6 @@ def test_gamma_function_difference_at_a_pole_or_overflow(u, r):
         (gamma_and_digamma._HALF_LN_TWO_PI, lambda: mpmath.log(2 * mpmath.pi) / 2),
         (gamma_and_digamma._LN_PI, lambda: mpmath.log(mpmath.pi)),
         (barnes_g_function._LN_GLAISHER, lambda: mpmath.log(mpmath.glaisher)),
-        (barnes_g_function._ONE_TWELFTH, lambda: mpmath.mpf(1) / 12),
     ],
 )
 def test_double_double_constants_are_mpmath_values(constant, compute_mpmath_value):

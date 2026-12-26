@@ -29,10 +29,10 @@ EXTREMUM_LOCATIONS = (
     -15.730988906332882,
 )
 
-# A formula whose interval holds poles of the gamma function moves the function right by `POLE_OFFSET`, 2^-60 + 2^-120.
+# A formula whose interval can hold poles of its function moves the function right by `POLE_OFFSET`.
 # The formula is then finite at every x, because no float64 lies on a moved pole:
 #
-# - 2^-60 alone would be enough for the poles at -1, -2, ..., but 2^-60 itself is a float64, so x could lie on the pole
-#   that was moved there from 0;
-# - 2^-60 + 2^-120 has 61 significant bits, and a float64 has 53.
+# - an offset of 2^-60 alone would be enough for the poles at -1, -2, ..., but 2^-60 itself is a float64, so x could lie
+#   on the pole that was moved there from 0;
+# - the sum 2^-60 + 2^-120 has 61 significant bits, and a float64 has 53.
 POLE_OFFSET = DoubleDouble(2.0**-60, 2.0**-120)

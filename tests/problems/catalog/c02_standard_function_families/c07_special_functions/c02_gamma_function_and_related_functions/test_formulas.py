@@ -1,4 +1,4 @@
-"""The gamma function's formula agrees with mpmath and keeps its precision next to its root."""
+"""The gamma function's formula agrees with mpmath, and its extremum locations are the zeros of the digamma function."""
 
 import mpmath
 import pytest
@@ -8,11 +8,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 _FORMULA_NUMBER = (2, 7, 2, 1)
 _EXTREMUM_LOCATIONS = (
-    c07_special_functions.c02_gamma_function_and_related_functions.f01_gamma_function.EXTREMUM_LOCATIONS
+    c07_special_functions.c02_gamma_function_and_related_functions.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
 )
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
-_LOG2_DISTANCE_FROM_ROOT = -44
 
 
 def test_extremum_locations_are_the_zeros_of_the_digamma_function():
@@ -27,30 +24,6 @@ def test_extremum_locations_are_the_zeros_of_the_digamma_function():
 
     # --- assert -----------------------
     assert list(_EXTREMUM_LOCATIONS) == expected
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-30])
-def test_formula_changes_sign_next_to_its_root(c):
-    """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
-    at the bound on that side.
-
-    Next to a root close to an extremum, the 2 values of ``Gamma`` differ by about ``Gamma''*d*u``, with ``u`` the
-    offset from the root, so a plain difference of the 2 float64 values would be rounding noise on a band around the
-    root.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        n, d, _ = candidate.id.param_values
-        root = _EXTREMUM_LOCATIONS[int(n)] + d + c
-        distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
-        is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
-        assert (candidate.xc_fun(root - distance, c) > 0.0) == is_positive_at_a, candidate.id
-        assert (candidate.xc_fun(root + distance, c) > 0.0) != is_positive_at_a, candidate.id
-        assert candidate.xc_fun(root - distance, c) != 0.0, candidate.id
-        assert candidate.xc_fun(root + distance, c) != 0.0, candidate.id
 
 
 def test_formula_agrees_with_mpmath():

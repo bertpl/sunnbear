@@ -1,18 +1,14 @@
 """This module holds the gamma function, its logarithm and its reciprocal, and the digamma function.
 
-It holds 2 groups of functions:
-
-- **functions of float64 values:** `gamma_function`, `gamma_function_difference`, `approximate_digamma` and
-  `reciprocal_gamma_of_sum`;
-- **functions of a double-double that return a double-double,** with the prefix ``dd_``: `dd_gamma_function`,
-  `dd_log_abs_gamma`, `dd_reciprocal_gamma` and `dd_digamma`. The difference of 2 of their values, or of a value and
-  a constant, keeps its accuracy where the 2 nearly cancel.
+The functions with the prefix ``dd_`` take a double-double and return one. The difference of 2 of their values, or of a
+value and a constant, therefore keeps its accuracy where the 2 nearly cancel. The other public functions take and return
+float64 values.
 
 `gamma_function` and `gamma_function_difference` keep their relative accuracy, also next to each pole at 0, -1, -2, ...:
 
 - `gamma_function` is within 2 ulps;
-- `gamma_function_difference` keeps it as long as the difference is above about 1e-22 of the 2 values of ``Gamma``, also
-  next to an extremum of the gamma function, where those values nearly cancel.
+- `gamma_function_difference` keeps its relative accuracy as long as the difference is above about 1e-22 of the 2 values
+  of ``Gamma``, also next to an extremum of the gamma function, where those values nearly cancel.
 
 The gamma function and its logarithm, and its reciprocal above -20, come from ``Gamma(x) = exp(L)/D``, with ``L`` and
 ``D`` double-doubles, in 1 of 3 ways, depending on the range of ``x``:
@@ -26,8 +22,8 @@ The gamma function and its logarithm, and its reciprocal above -20, come from ``
   lies above 10, where Stirling's series applies directly, while the product would need more than 30 factors: ``L`` is
   the logarithm of ``|Gamma(x)|``, and ``D`` the sign of ``Gamma(x)``.
 
-`dd_digamma` splits the x-axis in the same way: into its own asymptotic series, a recurrence that leads to it, and a
-reflection formula.
+`dd_digamma` uses the same 3 ranges of ``x``, with its own asymptotic series, a recurrence that leads to that series,
+and a reflection formula.
 
 The module does not use numba's `math.gamma`, because it calls the platform's ``tgamma``, whose accuracy differs
 between platforms. Of the platform's math library, `gamma_function` uses only `math.exp`, whose error is below 1 ulp
@@ -63,7 +59,8 @@ from sunnbear._core.utils.double_double import (
 
 from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
 
-# Each double-double constant holds its value to a relative error of about 2^-106; mpmath computed them at 50 digits.
+# `_HALF_LN_TWO_PI` and `_LN_PI` hold their values to a relative error of about 2^-106; mpmath computed them at 50
+# digits.
 _HALF_LN_TWO_PI = DoubleDouble(0.9189385332046728, -3.8782941580672414e-17)
 _LN_PI = DoubleDouble(1.1447298858494002, 1.0265951162707826e-17)
 _ONE = DoubleDouble(1.0, 0.0)
@@ -76,14 +73,15 @@ _REFLECTION_MAX_X = -20.0
 _GAMMA_MAX_X = 171.62437695630272
 
 # The terms of Stirling's series beyond ln(2*pi)/2 are B_2k/(2k*(2k - 1)*y^(2k - 1)), for k = 1 to 15. From y = 10 on,
-# the first term left out, for k = 16, is below 2e-24. `_STIRLING_SERIES` is the sum of these terms times y, as a series
-# in powers of 1/y^2.
-_STIRLING_SERIES = PowerSeries.from_fractions(
+# the first term left out, for k = 16, is below 2e-24. `_LOG_GAMMA_SERIES` is the sum of these terms times y, as a
+# series in powers of 1/y^2.
+_LOG_GAMMA_SERIES = PowerSeries.from_fractions(
     [b / (2 * k * (2 * k - 1)) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30, start=1)], n_double_double=2
 )
 # The asymptotic series of the digamma function subtracts the terms B_2k/(2k*y^(2k)), for k = 1 to 15, from
-# ln(y) - 1/(2*y). From y = 10 on, the first term left out, for k = 16, is below 5e-24. `_DIGAMMA_SERIES` is the sum of
-# these terms times y^2, as a series in powers of 1/y^2.
+# ln(y) - 1/(2*y). From y = 10 on, the first term left out, for k = 16, is below 5e-24.
+#
+# `_DIGAMMA_SERIES` is the sum of these terms times y^2, as a series in powers of 1/y^2.
 _DIGAMMA_SERIES = PowerSeries.from_fractions(
     [b / (2 * k) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30, start=1)], n_double_double=2
 )
@@ -191,15 +189,15 @@ def dd_reciprocal_gamma(x: DoubleDouble) -> DoubleDouble:
     The relative error is below 1e-23, also next to those zeros. A result below 1e-300 loses digits, and is 0 above
     about 178, where ``1/Gamma(x)`` underflows float64.
 
-    - **Above -20,** the result is ``D*exp(-L)``, with the ``L`` and ``D`` of the module docstring; next to a zero, the
-      product ``D`` holds that zero as 1 of its factors.
+    - **Above -20,** the result is ``D*exp(-L)``, with the ``L`` and ``D`` of the module docstring; next to the zero at
+      ``-k``, the product ``D`` contains the factor ``x + k``.
     - **Up to -20,** the result is ``sin(pi*x)*Gamma(1 - x)/pi`` (DLMF 5.5.3).
     """
     if x.hi > _REFLECTION_MAX_X:
         log_numerator, divisor = _gamma_as_exponential_over_divisor(x)
         return dd_mul(divisor, dd_exp(DoubleDouble(-log_numerator.hi, -log_numerator.lo)))
     else:
-        return dd_mul(dd_sin_pi(x), dd_exp(dd_sub(_log_gamma_stirling(dd_sub(_ONE, x)), _LN_PI)))
+        return dd_mul(dd_sin_pi(x), dd_exp(dd_sub(_log_gamma_asymptotic(dd_sub(_ONE, x)), _LN_PI)))
 
 
 @numba.njit
@@ -246,26 +244,26 @@ def _gamma_as_exponential_over_divisor(x: DoubleDouble) -> tuple[DoubleDouble, D
     The module docstring describes ``L`` and ``D`` in each of the 3 ranges of `x`. Up to -20, `x` must not be a pole.
     """
     if x.hi >= _ASYMPTOTIC_MIN_X:
-        return _log_gamma_stirling(x), _ONE
+        return _log_gamma_asymptotic(x), _ONE
     elif x.hi > _REFLECTION_MAX_X:
         # --- between -20 and 10: the product ----
         n = math.ceil(_ASYMPTOTIC_MIN_X - x.hi)
-        product = DoubleDouble(1.0, 0.0)
+        product = _ONE
         for j in range(n):
             product = dd_mul(product, dd_add_float(x, float(j)))
-        return _log_gamma_stirling(dd_add_float(x, float(n))), product
+        return _log_gamma_asymptotic(dd_add_float(x, float(n))), product
     else:
         # --- up to -20: the reflection formula --
         # L is the logarithm of |Gamma(x)|, so it stays finite where Gamma(1 - x) overflows and Gamma(x) does not.
         sine = dd_sin_pi(x)
         sign = math.copysign(1.0, sine.hi)
         abs_sine = DoubleDouble(sign * sine.hi, sign * sine.lo)
-        log_abs_gamma = dd_sub(dd_sub(_LN_PI, dd_log(abs_sine)), _log_gamma_stirling(dd_sub(_ONE, x)))
+        log_abs_gamma = dd_sub(dd_sub(_LN_PI, dd_log(abs_sine)), _log_gamma_asymptotic(dd_sub(_ONE, x)))
         return log_abs_gamma, DoubleDouble(sign, 0.0)
 
 
 @numba.njit
-def _log_gamma_stirling(y: DoubleDouble) -> DoubleDouble:
+def _log_gamma_asymptotic(y: DoubleDouble) -> DoubleDouble:
     """Return ``ln Gamma(y)`` for ``y >= 10``, from Stirling's series (DLMF 5.11.1), with an absolute error of 3e-24.
 
     The terms ``(y - 1/2)*ln(y) - y + ln(2*pi)/2`` and the series' first 2 terms in ``1/y`` are double-doubles; the
@@ -273,7 +271,7 @@ def _log_gamma_stirling(y: DoubleDouble) -> DoubleDouble:
     """
     leading_terms = dd_add(dd_sub(dd_mul(dd_add_float(y, -0.5), dd_log(y)), y), _HALF_LN_TWO_PI)
     inverse = dd_div(_ONE, y)
-    series = dd_mul(evaluate_power_series(_STIRLING_SERIES, dd_mul(inverse, inverse)), inverse)
+    series = dd_mul(evaluate_power_series(_LOG_GAMMA_SERIES, dd_mul(inverse, inverse)), inverse)
     return dd_add(leading_terms, series)
 
 
@@ -281,7 +279,7 @@ def _log_gamma_stirling(y: DoubleDouble) -> DoubleDouble:
 def _digamma_asymptotic(y: DoubleDouble) -> DoubleDouble:
     """Return ``psi(y)`` for ``y >= 10``, from its asymptotic series (DLMF 5.11.2), with an absolute error of 5e-24.
 
-    As in `_log_gamma_stirling`, the higher terms of the series are summed in float64.
+    As in `_log_gamma_asymptotic`, the higher terms of the series are summed in float64.
     """
     inverse = dd_div(_ONE, y)
     inverse_squared = dd_mul(inverse, inverse)

@@ -15,11 +15,12 @@ from sunnbear._core.utils.double_double import dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import dd_reciprocal_gamma
 
 # Some solvers square the function's values, so these bounds keep the magnitude of ``1/Gamma`` at most 10^150 left of 0,
-# where it oscillates, and at least 10^-150 far right of 0, where it falls to 0: 150 is half of
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+# where it oscillates, and at least 10^-150 far right of 0, where it falls to 0. Squares of the values then stay between
+# 10^-300 and 10^300, and 300 is `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
 #
 # The bounds leave room for the c-range, which moves ``x - c`` out of the interval by at most 1. The upper bound is
-# restricted only at level 0: at another level, the function approaches minus the level, not 0.
+# restricted only if the level ``d``, which the formula subtracts, is 0: for another ``d``, the function approaches
+# ``-d``, not 0.
 _LOWEST_LOWER_BOUND = -95.0
 _HIGHEST_UPPER_BOUND_AT_LEVEL_0 = 96.0
 
@@ -28,8 +29,9 @@ class ReciprocalGamma(Formula):
     """`ReciprocalGamma` is ``1/Gamma(x - c) - d`` on ``[a, b]``.
 
     ``1/Gamma`` has no poles. It has a simple zero at 0 and at each negative integer, and the waves between those zeros
-    grow faster than any exponential to the left. Right of 0, it rises to a hump of 1.13 at 1.46, and then falls to 0
-    faster than any exponential.
+    grow faster than any exponential to the left.
+
+    Right of 0, it rises to a hump of 1.13 at 1.46, and then falls to 0 faster than any exponential.
 
     - ``d`` is the level. If ``d = 0``, the roots are the zeros of ``1/Gamma``. At a small positive level, the root lies
       on the tail right of the hump. A high level crosses only the waves that are higher than the level.
@@ -37,8 +39,8 @@ class ReciprocalGamma(Formula):
 
     A tuple is valid only when the function has opposite signs at both bounds.
 
-    ``c`` shifts x. The formula computes ``x - c`` as a double-double, so that its distance to a zero is exact, and
-    subtracts ``d`` from a double-double value of ``1/Gamma``, because the 2 nearly cancel next to a root.
+    ``c`` shifts x. The formula computes ``x - c`` as a double-double, so that the distance from ``x - c`` to a zero is
+    exact, and subtracts ``d`` from a double-double value of ``1/Gamma``, because the 2 nearly cancel next to a root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.2(i). https://dlmf.nist.gov/5.2
@@ -108,7 +110,7 @@ class ReciprocalGamma(Formula):
                 ),
                 n_tuples=400,
                 summary=(
-                    "The level lies below only the highest waves, far to the left. Compared with those waves, the "
+                    "Only the highest waves, far to the left, rise above the level. Compared with those waves, the "
                     "function is nearly flat on the rest of the interval. The wider the interval, the harder the test "
                     "problems."
                 ),

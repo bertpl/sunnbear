@@ -1,12 +1,13 @@
 """This module holds the Barnes G function, the entire function with ``G(x + 1) = Gamma(x)*G(x)`` and ``G(1) = 1``.
 
-At a whole number ``n > 1``, ``G(n)`` is the product of the factorials ``1!*2!*...*(n - 2)!``. ``G`` has a zero at 0 and
+At an integer ``n > 1``, ``G(n)`` is the product of the factorials ``1!*2!*...*(n - 2)!``. ``G`` has a zero at 0 and
 at each negative integer; the zero at ``-n`` has the order ``n + 1``.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/5.17).
 """
 
 import math
+from fractions import Fraction
 
 import numba
 
@@ -27,16 +28,17 @@ from sunnbear._core.utils.double_double import (
 from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
 from .gamma_and_digamma import dd_log_abs_gamma, dd_reciprocal_gamma
 
-# `_LN_GLAISHER` is the logarithm of Glaisher's constant A = 1.2824..., and `_ONE_TWELFTH` is 1/12; mpmath computed both
-# at 50 digits, and each holds its value to a relative error of about 2^-106.
+# `_LN_GLAISHER` is the logarithm of Glaisher's constant A = 1.2824...; mpmath computed it at 50 digits, and it holds
+# its value to a relative error of about 2^-106.
 _LN_GLAISHER = DoubleDouble(0.24875447703378425, 7.755882066780179e-18)
-_ONE_TWELFTH = DoubleDouble(0.08333333333333333, 4.625929269271485e-18)
+_ONE_TWELFTH = DoubleDouble.from_fraction(Fraction(1, 12))
 
 # From `_ASYMPTOTIC_MIN_X` on, the asymptotic series gives ln G(x).
 _ASYMPTOTIC_MIN_X = 10.0
 # The series in the asymptotic expansion of ln G(z + 1) has the terms B_(2k+2)/(2k*(2k + 1)*(2k + 2)*z^(2k)), for k = 1
-# to 14. From z = 9 on, the first term left out, for k = 15, is below 2e-23. `_ASYMPTOTIC_SERIES` is the sum of these
-# terms times z^2, as a series in powers of 1/z^2.
+# to 14. From z = 9 on, the first term left out, for k = 15, is below 2e-23.
+#
+# `_ASYMPTOTIC_SERIES` is the sum of these terms times z^2, as a series in powers of 1/z^2.
 _ASYMPTOTIC_SERIES = PowerSeries.from_fractions(
     [b / (2 * k * (2 * k + 1) * (2 * k + 2)) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[1:], start=1)],
     n_double_double=2,
@@ -50,15 +52,16 @@ def dd_barnes_g_function(x: DoubleDouble) -> DoubleDouble:
     The relative error is below 1e-20, also next to the zeros at 0, -1, -2, ..., where the result is 0. The result is
     infinity above 28.48.
 
-    Below 10, 2 recurrences go down from ``x + n`` to `x` in steps of 1, with ``n`` the smallest integer for which
-    ``x + n`` is at least 10:
+    For an `x` below 10, the function applies 2 recurrences that go down from ``x + n`` to `x` in steps of 1, with ``n``
+    the smallest integer for which ``x + n`` is at least 10:
 
     - ``1/Gamma(y) = y/Gamma(y + 1)`` (DLMF 5.5.1);
     - ``G(y) = G(y + 1)/Gamma(y)`` (DLMF 5.17.1).
 
-    The result is therefore ``G(x + n)`` times ``1/Gamma(x + k)`` for each ``k`` from 0 to ``n - 1``. The zero at ``-k``
-    comes from the factor ``x + k``, which is exact, and which ``k + 1`` of those reciprocals hold: as many as the order
-    of the zero.
+    The result is therefore ``G(x + n)`` times ``1/Gamma(x + k)`` for each ``k`` from 0 to ``n - 1``.
+
+    The zero at ``-k`` comes from the factor ``x + k``, which is exact. That factor occurs in ``k + 1`` of those
+    reciprocals, from ``1/Gamma(x)`` to ``1/Gamma(x + k)``, so the zero has the order ``k + 1``.
     """
     if x.hi >= _ASYMPTOTIC_MIN_X:
         return dd_exp(_log_barnes_g_asymptotic(x))

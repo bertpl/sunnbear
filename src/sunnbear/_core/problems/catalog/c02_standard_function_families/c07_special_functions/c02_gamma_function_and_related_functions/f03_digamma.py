@@ -17,8 +17,8 @@ from sunnbear._core.utils.math_functions import dd_digamma
 
 from .extremum_locations_and_pole_offset import POLE_OFFSET
 
-# `_HIGHEST_N_POLES` limits the interval to the range ``x > -100``, on which the tests verify `dd_digamma`.
-_HIGHEST_N_POLES = 99
+# `_HIGHEST_N1_PLUS_N2` limits the interval to the range ``x > -100``, on which the tests verify `dd_digamma`.
+_HIGHEST_N1_PLUS_N2 = 99
 
 
 class Digamma(Formula):
@@ -34,14 +34,16 @@ class Digamma(Formula):
     - ``d2`` is the distance from the upper bound to the pole left of it.
 
     A tuple is valid only when the function is negative at the lower bound and positive at the upper bound, so the
-    interval holds ``n1 + 1`` roots. There are at most `_HIGHEST_N_POLES` poles in and right of the interval.
+    interval holds ``n1 + 1`` roots. There are at most `_HIGHEST_N1_PLUS_N2` poles in and right of the interval.
 
     ``c`` shifts x. The function goes from infinity to minus infinity at a pole, so a shift that moves a pole across a
     bound changes the sign at that bound.
 
     The poles lie `POLE_OFFSET` right of the integers, so that the function is finite at every x: the formula evaluates
-    ``psi`` at the double-double ``x - c - POLE_OFFSET``. It rounds ``x - c`` to a float64 first: no float64 lies on a
-    moved pole, but the exact difference ``x - c`` could lie on one.
+    ``psi`` at the double-double ``x - c - POLE_OFFSET``.
+
+    The formula rounds ``x - c`` to a float64 first: no float64 lies on a moved pole, but the exact difference ``x - c``
+    could lie on one.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.2(i), for the definition, and §5.4(iii), for the zeros.
@@ -117,7 +119,7 @@ class Digamma(Formula):
     def is_param_tuple_valid(self, n1: float, n2: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         are_counts_valid = (
-            min(n1, n2) >= 0.0 and n1 + n2 <= _HIGHEST_N_POLES and n1 == math.floor(n1) and n2 == math.floor(n2)
+            min(n1, n2) >= 0.0 and n1 + n2 <= _HIGHEST_N1_PLUS_N2 and n1 == math.floor(n1) and n2 == math.floor(n2)
         )
         is_d1_valid = d1 > 0.0 and (n1 + n2 == 0.0 or d1 < 1.0)
         is_d2_valid = d2 > 0.0 and (n2 == 0.0 or d2 < 1.0)

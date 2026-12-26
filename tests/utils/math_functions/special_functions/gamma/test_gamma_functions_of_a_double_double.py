@@ -14,6 +14,7 @@ from sunnbear._core.utils.math_functions.special_functions.gamma import (
     dd_log_abs_gamma,
     dd_reciprocal_gamma,
 )
+from tests.utils.double_double.helpers import to_mpmath
 from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
     mpmath_hadamards_gamma_function,
 )
@@ -50,9 +51,9 @@ _FUNCTIONS = [
 ]
 
 
-@pytest.mark.parametrize("function, mpmath_function, absolute_bound, relative_bound, ranges", _FUNCTIONS)
+@pytest.mark.parametrize("function, mpmath_function, absolute_error_bound, relative_error_bound, ranges", _FUNCTIONS)
 def test_function_of_a_double_double_agrees_with_mpmath(
-    function, mpmath_function, absolute_bound, relative_bound, ranges
+    function, mpmath_function, absolute_error_bound, relative_error_bound, ranges
 ):
     """Each function differs from mpmath by at most the sum of its absolute and relative error bounds, at random
     double-doubles in each range, and at distances from 2^-45 to 1/8 from the integers in it."""
@@ -70,9 +71,9 @@ def test_function_of_a_double_double_agrees_with_mpmath(
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in arguments:
             value = function(x)
-            exact = mpmath_function(mpmath.mpf(x.hi) + mpmath.mpf(x.lo))
-            error = abs(mpmath.mpf(value.hi) + mpmath.mpf(value.lo) - exact)
-            assert error <= absolute_bound + relative_bound * abs(exact), x
+            exact = mpmath_function(to_mpmath(x))
+            error = abs(to_mpmath(value) - exact)
+            assert error <= absolute_error_bound + relative_error_bound * abs(exact), x
 
 
 @pytest.mark.parametrize(

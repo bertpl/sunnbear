@@ -1,6 +1,6 @@
 """This module holds Hadamard's gamma function, a function without poles that interpolates the factorials.
 
-Hadamard's gamma function ``H(x)`` is ``(n - 1)!`` at each whole number ``n`` above 0, as ``Gamma(x)`` is. It is
+Hadamard's gamma function ``H(x)`` is ``(n - 1)!`` at each integer ``n`` above 0, as ``Gamma(x)`` is. ``H(x)`` is
 positive for every ``x``.
 """
 
@@ -19,7 +19,8 @@ from sunnbear._core.utils.double_double import (
 
 from .gamma_and_digamma import dd_digamma, dd_gamma_function, dd_reciprocal_gamma
 
-# From `_GAMMA_FORM_MIN_X` on, `dd_hadamards_gamma_function` uses the form with ``Gamma(x)``.
+# From `_GAMMA_FORM_MIN_X` on, `dd_hadamards_gamma_function` computes ``H(x)`` as a multiple of ``Gamma(x)``; below it,
+# as a multiple of ``1/Gamma(1 - x)``.
 _GAMMA_FORM_MIN_X = 0.5
 
 
@@ -33,8 +34,8 @@ def dd_hadamards_gamma_function(x: DoubleDouble) -> DoubleDouble:
     With ``beta(y) = (psi((y + 1)/2) - psi(y/2))/2``, which is positive for ``y > 0``, ``H(x)`` is:
 
     - ``Gamma(x)*(1 - sin(pi*x)*beta(x)/pi)`` from 1/2 on, where the factor in parentheses is at least 1/2;
-    - ``beta(1 - x)/Gamma(1 - x)`` below 1/2. The 1st form would lose precision there: its factor in parentheses is 0 at
-      each pole of ``Gamma``, and its 2 terms nearly cancel next to the pole.
+    - ``beta(1 - x)/Gamma(1 - x)`` below 1/2. The form with ``Gamma(x)`` would lose precision there: its factor in
+      parentheses is 0 at each pole of ``Gamma``, and its 2 terms nearly cancel next to the pole.
     """
     if x.hi >= _GAMMA_FORM_MIN_X:
         sine_term = dd_div(dd_mul(dd_sin_pi(x), _nielsen_beta(x)), DD_PI)

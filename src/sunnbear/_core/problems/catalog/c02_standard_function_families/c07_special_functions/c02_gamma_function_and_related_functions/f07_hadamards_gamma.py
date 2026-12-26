@@ -16,7 +16,8 @@ from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_hadamards_gamma_function, offset_from_root
 
 # Between these bounds of ``r`` and ``b``, the function's values stay between 10^-150 and 10^150 in magnitude, because
-# some solvers square them: 150 is half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+# some solvers square them. The squares then stay between 10^-300 and 10^300, and 300 is
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
 _LOWEST_ROOT = -80.0
 _HIGHEST_UPPER_BOUND = 96.0
 
@@ -28,7 +29,7 @@ class HadamardsGamma(Formula):
     positive everywhere:
 
     - left of 0, it falls to 0 faster than any exponential;
-    - between 1.27 and 1.84, called the shallow dip below, it falls slightly, from 1.015 to 0.9915;
+    - between 1.27 and 1.84, it falls slightly, from 1.015 to 0.9915; this range is the shallow dip;
     - right of the dip, it grows as fast as the gamma function.
 
     The parameters are:
@@ -69,9 +70,9 @@ class HadamardsGamma(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: a root on the growth, a level across the shallow dip, and a root on the flat tail.
+        """Return 3 recipes: a root where ``H`` grows fast, a level across the shallow dip, and a root on the flat tail.
 
-        - On the growth: ``r`` from 2.5 to 60, with ``a = 1`` and ``b`` from 3 to 96.
+        - Where ``H`` grows fast: ``r`` from 2.5 to 60, with ``a = 1`` and ``b`` from 3 to 96.
         - Across the shallow dip: ``r`` from 1.3 to 1.8, with ``a`` from -10 to 0.8 and ``b`` from 2.1 to 10.
         - On the flat tail: ``r`` from -80 to 0, with ``a`` from -2^30 to -1 and ``b`` from 1 to 40.
         """
