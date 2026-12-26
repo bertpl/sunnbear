@@ -13,6 +13,7 @@ jobs:
   validate-tag-version:
     name: Validate tag name matches package version
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,6 +49,7 @@ jobs:
   publish-to-prod:
     needs: [test, package-check]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: prod
     permissions:
       contents: read       # job-level perms replace the top-level block, so re-list the read baseline
@@ -96,6 +98,7 @@ jobs:
   github-release:
     needs: publish-to-prod
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write  # create the GitHub Release (implies the read the checkout needs)
     steps:
