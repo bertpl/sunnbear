@@ -36,9 +36,10 @@ class CandidateValidationSettings:
             valid interval.
         min_endpoint_value_ratio: The value that ``f(a, c)/f(a, 0)`` and ``f(b, c)/f(b, 0)`` of a valid test problem
             both exceed, at every value of ``c`` that a benchmark run samples.
-        max_abs_function_value: The largest ``abs(f)`` that the checks accept. They apply it at both bounds of the
-            interval, at every value of ``c`` that a benchmark run samples, and at x-values between the bounds, at both
-            ends of the c-range.
+        max_abs_function_value: The largest ``abs(f)`` that the checks accept. They apply it:
+
+            - at both bounds of the interval, for every value of ``c`` that a benchmark run samples;
+            - at x-values between the bounds, for the values of ``c`` at both ends of the c-range.
         c_grid_steps_per_doubling: The bounds of a c-range lie on a grid with this many values per doubling of
             ``abs(c)``.
         first_probed_abs_c: The search for the c-range starts at this ``abs(c)``, on each side of ``c = 0``.

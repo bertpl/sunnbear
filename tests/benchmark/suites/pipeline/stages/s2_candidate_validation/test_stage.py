@@ -34,9 +34,10 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
 
     def nan_interval_xc_fun(x, c):
         # f is NaN only where x and c both meet a condition:
-        # - x lies between the lower bound and 1.5 left of the root, an interval where bisection never evaluates f;
-        # - c lies in the middle of the c-range, because the check of the function values inside the interval evaluates
-        #   f at both ends of the c-range, and would reject the candidate first.
+        # - x lies between the lower bound and the x-value 1.5 below the root, an interval where bisection never
+        #   evaluates f;
+        # - c lies between 1/6 and 0.5, away from both ends of the c-range, because the check of the function values
+        #   inside the interval evaluates f at both ends, and would reject the candidate first.
         # The cubic term keeps f from being linear.
         if c < 0.5 and -1.0 < x < c - 7 / 6:
             return math.nan
@@ -44,7 +45,8 @@ def test_the_stage_rejects_a_candidate_at_each_check_and_keeps_the_valid_one(iso
             return (x - c - 1 / 3) * (1.0 + 0.1 * (x - c - 1 / 3) ** 2)
 
     def beyond_limit_xc_fun(x, c):
-        # f is above the limit only on an interval away from its root and from both bounds
+        # abs(f) is above the limit only on an interval away from both bounds, because c-range calibration evaluates f
+        # at the bounds, and would reject the candidate first
         if -0.9 < x < -0.7:
             return -1e160
         else:

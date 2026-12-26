@@ -14,7 +14,7 @@ from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 
 
 def _peak(x: float, *, center: float, width: float, height: float) -> float:
-    """Return the value at `x` of a peak of `height` at `center`.
+    """Return the value at `x` of a peak that is `height` high and centered at `center`.
 
     The values rise toward the center even at x-values many times `width` away from it.
     """

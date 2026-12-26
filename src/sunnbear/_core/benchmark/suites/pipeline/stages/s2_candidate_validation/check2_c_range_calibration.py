@@ -14,8 +14,7 @@ condition gives the following:
   ``c = 0``, so the root stays away from both endpoints. The margin also makes the range finite for a formula whose
   endpoint values shrink as ``abs(c)`` grows.
 - **Limited values:** the endpoint values are finite, and small enough that their squares do not overflow float64. The
-  condition does not check the values inside the interval; the next check, in `check3_function_values_inside_interval`,
-  does.
+  condition does not check the values inside the interval; `check3_function_values_inside_interval` does.
 - **Overflow and underflow:** a ratio that overflows or underflows still compares correctly with
   `MIN_ENDPOINT_VALUE_RATIO`, while the product ``f(a, c) * f(b, c)``, the usual sign-change test, can underflow to 0,
   as ``1e-170 * -1e-170`` does.
@@ -66,7 +65,7 @@ from sunnbear._core.benchmark.mc_tuples import MCTuples
 from sunnbear._core.benchmark.protocol import MCSolveSettings
 from sunnbear._core.problems.core import CRange, ParamNotation, XCFun
 
-from .helpers import compute_value_if_within_limit
+from .helpers import compute_function_value_if_within_limit
 
 # A c-value meets the condition only if each endpoint value keeps its sign and more than this fraction of its
 # magnitude at c = 0.
@@ -196,7 +195,10 @@ class CRangeCondition:
         self.xc_fun = xc_fun
         self.a = a
         self.b = b
-        fa_0, fb_0 = compute_value_if_within_limit(xc_fun, a, 0.0), compute_value_if_within_limit(xc_fun, b, 0.0)
+        fa_0, fb_0 = (
+            compute_function_value_if_within_limit(xc_fun, a, 0.0),
+            compute_function_value_if_within_limit(xc_fun, b, 0.0),
+        )
         if fa_0 is None or fb_0 is None or not (fa_0 < 0.0 < fb_0 or fb_0 < 0.0 < fa_0):
             raise CalibrationFailedError(CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0)
         self.fa_0, self.fb_0 = fa_0, fb_0
@@ -204,8 +206,8 @@ class CRangeCondition:
     def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
         """Return the ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0``."""
         fa, fb = (
-            compute_value_if_within_limit(self.xc_fun, self.a, c),
-            compute_value_if_within_limit(self.xc_fun, self.b, c),
+            compute_function_value_if_within_limit(self.xc_fun, self.a, c),
+            compute_function_value_if_within_limit(self.xc_fun, self.b, c),
         )
         ratio_at_a = ratio_at_b = None
         if fa is not None:
