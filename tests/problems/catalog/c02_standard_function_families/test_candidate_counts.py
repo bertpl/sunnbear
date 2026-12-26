@@ -74,6 +74,10 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its 2 recipes next to the
 #   singularity, 21 each; of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
 #   singularity: 80 of 100 and 60 of 75.
+# - `LogarithmicIntegralLi` (2.7.3.2) keeps the tuples whose interval holds the root: 132 of 190 next to the
+#   singularity, and 118 of 170 further from it.
+# - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
+#   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
@@ -198,6 +202,9 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma_function"),
     pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma_function"),
     pytest.param((2, 7, 3, 1), 24 + 2 * 21 + 80 + 60, id="exponential_integral_ei"),
+    pytest.param((2, 7, 3, 2), 132 + 118, id="logarithmic_integral_li"),
+    pytest.param((2, 7, 3, 3), 170 + 60 + 70, id="sine_integral_si"),
+    pytest.param((2, 7, 3, 4), 10 + 200, id="cosine_integral_ci"),
     pytest.param((2, 7, 4, 1), 170 + 60 + 88, id="fresnel_integral_c"),
     pytest.param((2, 7, 4, 2), 25 + 150 + 50 + 33, id="fresnel_integral_s"),
     pytest.param((2, 7, 4, 3), 70 + 200, id="imaginary_error_function"),

@@ -233,6 +233,7 @@ from .special_functions import (
     bessel_yv,
     bessel_yv_zero,
     clausen_function,
+    cosine_integral,
     daubechies_d4_scaling_function,
     daubechies_d4_wavelet,
     dawson_function,
@@ -264,6 +265,7 @@ from .special_functions import (
     riemann_zeta_difference,
     sinc,
     sinc_difference,
+    sine_integral_minus_half_pi,
 )
 
 __all__ = [
@@ -324,6 +326,7 @@ __all__ = [
     "chi_squared_log_density_ratio",
     "chi_squared_log_normalized_density",
     "clausen_function",
+    "cosine_integral",
     "daubechies_d4_scaling_function",
     "daubechies_d4_wavelet",
     "dawson_function",
@@ -465,6 +468,7 @@ __all__ = [
     "signed_power",
     "sinc",
     "sinc_difference",
+    "sine_integral_minus_half_pi",
     "skew_normal_cdf",
     "skew_normal_cdf_complement",
     "skew_normal_cdf_difference",
