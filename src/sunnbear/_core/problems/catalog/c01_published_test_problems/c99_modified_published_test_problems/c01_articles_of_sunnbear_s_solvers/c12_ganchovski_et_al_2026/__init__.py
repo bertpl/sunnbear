@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f02_function_f29, f04_function_f75, f06_function_f81
+from . import f02_function_f29, f03_function_f42, f04_function_f75, f06_function_f81
 
 
 class ModifiedGanchovskiEtAl2026(FormulaCategory):

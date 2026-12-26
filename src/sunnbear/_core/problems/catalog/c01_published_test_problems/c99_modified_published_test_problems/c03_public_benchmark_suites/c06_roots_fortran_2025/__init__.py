@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f02_case_26
+from . import f02_case_26, f28_case_155
 
 
 class ModifiedRootsFortran2025(FormulaCategory):
