@@ -40,7 +40,7 @@ class XDependentSplitPowerLinear(Formula):
     x-value.
     """
 
-    number = (3, 1, 1, 4)
+    number = (3, 1, 1, 3)
     name = "X-dependent split power - linear"
     stable_id = "n9vnj3l3"
     param_names = ("s",)

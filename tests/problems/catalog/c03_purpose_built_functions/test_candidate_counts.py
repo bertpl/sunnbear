@@ -7,10 +7,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # Each entry holds a formula's number and its candidate count. The count adds up the tuples of all its recipes, and
 # subtracts the tuples that 2 recipes share, because those would otherwise count twice.
 CANDIDATE_COUNTS = [
-    pytest.param((3, 1, 1, 1), 201, id="split_slope_linear"),
-    pytest.param((3, 1, 1, 2), 110 + 95 + 8 * 10 + 8 * 10, id="split_power_linear"),
-    pytest.param((3, 1, 1, 3), 200 + 50 + 80, id="split_power_serpentine"),
-    pytest.param((3, 1, 1, 4), 201, id="x_dependent_split_power_linear"),
+    pytest.param((3, 1, 1, 1), 110 + 95 + 8 * 10 + 8 * 10, id="split_power_linear"),
+    pytest.param((3, 1, 1, 2), 200 + 50 + 80, id="split_power_serpentine"),
+    pytest.param((3, 1, 1, 3), 201, id="x_dependent_split_power_linear"),
     pytest.param((3, 1, 2, 1), 7 * 33, id="split_slope_sine"),
     pytest.param((3, 1, 2, 2), 4 * 48 + 4 * 4 * 4, id="split_power_sine"),
     # the subtracted 2 are the tuples at s = 0.1 that the recipes of few roots and of a nearly plain sine share
