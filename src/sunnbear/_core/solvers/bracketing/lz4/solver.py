@@ -48,6 +48,9 @@ class LZ4(Solver):
       iteration's interval width and derivatives; `LZ4` continues with step 1.
     - **Step 5, not 4.5:** the paper's step 3 refers to a step 4.5, which its corrigendum corrects to step 5;
       `LZ4` follows the corrigendum.
+    - **Sign test:** the paper's step 4.1 tests whether the parabola's slopes at ``x1`` and ``x3`` have opposite signs
+      by ``g(x1) * g(x3) <= 0``. The product of 2 small slopes can underflow to 0, and the method would then bisect
+      without a reason, so `LZ4` compares the signs directly.
 
     `LZ4` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
 
@@ -62,7 +65,7 @@ class LZ4(Solver):
 
     name = "lz4"
     is_bracketing = True
-    version = 1
+    version = 2
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
         """Run the steps of the paper's section 2 and return the root estimate of `_root_if_converged`.
@@ -126,7 +129,11 @@ class LZ4(Solver):
             w = z
             # An interpolating parabola with slopes of opposite signs at x1 and x3 has an extremum between them.
             if is_interpolation:
-                has_extremum = (ge + h * (x1 - e)) * (ge + h * (x3 - e)) <= 0.0
+                slope_at_x1 = ge + h * (x1 - e)
+                slope_at_x3 = ge + h * (x3 - e)
+                are_both_slopes_positive = slope_at_x1 > 0.0 and slope_at_x3 > 0.0
+                are_both_slopes_negative = slope_at_x1 < 0.0 and slope_at_x3 < 0.0
+                has_extremum = not (are_both_slopes_positive or are_both_slopes_negative)
             else:
                 has_extremum = False
             if d <= 0.595 * d3 and not has_extremum:

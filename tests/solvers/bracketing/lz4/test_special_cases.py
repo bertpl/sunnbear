@@ -29,3 +29,18 @@ def test_a_function_whose_squares_or_cubes_overflow_or_underflow_converges(scale
     # --- assert -----------------------
     assert result.status is SolveStatus.CONVERGED
     assert abs(result.x - CUBIC_ROOT) <= 1e-10
+
+
+@pytest.mark.parametrize("sign", [1.0, -1.0])  # The 2 signs cover both interval orientations.
+def test_slopes_whose_product_underflows_do_not_lead_to_bisection(sign):
+    """On a cubic scaled by 2^-600, the product of the parabola's slopes at 2 x-values underflows to 0, and `LZ4` still
+    needs no more evaluations than on the cubic itself."""
+    # --- act --------------------------
+    results = [
+        LZ4().solve(lambda x, scale=scale: sign * scale * cubic(x), 1.0, 2.0, xtol=1e-10, max_fevals=60)
+        for scale in (1.0, 2.0**-600)
+    ]
+
+    # --- assert -----------------------
+    assert all(result.status is SolveStatus.CONVERGED for result in results)
+    assert results[1].n_fevals <= results[0].n_fevals
