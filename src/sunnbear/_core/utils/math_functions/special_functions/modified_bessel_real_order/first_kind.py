@@ -3,7 +3,7 @@
 ``I_nu(x)`` increases for ``x > 0``: it starts as ``(x/2)^nu/Gamma(nu + 1)``, and is about ``exp(x)/sqrt(2*pi*x)`` for a
 large ``x``.
 
-`bessel_iv` computes it in 1 of 3 regimes, depending on ``x``:
+`bessel_iv` computes ``I_nu(x)`` in 1 of 3 regimes, depending on ``x``:
 
 - **power series,** for ``x <= 30``: the series of DLMF 10.25.2, whose terms are all positive;
 - **Hankel's expansion** (DLMF 10.40.5), from ``max(30, nu^2/2 + 25)`` on;
@@ -44,9 +44,9 @@ from sunnbear._core.utils.double_double import (
     two_sum,
 )
 
-from .constants import LARGEST_EVALUATED_X, LARGEST_ORDER, RELATIVE_TOLERANCE
 from .exponential_factor import times_exponential
-from .second_kind import scaled_bessel_kv_and_kv_of_next_order
+from .limits_and_tolerance import LARGEST_EVALUATED_X, LARGEST_ORDER, RELATIVE_TOLERANCE
+from .second_kind import scaled_bessel_kv_and_scaled_kv_of_next_order
 from .taylor_series import difference_by_taylor_series, is_within_taylor_series_range
 from .temme_gamma_values import temme_g1_and_g2
 
@@ -59,6 +59,8 @@ def bessel_iv(nu: float, x: float) -> float:
 
     The result is infinite where ``I_nu(x)`` overflows, and 0 where it underflows. It is NaN for a negative ``x``, for
     an order outside ``[0, 100]``, where the accuracy is not verified, and for NaN.
+
+    The smallest float above 0 counts as 0, because half of it rounds to 0.
     """
     if not (0.0 <= nu <= LARGEST_ORDER and x >= 0.0):
         return math.nan
@@ -68,23 +70,23 @@ def bessel_iv(nu: float, x: float) -> float:
 
 @numba.njit
 def bessel_iv_difference(nu: float, y: float, u: float, r: float) -> float:
-    """Return ``I_nu(y) - I_nu(r)`` for ``y >= 0`` and ``r > 0``, with full precision, also next to ``y = r``.
+    """Return ``I_nu(y) - I_nu(r)`` for ``y >= 0`` and ``r > 0``, with full precision next to ``y = r``.
 
     `u` is ``y - r``, which the caller computes with full precision next to ``y = r``. Next to ``y = r``, the function
     sums the Taylor series of ``I_nu`` about ``r``, without its constant term; elsewhere, it subtracts the 2 values of
     ``I_nu``.
 
-    The 2 values cancel only for an order close to 0 where ``y`` and ``r`` are both far below 1, because ``I_nu`` is
-    then nearly constant.
+    The subtraction loses precision only for an order close to 0 where ``y`` and ``r`` are both far below 1, because
+    ``I_nu`` is then nearly constant, so the 2 values cancel.
 
-    The result is NaN where `bessel_iv` is NaN at ``y`` or ``r``, and where ``r`` is 0.
+    The result is NaN where `bessel_iv` is NaN at ``y`` or ``r``, where it overflows at both, and where ``r`` is 0.
     """
     if not (0.0 <= nu <= LARGEST_ORDER and r > 0.0):
         return math.nan
     elif is_within_taylor_series_range(nu, u, r):
-        value = _bessel_iv_of_nonnegative_x(nu, r)
-        derivative = _bessel_iv_of_nonnegative_x(nu + 1.0, r) + nu / r * value  # DLMF 10.29.2
-        return difference_by_taylor_series(nu, u, r, value, derivative)
+        value_at_r = _bessel_iv_of_nonnegative_x(nu, r)
+        derivative_at_r = _bessel_iv_of_nonnegative_x(nu + 1.0, r) + nu / r * value_at_r  # DLMF 10.29.2
+        return difference_by_taylor_series(nu, u, r, value_at_r, derivative_at_r)
     else:
         return bessel_iv(nu, y) - bessel_iv(nu, r)
 
@@ -94,10 +96,11 @@ def bessel_iv_difference(nu: float, y: float, u: float, r: float) -> float:
 # ==================================================================================================
 @numba.njit
 def _bessel_iv_of_nonnegative_x(nu: float, x: float) -> float:
-    """Return ``I_nu(x)`` for ``x >= 0`` and an order ``nu`` from 0 to 101, from the regime that the module describes.
+    """Return ``I_nu(x)`` for ``x >= 0`` and an order ``nu`` from 0 to 101, by 1 of the regimes in the module docstring.
 
     The orders up to 101 serve `bessel_iv_difference`, which needs ``I_(nu+1)``.
     """
+    # half of the smallest float above 0 rounds to 0, whose logarithm the power series cannot take
     if 0.5 * x == 0.0:
         if nu == 0.0:
             return 1.0
@@ -117,8 +120,9 @@ def _bessel_iv_of_nonnegative_x(nu: float, x: float) -> float:
 def _bessel_iv_by_power_series(nu: float, x: float) -> float:
     """Return ``I_nu(x)`` for ``0 < x <= _POWER_SERIES_MAX_X`` from its power series (DLMF 10.25.2).
 
-    The result is ``(x/2)^nu/Gamma(nu + 1)`` times the sum over ``k >= 0`` of ``(x^2/4)^k/(k!*(nu + 1)_k)``. With
-    ``nu = n + v`` and ``|v| <= 1/2``, ``Gamma(nu + 1) = Gamma(1 + v)*(v + 1)*...*(v + n)``.
+    The result is ``(x/2)^nu/Gamma(nu + 1)`` times the sum over ``k >= 0`` of
+    ``(x^2/4)^k/(k!*(nu + 1)*...*(nu + k))``. With ``nu = n + v`` and ``|v| <= 1/2``,
+    ``Gamma(nu + 1) = Gamma(1 + v)*(v + 1)*...*(v + n)``.
     """
     # --- (x/2)^nu/Gamma(nu + 1) -----------------
     n = math.floor(nu + 0.5)
@@ -148,7 +152,7 @@ def _bessel_iv_by_hankel_expansion(nu: float, x: float) -> float:
 
     The result is ``exp(x)/sqrt(2*pi*x)`` times the sum over ``k >= 0`` of ``(-1)^k*a_k(nu)/x^k``, with ``a_k`` of DLMF
     10.17.1. The series diverges, but for these ``x`` its terms shrink below `RELATIVE_TOLERANCE` first. The function
-    leaves out the expansion's part with ``exp(-x)``, which is below 1e-26 of the result.
+    leaves out the expansion's part with ``exp(-x)``, which is below 2e-26 of the result.
     """
     four_nu_squared = two_product(2.0 * nu, 2.0 * nu)
     term = DoubleDouble(1.0, 0.0)
@@ -167,11 +171,14 @@ def _bessel_iv_by_hankel_expansion(nu: float, x: float) -> float:
 # ==================================================================================================
 @numba.njit
 def _bessel_iv_by_wronskian(nu: float, x: float) -> float:
-    """Return ``I_nu(x) = 1/(x*(K_(nu+1)(x) + K_nu(x)/g))`` for ``x > 4``, with ``g = I_nu(x)/I_(nu+1)(x)``.
+    """Return ``I_nu(x)`` for ``x > _POWER_SERIES_MAX_X`` from the Wronskian of ``I_nu`` and ``K_nu`` (DLMF 10.28.2).
 
-    The function computes ``K`` times ``exp(x)``, and applies the factor ``exp(x)`` to the result.
+    With ``g = I_nu(x)/I_(nu+1)(x)``, the Wronskian gives ``I_nu(x) = 1/(x*(K_(nu+1)(x) + K_nu(x)/g))``.
+
+    The function computes ``exp(x)*K`` for both orders, because ``K`` itself underflows for a large ``x``. The quotient
+    is then ``exp(-x)*I_nu(x)``, so the function multiplies it by ``exp(x)``.
     """
-    scaled_k, scaled_k_next = scaled_bessel_kv_and_kv_of_next_order(nu, x)
+    scaled_k, scaled_k_next = scaled_bessel_kv_and_scaled_kv_of_next_order(nu, x)
     g = _ratio_of_bessel_iv_to_iv_of_next_order(nu, x)
     denominator = dd_mul_float(dd_add(scaled_k_next, dd_div(scaled_k, g)), x)
     return times_exponential(dd_div(DoubleDouble(1.0, 0.0), denominator), x)

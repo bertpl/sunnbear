@@ -1,10 +1,11 @@
 """This module holds the modified Bessel function of the 2nd kind of real order, ``K_nu(x)``.
 
-``K_nu(x)`` decreases for ``x > 0``, from a pole at 0 to 0: it is about ``Gamma(nu)/2*(2/x)^nu`` next to 0, or
-``-ln(x)`` for ``nu = 0``, and about ``sqrt(pi/(2*x))*exp(-x)`` for a large ``x``.
+``K_nu(x)`` decreases for ``x > 0``: next to its pole at ``x = 0`` it is about ``Gamma(nu)/2*(2/x)^nu``, or ``-ln(x)``
+for ``nu = 0``, and for a large ``x`` it goes to 0 as ``sqrt(pi/(2*x))*exp(-x)``.
 
-`bessel_kv` computes it in 1 of 2 regimes, depending on ``x``. Each regime gives ``K`` at 2 orders between -1/2 and 3/2,
-and the forward recurrence of DLMF 10.29.1, whose terms are all positive, computes ``K_nu`` from these 2 values:
+`bessel_kv` computes ``K_nu(x)`` in 1 of 2 regimes, depending on ``x``. Each regime gives ``K`` at 2 orders
+between -1/2 and 3/2, and the forward recurrence of DLMF 10.29.1, whose terms are all positive, computes ``K_nu`` from
+these 2 values:
 
 - **Temme's series,** for ``x <= 4``;
 - **Steed's method,** above 4: a continued fraction gives ``exp(x)*K``.
@@ -26,9 +27,9 @@ References:
       of Computational Physics, 64(2), 490-509. https://doi.org/10.1016/0021-9991(86)90046-X
 """
 # Temme's series in `_bessel_kv_and_kv_of_next_order_by_temme_series` and the continued fraction in
-# `_scaled_bessel_kv_and_kv_of_next_order_by_steed_method` are ported from C++ code under the Boost Software License
-# 1.0, Copyright (c) 2006 Xiaogang Zhang and Copyright (c) 2024 Matt Borland; THIRD_PARTY_NOTICES.md holds that code's
-# copyright and license notice.
+# `_scaled_bessel_kv_and_scaled_kv_of_next_order_by_steed_method` are ported from C++ code under the Boost Software
+# License 1.0, Copyright (c) 2006 Xiaogang Zhang and Copyright (c) 2024 Matt Borland; THIRD_PARTY_NOTICES.md holds that
+# code's copyright and license notice.
 
 import math
 
@@ -51,8 +52,8 @@ from sunnbear._core.utils.double_double import (
     two_sum,
 )
 
-from .constants import LARGEST_EVALUATED_X, LARGEST_ORDER, RELATIVE_TOLERANCE
 from .exponential_factor import times_exponential
+from .limits_and_tolerance import LARGEST_EVALUATED_X, LARGEST_ORDER, RELATIVE_TOLERANCE
 from .taylor_series import difference_by_taylor_series, is_within_taylor_series_range
 from .temme_gamma_values import temme_g1_and_g2
 
@@ -68,10 +69,12 @@ def bessel_kv(nu: float, x: float) -> float:
 
     The result is infinite at ``x = 0`` and where ``K_nu(x)`` overflows, and 0 where it underflows. It is NaN for a
     negative ``x``, for an order outside ``[0, 100]``, where the accuracy is not verified, and for NaN.
+
+    The smallest float above 0 counts as 0, because half of it rounds to 0.
     """
     if not (0.0 <= nu <= LARGEST_ORDER and x >= 0.0):
         return math.nan
-    elif x == 0.0:
+    elif 0.5 * x == 0.0:
         return math.inf
     else:
         return _bessel_kv_and_kv_of_next_order(nu, x)[0]
@@ -85,25 +88,25 @@ def bessel_kv_difference(nu: float, y: float, u: float, r: float) -> float:
     sums the Taylor series of ``K_nu`` about ``r``, without its constant term; elsewhere, the 2 values of ``K_nu`` do
     not cancel, and the function subtracts them.
 
-    The result is NaN where `bessel_kv` is NaN at ``y`` or ``r``, and where ``r`` is 0.
+    The result is NaN where `bessel_kv` is NaN at ``y`` or ``r``, where it overflows at both, and where ``r`` is 0.
     """
     if not (0.0 <= nu <= LARGEST_ORDER and r > 0.0):
         return math.nan
     elif is_within_taylor_series_range(nu, u, r):
-        value, value_of_next_order = _bessel_kv_and_kv_of_next_order(nu, r)
-        derivative = nu / r * value - value_of_next_order  # DLMF 10.29.2
-        return difference_by_taylor_series(nu, u, r, value, derivative)
+        value_at_r, value_of_next_order_at_r = _bessel_kv_and_kv_of_next_order(nu, r)
+        derivative_at_r = nu / r * value_at_r - value_of_next_order_at_r  # DLMF 10.29.2
+        return difference_by_taylor_series(nu, u, r, value_at_r, derivative_at_r)
     else:
         return bessel_kv(nu, y) - bessel_kv(nu, r)
 
 
 @numba.njit
-def scaled_bessel_kv_and_kv_of_next_order(nu: float, x: float) -> tuple[DoubleDouble, DoubleDouble]:
-    """Return ``exp(x)*K_nu(x)`` and ``exp(x)*K_(nu+1)(x)``, for ``x > 4`` and an order from 0 to 101."""
+def scaled_bessel_kv_and_scaled_kv_of_next_order(nu: float, x: float) -> tuple[DoubleDouble, DoubleDouble]:
+    """Return ``exp(x)*K_nu(x)`` and ``exp(x)*K_(nu+1)(x)``, for ``x > _TEMME_MAX_X`` and an order from 0 to 101."""
     n = math.floor(nu + 0.5)
     v = nu - n
-    k, k_next = _scaled_bessel_kv_and_kv_of_next_order_by_steed_method(v, x)
-    return _forward_recurrence_of_bessel_kv(v, x, n, k, k_next)
+    scaled_k, scaled_k_next = _scaled_bessel_kv_and_scaled_kv_of_next_order_by_steed_method(v, x)
+    return _forward_recurrence_of_bessel_kv(v, x, n, scaled_k, scaled_k_next)
 
 
 # ==================================================================================================
@@ -115,32 +118,34 @@ def _bessel_kv_and_kv_of_next_order(nu: float, x: float) -> tuple[float, float]:
     if x <= _TEMME_MAX_X:
         n = math.floor(nu + 0.5)
         v = nu - n
-        k, k_next = _bessel_kv_and_kv_of_next_order_by_temme_series(v, x)
-        k, k_next = _forward_recurrence_of_bessel_kv(v, x, n, k, k_next)
-        # an overflow gives an infinity or NaN
-        value = k.hi if math.isfinite(k.hi) else math.inf
-        value_of_next_order = k_next.hi if math.isfinite(k_next.hi) else math.inf
+        bessel_k, bessel_k_next = _bessel_kv_and_kv_of_next_order_by_temme_series(v, x)
+        bessel_k, bessel_k_next = _forward_recurrence_of_bessel_kv(v, x, n, bessel_k, bessel_k_next)
+        # where K overflows, the `hi` part of its double-double is infinite or NaN, and the result is infinite
+        value = bessel_k.hi if math.isfinite(bessel_k.hi) else math.inf
+        value_of_next_order = bessel_k_next.hi if math.isfinite(bessel_k_next.hi) else math.inf
         return value, value_of_next_order
     elif x <= LARGEST_EVALUATED_X:
-        k, k_next = scaled_bessel_kv_and_kv_of_next_order(nu, x)
-        return times_exponential(k, -x), times_exponential(k_next, -x)
+        scaled_k, scaled_k_next = scaled_bessel_kv_and_scaled_kv_of_next_order(nu, x)
+        return times_exponential(scaled_k, -x), times_exponential(scaled_k_next, -x)
     else:
         return 0.0, 0.0
 
 
 @numba.njit
 def _forward_recurrence_of_bessel_kv(
-    v: float, x: float, n_steps: int, k: DoubleDouble, k_next: DoubleDouble
+    v: float, x: float, n_steps: int, bessel_k: DoubleDouble, bessel_k_next: DoubleDouble
 ) -> tuple[DoubleDouble, DoubleDouble]:
-    """Return ``K_(v+n)(x)`` and ``K_(v+n+1)(x)`` for ``n = n_steps``, from ``k = K_v(x)`` and ``k_next = K_(v+1)(x)``.
+    """Return ``K_(v+n)(x)`` and ``K_(v+n+1)(x)`` for ``n = n_steps``.
+
+    The function starts from ``bessel_k = K_v(x)`` and ``bessel_k_next = K_(v+1)(x)``.
 
     The recurrence ``K_(v+j+1) = 2*(v + j)/x*K_(v+j) + K_(v+j-1)`` (DLMF 10.29.1) also holds for ``exp(x)*K``.
     """
     two_over_x = dd_div_float(DoubleDouble(2.0, 0.0), x)
     for j in range(1, n_steps + 1):
         coefficient = dd_mul(two_sum(v, float(j)), two_over_x)
-        k, k_next = k_next, dd_add(dd_mul(coefficient, k_next), k)
-    return k, k_next
+        bessel_k, bessel_k_next = bessel_k_next, dd_add(dd_mul(coefficient, bessel_k_next), bessel_k)
+    return bessel_k, bessel_k_next
 
 
 # ==================================================================================================
@@ -154,8 +159,8 @@ def _bessel_kv_and_kv_of_next_order_by_temme_series(v: float, x: float) -> tuple
     those of Temme's article.
 
     The results are ``K_v = sum over k >= 0 of c_k*f_k`` and ``K_(v+1) = (2/x)*sum over k >= 0 of c_k*h_k``, with
-    ``c_k = (x^2/4)^k/k!``. The loop computes ``f_k`` and ``h_k`` from ``f``, ``p`` and ``q``, which follow from their
-    values at ``k - 1``.
+    ``c_k = (x^2/4)^k/k!``. The loop computes ``f_k``, ``p_k`` and ``q_k`` from their values at ``k - 1``, and
+    ``h_k = p_k - k*f_k``.
     """
     # --- the terms with the gamma function ------
     g1, g2 = temme_g1_and_g2(v)
@@ -182,32 +187,35 @@ def _bessel_kv_and_kv_of_next_order_by_temme_series(v: float, x: float) -> tuple
     # --- the 2 sums -----------------------------
     quarter_x_squared = two_product(0.5 * x, 0.5 * x)
     factor = DoubleDouble(1.0, 0.0)
-    term, term_next = f, p
-    total, total_next = f, p
+    total, total_of_next_order = f, p
     k = 1.0
-    while abs(term.hi) > RELATIVE_TOLERANCE * abs(total.hi) or abs(term_next.hi) > RELATIVE_TOLERANCE * abs(
-        total_next.hi
-    ):
+    is_converged = False
+    while not is_converged:
         k_minus_v, k_plus_v = two_sum(k, -v), two_sum(k, v)
         f = dd_div(dd_add(dd_add(dd_mul_float(f, k), p), q), dd_mul(k_minus_v, k_plus_v))
         p = dd_div(p, k_minus_v)
         q = dd_div(q, k_plus_v)
         h = dd_sub(p, dd_mul_float(f, k))
         factor = dd_div_float(dd_mul(factor, quarter_x_squared), k)
-        term, term_next = dd_mul(factor, f), dd_mul(factor, h)
-        total, total_next = dd_add(total, term), dd_add(total_next, term_next)
+        term, term_of_next_order = dd_mul(factor, f), dd_mul(factor, h)
+        total, total_of_next_order = dd_add(total, term), dd_add(total_of_next_order, term_of_next_order)
+        is_total_converged = abs(term.hi) <= RELATIVE_TOLERANCE * abs(total.hi)
+        is_total_of_next_order_converged = abs(term_of_next_order.hi) <= RELATIVE_TOLERANCE * total_of_next_order.hi
+        is_converged = is_total_converged and is_total_of_next_order_converged
         k += 1.0
-    return total, dd_div_float(dd_mul_float(total_next, 2.0), x)
+    return total, dd_div_float(dd_mul_float(total_of_next_order, 2.0), x)
 
 
 # ==================================================================================================
 #  Helpers: Steed's method
 # ==================================================================================================
 @numba.njit
-def _scaled_bessel_kv_and_kv_of_next_order_by_steed_method(v: float, x: float) -> tuple[DoubleDouble, DoubleDouble]:
+def _scaled_bessel_kv_and_scaled_kv_of_next_order_by_steed_method(
+    v: float, x: float
+) -> tuple[DoubleDouble, DoubleDouble]:
     """Return ``exp(x)*K_v(x)`` and ``exp(x)*K_(v+1)(x)`` for ``|v| <= 1/2`` and ``x > _TEMME_MAX_X``.
 
-    Steed's algorithm evaluates a continued fraction ``fraction`` together with a sum ``S``, and
+    Steed's method evaluates a continued fraction ``fraction`` together with a sum ``S``, and
 
         exp(x)*K_v(x) = sqrt(pi/(2*x))/S
         K_(v+1)(x) = K_v(x)*(v + 1/2 + x + (v^2 - 1/4)*fraction)/x

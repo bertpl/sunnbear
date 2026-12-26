@@ -38,8 +38,8 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c_over_r):
 
 @pytest.mark.parametrize("formula_number", [_FIRST_KIND, _SECOND_KIND])
 def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number):
-    """At ``c = 0``, every candidate is 0 at its root, and has at the 2 floats next to it the sign of the bound on that
-    side."""
+    """At ``c = 0``, every candidate is 0 at its root, and at each of the 2 floats next to the root it has the same sign
+    as at the bound on that side."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 

@@ -109,7 +109,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     - `second_kind.py`: Temme's series in its function `_bessel_yv_and_yv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_steed_continued_fraction`;
   - the package `special_functions/modified_bessel_real_order/`:
     - `first_kind.py`: the continued fraction in its function `_ratio_of_bessel_iv_to_iv_of_next_order`;
-    - `second_kind.py`: Temme's series in its function `_bessel_kv_and_kv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_scaled_bessel_kv_and_kv_of_next_order_by_steed_method`;
+    - `second_kind.py`: Temme's series in its function `_bessel_kv_and_kv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_scaled_bessel_kv_and_scaled_kv_of_next_order_by_steed_method`;
   - `special_functions/gamma/gamma_and_digamma.py`: the correction of a rounded order in `reciprocal_gamma_of_sum`;
   - `special_functions/elliptic_integrals.py`: Carlson's integrals in its functions `_carlson_rf` and `_carlson_rd`;
   - `special_functions/airy_functions.py`: Steed's continued fraction in its function `_steed_continued_fraction_minus_1`.

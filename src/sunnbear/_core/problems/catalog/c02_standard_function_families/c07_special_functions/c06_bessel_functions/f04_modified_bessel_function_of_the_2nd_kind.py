@@ -26,9 +26,10 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_kv` is verified; above it, `bessel_kv` returns NaN.
 _HIGHEST_ORDER = 100.0
-# These limits on ``K_nu`` are the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, and its inverse, because
-# some solvers square the function's values.
-_HIGHEST_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# Some solvers square the function's values. `_HIGHEST_VALUE_AT_LOWER_BOUND`, the highest allowed value of ``K_nu(a)``,
+# is therefore the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``. `_LOWEST_LEVEL`, its inverse, is the
+# lowest allowed value of ``K_nu(r)``, the level that the formula subtracts.
+_HIGHEST_VALUE_AT_LOWER_BOUND = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
@@ -48,8 +49,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     that the pole at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``y``.
 
     The parameter conditions limit ``K_nu(a)``, which bounds the function at ``c = 0``. For ``c > 0``, the stretch takes
-    ``y`` below ``a`` at the lower bound, so the function can get larger there than ``K_nu(a)``. The c-range keeps it
-    finite.
+    ``y`` below ``a`` at the lower bound, so the function can get larger there than ``K_nu(a)``. The calibrated
+    c-range keeps the function finite.
 
     `bessel_kv_difference` computes the difference, with full precision next to the root.
 
@@ -116,7 +117,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < a < r < b):
             return False
         else:
-            return bessel_kv(nu, a) <= _HIGHEST_FUNCTION_VALUE and bessel_kv(nu, r) >= _LOWEST_LEVEL
+            return bessel_kv(nu, a) <= _HIGHEST_VALUE_AT_LOWER_BOUND and bessel_kv(nu, r) >= _LOWEST_LEVEL
 
     test_cases = (
         # K_(1/2)(x) = sqrt(pi/(2*x))*exp(-x)
@@ -149,8 +150,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 1.0, "a": 0.0, "b": 8.0}),  # the lower bound on the pole
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.25, "a": 0.25, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "a": 0.25, "b": 8.0}),
-        FormulaTestCase.invalid(params={"nu": 50.0, "r": 1.0, "a": 2.0**-10, "b": 8.0}),  # K_nu too large at a
-        FormulaTestCase.invalid(params={"nu": 0.5, "r": 350.0, "a": 0.25, "b": 512.0}),  # K_nu too small at the root
+        FormulaTestCase.invalid(params={"nu": 50.0, "r": 1.0, "a": 2.0**-10, "b": 8.0}),  # K_nu is too large at a
+        FormulaTestCase.invalid(params={"nu": 0.5, "r": 350.0, "a": 0.25, "b": 512.0}),  # K_nu is too small at the root
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )
 

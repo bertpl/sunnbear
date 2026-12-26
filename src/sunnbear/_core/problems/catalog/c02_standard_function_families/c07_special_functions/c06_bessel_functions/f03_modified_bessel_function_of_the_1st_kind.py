@@ -26,18 +26,19 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_iv` is verified; above it, `bessel_iv` returns NaN.
 _HIGHEST_ORDER = 100.0
-# Some solvers square the function's values, so these 2 limits keep the values within about the square root of
-# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, and its inverse. At `_LARGEST_Y`, the largest value of any order,
-# ``I_0(350)``, is about ``10^150.3``.
-_LARGEST_Y = 350.0
+# Some solvers square the function's values. `_HIGHEST_Y` therefore keeps the values below about the square root of
+# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``: the largest value of any order at `_HIGHEST_Y`, ``I_0(350)``, is about
+# ``10^150.3``. `_LOWEST_LEVEL`, the inverse of that square root, is the lowest allowed value of ``I_nu(r)``, the level
+# that the formula subtracts.
+_HIGHEST_Y = 350.0
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ModifiedBesselFunctionOfTheFirstKind(Formula):
     """`ModifiedBesselFunctionOfTheFirstKind` is ``I_nu(y) - I_nu(r)`` on ``[0, b]``.
 
-    ``I_nu`` is the modified Bessel function of the 1st kind of the real order ``nu``: the Bessel function of the 1st
-    kind without its waves. ``I_nu`` always increases: it starts as ``(y/2)^nu/Gamma(nu + 1)``, and grows as
+    ``I_nu`` is the modified Bessel function of the 1st kind of the real order ``nu``. Unlike the Bessel function of the
+    1st kind, it does not oscillate. ``I_nu`` always increases: it starts as ``(y/2)^nu/Gamma(nu + 1)``, and grows as
     ``exp(y)/sqrt(2*pi*y)`` for a large ``y``.
 
     - ``nu`` is the order, from 0 to 100. The higher it is, the flatter the function's start.
@@ -47,8 +48,8 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
     ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that ``y`` is never negative; `shifted_or_stretched_position_and_offsets` computes ``y``.
 
-    The root stays inside the interval, so ``c`` is at least ``-r``, and a shift takes ``y`` up to at most ``b + r``.
-    The parameter conditions therefore limit ``b + r``.
+    The root stays inside the interval, so ``c`` is at least ``-r``. For ``c <= 0``, ``y`` is ``x - c``, so ``y`` is at
+    most ``b + r``. The parameter conditions therefore limit ``b + r``.
 
     `bessel_iv_difference` computes the difference, with full precision next to the root.
 
@@ -109,7 +110,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
 
     def is_param_tuple_valid(self, nu: float, r: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < r < b and b + r <= _LARGEST_Y):
+        if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < r < b and b + r <= _HIGHEST_Y):
             return False
         else:
             return bessel_iv(nu, r) >= _LOWEST_LEVEL
@@ -179,9 +180,10 @@ class ModifiedBesselFunctionOfTheFirstKindPresentation(
         "like a power of its argument, flatter for a higher order, and then grows like an exponential."
     )
     notes = (
-        r"$I_{\param{nu}}$ is the modified Bessel function of the 1st kind of order $\param{nu}$: the Bessel function "
-        r"of the 1st kind without its waves. Next to 0, it is about $\left(\frac{\x}{2}\right)^{\param{nu}} / "
-        r"\Gamma(\param{nu} + 1)$, and for a large $\x$ about $\frac{e^{\x}}{\sqrt{2 \pi \x}}$.",
+        r"$I_{\param{nu}}$ is the modified Bessel function of the 1st kind of order $\param{nu}$. Unlike the Bessel "
+        r"function of the 1st kind, it does not oscillate. Next to 0, it is about "
+        r"$\left(\frac{\x}{2}\right)^{\param{nu}} / \Gamma(\param{nu} + 1)$, and for a large $\x$ "
+        r"about $\frac{e^{\x}}{\sqrt{2 \pi \x}}$.",
         shifts_or_stretches_x_note(),
         root_moves_by_c_note(r"\param{r}"),
         r"Next to the root, $\fn{F_r}(\tmp{y})$ is computed as the Taylor series of $I_{\param{nu}}$ in powers of "

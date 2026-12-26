@@ -6,15 +6,15 @@ from sunnbear._core.utils.double_double import DoubleDouble, dd_exp, dd_mul
 
 
 @numba.njit
-def times_exponential(value: DoubleDouble, y: float) -> float:
-    """Return ``value*exp(y)`` as a float64, for ``|y| <= 1000``, infinite only where the product itself overflows.
+def times_exponential(value: DoubleDouble, exponent: float) -> float:
+    """Return ``value*exp(exponent)`` as a float64, for ``|exponent| <= 1000``.
 
-    ``exp(y)`` can overflow or underflow where the product does not, so the function multiplies by ``exp(y/2)`` twice.
-
-    The 2nd product is a float64 product, because the ``lo`` part of a double-double is NaN where its ``hi`` part
-    overflows. The ``lo`` parts correct its 1st factor.
+    ``exp(exponent)`` can overflow or underflow where the product does not, so the function multiplies by
+    ``exp(exponent/2)`` twice, and the result is infinite only where the product itself overflows.
     """
-    half_factor = dd_exp(DoubleDouble(0.5 * y, 0.0))
+    half_factor = dd_exp(DoubleDouble(0.5 * exponent, 0.0))
     product = dd_mul(value, half_factor)
+    # the 2nd product is a float64 product, because the `lo` part of a double-double is NaN where its `hi` part
+    # overflows; `correction` holds the `lo` parts of both factors
     correction = product.lo + product.hi * (half_factor.lo / half_factor.hi)
     return (product.hi + correction) * half_factor.hi

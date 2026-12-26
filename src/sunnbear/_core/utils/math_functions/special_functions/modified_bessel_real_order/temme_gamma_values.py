@@ -1,12 +1,16 @@
-"""This module holds the 2 combinations of ``1/Gamma(1 + v)`` and ``1/Gamma(1 - v)`` that Temme's series uses."""
+"""This module holds the 2 combinations of ``1/Gamma(1 + v)`` and ``1/Gamma(1 - v)`` in Temme's series.
+
+`bessel_yv` computes the same 2 numbers in float64, which is accurate enough for its own Temme's series.
+"""
 
 import numba
 
 from sunnbear._core.utils.double_double import DoubleDouble, PowerSeries, evaluate_power_series, two_product
 
-# These are the Taylor coefficients of 1/Gamma(1 + v) about v = 0 (DLMF 5.7.1), as mpmath computed them at 60 digits:
-# those of the even powers, and those of the odd powers times -1. Each series holds its highest power first. For
-# |v| <= 1/2, the float64 coefficients and the terms left out change the sum by less than 1e-22 of its value.
+# These are the Taylor coefficients of 1/Gamma(1 + v) about v = 0 (DLMF 5.7.1), as mpmath computed them at 60 digits.
+# `_G1_SERIES` holds those of the odd powers, times -1, and `_G2_SERIES` those of the even powers. Each series holds its
+# highest power first. For |v| <= 1/2, the float64 coefficients and the omitted terms change the sum by less than 1e-22
+# of its value.
 _G1_SERIES = PowerSeries(
     double_double_coefficients=(
         DoubleDouble(0.00021524167411495098, -2.3758686180729364e-21),
@@ -52,7 +56,7 @@ _G2_SERIES = PowerSeries(
 def temme_g1_and_g2(v: float) -> tuple[DoubleDouble, DoubleDouble]:
     """Return ``g1`` and ``g2`` for ``|v| <= 1/2``, within a relative error of 1e-22.
 
-    They are the numbers with ``1/Gamma(1 + v) = g2 - v*g1`` and ``1/Gamma(1 - v) = g2 + v*g1``.
+    ``g1`` and ``g2`` are the numbers with ``1/Gamma(1 + v) = g2 - v*g1`` and ``1/Gamma(1 - v) = g2 + v*g1``.
 
     The difference in ``g1 = (1/Gamma(1 - v) - 1/Gamma(1 + v))/(2*v)`` cancels for a small ``v``. The function therefore
     computes ``g1`` from the odd powers of the Taylor series of ``1/Gamma(1 + v)``, and ``g2`` from the even powers.

@@ -18,9 +18,8 @@ class BesselFunctions(FormulaCategory):
     description = (
         r"The Bessel function of the 1st kind $J_\nu$ of a real order $\nu$, which starts as $\x^\nu$ at $\x = 0$, "
         r"stays close to 0 over a wide range for a large order, and oscillates with zeros about $\pi$ apart and an "
-        r"amplitude that shrinks as $\frac{1}{\sqrt{\x}}$ for a large $\x$; the Bessel function of the 2nd kind "
-        r"$Y_\nu$, which oscillates in the same way, but has a pole at $\x = 0$; and the modified Bessel functions, "
-        r"which don't oscillate: that of the 1st kind $I_\nu$, which also starts as $\x^\nu$, but then grows like an "
-        r"exponential, and that of the 2nd kind $K_\nu$, which falls from a pole at $\x = 0$ and then goes to 0 like "
-        "an exponential."
+        r"amplitude that shrinks as $\frac{1}{\sqrt{\x}}$ for a large $\x$; and the Bessel function of the 2nd kind "
+        r"$Y_\nu$, which oscillates in the same way, but has a pole at $\x = 0$. The modified Bessel functions don't "
+        r"oscillate. The one of the 1st kind, $I_\nu$, also starts as $\x^\nu$, but then grows like an exponential. "
+        r"The one of the 2nd kind, $K_\nu$, falls from a pole at $\x = 0$ and then goes to 0 like an exponential."
     )
