@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Limit the function values of test problems to 10^150, which narrows the c-range of some test problems and removes others
+- Fix `LZ4` taking unnecessarily many function evaluations on functions with extremely small slopes
 
 ### Security
 
