@@ -14,8 +14,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import dd_sub_float, two_product
 from sunnbear._core.utils.math_functions import exponential_integral_ei, exponential_integral_ei_difference
 
-# Above 700 and below -700, the interval would hold values of Ei close to overflowing or underflowing float64.
-_LARGEST_MAGNITUDE_OF_A_BOUND = 700.0
+# Below -700, the interval would hold values of Ei close to underflowing float64.
+_LOWEST_LOWER_BOUND = -700.0
 
 
 class ExponentialIntegralEi(Formula):
@@ -35,9 +35,9 @@ class ExponentialIntegralEi(Formula):
         interval.
     - ``d1`` and ``d2`` are the distances from ``r`` to the lower and the upper bound.
 
-    A tuple is valid only when the interval lies on 1 side of the singularity, where ``Ei`` is monotonic, and inside
-    ``[-700, 700]``. At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is not valid: it
-    would put the root where no parameter gives it.
+    A tuple is valid only when the interval lies on 1 side of the singularity, where ``Ei`` is monotonic, and starts at
+    `_LOWEST_LOWER_BOUND` or higher. At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is
+    not valid: it would put the root where no parameter gives it.
 
     ``c`` scales x about the singularity, so ``c`` multiplies the root by ``exp(c)``, and the singularity stays outside
     the interval. A shift of x would move the singularity into the interval: ``Ei`` goes to minus infinity on both
@@ -157,11 +157,11 @@ class ExponentialIntegralEi(Formula):
     def is_param_tuple_valid(self, w: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         lower, upper = self.interval_bounds(w, r, d1, d2)
-        if not (w in (0.0, 1.0) and d1 > 0.0 and d2 > 0.0 and lower >= -_LARGEST_MAGNITUDE_OF_A_BOUND):
+        if not (w in (0.0, 1.0) and d1 > 0.0 and d2 > 0.0 and lower >= _LOWEST_LOWER_BOUND):
             return False
         elif r < 0.0:
             return w == 1.0 and upper < 0.0
-        elif not (lower > 0.0 and upper <= _LARGEST_MAGNITUDE_OF_A_BOUND):
+        elif lower <= 0.0:
             return False
         elif w == 1.0:
             return True
@@ -208,7 +208,6 @@ class ExponentialIntegralEi(Formula):
         FormulaTestCase.invalid(
             params={"w": 1.0, "r": -0.5, "d1": 1.0, "d2": 0.75}
         ),  # the singularity inside the interval
-        FormulaTestCase.invalid(params={"w": 1.0, "r": 690.0, "d1": 1.0, "d2": 16.0}),  # the upper bound above 700
         FormulaTestCase.invalid(params={"w": 1.0, "r": -690.0, "d1": 16.0, "d2": 1.0}),  # the lower bound below -700
         FormulaTestCase.interval_bounds(params={"w": 1.0, "r": 8.0, "d1": 0.25, "d2": 2.0}, expected=(7.75, 10.0)),
     )
@@ -261,7 +260,7 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
     param_conditions = (
         r"$\param{w}$ is 0 or 1",
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"the interval lies on 1 side of the singularity at 0, and inside $[-700, 700]$",
+        r"the interval lies on 1 side of the singularity at 0, and starts at $-700$ or higher",
         r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval",
     )
     effect_of_c = ScalesX()

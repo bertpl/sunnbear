@@ -8,6 +8,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.presentation import ScalesX
+from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
@@ -151,13 +152,18 @@ def test_formula_changes_sign_next_to_its_root(formula_number, value_and_level_f
 @pytest.mark.parametrize("sign_of_c", [0.0, 1.0, -1.0])
 def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, root_at_c_0_fun, sign_of_c):
     """At each recipe's first, middle and last tuple, and at x-values across the interval, the formula differs from its
-    equation in mpmath by at most 1e-12 times the sum of the magnitudes of the function and its level."""
+    equation in mpmath by at most 1e-12 times the sum of the magnitudes of the function and its level.
+
+    A tuple without a c-range is left out, because its function can overflow on the interval.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     c = sign_of_c * _ABS_C_BY_FORMULA_NUMBER.get(formula_number, _ABS_C)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        if isinstance(c_range_or_rejection_reason(candidate), str):
+            continue
         for share in (0.0, 0.001, 0.1, 0.5, 0.9, 1.0):
             x = candidate.a + share * (candidate.b - candidate.a)
             with mpmath.workdps(_MPMATH_DIGITS):
@@ -171,16 +177,18 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
 
 
 @pytest.mark.parametrize("formula_number", [param.values[0] for param in _FORMULAS])
-def test_values_at_the_bounds_neither_overflow_nor_have_a_square_that_underflows(formula_number):
-    """At both bounds of every candidate, the function's magnitude is at least 1e-150, whose square float64 still holds,
-    and at most about 1e300."""
+def test_values_at_the_bounds_have_no_square_that_underflows(formula_number):
+    """At both bounds of every candidate with a c-range, the function's magnitude is at least 1e-150, so that its
+    square does not underflow."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
+        if isinstance(c_range_or_rejection_reason(candidate), str):
+            continue
         for x in (candidate.a, candidate.b):
-            assert 1e-150 <= abs(candidate.xc_fun(x, 0.0)) <= 1.01e300, (candidate.id, x)
+            assert abs(candidate.xc_fun(x, 0.0)) >= 1e-150, (candidate.id, x)
 
 
 def test_van_der_waals_isotherm_below_the_critical_temperature_has_3_roots():

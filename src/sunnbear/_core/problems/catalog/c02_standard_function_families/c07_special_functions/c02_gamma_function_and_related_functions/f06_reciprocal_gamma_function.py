@@ -13,15 +13,15 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
     HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
     dd_reciprocal_gamma,
     gamma_function,
 )
 
-# Some solvers square the function's values. `_HIGHEST_ABS_FUNCTION_VALUE` is therefore the square root of
-# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, and `_LOWEST_ABS_VALUE_ON_TAIL`, its inverse, is the lowest allowed
-# magnitude at the upper bound, where the function can be close to 0 without being close to a root.
-_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_ABS_VALUE_ON_TAIL` is the lowest allowed magnitude at the upper bound, where the function can be close to 0
+# without being close to a root. Some solvers square the function's values, and the square of a value below
+# `_LOWEST_ABS_VALUE_ON_TAIL` could underflow.
 _LOWEST_ABS_VALUE_ON_TAIL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
@@ -122,6 +122,8 @@ class ReciprocalGammaFunction(Formula):
         if not a < b:
             return False
         else:
+            # ``|f|`` can be largest on a wave inside the interval, where the search for the c-range does not check it.
+            #
             # The c-range ends where f no longer has opposite signs at the bounds, and f changes its sign at a bound
             # once a root reaches it. ``c`` therefore moves ``x - c`` at most 1 further left among the waves left of 0
             # that are higher than the hump of 1.13, and at most 1 further right for ``d = 0``.
@@ -133,7 +135,7 @@ class ReciprocalGammaFunction(Formula):
             # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
             abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
             abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
-            if abs_value_on_left <= _HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL:
+            if abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL:
                 return self._has_opposite_signs_at_bounds(d, a, b)
             else:
                 return False

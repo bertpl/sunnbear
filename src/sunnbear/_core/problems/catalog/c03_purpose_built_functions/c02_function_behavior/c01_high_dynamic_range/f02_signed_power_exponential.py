@@ -11,12 +11,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, signed_power
-
-# `is_param_tuple_valid` keeps the argument of ``exp`` at most `_HIGHEST_ARGUMENT_OF_EXP` across the interval at
-# ``c = 0``, so that ``exp((z0 + d2)^p)``, the largest value of the exponential, stays at or below 10 to the power
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`: its limit for the size of a value.
-_HIGHEST_ARGUMENT_OF_EXP = HIGHEST_N_DECADES_OF_FUNCTION_VALUES * math.log(10.0)
+from sunnbear._core.utils.math_functions import signed_power
 
 
 class SignedPowerExponential(Formula):
@@ -139,14 +134,8 @@ class SignedPowerExponential(Formula):
         )
 
     def is_param_tuple_valid(self, p: float, z0: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
-
-        The condition on ``(z0 + d2)^p`` is checked through its logarithm, because the power itself can overflow.
-        """
-        if not (p > 1.0 and z0 >= 0.0 and d1 > 0.0 and d2 > 0.0):
-            return False
-        else:
-            return p * math.log(z0 + d2) <= math.log(_HIGHEST_ARGUMENT_OF_EXP)
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return p > 1.0 and z0 >= 0.0 and d1 > 0.0 and d2 > 0.0
 
     test_cases = (
         # f is 0 at the root, at z0 = 0 and at z0 = 1
@@ -179,7 +168,6 @@ class SignedPowerExponential(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "z0": -1.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"p": 2.0, "z0": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"p": 2.0, "z0": 0.0, "d1": 1.0, "d2": 0.0}),  # the root on the upper bound
-        FormulaTestCase.invalid(params={"p": 2.0, "z0": 0.0, "d1": 1.0, "d2": 30.0}),  # f overflows at the upper bound
         FormulaTestCase.interval_bounds(params={"p": 2.0, "z0": 1.0, "d1": 10.0, "d2": 0.5}, expected=(-10.0, 0.5)),
     )
 
@@ -226,7 +214,5 @@ class SignedPowerExponentialPresentation(FormulaPresentation, formula=SignedPowe
         r"$\param{p} > 1$, because $\param{p} = 1$ would give a plain exponential",
         r"$\param{z0} \ge 0$",
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$(\param{z0} + \param{d2})^{\param{p}} \le 300 \ln(10)$, so that $f$ stays below $10^{300}$ on the "
-        r"interval at $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d1, d2: d1 + d2)

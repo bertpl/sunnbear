@@ -1,12 +1,13 @@
 """`CandidateValidationSettings` gathers the settings of candidate validation's checks in 1 object.
 
-Each setting is a constant of the module that applies it, or is computed from one; a docstring or a comment in that
-module explains the constant's value.
+Each setting is a constant that a check's module applies, or is computed from one. The constant's value is explained
+where the constant is defined, or in the module that applies the constant.
 """
 
 from dataclasses import dataclass, field
 
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import MAX_ZERO_WIDTH_IN_XTOL
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 from .check1_bound_to_width_ratio import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 from .check2_c_range_calibration import (
@@ -35,6 +36,8 @@ class CandidateValidationSettings:
             valid interval.
         min_endpoint_value_ratio: The value that ``f(a, c)/f(a, 0)`` and ``f(b, c)/f(b, 0)`` of a valid test problem
             both exceed, at every value of ``c`` that a benchmark run samples.
+        max_abs_endpoint_value: The largest ``abs(f(a, c))`` and ``abs(f(b, c))`` of a valid test problem, at every
+            value of ``c`` that a benchmark run samples.
         c_grid_steps_per_doubling: The bounds of a c-range lie on a grid with this many values per doubling of
             ``abs(c)``.
         first_probed_abs_c: The search for the c-range starts at this ``abs(c)``, on each side of ``c = 0``.
@@ -51,6 +54,7 @@ class CandidateValidationSettings:
 
     max_interval_bound_to_width_ratio: float = field(default=MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO, init=False)
     min_endpoint_value_ratio: float = field(default=MIN_ENDPOINT_VALUE_RATIO, init=False)
+    max_abs_endpoint_value: float = field(default=HIGHEST_ABS_FUNCTION_VALUE, init=False)
     c_grid_steps_per_doubling: int = field(default=GRID_STEPS_PER_DOUBLING, init=False)
     first_probed_abs_c: float = field(default=CRangeSideSearch.abs_c_of_grid_index(FIRST_PROBE_GRID_INDEX), init=False)
     max_c_range_side_ratio: float = field(default=2.0**MAX_LOG2_SIDE_RATIO, init=False)

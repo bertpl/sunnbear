@@ -11,11 +11,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, two_sum
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, dd_barnes_g_function
-
-# `_HIGHEST_ABS_FUNCTION_VALUE` is the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because some solvers
-# square the function's values.
-_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, dd_barnes_g_function
 
 
 class BarnesGFunction(Formula):
@@ -65,7 +61,7 @@ class BarnesGFunction(Formula):
           has more tuples.
 
         In the invalid tuples of the recipe with several roots, the function has the same sign at both bounds, or
-        ``|f|`` can exceed `_HIGHEST_ABS_FUNCTION_VALUE` for a ``c`` of the c-range.
+        ``|f|`` can exceed `HIGHEST_ABS_FUNCTION_VALUE` for a ``c`` of the c-range.
         """
         return (
             ParamSubsetGrid(
@@ -99,6 +95,8 @@ class BarnesGFunction(Formula):
         if not (n >= 0.0 and n == math.floor(n) and 0.0 < d1 < 1.0 and d2 > 0.0):
             return False
         else:
+            # ``|f|`` can be largest at a peak inside the interval, where the search for the c-range does not check it.
+            #
             # The c-range ends where f no longer has opposite signs at the bounds, and f is 0 at the lower bound once a
             # zero of ``G`` reaches it. ``c`` therefore moves ``x - c`` out of the interval by less than 1.
             #
@@ -112,7 +110,7 @@ class BarnesGFunction(Formula):
             a, b = self.interval_bounds(n, d1, d2)
             value_on_left = dd_barnes_g_function(DoubleDouble(math.floor(a - 1.0) + 1.0 / 3.0, 0.0)).hi
             value_on_right = dd_barnes_g_function(DoubleDouble(b + 1.0, 0.0)).hi
-            if max(abs(value_on_left), abs(value_on_right)) <= _HIGHEST_ABS_FUNCTION_VALUE:
+            if max(abs(value_on_left), abs(value_on_right)) <= HIGHEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(n, d1, d2)
             else:
                 return False

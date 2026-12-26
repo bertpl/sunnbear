@@ -1,5 +1,7 @@
 """This formula is the Riemann zeta function minus its value at the root, ``zeta(x - c) - zeta(r)``."""
 
+import math
+
 from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
@@ -11,11 +13,12 @@ from sunnbear._core.problems.core import (
     ParamRounding,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import offset_from_root, riemann_zeta_difference
-
-# Below about -260, zeta overflows float64; `_LOWEST_LOWER_BOUND` keeps the interval above the x-values where zeta
-# overflows.
-_LOWEST_LOWER_BOUND = -258.0
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
+    gamma_function,
+    offset_from_root,
+    riemann_zeta_difference,
+)
 
 
 class RiemannZetaFunction(Formula):
@@ -34,8 +37,8 @@ class RiemannZetaFunction(Formula):
 
     A tuple is valid only when the interval holds 1 root and no pole at ``c = 0``:
 
-    - around a trivial zero, both distances are below 2, so that the interval leaves out the next zeros, and the lower
-      bound is at least -258, so that ``zeta`` stays below the largest float64 on the interval;
+    - around a trivial zero, both distances are below 2, so that the interval leaves out the next zeros, and the hump
+      left of the zero is low enough that ``abs(f)`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE`;
     - for a root between -2 and 1, the interval lies in ``[-2, 1)``, where ``zeta`` falls monotonically;
     - for a root above 1, the interval lies above 1, where ``zeta`` falls monotonically too.
 
@@ -73,7 +76,8 @@ class RiemannZetaFunction(Formula):
 
         - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. At a large
           ``|r|``, the hump on the left of the zero is about ``(r/(2*pi))^2`` times as high as the one on its right, and
-          the empirical difficulty index (EDI) rises with that factor.
+          the empirical difficulty index (EDI) rises with that factor. The tuples whose hump exceeds
+          `HIGHEST_ABS_FUNCTION_VALUE` are not valid.
         - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound 0.001 to 0.009
           below the pole; at ``r = 0``, the upper bound 0.1 to 0.9 below the pole.
         - Right of the pole: at ``r = 1.01``, ``d1`` from 0.1 to 0.9 times the root's distance from the pole; at
@@ -158,8 +162,21 @@ class RiemannZetaFunction(Formula):
             return lower > 1.0
         elif r > -2.0:
             return lower >= -2.0 and upper < 1.0
+        elif r == 2.0 * round(0.5 * r) and d1 < 2.0 and d2 < 2.0:
+            # ``|f|`` is largest at a hump inside the interval, where the search for the c-range does not check it.
+            #
+            # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays between the zeros
+            # ``r - 2`` and ``r + 2`` for every ``c``.
+            #
+            # The reflection formula gives ``|zeta(x)|`` as
+            # ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where ``|zeta|`` nears
+            # `HIGHEST_ABS_FUNCTION_VALUE`, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and
+            # ``2*zeta(1 - x)`` is below 2.1. Therefore 2.1 times the value of ``(2*pi)^(x - 1)*Gamma(1 - x)`` at
+            # ``x = r - 2`` is an upper bound of ``|zeta|``.
+            highest_possible_abs_value = 2.1 * (2.0 * math.pi) ** (r - 3.0) * gamma_function(3.0 - r)
+            return highest_possible_abs_value <= HIGHEST_ABS_FUNCTION_VALUE
         else:
-            return r == 2.0 * round(0.5 * r) and d1 < 2.0 and d2 < 2.0 and lower >= _LOWEST_LOWER_BOUND
+            return False
 
     test_cases = (
         FormulaTestCase.value(params={"r": -4.0, "d1": 1.0, "d2": 1.0}, x=-4.0, c=0.0, expected=0.0),
@@ -180,7 +197,7 @@ class RiemannZetaFunction(Formula):
         FormulaTestCase.invalid(params={"r": 0.5, "d1": 0.25, "d2": 0.5}),  # the pole on the upper bound
         FormulaTestCase.invalid(params={"r": 1.5, "d1": 0.5, "d2": 1.0}),  # the pole on the lower bound
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.5, "d2": 0.5}),  # the lower bound below -2
-        FormulaTestCase.invalid(params={"r": -258.0, "d1": 1.0, "d2": 0.5}),  # the lower bound below -258
+        FormulaTestCase.invalid(params={"r": -160.0, "d1": 1.0, "d2": 0.5}),  # the hump left of the zero is too high
         FormulaTestCase.interval_bounds(params={"r": 1.5, "d1": 0.25, "d2": 2.0}, expected=(1.25, 3.5)),
     )
 
@@ -217,8 +234,9 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$\param{r}$ is a negative even integer, with $\param{d1} < 2$, $\param{d2} < 2$ and "
-        r"$\param{r} - \param{d1} \ge -258$; or $-2 < \param{r} < 1$, with the interval inside $[-2, 1)$; or "
-        r"$\param{r} > 1$, with the interval above 1",
+        r"$\param{r}$ is a negative even integer, with $\param{d1} < 2$ and $\param{d2} < 2$; or "
+        r"$-2 < \param{r} < 1$, with the interval inside $[-2, 1)$; or $\param{r} > 1$, with the interval above 1",
+        r"for a negative even $\param{r}$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers "
+        "square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

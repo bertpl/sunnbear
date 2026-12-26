@@ -7,6 +7,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
@@ -50,12 +51,12 @@ def test_formula_has_opposite_signs_at_the_floats_next_to_its_root():
 
 
 def test_square_of_the_highest_value_stays_finite():
-    """Every candidate's highest value, at the upper bound and the lowest possible ``c``, is at most 1e150, so that a
-    solver can square it."""
+    """Every candidate's highest value, at the upper bound and the lowest possible ``c``, is at most
+    `HIGHEST_ABS_FUNCTION_VALUE`, so that a solver can square it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         r, b = candidate.id.param_values
-        assert candidate.xc_fun(b, -r) <= 1e150, candidate.id
+        assert candidate.xc_fun(b, -r) <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id

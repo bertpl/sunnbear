@@ -3,15 +3,18 @@
 A candidate's c-range ``[c_min, c_max]``, with ``c_min < 0 < c_max``, is the range within which the benchmark samples
 ``c``.
 
-Calibration searches the widest range in which every c-value meets 1 condition: ``f(a, c)`` and ``f(b, c)`` are
-finite, and ``min(r_a, r_b) > MIN_ENDPOINT_VALUE_RATIO``, with ``r_a = f(a, c)/f(a, 0)`` and
-``r_b = f(b, c)/f(b, 0)``. The condition gives 3 things:
+Calibration searches the widest range in which every c-value meets 1 condition: ``abs(f(a, c))`` and
+``abs(f(b, c))`` are at most the limit `HIGHEST_ABS_FUNCTION_VALUE`, and
+``min(r_a, r_b) > MIN_ENDPOINT_VALUE_RATIO``, with ``r_a = f(a, c)/f(a, 0)`` and ``r_b = f(b, c)/f(b, 0)``. The
+condition gives the following:
 
 - **Signs:** each endpoint value keeps its sign from ``c = 0``, so ``f(a, c)`` and ``f(b, c)`` have opposite signs,
   and the function keeps the orientation that it has at ``c = 0``, increasing or decreasing.
 - **Margin:** each endpoint value keeps more than the fraction `MIN_ENDPOINT_VALUE_RATIO` of its magnitude at
   ``c = 0``, so the root stays away from both endpoints. The margin also makes the range finite for a formula whose
   endpoint values shrink as ``abs(c)`` grows.
+- **Limited values:** the endpoint values are finite, and small enough that their squares do not overflow float64. The
+  condition does not check the values inside the interval.
 - **Overflow and underflow:** a ratio that overflows or underflows still compares correctly with
   `MIN_ENDPOINT_VALUE_RATIO`, while the product ``f(a, c) * f(b, c)``, the usual sign-change test, can underflow to 0,
   as ``1e-170 * -1e-170`` does.
@@ -23,7 +26,8 @@ such as ``2^-3.47``, with no rounding after the search.
 No search can check every c-value in a range, so the search ends by checking the c-values that the benchmark samples.
 `calibrate_c_range` runs these steps, steps 2 to 4 on each side of ``c = 0`` separately:
 
-1. Require ``f(a, 0)`` and ``f(b, 0)`` to be finite, nonzero and of opposite signs, because the ratios divide by them.
+1. Require ``f(a, 0)`` and ``f(b, 0)`` to be within the limit, nonzero and of opposite signs, because the ratios divide
+   by them.
 2. Probe the grid index `FIRST_PROBE_GRID_INDEX`; the condition must hold there.
 3. Double ``abs(c)`` until the condition fails, at most `MAX_DOUBLINGS` times; a doubling adds
    `GRID_STEPS_PER_DOUBLING` to the grid index, so every probe lies on the grid.
@@ -53,7 +57,6 @@ No search can check every c-value in a range, so the search ends by checking the
 A candidate is rejected at the first step that fails, with that step's reason, 1 of the `CALIBRATION_` constants.
 """
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -61,6 +64,7 @@ import numpy as np
 from sunnbear._core.benchmark.mc_tuples import MCTuples
 from sunnbear._core.benchmark.protocol import MCSolveSettings
 from sunnbear._core.problems.core import CRange, ParamNotation, XCFun
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 # A c-value meets the condition only if each endpoint value keeps its sign and more than this fraction of its
 # magnitude at c = 0.
@@ -80,8 +84,8 @@ MAX_LOG2_SIDE_RATIO = 10
 MIN_C_RANGE_WIDTH = 1e-6
 
 # The constants below are the reasons to reject a candidate, by the step that fails:
-# - step 1: f(a, 0) and f(b, 0) are not both finite and nonzero, with opposite signs;
-CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0 = "calibration_no_finite_sign_change_at_0"
+# - step 1: f(a, 0) and f(b, 0) are not both within the limit and nonzero, with opposite signs;
+CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0 = "calibration_no_sign_change_within_limit_at_0"
 # - step 2: the condition fails at the first probe, on either side of c = 0;
 CALIBRATION_FAILS_AT_FIRST_PROBE = "calibration_fails_at_first_probe"
 # - step 3: the condition still holds after the last doubling of abs(c), on either side of c = 0;
@@ -102,7 +106,7 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
 
     Args:
         xc_fun: The candidate's ``f(x, c)``. A value of `xc_fun` that is not a float, or an exception that `xc_fun`
-            raises, counts as a value that is not finite.
+            raises, counts as a value beyond the limit, `HIGHEST_ABS_FUNCTION_VALUE`.
         a: The candidate's lower interval bound.
         b: The candidate's upper interval bound.
         mc_tuples: The tuple set whose c-values steps 5 and 7 check: the largest size of the benchmark's tuple set, of
@@ -162,8 +166,8 @@ def calibrate_c_range(xc_fun: XCFun, a: float, b: float, *, mc_tuples: MCTuples)
 class EndpointValueRatios:
     """`EndpointValueRatios` holds the ratios of a function's endpoint values at 1 value of ``c`` to those at ``c = 0``.
 
-    The ratio at a bound of the interval is None if the function has no finite value there: if the function raises, or
-    returns NaN or an infinity.
+    The ratio at a bound of the interval is None if the function has no value within the limit there: if the function
+    raises, or returns NaN or a value whose magnitude exceeds `HIGHEST_ABS_FUNCTION_VALUE`.
 
     Attributes:
         ratio_at_a: ``f(a, c)/f(a, 0)``, at the interval's lower bound.
@@ -184,20 +188,20 @@ class CRangeCondition:
         """Evaluate the endpoint values at ``c = 0``, which the condition divides by, and check them (step 1).
 
         Raises:
-            CalibrationFailedError: If ``f(a, 0)`` and ``f(b, 0)`` are not both finite and nonzero, with opposite
-                signs.
+            CalibrationFailedError: If ``f(a, 0)`` and ``f(b, 0)`` are not both nonzero and at most
+                `HIGHEST_ABS_FUNCTION_VALUE` in magnitude, with opposite signs.
         """
         self.xc_fun = xc_fun
         self.a = a
         self.b = b
-        fa_0, fb_0 = self._finite_value(a, 0.0), self._finite_value(b, 0.0)
+        fa_0, fb_0 = self._value_within_limit(a, 0.0), self._value_within_limit(b, 0.0)
         if fa_0 is None or fb_0 is None or not (fa_0 < 0.0 < fb_0 or fb_0 < 0.0 < fa_0):
-            raise CalibrationFailedError(CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0)
+            raise CalibrationFailedError(CALIBRATION_NO_SIGN_CHANGE_WITHIN_LIMIT_AT_0)
         self.fa_0, self.fb_0 = fa_0, fb_0
 
     def compute_endpoint_value_ratios(self, c: float) -> EndpointValueRatios:
         """Return the ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0``."""
-        fa, fb = self._finite_value(self.a, c), self._finite_value(self.b, c)
+        fa, fb = self._value_within_limit(self.a, c), self._value_within_limit(self.b, c)
         ratio_at_a = ratio_at_b = None
         if fa is not None:
             ratio_at_a = fa / self.fa_0
@@ -208,8 +212,8 @@ class CRangeCondition:
     def is_met(self, c: float) -> bool:
         """Return whether the condition holds at `c`.
 
-        The condition holds when ``f(a, c)`` and ``f(b, c)`` are finite, and their ratios to their values at ``c = 0``
-        exceed `MIN_ENDPOINT_VALUE_RATIO`.
+        The condition holds when ``abs(f(a, c))`` and ``abs(f(b, c))`` are at most `HIGHEST_ABS_FUNCTION_VALUE`, and the
+        ratios of ``f(a, c)`` and ``f(b, c)`` to their values at ``c = 0`` exceed `MIN_ENDPOINT_VALUE_RATIO`.
         """
         ratios = self.compute_endpoint_value_ratios(c)
         if ratios.ratio_at_a is None or ratios.ratio_at_b is None:
@@ -220,18 +224,19 @@ class CRangeCondition:
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _finite_value(self, x: float, c: float) -> float | None:
-        """Return ``f(x, c)``, or ``None`` when ``f`` raises or its value is not a finite float.
+    def _value_within_limit(self, x: float, c: float) -> float | None:
+        """Return ``f(x, c)``, or ``None`` when ``f`` raises or ``abs(f(x, c))`` is not within the limit.
+
+        The limit is `HIGHEST_ABS_FUNCTION_VALUE`, so an infinity or NaN is not within it either.
 
         Without numba's compilation, a formula can return a complex number where its compiled form returns NaN, e.g.
-        for ``x**0.5`` at a negative ``x``; `float` raises for a complex number, so it counts as a value that is not
-        finite too.
+        for ``x**0.5`` at a negative ``x``; `float` raises for a complex number, so it gives ``None`` too.
         """
         try:
             value = float(self.xc_fun(x, c))
-        except Exception:  # noqa: BLE001 — whatever f raises counts as a value that is not finite
+        except Exception:  # noqa: BLE001 — whatever f raises counts as a value beyond the limit
             return None
-        if math.isfinite(value):
+        if abs(value) <= HIGHEST_ABS_FUNCTION_VALUE:
             return value
         else:
             return None

@@ -19,10 +19,9 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-# Some solvers square the function's values. `_HIGHEST_ABS_FUNCTION_VALUE` is therefore the square root of
-# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``. `_LOWEST_LEVEL`, its inverse, is the lowest allowed value of ``H(r)``,
-# the level that the formula subtracts.
-_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_LEVEL` is the lowest allowed value of ``H(r)``, the level that the formula subtracts. Some solvers square the
+# function's values, and the square of a value below `_LOWEST_LEVEL` could
+# underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
@@ -124,14 +123,10 @@ class HadamardsGammaFunction(Formula):
         if not a < r < b:
             return False
         else:
-            # Checking 2 values shows whether f stays within the limits for every ``c``, because ``y`` is at most `b`:
-            #
-            # - ``H(b)``, for the upper limit: ``H`` is positive, and left of `b` it is at most the larger of ``H(b)``
-            #   and 1.015;
-            # - the level ``H(r)``, for the lower limit: on the tail, ``|f|`` approaches ``H(r)``.
+            # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too
+            # small there
             level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
-            hadamards_gamma_at_upper_bound = dd_hadamards_gamma_function(DoubleDouble(b, 0.0)).hi
-            if level >= _LOWEST_LEVEL and hadamards_gamma_at_upper_bound <= _HIGHEST_ABS_FUNCTION_VALUE:
+            if level >= _LOWEST_LEVEL:
                 return self._has_opposite_signs_at_bounds(r, a, b)
             else:
                 return False
@@ -150,8 +145,6 @@ class HadamardsGammaFunction(Formula):
         FormulaTestCase.invalid(params={"r": 5.0, "a": 1.0, "b": 5.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 1.0, "a": 1.0, "b": 5.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": -96.0, "a": -200.0, "b": 1.0}),  # the level H(r) is too low
-        FormulaTestCase.invalid(params={"r": 3.0, "a": 1.0, "b": 97.5}),  # f gets too large at the upper bound
-        FormulaTestCase.invalid(params={"r": 3.0, "a": 1.0, "b": 200.0}),  # H overflows at the upper bound
         FormulaTestCase.invalid(params={"r": 1.5, "a": 0.0, "b": 1.7}),  # 2 roots, and f is negative at both bounds
         FormulaTestCase.interval_bounds(params={"r": 3.0, "a": 1.0, "b": 5.0}, expected=(1.0, 5.0)),
     )
@@ -208,8 +201,7 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
     param_conditions = (
         r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
-        r"$|f| \le 10^{150}$ for every $\c$ of the benchmark, and $\fn{H}(\param{r}) \ge 10^{-150}$, because some "
-        "solvers square the function's values",
+        r"$\fn{H}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

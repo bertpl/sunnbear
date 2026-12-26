@@ -12,11 +12,6 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 
-# ``y^y`` overflows float64 above about y = 143.02. At the upper bound y is ``1 + d2`` at ``c = 0``, and a
-# negative c raises it by at most ``d1``, because the range of c keeps the root inside the interval. ``d1`` is below 1,
-# so `_HIGHEST_D2` keeps y below 143.02.
-_HIGHEST_D2 = 141.0
-
 
 class SelfPowerFunction(Formula):
     """`SelfPowerFunction` is ``y^y - 1`` on ``[-d1, d2]``, with ``y = 1 + x`` at ``c = 0``.
@@ -62,8 +57,10 @@ class SelfPowerFunction(Formula):
         """Return 4 recipes: 2 for a narrow interval, 1 for strong growth, and 1 for a root close to the lower bound.
 
         The recipe of strong growth sweeps ``d1`` up to 0.95, so that some intervals also hold the minimum of
-        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there. ``d2`` stops at 10^2, the last power of 10 before f
-        overflows.
+        ``y^y``, at ``x = 1/e - 1``, and f is not monotonic there.
+
+        ``d2`` stops at 10^2, the last power of 10 before f overflows. Candidate validation rejects the tuples in which
+        ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         """
         return (
             ParamSubsetGrid(
@@ -108,7 +105,7 @@ class SelfPowerFunction(Formula):
 
     def is_param_tuple_valid(self, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d1 < 1.0 and 0.0 < d2 <= _HIGHEST_D2
+        return 0.0 < d1 < 1.0 and d2 > 0.0
 
     test_cases = (
         FormulaTestCase.value(params={"d1": 0.5, "d2": 1.5}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -126,7 +123,6 @@ class SelfPowerFunction(Formula):
         FormulaTestCase.invalid(params={"d1": 0.0, "d2": 1.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"d1": 1.0, "d2": 1.0}),  # the end of the domain on the lower bound
         FormulaTestCase.invalid(params={"d1": 0.5, "d2": 0.0}),  # the root on the upper bound
-        FormulaTestCase.invalid(params={"d1": 0.5, "d2": 150.0}),  # f overflows at the upper bound
         FormulaTestCase.interval_bounds(params={"d1": 0.5, "d2": 10.0}, expected=(-0.5, 10.0)),
     )
 
@@ -172,6 +168,6 @@ class SelfPowerFunctionPresentation(FormulaPresentation, formula=SelfPowerFuncti
     )
     param_conditions = (
         r"$0 < \param{d1} < 1$, so that the interval lies inside the function's domain",
-        r"$0 < \param{d2} \le 141$, so that $f$ stays finite at every $\c$",
+        r"$\param{d2} > 0$",
     )
     effect_of_c = ShiftsOrStretchesX()

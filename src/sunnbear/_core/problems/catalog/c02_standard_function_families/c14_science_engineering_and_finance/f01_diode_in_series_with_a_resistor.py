@@ -11,12 +11,6 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
-# For a positive ``d``, the exponential is largest at the upper bound, where it is ``exp(s*d)``. Limiting ``s*d`` to
-# `_HIGHEST_ARGUMENT_OF_EXP` keeps the exponential at most ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, so that it does
-# not overflow.
-_HIGHEST_ARGUMENT_OF_EXP = HIGHEST_N_DECADES_OF_FUNCTION_VALUES * math.log(10.0)
 
 
 class DiodeInSeriesWithAResistor(Formula):
@@ -64,8 +58,8 @@ class DiodeInSeriesWithAResistor(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: a supply that drives the diode in its forward direction, and one in its reverse direction.
 
-        - Forward: ``s`` from 1 to 4096 and ``d`` from 1/64 to 1024. `is_param_tuple_valid` drops the tuples in which
-          the exponential would overflow at the upper bound.
+        - Forward: ``s`` from 1 to 4096 and ``d`` from 1/64 to 1024. Candidate validation rejects the tuples
+          in which ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         - Reverse: ``s`` from 4 to 4096 and ``d`` from -2 to -1/32.
         """
         return (
@@ -95,7 +89,7 @@ class DiodeInSeriesWithAResistor(Formula):
 
     def is_param_tuple_valid(self, s: float, d: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return s > 0.0 and d != 0.0 and s * d <= _HIGHEST_ARGUMENT_OF_EXP
+        return s > 0.0 and d != 0.0
 
     test_cases = (
         FormulaTestCase.value(params={"s": 2.0, "d": 1.0}, x=0.0, c=0.0, expected=-1.0),  # at the lower bound, -d
@@ -106,7 +100,6 @@ class DiodeInSeriesWithAResistor(Formula):
         FormulaTestCase.value(params={"s": 4.0, "d": -2.0}, x=-1.0, c=0.0, expected=math.exp(-4.0)),  # reverse
         FormulaTestCase.invalid(params={"s": 0.0, "d": 1.0}),
         FormulaTestCase.invalid(params={"s": 2.0, "d": 0.0}),  # no interval
-        FormulaTestCase.invalid(params={"s": 1024.0, "d": 1.0}),  # the exponential overflows
         FormulaTestCase.interval_bounds(params={"s": 2.0, "d": 1.0}, expected=(0.0, 1.0)),
         FormulaTestCase.interval_bounds(params={"s": 4.0, "d": -2.0}, expected=(-2.0, 0.0)),
     )
@@ -155,6 +148,5 @@ class DiodeInSeriesWithAResistorPresentation(FormulaPresentation, formula=DiodeI
     param_conditions = (
         r"$\param{s} > 0$",
         r"$\param{d} \ne 0$",
-        r"$\param{s} \param{d} \le 300 \ln(10)$, so that the exponential does not overflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

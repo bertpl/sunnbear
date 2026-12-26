@@ -26,11 +26,9 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_iv` is verified; above it, `bessel_iv` returns NaN.
 _HIGHEST_ORDER = 100.0
-# Some solvers square the function's values. `_HIGHEST_Y` therefore keeps the values below about the square root of
-# ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``: the largest value of any order at `_HIGHEST_Y`, ``I_0(350)``, is about
-# ``10^150.3``. `_LOWEST_LEVEL`, the inverse of that square root, is the lowest allowed value of ``I_nu(r)``, the level
-# that the formula subtracts.
-_HIGHEST_Y = 350.0
+# `_LOWEST_LEVEL` is the lowest allowed value of ``I_nu(r)``, the level that the formula subtracts. Some solvers square
+# the function's values, and the square of a value below `_LOWEST_LEVEL` could
+# underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
@@ -47,9 +45,6 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
 
     ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that ``y`` is never negative; `shifted_or_stretched_position_and_offsets` computes ``y``.
-
-    The root stays inside the interval, so ``c`` is at least ``-r``. For ``c <= 0``, ``y`` is ``x - c``, so ``y`` is at
-    most ``b + r``. The parameter conditions therefore limit ``b + r``.
 
     `bessel_iv_difference` computes the difference, with full precision next to the root.
 
@@ -110,7 +105,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
 
     def is_param_tuple_valid(self, nu: float, r: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < r < b and b + r <= _HIGHEST_Y):
+        if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < r < b):
             return False
         else:
             return bessel_iv(nu, r) >= _LOWEST_LEVEL
@@ -145,7 +140,6 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
         FormulaTestCase.invalid(params={"nu": 100.5, "r": 1.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.0, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "b": 8.0}),
-        FormulaTestCase.invalid(params={"nu": 0.5, "r": 11.0, "b": 340.0}),  # I_nu gets too large at the upper bound
         FormulaTestCase.invalid(params={"nu": 50.0, "r": 2.0**-6, "b": 8.0}),  # I_nu is too small at the root
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "b": 8.0}, expected=(0.0, 8.0)),
     )
@@ -195,7 +189,6 @@ class ModifiedBesselFunctionOfTheFirstKindPresentation(
     param_conditions = (
         r"$0 \le \param{nu} \le 100$",
         r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{b} + \param{r} \le 350$ and $I_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square "
-        r"the function's values, and $\c$ can take $\tmp{y}$ up to $\param{b} + \param{r}$",
+        r"$I_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()

@@ -15,8 +15,6 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
 
-# ``E(z) = exp(exp(z))`` overflows float64 above about z = 6.56; `_HIGHEST_UPPER_BOUND` keeps the interval below that.
-_HIGHEST_UPPER_BOUND = 6.5
 # ``exp(r)`` underflows to 0 below about r = -745, where the computed f would be 0 on both sides of the root;
 # `_LOWEST_ROOT` keeps the root above -745.
 _LOWEST_ROOT = -700.0
@@ -63,8 +61,9 @@ class DoubleExponential(Formula):
           - They need ``r = 0``, because away from 0 validation rejects a narrow interval: its bound-to-width ratio
             exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`.
         - The growth recipe moves the root from the start of the growth toward the overflow, so that f spans many
-          orders of magnitude within the interval. Its largest ``r`` and ``d2`` keep the upper bound below 6.56, where
-          ``E`` overflows.
+          orders of magnitude within the interval. Its largest ``r`` and ``d2`` keep the upper bound below 6.56,
+          where ``E`` overflows. Candidate validation rejects the tuples in which ``abs(f)`` exceeds
+          `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         - The recipe of the long flat left tail sweeps ``d1``, because a longer tail makes the test problem harder. The
           sweep stops at 10^6, because validation rejects the c-range as too narrow for a much longer tail.
         - The 2 recipes with the upper bound at 0 move the root itself from near the start of the growth far out into
@@ -148,7 +147,7 @@ class DoubleExponential(Formula):
 
     def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d1 > 0.0 and d2 > 0.0 and r >= _LOWEST_ROOT and r + d2 <= _HIGHEST_UPPER_BOUND
+        return d1 > 0.0 and d2 > 0.0 and r >= _LOWEST_ROOT
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -169,7 +168,6 @@ class DoubleExponential(Formula):
         ),
         FormulaTestCase.invalid(params={"r": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": 0.0, "d1": 1.0, "d2": 0.0}),  # the root on the upper bound
-        FormulaTestCase.invalid(params={"r": 6.0, "d1": 1.0, "d2": 1.0}),  # f overflows at the upper bound
         FormulaTestCase.invalid(params={"r": -800.0, "d1": 1.0, "d2": 1.0}),  # exp(r) underflows to 0
         FormulaTestCase.interval_bounds(params={"r": 2.0, "d1": 10.0, "d2": 0.5}, expected=(-8.0, 2.5)),
     )
@@ -207,6 +205,5 @@ class DoubleExponentialPresentation(FormulaPresentation, formula=DoubleExponenti
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
         r"$\param{r} \ge -700$, so that $f$ stays nonzero on both sides of the root",
-        r"$\param{r} + \param{d2} \le 6.5$, so that $f$ stays finite on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d1, d2: d1 + d2)

@@ -26,7 +26,8 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 ## Difficulty
 
 - **A test problem is difficult because of the shape of `f`, never because a solver breaks down in float64.** Some solvers divide 1 function value by another. If 2 values lie too many decades apart, the quotient overflows, and the failed solve says nothing about the solver's method.
-- **A formula that limits its parameters to prevent such an overflow takes the limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`** in `math_functions`. The comment at that constant explains how to apply it.
+- **The search for the c-range keeps |f| at or below 10^150 at both bounds of the interval, for every c.** A formula therefore needs a limit of its own only where |f| can be larger inside the interval, or where 2 values can lie too many decades apart.
+- **A formula that limits its parameters to keep a quotient of 2 function values from overflowing takes the limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`** in `math_functions`. The comment at that constant explains how to apply it.
 
 ## Recipes
 

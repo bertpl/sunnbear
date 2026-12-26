@@ -18,11 +18,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, log_position_ratio
-
-# `_HIGHEST_N_DECADES_OF_S` limits ``S`` to the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because
-# some solvers square the function's values.
-_HIGHEST_N_DECADES_OF_S = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import log_position_ratio
 
 
 class StirlingsApproximation(Formula):
@@ -37,9 +33,6 @@ class StirlingsApproximation(Formula):
     ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that the end of the domain at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes
     ``y``.
-
-    The root stays inside the interval, so ``c`` is at least ``-r``, and a shift takes ``y`` up to at most ``b + r``.
-    The parameter conditions therefore limit ``S(b + r)``.
 
     With ``u = y - r``, the formula computes the difference as ``S(r)*expm1(log(S(y)/S(r)))``, with
     ``log(S(y)/S(r)) = (y + 1/2)*log(y/r) + u*(log(r) - 1)``, which keeps full precision next to the root.
@@ -73,8 +66,11 @@ class StirlingsApproximation(Formula):
         - Next to the vertical tangent: ``r`` from 2^-20 to 2^-4, and ``b`` from 1 to 64. ``r`` goes no
           lower, because a root closer to 0 allows a narrower range of ``c`` than a valid test problem needs, and the
           test problems don't get harder.
-        - Further right, on wide intervals: ``r`` from 2^-3 to 2^5, and ``b`` from 35 to 60. The
-          highest ``b`` is the last multiple of 5 at which the parameter conditions hold for every ``r``.
+        - Further right, on wide intervals: ``r`` from 2^-3 to 2^5, and ``b`` from 35 to 60.
+
+          The highest ``b`` is the last multiple of 5 at which ``f`` never exceeds `HIGHEST_ABS_FUNCTION_VALUE` for any
+          ``r`` of the recipe. ``f`` is largest at the highest ``y``, which is at most ``b + r``, because ``c`` stays
+          above ``-r``.
         """
         return (
             ParamSubsetGrid(
@@ -102,13 +98,7 @@ class StirlingsApproximation(Formula):
 
     def is_param_tuple_valid(self, r: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not 0.0 < r < b:
-            return False
-        else:
-            # at the upper bound, a shift takes y up to b + r, because c stays above -r
-            y = b + r
-            log10_of_s = 0.5 * math.log10(2.0 * math.pi * y) + y * math.log10(y / math.e)
-            return log10_of_s <= _HIGHEST_N_DECADES_OF_S
+        return 0.0 < r < b
 
     test_cases = (
         FormulaTestCase.value(params={"r": 1.0, "b": 8.0}, x=1.0, c=0.0, expected=0.0),
@@ -135,7 +125,6 @@ class StirlingsApproximation(Formula):
         ),
         FormulaTestCase.invalid(params={"r": 0.0, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"r": 8.0, "b": 8.0}),
-        FormulaTestCase.invalid(params={"r": 1.0, "b": 128.0}),  # S gets too large at the upper bound
         FormulaTestCase.interval_bounds(params={"r": 1.0, "b": 8.0}, expected=(0.0, 8.0)),
     )
 
@@ -172,9 +161,5 @@ class StirlingsApproximationPresentation(FormulaPresentation, formula=StirlingsA
         "the root.",
         shifted_or_stretched_position_and_offsets_note(),
     )
-    param_conditions = (
-        r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\fn{S}(\param{b} + \param{r}) \le 10^{150}$, because some solvers square the function's values, and "
-        r"$\c$ can take $\tmp{y}$ up to $\param{b} + \param{r}$",
-    )
+    param_conditions = (r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",)
     effect_of_c = ShiftsOrStretchesX()

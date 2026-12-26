@@ -7,8 +7,6 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
-# Above this degree the values at the bounds of the interval overflow.
-HIGHEST_VALID_DEGREE = 512
 # The sweep ends at the highest degree within the category's limit on the range of values, `VALUE_RANGE_EXPONENT_LIMIT`.
 HIGHEST_SWEPT_DEGREE = 45
 # The lower bound of an even degree's interval uses this factor: ``2^(-1/3)`` times the mean of 2.338 and 4.088, the
@@ -22,7 +20,7 @@ class HermitePolynomial(Formula):
     ``H_n`` is the physicists' Hermite polynomial, whose weight is ``exp(-x^2)``. The probabilists' Hermite polynomial
     is the same function with ``x`` scaled by ``sqrt(2)``, so it has no formula of its own.
 
-    ``n`` is the degree, an integer from 2 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
+    ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for
     an odd ``n``, and ``n - 1`` for an even ``n``.
 
     The zeros lie inside ``[-sqrt(2*n + 1), sqrt(2*n + 1)]``, about ``pi/sqrt(2*n)`` apart in the middle. The
@@ -72,7 +70,8 @@ class HermitePolynomial(Formula):
         of the Airy function Ai. The lower bound is that expression with the mean of ``abs(a_1)`` and
         ``abs(a_2)`` in place of ``abs(a_k)``.
 
-        That rule is an approximation; the tests check it at sampled degrees up to `HIGHEST_VALID_DEGREE`.
+        That rule is an approximation; the tests check it at sampled degrees, including
+        degrees far above `HIGHEST_SWEPT_DEGREE`.
         """
         upper_bound = math.sqrt(2.0 * n + 1.0)
         if int(n) % 2 == 1:
@@ -91,10 +90,7 @@ class HermitePolynomial(Formula):
 
     def is_param_tuple_valid(self, n: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_degree(n):
-            return False
-        else:
-            return n <= HIGHEST_VALID_DEGREE
+        return is_valid_degree(n)
 
     test_cases = (
         # h_2(u) = (4*u^2 - 2)/sqrt(8*sqrt(pi))
@@ -103,7 +99,6 @@ class HermitePolynomial(Formula):
         FormulaTestCase.value(params={"n": 2.0}, x=1.5, c=0.5, expected=2.0 / math.sqrt(8.0 * math.sqrt(math.pi))),
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
-        FormulaTestCase.invalid(params={"n": 513.0}),  # degree above the highest one
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(-math.sqrt(7.0), math.sqrt(7.0))),
         FormulaTestCase.interval_bounds(params={"n": 4.0}, expected=(-(3.0 - 2.55 * 9.0 ** (-1.0 / 6.0)), 3.0)),
     )
@@ -130,5 +125,5 @@ class HermitePolynomialPresentation(FormulaPresentation, formula=HermitePolynomi
         DEGREE_1_NOTE,
         r"$H_{\param{n}}$ is the physicists' Hermite polynomial, orthogonal under the weight $e^{-\x^2}$.",
     )
-    param_conditions = (r"$\param{n}$ is an integer from 2 to 512",)
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

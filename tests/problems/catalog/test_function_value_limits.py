@@ -1,0 +1,92 @@
+"""Over the c-range, the magnitude of a formula's values stays at or below `HIGHEST_ABS_FUNCTION_VALUE` on the whole
+interval, although the search for the c-range checks only the interval's bounds."""
+
+import numpy as np
+import pytest
+
+from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
+from tests.problems.helpers.c_range import c_range_or_rejection_reason
+from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+
+# The test accepts any ``|f|`` up to this value inside the interval, because an oscillating function can be larger at an
+# extremum inside the interval than at both bounds.
+_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE = 10.0
+# These formulas have large values, and rely on the search for the c-range to limit them.
+_FORMULAS_LARGEST_AT_A_BOUND = [
+    pytest.param((2, 1, 2, 6), id="hermite_polynomial"),
+    pytest.param((2, 1, 2, 7), id="laguerre_polynomial"),
+    pytest.param((2, 7, 2, 1), id="gamma_function"),
+    pytest.param((2, 7, 2, 2), id="stirlings_approximation"),
+    pytest.param((2, 7, 2, 7), id="hadamards_gamma_function"),
+    pytest.param((2, 7, 3, 1), id="exponential_integral_ei"),
+    pytest.param((2, 7, 4, 3), id="imaginary_error_function"),
+    pytest.param((2, 7, 5, 2), id="airy_function_bi"),
+    pytest.param((2, 7, 6, 2), id="bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 7, 6, 3), id="modified_bessel_function_of_the_1st_kind"),
+    pytest.param((2, 7, 6, 4), id="modified_bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 14, 1), id="diode_in_series_with_a_resistor"),
+    pytest.param((2, 14, 2), id="annuity_value_against_the_interest_rate"),
+    pytest.param((2, 14, 5), id="lennard_jones_and_mie_potentials"),
+    pytest.param((3, 1, 4, 3), id="split_growing_power"),
+    pytest.param((3, 2, 1, 1), id="double_exponential"),
+    pytest.param((3, 2, 1, 2), id="signed_power_exponential"),
+    pytest.param((3, 2, 1, 3), id="self_power_function"),
+]
+
+
+def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tuple[float, float]:
+    """Return the highest ``|f|`` on a grid inside the interval, and the highest one at its bounds, over the c-range."""
+    f, a, b = candidate.xc_fun, candidate.a, candidate.b
+    c_values = [float(c) for c in np.linspace(c_range.c_min, c_range.c_max, 5)]
+    highest_inside = max(abs(f(float(x), c)) for x in np.linspace(a, b, 53)[1:-1] for c in c_values)
+    highest_at_bounds = max(abs(f(bound, c)) for bound in (a, b) for c in c_values)
+    return highest_inside, highest_at_bounds
+
+
+@pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
+def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
+    """At each recipe's first, middle and last tuple that has a c-range, ``|f|`` inside the interval exceeds
+    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` only where ``|f|`` at a bound is at least as large, and ``|f|`` at the
+    bounds is at most `HIGHEST_ABS_FUNCTION_VALUE`."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+    candidates = first_middle_and_last_candidate_per_recipe(formula)
+    c_ranges = [c_range_or_rejection_reason(candidate) for candidate in candidates]
+    candidates_with_c_range = [
+        (candidate, c_range)
+        for candidate, c_range in zip(candidates, c_ranges, strict=True)
+        if isinstance(c_range, CRange)
+    ]
+
+    # --- act / assert -----------------
+    assert candidates_with_c_range
+    for candidate, c_range in candidates_with_c_range:
+        highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range)
+        assert highest_inside <= max(highest_at_bounds, _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE), candidate.id
+        assert highest_at_bounds <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
+
+
+@pytest.mark.parametrize(
+    "formula_number, last_valid_params, first_invalid_params",
+    [
+        pytest.param((2, 7, 10, 1), (-152.0, 1.5, 1.5), (-154.0, 1.5, 1.5), id="riemann_zeta_function"),
+        pytest.param((3, 1, 4, 2), (100.0, 376.0), (100.0, 377.0), id="sawtooth_power"),
+    ],
+)
+def test_a_formula_with_large_values_inside_the_interval_limits_them_itself(
+    formula_number, last_valid_params, first_invalid_params
+):
+    """The last valid parameter values keep ``|f|`` at or below `HIGHEST_ABS_FUNCTION_VALUE` inside the interval, where
+    ``|f|`` can be larger than at the bounds, and the next parameter values are not valid."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+    candidate = formula.build_candidate(last_valid_params)
+
+    # --- act --------------------------
+    highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range_or_rejection_reason(candidate))
+
+    # --- assert -----------------------
+    assert formula.is_param_tuple_valid(*last_valid_params)
+    assert not formula.is_param_tuple_valid(*first_invalid_params)
+    assert highest_at_bounds < highest_inside <= HIGHEST_ABS_FUNCTION_VALUE

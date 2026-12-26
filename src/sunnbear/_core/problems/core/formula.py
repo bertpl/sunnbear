@@ -339,11 +339,15 @@ class Formula(FormulaTaxonomyNode, ABC):
     def _has_opposite_signs_at_bounds(self, *params: float) -> bool:
         """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``.
 
-        The parameter tuple must make ``f`` defined at both bounds.
+        The parameter tuple must make ``f`` defined at both bounds. An ``f`` that raises `OverflowError` at a bound has
+        no valid value there, so the result is then False.
         """
         a, b = self.interval_bounds(*params)
-        value_at_a = self.parametrized_fun(a, 0.0, *params)
-        value_at_b = self.parametrized_fun(b, 0.0, *params)
+        try:
+            value_at_a = self.parametrized_fun(a, 0.0, *params)
+            value_at_b = self.parametrized_fun(b, 0.0, *params)
+        except OverflowError:
+            return False
         # the product of the 2 values can underflow to 0 or overflow, so each sign is compared on its own
         return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a
 

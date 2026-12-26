@@ -89,13 +89,24 @@ TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 # A formula uses `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` in 1 of 2 ways, and its own comment says
 # which one:
 #
-# - For the size of a value: the formula keeps ``abs(f)``, or 1 term of f, at or below 10^300. Where it squares that
-#   term, it keeps the term at or below 10^150.
+# - For the size of a value:
+#   - the formula keeps 1 term of f at or below 10^300;
+#   - where it squares that term, it keeps the term at or below 10^150;
+#   - where a solver may square a small value of f, the formula keeps that value at or above 10^-150.
+#
+#   ``abs(f)`` itself stays at or below `HIGHEST_ABS_FUNCTION_VALUE`.
 # - For a factor ``exp(g)``: the formula keeps g between -300 and 300. Any 2 values of the factor then differ by at
 #   most the factor e^600, about 10^261, so a solver that divides 2 function values neither overflows nor
 #   underflows. For a factor ``10^g``, the formula keeps the difference between its largest and its smallest g at
 #   or below 300.
 HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0
+
+# `HIGHEST_ABS_FUNCTION_VALUE` is 10^150, the highest ``abs(f)`` of a test problem. Some solvers square a function
+# value, and the square of 10^150 still fits in float64.
+#
+# The search for a test problem's c-range applies the limit at both bounds of the interval. A formula applies the limit
+# itself only where ``abs(f)`` can be larger inside the interval than at its bounds.
+HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 @numba.njit
