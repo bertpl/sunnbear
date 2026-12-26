@@ -14,7 +14,8 @@ class ModifiedRootsFortran2025Case155(Formula):
 
     The published formula also has the intervals ``[0, 1.9]`` and ``[1.001, 2.001]``. This formula holds only the
     interval ``[2.5, 10]``: the test problem on ``[0, 1.9]`` satisfies the benchmark suite inclusion conditions, and
-    the one on ``[1.001, 2.001]`` does not satisfy them, even when x is shifted so that its root, 2, becomes 0.
+    the one on ``[1.001, 2.001]`` does not satisfy them, even when x is shifted so that the root on that interval, 2,
+    becomes 0.
 
     The formula evaluates the published function at ``x + 3``, on the published interval shifted by -3, ``[-0.5, 7]``,
     so that the root, 3, becomes 0; ``c`` shifts x by the rule of category 1, with ``c_scale`` the rounded width of the
@@ -25,8 +26,10 @@ class ModifiedRootsFortran2025Case155(Formula):
     exact 0 of f.
 
     The published function is exactly 0 only at a few floats next to the root, 3. An equivalent form on the published
-    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
-    next to 3, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
+    interval is still exactly 0 there, so bisection could still stop early.
+
+    Floats lie closer together next to 0 than next to 3, so after the shift a midpoint rarely lands on a float at which
+    f is exactly 0.
 
     The formula computes the shifted function as ``x*(x + 5)*(x + 2)*(x + 1)``, because adding 3 to x would round x,
     which makes f exactly 0 at many x-values next to the root.
@@ -39,7 +42,7 @@ class ModifiedRootsFortran2025Case155(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y + 3`` with ``y = x - c_scale*c``, as ``y*(y + 5)*(y + 2)*(y + 1)``.
+        """Evaluate the published function at ``u + 3`` with ``u = x - c_scale*c``, as ``u*(u + 5)*(u + 2)*(u + 1)``.
 
         Category 1 states the rule for ``c_scale``.
         """

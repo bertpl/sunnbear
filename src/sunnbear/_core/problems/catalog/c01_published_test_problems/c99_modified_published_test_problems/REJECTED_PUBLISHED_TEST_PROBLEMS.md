@@ -19,9 +19,18 @@ Which test problems the validation stage rejects depends on:
 
 After a change of any of them, running the pipeline, as `python -m sunnbear._core.benchmark.suites.pipeline --workspace <dir>`, shows whether this file needs an update.
 
-For some values of `c` of the shipped Monte Carlo tuple set, bisection can evaluate f at a float where f is exactly 0, and then stops before its fixed number of evaluations, so the validation stage rejects the test problem with `bisection_count_not_exact`. Where f is exactly 0 only at a few floats next to the root, bisection stops at the float nearest the root. Neither an equivalent form without cancellation nor a tiny linear term changes that: each removes the exact zeros on a range of floats around the root, and a tiny linear term is 0 at the float nearest the root too. A row with such a test problem and no modification gives the reason "f is exactly 0 at a few floats next to the root".
+For some values of `c` of the shipped Monte Carlo tuple set, bisection can evaluate f at a float where f is exactly 0, and then stops before its fixed number of evaluations, so the validation stage rejects the test problem with `bisection_count_not_exact`.
 
-Where f is exactly 0 only at a few floats next to the root, a shift of x that moves the root to 0 can help, because floats lie closer together next to 0, so a midpoint of bisection rarely lands on the float nearest the root. For `f1.1.12.3`, whose interval holds 3 roots, the shift moves the middle root to 0, and helps because it moves the largest root from 3 to 1.
+Where f is exactly 0 only at a few floats next to the root, bisection stops at the float nearest the root. Neither an equivalent form without cancellation nor a tiny linear term changes where bisection stops:
+
+- each removes the exact zeros on a range of floats around the root;
+- a tiny linear term is 0 at the float nearest the root too.
+
+The row of an unmodified test problem whose f is exactly 0 only at a few floats next to the root gives the reason "f is exactly 0 at a few floats next to the root".
+
+Where f is exactly 0 only at a few floats next to the root, a shift of x that moves the root to 0 can help, because floats lie closer together next to 0, so a midpoint of bisection rarely lands on the float nearest the root.
+
+For `f1.1.12.3`, whose interval holds 3 roots, the shift moves the middle root to 0. Bisection never converges to that root; the shift helps because it moves the largest root from 3 to 1, where floats lie closer together.
 
 Subcategory 1.99 makes this shift only where the root is a whole number and the shifted test problem passes the validation stage. For another root, the shifted function would need rounded constants that the published function does not have.
 

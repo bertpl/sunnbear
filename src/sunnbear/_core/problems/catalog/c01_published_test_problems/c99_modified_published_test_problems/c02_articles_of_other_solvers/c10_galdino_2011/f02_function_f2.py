@@ -23,8 +23,10 @@ class ModifiedGaldino2011FunctionF2(Formula):
     exact 0 of f.
 
     The published function is exactly 0 only at a few floats next to the root, 4. An equivalent form on the published
-    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
-    next to 4, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
+    interval is still exactly 0 there, so bisection could still stop early.
+
+    Floats lie closer together next to 0 than next to 4, so after the shift a midpoint rarely lands on a float at which
+    f is exactly 0.
 
     The formula computes the shifted function as ``x**5 * log(x + 4)``, because computing the 5th power as ``((x + 4) -
     4)**5`` would round x, which makes f exactly 0 at many x-values next to the root. The rounding of ``x + 4`` inside
@@ -38,7 +40,7 @@ class ModifiedGaldino2011FunctionF2(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y + 4`` with ``y = x - c_scale*c``, as ``y**5 * log(y + 4)``.
+        """Evaluate the published function at ``u + 4`` with ``u = x - c_scale*c``, as ``u**5 * log(u + 4)``.
 
         Category 1 states the rule for ``c_scale``.
         """

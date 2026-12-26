@@ -21,8 +21,10 @@ class ModifiedCadenas2026Benchmark4(Formula):
     exact 0 of f.
 
     The published function is exactly 0 only at a few floats next to the root, 3. An equivalent form on the published
-    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
-    next to 3, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
+    interval is still exactly 0 there, so bisection could still stop early.
+
+    Floats lie closer together next to 0 than next to 3, so after the shift a midpoint rarely lands on a float at which
+    f is exactly 0.
 
     The formula computes the shifted function as ``2*x/(x - 0.5)``, because adding 3 to x would round x, which makes f
     exactly 0 at many x-values next to the root.
@@ -35,7 +37,7 @@ class ModifiedCadenas2026Benchmark4(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y + 3`` with ``y = x - c_scale*c``, as ``2*y/(y - 0.5)``.
+        """Evaluate the published function at ``u + 3`` with ``u = x - c_scale*c``, as ``2*u/(u - 0.5)``.
 
         Category 1 states the rule for ``c_scale``.
         """

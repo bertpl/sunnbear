@@ -25,9 +25,12 @@ class ModifiedGanchovskiEtAl2026FunctionF42(Formula):
     exact 0 of f.
 
     The published function is exactly 0 only at a few floats next to each root. An equivalent form on the published
-    interval is still exactly 0 there, so bisection could still stop early. Bisection never converges to the middle
-    root, because f changes sign from positive to negative there, and from negative to positive over the interval. The
-    shift helps because it moves the root 3 to 1, where floats lie closer together, so that a midpoint lands on an
+    interval is still exactly 0 there, so bisection could still stop early.
+
+    Bisection never converges to the middle root: it always keeps an interval with f negative at the lower bound and
+    positive at the upper bound, while f changes from positive to negative at the middle root.
+
+    The shift helps because it moves the root 3 to 1, where floats lie closer together, so that a midpoint lands on an
     exact 0 less often.
 
     The formula computes the shifted function as ``(x - 1)*(x + 4)*(x + 1)*x``, because adding 2 to x would round x,
@@ -41,7 +44,7 @@ class ModifiedGanchovskiEtAl2026FunctionF42(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y + 2`` with ``y = x - c_scale*c``, as ``(y - 1)*(y + 4)*(y + 1)*y``.
+        """Evaluate the published function at ``u + 2`` with ``u = x - c_scale*c``, as ``(u - 1)*(u + 4)*(u + 1)*u``.
 
         Category 1 states the rule for ``c_scale``.
         """

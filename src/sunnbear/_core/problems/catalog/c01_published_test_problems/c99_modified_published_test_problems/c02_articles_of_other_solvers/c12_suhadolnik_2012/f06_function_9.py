@@ -21,8 +21,10 @@ class ModifiedSuhadolnik2012Function9(Formula):
     exact 0 of f.
 
     The published function is exactly 0 only at a few floats next to the root, 2. An equivalent form on the published
-    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
-    next to 2, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
+    interval is still exactly 0 there, so bisection could still stop early.
+
+    Floats lie closer together next to 0 than next to 2, so after the shift a midpoint rarely lands on a float at which
+    f is exactly 0.
 
     The formula computes the shifted function as ``x*(x**2 + 3*x + 3)``, because adding 2 to x would round x, which
     makes f exactly 0 at many x-values next to the root.
@@ -35,7 +37,7 @@ class ModifiedSuhadolnik2012Function9(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y + 2`` with ``y = x - c_scale*c``, as ``y*(y**2 + 3*y + 3)``.
+        """Evaluate the published function at ``u + 2`` with ``u = x - c_scale*c``, as ``u*(u**2 + 3*u + 3)``.
 
         Category 1 states the rule for ``c_scale``.
         """
@@ -67,7 +69,7 @@ class ModifiedSuhadolnik2012Function9Presentation(FormulaPresentation, formula=M
     definitions = ((r"\tmp{u}", r"\x - \c"),)
     expression = r"\tmp{u} \left(\tmp{u}^{2} + 3 \tmp{u} + 3\right)"
     interval = "[-0.5, 1]"
-    summary = "A cubic whose 1 simple root lies 1 above the cubic's inflection point, where the slope is 0."
+    summary = "A cubic with 1 simple root, and with an inflection point of slope 0 at a distance of 1 below that root."
     notes = (
         (
             r"The expression is the published function, $(\x - 1)^{3} - 1$, evaluated at $\x + 2$, on the "

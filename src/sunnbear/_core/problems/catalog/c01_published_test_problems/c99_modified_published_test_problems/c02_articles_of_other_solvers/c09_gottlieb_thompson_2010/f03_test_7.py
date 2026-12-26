@@ -21,8 +21,10 @@ class ModifiedGottliebThompson2010Test7(Formula):
     exact 0 of f.
 
     The published function is exactly 0 only at a few floats next to the root, 1. An equivalent form on the published
-    interval is still exactly 0 there, so bisection could still stop early. Floats lie closer together next to 0 than
-    next to 1, so after the shift a midpoint rarely lands on a float at which f is exactly 0.
+    interval is still exactly 0 there, so bisection could still stop early.
+
+    Floats lie closer together next to 0 than next to 1, so after the shift a midpoint rarely lands on a float at which
+    f is exactly 0.
 
     The formula computes the shifted function as ``-x/(1 + x)``, because adding 1 to x would round x, which makes f
     exactly 0 at many x-values next to the root.
@@ -35,7 +37,7 @@ class ModifiedGottliebThompson2010Test7(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y + 1`` with ``y = x - c_scale*c``, as ``-y/(1 + y)``.
+        """Evaluate the published function at ``u + 1`` with ``u = x - c_scale*c``, as ``-u/(1 + u)``.
 
         Category 1 states the rule for ``c_scale``.
         """
