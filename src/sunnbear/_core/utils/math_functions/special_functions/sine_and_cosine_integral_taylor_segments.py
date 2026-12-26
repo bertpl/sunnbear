@@ -1,11 +1,12 @@
-"""This module holds the Taylor series that give ``Si - pi/2`` and ``Ci`` where Cephes's approximations lose accuracy.
+"""This module holds Taylor series of the sine integral minus its limit, ``Si - pi/2``, and the cosine integral ``Ci``.
 
-A `TaylorSegment` is 1 of these series, with the range of x that it covers. The tables `SI_MINUS_HALF_PI_SEGMENTS` and
-`CI_SEGMENTS` hold them in the order of x. There are 2 kinds of segments:
+A `TaylorSegment` is 1 of these series, with the range of x that it covers. The tables
+`SI_MINUS_HALF_PI_TAYLOR_SEGMENTS` and `CI_TAYLOR_SEGMENTS` hold the segments in the order of x. There are 2 kinds of
+segments:
 
-- the segments of a table that cover a continuous range, ``[1, 4]`` for ``Si - pi/2`` and ``[0.4865, 4]`` for ``Ci``,
-  where the terms of Cephes's formula cancel;
-- 1 segment about each of the next zeros, up to the 6th, which reaches 0.5 to either side.
+- the segments that together cover ``[1, 4]`` for ``Si - pi/2`` and ``[0.4865, 4]`` for ``Ci``, where the terms of the
+  Cephes Math Library's formulas, which `sine_and_cosine_integrals` uses elsewhere, cancel;
+- the segments that each cover 0.5 on either side of 1 of the zeros above 4, up to the 6th zero.
 
 Each zero up to the 6th is the center of a segment, held as a double-double, so that the function keeps its relative
 accuracy next to the zero.
@@ -14,23 +15,28 @@ A segment's coefficients ``a_k``, from ``k = 0`` up, are:
 
 - ``a_0``: the function at the center, exactly 0 where the center is a zero;
 - ``a_(k+1) = b_k/(k + 1)``, with ``b_k`` the Taylor coefficients of the function's derivative at the center:
-  ``sin(x)/x`` for ``Si - pi/2`` and ``cos(x)/x`` for ``Ci`` (DLMF 6.2.9 and 6.2.11).
+  ``sin(x)/x`` for ``Si - pi/2`` and ``cos(x)/x`` for ``Ci``.
 
-mpmath computed the zeros and the coefficients at 80 digits. Each series stops where each of its next 4 terms, at the
-segment's bound furthest from the center, is below 1e-19 times the sum of the absolute values of its first 2 terms.
+mpmath computed the zeros and the coefficients at 80 digits. Each series is truncated so that the first 4 omitted terms
+are negligible: at the segment's bound furthest from the center, each is below 1e-19 times the sum of the absolute
+values of the series' first 2 terms.
 """
 
 from typing import NamedTuple
 
+import numba
 import numpy as np
 
 from sunnbear._core.utils.double_double import DoubleDouble
+
+from .polynomials import evaluate_polynomial_in_ascending_powers
 
 
 class TaylorSegment(NamedTuple):
     """A `TaylorSegment` is a range of x, with the center and the coefficients of the Taylor series that covers it.
 
-    ``coefficients`` lists the series from the constant term up.
+    ``coefficients`` lists the series from the constant term up. It is an array, not a tuple, because numba can index a
+    tuple of segments at run time only when all segments have the same type, and tuples of different lengths do not.
     """
 
     lower: float
@@ -40,7 +46,7 @@ class TaylorSegment(NamedTuple):
 
 
 # fmt: off
-SI_MINUS_HALF_PI_SEGMENTS = (
+SI_MINUS_HALF_PI_TAYLOR_SEGMENTS = (
     TaylorSegment(
         lower=1.0,
         upper=1.476,
@@ -141,7 +147,7 @@ SI_MINUS_HALF_PI_SEGMENTS = (
         ]),
     ),
 )
-CI_SEGMENTS = (
+CI_TAYLOR_SEGMENTS = (
     TaylorSegment(
         lower=0.4865,
         upper=0.7665,
@@ -258,3 +264,27 @@ CI_SEGMENTS = (
     ),
 )
 # fmt: on
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+# numba cannot compile a method of `TaylorSegment`, so its search and its evaluation are module-level functions.
+@numba.njit
+def find_taylor_segment_index(x: float, segments: tuple[TaylorSegment, ...]) -> int:
+    """Return the index of the first segment that holds ``x``, or -1 if none does."""
+    for i, segment in enumerate(segments):
+        if segment.lower <= x <= segment.upper:
+            return i
+    return -1
+
+
+@numba.njit
+def evaluate_taylor_segment(x: float, segment: TaylorSegment) -> float:
+    """Return the Taylor series of `segment` at ``x``.
+
+    Next to the segment's center, the subtraction of ``center.hi`` is exact, so the offset from the center keeps its
+    relative accuracy.
+    """
+    offset = (x - segment.center.hi) - segment.center.lo
+    return evaluate_polynomial_in_ascending_powers(offset, segment.coefficients)

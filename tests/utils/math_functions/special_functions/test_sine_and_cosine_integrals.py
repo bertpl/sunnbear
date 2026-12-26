@@ -6,19 +6,21 @@ import pytest
 
 from sunnbear._core.utils.math_functions import cosine_integral, sine_integral_minus_half_pi
 from sunnbear._core.utils.math_functions.special_functions.sine_and_cosine_integral_taylor_segments import (
-    CI_SEGMENTS,
-    SI_MINUS_HALF_PI_SEGMENTS,
+    CI_TAYLOR_SEGMENTS,
+    SI_MINUS_HALF_PI_TAYLOR_SEGMENTS,
 )
 
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 300
 # The functions call `math.sin`, `math.cos` and `math.log`, whose errors differ between platforms; the bound leaves
-# 2 ulps of margin above the documented 6 ulps.
+# a margin above the one that the functions' docstrings give.
 _SINE_AND_COSINE_INTEGRAL_ULPS = 8.0
-# Beyond the 6th zero, the last one that a Taylor segment covers, the error next to a zero is absolute: below
-# `_SCALED_ERROR_BEYOND_6TH_ZERO` divided by x.
-_LOWEST_X_BEYOND_6TH_ZERO = 16.0
-_SCALED_ERROR_BEYOND_6TH_ZERO = 1e-15
+# Next to a zero beyond the 6th, the last one that a Taylor segment covers, the test bounds the absolute error, by
+# `_ABSOLUTE_ERROR_BOUND_TIMES_X` divided by x. It allows that error above `_ABSOLUTE_ERROR_BOUND_MIN_X`, which lies
+# just above the 6th zero of Ci but below that of Si - pi/2. The test next to the first 6 zeros covers that zero of
+# Si - pi/2.
+_ABSOLUTE_ERROR_BOUND_MIN_X = 16.0
+_ABSOLUTE_ERROR_BOUND_TIMES_X = 1e-15
 
 
 def _mpmath_sine_integral_minus_half_pi(x: float) -> mpmath.mpf:
@@ -27,8 +29,8 @@ def _mpmath_sine_integral_minus_half_pi(x: float) -> mpmath.mpf:
 
 
 _FUNCTIONS = {
-    "Si - pi/2": (sine_integral_minus_half_pi, _mpmath_sine_integral_minus_half_pi, SI_MINUS_HALF_PI_SEGMENTS),
-    "Ci": (cosine_integral, mpmath.ci, CI_SEGMENTS),
+    "Si - pi/2": (sine_integral_minus_half_pi, _mpmath_sine_integral_minus_half_pi, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS),
+    "Ci": (cosine_integral, mpmath.ci, CI_TAYLOR_SEGMENTS),
 }
 
 
@@ -52,7 +54,7 @@ _FUNCTIONS = {
 )
 def test_sine_and_cosine_integrals_agree_with_mpmath(function_name, x_low, x_high):
     """Each function is within `_SINE_AND_COSINE_INTEGRAL_ULPS` of mpmath's value over each range, except next to a zero
-    beyond the 6th, where its absolute error is at most `_SCALED_ERROR_BEYOND_6TH_ZERO` divided by x."""
+    beyond the 6th, where its absolute error is at most `_ABSOLUTE_ERROR_BOUND_TIMES_X` divided by x."""
     # --- arrange ----------------------
     function, mpmath_function, _ = _FUNCTIONS[function_name]
     rng = random.Random(f"{function_name} from {x_low}")
@@ -66,8 +68,8 @@ def test_sine_and_cosine_integrals_agree_with_mpmath(function_name, x_low, x_hig
         for x in arguments:
             exact = mpmath_function(x)
             tolerance = _SINE_AND_COSINE_INTEGRAL_ULPS * math.ulp(float(exact))
-            if x > _LOWEST_X_BEYOND_6TH_ZERO:
-                tolerance = max(tolerance, _SCALED_ERROR_BEYOND_6TH_ZERO / x)
+            if x > _ABSOLUTE_ERROR_BOUND_MIN_X:
+                tolerance = max(tolerance, _ABSOLUTE_ERROR_BOUND_TIMES_X / x)
             assert abs(mpmath.mpf(function(x)) - exact) <= tolerance, x
 
 
@@ -115,13 +117,13 @@ def test_sine_and_cosine_integrals_at_special_values(function, x, expected):
     "segments, mpmath_function, mpmath_numerator, zero_guesses",
     [
         pytest.param(
-            SI_MINUS_HALF_PI_SEGMENTS,
+            SI_MINUS_HALF_PI_TAYLOR_SEGMENTS,
             _mpmath_sine_integral_minus_half_pi,
             mpmath.sin,
             [1.926] + [(k + 0.5) * math.pi for k in range(1, 6)],
             id="Si - pi/2",
         ),
-        pytest.param(CI_SEGMENTS, mpmath.ci, mpmath.cos, [0.6165] + [k * math.pi for k in range(1, 6)], id="Ci"),
+        pytest.param(CI_TAYLOR_SEGMENTS, mpmath.ci, mpmath.cos, [0.6165] + [k * math.pi for k in range(1, 6)], id="Ci"),
     ],
 )
 def test_taylor_segments_hold_the_mpmath_values(segments, mpmath_function, mpmath_numerator, zero_guesses):
@@ -131,23 +133,21 @@ def test_taylor_segments_hold_the_mpmath_values(segments, mpmath_function, mpmat
     The derivative of each function is `mpmath_numerator`, a sine or a cosine, divided by x.
     """
     with mpmath.workdps(80):
-        # --- arrange ----------------------
-        expected_centers = [mpmath.findroot(mpmath_function, guess) for guess in zero_guesses]
+        # --- arrange ------------------
+        expected_zeros = [mpmath.findroot(mpmath_function, guess) for guess in zero_guesses]
         expected_coefficients = []
         for segment in segments:
             center = mpmath.mpf(segment.center.hi) + mpmath.mpf(segment.center.lo)
             n = len(segment.coefficients)
-            numerator = [mpmath_numerator(center + k * mpmath.pi / 2) / mpmath.factorial(k) for k in range(n)]
-            reciprocal = [(-1) ** k / center ** (k + 1) for k in range(n)]
-            derivative = [mpmath.fsum(numerator[j] * reciprocal[k - j] for j in range(k + 1)) for k in range(n - 1)]
+            derivative = [*mpmath.taylor(lambda x: mpmath_numerator(x) / x, center, n - 2)]
             if segment.coefficients[0] == 0.0:
                 value_at_center = 0.0
             else:
                 value_at_center = float(mpmath_function(center))
             expected_coefficients.append([value_at_center, *(float(b / (k + 1)) for k, b in enumerate(derivative))])
 
-        # --- assert -----------------------
+        # --- assert -------------------
         zeros = [segment.center for segment in segments if segment.coefficients[0] == 0.0]
-        assert zeros == [(float(zero), float(zero - float(zero))) for zero in expected_centers]
+        assert zeros == [(float(zero), float(zero - float(zero))) for zero in expected_zeros]
         for segment, expected in zip(segments, expected_coefficients, strict=True):
             assert segment.coefficients.tolist() == pytest.approx(expected, rel=2e-16, abs=0.0)

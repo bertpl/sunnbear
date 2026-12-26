@@ -14,16 +14,18 @@ accuracy of the difference where ``Si`` is close to its limit. The DLMF calls th
 
 Both functions compute their value in 1 of these ways, depending on the range of ``x``:
 
-- **from 1 to 4 for ``Si - pi/2``, from 0.4865 to 4 for ``Ci``, and within 0.5 of each later zero up to the 6th:** a
-  Taylor series from `sine_and_cosine_integral_taylor_segments`, because the terms of the formulas below cancel there;
-- **below 4 elsewhere:** the Cephes Math Library's rational approximations ``Si(x) = x*P(x^2)/Q(x^2)`` and
+- **below 4:** the Cephes Math Library's rational approximations ``Si(x) = x*P(x^2)/Q(x^2)`` and
   ``Ci(x) = gamma + ln(x) + x^2*P(x^2)/Q(x^2)``, with ``gamma`` the Euler-Mascheroni constant;
-- **above 4 elsewhere:** ``Si(x) - pi/2 = -(f*cos(x) + g*sin(x))`` and ``Ci(x) = f*sin(x) - g*cos(x)`` (DLMF 6.2.19 and
-  6.2.20), with Cephes's rational approximations of the auxiliary functions ``f`` and ``g``, which do not oscillate.
+- **above 4:** ``Si(x) - pi/2 = -(f*cos(x) + g*sin(x))`` and ``Ci(x) = f*sin(x) - g*cos(x)`` (DLMF 6.2.19 and 6.2.20),
+  with Cephes's rational approximations of the auxiliary functions ``f`` and ``g``, which do not oscillate;
+- **exception, from 1 to 4 for ``Si - pi/2``, from 0.4865 to 4 for ``Ci``, and within 0.5 of each later zero up to the
+  6th:** a Taylor series from `sine_and_cosine_integral_taylor_segments`, because the terms of the formulas above cancel
+  there.
 
-Both functions are within 6 ulps, also next to their first 6 zeros. Next to a later zero, the 2 terms of the last
-formula cancel, and the error stays below ``1e-15/x``. The slope there is about ``1/x``, so the error moves the zero by
-less than the spacing of the floats.
+Both functions are within 6 ulps, also next to their first 6 zeros.
+
+Next to a later zero, the 2 terms of the formula for ``x`` above 4 cancel, and the error stays below ``1e-15/x``. The
+slope there is about ``1/x``, so the error moves the zero by less than the spacing of the floats.
 
 Sources: the function ``sici`` of the Cephes Math Library, in SciPy's translation into C++; the formulas of the NIST
 Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/6).
@@ -37,12 +39,16 @@ import math
 
 import numba
 
-from sunnbear._core.utils.double_double import DoubleDouble
+from sunnbear._core.utils.double_double import DD_PI
 
-from .polynomials import evaluate_monic_polynomial, evaluate_polynomial, evaluate_polynomial_in_ascending_powers
-from .sine_and_cosine_integral_taylor_segments import CI_SEGMENTS, SI_MINUS_HALF_PI_SEGMENTS, TaylorSegment
+from .polynomials import evaluate_monic_polynomial, evaluate_polynomial
+from .sine_and_cosine_integral_taylor_segments import (
+    CI_TAYLOR_SEGMENTS,
+    SI_MINUS_HALF_PI_TAYLOR_SEGMENTS,
+    evaluate_taylor_segment,
+    find_taylor_segment_index,
+)
 
-_HALF_PI = DoubleDouble(1.5707963267948966, 6.123233995736766e-17)
 _EULER_MASCHERONI = 0.5772156649015329
 
 # fmt: off
@@ -112,12 +118,12 @@ def sine_integral_minus_half_pi(x: float) -> float:
     if abs(x) < 1.0:
         x_squared = x * x
         si = x * evaluate_polynomial(x_squared, _SI_NUMERATOR) / evaluate_polynomial(x_squared, _SI_DENOMINATOR)
-        return (si - _HALF_PI.hi) - _HALF_PI.lo
+        return (si - 0.5 * DD_PI.hi) - 0.5 * DD_PI.lo
     elif x < 0.0:
         # Si is odd, so Si(x) - pi/2 = -(Si(-x) - pi/2) - pi
-        return -_sine_integral_minus_half_pi_from_1(-x) - math.pi
+        return -_sine_integral_minus_half_pi_at_or_above_1(-x) - math.pi
     else:
-        return _sine_integral_minus_half_pi_from_1(x)
+        return _sine_integral_minus_half_pi_at_or_above_1(x)
 
 
 @numba.njit
@@ -126,9 +132,9 @@ def cosine_integral(x: float) -> float:
 
     The value is within 6 ulps, except next to the 7th and later zeros, where its error is below ``1e-15/x``.
     """
-    i_segment = _find_taylor_segment(x, CI_SEGMENTS)
+    i_segment = find_taylor_segment_index(x, CI_TAYLOR_SEGMENTS)
     if i_segment >= 0:
-        return _evaluate_taylor_segment(x, CI_SEGMENTS[i_segment])
+        return evaluate_taylor_segment(x, CI_TAYLOR_SEGMENTS[i_segment])
     elif x == math.inf:
         return 0.0
     elif x > 4.0:
@@ -148,11 +154,11 @@ def cosine_integral(x: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _sine_integral_minus_half_pi_from_1(x: float) -> float:
+def _sine_integral_minus_half_pi_at_or_above_1(x: float) -> float:
     """Return ``Si(x) - pi/2`` for ``x >= 1``, and NaN for NaN."""
-    i_segment = _find_taylor_segment(x, SI_MINUS_HALF_PI_SEGMENTS)
+    i_segment = find_taylor_segment_index(x, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS)
     if i_segment >= 0:
-        return _evaluate_taylor_segment(x, SI_MINUS_HALF_PI_SEGMENTS[i_segment])
+        return evaluate_taylor_segment(x, SI_MINUS_HALF_PI_TAYLOR_SEGMENTS[i_segment])
     elif x == math.inf:
         return 0.0
     else:
@@ -162,10 +168,7 @@ def _sine_integral_minus_half_pi_from_1(x: float) -> float:
 
 @numba.njit
 def _auxiliary_functions_f_and_g(x: float) -> tuple[float, float]:
-    """Return the auxiliary functions ``f(x)`` and ``g(x)`` of the module docstring, for ``x > 4``.
-
-    For a large ``x``, ``f(x)`` is about ``1/x`` and ``g(x)`` about ``1/x^2``.
-    """
+    """Return the auxiliary functions ``f(x)`` and ``g(x)`` of the module docstring, for ``x > 4``."""
     w = 1.0 / (x * x)
     if x < 8.0:
         f = evaluate_polynomial(w, _F_NUMERATOR_BELOW_8) / (x * evaluate_monic_polynomial(w, _F_DENOMINATOR_BELOW_8))
@@ -174,23 +177,3 @@ def _auxiliary_functions_f_and_g(x: float) -> tuple[float, float]:
         f = evaluate_polynomial(w, _F_NUMERATOR_FROM_8) / (x * evaluate_monic_polynomial(w, _F_DENOMINATOR_FROM_8))
         g = w * evaluate_polynomial(w, _G_NUMERATOR_FROM_8) / evaluate_monic_polynomial(w, _G_DENOMINATOR_FROM_8)
     return f, g
-
-
-@numba.njit
-def _find_taylor_segment(x: float, segments: tuple[TaylorSegment, ...]) -> int:
-    """Return the index of the first segment that holds ``x``, or -1 if none does."""
-    for i, segment in enumerate(segments):
-        if segment.lower <= x <= segment.upper:
-            return i
-    return -1
-
-
-@numba.njit
-def _evaluate_taylor_segment(x: float, segment: TaylorSegment) -> float:
-    """Return the Taylor series of `segment` at ``x``.
-
-    Next to the segment's center, the subtraction of ``center.hi`` is exact, so the offset from the center keeps its
-    relative accuracy.
-    """
-    offset = (x - segment.center.hi) - segment.center.lo
-    return evaluate_polynomial_in_ascending_powers(offset, segment.coefficients)

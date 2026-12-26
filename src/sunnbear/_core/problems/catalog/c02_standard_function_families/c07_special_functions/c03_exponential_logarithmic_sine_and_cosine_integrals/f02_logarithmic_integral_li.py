@@ -24,9 +24,10 @@ class LogarithmicIntegralLi(Formula):
     """`LogarithmicIntegralLi` is ``li(y) - li(1 + d)`` on ``[1 + d1, b]``, right of the singularity of ``li`` at 1.
 
     For ``x > 1``, ``li(x)`` is the principal value of the integral of ``1/log(t)`` over ``t`` from 0 to ``x``, which
-    equals ``Ei(log(x))``, with ``Ei`` the exponential integral. ``li`` always rises on ``x > 1``: from minus infinity
-    at its logarithmic singularity at 1, through its zero at 1.4514, to a growth as ``x/log(x)``, a little slower than a
-    line.
+    equals ``Ei(log(x))``, with ``Ei`` the exponential integral.
+
+    ``li`` always rises on ``x > 1``: from minus infinity at its logarithmic singularity at 1, through its zero at
+    1.4514, to a growth as ``x/log(x)``, a little slower than a line.
 
     - ``d`` is the distance from the singularity to the root, at ``c = 0``.
     - ``d1`` is the distance from the singularity to the lower bound, below ``d``.
@@ -58,8 +59,11 @@ class LogarithmicIntegralLi(Formula):
         y_minus_1, _, u = shifted_or_stretched_position_and_offsets(x - 1.0, c, d, math.inf)
         log_of_root = math.log1p(d)
         if abs(u) < 0.5 * d:
+            # next to the root, the 2 values of Ei nearly cancel, so the difference is computed from the offset of
+            # log(y)
             return exponential_integral_ei_difference(math.log1p(u / (1.0 + d)), log_of_root)
         else:
+            # next to the singularity, log1p(y - 1) keeps the accuracy that adding the offset to log(1 + d) would lose
             return exponential_integral_ei(math.log1p(y_minus_1)) - exponential_integral_ei(log_of_root)
 
     def interval_bounds(self, d: float, d1: float, b: float) -> tuple[float, float]:
@@ -67,13 +71,13 @@ class LogarithmicIntegralLi(Formula):
         return (1.0 + d1, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: roots next to the singularity, and roots on the growth.
+        """Return 2 recipes: roots next to the singularity, and roots further from it.
 
         - Next to the singularity: ``d`` from 2^-20 to 1/2, ``d1`` from 2^-30 to 1/4, and ``b`` from 2 to 2^20.
-        - On the growth: ``d`` from 1 to 2^20, ``d1`` from 2^-20 to 1, and ``b`` from 4 to 2^30.
+        - Further from the singularity: ``d`` from 1 to 2^20, ``d1`` from 2^-20 to 1, and ``b`` from 4 to 2^30.
 
-        ``b`` goes no higher, because the root then lies so close to the lower bound, relative to the interval's width,
-        that a solver has almost found it from the start.
+        Higher values of ``b`` are left out, because the root would lie so close to the lower bound, relative to the
+        interval's width, that a solver would have almost found it from the start.
         """
         return (
             ParamSubsetGrid(
@@ -96,8 +100,8 @@ class LogarithmicIntegralLi(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The root lies on the growth, further from the singularity at 1. Most of these test problems are "
-                    "easy, because the growth is nearly a straight line."
+                    "The root lies further from the singularity at 1. Most of these test problems are easy, because "
+                    "the function is nearly a straight line there."
                 ),
             ),
         )
@@ -117,7 +121,7 @@ class LogarithmicIntegralLi(Formula):
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=3.0, c=0.0, expected=1.1184248145497035, rtol=1e-14
         ),
-        # li(1.5) - li(2), next to the switch to the difference of 2 values of Ei
+        # li(1.5) - li(2), at the offset u = -d/2 from which the formula subtracts 2 values of Ei
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=1.5, c=0.0, expected=-0.9200987938021964, rtol=1e-14
         ),
@@ -125,7 +129,7 @@ class LogarithmicIntegralLi(Formula):
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=1.25, c=0.0, expected=-1.7316522339433643, rtol=1e-14
         ),
-        # c = 1 stretches x about 1 by the factor 1/2, so x = 5 is y = 3
+        # c = 1 halves the distance of x from 1, so x = 5 gives y = 3
         FormulaTestCase.value(
             params={"d": 1.0, "d1": 0.25, "b": 8.0}, x=5.0, c=1.0, expected=1.1184248145497035, rtol=1e-14
         ),

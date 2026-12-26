@@ -16,6 +16,6 @@ class ExponentialLogarithmicSineAndCosineIntegrals(FormulaCategory):
         r"$-\infty$; the logarithmic integral $\operatorname{li}$, which has a logarithmic singularity at $\x = 1$ and "
         r"grows as $\frac{\x}{\ln(\x)}$; the sine integral $\operatorname{Si}$, which rises from 0 and then "
         r"oscillates about its limit $\frac{\pi}{2}$; and the cosine integral $\operatorname{Ci}$, which has a "
-        r"logarithmic singularity at $\x = 0$ and then oscillates about 0. The waves of $\operatorname{Si}$ and "
-        r"$\operatorname{Ci}$ get ever lower, as $\frac{1}{\x}$."
+        r"logarithmic singularity at $\x = 0$ and then oscillates about 0. The height of the waves of "
+        r"$\operatorname{Si}$ and $\operatorname{Ci}$ shrinks as $\frac{1}{\x}$."
     )

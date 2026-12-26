@@ -19,25 +19,28 @@ from sunnbear._core.utils.math_functions import sine_integral_minus_half_pi
 class SineIntegralSi(Formula):
     """`SineIntegralSi` is ``Si(x - c) - (pi/2 + d)`` on ``[0, (2*n - 1)*pi]``, up to the ``n``-th crest of ``Si``.
 
-    ``Si(x)`` is the integral of ``sin(t)/t`` over ``t`` from 0 to ``x``. It rises from 0 to its 1st and highest crest,
-    about 1.85 at ``x = pi``, and then oscillates about its limit ``pi/2`` in waves whose height shrinks as ``1/x``. Its
-    crests lie at the odd multiples of ``pi``, and its troughs at the even ones.
+    ``Si(x)`` is the integral of ``sin(t)/t`` over ``t`` from 0 to ``x``.
 
-    - ``n`` is the number of crests in the interval, an integer of at least 1. The last one is the upper bound.
+    ``Si`` rises from 0 to its 1st and highest crest, about 1.85 at ``x = pi``, and then oscillates about its limit
+    ``pi/2`` in waves whose height shrinks as ``1/x``. Its crests lie at the odd multiples of ``pi``, and its troughs at
+    the even ones.
+
+    - ``n`` is the number of crests in the interval, an integer of at least 1. The last crest is the upper bound.
     - ``d`` is the distance of the level above ``pi/2``, negative for a level below it. The level lies above 0, the
-      value at the lower bound, and below the last crest. It decides how many of the waves cross it:
+      value at the lower bound, and below the last crest. The level decides how many of the waves cross it:
 
       - at a level of ``pi/2`` or above, every wave in the interval crosses it, so the interval holds ``2*n - 1`` roots;
       - below ``pi/2``, only the 1st rise and the waves whose troughs lie below the level cross it.
 
     ``c`` shifts x, so every root moves by ``c``.
 
-    `sine_integral_minus_half_pi` computes ``Si - pi/2`` without cancellation, so that ``f`` keeps its accuracy for a
-    level close to ``pi/2``, also at ``d = 0``.
+    `sine_integral_minus_half_pi` computes ``Si - pi/2`` without cancellation, so that the formula keeps its accuracy
+    for a level close to ``pi/2``, also at ``d = 0``.
 
     For a level far below ``pi/2``, the root lies close to 0, where the floats of x lie closer together than those next
-    to ``d``, so rounding makes ``f`` exactly 0 on a band around the root. That band is less than 1e-15 wide, far
-    narrower than the accuracy to which a solver finds the root.
+    to ``d``. A step to the next float of x then changes ``Si - pi/2`` by less than its rounding error, so the formula
+    is exactly 0 at several floats around the root. That band is less than 1e-15 wide, far narrower than a solver's
+    accuracy.
 
     References:
         - NIST Digital Library of Mathematical Functions, §6.2 for the definition. https://dlmf.nist.gov/6.2
@@ -92,7 +95,7 @@ class SineIntegralSi(Formula):
                 n_tuples=180,
                 summary=(
                     "The level lies just above the limit that the function approaches, so only the function's first "
-                    "waves cross it, and the interval ends at one of those."
+                    "waves cross it, and the interval ends at one of those waves."
                 ),
             ),
         )
@@ -100,8 +103,8 @@ class SineIntegralSi(Formula):
     def is_param_tuple_valid(self, n: float, d: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if n >= 1.0 and n == math.floor(n):
-            _, last_crest = self.interval_bounds(n, d)
-            return -0.5 * math.pi < d < sine_integral_minus_half_pi(last_crest)
+            _, x_last_crest = self.interval_bounds(n, d)
+            return -0.5 * math.pi < d < sine_integral_minus_half_pi(x_last_crest)
         else:
             return False
 
@@ -133,7 +136,7 @@ class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
         ParamPresentation(
             "n",
             latex_symbol="n",
-            meaning="The number of crests in the interval. The last one is the upper bound.",
+            meaning="The number of crests in the interval. The last crest is the upper bound.",
         ),
         ParamPresentation(
             "d",
@@ -155,8 +158,8 @@ class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
         "curve.",
         r"For $\param{d} \ge 0$, every wave in the interval crosses the level, so the interval holds "
         r"$2 \param{n} - 1$ roots at $\c = 0$.",
-        r"A single function computes $\operatorname{Si}(\x) - \frac{\pi}{2}$, so that the formula keeps full precision "
-        r"for a level close to the limit $\frac{\pi}{2}$.",
+        r"The formula computes $\operatorname{Si}(\x) - \frac{\pi}{2}$ directly, without first computing "
+        r"$\operatorname{Si}(\x)$, so that it keeps full precision for a level close to the limit $\frac{\pi}{2}$.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",

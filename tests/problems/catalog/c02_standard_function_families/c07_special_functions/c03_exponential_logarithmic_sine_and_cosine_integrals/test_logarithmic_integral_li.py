@@ -14,9 +14,12 @@ _FORMULA_NUMBER = (2, 7, 3, 2)
 
 @pytest.mark.parametrize("share", [0.0, 0.25, -0.25])
 def test_formula_agrees_with_mpmath(share):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-13 of mpmath, relatively, at x-values
-    from the bounds to a relative distance of ``10^-9`` from the root, for a ``c`` that moves the root by `share` of its
-    distance to the lower bound."""
+    """The formula is within a relative error of 1e-13 of mpmath, at each recipe's first, middle and last tuple.
+
+    The x-values run from the lower bound to halfway between the root and the upper bound, and the closest ones lie at
+    ``10^-9`` of the root's distance from the singularity. ``c`` moves the root by `share` of its distance to the lower
+    bound.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 
@@ -25,8 +28,14 @@ def test_formula_agrees_with_mpmath(share):
         d, d1, b = candidate.id.param_values
         c = share * (d - d1)
         # each distance is measured from the singularity at 1
-        root = d + c
-        for distance in (d1, 0.5 * (d1 + root), root * (1.0 - 1e-9), root * (1.0 + 1e-9), 0.5 * (root + b - 1.0)):
+        root_distance = d + c
+        for distance in (
+            d1,
+            0.5 * (d1 + root_distance),
+            root_distance * (1.0 - 1e-9),
+            root_distance * (1.0 + 1e-9),
+            0.5 * (root_distance + b - 1.0),
+        ):
             x = 1.0 + distance
             with mpmath.workdps(60):
                 y = 1 + mpmath_shifted_or_stretched_position(x - 1.0, c, d, math.inf)
@@ -46,6 +55,6 @@ def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(share):
         d, d1, _ = candidate.id.param_values
         c = share * (d - d1)
         root = 1.0 + (d + c)
-        distance = 2.0 * math.ulp(root)
-        assert candidate.xc_fun(root - distance, c) < 0.0, candidate.id
-        assert candidate.xc_fun(root + distance, c) > 0.0, candidate.id
+        distance_from_root = 2.0 * math.ulp(root)
+        assert candidate.xc_fun(root - distance_from_root, c) < 0.0, candidate.id
+        assert candidate.xc_fun(root + distance_from_root, c) > 0.0, candidate.id

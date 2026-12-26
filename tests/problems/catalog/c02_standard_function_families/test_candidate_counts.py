@@ -75,7 +75,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   singularity, 21 each; of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
 #   singularity: 80 of 100 and 60 of 75.
 # - `LogarithmicIntegralLi` (2.7.3.2) keeps the tuples whose interval holds the root: 132 of 190 next to the
-#   singularity, and 118 of 170 on the growth.
+#   singularity, and 118 of 170 further from it.
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the

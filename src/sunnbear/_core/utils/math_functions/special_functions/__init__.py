@@ -32,7 +32,7 @@ These modules serve the modules above:
 - `polynomials`: the evaluation of a polynomial;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``;
 - `sine_and_cosine_integral_taylor_segments`: the Taylor series of the sine and cosine integrals next to their zeros and
-  where other formulas cancel.
+  where the terms of other formulas cancel.
 """
 
 from .airy_functions import (

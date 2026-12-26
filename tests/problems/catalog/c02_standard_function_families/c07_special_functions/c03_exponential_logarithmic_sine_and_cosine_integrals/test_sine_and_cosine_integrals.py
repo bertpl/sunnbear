@@ -10,8 +10,8 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 
 _SINE_INTEGRAL_NUMBER = (2, 7, 3, 3)
 _COSINE_INTEGRAL_NUMBER = (2, 7, 3, 4)
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
-# distance from the root.
+# Bisection narrows the interval to 2^-40 of its width in 40 evaluations; the test evaluates the formula 16 times closer
+# to the root, at 2^-44 of the interval's width from it.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
@@ -53,11 +53,11 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_formula, c):
 
 
 @pytest.mark.parametrize(
-    "formula_number, first_crest", [(_SINE_INTEGRAL_NUMBER, math.pi), (_COSINE_INTEGRAL_NUMBER, 0.5 * math.pi)]
+    "formula_number, x_first_crest", [(_SINE_INTEGRAL_NUMBER, math.pi), (_COSINE_INTEGRAL_NUMBER, 0.5 * math.pi)]
 )
-def test_every_wave_of_the_interval_crosses_the_level(formula_number, first_crest):
+def test_every_wave_of_the_interval_crosses_the_level(formula_number, x_first_crest):
     """At ``c = 0``, a candidate is positive at its crests and negative at its troughs, so its interval holds
-    ``2*n - 1`` roots; the test checks the first 2, the middle and the last 2 of these ``2*n - 1`` extrema.
+    ``2*n - 1`` roots.
 
     The candidates of ``Si`` with a level below its limit ``pi/2`` are left out, because they have fewer roots.
     """
@@ -69,13 +69,14 @@ def test_every_wave_of_the_interval_crosses_the_level(formula_number, first_cres
         n = candidate.id.param_values[0]
         if formula_number == _SINE_INTEGRAL_NUMBER and candidate.id.param_values[1] < 0.0:
             continue
+        # n can be very large, so the test checks only the first 2, the middle and the last 2 extrema
         for i_extremum in {0.0, min(1.0, 2.0 * n - 2.0), n - 1.0, max(2.0 * n - 3.0, 0.0), 2.0 * n - 2.0}:
             # the crests have an even index, and the troughs an odd one
             sign = 1.0 - 2.0 * (i_extremum % 2.0)
-            assert sign * candidate.xc_fun(first_crest + i_extremum * math.pi, 0.0) > 0.0, (candidate.id, i_extremum)
+            assert sign * candidate.xc_fun(x_first_crest + i_extremum * math.pi, 0.0) > 0.0, (candidate.id, i_extremum)
 
 
-def _first_root_of_sine_integral_formula(c: float, n: float, d: float) -> float:
+def _compute_first_root_of_sine_integral_formula(c: float, n: float, d: float) -> float:
     """Return the root of ``Si(x - c) - (pi/2 + d)`` on the first rise of ``Si``, between 0 and its first crest."""
     with mpmath.workdps(30):
         root_at_c_0 = mpmath.findroot(
@@ -84,29 +85,29 @@ def _first_root_of_sine_integral_formula(c: float, n: float, d: float) -> float:
         return float(root_at_c_0 + c)
 
 
-def _first_root_of_cosine_integral_formula(c: float, n: float, a: float) -> float:
+def _compute_first_root_of_cosine_integral_formula(c: float, n: float, a: float) -> float:
     """Return the first root of ``Ci(x*exp(-c/n))``."""
     with mpmath.workdps(30):
         return float(mpmath.findroot(mpmath.ci, 0.6165) * mpmath.exp(mpmath.mpf(c) / n))
 
 
 @pytest.mark.parametrize(
-    "formula_number, first_root",
+    "formula_number, compute_first_root",
     [
-        pytest.param(_SINE_INTEGRAL_NUMBER, _first_root_of_sine_integral_formula, id="sine_integral"),
-        pytest.param(_COSINE_INTEGRAL_NUMBER, _first_root_of_cosine_integral_formula, id="cosine_integral"),
+        pytest.param(_SINE_INTEGRAL_NUMBER, _compute_first_root_of_sine_integral_formula, id="sine_integral"),
+        pytest.param(_COSINE_INTEGRAL_NUMBER, _compute_first_root_of_cosine_integral_formula, id="cosine_integral"),
     ],
 )
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.05])
-def test_formula_changes_sign_next_to_its_first_root(formula_number, first_root, c):
-    """At ``2^-44`` of the interval's width on each side of its first root, every candidate is negative on the left and
-    positive on the right."""
+def test_formula_changes_sign_next_to_its_first_root(formula_number, compute_first_root, c):
+    """Every candidate is negative just left of its first root and positive just right of it, at the distance that
+    `_LOG2_DISTANCE_FROM_ROOT` sets."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        root = first_root(c, *candidate.id.param_values)
+        root = compute_first_root(c, *candidate.id.param_values)
         distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
         assert candidate.xc_fun(root - distance, c) < 0.0, candidate.id
         assert candidate.xc_fun(root + distance, c) > 0.0, candidate.id
