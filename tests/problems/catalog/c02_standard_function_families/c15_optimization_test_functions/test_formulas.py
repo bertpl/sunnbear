@@ -42,9 +42,15 @@ def _mpmath_forrester_function(x: mpmath.mpf) -> mpmath.mpf:
     return (6 * x - 2) ** 2 * mpmath.sin(12 * x - 4)
 
 
+def _mpmath_levy_function(x: mpmath.mpf) -> mpmath.mpf:
+    """Return the Levy function in 1 dimension, as usually written."""
+    w = 1 + (x - 1) / 4
+    return mpmath.sin(mpmath.pi * w) ** 2 + (w - 1) ** 2 * (1 + mpmath.sin(2 * mpmath.pi * w) ** 2)
+
+
 # Each entry holds a formula's number, its function as usually written, a parameter tuple, and x-values at
 # ``c = 0``, to which the test adds c. The level 2^-60 is so low that f is close to the function itself, so the relative
-# tolerance checks the function's own precision next to its minimum at 0.
+# tolerance checks the function's own precision next to its minimum.
 _MPMATH_COMPARISON_CASES = [
     pytest.param(
         (2, 15, 1), _mpmath_ackley_function, (2.0**-60, 64.0), (1e-9, 1e-3, 0.3, 0.5, 7.7, 63.9), id="ackley_low_level"
@@ -58,6 +64,7 @@ _MPMATH_COMPARISON_CASES = [
     pytest.param(
         (2, 15, 6), _mpmath_forrester_function, (0.0, 0.1, 0.5), (0.1, 0.25, 0.333, 0.334, 0.5), id="forrester"
     ),
+    pytest.param((2, 15, 7), _mpmath_levy_function, (2.0**-60, 64.0), (1.0 + 2.0**-20, 1.4, 7.7, 64.0), id="levy"),
 ]
 
 
@@ -98,25 +105,28 @@ def test_schwefel_formula_agrees_with_the_function_of_a_scaled_x(c):
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-# Each entry holds a formula's number, its function as usually written, and an estimate of the formula's lowest root as
-# a function of a low level ``d``, from the slope or curvature at 0 of the function as usually written.
-_FUNCTIONS_WITH_MINIMUM_AT_0 = [
+# Each entry holds a formula's number, its function as usually written, and an estimate of the formula's lowest root on
+# the interval as a function of a low level ``d``, from the slope or curvature of the function as usually written at its
+# minimum, where it is 0.
+_FUNCTIONS_WITH_MINIMUM_VALUE_0 = [
     pytest.param((2, 15, 1), _mpmath_ackley_function, lambda d: d / 4, id="ackley"),
     pytest.param((2, 15, 3), _mpmath_griewank_function, lambda d: mpmath.sqrt(2 * d), id="griewank"),
     pytest.param(
         (2, 15, 5), _mpmath_rastrigin_function, lambda d: mpmath.sqrt(d / (1 + 20 * mpmath.pi**2)), id="rastrigin"
     ),
+    pytest.param((2, 15, 7), _mpmath_levy_function, lambda d: 1 + 4 * mpmath.sqrt(d / (1 + mpmath.pi**2)), id="levy"),
 ]
 
 
-@pytest.mark.parametrize("formula_number, mpmath_function, estimate_root", _FUNCTIONS_WITH_MINIMUM_AT_0)
+@pytest.mark.parametrize("formula_number, mpmath_function, estimate_root", _FUNCTIONS_WITH_MINIMUM_VALUE_0)
 @pytest.mark.parametrize("d", [2.0**-40, 2.0**-20, 2.0**-10])
 def test_formula_changes_sign_next_to_its_root_at_a_low_level(formula_number, mpmath_function, estimate_root, d):
     """The formula is negative at a relative distance of 1e-14 below its lowest root, and positive at the same distance
     above it.
 
     As usually written, the functions of Ackley, Griewank and Rastrigin subtract values far larger than such a level, so
-    in float64 their sign would be rounding noise there.
+    in float64 their sign would be rounding noise there. The Levy function as usually written rounds ``1 + (x - 1)/4``,
+    which loses digits of the distance from its minimum.
     """
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((d, 64.0))
@@ -173,6 +183,7 @@ _ROOT_COUNTS = [
     pytest.param((2, 15, 6), 0, 1, id="forrester_at_the_triple_root"),
     pytest.param((2, 15, 6), 1, 1, id="forrester_next_to_the_triple_root"),
     pytest.param((2, 15, 6), 2, 3, id="forrester_with_3_roots"),
+    pytest.param((2, 15, 7), 0, 1, id="levy_next_to_the_minimum"),
 ]
 
 
@@ -185,7 +196,7 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
 
     # --- act / assert -----------------
     for candidate in (formula.build_candidate(param_values) for param_values in valid_param_tuples):
-        # beyond x = 8, the trends of Ackley's and Rastrigin's functions lie far above these recipes' levels
+        # beyond x = 8, the trends of Ackley's, Rastrigin's and Levy's functions lie above these recipes' levels
         x_end = min(candidate.b, 8.0)
         n_steps = math.ceil(400 * (x_end - candidate.a))
         # the x-values lie halfway between the multiples of the step, so that none is a root at a round x-value

@@ -2,11 +2,12 @@
 
 - the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`, where ``c`` moves them and where the functions take
   no value 0; `follows_effect_of_c` cannot judge these 3, because they are constant between jumps;
-- the sign changes of `SawtoothWave` and `PulseWave`;
+- the sign changes of `SawtoothWave`, `PulseWave` and `RectifiedSineWave`;
 - `TriangleWave` against mpmath, its sign changes next to its roots, and its values at the floats around the 1st root;
 - the sum of `SquareWaveFourierPartialSum`, and its 1 root at ``d = 0``;
 - `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
   overflows;
+- `RectifiedSineWave` at the floats next to its 1st rising root;
 - the Bernstein form of `Smoothstep` against mpmath, and its symmetry.
 """
 
@@ -75,9 +76,10 @@ def _x_values_between_sign_changes_of_the_pulse_wave(candidate, n):
     return [candidate.a, *(k + offset for k in range(n) for offset in (0.5 * d, 0.5 * (1.0 + d))), candidate.b]
 
 
-# Each entry holds a formula's number, its number of sign changes at ``c = 0`` as a function of ``n``, and x-values
-# between each sign change and the next, as a function of the candidate and ``n``: the sawtooth's at each root plus and
-# minus 1/4, the pulse wave's in the middle of each high and low part.
+# Each entry holds a formula's number, its number of sign changes at ``c = 0`` as a function of its parameters, and
+# x-values between each sign change and the next, as a function of the candidate and ``n``: the sawtooth's at each root
+# plus and minus 1/4, the pulse wave's in the middle of each high and low part, and the rectified sine wave's at the
+# kinks and the crests.
 SIGN_CHANGES = [
     pytest.param(
         (2, 12, 3),
@@ -85,7 +87,13 @@ SIGN_CHANGES = [
         lambda candidate, n: [k + offset for k in range(-n, n + 1) for offset in (-0.25, 0.25)],
         id="sawtooth_wave",
     ),
-    pytest.param((2, 12, 4), lambda n: 2 * n + 1, _x_values_between_sign_changes_of_the_pulse_wave, id="pulse_wave"),
+    pytest.param((2, 12, 4), lambda n, d: 2 * n + 1, _x_values_between_sign_changes_of_the_pulse_wave, id="pulse_wave"),
+    pytest.param(
+        (2, 12, 6),
+        lambda w, n, d: 4 * n + 3 if w == 1.0 else 2 * n + 1,
+        lambda candidate, n: [0.5 * math.pi * k for k in range(-2, 4 * n + 2)],
+        id="rectified_sine_wave",
+    ),
 ]
 
 
@@ -94,20 +102,22 @@ def test_waves_change_sign_as_often_as_their_docstrings_say(
     formula_number, n_sign_changes, x_values_between_sign_changes
 ):
     """At ``c = 0``, `SawtoothWave` changes sign ``4*n + 1`` times, at its roots and its jumps, and `PulseWave` changes
-    sign ``2*n + 1`` times, at its jumps.
+    sign ``2*n + 1`` times, at its jumps. `RectifiedSineWave` changes sign at its roots: ``2*n + 1`` times in the
+    half-wave form, and ``4*n + 3`` times in the full-wave form.
 
     The test covers the candidates with ``n`` up to 64, which keeps it fast.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[0] <= 64]
+    i_n = formula.param_names.index("n")
+    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[i_n] <= 64]
 
     # --- act / assert -----------------
     for candidate in candidates:
-        n = int(candidate.id.param_values[0])
+        n = int(candidate.id.param_values[i_n])
         signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values_between_sign_changes(candidate, n)]
         n_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
-        assert n_changes == n_sign_changes(n), candidate.id
+        assert n_changes == n_sign_changes(*candidate.id.param_values), candidate.id
 
 
 # ==================================================================================================
@@ -170,6 +180,23 @@ def test_triangle_wave_is_0_on_at_most_1_float_at_its_first_root(d):
 
     # --- assert -----------------------
     assert n_zeros <= 1
+
+
+# ==================================================================================================
+#  Rectified sine wave
+# ==================================================================================================
+def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_root():
+    """At ``c = 0``, every candidate of `RectifiedSineWave` is negative 4 floats below its root ``asin(d)``, on the rise
+    of the hump right of 0, and positive 4 floats above it."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 12, 6))
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        _, _, d = candidate.id.param_values
+        root = math.asin(d)
+        assert candidate.xc_fun(math.nextafter(root, -math.inf, steps=4), 0.0) < 0.0, candidate.id
+        assert candidate.xc_fun(math.nextafter(root, math.inf, steps=4), 0.0) > 0.0, candidate.id
 
 
 # ==================================================================================================
