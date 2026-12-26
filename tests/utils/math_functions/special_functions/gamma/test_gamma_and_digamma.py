@@ -5,7 +5,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.utils.math_functions import gamma_function, gamma_function_difference
-from sunnbear._core.utils.math_functions.special_functions.gamma import gamma_and_digamma
+from sunnbear._core.utils.math_functions.special_functions.gamma import barnes_g_function, gamma_and_digamma
 
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 300
@@ -115,10 +115,11 @@ def test_gamma_function_difference_at_a_pole_or_overflow(u, r):
     [
         (gamma_and_digamma._HALF_LN_TWO_PI, lambda: mpmath.log(2 * mpmath.pi) / 2),
         (gamma_and_digamma._LN_PI, lambda: mpmath.log(mpmath.pi)),
+        (barnes_g_function._LN_GLAISHER, lambda: mpmath.log(mpmath.glaisher)),
     ],
 )
 def test_double_double_constants_are_mpmath_values(constant, compute_mpmath_value):
-    """Each double-double constant of the module is normalized, and within 2^-106 of mpmath's value, relatively."""
+    """Each double-double constant of the package is normalized, and within 2^-106 of mpmath's value, relatively."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
         exact = compute_mpmath_value()

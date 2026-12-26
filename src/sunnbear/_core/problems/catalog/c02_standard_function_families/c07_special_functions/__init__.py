@@ -1,8 +1,8 @@
 """This category holds the special functions of mathematical physics and analysis, 1 subcategory per kind of function.
 
 The special functions are those that the NIST Digital Library of Mathematical Functions (DLMF,
-https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and the sinc function with its
-related kernels.
+https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and some that it does not list: the
+sinc function with its related kernels, and Hadamard's gamma function, which belongs with the gamma function.
 
 Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are in the order of those chapters. The
 exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no
@@ -35,12 +35,21 @@ The formula of the Bessel function of the 2nd kind scales x too, by ``exp(-c/n)`
 interval, so that its pole at 0 never moves into the interval. It subtracts no level, so that its roots at ``c = 0`` are
 the zeros of ``Y_nu``, and its interval can hold many of them.
 
-The formulas of the Jacobi theta function and of the Clausen function shift x. Like the formula of the Bessel function
-of the 2nd kind, they subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its function,
-and its interval can hold many of them.
+These formulas shift x, and their level is not set by a root ``r``:
 
-The formula of Stirling's approximation shifts x, or stretches it about the end of the domain at 0, so that this end
-never moves into the interval.
+- the formulas of the digamma function, the Barnes G function, the Jacobi theta function and the Clausen function
+  subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its function, and its interval can
+  hold many of them;
+- the formula of the reciprocal gamma function subtracts a level that is a parameter of the formula and can be 0.
+
+Other formulas shift x, or stretch it about a point that stays in place:
+
+- the formula of Stirling's approximation stretches x about the end of the domain at 0, so that this end never moves
+  into the interval;
+- the formula of the log-gamma function stretches x about a pole next to the root, so that no pole moves toward the
+  root;
+- the formula of Hadamard's gamma function stretches x about the upper bound of the interval, so that the function does
+  not overflow there.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.
@@ -67,9 +76,9 @@ class SpecialFunctions(FormulaCategory):
     number = (2, 7)
     name = "Special functions"
     description = (
-        "Special functions of mathematical physics and analysis, as the NIST Digital Library of Mathematical "
-        "Functions defines them, most of them minus their value at the root, on an interval that holds, ends at or "
-        "lies next to a zero, an extremum, a steep step or a flat point of the function, lies next to a singularity "
-        "such as a pole, or lies where the function approaches a limit or grows exponentially, grouped by the kind of "
-        "function."
+        "Special functions of mathematical physics and analysis, nearly all as the NIST Digital Library of "
+        "Mathematical Functions defines them, most of them minus their value at the root, on an interval that holds, "
+        "ends at or lies next to a zero, an extremum, a steep step or a flat point of the function, lies next to a "
+        "singularity such as a pole, or lies where the function approaches a limit or grows exponentially, grouped by "
+        "the kind of function."
     )

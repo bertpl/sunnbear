@@ -14,30 +14,10 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import gamma_function_difference, offset_from_root
 
-# `EXTREMUM_LOCATIONS[n]` is the float64 nearest to the location of an extremum of the gamma function: at n = 0 its
-# minimum on x > 0, and for n >= 1 its extremum between the poles at -n and 1 - n. Each is the zero of the digamma
-# function psi = Gamma'/Gamma on that range, which mpmath's `findroot` of `digamma` gave at 40 digits.
-EXTREMUM_LOCATIONS = (
-    1.4616321449683622,
-    -0.5040830082644554,
-    -1.5734984731623904,
-    -2.6107208684441447,
-    -3.635293366436901,
-    -4.653237761743142,
-    -5.6671624415568855,
-    -6.678418213073427,
-    -7.687788325031626,
-    -8.695764163816401,
-    -9.702672540001863,
-    -10.708740838254144,
-    -11.714133061228955,
-    -12.718971025749207,
-    -13.723347457363827,
-    -14.727334416018529,
-    -15.730988906332882,
-)
-# `_LARGEST_UPPER_BOUND` lies just below 171.62, above which Gamma overflows float64.
-_LARGEST_UPPER_BOUND = 171.0
+from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS
+
+# `_HIGHEST_UPPER_BOUND` lies just below 171.62, above which Gamma overflows float64.
+_HIGHEST_UPPER_BOUND = 171.0
 
 
 class GammaFunction(Formula):
@@ -155,7 +135,7 @@ class GammaFunction(Formula):
         else:
             lower, upper = self.interval_bounds(n, d, width)
             if n == 0.0:
-                return lower > 0.0 and upper <= _LARGEST_UPPER_BOUND
+                return lower > 0.0 and upper <= _HIGHEST_UPPER_BOUND
             else:
                 return -n < lower and upper < 1.0 - n
 
