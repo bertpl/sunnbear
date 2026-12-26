@@ -15,7 +15,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Move "Split slope - linear" to the activation functions (cat. 2) as "Leaky ReLU", which changes the ids of its test problems and of those of 3 other formulas
 - Merge the subcategories of the zeta functions and the polylogarithm, which changes the ids of the test problems of the Riemann zeta function and the Clausen function
-- Reject test problems whose function values exceed 10^150 inside their interval
 - Renumber 7 formulas of the standard function families (cat. 2), which changes the ids of their test problems
 
 ### Deprecated
@@ -24,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Limit the function values of test problems to 10^150, which narrows the c-range of some test problems and removes others
+- Limit the function values of test problems to 10^150, at the bounds of their interval and inside it, which narrows the c-range of some test problems and removes others
 - Fix `LZ4` taking unnecessarily many function evaluations on functions with extremely small slopes
 
 ### Security
