@@ -22,6 +22,7 @@ from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.che
     calibrate_c_range,
 )
 from sunnbear._core.problems.core import CRange, ParamNotation
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 # The 2 c-values of this tuple set lie inside every c-range of these tests, except where a test chooses its own.
 _MC_TUPLES = MCTuples(u=[0.5, 0.5], v=[0.25, 0.75])
@@ -71,7 +72,7 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
 @pytest.mark.parametrize(
     "xc_fun, a, b, mc_tuples, reason_expected",
     [
-        # Step 1: f(a, 0) and f(b, 0) are not both finite and nonzero, with opposite signs.
+        # Step 1: f(a, 0) and f(b, 0) are not both within the limit and nonzero, with opposite signs.
         pytest.param(
             lambda x, c: x + 2.0, -1.0, 1.0, _MC_TUPLES, CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0, id="same_sign"
         ),
@@ -99,6 +100,14 @@ def test_the_c_range_ends_at_the_last_grid_value_where_an_endpoint_value_keeps_1
             _MC_TUPLES,
             CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
             id="complex_at_a",
+        ),
+        pytest.param(
+            lambda x, c: 1.01 * HIGHEST_ABS_FUNCTION_VALUE * x,
+            -1.0,
+            0.5,
+            _MC_TUPLES,
+            CALIBRATION_NO_FINITE_SIGN_CHANGE_AT_0,
+            id="beyond_the_limit_at_a",
         ),
         # Step 2: an endpoint value changes sign at abs(c) = 1e-10, below the first probe.
         pytest.param(
@@ -150,6 +159,29 @@ def test_calibration_rejects_a_candidate_with_the_reason_of_the_step_that_fails(
 
     # --- assert -----------------------
     assert result == reason_expected
+
+
+def test_the_c_range_ends_where_an_endpoint_value_reaches_the_limit():
+    """``f(1, c)`` grows as ``2^(1000*c)`` and ``f(-1, c)`` stays at -1, so on the positive side, only the limit on the
+    size of the endpoint values ends the c-range."""
+
+    # --- arrange ----------------------
+    def xc_fun(x: float, c: float) -> float:
+        if x < 0.0:
+            return x
+        else:
+            return 2.0 ** (1000.0 * c)
+
+    # The negative side is far narrower than the positive one, so only a v close to 0 maps to a negative c-value.
+    mc_tuples = MCTuples(u=[0.5, 0.5], v=[0.005, 0.75])
+
+    # --- act --------------------------
+    c_range = calibrate_c_range(xc_fun, -1.0, 1.0, mc_tuples=mc_tuples)
+
+    # --- assert -----------------------
+    grid_index_next = round(GRID_STEPS_PER_DOUBLING * math.log2(c_range.c_max)) + 1
+    assert xc_fun(1.0, c_range.c_max) <= HIGHEST_ABS_FUNCTION_VALUE
+    assert xc_fun(1.0, _abs_c_of_grid_index(grid_index_next)) > HIGHEST_ABS_FUNCTION_VALUE
 
 
 def test_the_wider_side_of_the_c_range_is_capped_at_2_to_the_max_log2_side_ratio_times_the_narrower_side():
@@ -251,11 +283,12 @@ def test_calibration_rejects_a_candidate_when_a_benchmark_c_value_closer_to_0_th
         pytest.param(2.0, EndpointValueRatios(ratio_at_a=3.0, ratio_at_b=-1.0), id="sign_change_at_b"),
         pytest.param(-3.0, EndpointValueRatios(ratio_at_a=-2.0, ratio_at_b=None), id="nan_at_b"),
         pytest.param(5.0, EndpointValueRatios(ratio_at_a=None, ratio_at_b=-4.0), id="raises_at_a"),
+        pytest.param(-7.0, EndpointValueRatios(ratio_at_a=-6.0, ratio_at_b=None), id="beyond_the_limit_at_b"),
     ],
 )
-def test_the_endpoint_value_ratios_are_none_only_at_a_bound_without_a_finite_value(c, ratios_expected):
-    """Each ratio divides the value at 1 bound by its value at ``c = 0``, and a bound where the function returns NaN or
-    raises has a ratio of None, while the other bound keeps its ratio."""
+def test_the_endpoint_value_ratios_are_none_only_at_a_bound_without_a_value_within_the_limit(c, ratios_expected):
+    """Each ratio divides the value at 1 bound by its value at ``c = 0``. A bound where the function returns NaN, raises
+    or exceeds the limit has a ratio of None, while the other bound keeps its ratio."""
 
     # --- arrange ----------------------
     def xc_fun(x: float, c: float) -> float:
@@ -263,6 +296,8 @@ def test_the_endpoint_value_ratios_are_none_only_at_a_bound_without_a_finite_val
             return math.nan
         elif c == 5.0 and x < 0.0:
             raise ValueError("math domain error")
+        elif c == -7.0 and x > 0.0:
+            return 1.01 * HIGHEST_ABS_FUNCTION_VALUE
         else:
             return x - c
 

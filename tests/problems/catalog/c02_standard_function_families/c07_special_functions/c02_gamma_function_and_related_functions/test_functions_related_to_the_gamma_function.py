@@ -10,13 +10,12 @@ import mpmath
 import numpy as np
 import pytest
 
-from sunnbear._core.benchmark.mc_tuples import MCTuplesSize, load_mc_tuples
-from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation import calibrate_c_range
 from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_functions import (
     c02_gamma_function_and_related_functions as gamma_category,
 )
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 from tests.utils.double_double.helpers import to_mpmath
@@ -32,9 +31,7 @@ _LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
 _BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
 _RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
 _HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
-# Some solvers square the function's values, so ``|f|`` must be at most the first value on the whole interval, and at
-# least the second at its bounds.
-_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# Some solvers square the function's values, so ``|f|`` must be at least this value at the interval's bounds.
 _LOWEST_ABS_VALUE_AT_BOUNDS = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
@@ -205,12 +202,15 @@ def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tup
     """Return the highest ``|f|`` on the interval and the lowest ``|f|`` at its bounds, over the calibrated c-range.
 
     The 2 values come from a dense grid of x and a coarse grid of ``c``, so an extreme between 2 grid values is missed.
-    The candidate's parameter values need not be valid for its formula.
+    The candidate's parameter values need not be valid for its formula. If the search for the c-range rejects the
+    candidate, the 2 values come from ``c = 0`` alone.
     """
     f, a, b = candidate.xc_fun, candidate.a, candidate.b
-    c_range = calibrate_c_range(f, a, b, mc_tuples=load_mc_tuples(max(MCTuplesSize)))
-    assert not isinstance(c_range, str), (candidate.id, c_range)
-    c_values = [float(c) for c in np.linspace(c_range.c_min, c_range.c_max, 5)]
+    c_range = c_range_or_rejection_reason(candidate)
+    if isinstance(c_range, str):
+        c_values = [0.0]
+    else:
+        c_values = [float(c) for c in np.linspace(c_range.c_min, c_range.c_max, 5)]
     highest_abs_value = max(abs(f(float(x), c)) for x in np.linspace(a, b, 101) for c in c_values)
     lowest_abs_value_at_bounds = min(abs(f(bound, c)) for bound in (a, b) for c in c_values)
     return highest_abs_value, lowest_abs_value_at_bounds
@@ -223,14 +223,14 @@ def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tup
 )
 def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
     """At each recipe's first, middle and last tuple, for every ``c`` of the c-range, ``|f|`` is at most
-    `_HIGHEST_ABS_FUNCTION_VALUE` on the interval, and at least `_LOWEST_ABS_VALUE_AT_BOUNDS` at its bounds."""
+    `HIGHEST_ABS_FUNCTION_VALUE` on the interval, and at least `_LOWEST_ABS_VALUE_AT_BOUNDS` at its bounds."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         highest_abs_value, lowest_abs_value_at_bounds = _extreme_abs_values_over_the_c_range(candidate)
-        assert highest_abs_value <= _HIGHEST_ABS_FUNCTION_VALUE, candidate.id
+        assert highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
         assert lowest_abs_value_at_bounds >= _LOWEST_ABS_VALUE_AT_BOUNDS, candidate.id
 
 
@@ -264,12 +264,6 @@ def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
             _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-160, 1.0, 1e3), id="reciprocal_gamma_function_with_too_low_level"
         ),
         pytest.param(
-            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (90.0, 1.0, 97.0), id="hadamards_gamma_function_below_limit_on_right"
-        ),
-        pytest.param(
-            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (90.0, 1.0, 97.1), id="hadamards_gamma_function_above_limit_on_right"
-        ),
-        pytest.param(
             _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-94.0, -200.0, 1.0), id="hadamards_gamma_function_with_valid_level"
         ),
         pytest.param(
@@ -295,5 +289,5 @@ def test_condition_on_the_size_of_the_values_agrees_with_a_dense_search(formula_
 
     # --- assert -----------------------
     assert is_valid == (
-        highest_abs_value <= _HIGHEST_ABS_FUNCTION_VALUE and lowest_abs_value_at_bounds >= _LOWEST_ABS_VALUE_AT_BOUNDS
+        highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE and lowest_abs_value_at_bounds >= _LOWEST_ABS_VALUE_AT_BOUNDS
     )

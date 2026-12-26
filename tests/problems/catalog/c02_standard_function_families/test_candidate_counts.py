@@ -1,8 +1,10 @@
 """Every formula of category 2 gives its expected number of candidates, each changing sign in its interval."""
 
+import math
+
 import pytest
 
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 
 # Each entry holds a formula's number and its number of candidates.
 #
@@ -86,13 +88,14 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
-# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 166 of the 400 tuples of its subset next to the pole, and
-#   233 of the 270 of its subset on the decay: those with the root inside the interval, and with values that a solver
-#   can square for every ``c`` of the benchmark.
+# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 311 of the 400 tuples of its subset next to the pole, and
+#   235 of the 270 of its subset on the decay: those with the root inside the interval, and with a level that is not too
+#   low for a solver to square.
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.7.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.7.4) keep the
 #   tuples whose interval holds the root: the 1st keeps 155 of 190 and 147 of 190, the 2nd 57 of 58 and 110 of 175.
-# - `RiemannZetaFunction` (2.7.10.1) keeps every tuple of its 6 recipes: 126 at the trivial zeros, 60 and 20 left of the
-#   pole, 45 and 25 right of it, and 45 on the approach of zeta to its limit 1.
+# - `RiemannZetaFunction` (2.7.10.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within the
+#   limit of 10^150, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of it, and 45 on
+#   the approach of zeta to its limit 1.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
 #   ones 2 more with the root right of the origin. The subsets share no tuple, because each holds the distance toward
 #   the origin either up to 1 or above it.
@@ -147,8 +150,6 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   189 of 190 above it.
 # - The recipes of a formula of science, engineering and finance (2.14) have no tuple in common, and the formula keeps
 #   every tuple, with these exceptions:
-#   - `DiodeInSeriesWithAResistor` (2.14.1): 173 of the 300 tuples of the forward direction, because the exponential of
-#     the others overflows;
 #   - `AnnuityValueAgainstTheInterestRate` (2.14.2): 398 of 400, those with the root inside the interval;
 #   - `BlackScholesPriceAgainstTheVolatility` (2.14.3): 383 of 400, those with the root inside the interval and an
 #     option price at the root that is not too low;
@@ -233,15 +234,15 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 5, 2), 24 + 85 + 212, id="airy_function_bi"),
     pytest.param((2, 7, 6, 1), 130 + 190 + 96, id="bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 2), 150 + 190, id="bessel_function_of_the_2nd_kind"),
-    pytest.param((2, 7, 6, 3), 207 + 192, id="modified_bessel_function_of_the_1st_kind"),
-    pytest.param((2, 7, 6, 4), 166 + 233, id="modified_bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 7, 6, 3), 207 + 198, id="modified_bessel_function_of_the_1st_kind"),
+    pytest.param((2, 7, 6, 4), 311 + 235, id="modified_bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 7, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 7, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 7, 3), 155 + 147, id="complete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 7, 4), 57 + 110, id="complete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 8, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
     pytest.param((2, 7, 9, 1), 90 + 70 + 90 + 90, id="jacobi_elliptic_function_sn"),
-    pytest.param((2, 7, 10, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
+    pytest.param((2, 7, 10, 1), 108 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
     pytest.param((2, 7, 10, 2), 200 + 170, id="polylogarithm"),
     pytest.param((2, 7, 10, 3), 170 + 170, id="clausen_function"),
     pytest.param((2, 8, 1, 1), 200 + 150, id="normal_density"),
@@ -316,7 +317,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 13, 4), 97 + 117, id="damped_oscillation"),
     pytest.param((2, 13, 5), 75 + 120 + 140 + 109, id="ricker_wavelet"),
     pytest.param((2, 13, 6), 172 + 189, id="morlet_wavelet"),
-    pytest.param((2, 14, 1), 173 + 100, id="diode_in_series_with_a_resistor"),
+    pytest.param((2, 14, 1), 300 + 100, id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
     pytest.param((2, 14, 4), 24 + 150 + 120 + 100, id="reduced_van_der_waals_isotherm"),
@@ -367,5 +368,20 @@ def test_every_formula_gives_its_number_of_candidates_with_opposite_signs_at_the
     # --- assert -----------------------
     assert len(candidates) == n_candidates
     for candidate in candidates:
-        value_at_a, value_at_b = candidate.xc_fun(candidate.a, 0.0), candidate.xc_fun(candidate.b, 0.0)
+        value_at_a, value_at_b = (_value_or_infinity(candidate, x) for x in (candidate.a, candidate.b))
         assert min(value_at_a, value_at_b) < 0.0 < max(value_at_a, value_at_b), candidate.id
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+def _value_or_infinity(candidate: CandidateTestProblem, x: float) -> float:
+    """Return the candidate's value at `x` and ``c = 0``, or infinity where it overflows.
+
+    A numba-compiled formula returns infinity there itself, while plain Python raises. Every formula of the category
+    that overflows is positive there.
+    """
+    try:
+        return candidate.xc_fun(x, 0.0)
+    except OverflowError:
+        return math.inf

@@ -188,6 +188,7 @@ from .distributions import (
     wrapped_cauchy_log_normalized_density,
 )
 from .elementary_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
     HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
     TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
@@ -280,6 +281,7 @@ from .special_functions import (
 )
 
 __all__ = [
+    "HIGHEST_ABS_FUNCTION_VALUE",
     "HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY",
     "HIGHEST_N_DECADES_OF_FUNCTION_VALUES",
     "HIGHEST_R_OF_AIRY_DIFFERENCE",

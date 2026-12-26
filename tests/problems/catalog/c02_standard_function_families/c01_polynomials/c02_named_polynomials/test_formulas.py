@@ -248,18 +248,18 @@ def test_the_lower_bound_of_an_even_degree_lies_between_the_2_lowest_zeros(alpha
 
 
 @pytest.mark.parametrize(
-    "formula_number, scipy_roots_fun, highest_valid_degree",
+    "formula_number, scipy_roots_fun, highest_checked_degree",
     [
-        pytest.param((2, 1, 2, 6), special.roots_hermite, f06_hermite_polynomial.HIGHEST_VALID_DEGREE, id="hermite"),
-        pytest.param((2, 1, 2, 7), special.roots_laguerre, f07_laguerre_polynomial.HIGHEST_VALID_DEGREE, id="laguerre"),
+        pytest.param((2, 1, 2, 6), special.roots_hermite, 512, id="hermite"),
+        pytest.param((2, 1, 2, 7), special.roots_laguerre, 256, id="laguerre"),
     ],
 )
-def test_the_interval_rule_holds_up_to_the_highest_valid_degree(formula_number, scipy_roots_fun, highest_valid_degree):
-    """Up to its highest valid degree, a formula's interval holds every zero that scipy gives, except the lowest zero of
-    an even degree, and its values at the bounds are finite."""
+def test_the_interval_rule_holds_up_to_high_degrees(formula_number, scipy_roots_fun, highest_checked_degree):
+    """Up to a degree far above that of any test problem, a formula's interval holds every zero that scipy gives, except
+    the lowest zero of an even degree, and its values at the bounds are finite."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    degrees = [2, 3, 4, 8, 16, 33, 64, 128, highest_valid_degree - 1, highest_valid_degree]
+    degrees = [2, 3, 4, 8, 16, 33, 64, 128, highest_checked_degree - 1, highest_checked_degree]
 
     # --- act / assert -----------------
     for n in degrees:

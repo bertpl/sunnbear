@@ -13,11 +13,6 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
 
-# With `w` and `d` at most at these values, ``abs(f)`` stays below 10^13 on the interval, because ``abs(u)`` is below 2
-# there.
-_HIGHEST_W = 100.0
-_HIGHEST_D = 1.0
-
 
 class SplitGrowingPower(Formula):
     """`SplitGrowingPower` is the `split_power` of ``u = x - c`` with growing powers, plus a tiny linear term.
@@ -136,7 +131,7 @@ class SplitGrowingPower(Formula):
 
     def is_param_tuple_valid(self, w: float, d: float, alpha: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < w <= _HIGHEST_W and 0.0 < d <= _HIGHEST_D and 0.0 < alpha <= 1.0
+        return w > 0.0 and d > 0.0 and 0.0 < alpha <= 1.0
 
     test_cases = (
         # at abs(u) = 1/2 and d = 1, v is ln(3)
@@ -175,9 +170,7 @@ class SplitGrowingPower(Formula):
             atol=0.0,
         ),
         FormulaTestCase.invalid(params={"w": 0.0, "d": 1.0, "alpha": 1.0}),  # a straight line
-        FormulaTestCase.invalid(params={"w": 200.0, "d": 1.0, "alpha": 1.0}),
         FormulaTestCase.invalid(params={"w": 1.0, "d": 0.0, "alpha": 1.0}),  # a straight line
-        FormulaTestCase.invalid(params={"w": 1.0, "d": 2.0, "alpha": 1.0}),
         FormulaTestCase.invalid(params={"w": 1.0, "d": 1.0, "alpha": 0.0}),  # straight left of the root
         FormulaTestCase.invalid(params={"w": 1.0, "d": 1.0, "alpha": 1.5}),  # a mirror image
         FormulaTestCase.interval_bounds(params={"w": 1.0, "d": 1.0, "alpha": 1.0}, expected=(-1.0, 1.0)),
@@ -226,7 +219,7 @@ class SplitGrowingPowerPresentation(FormulaPresentation, formula=SplitGrowingPow
         r"$\param{w}$.",
     )
     param_conditions = (
-        r"$0 < \param{w} \le 100$ and $0 < \param{d} \le 1$, so that $f$ stays far from overflow",
+        r"$\param{w} > 0$ and $\param{d} > 0$",
         r"$0 < \param{alpha} \le 1$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -16,9 +16,6 @@ from sunnbear._core.utils.math_functions import gamma_function_difference, offse
 
 from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS
 
-# `_HIGHEST_UPPER_BOUND` lies just below 171.62, above which Gamma overflows float64.
-_HIGHEST_UPPER_BOUND = 171.0
-
 
 class GammaFunction(Formula):
     """`GammaFunction` is ``Gamma(x - c) - Gamma(e_n + d)``, on an interval that has the extremum ``e_n`` as 1 bound.
@@ -34,8 +31,7 @@ class GammaFunction(Formula):
       ``e_n - width`` for ``d < 0``. A larger ``width`` takes the far bound further toward a pole, where the function
       rises as ``1/(x - pole)``, or toward a large ``x``, where it grows faster than any exponential.
 
-    A tuple is valid only when the interval holds the root and no pole, and its upper bound is at most 171, where
-    ``Gamma`` is still finite.
+    A tuple is valid only when the interval holds the root and no pole.
 
     ``c`` shifts x, so the root lies at ``x = e_n + d + c``.
 
@@ -135,7 +131,7 @@ class GammaFunction(Formula):
         else:
             lower, upper = self.interval_bounds(n, d, width)
             if n == 0.0:
-                return lower > 0.0 and upper <= _HIGHEST_UPPER_BOUND
+                return lower > 0.0
             else:
                 return -n < lower and upper < 1.0 - n
 
@@ -158,7 +154,6 @@ class GammaFunction(Formula):
         FormulaTestCase.invalid(params={"n": 0.0, "d": 0.5, "width": 0.5}),  # the root on the far bound
         FormulaTestCase.invalid(params={"n": 0.0, "d": 0.0, "width": 0.5}),
         FormulaTestCase.invalid(params={"n": 0.0, "d": -0.5, "width": 1.5}),  # the pole at 0 inside the interval
-        FormulaTestCase.invalid(params={"n": 0.0, "d": 1.0, "width": 175.0}),  # Gamma overflows at the upper bound
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.25, "width": 0.75}),  # the pole at 0 inside the interval
         FormulaTestCase.invalid(params={"n": 1.5, "d": 0.25, "width": 0.25}),
         FormulaTestCase.interval_bounds(
@@ -211,6 +206,6 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
     param_conditions = (
         r"$\param{n}$ is an integer from 0 to 16",
         r"$0 < |\param{d}| < \param{width}$",
-        r"the interval holds no pole of $\Gamma$, and its upper bound is at most 171",
+        r"the interval holds no pole of $\Gamma$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -12,10 +12,17 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
+    TINY_LINEAR_TERM_SLOPE,
+    signed_power,
+    tiny_linear_term,
+)
 
-# ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so f does not overflow at a power up to this value.
-_HIGHEST_POWER = 500.0
+# ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so ``abs(f)`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE`
+# at a power up to `_HIGHEST_POWER`, about 377. The formula limits ``abs(f)`` itself, because ``abs(h)`` is largest on a
+# tooth inside the interval, where the search for the c-range does not check it.
+_HIGHEST_POWER = math.log(HIGHEST_ABS_FUNCTION_VALUE) / math.log(2.5)
 
 
 class SawtoothPower(Formula):
@@ -111,7 +118,7 @@ class SawtoothPower(Formula):
         FormulaTestCase.invalid(params={"n": 0.0, "p": 2.0}),
         FormulaTestCase.invalid(params={"n": 1.5, "p": 2.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "p": 1.0}),  # not flat at the roots
-        FormulaTestCase.invalid(params={"n": 1.0, "p": 600.0}),
+        FormulaTestCase.invalid(params={"n": 1.0, "p": 400.0}),  # f can get too large on a tooth
         FormulaTestCase.interval_bounds(params={"n": 2.0, "p": 2.0}, expected=(-1.0, 1.0)),
     )
 
@@ -148,6 +155,8 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",
-        r"$1 < \param{p} \le 500$, so that the roots are flat and $f$ stays finite",
+        r"$\param{p} > 1$, so that the roots are flat",
+        r"$2.5^{\param{p}} \le 10^{150}$, so that $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some "
+        "solvers square the function's values",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the sawtooth along the y-axis before it is raised to the power.")

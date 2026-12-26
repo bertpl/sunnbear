@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `CandidateValidationSettings.max_abs_endpoint_value`, the largest magnitude of a valid test problem's function values at the bounds of its interval
+
 ### Changed
 
 - Move "Split slope - linear" to the activation functions (cat. 2) as "Leaky ReLU", which changes the ids of its test problems and of those of 3 other formulas
@@ -20,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 ### Fixed
+
+- Limit the function values of test problems to 10^150, which narrows the c-range of some test problems and removes others
 
 ### Security
 

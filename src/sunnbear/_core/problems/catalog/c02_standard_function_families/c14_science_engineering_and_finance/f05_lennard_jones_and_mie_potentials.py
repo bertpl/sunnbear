@@ -126,10 +126,9 @@ class LennardJonesAndMiePotentials(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if not (p >= 1.0 and p == math.floor(p) and 0.0 < a < b):
             return False
-        elif 2.0 * p * max(-math.log10(a), math.log10(b)) > HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` limits the size of 2 values here. The largest term, ``a^(-2*p)``,
-            # must not overflow. On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so
-            # ``b^(-2*p)`` must not underflow.
+        elif 2.0 * p * math.log10(b) > HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            # On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so ``b^(-2*p)`` must not
+            # underflow.
             return False
         else:
             return self._has_opposite_signs_at_bounds(p, d, a, b)
@@ -148,7 +147,7 @@ class LennardJonesAndMiePotentials(Formula):
         FormulaTestCase.invalid(params={"p": 2.5, "d": 0.0, "a": 0.5, "b": 4.0}),
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 0.0, "b": 4.0}),  # the pole on a bound
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 4.0, "b": 0.5}),
-        FormulaTestCase.invalid(params={"p": 200.0, "d": 0.0, "a": 0.1, "b": 4.0}),  # a^(-2*p) is 1e400
+        FormulaTestCase.invalid(params={"p": 400.0, "d": 0.0, "a": 0.1, "b": 2.0}),  # a^(-p) overflows
         FormulaTestCase.invalid(params={"p": 32.0, "d": 0.0, "a": 0.5, "b": 1e5}),  # b^(-p) is 1e-160
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 2.0, "b": 4.0}),  # f is negative at both bounds
         FormulaTestCase.invalid(params={"p": 2.0, "d": -0.125, "a": 0.5, "b": 100.0}),  # 2 roots, around the well
@@ -204,7 +203,6 @@ class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=Lenn
     param_conditions = (
         r"$\param{p}$ is an integer of at least 1",
         r"$0 < \param{a} < \param{b}$",
-        r"$\param{a}^{-2 \param{p}} \le 10^{300}$, so that no value overflows",
         r"$\param{b}^{-\param{p}} \ge 10^{-150}$",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
     )

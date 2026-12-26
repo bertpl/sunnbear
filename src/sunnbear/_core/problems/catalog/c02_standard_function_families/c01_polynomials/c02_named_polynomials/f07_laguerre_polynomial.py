@@ -7,8 +7,6 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
-# Above this degree the value at the upper bound of the interval overflows.
-HIGHEST_VALID_DEGREE = 256
 # The sweep ends at the highest degree within the category's limit on the range of values, `VALUE_RANGE_EXPONENT_LIMIT`.
 HIGHEST_SWEPT_DEGREE = 23
 
@@ -16,7 +14,7 @@ HIGHEST_SWEPT_DEGREE = 23
 class LaguerrePolynomial(Formula):
     """`LaguerrePolynomial` is ``L_n(x - c)``, with ``L_n`` the Laguerre polynomial.
 
-    ``n`` is the degree, an integer from 2 to `HIGHEST_VALID_DEGREE`. The function has ``n`` zeros in its interval for
+    ``n`` is the degree, an integer of at least 2. The function has ``n`` zeros in its interval for
     an odd ``n``, and ``n - 1`` for an even ``n``.
 
     The zeros lie between 0 and ``4*n + 2``, and the 2 ends of that interval are unlike each other:
@@ -70,7 +68,7 @@ class LaguerrePolynomial(Formula):
         McMahon's approximation puts the midpoint of ``j_1`` and ``j_2`` at ``1.25*pi``, so the lower bound is
         ``(1.25*pi)^2/(4*n + 2)``.
 
-        That rule is an approximation; the tests check it at sampled degrees up to `HIGHEST_VALID_DEGREE`.
+        That rule is an approximation; the tests check it at sampled degrees up to 256.
         """
         upper_bound = 4.0 * n + 2.0
         if int(n) % 2 == 1:
@@ -89,10 +87,7 @@ class LaguerrePolynomial(Formula):
 
     def is_param_tuple_valid(self, n: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_degree(n):
-            return False
-        else:
-            return n <= HIGHEST_VALID_DEGREE
+        return is_valid_degree(n)
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=-0.5),  # L_2(u) = (u^2 - 4*u + 2)/2
@@ -100,7 +95,6 @@ class LaguerrePolynomial(Formula):
         FormulaTestCase.value(params={"n": 3.0}, x=0.0, c=0.0, expected=1.0),  # L_n(0) = 1
         FormulaTestCase.invalid(params={"n": 2.5}),  # degree that is not an integer
         FormulaTestCase.invalid(params={"n": 1.0}),  # degree 1, a straight line
-        FormulaTestCase.invalid(params={"n": 257.0}),  # degree above the highest one
         FormulaTestCase.interval_bounds(params={"n": 3.0}, expected=(0.0, 14.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0}, expected=((1.25 * math.pi) ** 2 / 10.0, 10.0)),
     )
@@ -119,5 +113,5 @@ class LaguerrePolynomialPresentation(FormulaPresentation, formula=LaguerrePolyno
     )
     summary = "The Laguerre polynomial, whose lowest roots lie close together and whose highest roots lie far apart."
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (r"$\param{n}$ is an integer from 2 to 256",)
+    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

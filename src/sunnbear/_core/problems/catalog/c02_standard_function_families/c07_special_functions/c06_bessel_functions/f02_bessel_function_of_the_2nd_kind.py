@@ -11,15 +11,12 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, bessel_yv, bessel_yv_zero
+from sunnbear._core.utils.math_functions import bessel_yv, bessel_yv_zero
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_yv` is verified; above it, `bessel_yv` returns NaN.
 _HIGHEST_ORDER = 20.0
 # `_HIGHEST_N_CRESTS` keeps x below 1e12, up to which `bessel_yv` is verified.
 _HIGHEST_N_CRESTS = 2.0**36
-# `_HIGHEST_ABS_FUNCTION_VALUE` is the square root of ``10^HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, because some solvers
-# square the function's values.
-_HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class BesselFunctionOfTheSecondKind(Formula):
@@ -101,14 +98,7 @@ class BesselFunctionOfTheSecondKind(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         is_order_valid = 0.0 <= nu <= _HIGHEST_ORDER
         is_n_valid = 1.0 <= n <= _HIGHEST_N_CRESTS and n == math.floor(n)
-        if not (is_order_valid and is_n_valid and 0.0 < a < bessel_yv_zero(nu, 1.0)):
-            return False
-        else:
-            # the c-range ends where the last zero in the interval reaches the upper bound, so the factor on x is at
-            # least `lowest_scale`
-            _, b = self.interval_bounds(nu, n, a)
-            lowest_scale = bessel_yv_zero(nu, 2.0 * n - 1.0) / b
-            return bessel_yv(nu, a * lowest_scale) >= -_HIGHEST_ABS_FUNCTION_VALUE
+        return is_order_valid and is_n_valid and 0.0 < a < bessel_yv_zero(nu, 1.0)
 
     test_cases = (
         # Y_(1/2)(x) = -sqrt(2/(pi*x))*cos(x), whose zeros are the odd multiples of pi/2
@@ -131,9 +121,6 @@ class BesselFunctionOfTheSecondKind(Formula):
         FormulaTestCase.invalid(params={"nu": 0.5, "n": 2.0**37, "a": 0.25}),
         FormulaTestCase.invalid(params={"nu": 0.5, "n": 1.0, "a": 0.0}),  # the lower bound on the pole
         FormulaTestCase.invalid(params={"nu": 0.5, "n": 1.0, "a": 2.0}),  # the lower bound right of the 1st zero
-        FormulaTestCase.invalid(
-            params={"nu": 20.0, "n": 1.0, "a": 2.0**-30}
-        ),  # the function too large next to the pole
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "n": 1.0, "a": 0.25}, expected=(0.25, math.pi)),
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "n": 4.0, "a": 0.25}, expected=(0.25, 7.0 * math.pi)),
     )
@@ -180,7 +167,5 @@ class BesselFunctionOfTheSecondKindPresentation(FormulaPresentation, formula=Bes
         r"$0 \le \param{nu} \le 20$",
         r"$\param{n}$ is an integer from 1 to $2^{36}$",
         r"$0 < \param{a} < y_{\param{nu},1}$, so that the lower bound lies between the pole and the first zero",
-        r"$|f|$ stays at or below $10^{150}$ at the lower bound for every $\c$, because some solvers square the "
-        "function's values",
     )
     effect_of_c = ScalesX()
