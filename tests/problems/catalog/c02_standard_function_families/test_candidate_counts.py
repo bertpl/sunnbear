@@ -59,6 +59,9 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `NormalizedSincFunction` (2.7.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of
 #   the zeros, and 75 next to the maximum; 8 of the 120 lie at ``d = 0``, the same tuples as 8 of the zeros, so they
 #   count once.
+# - `DirichletKernel` (2.7.1.2) keeps the tuples whose kernel lies below the level at the upper bound, where the kernel
+#   is ``1/n`` or ``-1/n``: 45 of 185 at its zeros, 129 of 130 on 1 peak, 179 of 181 across many peaks, and 86 of 150
+#   among the small waves.
 # - `GammaFunction` (2.7.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
 # - `DigammaFunction` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper
@@ -199,6 +202,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 6, 6), 150, id="inverse_hyperbolic_cosine"),
     pytest.param((2, 6, 7), 141, id="inverse_hyperbolic_tangent"),
     pytest.param((2, 7, 1, 1), 12 + 120 - 8 + 75, id="normalized_sinc_function"),
+    pytest.param((2, 7, 1, 2), 45 + 129 + 179 + 86, id="dirichlet_kernel"),
     pytest.param((2, 7, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 7, 2, 2), 150 + 102, id="stirlings_approximation"),
     pytest.param((2, 7, 2, 3), 150 + 78 + 143, id="digamma_function"),
@@ -227,6 +231,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 8, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
     pytest.param((2, 7, 9, 1), 90 + 70 + 90 + 90, id="jacobi_elliptic_function_sn"),
     pytest.param((2, 7, 10, 1), 126 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
+    pytest.param((2, 7, 10, 2), 200 + 170, id="polylogarithm"),
     pytest.param((2, 7, 10, 3), 170 + 170, id="clausen_function"),
     pytest.param((2, 8, 1, 1), 200 + 150, id="normal_density"),
     pytest.param((2, 8, 1, 2), 200 + 90, id="student_s_t_density"),

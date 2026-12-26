@@ -43,7 +43,8 @@ These formulas shift x, and their level is not set by a root ``r``:
 - the formulas of the digamma function, the Barnes G function, the Jacobi theta function, the Jacobi elliptic function
   sn and the Clausen function subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its
   function, and its interval can hold many of them;
-- the formula of the reciprocal gamma function subtracts a level that is a parameter of the formula and can be 0;
+- the formulas of the reciprocal gamma function and the Dirichlet kernel subtract a level that is a parameter of the
+  formula and can be 0, and their intervals can hold many roots;
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
@@ -57,8 +58,9 @@ Other formulas shift x, or stretch it about a point that stays in place:
   not overflow there;
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
-- the formulas of the complete elliptic integrals stretch x about the end of the domain at 1, so that this end never
-  moves into the interval.
+- the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
+  that this end never moves into the interval; the formula of the polylogarithm subtracts no level, because its root is
+  the zero of the polylogarithm at 0.
 
 The formulas have no scale parameter, because the benchmark's ``xtol`` is a fixed fraction of the interval's width:
 scaling ``F`` along x, with its interval, gives the same test problem.
