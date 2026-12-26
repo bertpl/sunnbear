@@ -17,6 +17,8 @@ jobs:
     # The exception is PyYAML, which pre-commit pulls in: no PyYAML release ships a 3.15 wheel, so both
     # 3.15 entries build it from source.
     runs-on: ubuntu-24.04-arm
+    # Every job in every workflow has this limit, because GitHub otherwise lets a job that hangs run for 6 hours.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -58,6 +60,7 @@ jobs:
     # skip — GitHub doesn't reliably propagate a cancelled job through needs.
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Require every matrix combo to have succeeded
         if: needs.core.result != 'success'
