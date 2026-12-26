@@ -1,7 +1,7 @@
 """The formulas of the functions related to the gamma function agree with mpmath, keep their precision next to their
 root, and are finite at their poles.
 
-`test_formulas.py` and `test_stirlings_approximation.py` test the category's 2 other formulas.
+`test_formulas.py` and `test_stirlings_approximation.py` test the category's other formulas.
 """
 
 import math
@@ -16,12 +16,11 @@ from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
-from tests.utils.math_functions.special_functions.gamma.mpmath_references import (
-    mpmath_hadamard_gamma_function,
-    mpmath_log_abs_gamma,
+from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
+    mpmath_hadamards_gamma_function,
 )
 
-_EXTREMUM_LOCATIONS = gamma_category.gamma_function_extrema_and_poles.EXTREMUM_LOCATIONS
+_EXTREMUM_LOCATIONS = gamma_category.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
 _DIGAMMA_NUMBER = (2, 7, 2, 3)
 _LOG_GAMMA_NUMBER = (2, 7, 2, 4)
 _BARNES_G_NUMBER = (2, 7, 2, 5)
@@ -36,7 +35,7 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 #  Agreement with mpmath
 # ==================================================================================================
 def _pole_offset() -> mpmath.mpf:
-    """Return the distance by which the formulas with poles move them right."""
+    """Return the offset of the formulas' poles from the integers."""
     return mpmath.mpf(2) ** -60 + mpmath.mpf(2) ** -120
 
 
@@ -49,11 +48,11 @@ def _log_gamma_reference(x: float, c: float, n: float, _m: float, d: float, _wid
     """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``y`` stretched about the poles at ``-n`` and ``1 - n``."""
     r = _EXTREMUM_LOCATIONS[int(n)] + d
     if n == 0.0:
-        distance_between_poles = math.inf
+        upper_end = math.inf
     else:
-        distance_between_poles = 1.0
-    y = mpmath_shifted_or_stretched_position(x + n, c, r + n, distance_between_poles) - n
-    return mpmath_log_abs_gamma(y - _pole_offset()) - mpmath_log_abs_gamma(r - _pole_offset())
+        upper_end = 1.0
+    y = mpmath_shifted_or_stretched_position(x + n, c, r + n, upper_end) - n
+    return mpmath.re(mpmath.loggamma(y - _pole_offset())) - mpmath.re(mpmath.loggamma(r - _pole_offset()))
 
 
 def _barnes_g_reference(x: float, c: float, *_: float) -> mpmath.mpf:
@@ -73,7 +72,7 @@ def _hadamards_gamma_reference(x: float, c: float, r: float, _a: float, b: float
         y = b - (b - x) * (b - r) / (b - r - c)
     else:
         y = x - c
-    return mpmath_hadamard_gamma_function(y) - mpmath_hadamard_gamma_function(r)
+    return mpmath_hadamards_gamma_function(y) - mpmath_hadamards_gamma_function(r)
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
@@ -106,22 +105,12 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-def _root_of_log_gamma(n: float, _m: float, d: float, _width: float) -> float:
-    """Return the root of the log-gamma formula at ``c = 0``."""
-    return _EXTREMUM_LOCATIONS[int(n)] + d
-
-
-def _root_of_hadamards_gamma(r: float, _a: float, _b: float) -> float:
-    """Return the root of the formula of Hadamard's gamma function at ``c = 0``."""
-    return r
-
-
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 @pytest.mark.parametrize(
     "formula_number, root_of",
     [
-        pytest.param(_LOG_GAMMA_NUMBER, _root_of_log_gamma, id="log_gamma"),
-        pytest.param(_HADAMARDS_GAMMA_NUMBER, _root_of_hadamards_gamma, id="hadamards_gamma"),
+        pytest.param(_LOG_GAMMA_NUMBER, lambda n, _m, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d, id="log_gamma"),
+        pytest.param(_HADAMARDS_GAMMA_NUMBER, lambda r, _a, _b: r, id="hadamards_gamma"),
     ],
 )
 def test_formula_changes_sign_next_to_its_root(formula_number, root_of, c):
@@ -142,7 +131,9 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_of, c):
         assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
 
 
-@pytest.mark.parametrize("formula_number", [_BARNES_G_NUMBER, _RECIPROCAL_GAMMA_NUMBER], ids=["barnes_g", "1/gamma"])
+@pytest.mark.parametrize(
+    "formula_number", [_BARNES_G_NUMBER, _RECIPROCAL_GAMMA_NUMBER], ids=["barnes_g", "reciprocal_gamma"]
+)
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, c):
     """At the floats next to ``c - k``, the zeros of ``G`` and of ``1/Gamma`` shifted by ``c``, each formula is within
@@ -167,7 +158,11 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
 # ==================================================================================================
 @pytest.mark.parametrize("formula_number", [_DIGAMMA_NUMBER, _LOG_GAMMA_NUMBER], ids=["digamma", "log_gamma"])
 def test_formula_is_finite_at_its_poles(formula_number):
-    """At and next to every pole in its interval, every candidate is finite, and at most 2^121 in magnitude."""
+    """At and next to every pole in its interval, every candidate is finite, and at most 2^121 in magnitude.
+
+    The bound is 2^121, because a float64 lies at least about 2^-120 from each moved pole, and ``|psi|`` is about 1
+    divided by that distance there.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-60, 2.0**-52, 2.0**-40))]
@@ -183,7 +178,7 @@ def test_formula_is_finite_at_its_poles(formula_number):
 
 def test_values_stay_small_enough_to_be_squared():
     """The highest wave and the lowest tail of ``1/Gamma``, and the highest value and the lowest level of Hadamard's
-    gamma function, stay within half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` decades of 1.
+    gamma function, differ from 1 by at most half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` decades.
 
     In the formula of ``1/Gamma``, ``c`` moves ``x - c`` out of the interval by at most 1. In that of Hadamard's gamma
     function, ``c`` never moves ``y`` above the upper bound.
@@ -199,8 +194,8 @@ def test_values_stay_small_enough_to_be_squared():
     values = [
         mpmath.gamma(1.0 - lowest_x) / mpmath.pi,
         mpmath.rgamma(highest_x),
-        mpmath_hadamard_gamma_function(mpmath.mpf(hadamards_gamma._HIGHEST_UPPER_BOUND)),
-        mpmath_hadamard_gamma_function(mpmath.mpf(hadamards_gamma._LOWEST_ROOT) - 0.001),
+        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma._HIGHEST_UPPER_BOUND)),
+        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma._LOWEST_ROOT) - 0.001),
     ]
 
     # --- assert -----------------------

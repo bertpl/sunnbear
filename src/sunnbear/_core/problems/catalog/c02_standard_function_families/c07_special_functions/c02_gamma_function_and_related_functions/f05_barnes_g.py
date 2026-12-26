@@ -22,8 +22,8 @@ _HIGHEST_UPPER_BOUND = 20.0
 class BarnesG(Formula):
     """`BarnesG` is ``G(x - c)`` on ``[-n - d1, -n + d2]``, with ``G`` the Barnes G function.
 
-    The Barnes G function has no poles, and ``G(x + 1) = Gamma(x)*G(x)``. It is a product of factorials at a positive
-    integer, and grows even faster than the gamma function.
+    The Barnes G function has no poles, and ``G(x + 1) = Gamma(x)*G(x)``. At a positive integer, its value is a product
+    of factorials. It grows even faster than the gamma function.
 
     ``G`` has a zero at 0 and at each negative integer. The zero at ``-n`` has the order ``n + 1``, so each next zero
     to the left is flatter. ``G`` changes its sign only at the zeros of an odd order, where ``n`` is even.
@@ -31,7 +31,7 @@ class BarnesG(Formula):
     - ``n`` picks the leftmost zero in the interval, ``-n``.
     - ``d1`` is the distance from that zero to the lower bound. It is below 1, so that no zero further left lies in the
       interval.
-    - ``d2`` is the distance from that zero to the upper bound. Above 1, the interval holds more zeros.
+    - ``d2`` is the distance from that zero to the upper bound. If ``d2 > 1``, the interval holds more zeros.
 
     A tuple is valid only when the function has opposite signs at both bounds.
 
@@ -60,10 +60,10 @@ class BarnesG(Formula):
         """Return 2 recipes: 1 flat root, and several roots.
 
         - 1 flat root: the even ``n`` from 2 to 14, with ``d1`` and ``d2`` from 0.05 to 0.95. The difficulty rises with
-          ``n`` in steps, and hardly beyond ``n = 10``.
+          ``n`` in steps, but hardly rises beyond ``n = 10``.
         - Several roots: ``n`` from 0 to 14, with ``d1`` from 0.05 to 0.95 and ``d2`` from 1 to 34. The test problems
-          fill the difficulties between those steps, so the recipe has more tuples than the first. In the invalid
-          tuples, the function has the same sign at both bounds, or the upper bound lies above 20.
+          also have difficulties between the steps of the first recipe, so this recipe has more tuples. In the invalid
+          tuples, the function has the same sign at both bounds, or the upper bound lies above `_HIGHEST_UPPER_BOUND`.
         """
         return (
             ParamSubsetGrid(
@@ -86,8 +86,8 @@ class BarnesG(Formula):
                 ),
                 n_tuples=650,
                 summary=(
-                    "The interval holds 1 or more roots, which range from the single root at 0 to very flat ones far "
-                    "to the left, and it may reach far into the fast growth."
+                    "The interval holds 1 or more roots, which range from the simple root at 0 to very flat ones far "
+                    "to the left, and it may end where the function grows extremely fast."
                 ),
             ),
         )
@@ -98,8 +98,10 @@ class BarnesG(Formula):
             return False
         else:
             a, b = self.interval_bounds(n, d1, d2)
-            are_bounds_valid = a >= _LOWEST_LOWER_BOUND and b <= _HIGHEST_UPPER_BOUND
-            return are_bounds_valid and self._has_opposite_signs_at_bounds(n, d1, d2)
+            if a >= _LOWEST_LOWER_BOUND and b <= _HIGHEST_UPPER_BOUND:
+                return self._has_opposite_signs_at_bounds(n, d1, d2)
+            else:
+                return False
 
     test_cases = (
         FormulaTestCase.value(params={"n": 0.0, "d1": 0.5, "d2": 8.0}, x=0.0, c=0.0, expected=0.0),
@@ -147,7 +149,9 @@ class BarnesGPresentation(FormulaPresentation, formula=BarnesG):
         ParamPresentation(
             "d2",
             latex_symbol="d_2",
-            meaning="The distance from that root to the upper bound. Above 1, the interval holds more roots.",
+            meaning=(
+                r"The distance from that root to the upper bound. If $\param{d2} > 1$, the interval holds more roots."
+            ),
         ),
     )
     expression = r"G(\x - \c)"
@@ -159,7 +163,7 @@ class BarnesGPresentation(FormulaPresentation, formula=BarnesG):
     notes = (
         r"$G$ is the function without poles that has $G(\x + 1) = \Gamma(\x) G(\x)$ and $G(1) = 1$. At an integer "
         r"$k > 1$, it is the product of the factorials from $1!$ to $(k - 2)!$.",
-        r"The root at 0 is a single root, the one at $-1$ a double root, the one at $-2$ a triple root, and so on. The "
+        r"The root at 0 is a simple root, the one at $-1$ a double root, the one at $-2$ a triple root, and so on. The "
         "function changes sign only at the roots of an odd order.",
         r"$\c$ shifts the curve along $\x$, so every root moves by $\c$ and stays the same point of the curve.",
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, so that $f$ keeps full precision next to every root.",

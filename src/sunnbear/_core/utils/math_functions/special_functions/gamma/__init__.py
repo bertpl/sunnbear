@@ -14,14 +14,14 @@ from .gamma_and_digamma import (
     gamma_function_difference,
     reciprocal_gamma_of_sum,
 )
-from .hadamard_gamma_function import dd_hadamard_gamma_function
+from .hadamards_gamma_function import dd_hadamards_gamma_function
 
 __all__ = [
     "approximate_digamma",
     "dd_barnes_g_function",
     "dd_digamma",
     "dd_gamma_function",
-    "dd_hadamard_gamma_function",
+    "dd_hadamards_gamma_function",
     "dd_log_abs_gamma",
     "dd_reciprocal_gamma",
     "gamma_function",

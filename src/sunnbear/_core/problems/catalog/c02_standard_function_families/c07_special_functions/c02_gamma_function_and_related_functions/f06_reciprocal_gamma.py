@@ -14,10 +14,12 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import dd_reciprocal_gamma
 
-# Between these bounds, the waves of ``1/Gamma`` are no higher than 10^150, and its tail no lower than 10^-150, because
-# some solvers square the function's values: 150 is half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`. Both values hold for
-# every ``c`` of the c-range, which moves ``x - c`` out of the interval by at most 1. The tail has no limit for a level
-# other than 0, because the function then approaches minus the level.
+# Some solvers square the function's values, so these bounds keep the magnitude of ``1/Gamma`` at most 10^150 left of 0,
+# where it oscillates, and at least 10^-150 far right of 0, where it falls to 0: 150 is half of
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+#
+# The bounds leave room for the c-range, which moves ``x - c`` out of the interval by at most 1. The upper bound is
+# restricted only at level 0: at another level, the function approaches minus the level, not 0.
 _LOWEST_LOWER_BOUND = -95.0
 _HIGHEST_UPPER_BOUND_AT_LEVEL_0 = 96.0
 
@@ -29,8 +31,8 @@ class ReciprocalGamma(Formula):
     grow faster than any exponential to the left. Right of 0, it rises to a hump of 1.13 at 1.46, and then falls to 0
     faster than any exponential.
 
-    - ``d`` is the level. At 0, the roots are the zeros of ``1/Gamma``. A small positive level puts the root on the
-      tail right of the hump, and a high one cuts only the waves that are higher than it.
+    - ``d`` is the level. If ``d = 0``, the roots are the zeros of ``1/Gamma``. At a small positive level, the root lies
+      on the tail right of the hump. A high level crosses only the waves that are higher than the level.
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds.
@@ -73,8 +75,8 @@ class ReciprocalGamma(Formula):
                 ),
                 n_tuples=60,
                 summary=(
-                    "The interval holds only the root at 0, and reaches up to far into the tail, where the function "
-                    "falls to 0 extremely fast. The further it reaches, the harder the test problems."
+                    "The interval holds only the root at 0, and can end far out on the tail, where the function falls "
+                    "to 0 extremely fast. The further right it ends, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -94,8 +96,8 @@ class ReciprocalGamma(Formula):
                 ),
                 n_tuples=165,
                 summary=(
-                    "The level lies above 0, up to extremely close to it, so the root lies on the tail, where the "
-                    "function gets nearly flat. The wider the interval, the harder the test problems."
+                    "The level lies above 0, in some test problems extremely close to 0, so the root lies on the "
+                    "tail, where the function gets nearly flat. The wider the interval, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -106,8 +108,9 @@ class ReciprocalGamma(Formula):
                 ),
                 n_tuples=400,
                 summary=(
-                    "The level cuts only the waves that are higher than it, far to the left, and the rest of the "
-                    "interval is nearly flat beside them. The wider the interval, the harder the test problems."
+                    "The level lies below only the highest waves, far to the left. Compared with those waves, the "
+                    "function is nearly flat on the rest of the interval. The wider the interval, the harder the test "
+                    "problems."
                 ),
             ),
         )
@@ -150,8 +153,8 @@ class ReciprocalGammaPresentation(FormulaPresentation, formula=ReciprocalGamma):
             "d",
             latex_symbol="d",
             meaning=(
-                r"The level. At 0, the roots are those of $\frac{1}{\Gamma}$ itself, at 0 and at every negative "
-                "integer."
+                r"The level. If $\param{d} = 0$, the roots are those of $\frac{1}{\Gamma}$ itself, at 0 and at every "
+                "negative integer."
             ),
         ),
         ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
@@ -160,9 +163,9 @@ class ReciprocalGammaPresentation(FormulaPresentation, formula=ReciprocalGamma):
     expression = r"\frac{1}{\Gamma(\x - \c)} - \param{d}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        "1 divided by the gamma function, minus a level. It has no poles: where the gamma function has one, it is 0 "
-        "before the level is subtracted. Its waves grow extremely fast to the left, and right of a hump, it falls "
-        "faster than any exponential to a flat tail."
+        "The reciprocal of the gamma function, minus a level. It has no poles: where the gamma function has a pole, "
+        "the reciprocal is 0. Its waves grow extremely fast to the left. Right of a hump, the function falls faster "
+        "than any exponential to a flat tail."
     )
     notes = (
         r"$\c$ shifts the curve along $\x$, so every root moves by $\c$ and stays the same point of the curve.",

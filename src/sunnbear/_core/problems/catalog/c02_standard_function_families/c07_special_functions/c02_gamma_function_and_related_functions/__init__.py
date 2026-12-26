@@ -25,6 +25,6 @@ class GammaFunctionAndRelatedFunctions(FormulaCategory):
         r"factorial grows as fast as $\Gamma$, and has neither poles nor extrema. The digamma function "
         r"$\frac{\Gamma'}{\Gamma}$ and the logarithm of $|\Gamma|$ have the poles of $\Gamma$ and grow slowly for a "
         r"large $\x$. The Barnes G function, the reciprocal $\frac{1}{\Gamma}$ and Hadamard's gamma function have no "
-        r"poles: the first 2 have a zero at each integer $\x \le 0$, and Hadamard's gamma function is positive "
-        "everywhere."
+        r"poles: the Barnes G function and the reciprocal have a zero at each integer $\x \le 0$, and Hadamard's gamma "
+        "function is positive everywhere."
     )

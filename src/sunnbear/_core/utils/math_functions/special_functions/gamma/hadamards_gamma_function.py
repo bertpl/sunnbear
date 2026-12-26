@@ -19,26 +19,28 @@ from sunnbear._core.utils.double_double import (
 
 from .gamma_and_digamma import dd_digamma, dd_gamma_function, dd_reciprocal_gamma
 
-# From `_GAMMA_FORM_MIN_X` on, `dd_hadamard_gamma_function` uses the form with ``Gamma(x)``.
+# From `_GAMMA_FORM_MIN_X` on, `dd_hadamards_gamma_function` uses the form with ``Gamma(x)``.
 _GAMMA_FORM_MIN_X = 0.5
 
 
 @numba.njit
-def dd_hadamard_gamma_function(x: DoubleDouble) -> DoubleDouble:
+def dd_hadamards_gamma_function(x: DoubleDouble) -> DoubleDouble:
     """Return Hadamard's gamma function ``H(x)`` as a double-double, for an `x` up to 171.
 
-    The relative error is below 1e-20. The result is 0 below about -177, where ``H(x)`` underflows float64.
+    The relative error is below 1e-20 as long as ``H(x)`` is above 1e-300. A smaller result loses digits, and is 0 below
+    about -177, where ``H(x)`` underflows float64.
 
     With ``beta(y) = (psi((y + 1)/2) - psi(y/2))/2``, which is positive for ``y > 0``, ``H(x)`` is:
 
     - ``Gamma(x)*(1 - sin(pi*x)*beta(x)/pi)`` from 1/2 on, where the factor in parentheses is at least 1/2;
-    - ``beta(1 - x)/Gamma(1 - x)`` below 1/2, where that factor would cancel, and has a zero at each pole of ``Gamma``.
+    - ``beta(1 - x)/Gamma(1 - x)`` below 1/2. The 1st form would lose precision there: its factor in parentheses is 0 at
+      each pole of ``Gamma``, and its 2 terms nearly cancel next to the pole.
     """
     if x.hi >= _GAMMA_FORM_MIN_X:
         sine_term = dd_div(dd_mul(dd_sin_pi(x), _nielsen_beta(x)), DD_PI)
         return dd_mul(dd_gamma_function(x), dd_sub(DoubleDouble(1.0, 0.0), sine_term))
     else:
-        one_minus_x = dd_add_float(DoubleDouble(-x.hi, -x.lo), 1.0)
+        one_minus_x = dd_sub(DoubleDouble(1.0, 0.0), x)
         return dd_mul(_nielsen_beta(one_minus_x), dd_reciprocal_gamma(one_minus_x))
 
 

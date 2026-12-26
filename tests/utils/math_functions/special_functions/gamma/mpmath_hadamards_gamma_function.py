@@ -1,14 +1,9 @@
-"""This module computes in mpmath, for tests, functions related to the gamma function that mpmath lacks."""
+"""This module computes in mpmath, for tests, Hadamard's gamma function, which mpmath lacks."""
 
 import mpmath
 
 
-def mpmath_log_abs_gamma(x: mpmath.mpf) -> mpmath.mpf:
-    """Return ``ln|Gamma(x)|``, at mpmath's current precision."""
-    return mpmath.log(abs(mpmath.gamma(x)))
-
-
-def mpmath_hadamard_gamma_function(x: mpmath.mpf) -> mpmath.mpf:
+def mpmath_hadamards_gamma_function(x: mpmath.mpf) -> mpmath.mpf:
     """Return Hadamard's gamma function by its definition, with a relative error of about 10^-39.
 
     The definition has no value at an integer of at most 0, where ``Gamma`` has a pole, so the function evaluates it at

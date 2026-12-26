@@ -64,8 +64,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 # - `Digamma` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper bound:
 #   every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 143 of the 213 across poles.
 # - `LogGamma` (2.7.2.4) keeps the tuples whose ``|d|`` lies below the width, whose interval holds exactly ``m`` poles,
-#   and whose level lies above the function at the bound at the extremum: 144 of 160, 40 of 44, 68 of 70, 41 of 45 and
-#   152 of 170.
+#   and whose level lies above the function's value at the bound that is an extremum: 144 of 160, 40 of 44, 68 of 70, 41
+#   of 45 and 152 of 170.
 # - `BarnesG` (2.7.2.5) keeps every tuple of its recipe with 1 root, and the 274 of the 650 with several roots whose
 #   function has opposite signs at the 2 bounds, and whose upper bound is at most 20.
 # - `ReciprocalGamma` (2.7.2.6) and `HadamardsGamma` (2.7.2.7) keep the tuples whose function has opposite signs at the

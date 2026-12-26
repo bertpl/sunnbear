@@ -1,8 +1,8 @@
 """This category holds the special functions of mathematical physics and analysis, 1 subcategory per kind of function.
 
 The special functions are those that the NIST Digital Library of Mathematical Functions (DLMF,
-https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and 2 kinds that it does not list:
-the sinc function with its related kernels, and Hadamard's gamma function, which belongs with the gamma function.
+https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and some that it does not list: the
+sinc function with its related kernels, and Hadamard's gamma function, which belongs with the gamma function.
 
 Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are in the order of those chapters. The
 exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no
@@ -35,12 +35,14 @@ The formula of the Bessel function of the 2nd kind scales x too, by ``exp(-c/n)`
 interval, so that its pole at 0 never moves into the interval. It subtracts no level, so that its roots at ``c = 0`` are
 the zeros of ``Y_nu``, and its interval can hold many of them.
 
-The formulas of the digamma function, the Barnes G function, the Jacobi theta function and the Clausen function shift x.
-Like the formula of the Bessel function of the 2nd kind, they subtract no level, so that the roots of each formula at
-``c = 0`` are the zeros of its function, and its interval can hold many of them. The formula of the reciprocal gamma
-function shifts x too, and subtracts a level that is a parameter of the formula and can be 0.
+These formulas shift x, and their level is not set by a root ``r``:
 
-3 formulas shift x, or stretch it about a point that stays in place:
+- the formulas of the digamma function, the Barnes G function, the Jacobi theta function and the Clausen function
+  subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its function, and its interval can
+  hold many of them;
+- the formula of the reciprocal gamma function subtracts a level that is a parameter of the formula and can be 0.
+
+Other formulas shift x, or stretch it about a point that stays in place:
 
 - the formula of Stirling's approximation stretches x about the end of the domain at 0, so that this end never moves
   into the interval;

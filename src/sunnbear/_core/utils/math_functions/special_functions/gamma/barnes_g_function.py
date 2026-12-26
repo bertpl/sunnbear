@@ -45,17 +45,20 @@ _ASYMPTOTIC_SERIES = PowerSeries.from_fractions(
 
 @numba.njit
 def dd_barnes_g_function(x: DoubleDouble) -> DoubleDouble:
-    """Return the Barnes G function ``G(x)`` as a double-double, for an `x` from -24 up; infinity above 28.48.
+    """Return the Barnes G function ``G(x)`` as a double-double, for an `x` from -24 up.
 
-    The relative error is below 1e-20, also next to the zeros at 0, -1, -2, ..., where the result is 0.
+    The relative error is below 1e-20, also next to the zeros at 0, -1, -2, ..., where the result is 0. The result is
+    infinity above 28.48.
 
-    Below 10, 2 recurrences go down from ``x + n``, the first of ``x``, ``x + 1``, ... in ``[10, 11)``, in steps of 1:
+    Below 10, 2 recurrences go down from ``x + n`` to `x` in steps of 1, with ``n`` the smallest integer for which
+    ``x + n`` is at least 10:
 
     - ``1/Gamma(y) = y/Gamma(y + 1)`` (DLMF 5.5.1);
     - ``G(y) = G(y + 1)/Gamma(y)`` (DLMF 5.17.1).
 
-    Each zero is an exact factor ``x + k`` of the result, in as many of its reciprocal gamma functions as the order of
-    the zero.
+    The result is therefore ``G(x + n)`` times ``1/Gamma(x + k)`` for each ``k`` from 0 to ``n - 1``. The zero at ``-k``
+    comes from the factor ``x + k``, which is exact, and which ``k + 1`` of those reciprocals hold: as many as the order
+    of the zero.
     """
     if x.hi >= _ASYMPTOTIC_MIN_X:
         return dd_exp(_log_barnes_g_asymptotic(x))
@@ -65,7 +68,7 @@ def dd_barnes_g_function(x: DoubleDouble) -> DoubleDouble:
         reciprocal_gamma = dd_reciprocal_gamma(x_plus_n)
         value = dd_exp(_log_barnes_g_asymptotic(x_plus_n))
         for k in range(n - 1, -1, -1):
-            # these are 1/Gamma(x + k) and G(x + k)
+            # `reciprocal_gamma` becomes 1/Gamma(x + k), and `value` becomes G(x + k)
             reciprocal_gamma = dd_mul(reciprocal_gamma, dd_add_float(x, float(k)))
             value = dd_mul(value, reciprocal_gamma)
         return value
@@ -88,6 +91,6 @@ def _log_barnes_g_asymptotic(x: DoubleDouble) -> DoubleDouble:
         dd_add(dd_mul_float(z_squared, 0.25), dd_mul(z, dd_log_abs_gamma(x))),
         dd_add(dd_mul(factor_of_log_z, dd_log(z)), _LN_GLAISHER),
     )
-    inverse = dd_div(DoubleDouble(1.0, 0.0), z_squared)
-    series = dd_mul(evaluate_power_series(_ASYMPTOTIC_SERIES, inverse), inverse)
+    inverse_squared = dd_div(DoubleDouble(1.0, 0.0), z_squared)
+    series = dd_mul(evaluate_power_series(_ASYMPTOTIC_SERIES, inverse_squared), inverse_squared)
     return dd_add(leading_terms, series)

@@ -12,10 +12,13 @@
 - `elliptic_integrals`: the difference of 2 values of the incomplete elliptic integrals of the 1st and 2nd kind;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
-- `gamma`: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, an approximation of
-  the digamma function, and the Bernoulli numbers; and as functions of a double-double that return a double-double,
-  with the prefix ``dd_``: ``ln|Gamma|``, ``1/Gamma``, the digamma function, the Barnes G function and Hadamard's gamma
-  function;
+- `gamma`:
+
+  - functions of float64 values: the gamma function, the difference of 2 of its values, 1/Gamma at a rounded sum, and
+    an approximation of the digamma function;
+  - functions of a double-double that return a double-double, with the prefix ``dd_``: ``Gamma``, ``ln|Gamma|``,
+    ``1/Gamma``, the digamma function, the Barnes G function and Hadamard's gamma function;
+  - the Bernoulli numbers;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
@@ -58,7 +61,7 @@ from .fresnel_integrals import (
 from .gamma import (
     dd_barnes_g_function,
     dd_digamma,
-    dd_hadamard_gamma_function,
+    dd_hadamards_gamma_function,
     dd_log_abs_gamma,
     dd_reciprocal_gamma,
     gamma_function,
@@ -96,7 +99,7 @@ __all__ = [
     "dawson_function_difference",
     "dd_barnes_g_function",
     "dd_digamma",
-    "dd_hadamard_gamma_function",
+    "dd_hadamards_gamma_function",
     "dd_log_abs_gamma",
     "dd_reciprocal_gamma",
     "erfi",

@@ -10,13 +10,12 @@ from sunnbear._core.utils.math_functions.special_functions.gamma import (
     dd_barnes_g_function,
     dd_digamma,
     dd_gamma_function,
-    dd_hadamard_gamma_function,
+    dd_hadamards_gamma_function,
     dd_log_abs_gamma,
     dd_reciprocal_gamma,
 )
-from tests.utils.math_functions.special_functions.gamma.mpmath_references import (
-    mpmath_hadamard_gamma_function,
-    mpmath_log_abs_gamma,
+from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
+    mpmath_hadamards_gamma_function,
 )
 
 _MPMATH_DIGITS = 60
@@ -28,7 +27,12 @@ _N_RANDOM_ARGUMENTS = 60
 _FUNCTIONS = [
     pytest.param(dd_gamma_function, mpmath.gamma, 0.0, 1e-23, [(-150, -20), (-20, 10), (10, 171)], id="gamma"),
     pytest.param(
-        dd_log_abs_gamma, mpmath_log_abs_gamma, 1e-23, 1e-30, [(-1e3, -20), (-20, 10), (10, 1e9)], id="log_abs_gamma"
+        dd_log_abs_gamma,
+        lambda x: mpmath.re(mpmath.loggamma(x)),
+        1e-23,
+        1e-30,
+        [(-1e3, -20), (-20, 10), (10, 1e9)],
+        id="log_abs_gamma",
     ),
     pytest.param(
         dd_reciprocal_gamma, mpmath.rgamma, 0.0, 1e-23, [(-170, -20), (-20, 10), (10, 160)], id="reciprocal_gamma"
@@ -36,12 +40,12 @@ _FUNCTIONS = [
     pytest.param(dd_digamma, mpmath.digamma, 1e-23, 1e-30, [(-100, -20), (-20, 10), (10, 1e9)], id="digamma"),
     pytest.param(dd_barnes_g_function, mpmath.barnesg, 0.0, 1e-21, [(-24, 10), (10, 28)], id="barnes_g"),
     pytest.param(
-        dd_hadamard_gamma_function,
-        mpmath_hadamard_gamma_function,
+        dd_hadamards_gamma_function,
+        mpmath_hadamards_gamma_function,
         0.0,
         1e-21,
         [(-150, -20), (-20, 0.5), (0.5, 171)],
-        id="hadamard_gamma",
+        id="hadamards_gamma",
     ),
 ]
 
@@ -50,8 +54,8 @@ _FUNCTIONS = [
 def test_function_of_a_double_double_agrees_with_mpmath(
     function, mpmath_function, absolute_bound, relative_bound, ranges
 ):
-    """Each function is within its absolute plus its relative error bound of mpmath over each range, at double-double
-    arguments across the range, and next to its integers at distances from 2^-45 to 1/8."""
+    """Each function differs from mpmath by at most the sum of its absolute and relative error bounds, at random
+    double-doubles in each range, and at distances from 2^-45 to 1/8 from the integers in it."""
     # --- arrange ----------------------
     rng = random.Random(0)
     arguments = []

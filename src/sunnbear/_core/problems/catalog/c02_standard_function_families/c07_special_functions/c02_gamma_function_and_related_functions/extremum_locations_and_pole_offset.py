@@ -33,6 +33,6 @@ EXTREMUM_LOCATIONS = (
 # The formula is then finite at every x, because no float64 lies on a moved pole:
 #
 # - 2^-60 alone would be enough for the poles at -1, -2, ..., but 2^-60 itself is a float64, so x could lie on the pole
-#   moved there from 0;
+#   that was moved there from 0;
 # - 2^-60 + 2^-120 has 61 significant bits, and a float64 has 53.
 POLE_OFFSET = DoubleDouble(2.0**-60, 2.0**-120)

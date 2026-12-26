@@ -19,14 +19,14 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_log_abs_gamma
 
-from .gamma_function_extrema_and_poles import EXTREMUM_LOCATIONS, POLE_OFFSET
+from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS, POLE_OFFSET
 
 
 class LogGamma(Formula):
     """`LogGamma` is ``F(y) - F(r)`` with ``F(y) = ln|Gamma(y)|``, on an interval from an extremum of ``Gamma``.
 
     ``F`` rises to infinity at each pole of the gamma function, at 0 and at every negative integer. Between 2
-    neighboring poles, and right of 0, ``F`` is a bowl, whose bottom lies at an extremum ``e_n`` of the gamma function.
+    neighboring poles, and right of 0, ``F`` is convex, with its minimum at an extremum ``e_n`` of the gamma function.
     For a large ``y``, ``F`` grows a little faster than a line.
 
     The parameters ``n``, ``d`` and ``width`` are those of `GammaFunction`:
@@ -36,16 +36,17 @@ class LogGamma(Formula):
     - ``width`` is the distance from the extremum to the far bound: the interval is ``[e_n, e_n + width]`` for
       ``d > 0`` and ``[e_n - width, e_n]`` for ``d < 0``.
 
-    ``m`` is the number of poles in the interval. Above 0, it moves the lower bound to the extremum ``e_m``, left of
-    those poles; ``n`` is then 0, and ``d`` is positive.
+    ``m`` is the number of poles in the interval. If ``m > 0``, the lower bound is the extremum ``e_m``, left of those
+    poles; ``n`` is then 0, and ``d`` is positive.
 
-    A tuple is valid only when the interval holds the root and exactly ``m`` poles, and ``F`` lies below the level
-    ``F(r)`` at the extremum on the bound. With ``m = 0``, the root at ``r`` is then the only one.
+    A tuple is valid only when the interval holds the root and exactly ``m`` poles, and the value of ``F`` at the bound
+    that is an extremum lies below the level ``F(r)``. With ``m = 0``, the root at ``r`` is then the only one.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted where a shift moves no pole next to the root toward it,
-    and otherwise stretched about that pole. With ``m = 0``, no pole ever comes closer to the interval: ``F`` rises to
-    infinity on both sides of a pole, so a pole in the interval would add roots without changing the signs at the
-    bounds.
+    ``c`` moves the root to ``x = r + c``. ``y`` is ``x - c``, unless that shift would move a pole next to the root
+    toward the root; ``y`` is then x, stretched about that pole.
+
+    With ``m = 0``, no pole therefore comes closer to the interval. A pole in the interval would add roots without
+    changing the signs at the bounds, because ``F`` rises to infinity on both sides of a pole.
 
     The poles lie `POLE_OFFSET` right of the integers, so that the function is finite at every x: the formula computes
     ``F(y)`` as ``ln|Gamma(y - POLE_OFFSET)|``.
@@ -69,18 +70,19 @@ class LogGamma(Formula):
         r = EXTREMUM_LOCATIONS[int(n)] + d
         # the function is stretched about its pole at -n for c > 0, and about its pole at 1 - n, if n > 0, for c < 0
         if n == 0.0:
-            distance_between_poles = math.inf
+            upper_end = math.inf
         else:
-            distance_between_poles = 1.0
-        _, _, u = shifted_or_stretched_position_and_offsets(x + n, c, r + n, distance_between_poles)
-        # y = r + u is never on a moved pole: only an interval with m > 0 holds poles, and there r > 1.46 and |u| > r
-        # next to a pole, so y is a multiple of 2^-52
+            upper_end = 1.0
+        _, _, u = shifted_or_stretched_position_and_offsets(x + n, c, r + n, upper_end)
+        # u is the offset of y from r, so y = r + u, and y is never on a moved pole. Only an interval with m > 0 holds
+        # poles, and there r > 1.46. Next to a pole, |u| > 1 too, so the float64 values r and u are both multiples of
+        # 2^-52, and so is y. A moved pole is not a multiple of 2^-52.
         log_gamma_at_y = dd_log_abs_gamma(dd_sub(two_sum(r, u), POLE_OFFSET))
         log_gamma_at_r = dd_log_abs_gamma(dd_sub(DoubleDouble(r, 0.0), POLE_OFFSET))
         return dd_sub(log_gamma_at_y, log_gamma_at_r).hi
 
     def interval_bounds(self, n: float, m: float, d: float, width: float) -> tuple[float, float]:
-        """Return the interval between the extremum ``e_n``, or ``e_m`` for ``m > 0``, and the bound at ``width``."""
+        """Return the interval between ``e_n``, or ``e_m`` for ``m > 0``, and the bound ``width`` away from ``e_n``."""
         extremum = EXTREMUM_LOCATIONS[int(n)]
         if m > 0.0:
             return (EXTREMUM_LOCATIONS[int(m)], extremum + width)
@@ -163,8 +165,8 @@ class LogGamma(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The interval reaches left across 1 or more poles. The level cuts each bowl between 2 poles that "
-                    "dips below it twice, which gives up to many roots."
+                    "The interval reaches left across 1 or more poles. Each minimum between 2 poles that lies below "
+                    "the level adds 2 roots, so the interval can hold many roots."
                 ),
             ),
         )
@@ -175,15 +177,16 @@ class LogGamma(Formula):
         are_indices_valid = (
             min(n, m) >= 0.0 and max(n, m) <= highest_index and n == math.floor(n) and m == math.floor(m)
         )
-        if not (are_indices_valid and 0.0 < abs(d) < width):
+        can_hold_m_poles = m == 0.0 or (n == 0.0 and d > 0.0)
+        if not (are_indices_valid and can_hold_m_poles and 0.0 < abs(d) < width):
             return False
-        elif m > 0.0:
-            # f is positive at the upper bound, because d < width, so f must be negative at the lower one
-            lower, _ = self.interval_bounds(n, m, d, width)
-            return n == 0.0 and d > 0.0 and self.parametrized_fun(lower, 0.0, n, m, d, width) < 0.0
         else:
             lower, upper = self.interval_bounds(n, m, d, width)
-            return -n < lower and (n == 0.0 or upper < 1.0 - n)
+            if m > 0.0:
+                # f is positive at the upper bound, because d < width, so f must be negative at the lower one
+                return self.parametrized_fun(lower, 0.0, n, m, d, width) < 0.0
+            else:
+                return -n < lower and (n == 0.0 or upper < 1.0 - n)
 
     test_cases = (
         FormulaTestCase.value(
@@ -272,8 +275,8 @@ class LogGammaPresentation(FormulaPresentation, formula=LogGamma):
             "m",
             latex_symbol="m",
             meaning=(
-                r"The number of poles in the interval. Above 0, the interval starts at the extremum $\xi_{\param{m}}$, "
-                "left of those poles."
+                r"The number of poles in the interval. If $\param{m} > 0$, the interval starts at the extremum "
+                r"$\xi_{\param{m}}$, left of those poles."
             ),
         ),
         ParamPresentation(
@@ -281,7 +284,7 @@ class LogGammaPresentation(FormulaPresentation, formula=LogGamma):
             latex_symbol="d",
             meaning=(
                 r"The offset from the extremum $\xi_{\param{n}}$ to the root, at $\c = 0$. If the interval holds "
-                "several roots, this is the rightmost one."
+                "several roots, the offset is that of the rightmost one."
             ),
         ),
         ParamPresentation(
@@ -313,19 +316,19 @@ class LogGammaPresentation(FormulaPresentation, formula=LogGamma):
         r"[\xi_{\param{n}} - \param{width}, \xi_{\param{n}}] & \text{otherwise} \end{cases}"
     )
     summary = (
-        "The logarithm of the gamma function minus a level. It is a row of bowls between the poles of the gamma "
-        "function, and right of the last pole, a bowl that grows a little faster than a line. The interval holds 1 "
-        "root, or reaches across poles and holds more."
+        "The logarithm of the gamma function minus a level. It has 1 minimum between every 2 neighboring poles of the "
+        "gamma function, and 1 right of the last pole, after which it grows a little faster than a line. The interval "
+        "holds 1 root, or reaches across poles and holds more."
     )
     notes = (
-        r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, at the bottom of a bowl of "
+        r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, and of a minimum of "
         r"$\ln\left(|\Gamma|\right)$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, "
         r"$\xi_2 = -1.5735$, $\xi_3 = -2.6107$ and so on, 1 between each 2 poles.",
         root_moves_by_c_note(r"\tmp{r}"),
-        r"Where a shift by $\c$ would move a pole next to the root toward it, $\x$ is stretched about that pole "
+        r"Where a shift by $\c$ would move a pole next to the root toward the root, $\x$ is stretched about that pole "
         r"instead. $\ln\left(|\Gamma|\right)$ rises to infinity on both sides of a pole, so a pole that enters the "
         "interval would add roots without changing the signs at the bounds.",
-        r"$\tmp{\delta}$ moves the poles of $f$ off the floats, so that $f$ is finite at every $\x$.",
+        r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$.",
         r"The 2 logarithms are computed and subtracted with about 75 bits, so that $f$ keeps full precision next to a "
         "root close to an extremum.",
     )

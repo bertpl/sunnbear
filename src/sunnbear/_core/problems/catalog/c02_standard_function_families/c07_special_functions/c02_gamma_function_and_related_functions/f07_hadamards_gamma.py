@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
-from sunnbear._core.utils.math_functions import dd_hadamard_gamma_function, offset_from_root
+from sunnbear._core.utils.math_functions import dd_hadamards_gamma_function, offset_from_root
 
 # Between these bounds of ``r`` and ``b``, the function's values stay between 10^-150 and 10^150 in magnitude, because
 # some solvers square them: 150 is half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
@@ -28,18 +28,18 @@ class HadamardsGamma(Formula):
     positive everywhere:
 
     - left of 0, it falls to 0 faster than any exponential;
-    - between 1.27 and 1.84, it has a shallow dip, from 1.015 down to 0.9915;
+    - between 1.27 and 1.84, called the shallow dip below, it falls slightly, from 1.015 to 0.9915;
     - right of the dip, it grows as fast as the gamma function.
 
     The parameters are:
 
-    - ``r`` is the root at ``c = 0``. In the dip, 1 further root lies on each side of it.
+    - ``r`` is the root at ``c = 0``. If ``r`` lies in the dip, 1 further root lies on each side of ``r``.
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about ``b`` for ``c < 0``: a
-    shift would then take the upper bound so far up the growth that the function overflows.
+    ``c`` moves the root to ``x = r + c``. ``y`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``y`` is x stretched about
+    ``b``, because a shift would evaluate ``H`` so far right of ``b`` that ``H`` overflows.
 
     The 2 values of ``H`` are subtracted as double-doubles, because they nearly cancel next to the root.
 
@@ -60,8 +60,9 @@ class HadamardsGamma(Formula):
         """Evaluate ``H(r + u) - H(r)``, with ``u`` the offset of ``y`` from the root."""
         u = offset_from_root(x, c, r)
         if c < 0.0:
+            # stretching x about b multiplies its offset from the moved root, x - c - r, by this factor
             u *= (b - r) / (b - r - c)
-        return dd_sub(dd_hadamard_gamma_function(two_sum(r, u)), dd_hadamard_gamma_function(DoubleDouble(r, 0.0))).hi
+        return dd_sub(dd_hadamards_gamma_function(two_sum(r, u)), dd_hadamards_gamma_function(DoubleDouble(r, 0.0))).hi
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
@@ -83,8 +84,8 @@ class HadamardsGamma(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The root lies on the growth, which is faster than any exponential. The further the interval "
-                    "reaches, the harder the test problems."
+                    "The root lies where the function grows faster than any exponential. The further right the "
+                    "interval reaches, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -95,8 +96,8 @@ class HadamardsGamma(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The level cuts the shallow dip of the function, which gives 3 roots close together, on a stretch "
-                    "that is nearly level."
+                    "The level crosses the function 3 times around its shallow dip, so 3 roots lie close together "
+                    "where the function is nearly flat."
                 ),
             ),
             ParamSubsetGrid(
@@ -151,8 +152,8 @@ class HadamardsGammaPresentation(FormulaPresentation, formula=HadamardsGamma):
             "r",
             latex_symbol="r",
             meaning=(
-                r"The location of the root at $\c = 0$. In the shallow dip of $\fn{H}$, 1 further root lies on each "
-                "side of it."
+                r"The location of the root at $\c = 0$. If $\param{r}$ lies where $\fn{H}$ falls slightly, between "
+                r"1.27 and 1.84, 1 further root lies on each side of $\param{r}$."
             ),
         ),
         ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
@@ -175,16 +176,16 @@ class HadamardsGammaPresentation(FormulaPresentation, formula=HadamardsGamma):
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "Hadamard's gamma function minus a level, with 1 or 3 roots. It equals the factorials at the integers above 0, "
-        "as the gamma function does, but has no poles. It rises from an extremely flat tail over a shallow dip to a "
-        "growth that is faster than any exponential."
+        "as the gamma function does, but has no poles. From left to right, it rises from an extremely flat tail, falls "
+        "slightly in a shallow dip, and then grows faster than any exponential."
     )
     notes = (
         r"$\fn{H}(k) = (k - 1)!$ at every integer $k > 0$, as for $\Gamma$. $\psi$ is the digamma function "
         r"$\frac{\Gamma'}{\Gamma}$. Its poles and those of $\Gamma$ cancel in $\fn{H}$, whose value at an integer "
         r"$k \le 0$ is the limit there.",
         root_moves_by_c_note(r"\param{r}"),
-        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift would take that bound so far "
-        "up the growth that the function overflows.",
+        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift would evaluate $\fn{H}$ so far "
+        r"right of that bound that $\fn{H}$ overflows.",
         r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
         "precision next to the root.",
     )

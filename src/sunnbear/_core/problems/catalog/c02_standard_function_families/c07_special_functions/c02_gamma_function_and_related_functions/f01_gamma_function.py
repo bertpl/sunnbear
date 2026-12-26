@@ -14,10 +14,10 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import gamma_function_difference, offset_from_root
 
-from .gamma_function_extrema_and_poles import EXTREMUM_LOCATIONS
+from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS
 
-# `_LARGEST_UPPER_BOUND` lies just below 171.62, above which Gamma overflows float64.
-_LARGEST_UPPER_BOUND = 171.0
+# `_HIGHEST_UPPER_BOUND` lies just below 171.62, above which Gamma overflows float64.
+_HIGHEST_UPPER_BOUND = 171.0
 
 
 class GammaFunction(Formula):
@@ -135,7 +135,7 @@ class GammaFunction(Formula):
         else:
             lower, upper = self.interval_bounds(n, d, width)
             if n == 0.0:
-                return lower > 0.0 and upper <= _LARGEST_UPPER_BOUND
+                return lower > 0.0 and upper <= _HIGHEST_UPPER_BOUND
             else:
                 return -n < lower and upper < 1.0 - n
 
