@@ -22,8 +22,8 @@ from sunnbear._core.utils.math_functions import dd_log_abs_gamma
 from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS, POLE_OFFSET
 
 
-class LogGamma(Formula):
-    """`LogGamma` is ``F(y) - F(r)`` with ``F(y) = ln|Gamma(y)|``, on an interval bounded by an extremum of ``Gamma``.
+class LogGammaFunction(Formula):
+    """`LogGammaFunction` is ``F(y) - F(r)`` with ``F(y) = ln|Gamma(y)|``, on an interval bounded by an extremum.
 
     ``F`` rises to infinity at each pole of the gamma function, at 0 and at every negative integer. Between 2
     neighboring poles, and right of 0, ``F`` is convex, with its minimum at an extremum ``e_n`` of the gamma function.
@@ -61,7 +61,7 @@ class LogGamma(Formula):
     """
 
     number = (2, 7, 2, 4)
-    name = "Log-gamma"
+    name = "Log-gamma function"
     stable_id = "ejnu5xnn"
     param_names = ("n", "m", "d", "width")
 
@@ -265,8 +265,8 @@ class LogGamma(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class LogGammaPresentation(FormulaPresentation, formula=LogGamma):
-    """This class declares what a reader sees of `LogGamma`."""
+class LogGammaFunctionPresentation(FormulaPresentation, formula=LogGammaFunction):
+    """This class declares what a reader sees of `LogGammaFunction`."""
 
     param_presentations = (
         ParamPresentation(

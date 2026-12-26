@@ -5,11 +5,11 @@ from sunnbear._core.problems.core import FormulaCategory
 from . import (
     f01_gamma_function,
     f02_stirlings_approximation,
-    f03_digamma,
-    f04_log_gamma,
-    f05_barnes_g,
-    f06_reciprocal_gamma,
-    f07_hadamards_gamma,
+    f03_digamma_function,
+    f04_log_gamma_function,
+    f05_barnes_g_function,
+    f06_reciprocal_gamma_function,
+    f07_hadamards_gamma_function,
 )
 
 

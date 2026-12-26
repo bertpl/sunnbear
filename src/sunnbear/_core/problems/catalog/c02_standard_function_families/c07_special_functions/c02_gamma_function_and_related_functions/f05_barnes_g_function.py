@@ -19,8 +19,8 @@ _LOWEST_LOWER_BOUND = -23.0
 _HIGHEST_UPPER_BOUND = 20.0
 
 
-class BarnesG(Formula):
-    """`BarnesG` is ``G(x - c)`` on ``[-n - d1, -n + d2]``, with ``G`` the Barnes G function.
+class BarnesGFunction(Formula):
+    """`BarnesGFunction` is ``G(x - c)`` on ``[-n - d1, -n + d2]``, with ``G`` the Barnes G function.
 
     The Barnes G function has no poles, and ``G(x + 1) = Gamma(x)*G(x)``. At a positive integer, its value is a product
     of factorials. It grows even faster than the gamma function.
@@ -43,7 +43,7 @@ class BarnesG(Formula):
     """
 
     number = (2, 7, 2, 5)
-    name = "Barnes G"
+    name = "Barnes G function"
     stable_id = "fk5n7oa1"
     param_names = ("n", "d1", "d2")
 
@@ -141,8 +141,8 @@ class BarnesG(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class BarnesGPresentation(FormulaPresentation, formula=BarnesG):
-    """This class declares what a reader sees of `BarnesG`."""
+class BarnesGFunctionPresentation(FormulaPresentation, formula=BarnesGFunction):
+    """This class declares what a reader sees of `BarnesGFunction`."""
 
     param_presentations = (
         ParamPresentation(

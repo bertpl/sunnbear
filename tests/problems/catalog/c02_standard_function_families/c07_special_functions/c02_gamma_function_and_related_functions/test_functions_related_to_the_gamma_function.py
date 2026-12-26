@@ -24,11 +24,11 @@ from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_f
 _EXTREMUM_LOCATIONS = gamma_category.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
 _POLE_OFFSET = to_mpmath(gamma_category.extremum_locations_and_pole_offset.POLE_OFFSET)
 _GAMMA_FUNCTION_NUMBER = (2, 7, 2, 1)
-_DIGAMMA_NUMBER = (2, 7, 2, 3)
-_LOG_GAMMA_NUMBER = (2, 7, 2, 4)
-_BARNES_G_NUMBER = (2, 7, 2, 5)
-_RECIPROCAL_GAMMA_NUMBER = (2, 7, 2, 6)
-_HADAMARDS_GAMMA_NUMBER = (2, 7, 2, 7)
+_DIGAMMA_FUNCTION_NUMBER = (2, 7, 2, 3)
+_LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
+_BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
+_RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
+_HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -37,12 +37,12 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-def _digamma_reference(x: float, c: float, *_: float) -> mpmath.mpf:
+def _digamma_function_reference(x: float, c: float, *_: float) -> mpmath.mpf:
     """Return ``psi(x - c)``, with ``x - c`` rounded to a float64 and the poles moved right, as in the formula."""
     return mpmath.digamma(mpmath.mpf(x - c) - _POLE_OFFSET)
 
 
-def _log_gamma_reference(x: float, c: float, n: float, _m: float, d: float, _width: float) -> mpmath.mpf:
+def _log_gamma_function_reference(x: float, c: float, n: float, _m: float, d: float, _width: float) -> mpmath.mpf:
     """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``y`` stretched about the poles at ``-n`` and ``1 - n``."""
     r = _EXTREMUM_LOCATIONS[int(n)] + d
     if n == 0.0:
@@ -53,17 +53,17 @@ def _log_gamma_reference(x: float, c: float, n: float, _m: float, d: float, _wid
     return mpmath.re(mpmath.loggamma(y - _POLE_OFFSET)) - mpmath.re(mpmath.loggamma(r - _POLE_OFFSET))
 
 
-def _barnes_g_reference(x: float, c: float, *_: float) -> mpmath.mpf:
+def _barnes_g_function_reference(x: float, c: float, *_: float) -> mpmath.mpf:
     """Return ``G(x - c)``."""
     return mpmath.barnesg(mpmath.mpf(x) - c)
 
 
-def _reciprocal_gamma_reference(x: float, c: float, d: float, *_: float) -> mpmath.mpf:
+def _reciprocal_gamma_function_reference(x: float, c: float, d: float, *_: float) -> mpmath.mpf:
     """Return ``1/Gamma(x - c) - d``."""
     return mpmath.rgamma(mpmath.mpf(x) - c) - d
 
 
-def _hadamards_gamma_reference(x: float, c: float, r: float, _a: float, b: float) -> mpmath.mpf:
+def _hadamards_gamma_function_reference(x: float, c: float, r: float, _a: float, b: float) -> mpmath.mpf:
     """Return ``H(y) - H(r)``, with ``y`` stretched about ``b`` for ``c < 0``."""
     x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
     if c < 0:
@@ -77,11 +77,15 @@ def _hadamards_gamma_reference(x: float, c: float, r: float, _a: float, b: float
 @pytest.mark.parametrize(
     "formula_number, reference",
     [
-        pytest.param(_DIGAMMA_NUMBER, _digamma_reference, id="digamma"),
-        pytest.param(_LOG_GAMMA_NUMBER, _log_gamma_reference, id="log_gamma"),
-        pytest.param(_BARNES_G_NUMBER, _barnes_g_reference, id="barnes_g"),
-        pytest.param(_RECIPROCAL_GAMMA_NUMBER, _reciprocal_gamma_reference, id="reciprocal_gamma"),
-        pytest.param(_HADAMARDS_GAMMA_NUMBER, _hadamards_gamma_reference, id="hadamards_gamma"),
+        pytest.param(_DIGAMMA_FUNCTION_NUMBER, _digamma_function_reference, id="digamma_function"),
+        pytest.param(_LOG_GAMMA_FUNCTION_NUMBER, _log_gamma_function_reference, id="log_gamma_function"),
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, _barnes_g_function_reference, id="barnes_g_function"),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, _reciprocal_gamma_function_reference, id="reciprocal_gamma_function"
+        ),
+        pytest.param(
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, _hadamards_gamma_function_reference, id="hadamards_gamma_function"
+        ),
     ],
 )
 def test_formula_agrees_with_mpmath(formula_number, reference, c):
@@ -108,8 +112,12 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
     "formula_number, root_of",
     [
         pytest.param(_GAMMA_FUNCTION_NUMBER, lambda n, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d, id="gamma_function"),
-        pytest.param(_LOG_GAMMA_NUMBER, lambda n, _m, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d, id="log_gamma"),
-        pytest.param(_HADAMARDS_GAMMA_NUMBER, lambda r, _a, _b: r, id="hadamards_gamma"),
+        pytest.param(
+            _LOG_GAMMA_FUNCTION_NUMBER,
+            lambda n, _m, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d,
+            id="log_gamma_function",
+        ),
+        pytest.param(_HADAMARDS_GAMMA_FUNCTION_NUMBER, lambda r, _a, _b: r, id="hadamards_gamma_function"),
     ],
 )
 def test_formula_changes_sign_next_to_its_root(formula_number, root_of, c):
@@ -134,8 +142,15 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_of, c):
 @pytest.mark.parametrize(
     "formula_number, param_values, reference",
     [
-        pytest.param(_BARNES_G_NUMBER, (14.0, 0.5, 16.0), _barnes_g_reference, id="barnes_g"),
-        pytest.param(_RECIPROCAL_GAMMA_NUMBER, (0.0, -30.5, 2.0), _reciprocal_gamma_reference, id="reciprocal_gamma"),
+        pytest.param(
+            _BARNES_G_FUNCTION_NUMBER, (14.0, 0.5, 16.0), _barnes_g_function_reference, id="barnes_g_function"
+        ),
+        pytest.param(
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER,
+            (0.0, -30.5, 2.0),
+            _reciprocal_gamma_function_reference,
+            id="reciprocal_gamma_function",
+        ),
     ],
 )
 def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, param_values, reference, c):
@@ -155,7 +170,11 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
 # ==================================================================================================
 #  Size of the values
 # ==================================================================================================
-@pytest.mark.parametrize("formula_number", [_DIGAMMA_NUMBER, _LOG_GAMMA_NUMBER], ids=["digamma", "log_gamma"])
+@pytest.mark.parametrize(
+    "formula_number",
+    [_DIGAMMA_FUNCTION_NUMBER, _LOG_GAMMA_FUNCTION_NUMBER],
+    ids=["digamma_function", "log_gamma_function"],
+)
 def test_formula_is_finite_at_its_poles(formula_number):
     """At and next to every pole in its interval, every candidate is finite, and at most 2^121 in magnitude.
 
@@ -184,18 +203,18 @@ def test_squares_of_the_values_neither_overflow_nor_underflow():
     """
     # --- arrange ----------------------
     half_of_decades = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-    reciprocal_gamma_module = gamma_category.f06_reciprocal_gamma
-    hadamards_gamma_module = gamma_category.f07_hadamards_gamma
-    lowest_x = reciprocal_gamma_module._LOWEST_LOWER_BOUND - 1.0
-    highest_x = reciprocal_gamma_module._HIGHEST_UPPER_BOUND_AT_LEVEL_0 + 1.0
+    reciprocal_gamma_function_module = gamma_category.f06_reciprocal_gamma_function
+    hadamards_gamma_function_module = gamma_category.f07_hadamards_gamma_function
+    lowest_x = reciprocal_gamma_function_module._LOWEST_LOWER_BOUND - 1.0
+    highest_x = reciprocal_gamma_function_module._HIGHEST_UPPER_BOUND_AT_LEVEL_0 + 1.0
 
     # --- act --------------------------
     # right of `lowest_x`, |1/Gamma(x)| = |sin(pi*x)|*Gamma(1 - x)/pi is at most Gamma(1 - lowest_x)/pi
     values = [
         mpmath.gamma(1.0 - lowest_x) / mpmath.pi,
         mpmath.rgamma(highest_x),
-        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma_module._HIGHEST_UPPER_BOUND)),
-        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma_module._LOWEST_ROOT)),
+        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma_function_module._HIGHEST_UPPER_BOUND)),
+        mpmath_hadamards_gamma_function(mpmath.mpf(hadamards_gamma_function_module._LOWEST_ROOT)),
     ]
 
     # --- assert -----------------------

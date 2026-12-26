@@ -22,8 +22,8 @@ _LOWEST_ROOT = -80.0
 _HIGHEST_UPPER_BOUND = 96.0
 
 
-class HadamardsGamma(Formula):
-    """`HadamardsGamma` is ``H(y) - H(r)`` on ``[a, b]``, with ``H`` Hadamard's gamma function.
+class HadamardsGammaFunction(Formula):
+    """`HadamardsGammaFunction` is ``H(y) - H(r)`` on ``[a, b]``, with ``H`` Hadamard's gamma function.
 
     ``H(y)`` is ``(k - 1)!`` at each integer ``y = k`` above 0, as ``Gamma(y)`` is, but ``H`` has no poles. It is
     positive everywhere:
@@ -52,7 +52,7 @@ class HadamardsGamma(Formula):
     """
 
     number = (2, 7, 2, 7)
-    name = "Hadamard's gamma"
+    name = "Hadamard's gamma function"
     stable_id = "o4ghm3rs"
     param_names = ("r", "a", "b")
 
@@ -145,8 +145,8 @@ class HadamardsGamma(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class HadamardsGammaPresentation(FormulaPresentation, formula=HadamardsGamma):
-    """This class declares what a reader sees of `HadamardsGamma`."""
+class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsGammaFunction):
+    """This class declares what a reader sees of `HadamardsGammaFunction`."""
 
     param_presentations = (
         ParamPresentation(

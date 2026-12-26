@@ -61,15 +61,16 @@ from sunnbear._core.problems.core import FormulaRegistry
 #   count once.
 # - `GammaFunction` (2.7.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
-# - `Digamma` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper bound:
-#   every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 143 of the 213 across poles.
-# - `LogGamma` (2.7.2.4) keeps the tuples whose ``|d|`` lies below the width, whose interval holds exactly ``m`` poles,
-#   and whose level lies above the function's value at the bound that is an extremum: 144 of 160, 40 of 44, 68 of 70, 41
-#   of 45 and 152 of 170.
-# - `BarnesG` (2.7.2.5) keeps every tuple of its recipe with 1 root, and the 274 of the 650 with several roots whose
-#   function has opposite signs at the 2 bounds, and whose upper bound is at most 20.
-# - `ReciprocalGamma` (2.7.2.6) and `HadamardsGamma` (2.7.2.7) keep the tuples whose function has opposite signs at the
-#   2 bounds.
+# - `DigammaFunction` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper
+#   bound: every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 143 of the 213 across
+#   poles.
+# - `LogGammaFunction` (2.7.2.4) keeps the tuples whose ``|d|`` lies below the width, whose interval holds exactly ``m``
+#   poles, and whose level lies above the function's value at the bound that is an extremum: 144 of 160, 40 of 44, 68 of
+#   70, 41 of 45 and 152 of 170.
+# - `BarnesGFunction` (2.7.2.5) keeps every tuple of its recipe with 1 root, and the 274 of the 650 with several roots
+#   whose function has opposite signs at the 2 bounds, and whose upper bound is at most 20.
+# - `ReciprocalGammaFunction` (2.7.2.6) and `HadamardsGammaFunction` (2.7.2.7) keep the tuples whose function has
+#   opposite signs at the 2 bounds.
 # - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its 2 recipes next to the
 #   singularity, 21 each; of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
 #   singularity: 80 of 100 and 60 of 75.
@@ -191,11 +192,11 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 1, 1), 12 + 120 - 8 + 75, id="normalized_sinc_function"),
     pytest.param((2, 7, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 7, 2, 2), 150 + 102, id="stirlings_approximation"),
-    pytest.param((2, 7, 2, 3), 150 + 78 + 143, id="digamma"),
-    pytest.param((2, 7, 2, 4), 144 + 40 + 68 + 41 + 152, id="log_gamma"),
-    pytest.param((2, 7, 2, 5), 110 + 274, id="barnes_g"),
-    pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma"),
-    pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma"),
+    pytest.param((2, 7, 2, 3), 150 + 78 + 143, id="digamma_function"),
+    pytest.param((2, 7, 2, 4), 144 + 40 + 68 + 41 + 152, id="log_gamma_function"),
+    pytest.param((2, 7, 2, 5), 110 + 274, id="barnes_g_function"),
+    pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma_function"),
+    pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma_function"),
     pytest.param((2, 7, 3, 1), 24 + 2 * 21 + 80 + 60, id="exponential_integral_ei"),
     pytest.param((2, 7, 4, 1), 170 + 60 + 88, id="fresnel_integral_c"),
     pytest.param((2, 7, 4, 2), 25 + 150 + 50 + 33, id="fresnel_integral_s"),

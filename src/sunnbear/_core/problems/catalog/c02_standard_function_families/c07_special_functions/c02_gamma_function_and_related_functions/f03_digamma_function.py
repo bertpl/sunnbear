@@ -21,8 +21,8 @@ from .extremum_locations_and_pole_offset import POLE_OFFSET
 _HIGHEST_N1_PLUS_N2 = 99
 
 
-class Digamma(Formula):
-    """`Digamma` is ``psi(x - c)`` on ``[-n1 - n2 + d1, -n2 + d2]``, with ``psi = Gamma'/Gamma``.
+class DigammaFunction(Formula):
+    """`DigammaFunction` is ``psi(x - c)`` on ``[-n1 - n2 + d1, -n2 + d2]``, with ``psi = Gamma'/Gamma``.
 
     The digamma function ``psi`` has a pole at 0 and at each negative integer. Between 2 neighboring poles, it rises
     from minus infinity to infinity, through 1 root. Right of 0, it rises from minus infinity through its positive root,
@@ -51,7 +51,7 @@ class Digamma(Formula):
     """
 
     number = (2, 7, 2, 3)
-    name = "Digamma"
+    name = "Digamma function"
     stable_id = "khw8v2jd"
     param_names = ("n1", "n2", "d1", "d2")
 
@@ -181,8 +181,8 @@ class Digamma(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class DigammaPresentation(FormulaPresentation, formula=Digamma):
-    """This class declares what a reader sees of `Digamma`."""
+class DigammaFunctionPresentation(FormulaPresentation, formula=DigammaFunction):
+    """This class declares what a reader sees of `DigammaFunction`."""
 
     param_presentations = (
         ParamPresentation(

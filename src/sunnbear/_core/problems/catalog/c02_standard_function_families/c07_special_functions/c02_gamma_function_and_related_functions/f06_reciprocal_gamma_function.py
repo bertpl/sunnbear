@@ -25,8 +25,8 @@ _LOWEST_LOWER_BOUND = -95.0
 _HIGHEST_UPPER_BOUND_AT_LEVEL_0 = 96.0
 
 
-class ReciprocalGamma(Formula):
-    """`ReciprocalGamma` is ``1/Gamma(x - c) - d`` on ``[a, b]``.
+class ReciprocalGammaFunction(Formula):
+    """`ReciprocalGammaFunction` is ``1/Gamma(x - c) - d`` on ``[a, b]``.
 
     ``1/Gamma`` has no poles. It has a simple zero at 0 and at each negative integer, and the waves between those zeros
     grow faster than any exponential to the left.
@@ -47,7 +47,7 @@ class ReciprocalGamma(Formula):
     """
 
     number = (2, 7, 2, 6)
-    name = "Reciprocal gamma"
+    name = "Reciprocal gamma function"
     stable_id = "t0xin9wp"
     param_names = ("d", "a", "b")
 
@@ -147,8 +147,8 @@ class ReciprocalGamma(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class ReciprocalGammaPresentation(FormulaPresentation, formula=ReciprocalGamma):
-    """This class declares what a reader sees of `ReciprocalGamma`."""
+class ReciprocalGammaFunctionPresentation(FormulaPresentation, formula=ReciprocalGammaFunction):
+    """This class declares what a reader sees of `ReciprocalGammaFunction`."""
 
     param_presentations = (
         ParamPresentation(
