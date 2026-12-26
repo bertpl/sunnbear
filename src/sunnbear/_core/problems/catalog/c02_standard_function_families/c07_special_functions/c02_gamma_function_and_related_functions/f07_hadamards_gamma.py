@@ -1,0 +1,202 @@
+"""This formula is Hadamard's gamma function minus its value at the root, ``H(y) - H(r)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
+from sunnbear._core.utils.math_functions import dd_hadamard_gamma_function, offset_from_root
+
+# Between these bounds of ``r`` and ``b``, the function's values stay between 10^-150 and 10^150 in magnitude, because
+# some solvers square them: 150 is half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+_LOWEST_ROOT = -80.0
+_HIGHEST_UPPER_BOUND = 96.0
+
+
+class HadamardsGamma(Formula):
+    """`HadamardsGamma` is ``H(y) - H(r)`` on ``[a, b]``, with ``H`` Hadamard's gamma function.
+
+    ``H(y)`` is ``(k - 1)!`` at each integer ``y = k`` above 0, as ``Gamma(y)`` is, but ``H`` has no poles. It is
+    positive everywhere:
+
+    - left of 0, it falls to 0 faster than any exponential;
+    - between 1.27 and 1.84, it has a shallow dip, from 1.015 down to 0.9915;
+    - right of the dip, it grows as fast as the gamma function.
+
+    The parameters are:
+
+    - ``r`` is the root at ``c = 0``. In the dip, 1 further root lies on each side of it.
+    - ``a`` and ``b`` are the bounds of the interval.
+
+    A tuple is valid only when the function has opposite signs at both bounds.
+
+    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c >= 0`` and stretched about ``b`` for ``c < 0``: a
+    shift would then take the upper bound so far up the growth that the function overflows.
+
+    The 2 values of ``H`` are subtracted as double-doubles, because they nearly cancel next to the root.
+
+    References:
+        - Davis, P. J. (1959). Leonhard Euler's integral: A historical profile of the gamma function. The American
+          Mathematical Monthly, 66(10), 849-869. https://doi.org/10.2307/2309786
+        - Alzer, H. (2009). A superadditive property of Hadamard's gamma function. Abhandlungen aus dem Mathematischen
+          Seminar der Universität Hamburg, 79(1), 11-23. https://doi.org/10.1007/s12188-008-0009-5
+    """
+
+    number = (2, 7, 2, 7)
+    name = "Hadamard's gamma"
+    stable_id = "o4ghm3rs"
+    param_names = ("r", "a", "b")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
+        """Evaluate ``H(r + u) - H(r)``, with ``u`` the offset of ``y`` from the root."""
+        u = offset_from_root(x, c, r)
+        if c < 0.0:
+            u *= (b - r) / (b - r - c)
+        return dd_sub(dd_hadamard_gamma_function(two_sum(r, u)), dd_hadamard_gamma_function(DoubleDouble(r, 0.0))).hi
+
+    def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: a root on the growth, a level across the shallow dip, and a root on the flat tail.
+
+        - On the growth: ``r`` from 2.5 to 60, with ``a = 1`` and ``b`` from 3 to 96.
+        - Across the shallow dip: ``r`` from 1.3 to 1.8, with ``a`` from -10 to 0.8 and ``b`` from 2.1 to 10.
+        - On the flat tail: ``r`` from -80 to 0, with ``a`` from -2^30 to -1 and ``b`` from 1 to 40.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 2.5, 60.0, 0.5),
+                    ParamAxis("a", 1.0, 1.0, 1.0),
+                    ParamAxis("b", 3.0, 96.0, 1.0),
+                ),
+                n_tuples=120,
+                summary=(
+                    "The root lies on the growth, which is faster than any exponential. The further the interval "
+                    "reaches, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 1.3, 1.8, 0.01),
+                    ParamAxis("a", -10.0, 0.8, 0.1),
+                    ParamAxis("b", 2.1, 10.0, 0.1),
+                ),
+                n_tuples=120,
+                summary=(
+                    "The level cuts the shallow dip of the function, which gives 3 roots close together, on a stretch "
+                    "that is nearly level."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", -80.0, 0.0, 1.0),
+                    ParamAxis("a", 0.0, 30.0, 0.25, ParamNotation.NEG_POW2),
+                    ParamAxis("b", 1.0, 40.0, 1.0),
+                ),
+                n_tuples=170,
+                summary=(
+                    "The root lies at 0 or on the tail left of it, where the function gets extremely small and nearly "
+                    "flat. The further left the interval reaches, the harder the test problems."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        if not (a < r < b and r >= _LOWEST_ROOT and b <= _HIGHEST_UPPER_BOUND):
+            return False
+        else:
+            return self._has_opposite_signs_at_bounds(r, a, b)
+
+    test_cases = (
+        FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=3.0, c=0.0, expected=0.0),
+        # H(4) - H(3) = 3! - 2!
+        FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=4.0, c=0.0, expected=4.0, rtol=1e-15),
+        FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=4.5, c=0.5, expected=4.0, rtol=1e-15),
+        # c = -1 stretches x about b = 5 by the factor 2/3, so x = 3.5 is y = 4
+        FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=3.5, c=-1.0, expected=4.0, rtol=1e-14),
+        # H(0) - H(3) = log(2) - 2!
+        FormulaTestCase.value(
+            params={"r": 3.0, "a": 0.0, "b": 5.0}, x=0.0, c=0.0, expected=math.log(2.0) - 2.0, rtol=1e-15
+        ),
+        FormulaTestCase.invalid(params={"r": 5.0, "a": 1.0, "b": 5.0}),  # the root on the upper bound
+        FormulaTestCase.invalid(params={"r": 1.0, "a": 1.0, "b": 5.0}),  # the root on the lower bound
+        FormulaTestCase.invalid(params={"r": -80.5, "a": -90.0, "b": 1.0}),
+        FormulaTestCase.invalid(params={"r": 3.0, "a": 1.0, "b": 96.5}),
+        FormulaTestCase.invalid(params={"r": 1.5, "a": 0.0, "b": 1.7}),  # 2 roots, and f is negative at both bounds
+        FormulaTestCase.interval_bounds(params={"r": 3.0, "a": 1.0, "b": 5.0}, expected=(1.0, 5.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class HadamardsGammaPresentation(FormulaPresentation, formula=HadamardsGamma):
+    """This class declares what a reader sees of `HadamardsGamma`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "r",
+            latex_symbol="r",
+            meaning=(
+                r"The location of the root at $\c = 0$. In the shallow dip of $\fn{H}$, 1 further root lies on each "
+                "side of it."
+            ),
+        ),
+        ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
+        ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
+    )
+    definitions = (
+        (
+            r"\fn{H}(\x)",
+            r"\Gamma(\x) \left(1 + \frac{\sin(\pi \x)}{2 \pi} \left(\psi\left(\frac{\x}{2}\right) - "
+            r"\psi\left(\frac{\x + 1}{2}\right)\right)\right)",
+        ),
+        (r"\fn{H_r}(\x)", r"\fn{H}(\x) - \fn{H}(\param{r})"),
+        (
+            r"\tmp{y}",
+            r"\begin{cases} \x - \c & \text{for}\: \c \ge 0 \\ \param{b} - \frac{\param{b} - \param{r}}{\param{b} - "
+            r"\param{r} - \c} (\param{b} - \x) & \text{for}\: \c < 0 \end{cases}",
+        ),
+    )
+    expression = r"\fn{H_r}(\tmp{y})"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "Hadamard's gamma function minus a level, with 1 or 3 roots. It equals the factorials at the integers above 0, "
+        "as the gamma function does, but has no poles. It rises from an extremely flat tail over a shallow dip to a "
+        "growth that is faster than any exponential."
+    )
+    notes = (
+        r"$\fn{H}(k) = (k - 1)!$ at every integer $k > 0$, as for $\Gamma$. $\psi$ is the digamma function "
+        r"$\frac{\Gamma'}{\Gamma}$. Its poles and those of $\Gamma$ cancel in $\fn{H}$, whose value at an integer "
+        r"$k \le 0$ is the limit there.",
+        root_moves_by_c_note(r"\param{r}"),
+        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift would take that bound so far "
+        "up the growth that the function overflows.",
+        r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
+        "precision next to the root.",
+    )
+    param_conditions = (
+        r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
+        r"$\param{r} \ge -80$ and $\param{b} \le 96$, because some solvers square the function's values: $|f|$ then "
+        r"stays between $10^{-150}$ and $10^{150}$ at both bounds",
+        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
+    )
+    effect_of_c = OtherEffectOfC(
+        sentence=(
+            "Shifts the function along the x-axis, or stretches it about the upper bound of the interval when the "
+            "shift would move the function left."
+        )
+    )

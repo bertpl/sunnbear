@@ -1,11 +1,19 @@
-"""This module holds the gamma function, the difference of 2 of its values, and 1/Gamma at a rounded sum.
+"""This module holds the gamma function, its logarithm and its reciprocal, and the digamma function.
 
-The gamma function and the difference keep their relative accuracy, also next to each pole at 0, -1, -2, ...: the gamma
-function within 2 ulps, and the difference as long as it is above about 1e-22 of the 2 values of ``Gamma``, also next to
-an extremum of the gamma function, where those values nearly cancel.
+It holds 2 groups of functions:
 
-Both functions write ``Gamma(x)`` as ``exp(L)/D``, with ``L`` and ``D`` double-doubles, in 1 of 3 ways, depending on
-the range of ``x``:
+- **functions of float64 values:** `gamma_function`, `gamma_function_difference`, `approximate_digamma` and
+  `reciprocal_gamma_of_sum`;
+- **functions of a double-double that return a double-double,** with the prefix ``dd_``: `dd_gamma_function`,
+  `dd_log_abs_gamma`, `dd_reciprocal_gamma` and `dd_digamma`. The difference of 2 of their values, or of a value and
+  a level, keeps its accuracy where the 2 nearly cancel.
+
+The gamma function and the difference of 2 of its values keep their relative accuracy, also next to each pole at 0, -1,
+-2, ...: the gamma function within 2 ulps, and the difference as long as it is above about 1e-22 of the 2 values of
+``Gamma``, also next to an extremum of the gamma function, where those values nearly cancel.
+
+The gamma function, its logarithm and its reciprocal come from ``Gamma(x) = exp(L)/D``, with ``L`` and ``D``
+double-doubles, in 1 of 3 ways, depending on the range of ``x``:
 
 - **from 10 on:** ``L`` is Stirling's series of ``ln Gamma(x)`` (DLMF 5.11.1), and ``D`` is 1;
 - **between -20 and 10:** ``Gamma(x) = Gamma(x + n)/(x*(x + 1)*...*(x + n - 1))`` (DLMF 5.5.1), with ``n`` the smallest
@@ -15,6 +23,9 @@ the range of ``x``:
 - **up to -20:** the reflection formula ``Gamma(x) = pi/(sin(pi*x)*Gamma(1 - x))`` (DLMF 5.5.3), because ``1 - x``
   lies above 10, where Stirling's series applies directly, while the product would need more than 30 factors: ``L`` is
   the logarithm of ``|Gamma(x)|``, and ``D`` the sign of ``Gamma(x)``.
+
+`dd_digamma` splits the x-axis in the same way: into its own asymptotic series, a recurrence that leads to it, and a
+reflection formula.
 
 The module does not use numba's `math.gamma`, because it calls the platform's ``tgamma``, whose accuracy differs
 between platforms. Of the platform's math library, `gamma_function` uses only `math.exp`, whose error is below 1 ulp
@@ -32,6 +43,7 @@ import math
 import numba
 
 from sunnbear._core.utils.double_double import (
+    DD_PI,
     DoubleDouble,
     PowerSeries,
     dd_add,
@@ -40,6 +52,7 @@ from sunnbear._core.utils.double_double import (
     dd_exp,
     dd_log,
     dd_mul,
+    dd_mul_float,
     dd_sin_pi,
     dd_sub,
     evaluate_power_series,
@@ -51,9 +64,10 @@ from .bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
 # Each double-double constant holds its value to a relative error of about 2^-106; mpmath computed them at 50 digits.
 _HALF_LN_TWO_PI = DoubleDouble(0.9189385332046728, -3.8782941580672414e-17)
 _LN_PI = DoubleDouble(1.1447298858494002, 1.0265951162707826e-17)
+_ONE = DoubleDouble(1.0, 0.0)
 
-# From `_STIRLING_MIN_X` on, Stirling's series gives ln Gamma(x); `_REFLECTION_MAX_X` is the largest x at which the
-# reflection formula gives Gamma(x).
+# From `_STIRLING_MIN_X` on, the asymptotic series give ln Gamma(x) and psi(x); `_REFLECTION_MAX_X` is the largest x at
+# which the reflection formulas give Gamma(x) and psi(x).
 _STIRLING_MIN_X = 10.0
 _REFLECTION_MAX_X = -20.0
 # Above `_GAMMA_MAX_X`, Gamma(x) overflows float64.
@@ -64,6 +78,12 @@ _GAMMA_MAX_X = 171.62437695630272
 # in powers of 1/y^2.
 _STIRLING_SERIES = PowerSeries.from_fractions(
     [b / (2 * k * (2 * k - 1)) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30, start=1)], n_double_double=2
+)
+# The asymptotic series of the digamma function subtracts the terms B_2k/(2k*y^(2k)), for k = 1 to 15, from
+# ln(y) - 1/(2*y). From y = 10 on, the first term left out, for k = 16, is below 5e-24. `_DIGAMMA_SERIES` is the sum of
+# these terms times y^2, as a series in powers of 1/y^2.
+_DIGAMMA_SERIES = PowerSeries.from_fractions(
+    [b / (2 * k) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30, start=1)], n_double_double=2
 )
 
 
@@ -107,7 +127,7 @@ def gamma_function_difference(u: float, r: float) -> float:
     if _is_gamma_undefined(x) or _is_gamma_undefined(root) or x.hi > _GAMMA_MAX_X or r > _GAMMA_MAX_X:
         return math.nan
     else:
-        return dd_sub(_gamma_double_double(x), _gamma_double_double(root)).hi
+        return dd_sub(dd_gamma_function(x), dd_gamma_function(root)).hi
 
 
 @numba.njit
@@ -140,6 +160,68 @@ def reciprocal_gamma_of_sum(a: float, b: float) -> float:
     return (1.0 - a_plus_b.lo * approximate_digamma(a_plus_b.hi)) / gamma_function(a_plus_b.hi)
 
 
+@numba.njit
+def dd_gamma_function(x: DoubleDouble) -> DoubleDouble:
+    """Return ``Gamma(x)`` as a double-double, for an `x` up to 171.62 that is no pole.
+
+    The relative error is below 1e-23, mostly that of Stirling's series; the result is 0 below about -184, where
+    ``Gamma(x)`` underflows float64.
+    """
+    log_numerator, divisor = _gamma_as_exponential_over_divisor(x)
+    return dd_div(dd_exp(log_numerator), divisor)
+
+
+@numba.njit
+def dd_log_abs_gamma(x: DoubleDouble) -> DoubleDouble:
+    """Return ``ln|Gamma(x)|`` as a double-double, for a finite `x` that is no pole.
+
+    The absolute error is below 1e-23, plus a relative error of a few times 2^-106.
+    """
+    log_numerator, divisor = _gamma_as_exponential_over_divisor(x)
+    sign = math.copysign(1.0, divisor.hi)
+    return dd_sub(log_numerator, dd_log(DoubleDouble(sign * divisor.hi, sign * divisor.lo)))
+
+
+@numba.njit
+def dd_reciprocal_gamma(x: DoubleDouble) -> DoubleDouble:
+    """Return ``1/Gamma(x)`` as a double-double, for an `x` from -170 up; the result is 0 at 0, -1, -2, ...
+
+    The relative error is below 1e-23, also next to those zeros: ``1/Gamma(x)`` is ``D*exp(-L)`` above -20, where the
+    product ``D`` holds the zero as 1 of its factors, and ``sin(pi*x)*Gamma(1 - x)/pi`` up to -20 (DLMF 5.5.3). The
+    result is 0 above about 178, where ``1/Gamma(x)`` underflows float64.
+    """
+    if x.hi > _REFLECTION_MAX_X:
+        log_numerator, divisor = _gamma_as_exponential_over_divisor(x)
+        return dd_mul(divisor, dd_exp(DoubleDouble(-log_numerator.hi, -log_numerator.lo)))
+    else:
+        return dd_mul(dd_sin_pi(x), dd_exp(dd_sub(_log_gamma_stirling(_one_minus(x)), _LN_PI)))
+
+
+@numba.njit
+def dd_digamma(x: DoubleDouble) -> DoubleDouble:
+    """Return the digamma function ``psi(x)`` as a double-double, for a finite `x` that is no pole.
+
+    The absolute error is below 1e-23, plus a relative error of a few times 2^-106 of the largest term, so the result
+    is accurate also next to the zeros of ``psi``, 1 between each 2 poles and 1 at 1.46, where the terms nearly cancel.
+
+    - **From 10 on,** the result is the asymptotic series (DLMF 5.11.2).
+    - **Between -20 and 10,** the recurrence ``psi(x) = psi(x + 1) - 1/x`` (DLMF 5.5.2) moves `x` into ``[10, 11)``.
+    - **Up to -20,** the result is ``psi(1 - x) - pi*cos(pi*x)/sin(pi*x)`` (DLMF 5.5.4), with ``cos(pi*x)`` as
+      ``sin(pi*(x + 1/2))``.
+    """
+    if x.hi >= _STIRLING_MIN_X:
+        return _digamma_asymptotic(x)
+    elif x.hi > _REFLECTION_MAX_X:
+        n = math.ceil(_STIRLING_MIN_X - x.hi)
+        value = _digamma_asymptotic(dd_add_float(x, float(n)))
+        for j in range(n):
+            value = dd_sub(value, dd_div(_ONE, dd_add_float(x, float(j))))
+        return value
+    else:
+        cotangent = dd_div(dd_sin_pi(dd_add_float(x, 0.5)), dd_sin_pi(x))
+        return dd_sub(_digamma_asymptotic(_one_minus(x)), dd_mul(DD_PI, cotangent))
+
+
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
@@ -153,25 +235,13 @@ def _is_gamma_undefined(x: DoubleDouble) -> bool:
 
 
 @numba.njit
-def _gamma_double_double(x: DoubleDouble) -> DoubleDouble:
-    """Return ``Gamma(x)`` as a double-double, for an `x` up to 171.62 for which `_is_gamma_undefined` returns False.
-
-    The relative error is below 1e-23, mostly that of Stirling's series; the result is 0 below about -184, where
-    ``Gamma(x)`` underflows float64.
-    """
-    log_numerator, divisor = _gamma_as_exponential_over_divisor(x)
-    return dd_div(dd_exp(log_numerator), divisor)
-
-
-@numba.njit
 def _gamma_as_exponential_over_divisor(x: DoubleDouble) -> tuple[DoubleDouble, DoubleDouble]:
-    """Return ``L`` and ``D`` with ``Gamma(x) = exp(L)/D``, for an `x` up to 171.62 at which ``Gamma`` is defined.
+    """Return ``L`` and ``D`` with ``Gamma(x) = exp(L)/D``, for a finite `x`; ``D`` is 0 at a pole above -20.
 
-    The module docstring describes ``L`` and ``D`` in each of the 3 ranges of `x`; `_is_gamma_undefined` tells where
-    ``Gamma`` is undefined.
+    The module docstring describes ``L`` and ``D`` in each of the 3 ranges of `x`. Up to -20, `x` must not be a pole.
     """
     if x.hi >= _STIRLING_MIN_X:
-        return _log_gamma_stirling(x), DoubleDouble(1.0, 0.0)
+        return _log_gamma_stirling(x), _ONE
     elif x.hi > _REFLECTION_MAX_X:
         # --- between -20 and 10: the product ----
         n = math.ceil(_STIRLING_MIN_X - x.hi)
@@ -185,8 +255,7 @@ def _gamma_as_exponential_over_divisor(x: DoubleDouble) -> tuple[DoubleDouble, D
         sine = dd_sin_pi(x)
         sign = math.copysign(1.0, sine.hi)
         abs_sine = DoubleDouble(sign * sine.hi, sign * sine.lo)
-        one_minus_x = dd_add_float(DoubleDouble(-x.hi, -x.lo), 1.0)
-        log_abs_gamma = dd_sub(dd_sub(_LN_PI, dd_log(abs_sine)), _log_gamma_stirling(one_minus_x))
+        log_abs_gamma = dd_sub(dd_sub(_LN_PI, dd_log(abs_sine)), _log_gamma_stirling(_one_minus(x)))
         return log_abs_gamma, DoubleDouble(sign, 0.0)
 
 
@@ -198,6 +267,24 @@ def _log_gamma_stirling(y: DoubleDouble) -> DoubleDouble:
     higher terms, below 1e-8, are summed in float64, which adds at most about 1e-24 to the error of the result.
     """
     leading_terms = dd_add(dd_sub(dd_mul(dd_add_float(y, -0.5), dd_log(y)), y), _HALF_LN_TWO_PI)
-    inverse = dd_div(DoubleDouble(1.0, 0.0), y)
+    inverse = dd_div(_ONE, y)
     series = dd_mul(evaluate_power_series(_STIRLING_SERIES, dd_mul(inverse, inverse)), inverse)
     return dd_add(leading_terms, series)
+
+
+@numba.njit
+def _digamma_asymptotic(y: DoubleDouble) -> DoubleDouble:
+    """Return ``psi(y)`` for ``y >= 10``, from its asymptotic series (DLMF 5.11.2), with an absolute error of 5e-24.
+
+    As in `_log_gamma_stirling`, the higher terms of the series are summed in float64.
+    """
+    inverse = dd_div(_ONE, y)
+    inverse_squared = dd_mul(inverse, inverse)
+    series = dd_mul(evaluate_power_series(_DIGAMMA_SERIES, inverse_squared), inverse_squared)
+    return dd_sub(dd_sub(dd_log(y), dd_mul_float(inverse, 0.5)), series)
+
+
+@numba.njit
+def _one_minus(x: DoubleDouble) -> DoubleDouble:
+    """Return ``1 - x``."""
+    return dd_add_float(DoubleDouble(-x.hi, -x.lo), 1.0)
