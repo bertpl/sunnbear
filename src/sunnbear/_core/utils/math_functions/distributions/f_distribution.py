@@ -32,14 +32,16 @@ def f_distribution_log_density(y: float, nu1: float, nu2: float) -> float:
 
 
 @numba.njit
-def f_distribution_log_density_ratio(y: float, u: float, r: float, nu1: float, nu2: float) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+def f_distribution_log_density_ratio(y: float, offset: float, r: float, nu1: float, nu2: float) -> float:
+    """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
-    The ratio is ``(nu1/2 - 1)*log(y/r) - (nu1 + nu2)/2*log1p(nu1*u/(nu2 + nu1*r))``: the argument of ``log1p`` is
-    ``(1 + nu1*y/nu2)/(1 + nu1*r/nu2) - 1``, written so that it keeps full precision next to ``y = r``. `u` is
+    The ratio is ``(nu1/2 - 1)*log(y/r) - (nu1 + nu2)/2*log1p(nu1*offset/(nu2 + nu1*r))``: the argument of ``log1p`` is
+    ``(1 + nu1*y/nu2)/(1 + nu1*r/nu2) - 1``, written so that it keeps full precision next to ``y = r``. `offset` is
     ``y - r``, which the caller computes with full precision there.
     """
-    return (0.5 * nu1 - 1.0) * log_position_ratio(y, u, r) - 0.5 * (nu1 + nu2) * math.log1p(nu1 * u / (nu2 + nu1 * r))
+    return (0.5 * nu1 - 1.0) * log_position_ratio(y, offset, r) - 0.5 * (nu1 + nu2) * math.log1p(
+        nu1 * offset / (nu2 + nu1 * r)
+    )
 
 
 @numba.njit
@@ -73,8 +75,8 @@ def f_distribution_cdf_complement(y: float, nu1: float, nu2: float) -> float:
     return regularized_incomplete_beta(0.5 * nu2, 0.5 * nu1, nu2 / (nu1 * y + nu2))
 
 
-# `f_distribution_cdf_difference(y, u, r, nu1, nu2)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision also
-# next to ``u = y - r = 0``, as the module `cdf_difference` describes.
+# `f_distribution_cdf_difference(y, offset, r, nu1, nu2)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision
+# also next to ``offset = y - r = 0``, as the module `cdf_difference` describes.
 f_distribution_cdf_difference = make_cdf_difference(
     support_type=SupportType.POSITIVE_HALF_LINE,
     log_density_ratio=f_distribution_log_density_ratio,

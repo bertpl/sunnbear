@@ -34,17 +34,17 @@ def weibull_log_density(y: float, k: float) -> float:
 
 
 @numba.njit
-def weibull_log_density_ratio(y: float, u: float, r: float, k: float) -> float:
-    """Return ``log p(y) - log p(r) = (k - 1)*log(y/r) - (y^k - r^k)``, with full precision next to ``u = y - r = 0``.
+def weibull_log_density_ratio(y: float, offset: float, r: float, k: float) -> float:
+    """Return ``log p(y) - log p(r) = (k - 1)*log(y/r) - (y^k - r^k)``, with full precision next to ``y = r``.
 
-    Where ``y^k`` overflows, ``p(y)`` lies far below the smallest float, and the ratio is minus infinity. `u` is
+    Where ``y^k`` overflows, ``p(y)`` lies far below the smallest float, and the ratio is minus infinity. `offset` is
     ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    power_difference = _power_difference(y, u, r, k)
+    power_difference = _power_difference(y, offset, r, k)
     if power_difference == math.inf:
         return -math.inf
     else:
-        return (k - 1.0) * log_position_ratio(y, u, r) - power_difference
+        return (k - 1.0) * log_position_ratio(y, offset, r) - power_difference
 
 
 @numba.njit
@@ -76,16 +76,16 @@ def weibull_cdf_complement(y: float, k: float) -> float:
 
 
 @numba.njit
-def weibull_cdf_difference(y: float, u: float, r: float, k: float) -> float:
-    """Return ``F(y) - F(r) = -exp(-r^k)*expm1(-(y^k - r^k))``, for ``y > 0``, with full precision next to ``u = 0``.
+def weibull_cdf_difference(y: float, offset: float, r: float, k: float) -> float:
+    """Return ``F(y) - F(r) = -exp(-r^k)*expm1(-(y^k - r^k))``, for ``y > 0``, with full precision next to ``r``.
 
     Both factors keep their relative precision: ``expm1`` next to the root, and ``exp(-r^k)`` in the upper tail, where
     the CDF's complement is small.
 
     Below the root, ``-expm1(-(y^k - r^k))`` is at most ``exp(r^k)``, so the caller keeps ``r^k`` below the logarithm of
-    the largest float. `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    the largest float. `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    return -math.exp(-_power(r, k)) * math.expm1(-_power_difference(y, u, r, k))
+    return -math.exp(-_power(r, k)) * math.expm1(-_power_difference(y, offset, r, k))
 
 
 # ==================================================================================================
@@ -103,13 +103,13 @@ def _power(y: float, k: float) -> float:
 
 
 @numba.njit
-def _power_difference(y: float, u: float, r: float, k: float) -> float:
-    """Return ``y^k - r^k``, with full precision next to ``u = y - r = 0``, or infinity where ``y^k`` overflows.
+def _power_difference(y: float, offset: float, r: float, k: float) -> float:
+    """Return ``y^k - r^k``, with full precision next to ``offset = y - r = 0``, or infinity where ``y^k`` overflows.
 
     With ``v = log(y/r)``, the difference is ``r^k*expm1(k*v)``; where ``y^k`` exceeds ``2*r^k``, the 2 powers are
     subtracted, which loses at most 1 bit.
     """
-    log_y_over_r = log_position_ratio(y, u, r)
+    log_y_over_r = log_position_ratio(y, offset, r)
     if k * log_y_over_r <= _LOG_2:
         return _power(r, k) * math.expm1(k * log_y_over_r)
     else:

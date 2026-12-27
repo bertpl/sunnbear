@@ -19,10 +19,10 @@ on ``|x|``:
 - **where ``|x|`` is so large that every float64 is an even integer:** ±1/2 instead, which is within 1 ulp of both
   functions.
 
-`fresnel_integral_c_difference` and `fresnel_integral_s_difference` compute ``F(r + u) - F(r)`` without cancellation
-next to ``u = 0``:
+`fresnel_integral_c_difference` and `fresnel_integral_s_difference` compute ``F(r + offset) - F(r)`` without
+cancellation next to ``offset = 0``:
 
-- where ``|u|`` is at most 1/2 and at most ``1/(1 + |r|)``, they sum the Taylor series of the function about ``r``,
+- where ``|offset|`` is at most 1/2 and at most ``1/(1 + |r|)``, they sum the Taylor series of the function about ``r``,
   without its constant term;
 - elsewhere, they return the difference of the 2 values.
 
@@ -48,8 +48,8 @@ _C_AND_S_APPROXIMATION_MAX_X = 1.6
 # of 1/2.
 _MIN_X_WHERE_FLOATS_ARE_EVEN_INTEGERS = 2.0**53
 
-# The Taylor series about r is summed for |u| up to this value. Without this limit, the other condition of
-# `_is_within_taylor_series_range` would let |u| reach 1 at r = 0, where the series needs more terms.
+# The Taylor series about r is summed for |offset| up to this value. Without this limit, the other condition of
+# `_is_within_taylor_series_range` would let |offset| reach 1 at r = 0, where the series needs more terms.
 _SERIES_MAX_OFFSET = 0.5
 # The series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum. At
 # r = 0, 3 of each 4 consecutive terms of a sum are 0, so 3 small terms in a row do not show that the sum has converged.
@@ -112,18 +112,18 @@ def fresnel_integral_s(x: float) -> float:
 
 
 @numba.njit
-def fresnel_integral_c_difference(u: float, r: float) -> float:
-    """Return ``C(r + u) - C(r)`` without cancellation next to ``u = 0``; NaN where ``r`` or ``u`` is NaN."""
-    return _fresnel_integral_differences(u, r)[0]
+def fresnel_integral_c_difference(offset: float, r: float) -> float:
+    """Return ``C(r + offset) - C(r)`` without cancellation next to ``r``; NaN where ``r`` or ``offset`` is NaN."""
+    return _fresnel_integral_differences(offset, r)[0]
 
 
 @numba.njit
-def fresnel_integral_s_difference(u: float, r: float) -> float:
-    """Return ``S(r + u) - S(r)`` without cancellation next to ``u = 0``; NaN where ``r`` or ``u`` is NaN.
+def fresnel_integral_s_difference(offset: float, r: float) -> float:
+    """Return ``S(r + offset) - S(r)`` without cancellation next to ``r``; NaN where ``r`` or ``offset`` is NaN.
 
     The difference does not cancel for ``r`` at or next to 0 either, where ``S`` has a triple zero.
     """
-    return _fresnel_integral_differences(u, r)[1]
+    return _fresnel_integral_differences(offset, r)[1]
 
 
 # ==================================================================================================
@@ -157,12 +157,12 @@ def _fresnel_integrals(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def _fresnel_integral_differences(u: float, r: float) -> tuple[float, float]:
-    """Return ``C(r + u) - C(r)`` and ``S(r + u) - S(r)`` without cancellation next to ``u = 0``."""
-    if _is_within_taylor_series_range(u, r):
-        return _fresnel_integral_differences_by_taylor_series(u, r)
+def _fresnel_integral_differences(offset: float, r: float) -> tuple[float, float]:
+    """Return ``C(r + offset) - C(r)`` and ``S(r + offset) - S(r)`` without cancellation next to ``offset = 0``."""
+    if _is_within_taylor_series_range(offset, r):
+        return _fresnel_integral_differences_by_taylor_series(offset, r)
     else:
-        c_at_sum, s_at_sum = _fresnel_integrals(r + u)
+        c_at_sum, s_at_sum = _fresnel_integrals(r + offset)
         c_at_r, s_at_r = _fresnel_integrals(r)
         return c_at_sum - c_at_r, s_at_sum - s_at_r
 
@@ -198,34 +198,33 @@ def _cos_and_sin_of_half_pi_x_squared(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def _is_within_taylor_series_range(u: float, r: float) -> bool:
-    """Return whether `_fresnel_integral_differences_by_taylor_series` applies; False where ``r`` or ``u`` is NaN.
+def _is_within_taylor_series_range(offset: float, r: float) -> bool:
+    """Return whether `_fresnel_integral_differences_by_taylor_series` applies; False where ``r`` or ``offset`` is NaN.
 
-    The condition ``|u|*(1 + |r|) <= 1`` limits the change of the phase ``pi*x^2/2`` between ``r`` and ``r + u`` to at
-    most ``pi``, which keeps the terms of the series small, so that summing them loses little accuracy.
+    The condition ``|offset|*(1 + |r|) <= 1`` limits the change of the phase ``pi*x^2/2`` between ``r`` and ``r +
+    offset`` to at most ``pi``, which keeps the terms of the series small, so that summing them loses little accuracy.
     """
-    return abs(u) <= _SERIES_MAX_OFFSET and abs(u) * (1.0 + abs(r)) <= 1.0
+    return abs(offset) <= _SERIES_MAX_OFFSET and abs(offset) * (1.0 + abs(r)) <= 1.0
 
 
 @numba.njit
-def _fresnel_integral_differences_by_taylor_series(u: float, r: float) -> tuple[float, float]:
-    """Return ``C(r + u) - C(r)`` and ``S(r + u) - S(r)``, by integrating the Taylor series of the 2 derivatives.
+def _fresnel_integral_differences_by_taylor_series(offset: float, r: float) -> tuple[float, float]:
+    """Return ``C(r + offset) - C(r)`` and ``S(r + offset) - S(r)``, from the Taylor series of the 2 derivatives.
 
     `_fresnel_integral_differences` calls this function only where `_is_within_taylor_series_range` holds: outside that
     range the sum can lose accuracy, and for NaN the loop does not end.
 
-    Let ``c_k`` and ``s_k`` be the terms in ``t^k`` of the Taylor series of ``cos(pi*(r + t)^2/2)`` and
-    ``sin(pi*(r + t)^2/2)`` about ``t = 0``, evaluated at ``t = u``. The 2 differences are then
-    ``u*(sum over k >= 0 of c_k/(k + 1))`` and ``u*(sum over k >= 0 of s_k/(k + 1))``. The derivatives of the cosine and
-    the sine give
+    Let ``c_k`` and ``s_k`` be the terms in ``t^k`` of the Taylor series of ``cos(pi*(r + t)^2/2)`` and ``sin(pi*(r +
+    t)^2/2)`` about ``t = 0``, evaluated at ``t = offset``. The 2 differences are then ``offset*(sum over k >= 0 of
+    c_k/(k + 1))`` and ``offset*(sum over k >= 0 of s_k/(k + 1))``. The derivatives of the cosine and the sine give
 
-        c_(k+1) = -pi*(r*u*s_k + u^2*s_(k-1))/(k + 1)
-        s_(k+1) = pi*(r*u*c_k + u^2*c_(k-1))/(k + 1)
+        c_(k+1) = -pi*(r*offset*s_k + offset^2*s_(k-1))/(k + 1)
+        s_(k+1) = pi*(r*offset*c_k + offset^2*c_(k-1))/(k + 1)
 
     with ``c_(-1) = s_(-1) = 0``.
     """
-    r_times_u = r * u
-    u_squared = u * u
+    r_times_offset = r * offset
+    offset_squared = offset * offset
     cos_term_previous, sin_term_previous = 0.0, 0.0
     cos_term, sin_term = _cos_and_sin_of_half_pi_x_squared(r)
     c_sum, s_sum = cos_term, sin_term
@@ -234,8 +233,8 @@ def _fresnel_integral_differences_by_taylor_series(u: float, r: float) -> tuple[
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
         # --- c_k and s_k of the docstring -------
-        cos_term_next = -math.pi * (r_times_u * sin_term + u_squared * sin_term_previous) / k
-        sin_term_next = math.pi * (r_times_u * cos_term + u_squared * cos_term_previous) / k
+        cos_term_next = -math.pi * (r_times_offset * sin_term + offset_squared * sin_term_previous) / k
+        sin_term_next = math.pi * (r_times_offset * cos_term + offset_squared * cos_term_previous) / k
         cos_term_previous, sin_term_previous, cos_term, sin_term = cos_term, sin_term, cos_term_next, sin_term_next
         # --- the terms of the 2 sums ------------
         c_term = cos_term / (k + 1)
@@ -246,4 +245,4 @@ def _fresnel_integral_differences_by_taylor_series(u: float, r: float) -> tuple[
             n_small_terms += 1
         else:
             n_small_terms = 0
-    return u * c_sum, u * s_sum
+    return offset * c_sum, offset * s_sum

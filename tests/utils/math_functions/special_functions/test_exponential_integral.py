@@ -8,8 +8,8 @@ from sunnbear._core.utils.math_functions import exponential_integral_ei, exponen
 from sunnbear._core.utils.math_functions.special_functions import exponential_integral_taylor_coefficients
 
 _MPMATH_DIGITS = 60
-# A difference with |u| down to 2^-60 times |r| cancels about 18 digits of the 2 values of Ei, so the differences need
-# more digits.
+# A difference with |offset| down to 2^-60 times |r| cancels about 18 digits of the 2 values of Ei, so the differences
+# need more digits.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 300
 # `exponential_integral_ei` calls functions of the platform's math library, such as `math.exp`, whose errors differ
@@ -68,34 +68,35 @@ def test_exponential_integral_ei_at_its_singularity_and_special_values(x, expect
 
 @pytest.mark.parametrize("r_low, r_high", [(-500.0, -1.0), (-1.0, -1e-6), (1e-6, 1.0), (1.0, 50.0), (50.0, 700.0)])
 def test_exponential_integral_ei_difference_keeps_its_relative_accuracy(r_low, r_high):
-    """`exponential_integral_ei_difference` is within 1e-14 of mpmath's ``Ei(r + u) - Ei(r)``, relatively, plus the
-    effect of rounding ``r + u`` to float64 where ``|u|`` is large, also where ``u`` is many orders of magnitude below
-    ``r`` and on the near-flat approach to 0 toward minus infinity.
+    """`exponential_integral_ei_difference` is within 1e-14 of mpmath's ``Ei(r + offset) - Ei(r)``, relatively, plus the
+    effect of rounding ``r + offset`` to float64 where ``|offset|`` is large, also where ``offset`` is many orders of
+    magnitude below ``r`` and on the near-flat approach to 0 toward minus infinity.
 
-    Where ``|u|`` exceeds ``|r|/8`` or 1, the function evaluates ``Ei`` at the float64 nearest to ``r + u``; there, the
-    rounding of ``r + u`` moves the result by up to ``Ei'(r + u)`` times half an ulp of ``r + u``.
+    Where ``|offset|`` exceeds ``|r|/8`` or 1, the function evaluates ``Ei`` at the float64 nearest to ``r + offset``;
+    there, the rounding of ``r + offset`` moves the result by up to ``Ei'(r + offset)`` times half an ulp of ``r +
+    offset``.
     """
     # --- arrange ----------------------
     rng = random.Random(r_low)
     arguments = []
     while len(arguments) < _N_RANDOM_ARGUMENTS:
         r = rng.uniform(r_low, r_high)
-        u = rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-60.0, 1.0) * abs(r)
-        if r * (r + u) > 0.0 and -500.0 < r + u < 700.0:
-            arguments.append((u, r))
+        offset = rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-60.0, 1.0) * abs(r)
+        if r * (r + offset) > 0.0 and -500.0 < r + offset < 700.0:
+            arguments.append((offset, r))
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
-        for u, r in arguments:
-            x = mpmath.mpf(r) + mpmath.mpf(u)
+        for offset, r in arguments:
+            x = mpmath.mpf(r) + mpmath.mpf(offset)
             exact = mpmath.ei(x) - mpmath.ei(r)
-            rounding_effect = mpmath.exp(x) / abs(x) * math.ulp(r + u)
-            error = abs(mpmath.mpf(exponential_integral_ei_difference(u, r)) - exact)
-            assert error <= 1e-14 * abs(exact) + rounding_effect, (u, r)
+            rounding_effect = mpmath.exp(x) / abs(x) * math.ulp(r + offset)
+            error = abs(mpmath.mpf(exponential_integral_ei_difference(offset, r)) - exact)
+            assert error <= 1e-14 * abs(exact) + rounding_effect, (offset, r)
 
 
 @pytest.mark.parametrize(
-    "u, r, expected",
+    "offset, r, expected",
     [
         (0.0, 2.0, 0.0),
         (0.5, 0.0, math.inf),
@@ -104,10 +105,10 @@ def test_exponential_integral_ei_difference_keeps_its_relative_accuracy(r_low, r
         (-0.5, 0.5, math.inf),
     ],
 )
-def test_exponential_integral_ei_difference_at_the_singularity_and_special_values(u, r, expected):
-    """`exponential_integral_ei_difference` is 0 for ``u = 0``, infinite where ``r`` or ``r + u`` is the singularity,
-    and NaN for NaN."""
-    assert abs(exponential_integral_ei_difference(u, r)) == pytest.approx(expected, abs=0.0, nan_ok=True)
+def test_exponential_integral_ei_difference_at_the_singularity_and_special_values(offset, r, expected):
+    """`exponential_integral_ei_difference` is 0 for ``offset = 0``, infinite where ``r`` or ``r + offset`` is the
+    singularity, and NaN for NaN."""
+    assert abs(exponential_integral_ei_difference(offset, r)) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
 def _taylor_coefficients(kind: str, center: float, n: int) -> list[mpmath.mpf]:

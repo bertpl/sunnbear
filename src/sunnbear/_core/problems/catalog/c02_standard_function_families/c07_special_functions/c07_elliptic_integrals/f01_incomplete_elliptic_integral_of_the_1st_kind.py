@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -31,8 +31,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
     - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
-      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + u) - F(r)`` stays the same when
-      ``r`` moves by ``pi``.
+      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + offset) - F(r)`` stays the same
+      when ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -40,9 +40,9 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``F(r + u) - F(r)`` with `incomplete_elliptic_integral_first_kind_difference`, where
-    ``u = x - c - r``. The addition theorem of ``F`` gives that difference as 1 value of ``F``, so that nothing cancels
-    next to the root.
+    The formula computes ``F(r + offset) - F(r)`` with `incomplete_elliptic_integral_first_kind_difference`, where
+    ``offset = x - c - r``. The addition theorem of ``F`` gives that difference as 1 value of ``F``, so that nothing
+    cancels next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.4 for the definition, where the
@@ -56,7 +56,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` at ``r = n*pi/2 + d`` and ``u = x - c - r``."""
+        """Evaluate ``F(r + offset) - F(r)`` at ``r = n*pi/2 + d`` and ``offset = x - c - r``."""
         r = 0.5 * math.pi * n + d
         return incomplete_elliptic_integral_first_kind_difference(offset_from_root(x, c, r), r, m1)
 
@@ -193,9 +193,8 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
     definitions = (
         (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
         (r"\tmp{r}", r"\frac{\param{n} \pi}{2} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
     )
-    expression = r"\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})"
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\tmp{r})"
     interval = (
         r"\left[\frac{\param{n} \pi}{2} + \param{d} - \param{d1}, "
         r"\frac{\param{n} \pi}{2} + \param{d} + \param{d2}\right]"
@@ -205,12 +204,13 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         "staircase that this function forms, next to a step, or halfway between 2 steps."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, "
-        r"whose integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd "
-        r"multiple of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
+        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, whose "
+        r"integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd multiple "
+        r"of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula computes $\fn{F}(\tmp{r} + \tmp{u}) - \fn{F}(\tmp{r})$ with the addition theorem of $\fn{F}$, so "
-        r"that it keeps full precision next to the root.",
+        r"The addition theorem of $\fn{F}$ gives the difference of the 2 values of $\fn{F}$ as 1 value of $\fn{F}$. "
+        r"The formula computes that value, so that $f$ keeps full precision next to the root.",
     )
     param_conditions = (
         r"$0 < \param{m1} < 1$",

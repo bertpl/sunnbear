@@ -92,25 +92,20 @@ class SoftsignPresentation(FormulaPresentation, formula=Softsign):
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{y_r}", r"-\param{x0}"),
-        (r"\tmp{y}", r"\tmp{y_r} + \tmp{u}"),
-    )
-    expression = r"\frac{\tmp{u} + (\tmp{y} |\tmp{y_r}| - \tmp{y_r} |\tmp{y}|)}{(1 + |\tmp{y}|) (1 + |\tmp{y_r}|)}"
+    definitions = ((r"\fn{\mathrm{softsign}}(\x)", r"\frac{\x}{1 + |\x|}"),)
+    expression = r"\fn{\mathrm{softsign}}(\x - \c - \param{x0}) - \fn{\mathrm{softsign}}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        r"Softsign, a smooth step from $-1$ to 1 whose 2 sides approach their limits slowly, as $1/|\tmp{y}|$, "
+        r"Softsign, a smooth step from $-1$ to 1 whose 2 sides approach their limits slowly, as $1/|\x|$, "
         r"with the root in the step or on either side of it."
     )
     notes = (
-        r"The expression equals $$\operatorname{softsign}(\tmp{y}) - \operatorname{softsign}(\tmp{y_r}),$$ with "
-        r"$\operatorname{softsign}(\x) = \x/(1 + |\x|)$.",
-        r"Subtracting the 2 values of softsign would lose every digit next to the root. The expression puts both "
-        r"over 1 denominator instead. Where $\tmp{y}$ and $\tmp{y_r}$ share a sign, as next to the root, the 2 "
-        r"products in the numerator are equal and cancel exactly, so the numerator is $\tmp{u}$ itself; where the "
-        r"signs differ, $\tmp{y} |\tmp{y_r}|$ and $-\tmp{y_r} |\tmp{y}|$ both have the sign of $\tmp{u}$, and the "
-        r"numerator loses no precision.",
+        r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$\frac{u + (y |y_r| - y_r |y|)}{(1 + |y|) (1 "
+        r"+ |y_r|)}, \quad y = y_r + u.$$ Subtracting the 2 values of $\fn{\mathrm{softsign}}$ would lose every digit "
+        r"next to the root.",
+        r"Where $y$ and $y_r$ share a sign, as next to the root, the 2 products in the numerator are equal and cancel "
+        r"exactly, so the numerator is $u$ itself; where the signs differ, $y |y_r|$ and $-y_r |y|$ both have the sign "
+        r"of $u$, and the numerator loses no precision.",
     )
     param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

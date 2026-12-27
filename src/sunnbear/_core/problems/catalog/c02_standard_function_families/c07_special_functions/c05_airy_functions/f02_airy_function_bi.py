@@ -1,6 +1,6 @@
 """This formula is the Airy function Bi with its root at a zero, or Bi minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -47,11 +47,12 @@ class AiryFunctionBi(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``Bi(r + u) - Bi(r)`` with `airy_bi_difference`, where ``u = x - c - r``; next to the root,
-    `airy_bi_difference` sums the Taylor series of ``Bi`` about ``r``, so that the difference does not cancel.
+    The formula computes ``Bi(r + offset) - Bi(r)`` with `airy_bi_difference`, where ``offset = x - c - r``; next to the
+    root, `airy_bi_difference` sums the Taylor series of ``Bi`` about ``r``, so that the difference does not cancel.
 
-    At ``d = 0``, the formula computes ``Bi(r + u)`` with `airy_bi_of_sum`, and subtracts nothing. ``Bi(r)`` would be
-    only the rounding error of the zero, about 1e-16, and would add an error next to the root.
+    At ``d = 0``, the formula computes ``Bi(r + offset)`` with `airy_bi_of_sum`, and subtracts nothing. ``Bi(r)`` would
+    be 0 at the exact zero, but ``r`` is the zero rounded to a float64, so ``Bi(r)`` is about 1e-16. Subtracting it
+    would add an error next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
@@ -65,7 +66,7 @@ class AiryFunctionBi(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``Bi(r + u)`` at ``d = 0``, and otherwise ``Bi(r + u) - Bi(r)``, at ``u = x - c - r``."""
+        """Evaluate ``Bi(r + offset)`` at ``d = 0``, else ``Bi(r + offset) - Bi(r)``, with ``offset = x - c - r``."""
         r = airy_zero(AIRY_BI_ZEROS, m) + d
         if d == 0.0:
             return airy_bi_of_sum(offset_from_root(x, c, r), r)
@@ -207,13 +208,10 @@ class AiryFunctionBiPresentation(FormulaPresentation, formula=AiryFunctionBi):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\tmp{r}", r"b_{\param{m}} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
-    )
+    definitions = ((r"\tmp{r}", r"b_{\param{m}} + \param{d}"),)
     expression = (
-        r"\begin{cases} \operatorname{Bi}(\tmp{r} + \tmp{u}) & \text{if } \param{d} = 0 \\ "
-        r"\operatorname{Bi}(\tmp{r} + \tmp{u}) - \operatorname{Bi}(\tmp{r}) & \text{otherwise} \end{cases}"
+        r"\begin{cases} \operatorname{Bi}(\x - \c) & \text{if } \param{d} = 0 \\ "
+        r"\operatorname{Bi}(\x - \c) - \operatorname{Bi}(\tmp{r}) & \text{otherwise} \end{cases}"
     )
     interval = r"[b_{\param{m}} + \param{d} - \param{d1}, b_{\param{m}} + \param{d} + \param{d2}]"
     summary = (
@@ -221,13 +219,14 @@ class AiryFunctionBiPresentation(FormulaPresentation, formula=AiryFunctionBi):
         "grows faster than an exponential. Left of such a crossing, Bi oscillates below the level."
     )
     notes = (
-        r"$\operatorname{Bi}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are "
-        r"$b_1 = -1.1737$, $b_2 = -3.2711$, $b_3 = -4.8307$ and so on, to the left. Its last maximum, 0.3965, lies at "
-        r"$\x = -4.0732$.",
+        r"$\operatorname{Bi}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are $b_1 = "
+        r"-1.1737$, $b_2 = -3.2711$, $b_3 = -4.8307$ and so on, to the left. Its last maximum, 0.3965, lies at $\x = "
+        r"-4.0732$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\operatorname{Bi}$ about $\tmp{r}$, so that it "
         r"keeps full precision there. At $\param{d} = 0$, it subtracts no level, because $\operatorname{Bi}(\tmp{r})$ "
-        r"is only the rounding error of the zero.",
+        r"differs from 0 only through the rounding of the zero to a float.",
     )
     param_conditions = (
         r"$\param{m}$ is an integer from 1 to 6",

@@ -36,7 +36,7 @@ class ModifiedMoler2004Exercise43(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``(17*y - 25)*(16*y - 25)*(3*y - 5)``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``(17*u - 25)*(16*u - 25)*(3*u - 5)``.
 
         Category 1 states the rule for ``c_scale``.
         """

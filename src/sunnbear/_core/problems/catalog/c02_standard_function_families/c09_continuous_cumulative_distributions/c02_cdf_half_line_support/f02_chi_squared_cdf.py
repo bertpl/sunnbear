@@ -1,4 +1,4 @@
-"""This formula is the chi-squared CDF minus its value at the root, ``F(y) - F(r)``, with ``F(y) = P(nu/2, y/2)``."""
+"""This formula is the chi-squared CDF minus its value at the root, ``F(u) - F(r)``, with ``F(u) = P(nu/2, u/2)``."""
 
 import math
 
@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -32,7 +33,7 @@ from .helpers import HalfLineRecipeSpec, half_line_recipes
 
 
 class ChiSquaredCDF(Formula):
-    """`ChiSquaredCDF` is ``F(y) - F(r)``, with ``F(y) = P(nu/2, y/2)``, the chi-squared CDF.
+    """`ChiSquaredCDF` is ``F(u) - F(r)``, with ``F(u) = P(nu/2, u/2)``, the chi-squared CDF.
 
     ``P`` is the regularized lower incomplete gamma function and ``nu`` the degrees of freedom. The docstring of the
     category "Continuous cumulative distributions" describes the form and the other parameters.
@@ -45,14 +46,14 @@ class ChiSquaredCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with `chi_squared_cdf_difference`.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return chi_squared_cdf_difference(y, u, r, nu)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return chi_squared_cdf_difference(u, offset, r, nu)
+        elif u <= 0.0:
             return -chi_squared_cdf(r, nu)
         else:
             return chi_squared_cdf_complement(r, nu)
@@ -101,7 +102,7 @@ class ChiSquaredCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"nu": 4.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root
-        # at nu = 2, F(y) = 1 - e^(-y/2), so F(3) - F(2) = e^-1 - e^-1.5, at c = 1, where y = x*r/(r + c) = 4.5*2/3
+        # at nu = 2, F(u) = 1 - e^(-u/2), so F(3) - F(2) = e^-1 - e^-1.5, at c = 1, where u = x*r/(r + c) = 4.5*2/3
         FormulaTestCase.value(
             params={"nu": 2.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
             x=4.5,
@@ -137,10 +138,9 @@ class ChiSquaredCDFPresentation(FormulaPresentation, formula=ChiSquaredCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"\frac{\gamma(\param{nu}/2, \x/2)}{\Gamma(\param{nu}/2)}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The chi-squared CDF, which starts as a power of $\x$ and is skewed or nearly normal, depending on its "
@@ -149,12 +149,13 @@ class ChiSquaredCDFPresentation(FormulaPresentation, formula=ChiSquaredCDF):
     notes = (
         r"$\fn{F}$ is the CDF of the chi-squared distribution, written with the lower incomplete gamma function "
         r"$\gamma$.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         CDF_SUPPORT_END_NOTE,
-        r"This CDF is the gamma CDF with shape $\param{nu}/2$ on an $\x$-axis scaled by 2; the chi-squared CDF has "
-        r"a formula of its own because a reader looks for it by name.",
+        r"This CDF is the gamma CDF with shape $\param{nu}/2$ on an $\x$-axis scaled by 2; the chi-squared CDF has a "
+        r"formula of its own because a reader looks for it by name.",
         r"Named case on the axis of $\param{nu}$: the exponential CDF at $\param{nu} = 2$.",
     )
     param_conditions = (r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)

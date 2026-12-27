@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -44,13 +44,13 @@ class RiemannZetaFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``zeta(r + u) - zeta(r)`` with `riemann_zeta_difference`, where ``u = x - c - r``:
+    The formula computes ``zeta(r + offset) - zeta(r)`` with `riemann_zeta_difference`, where ``offset = x - c - r``:
 
     - above -2, `riemann_zeta_difference` subtracts the 2 values term by term in the Euler-Maclaurin sum of ``zeta``,
-      each term in a form proportional to ``u``, so that the difference does not cancel next to the root, also on the
-      near-flat approach of ``zeta`` to its limit 1;
+      each term in a form proportional to ``offset``, so that the difference does not cancel next to the root, also on
+      the near-flat approach of ``zeta`` to its limit 1;
     - around a trivial zero, ``zeta(r)`` is 0, and the factor ``sin(pi*x/2)`` of the reflection formula is computed
-      from ``r + u`` held without rounding as a double-double.
+      from ``r + offset`` held without rounding as a double-double.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
@@ -64,7 +64,7 @@ class RiemannZetaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``zeta(r + u) - zeta(r)`` with `riemann_zeta_difference`, at ``u = x - c - r``."""
+        """Evaluate ``zeta(r + offset) - zeta(r)`` with `riemann_zeta_difference`, at ``offset = x - c - r``."""
         return riemann_zeta_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -217,8 +217,8 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = ((r"\tmp{u}", r"\x - \c - \param{r}"),)
-    expression = r"\zeta(\param{r} + \tmp{u}) - \zeta(\param{r})"
+    definitions = ()
+    expression = r"\zeta(\x - \c) - \zeta(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The Riemann zeta function minus a level, with 1 root: at a trivial zero between 2 humps whose heights grow "
@@ -227,10 +227,11 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
     )
     notes = (
         r"$\zeta$ is the Riemann zeta function, continued to the whole real line apart from its pole at 1.",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"Above $-2$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, each "
-        r"term in a form proportional to $\tmp{u}$, so that the formula keeps full precision next to the root, also "
-        r"where both values lie close to the limit 1.",
+        r"Above $-2$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, each term "
+        r"in a form proportional to $\Delta$, so that the formula keeps full precision next to the root, also where "
+        r"both values lie close to the limit 1.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",

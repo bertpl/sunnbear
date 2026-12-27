@@ -55,12 +55,12 @@ def von_mises_log_density(y: float, kappa: float) -> float:
 
 
 @numba.njit
-def von_mises_log_density_ratio(u: float, r: float, kappa: float) -> float:
-    """Return ``log p(r + u) - log p(r) = -2*kappa*sin(u/2)*sin(r + u/2)``, with full precision next to ``u = 0``.
+def von_mises_log_density_ratio(offset: float, r: float, kappa: float) -> float:
+    """Return ``log p(r + offset) - log p(r) = -2*kappa*sin(offset/2)*sin(r + offset/2)``, precise next to ``r``.
 
-    The product comes from ``cos(r + u) - cos(r) = -2*sin(u/2)*sin(r + u/2)``.
+    The product comes from ``cos(r + offset) - cos(r) = -2*sin(offset/2)*sin(r + offset/2)``.
     """
-    return -2.0 * kappa * math.sin(0.5 * u) * math.sin(r + 0.5 * u)
+    return -2.0 * kappa * math.sin(0.5 * offset) * math.sin(r + 0.5 * offset)
 
 
 @numba.njit
@@ -112,8 +112,9 @@ def von_mises_cdf_complement(x: float, kappa: float) -> float:
     return von_mises_cdf(-x, kappa)
 
 
-# `_cdf_difference_between_split_points(u, r, kappa)` returns ``F(r + u) - F(r)`` as the module `cdf_difference`
-# describes, but only where ``r`` and ``r + u`` lie on 1 stretch between the split points `_SPLIT_POINTS`.
+# `_cdf_difference_between_split_points(offset, r, kappa)` returns ``F(r + offset) - F(r)`` as the module
+# `cdf_difference` describes, but only where ``r`` and ``r + offset`` lie on 1 stretch between the split points
+# `_SPLIT_POINTS`.
 #
 # The metric ``M`` of the module `cdf_difference` bounds the change of the density's exponent only where the
 # derivative's magnitude is monotone over the interval.
@@ -132,18 +133,18 @@ _SPLIT_POINTS = (-0.5 * math.pi, 0.0, 0.5 * math.pi)
 
 
 @numba.njit
-def von_mises_cdf_difference(u: float, r: float, kappa: float) -> float:
-    """Return ``F(r + u) - F(r)`` for ``-pi < r < pi``, with full precision also next to ``u = 0``.
+def von_mises_cdf_difference(offset: float, r: float, kappa: float) -> float:
+    """Return ``F(r + offset) - F(r)`` for ``-pi < r < pi``, with full precision also next to ``offset = 0``.
 
-    Past a support end, ``F`` is 0 or 1. Inside the support, the function splits the interval from ``r`` to ``r + u``
-    at each of `_SPLIT_POINTS` inside it, and adds the CDF differences over the pieces, which all have the sign of
-    ``u``.
+    Past a support end, ``F`` is 0 or 1. Inside the support, the function splits the interval from ``r`` to ``r +
+    offset`` at each of `_SPLIT_POINTS` inside it, and adds the CDF differences over the pieces, which all have the sign
+    of ``offset``.
 
     Over each piece, the difference comes from the module `cdf_difference`. Next to the piece's start, that module
     integrates the density, which repeats periodically past ``-pi`` and ``pi``; the function therefore treats a
-    ``r + u`` past an end of the support on its own.
+    ``r + offset`` past an end of the support on its own.
     """
-    y = r + u
+    y = r + offset
     if y <= -math.pi:
         return -von_mises_cdf(r, kappa)
     elif y >= math.pi:
@@ -153,12 +154,12 @@ def von_mises_cdf_difference(u: float, r: float, kappa: float) -> float:
         start = r
         for i in range(len(_SPLIT_POINTS)):
             # the split points are visited from r toward y
-            split_point = _SPLIT_POINTS[i] if u > 0.0 else _SPLIT_POINTS[len(_SPLIT_POINTS) - 1 - i]
+            split_point = _SPLIT_POINTS[i] if offset > 0.0 else _SPLIT_POINTS[len(_SPLIT_POINTS) - 1 - i]
             if min(start, y) < split_point < max(start, y):
                 total += _cdf_difference_between_split_points(split_point - start, start, kappa)
                 start = split_point
         if start == r:
-            return _cdf_difference_between_split_points(u, r, kappa)
+            return _cdf_difference_between_split_points(offset, r, kappa)
         else:
             return total + _cdf_difference_between_split_points(y - start, start, kappa)
 
@@ -191,8 +192,8 @@ def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float
 
     The integrand is the density at ``t`` over the density at ``x``: 1 at ``x``, and falling toward ``-pi``.
 
-    The function integrates over the distance ``u = x - t`` below ``x``, in panels of equal width from ``u = 0`` up,
-    and stops at the support's end or where the integrand has become negligible.
+    The function integrates over the distance ``distance_below_x = x - t`` below ``x``, in panels of equal width from
+    ``distance_below_x = 0`` up, and stops at the support's end or where the integrand has become negligible.
 
     The panel width follows from the rate at which the exponent falls just below ``x``: ``kappa*|sin(x)|``, or
     ``sqrt(kappa)`` next to the mode, where the density is close to a normal density with standard deviation
@@ -203,25 +204,29 @@ def _density_ratio_integral(x: float, distance_to_lower_end: float, kappa: float
     """
     panel_width = _EXPONENT_CHANGE_PER_PANEL / max(math.sqrt(kappa), kappa * abs(math.sin(x)), 1.0)
     total = 0.0
-    u_lower = 0.0
+    panel_min_distance_below_x = 0.0
     while True:
-        u_upper = min(u_lower + panel_width, distance_to_lower_end)
-        half_width = 0.5 * (u_upper - u_lower)
+        panel_max_distance_below_x = min(panel_min_distance_below_x + panel_width, distance_to_lower_end)
+        half_width = 0.5 * (panel_max_distance_below_x - panel_min_distance_below_x)
         panel_sum = 0.0
         for i in range(len(_GAUSS_LEGENDRE_NODES)):
-            u = u_lower + half_width * (1.0 + _GAUSS_LEGENDRE_NODES[i])
-            panel_sum += _GAUSS_LEGENDRE_WEIGHTS[i] * _density_ratio(x, u, kappa)
+            distance_below_x = panel_min_distance_below_x + half_width * (1.0 + _GAUSS_LEGENDRE_NODES[i])
+            panel_sum += _GAUSS_LEGENDRE_WEIGHTS[i] * _density_ratio(x, distance_below_x, kappa)
         total += half_width * panel_sum
-        u_lower = u_upper
-        if u_lower >= distance_to_lower_end or _density_ratio(x, u_lower, kappa) < _NEGLIGIBLE_DENSITY_RATIO:
+        panel_min_distance_below_x = panel_max_distance_below_x
+        if (
+            panel_min_distance_below_x >= distance_to_lower_end
+            or _density_ratio(x, panel_min_distance_below_x, kappa) < _NEGLIGIBLE_DENSITY_RATIO
+        ):
             break
     return total
 
 
 @numba.njit
-def _density_ratio(x: float, u: float, kappa: float) -> float:
-    """Return ``exp(kappa*(cos(x - u) - cos(x)))``, the density at ``x - u`` over the density at ``x``.
+def _density_ratio(x: float, distance_below_x: float, kappa: float) -> float:
+    """Return the density at ``x - distance_below_x`` over the density at ``x``, an exponential of 2 cosines.
 
-    The difference of the 2 cosines is written as a product of 2 sines, which does not cancel for a small ``u``.
+    The difference of the 2 cosines is written as a product of 2 sines, which does not cancel for a small
+    ``distance_below_x``.
     """
-    return math.exp(-2.0 * kappa * math.sin(x - 0.5 * u) * math.sin(-0.5 * u))
+    return math.exp(-2.0 * kappa * math.sin(x - 0.5 * distance_below_x) * math.sin(-0.5 * distance_below_x))

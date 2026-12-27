@@ -1,6 +1,6 @@
 """This formula is the Airy function Ai with its root at a zero, or Ai minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -47,11 +47,12 @@ class AiryFunctionAi(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``Ai(r + u) - Ai(r)`` with `airy_ai_difference`, where ``u = x - c - r``; next to the root,
-    `airy_ai_difference` sums the Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
+    The formula computes ``Ai(r + offset) - Ai(r)`` with `airy_ai_difference`, where ``offset = x - c - r``; next to the
+    root, `airy_ai_difference` sums the Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
 
-    At ``d = 0``, the formula computes ``Ai(r + u)`` with `airy_ai_of_sum`, and subtracts nothing. ``Ai(r)`` would be
-    only the rounding error of the zero, about 1e-16, which is far larger than ``Ai`` on its tail.
+    At ``d = 0``, the formula computes ``Ai(r + offset)`` with `airy_ai_of_sum`, and subtracts nothing. ``Ai(r)`` would
+    be 0 at the exact zero, but ``r`` is the zero rounded to a float64, so ``Ai(r)`` is about 1e-16. Subtracting it
+    would add an error that is far larger than ``Ai`` on its tail.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
@@ -65,7 +66,7 @@ class AiryFunctionAi(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``Ai(r + u)`` at ``d = 0``, and otherwise ``Ai(r + u) - Ai(r)``, at ``u = x - c - r``."""
+        """Evaluate ``Ai(r + offset)`` at ``d = 0``, else ``Ai(r + offset) - Ai(r)``, with ``offset = x - c - r``."""
         r = airy_zero(AIRY_AI_ZEROS, m) + d
         if d == 0.0:
             return airy_ai_of_sum(offset_from_root(x, c, r), r)
@@ -207,13 +208,10 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\tmp{r}", r"a_{\param{m}} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
-    )
+    definitions = ((r"\tmp{r}", r"a_{\param{m}} + \param{d}"),)
     expression = (
-        r"\begin{cases} \operatorname{Ai}(\tmp{r} + \tmp{u}) & \text{if } \param{d} = 0 \\ "
-        r"\operatorname{Ai}(\tmp{r} + \tmp{u}) - \operatorname{Ai}(\tmp{r}) & \text{otherwise} \end{cases}"
+        r"\begin{cases} \operatorname{Ai}(\x - \c) & \text{if } \param{d} = 0 \\ "
+        r"\operatorname{Ai}(\x - \c) - \operatorname{Ai}(\tmp{r}) & \text{otherwise} \end{cases}"
     )
     interval = r"[a_{\param{m}} + \param{d} - \param{d1}, a_{\param{m}} + \param{d} + \param{d2}]"
     summary = (
@@ -221,13 +219,14 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         "faster than an exponential."
     )
     notes = (
-        r"$\operatorname{Ai}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are "
-        r"$a_1 = -2.3381$, $a_2 = -4.0879$, $a_3 = -5.5206$ and so on, to the left. Its last maximum, 0.5357, lies at "
-        r"$\x = -1.0188$.",
+        r"$\operatorname{Ai}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are $a_1 = "
+        r"-2.3381$, $a_2 = -4.0879$, $a_3 = -5.5206$ and so on, to the left. Its last maximum, 0.5357, lies at $\x = "
+        r"-1.0188$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\operatorname{Ai}$ about $\tmp{r}$, so that it "
         r"keeps full precision there. At $\param{d} = 0$, it subtracts no level, because $\operatorname{Ai}(\tmp{r})$ "
-        r"is only the rounding error of the zero.",
+        r"differs from 0 only through the rounding of the zero to a float.",
     )
     param_conditions = (
         r"$\param{m}$ is an integer from 1 to 6",

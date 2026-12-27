@@ -28,14 +28,14 @@ def log_logistic_log_density(y: float, beta: float) -> float:
 
 
 @numba.njit
-def log_logistic_log_density_ratio(y: float, u: float, r: float, beta: float) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+def log_logistic_log_density_ratio(y: float, offset: float, r: float, beta: float) -> float:
+    """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
     With ``v = log(y/r)``, the ratio is ``(beta - 1)*v - 2*(softplus(beta*log(r) + beta*v) - softplus(beta*log(r)))``;
-    `softplus_difference` gives the difference of the 2 values of softplus with full precision next to ``y = r``. `u`
-    is ``y - r``, which the caller computes with full precision there.
+    `softplus_difference` gives the difference of the 2 values of softplus with full precision next to ``y = r``.
+    `offset` is ``y - r``, which the caller computes with full precision there.
     """
-    log_y_over_r = log_position_ratio(y, u, r)
+    log_y_over_r = log_position_ratio(y, offset, r)
     if beta * log_y_over_r <= 1.0:
         softplus_change = softplus_difference(beta * math.log(r), beta * log_y_over_r)
     else:
@@ -71,17 +71,17 @@ def log_logistic_cdf_complement(y: float, beta: float) -> float:
 
 
 @numba.njit
-def log_logistic_cdf_difference(y: float, u: float, r: float, beta: float) -> float:
-    """Return ``F(y) - F(r)``, for ``y > 0``, with full precision also next to ``u = y - r = 0``.
+def log_logistic_cdf_difference(y: float, offset: float, r: float, beta: float) -> float:
+    """Return ``F(y) - F(r)``, for ``y > 0``, with full precision also next to ``offset = y - r = 0``.
 
     With ``s`` the logistic function, ``a = beta*log(r)`` and ``d = beta*log(y/r)``, the difference ``s(a + d) - s(a)``
     is the product ``-expm1(-d)*s(a + d)*s(-a)`` for ``d >= 0``, and ``expm1(d)*s(a)*s(-(a + d))`` for ``d < 0``.
 
     No factor subtracts 2 nearly equal values, and the factor with ``expm1`` stays between -1 and 1, so it never
-    overflows. `u` is ``y - r``, which the caller computes with full precision next to ``y = r``.
+    overflows. `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
     a = beta * math.log(r)
-    d = beta * log_position_ratio(y, u, r)
+    d = beta * log_position_ratio(y, offset, r)
     if d >= 0.0:
         return -math.expm1(-d) * logistic(a + d) * logistic(-a)
     else:

@@ -39,19 +39,19 @@ def logit_normal_log_density(y: float, distance_to_upper_end: float, mu: float, 
 
 @numba.njit
 def logit_normal_log_density_ratio(
-    y: float, distance_to_upper_end: float, u: float, r: float, mu: float, sigma: float
+    y: float, distance_to_upper_end: float, offset: float, r: float, mu: float, sigma: float
 ) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+    """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
     With ``v1 = log(y/r)``, ``v2 = log((1 - y)/(1 - r))`` and ``w = logit(r) - mu``, the ratio is
     ``-(v1 - v2)*(v1 - v2 + 2*w)/(2*sigma^2) - v1 - v2``: ``v1 - v2`` is ``logit(y) - logit(r)``, and the product is
     ``(logit(y) - mu)^2 - (logit(r) - mu)^2``, written so that it keeps full precision next to ``y = r``.
 
-    `distance_to_upper_end` is ``1 - y``, and `u` is ``y - r``, which the caller computes with full precision next to
-    ``y = r``.
+    `distance_to_upper_end` is ``1 - y``, and `offset` is ``y - r``, which the caller computes with full precision next
+    to ``y = r``.
     """
-    v1 = log_position_ratio(y, u, r)
-    v2 = log_position_ratio(distance_to_upper_end, -u, 1.0 - r)
+    v1 = log_position_ratio(y, offset, r)
+    v2 = log_position_ratio(distance_to_upper_end, -offset, 1.0 - r)
     w = math.log(r) - math.log1p(-r) - mu
     return -(v1 - v2) * (v1 - v2 + 2.0 * w) / (2.0 * sigma * sigma) - v1 - v2
 
@@ -78,17 +78,17 @@ def logit_normal_log_normalized_density(y: float, distance_to_upper_end: float, 
 
 @numba.njit
 def logit_normal_cdf_difference(
-    y: float, distance_to_upper_end: float, u: float, r: float, mu: float, sigma: float
+    y: float, distance_to_upper_end: float, offset: float, r: float, mu: float, sigma: float
 ) -> float:
-    """Return ``F(y) - F(r)`` for ``0 < r < 1``, with full precision next to ``u = y - r = 0``.
+    """Return ``F(y) - F(r)`` for ``0 < r < 1``, with full precision next to ``offset = y - r = 0``.
 
     Past a support end, ``F`` is 0 or 1. Inside the support, the difference is ``Phi(z_r + dz) - Phi(z_r)``, with
     ``Phi`` the normal CDF, ``z_r = (logit(r) - mu)/sigma`` and ``dz = (logit(y) - logit(r))/sigma``.
     `normal_cdf_difference` keeps full precision next to ``dz = 0``, and ``dz`` comes from ``v1 - v2``, with
     ``v1 = log(y/r)`` and ``v2 = log((1 - y)/(1 - r))``, each with full precision next to ``y = r``.
 
-    `distance_to_upper_end` is ``1 - y``, and `u` is ``y - r``, which the caller computes with full precision next to
-    ``y = r``.
+    `distance_to_upper_end` is ``1 - y``, and `offset` is ``y - r``, which the caller computes with full precision next
+    to ``y = r``.
     """
     z_r = _standardized_logit(r, 1.0 - r, mu, sigma)
     if y <= 0.0:
@@ -96,8 +96,8 @@ def logit_normal_cdf_difference(
     elif distance_to_upper_end <= 0.0:
         return normal_cdf_complement(z_r)
     else:
-        v1 = log_position_ratio(y, u, r)
-        v2 = log_position_ratio(distance_to_upper_end, -u, 1.0 - r)
+        v1 = log_position_ratio(y, offset, r)
+        v2 = log_position_ratio(distance_to_upper_end, -offset, 1.0 - r)
         return normal_cdf_difference((v1 - v2) / sigma, z_r)
 
 

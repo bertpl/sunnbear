@@ -40,7 +40,7 @@ class ModifiedAlefeldPotraShi1995Problem12(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``n**(1/n) * expm1(log(y/n)/n)``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``n**(1/n) * expm1(log(u/n)/n)``.
 
         Category 1 states the rule for ``c_scale``.
         """

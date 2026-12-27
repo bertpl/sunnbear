@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -37,9 +37,10 @@ class NormalizedSincFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = n + d + c``.
 
-    The formula computes ``sinc(r + u) - sinc(r)`` with `sinc_difference`, where ``r = n + d`` and ``u = x - c - r``;
-    `sinc_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``sinc`` as double-doubles: next to a root
-    close to the maximum, both values are close to 1, and their difference in float64 would lose its leading digits.
+    The formula computes ``sinc(r + offset) - sinc(r)`` with `sinc_difference`, where ``r = n + d`` and ``offset = x - c
+    - r``; `sinc_difference` adds ``r`` and ``offset`` and subtracts the 2 values of ``sinc`` as double-doubles: next to
+    a root close to the maximum, both values are close to 1, and their difference in float64 would lose its leading
+    digits.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.14, for the definition of the sine.
@@ -53,7 +54,7 @@ class NormalizedSincFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
-        """Evaluate ``sinc(r + u) - sinc(r)`` with `sinc_difference`, at ``r = n + d`` and ``u = x - c - r``."""
+        """Evaluate ``sinc(r + offset) - sinc(r)`` with `sinc_difference`, at ``r = n + d``, ``offset = x - c - r``."""
         r = n + d
         return sinc_difference(offset_from_root(x, c, r), r)
 
@@ -156,9 +157,8 @@ class NormalizedSincFunctionPresentation(FormulaPresentation, formula=Normalized
     definitions = (
         (r"\fn{s}(\x)", r"\frac{\sin(\pi \x)}{\pi \x}"),
         (r"\tmp{r}", r"\param{n} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
     )
-    expression = r"\fn{s}(\tmp{r} + \tmp{u}) - \fn{s}(\tmp{r})"
+    expression = r"\fn{s}(\x - \c) - \fn{s}(\tmp{r})"
     interval = r"\left[\max\left(0, \param{n} - \frac{1}{2}\right), \param{n} + \frac{1}{2}\right]"
     summary = (
         "The normalized sinc function minus a level, with 1 root: at a zero of the sinc function between 2 lobes that "
@@ -167,8 +167,9 @@ class NormalizedSincFunctionPresentation(FormulaPresentation, formula=Normalized
     )
     notes = (
         r"$\fn{s}$ is the normalized sinc function, with its limit $\fn{s}(0) = 1$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula adds $\tmp{r}$ and $\tmp{u}$, and subtracts the 2 values of $\fn{s}$, with about 106 bits, so "
+        r"The formula adds $\tmp{r}$ and $\Delta$, and subtracts the 2 values of $\fn{s}$, with about 106 bits, so "
         r"that it keeps full precision next to a root close to the flat maximum at 0.",
     )
     param_conditions = (

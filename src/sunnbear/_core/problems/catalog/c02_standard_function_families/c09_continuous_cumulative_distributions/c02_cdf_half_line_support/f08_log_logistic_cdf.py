@@ -1,4 +1,4 @@
-"""This formula is the log-logistic CDF minus its value at the root, ``F(y) - F(r)``, with ``F = 1/(1 + y^-beta)``."""
+"""This formula is the log-logistic CDF minus its value at the root, ``F(u) - F(r)``, with ``F = 1/(1 + u^-beta)``."""
 
 import math
 
@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -36,9 +37,9 @@ from .helpers import (
 
 
 class LogLogisticCDF(Formula):
-    """`LogLogisticCDF` is ``F(y) - F(r)``, with ``F(y) = y^beta/(1 + y^beta)``, the log-logistic CDF with median 1.
+    """`LogLogisticCDF` is ``F(u) - F(r)``, with ``F(u) = u^beta/(1 + u^beta)``, the log-logistic CDF with median 1.
 
-    ``beta`` is the shape. ``F(y) - F(r)`` is computed by an exact identity, a product whose factors keep their relative
+    ``beta`` is the shape. ``F(u) - F(r)`` is computed by an exact identity, a product whose factors keep their relative
     precision. The docstring of the category "Continuous cumulative distributions" describes the form and the other
     parameters.
     """
@@ -50,14 +51,14 @@ class LogLogisticCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with `log_logistic_cdf_difference`.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return log_logistic_cdf_difference(y, u, r, beta)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return log_logistic_cdf_difference(u, offset, r, beta)
+        elif u <= 0.0:
             return -log_logistic_cdf(r, beta)
         else:
             return log_logistic_cdf_complement(r, beta)
@@ -109,7 +110,7 @@ class LogLogisticCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"beta": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
-        # F(2) - F(1) = 4/5 - 1/2 at beta = 2, at c = 1, where y = x*r/(r + c) = 4*1/2
+        # F(2) - F(1) = 4/5 - 1/2 at beta = 2, at c = 1, where u = x*r/(r + c) = 4*1/2
         FormulaTestCase.value(
             params={"beta": 2.0, "r": 1.0, "d1": 0.5, "d2": 2.0}, x=4.0, c=1.0, expected=0.3, rtol=1e-14
         ),
@@ -140,10 +141,9 @@ class LogLogisticCDFPresentation(FormulaPresentation, formula=LogLogisticCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"\frac{\x^{\param{beta}}}{1 + \x^{\param{beta}}}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The log-logistic CDF, the logistic function of $\param{beta} \ln(\x)$, with power tails at both ends, "
@@ -151,12 +151,13 @@ class LogLogisticCDFPresentation(FormulaPresentation, formula=LogLogisticCDF):
     )
     notes = (
         r"$\fn{F}$ is the CDF of the log-logistic distribution with scale 1.",
-        r"With $s(t) = 1 / (1 + e^{-t})$ the logistic function, $a = \param{beta} \ln(\param{r})$ and "
-        r"$d = \param{beta} \ln(1 + \tmp{u} / \param{r})$, the expression equals "
-        r"$$(1 - e^{-d}) \, s(a + d) \, s(-a)$$ for $d \ge 0$, and $-(1 - e^{d}) \, s(a) \, s(-a - d)$ for "
-        r"$d < 0$: products in which no 2 nearly equal values are subtracted.",
+        ROOT_MOVES_BY_C_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+        r"With $s(t) = 1 / (1 + e^{-t})$ the logistic function, $a = \param{beta} \ln(\param{r})$ and $d = "
+        r"\param{beta} \ln(1 + \Delta / \param{r})$, $f$ is computed as $$(1 - e^{-d}) \, s(a + d) \, s(-a)$$ for $d "
+        r"\ge 0$, and $-(1 - e^{d}) \, s(a) \, s(-a - d)$ for $d < 0$: products in which no 2 nearly equal values are "
+        r"subtracted.",
         CDF_SUPPORT_END_NOTE,
         r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $\x / (1 + \x)$.",
     )

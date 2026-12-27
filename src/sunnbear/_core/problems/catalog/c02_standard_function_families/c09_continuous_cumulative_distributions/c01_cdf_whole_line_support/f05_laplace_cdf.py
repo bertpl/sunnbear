@@ -8,6 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -21,7 +22,7 @@ from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, Wh
 class LaplaceCDF(Formula):
     """`LaplaceCDF` is ``F(x - c) - F(r)``, with ``F`` the standard Laplace CDF.
 
-    ``F(y)`` is ``e^y/2`` for ``y <= 0``, and ``1 - e^-y/2`` above.
+    ``F(u)`` is ``e^u/2`` for ``u <= 0``, and ``1 - e^-u/2`` above.
 
     The category's docstring describes the form and its parameters.
     """
@@ -33,7 +34,7 @@ class LaplaceCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with `laplace_cdf_difference`, ``u`` the offset of ``x`` from the root."""
+        """Evaluate ``F(x - c) - F(r)`` with `laplace_cdf_difference`."""
         return laplace_cdf_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -86,11 +87,8 @@ class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
     """This class declares what a reader sees of `LaplaceCDF`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{F}(\x)", r"\begin{cases} e^{\x} / 2 & \x \le 0 \\ 1 - e^{-\x} / 2 & \x > 0 \end{cases}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    definitions = ((r"\fn{F}(\x)", r"\begin{cases} e^{\x} / 2 & \x \le 0 \\ 1 - e^{-\x} / 2 & \x > 0 \end{cases}"),)
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         "The Laplace CDF, 2 exponential pieces that meet at the median, where the second derivative jumps, shifted "
@@ -98,12 +96,13 @@ class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
     )
     notes = (
         r"$\fn{F}$ is the CDF of the standard Laplace distribution.",
-        r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on the same side of 0, the difference is computed as "
-        r"$e^{\param{r}} (e^{\tmp{u}} - 1) / 2$, or its mirror image right of 0, which keeps full precision next "
-        r"to the root.",
-        r"Where $\param{r}$ and $\param{r} + \tmp{u}$ lie on either side of 0, the difference is the sum of the 2 "
-        r"parts on either side of 0.",
+        ROOT_MOVES_BY_C_NOTE,
         OFFSET_FROM_ROOT_NOTE,
+        r"Where $\param{r}$ and $\param{r} + \Delta$ lie on the same side of 0, the difference is computed as "
+        r"$e^{\param{r}} (e^{\Delta} - 1) / 2$, or its mirror image right of 0, which keeps full precision next to the "
+        r"root.",
+        r"Where 0 lies between $\param{r}$ and $\param{r} + \Delta$, the difference is the sum of the part left of 0 "
+        r"and the part right of 0.",
         SYMMETRIC_DISTRIBUTION_NOTE,
         r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "
         r"with $|\param{r}|$.",

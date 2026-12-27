@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -24,7 +25,7 @@ from .helpers import WholeLineRecipeRemarks, WholeLineRecipeTupleCounts, WholeLi
 
 
 class SkewNormalCDF(Formula):
-    """`SkewNormalCDF` is ``F(x - c) - F(r)``, with ``F(y) = Phi(y) - 2*T(y, alpha)`` the skew normal CDF.
+    """`SkewNormalCDF` is ``F(x - c) - F(r)``, with ``F(u) = Phi(u) - 2*T(u, alpha)`` the skew normal CDF.
 
     ``Phi`` is the CDF of the standard normal distribution and ``T`` Owen's T function. ``alpha`` is the skewness: ``F``
     is the normal CDF at ``alpha = 0``, and approaches the CDF of the half-normal distribution as ``alpha`` grows.
@@ -39,7 +40,7 @@ class SkewNormalCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with `skew_normal_cdf_difference`, ``u`` the offset of ``x`` from the root."""
+        """Evaluate ``F(x - c) - F(r)`` with `skew_normal_cdf_difference`."""
         return skew_normal_cdf_difference(offset_from_root(x, c, r), r, alpha)
 
     def interval_bounds(self, alpha: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -121,14 +122,10 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
     definitions = (
-        (
-            r"\fn{T}(\x)",
-            r"\frac{1}{2 \pi} \int_0^{\param{alpha}} \frac{e^{-\x^2 (1 + t^2) / 2}}{1 + t^2} \, dt",
-        ),
+        (r"\fn{T}(\x)", r"\frac{1}{2 \pi} \int_0^{\param{alpha}} \frac{e^{-\x^2 (1 + t^2) / 2}}{1 + t^2} \, dt"),
         (r"\fn{F}(\x)", r"\normalcdf{\x} - 2 \fn{T}(\x)"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         "The skew normal CDF, whose left tail falls off faster than that of the normal CDF, shifted down by its "
@@ -136,12 +133,13 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
     )
     notes = (
         r"$\fn{T}$ is Owen's T function at $\param{alpha}$, and $\fn{F}$ the CDF of the skew normal distribution.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
-        r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel, $\fn{F}$ is computed from an integral of "
-        r"positive terms over the upper tail of the normal density.",
+        r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel, $\fn{F}$ is computed from an integral of positive "
+        r"terms over the upper tail of the normal density.",
         OFFSET_FROM_ROOT_NOTE,
-        r"The normal CDF, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has a "
-        r"formula of its own.",
+        r"The normal CDF, at $\param{alpha} = 0$, is not on the logarithmic axis of $\param{alpha}$; it has a formula "
+        r"of its own.",
         r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{alpha}$.",
     )
     param_conditions = CDF_PARAM_CONDITIONS

@@ -25,17 +25,17 @@ def gumbel_log_density(y: float) -> float:
 
 
 @numba.njit
-def gumbel_log_density_ratio(u: float, r: float) -> float:
-    """Return ``log p(r + u) - log p(r)``, with full precision next to ``u = 0``.
+def gumbel_log_density_ratio(offset: float, r: float) -> float:
+    """Return ``log p(r + offset) - log p(r)``, with full precision next to ``offset = 0``.
 
-    The ratio is ``-u - e^-r*expm1(-u)``, written as ``u*expm1(-r) - e^-r*(expm1(-u) + u)``: next to the mode, the 2
-    linear terms of the 1st form cancel, and the 2nd form keeps full precision. Where ``e^-(r + u)`` overflows, ``p(r +
-    u)`` lies far below the smallest float, and the ratio is minus infinity.
+    The ratio is ``-offset - e^-r*expm1(-offset)``, written as ``offset*expm1(-r) - e^-r*(expm1(-offset) + offset)``:
+    next to the mode, the 2 linear terms of the 1st form cancel, and the 2nd form keeps full precision. Where ``e^-(r +
+    offset)`` overflows, ``p(r + offset)`` lies far below the smallest float, and the ratio is minus infinity.
     """
-    if -(r + u) > _LOG_LARGEST_FLOAT:
+    if -(r + offset) > _LOG_LARGEST_FLOAT:
         return -math.inf
     else:
-        return u * math.expm1(-r) - math.exp(-r) * expm1_minus_argument(-u)
+        return offset * math.expm1(-r) - math.exp(-r) * expm1_minus_argument(-offset)
 
 
 @numba.njit
@@ -63,18 +63,18 @@ def gumbel_quantile(p: float) -> float:
 
 
 @numba.njit
-def gumbel_cdf_difference(u: float, r: float) -> float:
-    """Return ``F(r + u) - F(r)``, with full precision also next to ``u = 0``.
+def gumbel_cdf_difference(offset: float, r: float) -> float:
+    """Return ``F(r + offset) - F(r)``, with full precision also next to ``offset = 0``.
 
-    The ratio ``F(r + u)/F(r)`` is ``exp(z)``, with ``z = e^-r - e^-(r + u) = -e^-r*expm1(-u)``. Where ``|z| <= 1``,
-    the difference is ``F(r)*expm1(z)``. Elsewhere the 2 values of ``F`` differ by more than a factor e, and they are
-    subtracted; where ``e^-r*expm1(-u)`` would overflow, ``|z|`` lies far above 1.
+    The ratio ``F(r + offset)/F(r)`` is ``exp(z)``, with ``z = e^-r - e^-(r + offset) = -e^-r*expm1(-offset)``. Where
+    ``|z| <= 1``, the difference is ``F(r)*expm1(z)``. Elsewhere the 2 values of ``F`` differ by more than a factor e,
+    and they are subtracted; where ``e^-r*expm1(-offset)`` would overflow, ``|z|`` lies far above 1.
     """
-    if -r + max(-u, 0.0) < _LOG_LARGEST_FLOAT:
-        z = -math.exp(-r) * math.expm1(-u)
+    if -r + max(-offset, 0.0) < _LOG_LARGEST_FLOAT:
+        z = -math.exp(-r) * math.expm1(-offset)
     else:
-        z = math.copysign(math.inf, u)
+        z = math.copysign(math.inf, offset)
     if abs(z) <= 1.0:
         return gumbel_cdf(r) * math.expm1(z)
     else:
-        return gumbel_cdf(r + u) - gumbel_cdf(r)
+        return gumbel_cdf(r + offset) - gumbel_cdf(r)

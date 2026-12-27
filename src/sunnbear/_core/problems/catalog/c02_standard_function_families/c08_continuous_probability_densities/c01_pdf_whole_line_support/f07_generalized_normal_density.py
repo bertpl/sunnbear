@@ -5,13 +5,14 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -25,7 +26,7 @@ from .helpers import SYMMETRIC_DENSITY_NOTE, WholeLineSideSpec, whole_line_recip
 
 
 class GeneralizedNormalDensity(Formula):
-    """`GeneralizedNormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-|y|^beta)``.
+    """`GeneralizedNormalDensity` is ``p(x - c) - p(r)``, with ``p(u) = exp(-|u|^beta)``.
 
     ``beta`` is the exponent:
 
@@ -45,11 +46,11 @@ class GeneralizedNormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
+        offset = offset_from_root(x, c, r)
         return density_difference(
             generalized_normal_log_density(r, beta),
-            generalized_normal_log_density(r + u, beta),
-            generalized_normal_log_density_ratio(u, r, beta),
+            generalized_normal_log_density(r + offset, beta),
+            generalized_normal_log_density_ratio(offset, r, beta),
         )
 
     def interval_bounds(self, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -117,17 +118,8 @@ class GeneralizedNormalDensityPresentation(FormulaPresentation, formula=Generali
         ),
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
-    definitions = (
-        (r"\fn{p}(\x)", r"e^{-|\x|^{\param{beta}}}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (r"\tmp{\delta}", r"|\param{r} + \tmp{u}| - |\param{r}|"),
-        (
-            r"\tmp{D}",
-            r"-|\param{r}|^{\param{beta}} \left(\left(1 + \frac{\tmp{\delta}}{|\param{r}|}\right)^{\param{beta}} "
-            r"- 1\right)",
-        ),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"e^{-|\x|^{\param{beta}}}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The generalized normal density, a bell with a cusp, a rounded top or a flat top by its exponent, shifted "
@@ -135,13 +127,17 @@ class GeneralizedNormalDensityPresentation(FormulaPresentation, formula=Generali
     )
     notes = (
         r"$\fn{p}$ is the density of the generalized normal distribution without its normalizing constant.",
-        LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"-|\param{r}|^{\param{beta}} \left(\left(1 + \frac{\delta}{|\param{r}|}\right)^{\param{beta}} - 1\right)",
+            symbol_definitions=((r"\delta", r"|\param{r} + \Delta| - |\param{r}|"),),
+        ),
         OFFSET_FROM_ROOT_NOTE,
-        r"Where $(1 + \tmp{\delta} / |\param{r}|)^{\param{beta}} > e$, away from the root, $\tmp{D}$ is the "
-        r"difference of the 2 logarithms.",
+        r"Where $(1 + \delta / |\param{r}|)^{\param{beta}} > e$, away from the root, $D$ is computed as the difference "
+        r"of the logarithms of the 2 values of $\fn{p}$.",
         SYMMETRIC_DENSITY_NOTE,
-        r"Named cases on the axis of $\param{beta}$: the Laplace density at 1 and the normal density at 2, each "
-        r"also a formula of its own.",
+        r"Named cases on the axis of $\param{beta}$: the Laplace density at 1 and the normal density at 2, each also a "
+        r"formula of its own.",
         r"$\param{beta}$ ends at $2^{8}$, which keeps the flat top in float64 for every $\param{r}$.",
     )
     param_conditions = (r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS)

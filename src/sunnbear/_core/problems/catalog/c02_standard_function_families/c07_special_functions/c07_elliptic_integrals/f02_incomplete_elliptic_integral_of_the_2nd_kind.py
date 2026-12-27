@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -30,8 +30,8 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
     - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 flat points, and ``n = 1``
-      picks ``pi/2``, which is a flat point. These 2 points are enough, because ``E(r + u) - E(r)`` stays the same when
-      ``r`` moves by ``pi``.
+      picks ``pi/2``, which is a flat point. These 2 points are enough, because ``E(r + offset) - E(r)`` stays the same
+      when ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
@@ -39,8 +39,8 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``E(r + u) - E(r)`` with `incomplete_elliptic_integral_second_kind_difference`, where
-    ``u = x - c - r``. Next to the root, that function sums the Taylor series of ``E`` about ``r``, so that the
+    The formula computes ``E(r + offset) - E(r)`` with `incomplete_elliptic_integral_second_kind_difference`, where
+    ``offset = x - c - r``. Next to the root, that function sums the Taylor series of ``E`` about ``r``, so that the
     difference does not cancel.
 
     References:
@@ -55,7 +55,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``E(r + u) - E(r)`` at ``r = n*pi/2 + d`` and ``u = x - c - r``."""
+        """Evaluate ``E(r + offset) - E(r)`` at ``r = n*pi/2 + d`` and ``offset = x - c - r``."""
         r = 0.5 * math.pi * n + d
         return incomplete_elliptic_integral_second_kind_difference(offset_from_root(x, c, r), r, m1)
 
@@ -190,9 +190,8 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
     definitions = (
         (r"\fn{E}(\x)", r"\int_0^{\x} \sqrt{\cos^2(t) + \param{m1} \sin^2(t)} \, dt"),
         (r"\tmp{r}", r"\frac{\param{n} \pi}{2} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
     )
-    expression = r"\fn{E}(\tmp{r} + \tmp{u}) - \fn{E}(\tmp{r})"
+    expression = r"\fn{E}(\x - \c) - \fn{E}(\tmp{r})"
     interval = (
         r"\left[\frac{\param{n} \pi}{2} + \param{d} - \param{d1}, "
         r"\frac{\param{n} \pi}{2} + \param{d} + \param{d2}\right]"
@@ -202,9 +201,10 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
         "function is nearly flat, next to such a point, or halfway between 2 of them."
     )
     notes = (
-        r"$\fn{E}$ is the incomplete elliptic integral of the 2nd kind with the parameter $m = 1 - \param{m1}$, "
-        r"whose integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. $\fn{E}$ has a flat point at each odd "
-        r"multiple of $\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
+        r"$\fn{E}$ is the incomplete elliptic integral of the 2nd kind with the parameter $m = 1 - \param{m1}$, whose "
+        r"integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. $\fn{E}$ has a flat point at each odd multiple of "
+        r"$\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\fn{E}$ about $\tmp{r}$ without its constant term "
         r"$\fn{E}(\tmp{r})$, so that it keeps full precision there.",

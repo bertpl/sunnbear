@@ -32,9 +32,10 @@ from .cdf_difference import SupportType, make_cdf_difference
 # Where ``beta*log|y|`` exceeds this value, ``|y|^beta`` overflows.
 _LOG_LARGEST_FLOAT = math.log(sys.float_info.max)
 
-# Where the exponent ``beta*log1p(delta/|r|)`` reaches this value, with ``delta = |r + u| - |r|``, ``|r + u|^beta`` is
-# more than e times ``|r|^beta``: `generalized_normal_log_density_ratio` then subtracts the 2 log-densities, which
-# differ enough to lose no precision, and never calls ``expm1`` with an exponent that could overflow.
+# Where the exponent ``beta*log1p(delta/|r|)`` reaches this value, with ``delta = |r + offset| - |r|``, ``|r +
+# offset|^beta`` is more than e times ``|r|^beta``: `generalized_normal_log_density_ratio` then subtracts the 2
+# log-densities, which differ enough to lose no precision, and never calls ``expm1`` with an exponent that could
+# overflow.
 _HIGHEST_EXPONENT_OF_EXPM1_FORM = 1.0
 
 # Below this t^beta, P(1/beta, t^beta) equals its leading term t/Gamma(1 + 1/beta) to within a relative error of about
@@ -56,21 +57,21 @@ def generalized_normal_log_density(y: float, beta: float) -> float:
 
 
 @numba.njit
-def generalized_normal_log_density_ratio(u: float, r: float, beta: float) -> float:
-    """Return ``log p(r + u) - log p(r)``, with full precision next to ``u = 0``, for ``r != 0``.
+def generalized_normal_log_density_ratio(offset: float, r: float, beta: float) -> float:
+    """Return ``log p(r + offset) - log p(r)``, with full precision next to ``offset = 0``, for ``r != 0``.
 
-    With ``delta = |r + u| - |r|`` from `abs_value_difference`, the ratio is ``-|r|^beta*expm1(beta*log1p(delta/|r|))``;
-    at the mode, where ``delta/|r| = -1``, it is ``|r|^beta``. Where ``|r + u|^beta`` exceeds ``e*|r|^beta``, the ratio
-    is the difference of the 2 log-densities.
+    With ``delta = |r + offset| - |r|`` from `abs_value_difference`, the ratio is
+    ``-|r|^beta*expm1(beta*log1p(delta/|r|))``; at the mode, where ``delta/|r| = -1``, it is ``|r|^beta``. Where ``|r +
+    offset|^beta`` exceeds ``e*|r|^beta``, the ratio is the difference of the 2 log-densities.
     """
     log_density_at_root = generalized_normal_log_density(r, beta)
-    relative_change = abs_value_difference(r, u) / abs(r)
+    relative_change = abs_value_difference(r, offset) / abs(r)
     if relative_change <= -1.0:
-        return -log_density_at_root  # r + u = 0, the mode
+        return -log_density_at_root  # r + offset = 0, the mode
     elif beta * math.log1p(relative_change) < _HIGHEST_EXPONENT_OF_EXPM1_FORM:
         return log_density_at_root * math.expm1(beta * math.log1p(relative_change))
     else:
-        return generalized_normal_log_density(r + u, beta) - log_density_at_root
+        return generalized_normal_log_density(r + offset, beta) - log_density_at_root
 
 
 @numba.njit
@@ -98,11 +99,11 @@ def generalized_normal_log_normalized_density(y: float, beta: float) -> float:
 
 
 @numba.njit
-def generalized_normal_cdf_difference(u: float, r: float, beta: float) -> float:
-    """Return ``F(r + u) - F(r)`` with full precision, also next to ``u = 0``.
+def generalized_normal_cdf_difference(offset: float, r: float, beta: float) -> float:
+    """Return ``F(r + offset) - F(r)`` with full precision, also next to ``offset = 0``.
 
-    With ``y = r + u`` on the same side of the mode 0 as ``r``, the difference is ``(G(|y|) - G(|r|))/2`` with the sign
-    of ``r``.
+    With ``y = r + offset`` on the same side of the mode 0 as ``r``, the difference is ``(G(|y|) - G(|r|))/2`` with the
+    sign of ``r``.
 
     `_folded_cdf_difference` computes that difference as the module `cdf_difference` describes, with an integral in
     the logarithm of the distance to the mode, so the cusp of the density at the mode, for ``beta < 1``, never lies
@@ -111,22 +112,22 @@ def generalized_normal_cdf_difference(u: float, r: float, beta: float) -> float:
     Where the mode lies between ``r`` and ``y``, the difference is the sum of the 2 parts on either side of the mode,
     ``(sign(y)*G(|y|) - sign(r)*G(|r|))/2``, whose 2 terms have the same sign.
     """
-    y = r + u
+    y = r + offset
     if r <= 0.0 <= y or y <= 0.0 <= r:
         return 0.5 * (sign(y) * _folded_cdf(abs(y), beta) - sign(r) * _folded_cdf(abs(r), beta))
     elif r > 0.0:
-        return 0.5 * _folded_cdf_difference(y, u, r, beta)
+        return 0.5 * _folded_cdf_difference(y, offset, r, beta)
     else:
-        return -0.5 * _folded_cdf_difference(-y, -u, -r, beta)
+        return -0.5 * _folded_cdf_difference(-y, -offset, -r, beta)
 
 
 # ==================================================================================================
 #  The folded distribution, of |Y|, for the CDF difference
 # ==================================================================================================
 @numba.njit
-def _folded_log_density_ratio(t: float, u: float, r: float, beta: float) -> float:
-    """Return ``log p(t) - log p(r)`` for ``|Y|``, in the argument order ``(t, u, r)`` of the positive half-line."""
-    return generalized_normal_log_density_ratio(u, r, beta)
+def _folded_log_density_ratio(t: float, offset: float, r: float, beta: float) -> float:
+    """Return ``log p(t) - log p(r)`` for ``|Y|``, with the arguments ``(t, offset, r)`` of the positive half-line."""
+    return generalized_normal_log_density_ratio(offset, r, beta)
 
 
 @numba.njit

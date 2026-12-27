@@ -29,18 +29,18 @@ def sinc(x: float) -> float:
 
 
 @numba.njit
-def sinc_difference(u: float, r: float) -> float:
-    """Return ``sinc(r + u) - sinc(r)`` with full precision, also next to ``u = 0``.
+def sinc_difference(offset: float, r: float) -> float:
+    """Return ``sinc(r + offset) - sinc(r)`` with full precision, also next to ``offset = 0``.
 
-    The sum ``r + u`` is exact as a double-double, and the 2 values of ``sinc`` are subtracted as double-doubles, whose
-    relative error is a few times 2^-106.
+    The sum ``r + offset`` is exact as a double-double, and the 2 values of ``sinc`` are subtracted as double-doubles,
+    whose relative error is a few times 2^-106.
 
     So the difference keeps its relative accuracy as long as it is above about 1e-30 of ``sinc(r)``, also next to the
-    flat maximum at 0, where the 2 values of ``sinc`` differ by about ``pi^2*r*u/3``.
+    flat maximum at 0, where the 2 values of ``sinc`` differ by about ``pi^2*r*offset/3``.
 
-    The result is NaN where ``r`` or ``r + u`` is NaN or infinite.
+    The result is NaN where ``r`` or ``r + offset`` is NaN or infinite.
     """
-    return dd_sub(_sinc_double_double(two_sum(r, u)), _sinc_double_double(DoubleDouble(r, 0.0))).hi
+    return dd_sub(_sinc_double_double(two_sum(r, offset)), _sinc_double_double(DoubleDouble(r, 0.0))).hi
 
 
 # ==================================================================================================

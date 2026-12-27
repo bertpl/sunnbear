@@ -18,9 +18,9 @@ def cauchy_log_density(y: float) -> float:
 
 
 @numba.njit
-def cauchy_log_density_ratio(u: float, r: float) -> float:
-    """Return ``log p(r + u) - log p(r) = -log1p(u*(2*r + u)/(1 + r^2))``, with full precision next to ``u = 0``."""
-    return -math.log1p(u * (2.0 * r + u) / (1.0 + r * r))
+def cauchy_log_density_ratio(offset: float, r: float) -> float:
+    """Return ``log p(r + offset) - log p(r) = -log1p(offset*(2*r + offset)/(1 + r^2))``, precise next to ``r``."""
+    return -math.log1p(offset * (2.0 * r + offset) / (1.0 + r * r))
 
 
 @numba.njit
@@ -30,13 +30,13 @@ def cauchy_log_density_derivative(y: float) -> float:
 
 
 @numba.njit
-def cauchy_density_difference(u: float, r: float) -> float:
-    """Return ``p(r + u) - p(r)`` as 1 fraction, ``-u*(2*r + u)/((1 + r^2)*(1 + (r + u)^2))``.
+def cauchy_density_difference(offset: float, r: float) -> float:
+    """Return ``p(r + offset) - p(r)`` as 1 fraction, ``-offset*(2*r + offset)/((1 + r^2)*(1 + (r + offset)^2))``.
 
-    The difference of 2 values of ``p`` is rational, so the fraction keeps full precision next to ``u = 0``.
+    The difference of 2 values of ``p`` is rational, so the fraction keeps full precision next to ``offset = 0``.
     """
-    y = r + u
-    return -u * (2.0 * r + u) / ((1.0 + r * r) * (1.0 + y * y))
+    y = r + offset
+    return -offset * (2.0 * r + offset) / ((1.0 + r * r) * (1.0 + y * y))
 
 
 @numba.njit
@@ -46,11 +46,11 @@ def cauchy_log_normalized_density(y: float) -> float:
 
 
 @numba.njit
-def cauchy_cdf_difference(u: float, r: float) -> float:
-    """Return ``F(r + u) - F(r)``, with ``F(y) = 1/2 + arctan(y)/pi``, with full precision also next to ``u = 0``.
+def cauchy_cdf_difference(offset: float, r: float) -> float:
+    """Return ``F(r + offset) - F(r)``, with ``F(y) = 1/2 + arctan(y)/pi``, with full precision next to ``r``.
 
-    The difference ``arctan(y) - arctan(r)`` is the angle of ``(1 + r*y) + i*(y - r)``, ``atan2(u, 1 + r*y)``, because
-    both arctangents lie between ``-pi/2`` and ``pi/2``. ``1 + r*y`` cancels only where ``r*y`` is close to -1, where
-    ``|u|`` is at least 2 and the angle is close to ``pi/2``, so an error in ``1 + r*y`` hardly moves it.
+    The difference ``arctan(y) - arctan(r)`` is the angle of ``(1 + r*y) + i*(y - r)``, ``atan2(offset, 1 + r*y)``,
+    because both arctangents lie between ``-pi/2`` and ``pi/2``. ``1 + r*y`` cancels only where ``r*y`` is close to -1,
+    where ``|offset|`` is at least 2 and the angle is close to ``pi/2``, so an error in ``1 + r*y`` hardly moves it.
     """
-    return math.atan2(u, 1.0 + r * (r + u)) / math.pi
+    return math.atan2(offset, 1.0 + r * (r + offset)) / math.pi

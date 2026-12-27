@@ -1,17 +1,18 @@
-"""This formula is the Laplace density minus its value at the root, ``p(x - c) - p(r)``, with ``p(y) = exp(-|y|)``."""
+"""This formula is the Laplace density minus its value at the root, ``p(x - c) - p(r)``, with ``p(u) = exp(-|u|)``."""
 
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -21,7 +22,7 @@ from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, WholeLin
 
 
 class LaplaceDensity(Formula):
-    """`LaplaceDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-|y|)``, the Laplace density.
+    """`LaplaceDensity` is ``p(x - c) - p(r)``, with ``p(u) = exp(-|u|)``, the Laplace density.
 
     The category's docstring describes the form and its parameters.
     """
@@ -34,8 +35,10 @@ class LaplaceDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
-        return density_difference(laplace_log_density(r), laplace_log_density(r + u), laplace_log_density_ratio(u, r))
+        offset = offset_from_root(x, c, r)
+        return density_difference(
+            laplace_log_density(r), laplace_log_density(r + offset), laplace_log_density_ratio(offset, r)
+        )
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -91,12 +94,8 @@ class LaplaceDensityPresentation(FormulaPresentation, formula=LaplaceDensity):
     """This class declares what a reader sees of `LaplaceDensity`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{p}(\x)", r"e^{-|\x|}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (r"\tmp{D}", r"-(|\param{r} + \tmp{u}| - |\param{r}|)"),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"e^{-|\x|}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The Laplace density, 2 exponential flanks that meet at a kink at the mode, shifted down by its value at "
@@ -104,12 +103,12 @@ class LaplaceDensityPresentation(FormulaPresentation, formula=LaplaceDensity):
     )
     notes = (
         r"$\fn{p}$ is the density of the standard Laplace distribution without its normalizing constant $1/2$.",
-        LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(r"-(|\param{r} + \Delta| - |\param{r}|)"),
         OFFSET_FROM_ROOT_NOTE,
         SYMMETRIC_DENSITY_NOTE,
-        r"On 1 flank the Laplace density is the exponential function, so most of its test problems lie close to "
-        r"those of the exponential function; they stay, since the selection of the benchmark suites handles "
-        r"near-duplicates.",
+        r"On 1 flank the Laplace density is the exponential function, so most of its test problems lie close to those "
+        r"of the exponential function; they stay, since the selection of the benchmark suites handles near-duplicates.",
     )
     param_conditions = DENSITY_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

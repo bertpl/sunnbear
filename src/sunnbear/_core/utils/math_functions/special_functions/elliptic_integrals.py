@@ -15,20 +15,21 @@ The functions take ``m1``, not ``m``: they need ``1 - m`` without rounding, and 
 1 than about 1e-16. They write ``1 - m*sin(t)^2`` as ``cos(t)^2 + m1*sin(t)^2``, which does not cancel.
 
 `incomplete_elliptic_integral_first_kind_difference` and `incomplete_elliptic_integral_second_kind_difference` compute
-``F(phi + u) - F(phi)`` and ``E(phi + u) - E(phi)`` without cancellation next to ``u = 0``. As ``F(0) = E(0) = 0``, a
-call with ``phi = 0`` returns ``F(u)`` or ``E(u)`` itself. The 2 functions avoid the cancellation in different ways:
+``F(phi + offset) - F(phi)`` and ``E(phi + offset) - E(phi)`` without cancellation next to ``offset = 0``. As ``F(0) =
+E(0) = 0``, a call with ``phi = 0`` returns ``F(offset)`` or ``E(offset)`` itself. The 2 functions avoid the
+cancellation in different ways:
 
-- **For ``F``,** the addition theorem gives an angle ``psi`` with ``F(psi) = F(phi + u) - F(phi)``. The function
+- **For ``F``,** the addition theorem gives an angle ``psi`` with ``F(psi) = F(phi + offset) - F(phi)``. The function
   computes ``F(psi)``, so it never subtracts 2 nearly equal values.
 - **For ``E``,** the terms of the addition theorem cancel next to the flat points, so the function uses 1 of 2 other
   methods:
 
-  - where ``|u|`` is at most half the distance from ``phi`` to the nearest singularity of ``E`` in the complex plane, it
-    sums the Taylor series of ``E`` about ``phi``;
-  - for a larger ``|u|``, it computes the rise of ``E`` to ``phi`` from the flat point nearest to ``phi``, and the rise
-    to ``phi + u`` from the flat point nearest to ``phi + u``. It subtracts the first rise from the second, and adds the
-    rise of ``E`` between these 2 flat points. Next to a flat point, ``E`` changes slowly, so both rises are small there
-    and their difference loses little precision.
+  - where ``|offset|`` is at most half the distance from ``phi`` to the nearest singularity of ``E`` in the complex
+    plane, it sums the Taylor series of ``E`` about ``phi``;
+  - for a larger ``|offset|``, it computes the rise of ``E`` to ``phi`` from the flat point nearest to ``phi``, and the
+    rise to ``phi + offset`` from the flat point nearest to ``phi + offset``. It subtracts the first rise from the
+    second, and adds the rise of ``E`` between these 2 flat points. Next to a flat point, ``E`` changes slowly, so both
+    rises are small there and their difference loses little precision.
 
 ``F`` is computed with Carlson's symmetric integral ``R_F`` (DLMF 19.16.1), and the values of ``E`` measured from a flat
 point with ``R_F`` and ``R_D`` (DLMF 19.16.5).
@@ -67,8 +68,8 @@ import numpy as np
 
 from sunnbear._core.utils.double_double import DD_PI, DoubleDouble, dd_mul_float, dd_sub, two_sum
 
-# The Taylor series of E about phi is summed for |u| up to this fraction of its radius of convergence. Its terms then
-# shrink at least as fast as 2^-k, so `_SERIES_MAX_N_TERMS` terms always reach `_SERIES_TOLERANCE`.
+# The Taylor series of E about phi is summed for |offset| up to this fraction of its radius of convergence. Its terms
+# then shrink at least as fast as 2^-k, so `_SERIES_MAX_N_TERMS` terms always reach `_SERIES_TOLERANCE`.
 _SERIES_MAX_FRACTION_OF_RADIUS = 0.5
 _SERIES_MAX_N_TERMS = 64
 # The series stops once its last `_SERIES_N_SMALL_TERMS` terms are each below `_SERIES_TOLERANCE` times the sum. At a
@@ -85,19 +86,19 @@ _QUADRATURE_NODES, _QUADRATURE_WEIGHTS = np.polynomial.legendre.leggauss(_QUADRA
 
 
 @numba.njit
-def incomplete_elliptic_integral_first_kind_difference(u: float, phi: float, m1: float) -> float:
-    """Return ``F(phi + u) - F(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``u = 0``.
+def incomplete_elliptic_integral_first_kind_difference(offset: float, phi: float, m1: float) -> float:
+    """Return ``F(phi + offset) - F(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``phi``.
 
-    The result is NaN for ``m1`` outside ``(0, 1]``, and where ``u`` or ``phi`` is infinite or NaN.
+    The result is NaN for ``m1`` outside ``(0, 1]``, and where ``offset`` or ``phi`` is infinite or NaN.
     """
-    if not (0.0 < m1 <= 1.0 and math.isfinite(u) and math.isfinite(phi)):
+    if not (0.0 < m1 <= 1.0 and math.isfinite(offset) and math.isfinite(phi)):
         return math.nan
     else:
         # F rises by 2*K over each period pi of its integrand, with K = R_F(0, m1, 1) the complete integral of the 1st
-        # kind (DLMF 19.25.1). v is what remains of u after its whole periods; it has the sign of u, so the 2 parts of
-        # the result don't cancel
-        n_periods = np.trunc(u / math.pi)
-        v = dd_sub(DoubleDouble(u, 0.0), dd_mul_float(DD_PI, n_periods)).hi
+        # kind (DLMF 19.25.1). v is what remains of offset after its whole periods; it has the sign of offset, so the 2
+        # parts of the result don't cancel
+        n_periods = np.trunc(offset / math.pi)
+        v = dd_sub(DoubleDouble(offset, 0.0), dd_mul_float(DD_PI, n_periods)).hi
         difference = _incomplete_integral_first_kind_difference_by_addition_theorem(v, phi, m1)
         if n_periods == 0.0:
             return difference
@@ -106,15 +107,15 @@ def incomplete_elliptic_integral_first_kind_difference(u: float, phi: float, m1:
 
 
 @numba.njit
-def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1: float) -> float:
-    """Return ``E(phi + u) - E(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``u = 0``.
+def incomplete_elliptic_integral_second_kind_difference(offset: float, phi: float, m1: float) -> float:
+    """Return ``E(phi + offset) - E(phi)`` for the parameter ``m = 1 - m1``, without cancellation next to ``phi``.
 
-    The result is NaN for ``m1`` outside ``(0, 1]``, and where ``u`` or ``phi`` is infinite or NaN.
+    The result is NaN for ``m1`` outside ``(0, 1]``, and where ``offset`` or ``phi`` is infinite or NaN.
     """
-    if not (0.0 < m1 <= 1.0 and math.isfinite(u) and math.isfinite(phi)):
+    if not (0.0 < m1 <= 1.0 and math.isfinite(offset) and math.isfinite(phi)):
         return math.nan
-    elif abs(u) <= _SERIES_MAX_FRACTION_OF_RADIUS * _incomplete_integral_second_kind_taylor_series_radius(phi, m1):
-        return _incomplete_integral_second_kind_difference_by_taylor_series(u, phi, m1)
+    elif abs(offset) <= _SERIES_MAX_FRACTION_OF_RADIUS * _incomplete_integral_second_kind_taylor_series_radius(phi, m1):
+        return _incomplete_integral_second_kind_difference_by_taylor_series(offset, phi, m1)
     else:
         # each value is measured from its own nearest flat point; E rises by 2*(E(pi) - E(pi/2)) from one flat point to
         # the next
@@ -122,7 +123,7 @@ def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1
             DoubleDouble(phi, 0.0), m1
         )
         i_at_sum, e_from_flat_point_at_sum = _nearest_flat_point_index_and_incomplete_integral_second_kind_difference(
-            two_sum(phi, u), m1
+            two_sum(phi, offset), m1
         )
         difference = e_from_flat_point_at_sum - e_from_flat_point
         if i_at_sum == i:
@@ -135,43 +136,43 @@ def incomplete_elliptic_integral_second_kind_difference(u: float, phi: float, m1
 
 
 @numba.njit
-def complete_elliptic_integral_first_kind_difference(m1: float, u: float, m1_at_root: float) -> float:
-    """Return ``K(m1) - K(m1_at_root)`` for ``u = m1 - m1_at_root``, without cancellation next to ``u = 0``.
+def complete_elliptic_integral_first_kind_difference(m1: float, offset: float, m1_at_root: float) -> float:
+    """Return ``K(m1) - K(m1_at_root)`` for ``offset = m1 - m1_at_root``, without cancellation next to ``offset = 0``.
 
     ``m1`` and ``m1_at_root`` are 2 complementary parameters, each above 0. For ``m1 > 1``, the parameter ``m = 1 - m1``
     is negative.
 
-    The function takes both ``m1`` and ``u``, because computing 1 of them from the other can lose precision:
-    ``m1 - m1_at_root`` loses it next to ``u = 0``, and ``m1_at_root + u`` loses it where ``m1`` is much smaller than
+    The function takes both ``m1`` and ``offset``, because computing 1 of them from the other can lose precision: ``m1 -
+    m1_at_root`` loses it next to ``offset = 0``, and ``m1_at_root + offset`` loses it where ``m1`` is much smaller than
     ``m1_at_root``.
 
     The result is NaN where ``m1`` or ``m1_at_root`` is not above 0, or an argument is infinite or NaN.
     """
-    if not (0.0 < m1 < math.inf and 0.0 < m1_at_root < math.inf and math.isfinite(u)):
+    if not (0.0 < m1 < math.inf and 0.0 < m1_at_root < math.inf and math.isfinite(offset)):
         return math.nan
-    elif abs(u) <= _QUADRATURE_MAX_RELATIVE_OFFSET * m1_at_root:
-        return _integral_by_quadrature(_complete_integral_first_kind_derivative, u, m1_at_root)
+    elif abs(offset) <= _QUADRATURE_MAX_RELATIVE_OFFSET * m1_at_root:
+        return _integral_by_quadrature(_complete_integral_first_kind_derivative, offset, m1_at_root)
     else:
         return _carlson_rf(0.0, m1, 1.0) - _carlson_rf(0.0, m1_at_root, 1.0)
 
 
 @numba.njit
-def complete_elliptic_integral_second_kind_difference(m1: float, u: float, m1_at_root: float) -> float:
-    """Return ``E(m1) - E(m1_at_root)`` for ``u = m1 - m1_at_root``, without cancellation next to ``u = 0``.
+def complete_elliptic_integral_second_kind_difference(m1: float, offset: float, m1_at_root: float) -> float:
+    """Return ``E(m1) - E(m1_at_root)`` for ``offset = m1 - m1_at_root``, without cancellation next to ``offset = 0``.
 
     ``m1`` and ``m1_at_root`` are 2 complementary parameters, ``m1`` at least 0 and ``m1_at_root`` above 0. For
     ``m1 > 1``, the parameter ``m = 1 - m1`` is negative. At ``m1 = 0``, ``E`` is 1.
 
-    The function takes both ``m1`` and ``u``, because computing 1 of them from the other can lose precision:
-    ``m1 - m1_at_root`` loses it next to ``u = 0``, and ``m1_at_root + u`` loses it where ``m1`` is much smaller than
+    The function takes both ``m1`` and ``offset``, because computing 1 of them from the other can lose precision: ``m1 -
+    m1_at_root`` loses it next to ``offset = 0``, and ``m1_at_root + offset`` loses it where ``m1`` is much smaller than
     ``m1_at_root``.
 
     The result is NaN where ``m1`` is below 0, ``m1_at_root`` is not above 0, or an argument is infinite or NaN.
     """
-    if not (0.0 <= m1 < math.inf and 0.0 < m1_at_root < math.inf and math.isfinite(u)):
+    if not (0.0 <= m1 < math.inf and 0.0 < m1_at_root < math.inf and math.isfinite(offset)):
         return math.nan
-    elif abs(u) <= _QUADRATURE_MAX_RELATIVE_OFFSET * m1_at_root:
-        return _integral_by_quadrature(_complete_integral_second_kind_derivative, u, m1_at_root)
+    elif abs(offset) <= _QUADRATURE_MAX_RELATIVE_OFFSET * m1_at_root:
+        return _integral_by_quadrature(_complete_integral_second_kind_derivative, offset, m1_at_root)
     else:
         leading_term, rest = _complete_integral_second_kind_leading_term_and_rest(m1)
         leading_term_at_root, rest_at_root = _complete_integral_second_kind_leading_term_and_rest(m1_at_root)
@@ -182,8 +183,8 @@ def complete_elliptic_integral_second_kind_difference(m1: float, u: float, m1_at
 #  Helpers: the incomplete integral of the 1st kind
 # ==================================================================================================
 @numba.njit
-def _incomplete_integral_first_kind_difference_by_addition_theorem(u: float, phi: float, m1: float) -> float:
-    """Return ``F(phi + u) - F(phi)`` for ``|u| <= pi``, as ``F(psi)``, with ``psi`` from the addition theorem.
+def _incomplete_integral_first_kind_difference_by_addition_theorem(offset: float, phi: float, m1: float) -> float:
+    """Return ``F(phi + offset) - F(phi)`` for ``|offset| <= pi``, as ``F(psi)`` by the addition theorem.
 
     In terms of Jacobi's elliptic functions, ``sin(phi)``, ``cos(phi)`` and ``sqrt(1 - m*sin(phi)^2)`` are ``sn``,
     ``cn`` and ``dn`` at ``F(phi)``, so the addition theorem of these functions (DLMF 22.8.1 and 22.8.2) gives
@@ -192,10 +193,10 @@ def _incomplete_integral_first_kind_difference_by_addition_theorem(u: float, phi
     ``psi`` lies in ``[-pi, pi]``; beyond ``pi/2`` in magnitude, ``F(psi)`` follows from ``F(pi - psi) = 2*K - F(psi)``,
     with ``K = R_F(0, m1, 1)`` the complete integral of the 1st kind (DLMF 19.25.1).
     """
-    # --- both angles, a = phi and b = phi + u ---
+    # --- angles a = phi and b = phi + offset ----
     sin_a, cos_a = math.sin(phi), math.cos(phi)
-    sin_u, cos_u = math.sin(u), math.cos(u)
-    sin_b, cos_b = sin_a * cos_u + cos_a * sin_u, cos_a * cos_u - sin_a * sin_u
+    sin_offset, cos_offset = math.sin(offset), math.cos(offset)
+    sin_b, cos_b = sin_a * cos_offset + cos_a * sin_offset, cos_a * cos_offset - sin_a * sin_offset
     sin_a_squared, cos_a_squared = sin_a * sin_a, cos_a * cos_a
     sin_b_squared, cos_b_squared = sin_b * sin_b, cos_b * cos_b
     delta_a = math.sqrt(cos_a_squared + m1 * sin_a_squared)
@@ -207,7 +208,7 @@ def _incomplete_integral_first_kind_difference_by_addition_theorem(u: float, phi
     q = sin_a * cos_b * delta_b
     if p * q > 0.0:
         # p - q cancels, but (p^2 - q^2)/denominator equals sin(b - a)*sin(b + a)
-        sin_psi = sin_u * (sin_b * cos_a + sin_a * cos_b) / (p + q)
+        sin_psi = sin_offset * (sin_b * cos_a + sin_a * cos_b) / (p + q)
     else:
         sin_psi = (p - q) / denominator
     # --- cos(psi) = (p + q)/denominator ---------
@@ -227,7 +228,7 @@ def _incomplete_integral_first_kind_difference_by_addition_theorem(u: float, phi
     if cos_psi >= 0.0:
         return value
     else:
-        return math.copysign(2.0 * _carlson_rf(0.0, m1, 1.0), u) - value
+        return math.copysign(2.0 * _carlson_rf(0.0, m1, 1.0), offset) - value
 
 
 # ==================================================================================================
@@ -249,18 +250,18 @@ def _incomplete_integral_second_kind_taylor_series_radius(phi: float, m1: float)
 
 
 @numba.njit
-def _incomplete_integral_second_kind_difference_by_taylor_series(u: float, phi: float, m1: float) -> float:
-    """Return ``E(phi + u) - E(phi)``, by integrating the Taylor series of the derivative of ``E``.
+def _incomplete_integral_second_kind_difference_by_taylor_series(offset: float, phi: float, m1: float) -> float:
+    """Return ``E(phi + offset) - E(phi)``, by integrating the Taylor series of the derivative of ``E``.
 
-    ``|u|`` must be at most `_SERIES_MAX_FRACTION_OF_RADIUS` times the series's radius of convergence: the sum stops
-    after `_SERIES_MAX_N_TERMS` terms, even where it has not converged.
+    ``|offset|`` must be at most `_SERIES_MAX_FRACTION_OF_RADIUS` times the series's radius of convergence: the sum
+    stops after `_SERIES_MAX_N_TERMS` terms, even where it has not converged.
 
     The derivative is ``y(t) = sqrt(g(t))``, with ``g(t) = 1 - m*sin(phi + t)^2 = 1 - m/2 + m/2*cos(2*phi + 2*t)``.
 
     Let ``y_k`` and ``g_k`` be the terms of the Taylor series of ``y`` and ``g`` about ``t = 0``, evaluated at
-    ``t = u``. The ``y_k`` follow from the ``g_k``, because ``y*y = g``:
-    ``2*y_0*y_k = g_k - (sum over 0 < j < k of y_j*y_(k-j))``. The integral of ``y`` from 0 to ``u`` is
-    ``u*(sum over k >= 0 of y_k/(k + 1))``.
+    ``t = offset``. The ``y_k`` follow from the ``g_k``, because ``y*y = g``:
+    ``2*y_0*y_k = g_k - (sum over 0 < j < k of y_j*y_(k-j))``. The integral of ``y`` from 0 to ``offset`` is
+    ``offset*(sum over k >= 0 of y_k/(k + 1))``.
     """
     sine, cosine = math.sin(phi), math.cos(phi)
     sin_2_phi, cos_2_phi = 2.0 * sine * cosine, (cosine - sine) * (cosine + sine)
@@ -269,13 +270,13 @@ def _incomplete_integral_second_kind_difference_by_taylor_series(u: float, phi: 
     y = np.empty(_SERIES_MAX_N_TERMS)
     y[0] = math.sqrt(cosine * cosine + m1 * sine * sine)
     total = y[0]
-    # at each k, factor is m/2*(2*u)^k/k!, so that factor*scaled_cosine_derivatives[k % 4] is g_k
+    # at each k, factor is m/2*(2*offset)^k/k!, so that factor*scaled_cosine_derivatives[k % 4] is g_k
     factor = 0.5 * (1.0 - m1)
     n_small_terms = 0
     k = 0
     while n_small_terms < _SERIES_N_SMALL_TERMS and k + 1 < _SERIES_MAX_N_TERMS:
         k += 1
-        factor *= 2.0 * u / k
+        factor *= 2.0 * offset / k
         numerator = factor * scaled_cosine_derivatives[k % 4]
         for j in range(1, k):
             numerator -= y[j] * y[k - j]
@@ -286,7 +287,7 @@ def _incomplete_integral_second_kind_difference_by_taylor_series(u: float, phi: 
             n_small_terms += 1
         else:
             n_small_terms = 0
-    return u * total
+    return offset * total
 
 
 @numba.njit
@@ -386,9 +387,9 @@ def _complete_integral_second_kind_derivative(m1: float) -> float:
 
 
 @numba.njit
-def _integral_by_quadrature(derivative: Callable, u: float, r: float) -> float:
-    """Return the integral of ``derivative`` from ``r`` to ``r + u``, by Gauss-Legendre quadrature."""
-    half_width = 0.5 * u
+def _integral_by_quadrature(derivative: Callable, offset: float, r: float) -> float:
+    """Return the integral of ``derivative`` from ``r`` to ``r + offset``, by Gauss-Legendre quadrature."""
+    half_width = 0.5 * offset
     total = 0.0
     for i in range(_QUADRATURE_N_NODES):
         total += _QUADRATURE_WEIGHTS[i] * derivative(r + half_width * (1.0 + _QUADRATURE_NODES[i]))

@@ -27,12 +27,12 @@ def students_t_log_density(y: float, nu: float) -> float:
 
 
 @numba.njit
-def students_t_log_density_ratio(u: float, r: float, nu: float) -> float:
-    """Return ``log p(r + u) - log p(r)``, with full precision next to ``u = 0``.
+def students_t_log_density_ratio(offset: float, r: float, nu: float) -> float:
+    """Return ``log p(r + offset) - log p(r)``, with full precision next to ``offset = 0``.
 
-    The difference is ``-(nu + 1)/2*log1p(u*(2*r + u)/(nu + r^2))``.
+    The difference is ``-(nu + 1)/2*log1p(offset*(2*r + offset)/(nu + r^2))``.
     """
-    return -0.5 * (nu + 1.0) * math.log1p(u * (2.0 * r + u) / (nu + r * r))
+    return -0.5 * (nu + 1.0) * math.log1p(offset * (2.0 * r + offset) / (nu + r * r))
 
 
 @numba.njit
@@ -71,35 +71,35 @@ def students_t_cdf_complement(y: float, nu: float) -> float:
 
 
 @numba.njit
-def students_t_cdf_difference(u: float, r: float, nu: float) -> float:
-    """Return ``F(r + u) - F(r)`` with full precision, also next to ``u = 0``.
+def students_t_cdf_difference(offset: float, r: float, nu: float) -> float:
+    """Return ``F(r + offset) - F(r)`` with full precision, also next to ``offset = 0``.
 
     `make_cdf_difference` requires the derivative of ``log p`` to be largest in magnitude at an end of every interval.
 
     The derivative of Student's t log-density peaks in magnitude at ``y = sqrt(nu)`` and ``-sqrt(nu)``, so the
     function splits the interval at each of ``-sqrt(nu)`` and ``sqrt(nu)`` that lies inside it, and adds the CDF
-    differences of the pieces, which all have the sign of ``u``.
+    differences of the pieces, which all have the sign of ``offset``.
     """
     derivative_peak = math.sqrt(nu)
-    if u > 0.0:
+    if offset > 0.0:
         derivative_peaks_in_order = (-derivative_peak, derivative_peak)
     else:
         derivative_peaks_in_order = (derivative_peak, -derivative_peak)
-    y = r + u
+    y = r + offset
     start = r
     total = 0.0
     for split in derivative_peaks_in_order:
         if min(start, y) < split < max(start, y):
             total += _cdf_difference_without_derivative_peak(split - start, start, nu)
             start = split
-    # u - (start - r) keeps the precision of u where the interval holds no split
-    return total + _cdf_difference_without_derivative_peak(u - (start - r), start, nu)
+    # offset - (start - r) keeps the precision of offset where the interval holds no split
+    return total + _cdf_difference_without_derivative_peak(offset - (start - r), start, nu)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# `_cdf_difference_without_derivative_peak(u, r, nu)` returns ``F(r + u) - F(r)`` as the module
+# `_cdf_difference_without_derivative_peak(offset, r, nu)` returns ``F(r + offset) - F(r)`` as the module
 # `cdf_difference` describes, for an interval that holds neither ``-sqrt(nu)`` nor ``sqrt(nu)``.
 _cdf_difference_without_derivative_peak = make_cdf_difference(
     support_type=SupportType.WHOLE_LINE,

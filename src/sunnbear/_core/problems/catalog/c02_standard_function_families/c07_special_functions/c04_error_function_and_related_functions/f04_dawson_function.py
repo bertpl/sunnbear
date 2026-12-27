@@ -1,6 +1,6 @@
 """This formula is the Dawson function minus its value at the root, ``D(x - c) - D(r)``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -35,9 +35,9 @@ class DawsonFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``D(r + u) - D(r)`` with `dawson_function_difference`, where ``u = x - c - r``; next to the
-    root, `dawson_function_difference` sums the Taylor series of ``D`` about ``r``, so that the difference does not
-    cancel, also on the slow decay.
+    The formula computes ``D(r + offset) - D(r)`` with `dawson_function_difference`, where ``offset = x - c - r``; next
+    to the root, `dawson_function_difference` sums the Taylor series of ``D`` about ``r``, so that the difference does
+    not cancel, also on the slow decay.
 
     References:
         - NIST Digital Library of Mathematical Functions, §7.2(ii) for the definition of Dawson's integral, which it
@@ -51,7 +51,7 @@ class DawsonFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``D(r + u) - D(r)`` at ``u = x - c - r``."""
+        """Evaluate ``D(r + offset) - D(r)`` at ``offset = x - c - r``."""
         return dawson_function_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -144,11 +144,8 @@ class DawsonFunctionPresentation(FormulaPresentation, formula=DawsonFunction):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\fn{D}(\x)", r"e^{-\x^2} \int_0^{\x} e^{t^2} \, dt"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{D}(\param{r} + \tmp{u}) - \fn{D}(\param{r})"
+    definitions = ((r"\fn{D}(\x)", r"e^{-\x^2} \int_0^{\x} e^{t^2} \, dt"),)
+    expression = r"\fn{D}(\x - \c) - \fn{D}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The Dawson function minus a level, with 1 root: at its zero, on the rise to its maximum, or beyond the "
@@ -157,9 +154,10 @@ class DawsonFunctionPresentation(FormulaPresentation, formula=DawsonFunction):
     notes = (
         r"$\fn{D}$ is the Dawson function. It is odd, with its maximum, 0.5410, at $\x = 0.9241$, and decays about as "
         r"$\frac{1}{2 \x}$ for a large $\x$.",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\fn{D}$ about $\param{r}$ without its constant "
-        r"term $\fn{D}(\param{r})$, so that it keeps full precision there.",
+        r"Next to the root, the formula sums the Taylor series of $\fn{D}$ about $\param{r}$ without its constant term "
+        r"$\fn{D}(\param{r})$, so that it keeps full precision there.",
     )
     param_conditions = (
         r"$\param{r} \ge 0$, $\param{d1} > 0$ and $\param{d2} > 0$",

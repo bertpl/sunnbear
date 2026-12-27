@@ -8,6 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -19,7 +20,7 @@ from .helpers import SYMMETRIC_DISTRIBUTION_NOTE, WholeLineRecipeTupleCounts, Wh
 
 
 class LogisticCDF(Formula):
-    """`LogisticCDF` is ``F(x - c) - F(r)``, with ``F(y) = 1/(1 + e^-y)``, the logistic function.
+    """`LogisticCDF` is ``F(x - c) - F(r)``, with ``F(u) = 1/(1 + e^-u)``, the logistic function.
 
     The category's docstring describes the form and its parameters.
     """
@@ -31,7 +32,7 @@ class LogisticCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with `logistic_cdf_difference`, ``u`` the offset of ``x`` from the root."""
+        """Evaluate ``F(x - c) - F(r)`` with `logistic_cdf_difference`."""
         return logistic_cdf_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -87,21 +88,18 @@ class LogisticCDFPresentation(FormulaPresentation, formula=LogisticCDF):
     """This class declares what a reader sees of `LogisticCDF`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{F}(\x)", r"\logistic{\x}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    definitions = ((r"\fn{F}(\x)", r"\logistic{\x}"),)
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = "The logistic CDF, with exponential tails, shifted down by its value at the root."
     notes = (
         r"$\fn{F}$ is the CDF of the standard logistic distribution.",
-        r"Where $|\tmp{u}| \le 1$, the difference is computed as the product "
-        r"$\fn{F}(\param{r}) \fn{F}(-\param{r} - \tmp{u}) (e^{\tmp{u}} - 1)$, which keeps full precision next to "
-        r"the root.",
-        r"Where $|\tmp{u}| > 1$, the difference is that of 2 tail probabilities on the root's side: of $\fn{F}$ "
-        r"where $\param{r} \le 0$, and of $1 - \fn{F}$ otherwise.",
+        ROOT_MOVES_BY_C_NOTE,
         OFFSET_FROM_ROOT_NOTE,
+        r"Where $|\Delta| \le 1$, the difference is computed as the product $\fn{F}(\param{r}) \fn{F}(-\param{r} - "
+        r"\Delta) (e^{\Delta} - 1)$, which keeps full precision next to the root.",
+        r"Where $|\Delta| > 1$, the difference is that of 2 tail probabilities on the root's side: of $\fn{F}$ where "
+        r"$\param{r} \le 0$, and of $1 - \fn{F}$ otherwise.",
         SYMMETRIC_DISTRIBUTION_NOTE,
         r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "
         r"with $|\param{r}|$.",

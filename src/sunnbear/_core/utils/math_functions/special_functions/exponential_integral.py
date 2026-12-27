@@ -18,10 +18,10 @@ depending on the range of ``x``:
 - **from 3 to 6:** a Taylor series about 3.75 or 5.25, where Boost's rational function loses accuracy;
 - **above 6:** Boost.Math's form ``F(x)*exp(x)/x + x``, with ``F`` a rational function.
 
-`exponential_integral_ei_difference` computes ``Ei(r + u) - Ei(r)`` without cancellation next to ``u = 0``:
+`exponential_integral_ei_difference` computes ``Ei(r + offset) - Ei(r)`` without cancellation next to ``offset = 0``:
 
-- where ``|u|`` is below ``|r|/8`` and at most 1, it integrates the derivative ``exp(t)/t`` from ``r`` to ``r + u`` as
-  a power series in ``u``;
+- where ``|offset|`` is below ``|r|/8`` and at most 1, it integrates the derivative ``exp(t)/t`` from ``r`` to ``r +
+  offset`` as a power series in ``offset``;
 - elsewhere, the 2 values of ``Ei`` differ by enough that their difference does not cancel.
 
 Sources: Boost.Math's ``expint.hpp``, its rational approximations for 53 bits; the formulas of the NIST Digital Library
@@ -54,8 +54,8 @@ _EXP_40 = 2.35385266837019985407899910749034804508871617254555467236651e17
 _EXP_X_MINUS_40_OVERFLOW_X = 749.782712893384
 _E1_UNDERFLOW_Z = 746.0
 
-# `exponential_integral_ei_difference` sums the power series where |u| < |r|*`_SERIES_MAX_RELATIVE_OFFSET` and
-# |u| <= 1; the series then converges at least as fast as a geometric series with ratio 1/8.
+# `exponential_integral_ei_difference` sums the power series where |offset| < |r|*`_SERIES_MAX_RELATIVE_OFFSET` and
+# |offset| <= 1; the series then converges at least as fast as a geometric series with ratio 1/8.
 _SERIES_MAX_RELATIVE_OFFSET = 0.125
 
 # fmt: off
@@ -155,22 +155,22 @@ def exponential_integral_ei(x: float) -> float:
 
 
 @numba.njit
-def exponential_integral_ei_difference(u: float, r: float) -> float:
-    """Return ``Ei(r + u) - Ei(r)`` with full precision, also next to ``u = 0``.
+def exponential_integral_ei_difference(offset: float, r: float) -> float:
+    """Return ``Ei(r + offset) - Ei(r)`` with full precision, also next to ``offset = 0``.
 
     The difference keeps its relative accuracy, about 1e-15, on both sides of the singularity at 0, also where
     ``Ei(r)`` is close to its limit 0 toward minus infinity:
 
-    - where ``|u|`` is below ``|r|/8`` and at most 1, the function integrates the derivative ``exp(t)/t`` from ``r``
-      to ``r + u`` as a power series in ``u``;
+    - where ``|offset|`` is below ``|r|/8`` and at most 1, the function integrates the derivative ``exp(t)/t`` from
+      ``r`` to ``r + offset`` as a power series in ``offset``;
     - elsewhere, it is the difference of the 2 values of ``Ei``.
 
-    The result is infinite where ``r`` or ``r + u`` is the singularity 0, and NaN where ``r`` or ``u`` is NaN.
+    The result is infinite where ``r`` or ``r + offset`` is the singularity 0, and NaN where ``r`` or ``offset`` is NaN.
     """
-    if abs(u) < _SERIES_MAX_RELATIVE_OFFSET * abs(r) and abs(u) <= 1.0:
-        return _ei_difference_by_series(u, r)
+    if abs(offset) < _SERIES_MAX_RELATIVE_OFFSET * abs(r) and abs(offset) <= 1.0:
+        return _ei_difference_by_series(offset, r)
     else:
-        return exponential_integral_ei(r + u) - exponential_integral_ei(r)
+        return exponential_integral_ei(r + offset) - exponential_integral_ei(r)
 
 
 # ==================================================================================================
@@ -260,35 +260,35 @@ def _ei_above_6(x: float) -> float:
 
 
 @numba.njit
-def _ei_difference_by_series(u: float, r: float) -> float:
-    """Return ``Ei(r + u) - Ei(r)`` for ``|u| < |r|/8`` and ``|u| <= 1``, from the power series of its integral.
+def _ei_difference_by_series(offset: float, r: float) -> float:
+    """Return ``Ei(r + offset) - Ei(r)`` for ``|offset| < |r|/8`` and ``|offset| <= 1``, by a power series.
 
-    ``Ei(r + u) - Ei(r)`` is the integral of ``exp(t)/t`` over ``t`` from ``r`` to ``r + u``, which is
-    ``exp(r)/r*sum over k of c_k*u^(k + 1)/(k + 1)``, with ``c_k = sum over j <= k of (-1/r)^(k - j)/j!``, the
+    ``Ei(r + offset) - Ei(r)`` is the integral of ``exp(t)/t`` over ``t`` from ``r`` to ``r + offset``, which is
+    ``exp(r)/r*sum over k of c_k*offset^(k + 1)/(k + 1)``, with ``c_k = sum over j <= k of (-1/r)^(k - j)/j!``, the
     coefficients of the power series in ``s = t - r`` of ``exp(s)/(1 + s/r)``.
 
-    The series stops once a bound on its next term, ``|u|*b_k``, with
-    ``b_k = sum over j <= k of |u|^j/j!*|u/r|^(k - j)``, falls below 2^-60 of the sum; the sum is at least 0.3 times
-    ``|u|``, so the loop ends at the latest once ``b_k`` falls below 0.3 times 2^-60.
+    The series stops once a bound on its next term, ``|offset|*b_k``, with ``b_k = sum over j <= k of
+    |offset|^j/j!*|offset/r|^(k - j)``, falls below 2^-60 of the sum; the sum is at least 0.3 times ``|offset|``, so the
+    loop ends at the latest once ``b_k`` falls below 0.3 times 2^-60.
 
     ``exp(r)`` is applied in 2 halves, so that the result is finite where ``Ei`` is, up to about 716.
     """
     minus_inverse_r = -1.0 / r
-    ratio = abs(u / r)
+    ratio = abs(offset / r)
     coefficient = 1.0
     reciprocal_factorial = 1.0
-    abs_u_to_k = 1.0
+    abs_offset_to_k = 1.0
     bound = 1.0
-    power = u
-    total = u
+    power = offset
+    total = offset
     k = 0
-    while bound * abs(u) > 2.0**-60 * abs(total):
+    while bound * abs(offset) > 2.0**-60 * abs(total):
         k += 1
         reciprocal_factorial /= k
-        abs_u_to_k *= abs(u)
+        abs_offset_to_k *= abs(offset)
         coefficient = coefficient * minus_inverse_r + reciprocal_factorial
-        bound = bound * ratio + abs_u_to_k * reciprocal_factorial
-        power *= u
+        bound = bound * ratio + abs_offset_to_k * reciprocal_factorial
+        power *= offset
         total += coefficient * power / (k + 1)
     exp_half_r = math.exp(0.5 * r)
     return exp_half_r / r * total * exp_half_r

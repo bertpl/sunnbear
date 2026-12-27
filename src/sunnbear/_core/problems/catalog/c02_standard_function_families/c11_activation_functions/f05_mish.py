@@ -120,33 +120,26 @@ class MishPresentation(FormulaPresentation, formula=Mish):
     )
     definitions = (
         (r"\fn{s}(\x)", r"\ln(1 + e^{\x})"),
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{y_r}", r"-\param{x0}"),
-        (r"\tmp{d}", r"\fn{s}(\tmp{y_r} + \tmp{u}) - \fn{s}(\tmp{y_r})"),
+        (r"\fn{\mathrm{mish}}(\x)", r"\x \tanh(\fn{s}(\x))"),
     )
-    expression = (
-        r"\tmp{u} \tanh(\fn{s}(\tmp{y_r} + \tmp{u})) + \tmp{y_r} \frac{\sinh(\tmp{d})}"
-        r"{\cosh(\fn{s}(\tmp{y_r} + \tmp{u})) \cosh(\fn{s}(\tmp{y_r}))}"
-    )
+    expression = r"\fn{\mathrm{mish}}(\x - \c - \param{x0}) - \fn{\mathrm{mish}}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"Mish, a line on the right and an exponential tail with a minimum on the left, with the root on the line, "
         r"in the tail or at the origin."
     )
     notes = (
-        r"The expression equals $$\operatorname{mish}(\tmp{u} - \param{x0}) - \operatorname{mish}(-\param{x0}),$$ "
-        r"with $\operatorname{mish}(\x) = \x \tanh(\fn{s}(\x))$.",
-        r"Subtracting the 2 values of Mish would lose every digit next to the root. The expression avoids every "
-        r"such subtraction. The difference of the 2 values of $\tanh$ is written as $$\tanh(p) - \tanh(q) = "
-        r"\frac{\sinh(p - q)}{\cosh(p) \cosh(q)}.$$",
-        r"The difference $\tmp{d}$ of the 2 values of $\fn{s}$ is computed as $$\tmp{d} = \ln\left(1 + "
-        r"\frac{e^{\tmp{u}} - 1}{1 + e^{-\tmp{y_r}}}\right),$$ with $e^{\tmp{u}} - 1$ computed by "
-        r"$\operatorname{expm1}$, not by subtracting 1 from a value close to 1, and $\ln(1 + \dots)$ by "
-        r"$\operatorname{log1p}$, not by adding 1 to a small value.",
-        r"Where the logarithm's argument falls below 1/2, far left of the root, $\tmp{d}$ is the direct difference "
-        r"of the 2 values of $\fn{s}$, which then differ by more than $\ln(2)$. $\fn{s}$ is computed as "
-        r"$\max(\x, 0) + \ln(1 + e^{-|\x|})$, from the exponential of an argument of at most 0, so it never "
-        r"overflows.",
+        r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$u \tanh(\fn{s}(y_r + u)) + y_r "
+        r"\frac{\sinh(d)}{\cosh(\fn{s}(y_r + u)) \cosh(\fn{s}(y_r))}, \quad d = \fn{s}(y_r + u) - \fn{s}(y_r).$$ "
+        r"Subtracting the 2 values of $\fn{\mathrm{mish}}$ would lose every digit next to the root.",
+        r"The 2nd term of that form comes from the difference of 2 values of $\tanh$, at $p = \fn{s}(y_r + u)$ and at "
+        r"$q = \fn{s}(y_r)$, which is written as $$\tanh(p) - \tanh(q) = \frac{\sinh(p - q)}{\cosh(p) \cosh(q)}.$$",
+        r"The difference $d$ of the 2 values of $\fn{s}$ is computed as $$d = \ln\left(1 + \frac{e^{u} - 1}{1 + "
+        r"e^{-y_r}}\right),$$ with $e^{u} - 1$ computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
+        r"close to 1, and $\ln(1 + \dots)$ by $\operatorname{log1p}$, not by adding 1 to a small value.",
+        r"Where the logarithm's argument falls below 1/2, far left of the root, $d$ is the direct difference of the 2 "
+        r"values of $\fn{s}$, which then differ by more than $\ln(2)$. $\fn{s}$ is computed as $\max(\x, 0) + \ln(1 + "
+        r"e^{-|\x|})$, from the exponential of an argument of at most 0, so it never overflows.",
     )
     param_conditions = (
         r"$\param{a} < 0 < \param{b}$",

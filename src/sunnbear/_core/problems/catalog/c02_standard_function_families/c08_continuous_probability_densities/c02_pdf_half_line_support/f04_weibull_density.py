@@ -1,4 +1,4 @@
-"""This formula is the Weibull density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the Weibull density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -30,9 +31,9 @@ from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSI
 
 
 class WeibullDensity(Formula):
-    """`WeibullDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y^k)``, the Weibull density.
+    """`WeibullDensity` is ``p(u) - p(r)``, with ``p(u) = u^(k - 1)*exp(-u^k)``, the Weibull density.
 
-    ``k`` is the shape: next to the support's end, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``. The category's
+    ``k`` is the shape: next to the support's end, ``p`` behaves as ``u^(k - 1)``, a pole for ``k < 1``. The category's
     docstring describes the form and the other parameters.
     """
 
@@ -43,14 +44,14 @@ class WeibullDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = weibull_log_density(r, k)
-        if y <= 0.0:
-            return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
+        if u <= 0.0:
+            return density_difference_off_support(u == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
         else:
             return density_difference(
-                log_density_at_root, weibull_log_density(y, k), weibull_log_density_ratio(y, u, r, k)
+                log_density_at_root, weibull_log_density(u, k), weibull_log_density_ratio(u, offset, r, k)
             )
 
     def interval_bounds(self, k: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -87,7 +88,7 @@ class WeibullDensity(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"k": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root
-        # p(2) - p(1) = 2*e^-4 - e^-1, at c = 1, where y = x*r/(r + c) = 4/2
+        # p(2) - p(1) = 2*e^-4 - e^-1, at c = 1, where u = x*r/(r + c) = 4/2
         FormulaTestCase.value(
             params={"k": 2.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=4.0,
@@ -95,7 +96,7 @@ class WeibullDensity(Formula):
             expected=2.0 * math.exp(-4.0) - math.exp(-1.0),
             rtol=1e-14,
         ),
-        # p(3) - p(1) = 3*e^-9 - e^-1, at c = -1, where y = x - c
+        # p(3) - p(1) = 3*e^-9 - e^-1, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"k": 2.0, "r": 1.0, "d1": 0.5, "d2": 3.0},
             x=2.0,
@@ -130,12 +131,9 @@ class WeibullDensityPresentation(FormulaPresentation, formula=WeibullDensity):
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x^{\param{k}}}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (r"\tmp{v}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
-        (r"\tmp{D}", r"(\param{k} - 1) \tmp{v} - \param{r}^{\param{k}} \left(e^{\param{k} \tmp{v}} - 1\right)"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The Weibull density, a pole, an exponential or a skewed bell by its shape, shifted down by its value at "
@@ -143,16 +141,19 @@ class WeibullDensityPresentation(FormulaPresentation, formula=WeibullDensity):
     )
     notes = (
         r"$\fn{p}$ is the density of the Weibull distribution without its normalizing constant $\param{k}$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"(\param{k} - 1) v - \param{r}^{\param{k}} \left(e^{\param{k} v} - 1\right)",
+            symbol_definitions=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"$\tmp{D}$ equals $(\param{k} - 1) \tmp{v} - (\tmp{y}^{\param{k}} - \param{r}^{\param{k}})$; the "
-        r"difference of the 2 powers is written as $\param{r}^{\param{k}} (e^{\param{k} \tmp{v}} - 1)$, which "
-        r"keeps full precision next to the root. Where $\param{k} \tmp{v} > \ln(2)$, the 2 powers differ by more "
-        r"than a factor 2, and they are subtracted.",
-        r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, the Rayleigh density "
-        r"at $\param{k} = 2$.",
+        r"$D$ equals $(\param{k} - 1) v - (\tmp{u}^{\param{k}} - \param{r}^{\param{k}})$; the difference of the 2 "
+        r"powers is written as $\param{r}^{\param{k}} (e^{\param{k} v} - 1)$, which keeps full precision next to the "
+        r"root. Where $\param{k} v > \ln(2)$, the 2 powers differ by more than a factor 2, and they are subtracted.",
+        r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, the Rayleigh density at "
+        r"$\param{k} = 2$.",
     )
     param_conditions = (r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

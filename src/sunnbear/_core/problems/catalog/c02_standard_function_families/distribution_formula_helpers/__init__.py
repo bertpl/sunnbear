@@ -1,9 +1,9 @@
 """This package holds the shared code of the formulas of continuous probability distributions.
 
-The formulas belong to 2 categories, with ``y`` the position of ``x`` on the distribution's own axis:
+The formulas belong to 2 categories, with ``u`` the position of ``x`` on the distribution's own axis:
 
-- a formula of the category "Continuous probability densities" is ``p(y) - p(r)``, with ``p`` a density;
-- a formula of the category "Continuous cumulative distributions" is ``F(y) - F(r)``, with ``F`` a CDF.
+- a formula of the category "Continuous probability densities" is ``p(u) - p(r)``, with ``p`` a density;
+- a formula of the category "Continuous cumulative distributions" is ``F(u) - F(r)``, with ``F`` a CDF.
 
 Both are defined on an interval around the root ``r``. In both categories, the last parameters of a formula are ``r``
 and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order.
@@ -34,15 +34,15 @@ from .params_and_texts import (
     CDF_SUPPORT_END_PARAM_CONDITIONS,
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
     SUPPORT_END_PARAM_CONDITIONS,
+    log_density_ratio_note,
 )
 from .periodic_support import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid
 from .two_ended_support import (
@@ -59,13 +59,12 @@ __all__ = [
     "DENSITY_PARAM_CONDITIONS",
     "HIGHEST_DENSITY_VALUE",
     "INTERVAL_AROUND_ROOT_LATEX",
-    "LOG_DENSITY_RATIO_NOTE",
     "OFFSET_FROM_ROOT_NOTE",
     "PERIODIC_PARAM_CONDITIONS",
     "ROOT_AND_DISTANCE_PARAM_NAMES",
     "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS",
     "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT",
-    "SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE",
+    "ROOT_MOVES_BY_C_NOTE",
     "SHIFTS_OR_STRETCHES_X_NOTE",
     "SHIFTS_OR_STRETCHES_X_OFFSET_NOTE",
     "SUPPORT_END_NOTE",
@@ -77,5 +76,6 @@ __all__ = [
     "interval_in_two_ended_support_latex",
     "is_distribution_param_tuple_valid",
     "is_periodic_root_and_interval_valid",
+    "log_density_ratio_note",
     "power_limit_at_end",
 ]

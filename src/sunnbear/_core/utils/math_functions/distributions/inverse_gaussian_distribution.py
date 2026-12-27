@@ -32,18 +32,17 @@ def inverse_gaussian_log_density(y: float, lambda_: float) -> float:
 
 
 @numba.njit
-def inverse_gaussian_log_density_ratio(y: float, u: float, r: float, lambda_: float) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+def inverse_gaussian_log_density_ratio(y: float, offset: float, r: float, lambda_: float) -> float:
+    """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
-    The ratio is ``-3/2*log(y/r) - lambda/2*u*(1 - 1/(r*y))``.
+    The ratio is ``-3/2*log(y/r) - lambda/2*offset*(1 - 1/(r*y))``.
 
-    Its 2nd term is ``-lambda/2`` times
-    ``(y - 1)^2/y - (r - 1)^2/r``, written as a multiple of ``u``: next to ``y = r``, the 2 quotients are nearly equal,
-    and subtracting them would cancel their leading digits. `u` is ``y - r``, which the caller computes with full
-    precision there.
+    Its 2nd term is ``-lambda/2`` times ``(y - 1)^2/y - (r - 1)^2/r``, written as a multiple of ``offset``: next to ``y
+    = r``, the 2 quotients are nearly equal, and subtracting them would cancel their leading digits. `offset` is ``y -
+    r``, which the caller computes with full precision there.
     """
-    # u/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
-    return -1.5 * log_position_ratio(y, u, r) - 0.5 * lambda_ * (u - u / r / y)
+    # offset/r/y divides by y last, so that a tiny y gives an infinite quotient, never a division by 0
+    return -1.5 * log_position_ratio(y, offset, r) - 0.5 * lambda_ * (offset - offset / r / y)
 
 
 @numba.njit
@@ -97,8 +96,8 @@ def inverse_gaussian_cdf_complement(y: float, lambda_: float) -> float:
         return normal_cdf_complement(z1) - normal_density(z1) * normal_mills_ratio(z2)
 
 
-# `inverse_gaussian_cdf_difference(y, u, r, lambda_)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision also
-# next to ``u = y - r = 0``, as the module `cdf_difference` describes.
+# `inverse_gaussian_cdf_difference(y, offset, r, lambda_)` returns ``F(y) - F(r)``, for ``y > 0``, with full precision
+# also next to ``offset = y - r = 0``, as the module `cdf_difference` describes.
 inverse_gaussian_cdf_difference = make_cdf_difference(
     support_type=SupportType.POSITIVE_HALF_LINE,
     log_density_ratio=inverse_gaussian_log_density_ratio,

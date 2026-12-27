@@ -1,4 +1,4 @@
-"""This formula is the gamma density minus its value at the root, ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y)``."""
+"""This formula is the gamma density minus its value at the root, ``p(u) - p(r)``, with ``p(u) = u^(k - 1)*exp(-u)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -30,9 +31,9 @@ from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSI
 
 
 class GammaDensity(Formula):
-    """`GammaDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y)``, the gamma density.
+    """`GammaDensity` is ``p(u) - p(r)``, with ``p(u) = u^(k - 1)*exp(-u)``, the gamma density.
 
-    ``k`` is the shape: next to the support's end, ``p`` behaves as ``y^(k - 1)``, a pole for ``k < 1``. The category's
+    ``k`` is the shape: next to the support's end, ``p`` behaves as ``u^(k - 1)``, a pole for ``k < 1``. The category's
     docstring describes the form and the other parameters.
     """
 
@@ -43,14 +44,16 @@ class GammaDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = gamma_log_density(r, k)
-        if 0.0 < y < math.inf:
-            return density_difference(log_density_at_root, gamma_log_density(y, k), gamma_log_density_ratio(y, u, r, k))
+        if 0.0 < u < math.inf:
+            return density_difference(
+                log_density_at_root, gamma_log_density(u, k), gamma_log_density_ratio(u, offset, r, k)
+            )
         else:
-            # p tends to 0 at y = inf, which y reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
+            # p tends to 0 at u = inf, which u reaches when x - c overflows
+            return density_difference_off_support(u == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
 
     def interval_bounds(self, k: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -87,7 +90,7 @@ class GammaDensity(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"k": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),  # root
-        # p(3) - p(2) = 3*e^-3 - 2*e^-2, at c = 1, where y = x*r/(r + c) = 4.5*2/3
+        # p(3) - p(2) = 3*e^-3 - 2*e^-2, at c = 1, where u = x*r/(r + c) = 4.5*2/3
         FormulaTestCase.value(
             params={"k": 2.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
             x=4.5,
@@ -95,7 +98,7 @@ class GammaDensity(Formula):
             expected=3.0 * math.exp(-3.0) - 2.0 * math.exp(-2.0),
             rtol=1e-14,
         ),
-        # p(3) - p(2) = 3*e^-3 - 2*e^-2, at c = -1, where y = x - c
+        # p(3) - p(2) = 3*e^-3 - 2*e^-2, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"k": 2.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
             x=2.0,
@@ -130,26 +133,24 @@ class GammaDensityPresentation(FormulaPresentation, formula=GammaDensity):
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (r"\tmp{D}", r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - \tmp{u}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The gamma density, a pole, an exponential or a skewed bell by its shape, shifted down by its value at "
         r"the root."
     )
     notes = (
-        r"$\fn{p}$ is the density of the gamma distribution without its normalizing constant "
-        r"$1 / \Gamma(\param{k})$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the gamma distribution without its normalizing constant $1 / \Gamma(\param{k})$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(r"(\param{k} - 1) \ln\left(1 + \frac{\Delta}{\param{r}}\right) - \Delta"),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang "
-        r"density at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby "
-        r"$\param{k}$ lacks, so it has no recipe of its own.",
+        r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang density "
+        r"at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby $\param{k}$ "
+        r"lacks, so it has no recipe of its own.",
     )
     param_conditions = (r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

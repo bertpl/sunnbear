@@ -28,14 +28,14 @@ def log_normal_log_density(y: float, sigma: float) -> float:
 
 
 @numba.njit
-def log_normal_log_density_ratio(y: float, u: float, r: float, sigma: float) -> float:
-    """Return ``log p(y) - log p(r)``, with full precision next to ``u = y - r = 0``.
+def log_normal_log_density_ratio(y: float, offset: float, r: float, sigma: float) -> float:
+    """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
     With ``v = log(y/r)``, the ratio is ``-v*(2*log(r) + v)/(2*sigma^2) - v``: ``v*(2*log(r) + v)`` is
-    ``log(y)^2 - log(r)^2``, written so that it keeps full precision next to ``y = r``. `u` is ``y - r``, which the
+    ``log(y)^2 - log(r)^2``, written so that it keeps full precision next to ``y = r``. `offset` is ``y - r``, which the
     caller computes with full precision there.
     """
-    log_y_over_r = log_position_ratio(y, u, r)
+    log_y_over_r = log_position_ratio(y, offset, r)
     return -log_y_over_r * (2.0 * math.log(r) + log_y_over_r) / (2.0 * sigma * sigma) - log_y_over_r
 
 
@@ -64,11 +64,11 @@ def log_normal_cdf_complement(y: float, sigma: float) -> float:
 
 
 @numba.njit
-def log_normal_cdf_difference(y: float, u: float, r: float, sigma: float) -> float:
-    """Return ``F(y) - F(r)``, for ``y > 0``, with full precision also next to ``u = y - r = 0``.
+def log_normal_cdf_difference(y: float, offset: float, r: float, sigma: float) -> float:
+    """Return ``F(y) - F(r)``, for ``y > 0``, with full precision also next to ``offset = y - r = 0``.
 
     The difference is ``Phi(log(r)/sigma + v/sigma) - Phi(log(r)/sigma)``, with ``v = log(y/r)``;
-    `normal_cdf_difference` computes it from ``v/sigma``, which keeps full precision next to the root. `u` is ``y - r``,
-    which the caller computes with full precision next to ``y = r``.
+    `normal_cdf_difference` computes it from ``v/sigma``, which keeps full precision next to the root. `offset` is ``y -
+    r``, which the caller computes with full precision next to ``y = r``.
     """
-    return normal_cdf_difference(log_position_ratio(y, u, r) / sigma, math.log(r) / sigma)
+    return normal_cdf_difference(log_position_ratio(y, offset, r) / sigma, math.log(r) / sigma)

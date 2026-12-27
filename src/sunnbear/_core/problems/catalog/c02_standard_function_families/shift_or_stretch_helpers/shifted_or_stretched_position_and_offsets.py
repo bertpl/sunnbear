@@ -23,14 +23,14 @@ from sunnbear._core.utils.math_functions import offset_from_root
 def shifted_or_stretched_position_and_offsets(
     x: float, c: float, r: float, upper_end: float
 ) -> tuple[float, float, float]:
-    """Return the position ``y`` of ``x`` on the function's own axis, ``upper_end - y`` and ``u = y - r``.
+    """Return the position ``u`` of ``x`` on the function's own axis, ``upper_end - u`` and ``offset = u - r``.
 
-    The map is affine, ``y = (x - x_lower)*stretch_factor``, with ``x_lower`` where the lower end 0 lies on the x-axis.
+    The map is affine, ``u = (x - x_lower)*stretch_factor``, with ``x_lower`` where the lower end 0 lies on the x-axis.
     Each of the 3 values is computed from a difference that is exact where the value is small:
 
-    - ``y`` from ``x - x_lower``, next to the lower end;
-    - ``upper_end - y`` from ``x_upper - x``, next to the upper end, with ``x_upper`` where the upper end lies;
-    - ``u`` from `offset_from_root` times ``stretch_factor``, next to the root.
+    - ``u`` from ``x - x_lower``, next to the lower end;
+    - ``upper_end - u`` from ``x_upper - x``, next to the upper end, with ``x_upper`` where the upper end lies;
+    - ``offset`` from `offset_from_root` times ``stretch_factor``, next to the root.
 
     Args:
         x: The x-value.
@@ -38,11 +38,11 @@ def shifted_or_stretched_position_and_offsets(
         r: The root's location on the function's axis at ``c = 0``, inside the domain.
         upper_end: The domain's upper end, or ``math.inf`` for a half-line.
     """
-    u = offset_from_root(x, c, r)
+    offset = offset_from_root(x, c, r)
     if c > 0.0:
         # x is stretched about the lower end 0, which stays at x = 0
         stretch_factor = r / (r + c)
-        return x * stretch_factor, (upper_end - x) * stretch_factor + upper_end * (c / (r + c)), u * stretch_factor
+        return x * stretch_factor, (upper_end - x) * stretch_factor + upper_end * (c / (r + c)), offset * stretch_factor
     elif c < 0.0 and upper_end < math.inf:
         # x is stretched about the upper end, which stays at x = upper_end; the lower end lies at
         # x = upper_end*c/(upper_end - r)
@@ -50,7 +50,7 @@ def shifted_or_stretched_position_and_offsets(
         return (
             (x - upper_end * (c / (upper_end - r))) * stretch_factor,
             (upper_end - x) * stretch_factor,
-            u * stretch_factor,
+            offset * stretch_factor,
         )
     else:
-        return x - c, upper_end - (x - c), u
+        return x - c, upper_end - (x - c), offset

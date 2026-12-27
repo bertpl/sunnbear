@@ -20,7 +20,9 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 - **`f` is finite at every x of the interval, for every `c` of the c-range.** Validation evaluates `f` at some x-values only, so it can miss an x at which `f` is infinite or NaN. Check these places:
   - **The root:** a formula that divides by the offset from the root, or sums a series in it, can return NaN exactly at the root.
   - **A pole:** it may lie inside the interval, also when `c` moves it there, as long as no x gives Inf or NaN.
-- **A function minus its value at the root gets a name of its own.** The display is `f(x, c) = F_r(x - c)`, with `F_r(x) = F(x) - F(r)`. It shows that the root is the same point of the curve of `F` for every `c`, and that only its place on the x-axis moves, to `r + c`.
+- **A function minus its value at the root shows both values in the expression.** The display is `f(x, c) = F(x - c) - F(r)`, where `F` is the known function itself. `F(r)` does not depend on `c`, so the root is the same point of the curve of `F` for every `c`, and only its place on the x-axis moves, to `r + c`.
+- **A level is shown in the expression, not in the definition of the function.** The display is `f(x, c) = F(x - c) - d`, where `F` is the known function itself. A reader then sees that `f` is this function minus a level.
+- **`u` is the x-value after `c` is applied, and `Δ` is the offset from the root.** The expression has `x - c` written out if `c` only shifts x and x occurs once. Otherwise it uses `u`, with its definition below it.
 - **A small function that several formulas use is a shared function,** such as the signed power. It has 1 implementation in `math_functions`, and 1 declaration of its notation in `shared_function_presentations`.
 
 ## Difficulty

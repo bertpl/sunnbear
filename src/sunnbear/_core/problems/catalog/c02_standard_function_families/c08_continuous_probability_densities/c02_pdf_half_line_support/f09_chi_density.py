@@ -1,4 +1,4 @@
-"""This formula is the chi density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the chi density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -30,9 +31,9 @@ from .helpers import half_line_recipes
 
 
 class ChiDensity(Formula):
-    """`ChiDensity` is ``p(y) - p(r)``, with ``p(y) = y^(k - 1)*exp(-y^2/2)``, the chi density.
+    """`ChiDensity` is ``p(u) - p(r)``, with ``p(u) = u^(k - 1)*exp(-u^2/2)``, the chi density.
 
-    ``k`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``y^(k - 1)``, and its tail is
+    ``k`` is the degrees of freedom: next to the support's end, ``p`` behaves as ``u^(k - 1)``, and its tail is
     Gaussian. The category's docstring describes the form and the other parameters.
     """
 
@@ -43,14 +44,16 @@ class ChiDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = chi_log_density(r, k)
-        if 0.0 < y < math.inf:
-            return density_difference(log_density_at_root, chi_log_density(y, k), chi_log_density_ratio(y, u, r, k))
+        if 0.0 < u < math.inf:
+            return density_difference(
+                log_density_at_root, chi_log_density(u, k), chi_log_density_ratio(u, offset, r, k)
+            )
         else:
-            # p tends to 0 at y = inf, which y reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
+            # p tends to 0 at u = inf, which u reaches when x - c overflows
+            return density_difference_off_support(u == 0.0, power_limit_at_end(k - 1.0), log_density_at_root)
 
     def interval_bounds(self, k: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -87,7 +90,7 @@ class ChiDensity(Formula):
     test_cases = (
         # the root
         FormulaTestCase.value(params={"k": 3.0, "r": 2.0, "d1": 0.5, "d2": 1.0}, x=2.5, c=0.5, expected=0.0),
-        # p(3) - p(2) = 9*e^(-9/2) - 4*e^-2, at c = 2, where y = x*r/(r + c) = 12/4
+        # p(3) - p(2) = 9*e^(-9/2) - 4*e^-2, at c = 2, where u = x*r/(r + c) = 12/4
         FormulaTestCase.value(
             params={"k": 3.0, "r": 2.0, "d1": 0.5, "d2": 1.0},
             x=6.0,
@@ -95,7 +98,7 @@ class ChiDensity(Formula):
             expected=9.0 * math.exp(-4.5) - 4.0 * math.exp(-2.0),
             rtol=1e-14,
         ),
-        # p(4) - p(2) = 16*e^-8 - 4*e^-2, at c = -1, where y = x - c
+        # p(4) - p(2) = 16*e^-8 - 4*e^-2, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"k": 3.0, "r": 2.0, "d1": 0.5, "d2": 1.5},
             x=3.0,
@@ -131,24 +134,21 @@ class ChiDensityPresentation(FormulaPresentation, formula=ChiDensity):
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{\param{k} - 1} e^{-\x^2/2}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"(\param{k} - 1) \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - "
-            r"\frac{\tmp{u} (2 \param{r} + \tmp{u})}{2}",
-        ),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The chi density, the half-normal curve or a bell with a Gaussian tail by its degrees of freedom, shifted "
         r"down by its value at the root."
     )
     notes = (
-        r"$\fn{p}$ is the density of the chi distribution without its normalizing constant "
-        r"$1 / \left(2^{\param{k}/2 - 1} \Gamma(\param{k}/2)\right)$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the chi distribution without its normalizing constant $1 / \left(2^{\param{k}/2 - "
+        r"1} \Gamma(\param{k}/2)\right)$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"(\param{k} - 1) \ln\left(1 + \frac{\Delta}{\param{r}}\right) - \frac{\Delta (2 \param{r} + \Delta)}{2}"
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,

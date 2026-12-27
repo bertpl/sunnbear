@@ -1,11 +1,11 @@
 """This package holds special functions, 1 module per kind of function.
 
-- `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their values at ``r + u`` without rounding the sum to a
+- `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their values at ``r + offset`` without rounding the sum to a
   float64, and the difference of 2 values of each;
 - `bessel`: the Bessel functions of orders 0 and 1;
 - `bessel_real_order`: the Bessel functions of the 1st and 2nd kind of real order; for the 1st kind, also its value at
-  ``r + u`` without rounding the sum to a float64, and the difference of 2 of its values; for the 2nd kind, also its
-  zeros;
+  ``r + offset`` without rounding the sum to a float64, and the difference of 2 of its values; for the 2nd kind, also
+  its zeros;
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;

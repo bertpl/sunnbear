@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -35,9 +35,9 @@ class GammaFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = e_n + d + c``.
 
-    The formula computes ``Gamma(r + u) - Gamma(r)`` with `gamma_function_difference`, where ``r = e_n + d`` and
-    ``u = x - c - r``; `gamma_function_difference` adds ``r`` and ``u`` and subtracts the 2 values of ``Gamma`` as
-    double-doubles: next to a root close to an extremum, the 2 values nearly cancel.
+    The formula computes ``Gamma(r + offset) - Gamma(r)`` with `gamma_function_difference`, where ``r = e_n + d`` and
+    ``offset = x - c - r``; `gamma_function_difference` adds ``r`` and ``offset`` and subtracts the 2 values of
+    ``Gamma`` as double-doubles: next to a root close to an extremum, the 2 values nearly cancel.
 
     References:
         - NIST Digital Library of Mathematical Functions, §5.2, for the definition, and §5.4(iii) for the minimum on
@@ -51,7 +51,7 @@ class GammaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, width: float) -> float:
-        """Evaluate ``Gamma(r + u) - Gamma(r)`` at ``r = e_n + d`` and ``u = x - c - r``."""
+        """Evaluate ``Gamma(r + offset) - Gamma(r)`` at ``r = e_n + d`` and ``offset = x - c - r``."""
         r = EXTREMUM_LOCATIONS[int(n)] + d
         return gamma_function_difference(offset_from_root(x, c, r), r)
 
@@ -181,11 +181,8 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
         ParamPresentation("d", latex_symbol="d", meaning=r"The root's offset from the extremum, at $\c = 0$."),
         ParamPresentation("width", latex_symbol="h", meaning="The width of the interval."),
     )
-    definitions = (
-        (r"\tmp{r}", r"\xi_{\param{n}} + \param{d}"),
-        (r"\tmp{u}", r"\x - \c - \tmp{r}"),
-    )
-    expression = r"\Gamma(\tmp{r} + \tmp{u}) - \Gamma(\tmp{r})"
+    definitions = ((r"\tmp{r}", r"\xi_{\param{n}} + \param{d}"),)
+    expression = r"\Gamma(\x - \c) - \Gamma(\tmp{r})"
     interval = (
         r"\begin{cases} [\xi_{\param{n}}, \xi_{\param{n}} + \param{width}] & \text{if } \param{d} > 0 \\ "
         r"[\xi_{\param{n}} - \param{width}, \xi_{\param{n}}] & \text{otherwise} \end{cases}"
@@ -196,11 +193,12 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
         "extremum, the root and its mirror image across it come close to a double root."
     )
     notes = (
-        r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, a zero of the digamma function "
-        r"$\psi = \Gamma' / \Gamma$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, "
-        r"$\xi_2 = -1.5735$, $\xi_3 = -2.6107$ and so on, 1 between each 2 poles.",
+        r"$\xi_{\param{n}}$ is the location of an extremum of $\Gamma$, a zero of the digamma function $\psi = \Gamma' "
+        r"/ \Gamma$: $\xi_0 = 1.4616$, the minimum on $\x > 0$, and $\xi_1 = -0.5041$, $\xi_2 = -1.5735$, $\xi_3 = "
+        r"-2.6107$ and so on, 1 between each 2 poles.",
+        root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The formula adds $\tmp{r}$ and $\tmp{u}$ with about 106 bits, and subtracts the 2 values of $\Gamma$ with "
+        r"The formula adds $\tmp{r}$ and $\Delta$ with about 106 bits, and subtracts the 2 values of $\Gamma$ with "
         r"about 75, so that it keeps full precision next to a root close to an extremum.",
     )
     param_conditions = (

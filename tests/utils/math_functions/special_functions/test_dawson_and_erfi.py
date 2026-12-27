@@ -8,8 +8,8 @@ from sunnbear._core.utils.math_functions import dawson_function, dawson_function
 from sunnbear._core.utils.math_functions.special_functions import dawson_and_erfi
 
 _MPMATH_DIGITS = 60
-# A difference with |u| down to 2^-50 cancels about 15 digits of the 2 values, and up to 20 on the decay of the Dawson
-# function, so the differences need more digits.
+# A difference with |offset| down to 2^-50 cancels about 15 digits of the 2 values, and up to 20 on the decay of the
+# Dawson function, so the differences need more digits.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 200
 _DAWSON_FUNCTION_ULPS = 3.0
@@ -81,7 +81,7 @@ def test_function_at_special_values(function, x, expected):
 
 
 # The ranges of r leave out the neighborhood of the maximum of the Dawson function, where its derivative is close to 0
-# and the difference is no longer proportional to u.
+# and the difference is no longer proportional to offset.
 @pytest.mark.parametrize(
     "function_difference, mpmath_function, r_low, r_high",
     [
@@ -95,7 +95,7 @@ def test_function_at_special_values(function, x, expected):
 )
 def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_function, r_low, r_high):
     """Where the function sums the Taylor series, its result has a relative error of at most 1e-13 against mpmath, also
-    for a ``u`` many orders of magnitude below ``r``."""
+    for an ``offset`` many orders of magnitude below ``r``."""
     # --- arrange ----------------------
     rng = random.Random(r_low)
     arguments = []
@@ -106,9 +106,9 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
-        for u, r in arguments:
-            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(u)) - mpmath_function(mpmath.mpf(r))
-            assert abs(mpmath.mpf(function_difference(u, r)) - exact) <= 1e-13 * abs(exact), (u, r)
+        for offset, r in arguments:
+            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath_function(mpmath.mpf(r))
+            assert abs(mpmath.mpf(function_difference(offset, r)) - exact) <= 1e-13 * abs(exact), (offset, r)
 
 
 @pytest.mark.parametrize(
@@ -119,7 +119,7 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
     ],
 )
 @pytest.mark.parametrize(
-    "u, r",
+    "offset, r",
     [
         (0.0, 0.0),
         (0.0, 1.25),
@@ -132,7 +132,9 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
         (0.5, math.nan),
     ],
 )
-def test_difference_at_special_values(function_difference, function, u, r):
-    """Each function returns the difference of the 2 values for a large ``|u|``, 0 at ``u = 0``, and NaN where ``r`` or
-    ``u`` is NaN, or where ``|r|`` is above 27 and both values of erfi overflow."""
-    assert function_difference(u, r) == pytest.approx(function(r + u) - function(r), rel=1e-14, abs=1e-15, nan_ok=True)
+def test_difference_at_special_values(function_difference, function, offset, r):
+    """Each function returns the difference of the 2 values for a large ``|offset|``, 0 at ``offset = 0``, and NaN where
+    ``r`` or ``offset`` is NaN, or where ``|r|`` is above 27 and both values of erfi overflow."""
+    assert function_difference(offset, r) == pytest.approx(
+        function(r + offset) - function(r), rel=1e-14, abs=1e-15, nan_ok=True
+    )

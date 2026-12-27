@@ -17,8 +17,9 @@ from tests.utils.math_functions.distributions.mpmath_log_densities import (
 )
 
 # _CASES maps each distribution's prefix to how its functions take a position, to its shape tuples and to its roots r:
-# - "whole line or circle": the support is the whole line or a circle, and the log-density ratio takes ``(u, r)``;
-# - "starts at 0": the support is a half-line, or [0, n] for Irwin-Hall, and the log-density ratio takes ``(y, u, r)``;
+# - "whole line or circle": the support is the whole line or a circle, and the log-density ratio takes ``(offset, r)``;
+# - "starts at 0": the support is a half-line, or [0, n] for Irwin-Hall, and the log-density ratio takes ``(y, offset,
+#   r)``;
 # - "unit interval": the support is [0, 1], and each function also takes ``1 - y`` after ``y``.
 # The 4th entry is the support's upper end at a shape tuple, or None for an unbounded or periodic support.
 _CASES = {
@@ -65,8 +66,8 @@ def _distribution_cases():
 def _positions(prefix, shape, r):
     """Return the y-values of a case: ``r`` plus each of `_STEPS`, and on the whole line also 0 and ``-r``.
 
-    Each y other than 0 and ``-r`` lies within a factor 2 of ``r``, so ``u = y - r`` is exact; for 0 and ``-r``, ``u``
-    is ``-r`` and ``-2*r``, which are exact too.
+    Each y other than 0 and ``-r`` lies within a factor 2 of ``r``, so ``offset = y - r`` is exact; for 0 and ``-r``,
+    ``offset`` is ``-r`` and ``-2*r``, which are exact too.
     """
     support_kind, _, _, upper_end_of = _CASES[prefix]
     if support_kind == "whole line or circle":
@@ -95,13 +96,13 @@ def _log_density_args(prefix, y):
 def _log_density_ratio_args(prefix, y, r):
     """Return the arguments of the log-density ratio before the shape parameters, for its kind of support."""
     support_kind = _CASES[prefix][0]
-    u = y - r
+    offset = y - r
     if support_kind == "whole line or circle":
-        return (u, r)
+        return (offset, r)
     elif support_kind == "starts at 0":
-        return (y, u, r)
+        return (y, offset, r)
     else:
-        return (y, 1.0 - y, u, r)
+        return (y, 1.0 - y, offset, r)
 
 
 def test_the_cases_name_every_distribution():
@@ -324,10 +325,10 @@ def test_cdf_difference_agrees_with_mpmath(prefix, shape, r):
     assert cdf_difference(r, 0.0, r, *shape) == 0.0
     for step in _CDF_STEPS:
         y = r * (1.0 + step)
-        u = y - r
+        offset = y - r
         with mpmath.workdps(60):
             expected = float(mpmath_cdf_difference(mpmath.mpf(r), mpmath.mpf(y), *shape))
-        assert cdf_difference(y, u, r, *shape) == pytest.approx(expected, rel=1e-12, abs=1e-300), y
+        assert cdf_difference(y, offset, r, *shape) == pytest.approx(expected, rel=1e-12, abs=1e-300), y
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,4 @@
-"""This formula is the modified Bessel function of the 2nd kind, minus its value at the root: ``K_nu(y) - K_nu(r)``."""
+"""This formula is the modified Bessel function of the 2nd kind, minus its value at the root: ``K_nu(u) - K_nu(r)``."""
 
 import math
 
@@ -33,19 +33,19 @@ _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ModifiedBesselFunctionOfTheSecondKind(Formula):
-    """`ModifiedBesselFunctionOfTheSecondKind` is ``K_nu(y) - K_nu(r)`` on ``[a, b]``.
+    """`ModifiedBesselFunctionOfTheSecondKind` is ``K_nu(u) - K_nu(r)`` on ``[a, b]``.
 
     ``K_nu`` is the modified Bessel function of the 2nd kind of the real order ``nu``. ``K_nu`` always decreases: next
-    to its pole at 0 it is about ``Gamma(nu)/2*(2/y)^nu``, or ``-log(y)`` for ``nu = 0``, and for a large ``y`` it falls
-    to 0 as ``sqrt(pi/(2*y))*exp(-y)``.
+    to its pole at 0 it is about ``Gamma(nu)/2*(2/u)^nu``, or ``-log(u)`` for ``nu = 0``, and for a large ``u`` it falls
+    to 0 as ``sqrt(pi/(2*u))*exp(-u)``.
 
     - ``nu`` is the order, from 0 to 100. The higher it is, the steeper the pole.
     - ``r`` is the root at ``c = 0``.
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
     - ``b`` is the upper bound of the interval.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
-    that the pole at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``y``.
+    ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
+    that the pole at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``u``.
 
     `bessel_kv_difference` computes the difference, with full precision next to the root.
 
@@ -61,9 +61,9 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, a: float, b: float) -> float:
-        """Evaluate ``K_nu(y) - K_nu(r)``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        return bessel_kv_difference(nu, y, u, r)
+        """Evaluate ``K_nu(u) - K_nu(r)``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        return bessel_kv_difference(nu, u, offset, r)
 
     def interval_bounds(self, nu: float, r: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
@@ -132,7 +132,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
             expected=math.sqrt(0.5 * math.pi) * (0.5 * math.exp(-4.0) - math.exp(-1.0)),
             rtol=1e-14,
         ),
-        # c = 1 stretches x about 0 by the factor 1/2, so x = 8 is y = 4
+        # c = 1 stretches x about 0 by the factor 1/2, so x = 8 is u = 4
         FormulaTestCase.value(params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0}, x=2.0, c=1.0, expected=0.0),
         FormulaTestCase.value(
             params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0},
@@ -173,12 +173,8 @@ class ModifiedBesselFunctionOfTheSecondKindPresentation(
         ),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\fn{F_r}(\x)", r"K_{\param{nu}}(\x) - K_{\param{nu}}(\param{r})"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-    )
-    expression = r"\fn{F_r}(\tmp{y})"
+    definitions = ((r"\tmp{u}", HALF_LINE_POSITION_LATEX),)
+    expression = r"K_{\param{nu}}(\tmp{u}) - K_{\param{nu}}(\param{r})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The modified Bessel function of the 2nd kind of a real order, minus a level, with 1 root. The function falls "
@@ -187,15 +183,15 @@ class ModifiedBesselFunctionOfTheSecondKindPresentation(
     )
     notes = (
         r"$K_{\param{nu}}$ is the modified Bessel function of the 2nd kind of order $\param{nu}$. Next to 0, it is "
-        r"about $\frac{\Gamma(\param{nu})}{2} \left(\frac{2}{\x}\right)^{\param{nu}}$, or $-\ln(\x)$ for "
-        r"$\param{nu} = 0$, and for a large $\x$ about $\sqrt{\frac{\pi}{2 \x}} e^{-\x}$.",
+        r"about $\frac{\Gamma(\param{nu})}{2} \left(\frac{2}{\x}\right)^{\param{nu}}$, or $-\ln(\x)$ for $\param{nu} = "
+        r"0$, and for a large $\x$ about $\sqrt{\frac{\pi}{2 \x}} e^{-\x}$.",
         shifts_or_stretches_x_note(),
         root_moves_by_c_note(r"\param{r}"),
-        r"Next to the root, $\fn{F_r}(\tmp{y})$ is computed as the Taylor series of $K_{\param{nu}}$ in powers of "
-        r"$\tmp{u}$, without its constant term, so that the difference keeps full precision there.",
         shifted_or_stretched_position_and_offsets_note(),
+        r"Next to the root, $f$ is computed as the Taylor series of $K_{\param{nu}}$ in powers of $\Delta$, without "
+        r"its constant term, so that it keeps full precision there.",
         r"The recipes take no order above 50, because the difficulty of the test problems hardly rises beyond an order "
-        "of about 40.",
+        r"of about 40.",
     )
     param_conditions = (
         r"$0 \le \param{nu} \le 100$",

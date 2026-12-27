@@ -3,7 +3,7 @@
 This category holds the same distributions as the category "Continuous probability densities", in the same order of
 subcategories and formulas. Each formula takes the parameters of its density's formula.
 
-Every formula is ``F(y) - F(r)``, with ``F`` the CDF of a distribution at scale 1 and ``y`` the position of ``x`` on the
+Every formula is ``F(u) - F(r)``, with ``F`` the CDF of a distribution at scale 1 and ``u`` the position of ``x`` on the
 distribution's own x-axis:
 
 - ``r`` is the location of the root on that axis at ``c = 0``;

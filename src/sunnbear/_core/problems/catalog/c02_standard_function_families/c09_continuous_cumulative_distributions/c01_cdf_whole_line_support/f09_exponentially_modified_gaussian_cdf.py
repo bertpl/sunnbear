@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
 )
@@ -27,7 +28,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
     """`ExponentiallyModifiedGaussianCDF` is ``F(x - c) - F(r)``, with ``F`` the CDF of the EMG distribution.
 
     The EMG distribution is that of the sum of a standard normal and an exponential variable of rate ``lambda``, and
-    ``F(y) = Phi(y) - exp(lambda^2/2 - lambda*y)*Phi(y - lambda)``, with ``Phi`` the CDF of the standard normal
+    ``F(u) = Phi(u) - exp(lambda^2/2 - lambda*u)*Phi(u - lambda)``, with ``Phi`` the CDF of the standard normal
     distribution. The category's docstring describes the form and the other parameters.
     """
 
@@ -38,7 +39,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` with the EMG CDF difference, ``u`` the offset of ``x`` from the root."""
+        """Evaluate ``F(x - c) - F(r)`` with the EMG CDF difference."""
         return exponentially_modified_gaussian_cdf_difference(offset_from_root(x, c, r), r, lambda_)
 
     def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -115,9 +116,8 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
             r"\fn{F}(\x)",
             r"\normalcdf{\x} - e^{\param{lambda_} (\param{lambda_} / 2 - \x)} \normalcdf{\x - \param{lambda_}}",
         ),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         "The exponentially modified Gaussian CDF, with a Gaussian left tail and a slower, exponential right tail, "
@@ -125,9 +125,10 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
     )
     notes = (
         r"$\fn{F}$ is the CDF of the sum of a standard normal and an exponential variable of rate $\param{lambda_}$.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
-        r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel for a small $\param{lambda_}$, $\fn{F}$ is "
-        r"computed from an integral of positive terms over the upper tail of the normal density.",
+        r"Left of 0, where the 2 terms of $\fn{F}$ nearly cancel for a small $\param{lambda_}$, $\fn{F}$ is computed "
+        r"from an integral of positive terms over the upper tail of the normal density.",
         OFFSET_FROM_ROOT_NOTE,
         r"The formula uses the rate $\param{lambda_}$, as statistics references do; chromatography uses the time "
         r"constant $1 / \param{lambda_}$.",

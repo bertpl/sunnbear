@@ -67,22 +67,23 @@ def test_sinc_at_its_limits_zeros_and_special_values(x, expected):
     assert sinc(x) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
-# Each entry pairs offsets ``u`` from 2^-10 to 2^-50 of ``|r|`` with roots ``r``: next to the maximum at 0, where the 2
-# values of sinc differ by about pi^2*r*u/3, and next to the zeros, where sinc(r) is small.
+# Each entry is a pair ``(offset, r)``, with ``|offset|`` from 2^-50 to 2^-10 of ``|r|``. The root ``r`` lies next to
+# the maximum at 0, where the 2 values of sinc differ by about pi^2*r*offset/3, or next to a zero, where sinc(r) is
+# small.
 _SINC_DIFFERENCE_ARGUMENTS = {
     "next to the maximum": [
-        (side_u * 2.0**-k * 2.0**-j, side_r * 2.0**-k)
+        (side_offset * 2.0**-k * 2.0**-j, side_r * 2.0**-k)
         for side_r in (-1.0, 1.0)
         for k in (1, 5, 10, 20, 30)
-        for side_u in (-1.0, 1.0)
+        for side_offset in (-1.0, 1.0)
         for j in (10, 30, 50)
     ],
     "next to the zeros": [
-        (side_u * n * 2.0**-j, n + side_r * 2.0**-k)
+        (side_offset * n * 2.0**-j, n + side_r * 2.0**-k)
         for n in (1.0, 2.0, 17.0, 1000.0)
         for side_r in (-1.0, 1.0)
         for k in (2, 20, 40)
-        for side_u in (-1.0, 1.0)
+        for side_offset in (-1.0, 1.0)
         for j in (10, 30, 50)
     ],
 }
@@ -90,22 +91,22 @@ _SINC_DIFFERENCE_ARGUMENTS = {
 
 @pytest.mark.parametrize("arguments_name", list(_SINC_DIFFERENCE_ARGUMENTS))
 def test_sinc_difference_keeps_its_accuracy_where_its_2_values_nearly_cancel(arguments_name):
-    """`sinc_difference` is within 1 ulp plus 2^-100 times ``|sinc(r)|`` of mpmath's ``sinc(r + u) - sinc(r)``, also
-    where the difference is many orders of magnitude below ``sinc(r)``."""
+    """`sinc_difference` is within 1 ulp plus 2^-100 times ``|sinc(r)|`` of mpmath's ``sinc(r + offset) - sinc(r)``,
+    also where the difference is many orders of magnitude below ``sinc(r)``."""
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        for u, r in _SINC_DIFFERENCE_ARGUMENTS[arguments_name]:
-            exact = _mpmath_sinc(mpmath.mpf(r) + mpmath.mpf(u)) - _mpmath_sinc(mpmath.mpf(r))
+        for offset, r in _SINC_DIFFERENCE_ARGUMENTS[arguments_name]:
+            exact = _mpmath_sinc(mpmath.mpf(r) + mpmath.mpf(offset)) - _mpmath_sinc(mpmath.mpf(r))
             error_bound = math.ulp(float(exact)) + 2.0**-100 * abs(float(_mpmath_sinc(mpmath.mpf(r))))
-            assert abs(mpmath.mpf(sinc_difference(u, r)) - exact) <= error_bound, (u, r)
+            assert abs(mpmath.mpf(sinc_difference(offset, r)) - exact) <= error_bound, (offset, r)
 
 
-@pytest.mark.parametrize("u, r", [(0.5, 0.0), (-0.5, 0.0), (1.0, 2.0), (0.0, 0.25)])
-def test_sinc_difference_at_its_limit_and_zeros(u, r):
-    """`sinc_difference` uses the limit 1 at 0, is exact at the zeros, and is 0 for ``u = 0``."""
+@pytest.mark.parametrize("offset, r", [(0.5, 0.0), (-0.5, 0.0), (1.0, 2.0), (0.0, 0.25)])
+def test_sinc_difference_at_its_limit_and_zeros(offset, r):
+    """`sinc_difference` uses the limit 1 at 0, is exact at the zeros, and is 0 for ``offset = 0``."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        expected = float(_mpmath_sinc(mpmath.mpf(r) + mpmath.mpf(u)) - _mpmath_sinc(mpmath.mpf(r)))
+        expected = float(_mpmath_sinc(mpmath.mpf(r) + mpmath.mpf(offset)) - _mpmath_sinc(mpmath.mpf(r)))
 
     # --- act / assert -----------------
-    assert sinc_difference(u, r) == expected
+    assert sinc_difference(offset, r) == expected

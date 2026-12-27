@@ -1,4 +1,4 @@
-"""This formula is the binary entropy function minus its value at the root, ``H(y) - H(1/2 - d)``."""
+"""This formula is the binary entropy function minus its value at the root, ``H(u) - H(1/2 - d)``."""
 
 import math
 
@@ -8,6 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
+from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -21,26 +22,26 @@ from sunnbear._core.utils.math_functions import log_position_ratio
 
 
 class BinaryEntropyFunction(Formula):
-    """`BinaryEntropyFunction` is ``H(y) - H(r)`` on ``[a, 1/2]``, with ``r = 1/2 - d``.
+    """`BinaryEntropyFunction` is ``H(u) - H(r)`` on ``[a, 1/2]``, with ``r = 1/2 - d``.
 
-    ``H(y) = -y*log(y) - (1 - y)*log(1 - y)`` is the uncertainty, in nats, of a coin flip that gives heads with the
-    probability ``y``.
+    ``H(u) = -u*log(u) - (1 - u)*log(1 - u)`` is the uncertainty, in nats, of a coin flip that gives heads with the
+    probability ``u``.
 
-    ``H`` rises from 0 at ``y = 0``, where its slope is infinite, to its maximum ``log(2)`` at ``y = 1/2``, and falls
-    back to 0 at ``y = 1``. The interval ends at the maximum, because the right half is the mirror image of the left
+    ``H`` rises from 0 at ``u = 0``, where its slope is infinite, to its maximum ``log(2)`` at ``u = 1/2``, and falls
+    back to 0 at ``u = 1``. The interval ends at the maximum, because the right half is the mirror image of the left
     half.
 
     - ``d`` is the distance from the root to the maximum, at ``c = 0``. The smaller ``d``, the flatter the function at
       the root.
     - ``a`` is the lower bound of the interval, from 0 up to the root.
 
-    ``c`` moves the root to ``x = r + c``. ``y`` is x, stretched about 0 for ``c > 0`` and about 1 for ``c < 0``, so
+    ``c`` moves the root to ``x = r + c``. ``u`` is x, stretched about 0 for ``c > 0`` and about 1 for ``c < 0``, so
     that neither end of the domain ``[0, 1]`` of ``H`` moves into the interval;
-    `shifted_or_stretched_position_and_offsets` computes ``y``.
+    `shifted_or_stretched_position_and_offsets` computes ``u``.
 
-    With ``u = y - r``, the formula computes the difference as::
+    With ``offset = u - r``, the formula computes the difference as::
 
-        u*log((1 - r)/r) - y*log(y/r) - (1 - y)*log((1 - y)/(1 - r))
+        offset*log((1 - r)/r) - u*log(u/r) - (1 - u)*log((1 - u)/(1 - r))
 
     Every term is 0 at the root, so next to the root, the result has no rounding error of the size of ``H(r)``.
 
@@ -56,16 +57,16 @@ class BinaryEntropyFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
-        """Evaluate ``H(y) - H(r)`` as a sum of 3 terms that are 0 at the root, and as ``-H(r)`` at ``y = 0``."""
+        """Evaluate ``H(u) - H(r)`` as a sum of 3 terms that are 0 at the root, and as ``-H(r)`` at ``u = 0``."""
         r = 0.5 - d
-        y, one_minus_y, u = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
-        if y == 0.0:
+        u, one_minus_u, offset = shifted_or_stretched_position_and_offsets(x, c, r, 1.0)
+        if u == 0.0:
             return r * math.log(r) + (1.0 - r) * math.log1p(-r)
         else:
             return (
-                u * math.log1p(2.0 * d / r)
-                - y * log_position_ratio(y, u, r)
-                - one_minus_y * log_position_ratio(one_minus_y, -u, 1.0 - r)
+                offset * math.log1p(2.0 * d / r)
+                - u * log_position_ratio(u, offset, r)
+                - one_minus_u * log_position_ratio(one_minus_u, -offset, 1.0 - r)
             )
 
     def interval_bounds(self, d: float, a: float) -> tuple[float, float]:
@@ -113,9 +114,9 @@ class BinaryEntropyFunction(Formula):
         FormulaTestCase.value(
             params={"d": 0.25, "a": 0.0}, x=0.0, c=0.0, expected=0.75 * math.log(3.0) - 2.0 * math.log(2.0), rtol=1e-14
         ),
-        # c = 1/4 stretches x about 0 by the factor 1/2, so x = 1/2 is y = 1/4, the root
+        # c = 1/4 stretches x about 0 by the factor 1/2, so x = 1/2 is u = 1/4, the root
         FormulaTestCase.value(params={"d": 0.25, "a": 0.0}, x=0.5, c=0.25, expected=0.0),
-        # c = -1/8 stretches x about 1 by the factor 6/7, so x = 5/12 is y = 1/2, the maximum
+        # c = -1/8 stretches x about 1 by the factor 6/7, so x = 5/12 is u = 1/2, the maximum
         FormulaTestCase.value(
             params={"d": 0.25, "a": 0.0},
             x=5.0 / 12.0,
@@ -146,10 +147,9 @@ class BinaryEntropyFunctionPresentation(FormulaPresentation, formula=BinaryEntro
     definitions = (
         (r"\fn{H}(\x)", r"-\x \ln(\x) - (1 - \x) \ln(1 - \x)"),
         (r"\tmp{r}", r"\frac{1}{2} - \param{d}"),
-        (r"\tmp{y}", position_in_two_ended_domain_latex("1", root_latex=r"\tmp{r}")),
-        (r"\tmp{u}", r"\tmp{y} - \tmp{r}"),
+        (r"\tmp{u}", position_in_two_ended_domain_latex("1", root_latex=r"\tmp{r}")),
     )
-    expression = r"\fn{H}(\tmp{y}) - \fn{H}(\tmp{r})"
+    expression = r"\fn{H}(\tmp{u}) - \fn{H}(\tmp{r})"
     interval = r"\left[\param{a}, \frac{1}{2}\right]"
     summary = (
         "The binary entropy function minus a level, with 1 root, on an interval that ends at its maximum. The "
@@ -159,11 +159,12 @@ class BinaryEntropyFunctionPresentation(FormulaPresentation, formula=BinaryEntro
         r"$\fn{H}(\x)$ is the uncertainty of a coin flip that gives heads with the probability $\x$, from information "
         r"theory. With the logarithm to base 2, $\fn{H}(\x)$ would be in bits.",
         r"The interval ends at the maximum, because the right half of $\fn{H}$ is the mirror image of the left half.",
-        shifts_or_stretches_x_note(root_latex=r"\tmp{r}"),
-        r"The difference is computed as $$\tmp{u} \ln\left(\frac{1 - \tmp{r}}"
-        r"{\tmp{r}}\right) - \tmp{y} \ln\left(\frac{\tmp{y}}{\tmp{r}}\right) - (1 - \tmp{y}) "
-        r"\ln\left(\frac{1 - \tmp{y}}{1 - \tmp{r}}\right),$$ in which every term is 0 at the root.",
+        root_moves_by_c_note(r"\tmp{r}"),
+        shifts_or_stretches_x_note(),
         shifted_or_stretched_position_and_offsets_note(root_latex=r"\tmp{r}"),
+        r"$f$ is computed as $$\Delta \ln\left(\frac{1 - \tmp{r}}{\tmp{r}}\right) - \tmp{u} "
+        r"\ln\left(\frac{\tmp{u}}{\tmp{r}}\right) - (1 - \tmp{u}) \ln\left(\frac{1 - \tmp{u}}{1 - \tmp{r}}\right),$$ "
+        r"in which every term is 0 at the root.",
     )
     param_conditions = (
         r"$\param{d} > 0$, so that the root lies left of the maximum",

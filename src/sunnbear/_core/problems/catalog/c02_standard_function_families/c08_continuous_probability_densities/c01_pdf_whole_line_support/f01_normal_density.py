@@ -1,17 +1,18 @@
-"""This formula is the normal density minus its value at the root, ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)``."""
+"""This formula is the normal density minus its value at the root, ``p(x - c) - p(r)``, with ``p(u) = exp(-u^2/2)``."""
 
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
@@ -21,7 +22,7 @@ from .helpers import HARDER_FURTHER_OUT_REMARK, SYMMETRIC_DENSITY_NOTE, WholeLin
 
 
 class NormalDensity(Formula):
-    """`NormalDensity` is ``p(x - c) - p(r)``, with ``p(y) = exp(-y^2/2)``, the normal density.
+    """`NormalDensity` is ``p(x - c) - p(r)``, with ``p(u) = exp(-u^2/2)``, the normal density.
 
     The category's docstring describes the form and its parameters.
     """
@@ -34,8 +35,10 @@ class NormalDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
-        return density_difference(normal_log_density(r), normal_log_density(r + u), normal_log_density_ratio(u, r))
+        offset = offset_from_root(x, c, r)
+        return density_difference(
+            normal_log_density(r), normal_log_density(r + offset), normal_log_density_ratio(offset, r)
+        )
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -94,22 +97,19 @@ class NormalDensityPresentation(FormulaPresentation, formula=NormalDensity):
     """This class declares what a reader sees of `NormalDensity`."""
 
     param_presentations = ROOT_AND_DISTANCE_PARAM_PRESENTATIONS
-    definitions = (
-        (r"\fn{p}(\x)", r"e^{-\x^2/2}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (r"\tmp{D}", r"-\frac{1}{2} \tmp{u} (2 \param{r} + \tmp{u})"),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"e^{-\x^2/2}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = r"The normal density, a Gaussian bell, shifted down by its value at the root, which lies on a flank."
     notes = (
-        r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant "
-        r"$1 / \sqrt{2 \pi}$.",
-        LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the standard normal distribution without its normalizing constant $1 / \sqrt{2 "
+        r"\pi}$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(r"-\frac{1}{2} \Delta (2 \param{r} + \Delta)"),
         OFFSET_FROM_ROOT_NOTE,
         SYMMETRIC_DENSITY_NOTE,
-        r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ "
-        r"falls below $2^{-1000}$.",
+        r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ falls "
+        r"below $2^{-1000}$.",
     )
     param_conditions = DENSITY_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -1,4 +1,4 @@
-"""This formula is the inverse gamma CDF minus its value at the root, ``F(y) - F(r)``, with ``F(y) = Q(alpha, 1/y)``."""
+"""This formula is the inverse gamma CDF minus its value at the root, ``F(u) - F(r)``, with ``F(u) = Q(alpha, 1/u)``."""
 
 import math
 
@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -37,7 +38,7 @@ from .helpers import (
 
 
 class InverseGammaCDF(Formula):
-    """`InverseGammaCDF` is ``F(y) - F(r)``, with ``F(y) = Q(alpha, 1/y)``, the inverse gamma CDF.
+    """`InverseGammaCDF` is ``F(u) - F(r)``, with ``F(u) = Q(alpha, 1/u)``, the inverse gamma CDF.
 
     ``Q`` is the regularized upper incomplete gamma function and ``alpha`` the shape. The docstring of the category
     "Continuous cumulative distributions" describes the form and the other parameters.
@@ -50,14 +51,14 @@ class InverseGammaCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with `inverse_gamma_cdf_difference`.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return inverse_gamma_cdf_difference(y, u, r, alpha)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return inverse_gamma_cdf_difference(u, offset, r, alpha)
+        elif u <= 0.0:
             return -inverse_gamma_cdf(r, alpha)
         else:
             return inverse_gamma_cdf_complement(r, alpha)
@@ -108,7 +109,7 @@ class InverseGammaCDF(Formula):
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
-        # at alpha = 1, F(y) = e^(-1/y), so F(2) - F(1) = e^-0.5 - e^-1, at c = 1, where y = x*r/(r + c) = 4*1/2
+        # at alpha = 1, F(u) = e^(-1/u), so F(2) - F(1) = e^-0.5 - e^-1, at c = 1, where u = x*r/(r + c) = 4*1/2
         FormulaTestCase.value(
             params={"alpha": 1.0, "r": 1.0, "d1": 0.5, "d2": 2.0},
             x=4.0,
@@ -144,10 +145,9 @@ class InverseGammaCDFPresentation(FormulaPresentation, formula=InverseGammaCDF):
     )
     definitions = (
         (r"\fn{F}(\x)", r"\frac{\Gamma(\param{alpha}, 1/\x)}{\Gamma(\param{alpha})}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         "The inverse gamma CDF, which is flat to all orders at the support's end and ends in a power tail, shifted "
@@ -156,12 +156,12 @@ class InverseGammaCDFPresentation(FormulaPresentation, formula=InverseGammaCDF):
     notes = (
         r"$\fn{F}$ is the CDF of the inverse gamma distribution, written with the upper incomplete gamma function "
         r"$\Gamma(\param{alpha}, \x)$.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         CDF_SUPPORT_END_NOTE,
-        r"Named case on the axis of $\param{alpha}$: the Lévy CDF at $\param{alpha} = 1/2$, up to a rescaling of "
-        r"$\x$.",
+        r"Named case on the axis of $\param{alpha}$: the Lévy CDF at $\param{alpha} = 1/2$, up to a rescaling of $\x$.",
     )
     param_conditions = (r"$\param{alpha} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

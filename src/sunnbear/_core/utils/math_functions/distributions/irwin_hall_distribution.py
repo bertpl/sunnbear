@@ -26,17 +26,17 @@ def irwin_hall_density(y: float, n: int) -> float:
 
 
 @numba.njit
-def irwin_hall_density_difference(y: float, u: float, r: float, n: int) -> float:
-    """Return ``M_n(y) - M_n(r)``, with ``M_n`` the Irwin-Hall density of `irwin_hall_density` and ``u = y - r``.
+def irwin_hall_density_difference(y: float, offset: float, r: float, n: int) -> float:
+    """Return ``M_n(y) - M_n(r)``, with ``M_n`` the Irwin-Hall density of `irwin_hall_density` and ``offset = y - r``.
 
-    For ``|u| <= 1`` the difference comes from the recursion of differences of `_b_spline_differences`, which keeps
-    full precision next to ``u = 0``. For a larger ``|u|`` that recursion's terms grow far beyond the difference, and
-    the function subtracts the 2 values of ``M_n``.
+    For ``|offset| <= 1`` the difference comes from the recursion of differences of `_b_spline_differences`, which keeps
+    full precision next to ``offset = 0``. For a larger ``|offset|`` that recursion's terms grow far beyond the
+    difference, and the function subtracts the 2 values of ``M_n``.
     """
-    if abs(u) > 1.0:
+    if abs(offset) > 1.0:
         return irwin_hall_density(y, n) - irwin_hall_density(r, n)
     else:
-        return _b_spline_differences(y, u, r, n)[0]
+        return _b_spline_differences(y, offset, r, n)[0]
 
 
 @numba.njit
@@ -50,14 +50,14 @@ def irwin_hall_log_density(y: float, n: int) -> float:
 
 
 @numba.njit
-def irwin_hall_log_density_ratio(y: float, u: float, r: float, n: int) -> float:
-    """Return ``log M_n(y) - log M_n(r)``, with full precision next to ``u = y - r = 0``, for ``M_n(r) > 0``.
+def irwin_hall_log_density_ratio(y: float, offset: float, r: float, n: int) -> float:
+    """Return ``log M_n(y) - log M_n(r)``, with full precision next to ``offset = y - r = 0``, for ``M_n(r) > 0``.
 
     The ratio is ``log1p`` of `irwin_hall_density_difference` over ``M_n(r)``, unless that argument lies at or below
-    -1/2: there the 2 values differ by more than a factor 2, and their logarithms are subtracted. `u` is ``y - r``,
+    -1/2: there the 2 values differ by more than a factor 2, and their logarithms are subtracted. `offset` is ``y - r``,
     which the caller computes with full precision next to ``y = r``.
     """
-    relative_change = irwin_hall_density_difference(y, u, r, n) / irwin_hall_density(r, n)
+    relative_change = irwin_hall_density_difference(y, offset, r, n) / irwin_hall_density(r, n)
     if relative_change > -0.5:
         return math.log1p(relative_change)
     else:
@@ -85,19 +85,19 @@ def irwin_hall_cdf(y: float, n: int) -> float:
 
 
 @numba.njit
-def irwin_hall_cdf_difference(y: float, distance_to_upper_end: float, u: float, r: float, n: int) -> float:
-    """Return ``F_n(y) - F_n(r)`` for ``0 < r < n``, with full precision next to ``u = y - r = 0``.
+def irwin_hall_cdf_difference(y: float, distance_to_upper_end: float, offset: float, r: float, n: int) -> float:
+    """Return ``F_n(y) - F_n(r)`` for ``0 < r < n``, with full precision next to ``offset = y - r = 0``.
 
     Past a support end, ``F_n`` is 0 or 1. Inside the support, the function computes the difference in the lower half
     of the support:
 
     - for ``r <= n/2``, as the sum over ``k`` of ``M_(n+1)(y - k) - M_(n+1)(r - k)``: from the recursion of
-      differences of `_b_spline_differences` for ``|u| <= 1``, and from the 2 values of `irwin_hall_cdf` otherwise;
+      differences of `_b_spline_differences` for ``|offset| <= 1``, and from the 2 values of `irwin_hall_cdf` otherwise;
     - for ``r > n/2``, as minus the difference at ``n - y`` and ``n - r``, by the density's symmetry, so that the
       differences stay in the lower half, where their terms do not cancel.
 
-    `distance_to_upper_end` is ``n - y``, and `u` is ``y - r``, which the caller computes with full precision next to
-    ``y = r``.
+    `distance_to_upper_end` is ``n - y``, and `offset` is ``y - r``, which the caller computes with full precision next
+    to ``y = r``.
     """
     if y <= 0.0:
         return -irwin_hall_cdf(r, n)
@@ -105,22 +105,22 @@ def irwin_hall_cdf_difference(y: float, distance_to_upper_end: float, u: float, 
         # 1 - F_n(r) = F_n(n - r), by the density's symmetry about n/2
         return irwin_hall_cdf(n - r, n)
     elif r <= 0.5 * n:
-        return _lower_half_cdf_difference(y, u, r, n)
+        return _lower_half_cdf_difference(y, offset, r, n)
     else:
         # n - r is exact for r in [n/2, n]
-        return -_lower_half_cdf_difference(distance_to_upper_end, -u, n - r, n)
+        return -_lower_half_cdf_difference(distance_to_upper_end, -offset, n - r, n)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _lower_half_cdf_difference(y: float, u: float, r: float, n: int) -> float:
+def _lower_half_cdf_difference(y: float, offset: float, r: float, n: int) -> float:
     """Return ``F_n(y) - F_n(r)`` for ``r <= n/2``, as `irwin_hall_cdf_difference` describes."""
-    if abs(u) > 1.0:
+    if abs(offset) > 1.0:
         return irwin_hall_cdf(y, n) - irwin_hall_cdf(r, n)
     else:
-        return np.sum(_b_spline_differences(y, u, r, n + 1))
+        return np.sum(_b_spline_differences(y, offset, r, n + 1))
 
 
 @numba.njit
@@ -144,23 +144,24 @@ def _b_spline_values(y: float, order: int) -> np.ndarray:
 
 
 @numba.njit
-def _b_spline_differences(y: float, u: float, r: float, order: int) -> np.ndarray:
-    """Return the array of ``M_order(y - k) - M_order(r - k)`` for ``k`` from 0 to `order` + 1, for ``|u| <= 1``.
+def _b_spline_differences(y: float, offset: float, r: float, order: int) -> np.ndarray:
+    """Return the array of ``M_order(y - k) - M_order(r - k)`` for ``k`` from 0 to `order` + 1, for ``|offset| <= 1``.
 
-    The difference ``Delta_m(z) = M_m(z + u) - M_m(z)`` follows the recursion of ``M_m`` with 1 more term:
+    The difference ``Delta_m(z) = M_m(z + offset) - M_m(z)`` follows the recursion of ``M_m`` with 1 more term:
 
-        Delta_m(z) = (z*Delta_(m-1)(z) + (m - z)*Delta_(m-1)(z - 1) + u*(M_(m-1)(z + u) - M_(m-1)(z + u - 1)))/(m - 1)
+        Delta_m(z) = (z*Delta_(m-1)(z) + (m - z)*Delta_(m-1)(z - 1) + offset*(M_(m-1)(z + offset) - M_(m-1)(z + offset -
+        1)))/(m - 1)
 
-    Every term is a multiple of ``u``, so each difference keeps full precision next to ``u = 0``.
+    Every term is a multiple of ``offset``, so each difference keeps full precision next to ``offset = 0``.
 
-    The sign of ``u``, not the value of ``y``, decides on which side of a knot ``y`` lies when the recursion sets up
-    ``M_1``: next to a knot at ``r``, ``y`` can round onto the knot while ``u`` is not 0, and the side of ``y`` must
-    agree with the sign of ``u``.
+    The sign of ``offset``, not the value of ``y``, decides on which side of a knot ``y`` lies when the recursion sets
+    up ``M_1``: next to a knot at ``r``, ``y`` can round onto the knot while ``offset`` is not 0, and the side of ``y``
+    must agree with the sign of ``offset``.
     """
     values_at_y = np.zeros(order + 2)
     differences = np.zeros(order + 2)
     for k in range(order + 1):
-        if k - r <= u < k + 1 - r:
+        if k - r <= offset < k + 1 - r:
             values_at_y[k] = 1.0
             differences[k] = 1.0
         if 0.0 <= r - k < 1.0:
@@ -169,7 +170,7 @@ def _b_spline_differences(y: float, u: float, r: float, order: int) -> np.ndarra
         for k in range(order + 1):
             z = r - k
             differences[k] = (
-                z * differences[k] + (m - z) * differences[k + 1] + u * (values_at_y[k] - values_at_y[k + 1])
+                z * differences[k] + (m - z) * differences[k + 1] + offset * (values_at_y[k] - values_at_y[k + 1])
             ) / (m - 1)
             z_at_y = y - k
             values_at_y[k] = (z_at_y * values_at_y[k] + (m - z_at_y) * values_at_y[k + 1]) / (m - 1)

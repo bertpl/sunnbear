@@ -61,13 +61,13 @@ def exponentially_modified_gaussian_log_density(y: float, lambda_: float) -> flo
 
 
 @numba.njit
-def exponentially_modified_gaussian_log_density_ratio(u: float, r: float, lambda_: float) -> float:
-    """Return ``log p(r + u) - log p(r)``, with full precision next to ``u = 0``.
+def exponentially_modified_gaussian_log_density_ratio(offset: float, r: float, lambda_: float) -> float:
+    """Return ``log p(r + offset) - log p(r)``, with full precision next to ``offset = 0``.
 
-    The difference is ``-lambda*u + log(Phi(r + u - lambda)/Phi(r - lambda))``, whose 2nd term `normal_log_cdf_ratio`
-    gives.
+    The difference is ``-lambda*offset + log(Phi(r + offset - lambda)/Phi(r - lambda))``, whose 2nd term
+    `normal_log_cdf_ratio` gives.
     """
-    return -lambda_ * u + normal_log_cdf_ratio(u, r - lambda_)
+    return -lambda_ * offset + normal_log_cdf_ratio(offset, r - lambda_)
 
 
 @numba.njit
@@ -107,8 +107,8 @@ def exponentially_modified_gaussian_cdf_complement(y: float, lambda_: float) -> 
     return normal_cdf_complement(y) + _normal_cdf_minus_cdf(y, lambda_)
 
 
-# `exponentially_modified_gaussian_cdf_difference(u, r, lambda_)` returns ``F(r + u) - F(r)`` with full precision, also
-# next to ``u = 0``, as the module `cdf_difference` describes.
+# `exponentially_modified_gaussian_cdf_difference(offset, r, lambda_)` returns ``F(r + offset) - F(r)`` with full
+# precision, also next to ``offset = 0``, as the module `cdf_difference` describes.
 exponentially_modified_gaussian_cdf_difference = make_cdf_difference(
     support_type=SupportType.WHOLE_LINE,
     log_density_ratio=exponentially_modified_gaussian_log_density_ratio,

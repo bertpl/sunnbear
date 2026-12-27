@@ -83,7 +83,7 @@ def _extremum_locations() -> list[mpmath.mpf]:
 @pytest.mark.parametrize("extremum", _extremum_locations(), ids=lambda extremum: f"{float(extremum):.4f}")
 def test_gamma_function_difference_keeps_its_accuracy_next_to_an_extremum(extremum):
     """Next to each extremum of the gamma function, `gamma_function_difference` is within 1 ulp plus 1e-22 times
-    ``Gamma(r)`` of mpmath's ``Gamma(r + u) - Gamma(r)``.
+    ``Gamma(r)`` of mpmath's ``Gamma(r + offset) - Gamma(r)``.
 
     The arguments put the difference many orders of magnitude below ``Gamma(r)``; computed as the difference of 2
     float64 values of ``Gamma``, it would be rounding noise there.
@@ -94,20 +94,20 @@ def test_gamma_function_difference_keeps_its_accuracy_next_to_an_extremum(extrem
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        for u, r in arguments:
-            exact = mpmath.gamma(mpmath.mpf(r) + mpmath.mpf(u)) - mpmath.gamma(r)
+        for offset, r in arguments:
+            exact = mpmath.gamma(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath.gamma(r)
             error_bound = math.ulp(float(exact)) + 1e-22 * abs(float(mpmath.gamma(r)))
-            assert abs(mpmath.mpf(gamma_function_difference(u, r)) - exact) <= error_bound, (u, r)
+            assert abs(mpmath.mpf(gamma_function_difference(offset, r)) - exact) <= error_bound, (offset, r)
 
 
 @pytest.mark.parametrize(
-    "u, r",
+    "offset, r",
     [(-1.5, 0.5), (0.5, -2.0), (math.nan, 0.5), (0.5, -math.inf), (1.0, 171.0), (0.5, 172.0)],
 )
-def test_gamma_function_difference_at_a_pole_or_overflow(u, r):
-    """`gamma_function_difference` is NaN where ``r`` or ``r + u`` is a pole, minus infinity or NaN, or above 171.62,
-    where the gamma function overflows."""
-    assert math.isnan(gamma_function_difference(u, r))
+def test_gamma_function_difference_at_a_pole_or_overflow(offset, r):
+    """`gamma_function_difference` is NaN where ``r`` or ``r + offset`` is a pole, minus infinity or NaN, or above
+    171.62, where the gamma function overflows."""
+    assert math.isnan(gamma_function_difference(offset, r))
 
 
 @pytest.mark.parametrize(

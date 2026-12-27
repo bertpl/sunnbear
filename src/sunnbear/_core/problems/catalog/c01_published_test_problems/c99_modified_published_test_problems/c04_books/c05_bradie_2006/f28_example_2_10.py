@@ -37,7 +37,7 @@ class ModifiedBradie2006Example210(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``2*y*sin(y/2)**2``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``2*u*sin(u/2)**2``.
 
         Category 1 states the rule for ``c_scale``.
         """

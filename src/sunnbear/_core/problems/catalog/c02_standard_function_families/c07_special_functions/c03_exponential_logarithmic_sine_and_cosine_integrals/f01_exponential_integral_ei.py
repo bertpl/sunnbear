@@ -44,10 +44,10 @@ class ExponentialIntegralEi(Formula):
     sides of 0, so the function would keep its sign at the bound next to the singularity.
 
     At ``w = 0``, the formula computes ``Ei(x*exp(-c))``, as `exponential_integral_ei` keeps its relative accuracy next
-    to the zero. At ``w = 1``, it computes ``Ei(r + u) - Ei(r)`` with `exponential_integral_ei_difference`, where
-    ``u = x*exp(-c) - r``. Next to the root, `exponential_integral_ei_difference` integrates the derivative
-    ``exp(t)/t`` from ``r`` to ``r + u`` as a power series in ``u``, so that the difference does not cancel, also where
-    ``Ei(r)`` is close to its limit 0 toward minus infinity.
+    to the zero. At ``w = 1``, it computes ``Ei(r + offset) - Ei(r)`` with `exponential_integral_ei_difference`, where
+    ``offset = x*exp(-c) - r``. Next to the root, `exponential_integral_ei_difference` integrates the derivative
+    ``exp(t)/t`` from ``r`` to ``r + offset`` as a power series in ``offset``, so that the difference does not cancel,
+    also where ``Ei(r)`` is close to its limit 0 toward minus infinity.
 
     References:
         - NIST Digital Library of Mathematical Functions, §6.2 for the definition, and §6.13 for the zero.
@@ -61,17 +61,17 @@ class ExponentialIntegralEi(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``Ei(x*exp(-c))`` at ``w = 0``, and ``Ei(r + u) - Ei(r)`` at ``w = 1``, with ``u = x*exp(-c) - r``.
+        """Evaluate ``Ei(x*exp(-c)) - w*Ei(r)``, at ``w = 1`` from ``offset = x*exp(-c) - r`` without cancellation.
 
         At ``w = 1``, the product ``x*exp(-c)`` is a double-double, which holds it without rounding: the product rounded
-        to float64 equals ``r`` on several floats of ``x`` around the root, so ``u`` would be 0 on all of them.
+        to float64 equals ``r`` on several floats of ``x`` around the root, so ``offset`` would be 0 on all of them.
         """
         scale = math.exp(-c)
         if w == 0.0:
             return exponential_integral_ei(x * scale)
         else:
-            u = dd_sub_float(two_product(x, scale), r).hi
-            return exponential_integral_ei_difference(u, r)
+            offset = dd_sub_float(two_product(x, scale), r).hi
+            return exponential_integral_ei_difference(offset, r)
 
     def interval_bounds(self, w: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``."""
@@ -235,8 +235,8 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
         ParamPresentation("d1", latex_symbol="d_1", meaning=r"The distance from $\param{r}$ to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning=r"The distance from $\param{r}$ to the upper bound."),
     )
-    definitions = ((r"\tmp{u}", r"\x e^{-\c} - \param{r}"),)
-    expression = r"\operatorname{Ei}(\param{r} + \tmp{u}) - \param{w} \cdot \operatorname{Ei}(\param{r})"
+    definitions = ()
+    expression = r"\operatorname{Ei}(\x e^{-\c}) - \param{w} \cdot \operatorname{Ei}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The exponential integral Ei, with 1 root: the zero of Ei, next to its logarithmic singularity at 0, or a "
@@ -244,18 +244,18 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
         "near-flat approach to the limit 0 toward minus infinity."
     )
     notes = (
-        r"$\operatorname{Ei}(\x)$ is the exponential integral: the negative of the principal value of the integral "
-        r"of $\frac{e^{-t}}{t}$ from $-\x$ to $\infty$.",
+        r"$\operatorname{Ei}(\x)$ is the exponential integral: the negative of the principal value of the integral of "
+        r"$\frac{e^{-t}}{t}$ from $-\x$ to $\infty$.",
         r"At $\param{w} = 0$ there is no level, so the root at $\c = 0$ is the zero of $\operatorname{Ei}$, at about "
         r"0.3725, and $\param{r}$ only places the interval.",
-        r"At $\param{w} = 1$, $\tmp{u}$ is computed from the exact product of $\x$ and $e^{-\c}$, so that it is not 0 "
-        r"on several floats of $\x$ around the root.",
+        r"At $\param{w} = 1$, $\Delta = \x e^{-\c} - \param{r}$, the offset from the root, is computed from the exact "
+        r"product of $\x$ and $e^{-\c}$, so that it is not 0 on several floats of $\x$ around the root.",
         r"At $\param{w} = 1$, next to the root, the formula integrates the derivative $\frac{e^t}{t}$ from $\param{r}$ "
-        r"to $\param{r} + \tmp{u}$ as a power series in $\tmp{u}$, so that the formula keeps full precision there, "
-        r"also where both values of $\operatorname{Ei}$ lie close to the limit 0.",
+        r"to $\param{r} + \Delta$ as a power series in $\Delta$, so that the formula keeps full precision there, also "
+        r"where both values of $\operatorname{Ei}$ lie close to the limit 0.",
         r"$\c$ scales $\x$ about the singularity at 0, so the singularity stays outside the interval. A shift of $\x$ "
         r"would move it inside: $\operatorname{Ei}$ goes to $-\infty$ on both sides of 0, so the function would keep "
-        "its sign at the bound next to the singularity.",
+        r"its sign at the bound next to the singularity.",
     )
     param_conditions = (
         r"$\param{w}$ is 0 or 1",

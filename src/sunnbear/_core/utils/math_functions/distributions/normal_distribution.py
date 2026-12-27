@@ -95,9 +95,9 @@ def normal_log_density(y: float) -> float:
 
 
 @numba.njit
-def normal_log_density_ratio(u: float, r: float) -> float:
-    """Return ``log p(r + u) - log p(r) = -u*(2*r + u)/2``, with full precision next to ``u = 0``."""
-    return -0.5 * u * (2.0 * r + u)
+def normal_log_density_ratio(offset: float, r: float) -> float:
+    """Return ``log p(r + offset) - log p(r) = -offset*(2*r + offset)/2``, with full precision next to ``r``."""
+    return -0.5 * offset * (2.0 * r + offset)
 
 
 @numba.njit
@@ -164,9 +164,9 @@ def normal_quantile(p: float) -> float:
         return math.copysign(abs_quantile, p - 0.5)
 
 
-# `normal_cdf_difference(u, r)` returns ``Phi(r + u) - Phi(r)`` with full precision, also next to ``u = 0``, as the
-# module `cdf_difference` describes. For ``|r|`` above about 38, ``phi(r)`` underflows to 0, and so does the difference
-# next to ``u = 0``.
+# `normal_cdf_difference(offset, r)` returns ``Phi(r + offset) - Phi(r)`` with full precision, also next to ``offset =
+# 0``, as the module `cdf_difference` describes. For ``|r|`` above about 38, ``phi(r)`` underflows to 0, and so does the
+# difference next to ``offset = 0``.
 normal_cdf_difference = make_cdf_difference(
     support_type=SupportType.WHOLE_LINE,
     log_density_ratio=normal_log_density_ratio,
@@ -238,29 +238,31 @@ def normal_log_cdf_derivative(y: float) -> float:
 
 
 @numba.njit
-def normal_log_cdf_ratio(u: float, r: float) -> float:
-    """Return ``log(Phi(r + u)/Phi(r))``, with full precision next to ``u = 0``.
+def normal_log_cdf_ratio(offset: float, r: float) -> float:
+    """Return ``log(Phi(r + offset)/Phi(r))``, with full precision next to ``offset = 0``.
 
     The function computes the logarithm in 1 of 3 ways:
 
     - from ``r = _LOWEST_Y_OF_PLAIN_CDF`` on, as ``log1p`` of `normal_cdf_difference` over ``Phi(r)``, unless that
       argument lies below -1/2: there the 2 values differ by more than a factor 2, and their logarithms are subtracted;
     - below `_LOWEST_Y_OF_PLAIN_CDF`, with ``Phi(r) = phi(r)*M(-r)``, where `is_density_ratio_integral_accurate` holds:
-      the ratio minus 1 is `density_ratio_integral`, the integral of ``phi(r + t)/phi(r)`` over ``t`` from 0 to ``u``,
-      divided by ``M(-r)``;
+      the ratio minus 1 is `density_ratio_integral`, the integral of ``phi(r + t)/phi(r)`` over ``t`` from 0 to
+      ``offset``, divided by ``M(-r)``;
     - elsewhere below `_LOWEST_Y_OF_PLAIN_CDF`, as the difference of the 2 logarithms; those differ by about 1 or more.
       Where both arguments lie below `_LOWEST_Y_OF_PLAIN_CDF`, the difference of the logarithms of the 2 values of
-      ``phi`` is written exactly, as ``-u*(2*r + u)/2``.
+      ``phi`` is written exactly, as ``-offset*(2*r + offset)/2``.
     """
     if r >= _LOWEST_Y_OF_PLAIN_CDF:
-        relative_change = normal_cdf_difference(u, r) / normal_cdf(r)
+        relative_change = normal_cdf_difference(offset, r) / normal_cdf(r)
         if relative_change > -0.5:
             return math.log1p(relative_change)
         else:
-            return normal_log_cdf(r + u) - normal_log_cdf(r)
-    elif is_density_ratio_integral_accurate(normal_log_density_derivative, u, r, ()):
-        return math.log1p(density_ratio_integral(normal_log_density_ratio, u, r, ()) / normal_mills_ratio(-r))
-    elif r + u < _LOWEST_Y_OF_PLAIN_CDF:
-        return normal_log_density_ratio(u, r) + math.log(normal_mills_ratio(-(r + u)) / normal_mills_ratio(-r))
+            return normal_log_cdf(r + offset) - normal_log_cdf(r)
+    elif is_density_ratio_integral_accurate(normal_log_density_derivative, offset, r, ()):
+        return math.log1p(density_ratio_integral(normal_log_density_ratio, offset, r, ()) / normal_mills_ratio(-r))
+    elif r + offset < _LOWEST_Y_OF_PLAIN_CDF:
+        return normal_log_density_ratio(offset, r) + math.log(
+            normal_mills_ratio(-(r + offset)) / normal_mills_ratio(-r)
+        )
     else:
-        return normal_log_cdf(r + u) - normal_log_cdf(r)
+        return normal_log_cdf(r + offset) - normal_log_cdf(r)

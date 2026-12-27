@@ -1,4 +1,4 @@
-"""This formula is the inverse Gaussian density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the inverse Gaussian density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
@@ -33,7 +34,7 @@ from .helpers import (
 
 
 class InverseGaussianDensity(Formula):
-    """`InverseGaussianDensity` is ``p(y) - p(r)``, with ``p(y) = y^(-3/2)*exp(-lambda*(y - 1)^2/(2*y))``.
+    """`InverseGaussianDensity` is ``p(u) - p(r)``, with ``p(u) = u^(-3/2)*exp(-lambda*(u - 1)^2/(2*u))``.
 
     ``p`` is the inverse Gaussian density with mean 1, flat to all orders at the support's end. ``lambda_`` is the
     shape: a small value puts the mode next to the support's end, with a long tail; a large value gives a nearly normal
@@ -47,19 +48,19 @@ class InverseGaussianDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = inverse_gaussian_log_density(r, lambda_)
-        if 0.0 < y < math.inf:
+        if 0.0 < u < math.inf:
             return density_difference(
                 log_density_at_root,
-                inverse_gaussian_log_density(y, lambda_),
-                inverse_gaussian_log_density_ratio(y, u, r, lambda_),
+                inverse_gaussian_log_density(u, lambda_),
+                inverse_gaussian_log_density_ratio(u, offset, r, lambda_),
             )
         else:
-            # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at y = inf, which y
+            # p is flat to all orders at the end, so its limit there is 0; p also tends to 0 at u = inf, which u
             # reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, 0.0, log_density_at_root)
+            return density_difference_off_support(u == 0.0, 0.0, log_density_at_root)
 
     def interval_bounds(self, lambda_: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -93,7 +94,7 @@ class InverseGaussianDensity(Formula):
     test_cases = (
         # the root
         FormulaTestCase.value(params={"lambda_": 1.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
-        # p(2) - p(1) = 2^(-3/2)*e^(-1/4) - 1, at c = 1, where y = x*r/(r + c) = 4/2
+        # p(2) - p(1) = 2^(-3/2)*e^(-1/4) - 1, at c = 1, where u = x*r/(r + c) = 4/2
         FormulaTestCase.value(
             params={"lambda_": 1.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=4.0,
@@ -101,7 +102,7 @@ class InverseGaussianDensity(Formula):
             expected=2.0**-1.5 * math.exp(-0.25) - 1.0,
             rtol=1e-14,
         ),
-        # p(3) - p(1) = 3^(-3/2)*e^(-2/3) - 1, at c = -1, where y = x - c
+        # p(3) - p(1) = 3^(-3/2)*e^(-2/3) - 1, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"lambda_": 1.0, "r": 1.0, "d1": 0.5, "d2": 3.0},
             x=2.0,
@@ -137,30 +138,28 @@ class InverseGaussianDensityPresentation(FormulaPresentation, formula=InverseGau
     )
     definitions = (
         (r"\fn{p}(\x)", r"\x^{-3/2} e^{-\param{lambda_} (\x - 1)^2 / (2 \x)}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"-\frac{3}{2} \ln\left(1 + \frac{\tmp{u}}{\param{r}}\right) - \frac{\param{lambda_}}{2} \tmp{u} "
-            r"\left(1 - \frac{1}{\param{r} \tmp{y}}\right)",
-        ),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The inverse Gaussian density, a bell that is flat at the support's end and skewed with a long tail or "
         r"nearly normal by its shape, shifted down by its value at the root."
     )
     notes = (
-        r"$\fn{p}$ is the density of the inverse Gaussian distribution with mean 1, without its normalizing "
-        r"constant $\sqrt{\param{lambda_} / (2 \pi)}$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        r"$\fn{p}$ is the density of the inverse Gaussian distribution with mean 1, without its normalizing constant "
+        r"$\sqrt{\param{lambda_} / (2 \pi)}$.",
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"-\frac{3}{2} \ln\left(1 + \frac{\Delta}{\param{r}}\right) - \frac{\param{lambda_}}{2} \Delta \left(1 - "
+            r"\frac{1}{\param{r} \tmp{u}}\right)"
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"The 2nd term of $\tmp{D}$ is $-\param{lambda_} / 2$ times "
-        r"$(\tmp{y} - 1)^2 / \tmp{y} - (\param{r} - 1)^2 / \param{r}$, written as a multiple of $\tmp{u}$: next "
-        r"to the root, the 2 quotients are nearly equal, and the form of $\tmp{D}$ keeps full precision.",
+        r"The 2nd term of $D$ is $-\param{lambda_} / 2$ times $(\tmp{u} - 1)^2 / \tmp{u} - (\param{r} - 1)^2 / "
+        r"\param{r}$, written as a multiple of $\Delta$: next to the root, the 2 quotients are nearly equal, and the "
+        r"form of $D$ keeps full precision.",
         r"$\fn{p}$ is flat to all orders at the support's end: its value and all its derivatives tend to 0.",
     )
     param_conditions = (r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)

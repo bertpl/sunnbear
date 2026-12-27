@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     interval_around_root,
     is_distribution_param_tuple_valid,
     is_periodic_root_and_interval_valid,
@@ -25,13 +26,13 @@ from .helpers import periodic_recipes
 
 
 class WrappedCauchyDensity(Formula):
-    """`WrappedCauchyDensity` is ``p(x - c) - p(r)``, with ``p(y) = 1/(sinh(gamma/2)^2 + sin(y/2)^2)``.
+    """`WrappedCauchyDensity` is ``p(x - c) - p(r)``, with ``p(u) = 1/(sinh(gamma/2)^2 + sin(u/2)^2)``.
 
     ``p`` is the wrapped Cauchy density, with its mode at 0. ``gamma`` is the scale of the Cauchy density that ``p``
     wraps around the circle: a narrow peak when small, a flat wave when large. The category's docstring describes the
     form and the other parameters.
 
-    With ``u = x - c - r`` from `offset_from_root`, the formula computes the difference of the 2 values of
+    With ``offset = x - c - r`` from `offset_from_root`, the formula computes the difference of the 2 values of
     ``p`` as 1 product, by `wrapped_cauchy_density_difference`.
     """
 
@@ -43,8 +44,8 @@ class WrappedCauchyDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as 1 product."""
-        u = offset_from_root(x, c, r)
-        return wrapped_cauchy_density_difference(u, r, gamma)
+        offset = offset_from_root(x, c, r)
+        return wrapped_cauchy_density_difference(offset, r, gamma)
 
     def interval_bounds(self, gamma: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*|r|, r + d2*|r|]``."""
@@ -113,14 +114,8 @@ class WrappedCauchyDensityPresentation(FormulaPresentation, formula=WrappedCauch
         ),
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
-    definitions = (
-        (r"\fn{p}(\x)", r"\frac{1}{\sinh^2(\param{gamma}/2) + \sin^2(\x/2)}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = (
-        r"-\sin\left(\frac{\tmp{u}}{2}\right) \sin\left(\param{r} + \frac{\tmp{u}}{2}\right) "
-        r"\fn{p}(\param{r} + \tmp{u}) \fn{p}(\param{r})"
-    )
+    definitions = ((r"\fn{p}(\x)", r"\frac{1}{\sinh^2(\param{gamma}/2) + \sin^2(\x/2)}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The wrapped Cauchy density, the Cauchy density wrapped around a circle, a periodic peak around its mode "
@@ -129,14 +124,16 @@ class WrappedCauchyDensityPresentation(FormulaPresentation, formula=WrappedCauch
     notes = (
         r"$\fn{p}$ is the density of the wrapped Cauchy distribution without its normalizing constant "
         r"$\sinh(\param{gamma}) / (4 \pi)$.",
-        r"The expression equals $$\fn{p}(\x - \c) - \fn{p}(\param{r}),$$ as 1 product, which keeps full precision "
-        r"next to the root, where $\tmp{u}$ is small.",
+        ROOT_MOVES_BY_C_NOTE,
         OFFSET_FROM_ROOT_NOTE,
+        r"$f$ is computed as the product $$-\sin\left(\frac{\Delta}{2}\right) \sin\left(\param{r} + "
+        r"\frac{\Delta}{2}\right) \fn{p}(\param{r} + \Delta) \fn{p}(\param{r}),$$ which keeps full precision next to "
+        r"the root, where $\Delta$ is small.",
         r"A periodic density has no ends: $\c$ only shifts it.",
         r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
         r"$\param{d1} \le 1$, or extends past it.",
-        r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; "
-        r"they stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
+        r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; they "
+        r"stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
     )
     param_conditions = (r"$\param{gamma} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

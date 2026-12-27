@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -38,12 +38,12 @@ class KeplersEquation(Formula):
     changed ``M`` instead, the flat points would stay in place and the root would move away from the one at 0, so every
     test problem would be easy.
 
-    With ``u = x - c - r``, the formula computes the difference as::
+    With ``offset = x - c - r``, the formula computes the difference as::
 
-        q*u + (1 - q)*(2*(u/2 - sin(u/2)) + 4*sin(u/2)*sin(r/2 + u/4)^2)
+        q*offset + (1 - q)*(2*(offset/2 - sin(offset/2)) + 4*sin(offset/2)*sin(r/2 + offset/4)^2)
 
-    Its 3 terms have the same sign for ``abs(u) < 2*pi``, so they don't cancel next to the root, also where the root is
-    a triple one.
+    Its 3 terms have the same sign for ``abs(offset) < 2*pi``, so they don't cancel next to the root, also where the
+    root is a triple one.
     """
 
     number = (2, 14, 6)
@@ -53,13 +53,13 @@ class KeplersEquation(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + u) - F(r)`` as a sum of 3 terms that don't cancel next to the root."""
-        u = offset_from_root(x, c, r)
-        sin_half_u = math.sin(0.5 * u)
+        """Evaluate ``F(r + offset) - F(r)`` as a sum of 3 terms that don't cancel next to the root."""
+        offset = offset_from_root(x, c, r)
+        sin_half_offset = math.sin(0.5 * offset)
         difference_at_eccentricity_1 = (
-            2.0 * argument_minus_sine(0.5 * u) + 4.0 * sin_half_u * math.sin(0.5 * r + 0.25 * u) ** 2
+            2.0 * argument_minus_sine(0.5 * offset) + 4.0 * sin_half_offset * math.sin(0.5 * r + 0.25 * offset) ** 2
         )
-        return q * u + (1.0 - q) * difference_at_eccentricity_1
+        return q * offset + (1.0 - q) * difference_at_eccentricity_1
 
     def interval_bounds(self, q: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``."""
@@ -167,11 +167,8 @@ class KeplersEquationPresentation(FormulaPresentation, formula=KeplersEquation):
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = (
-        (r"\fn{F}(\x)", r"\x - (1 - \param{q}) \sin(\x)"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-    )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    definitions = ((r"\fn{F}(\x)", r"\x - (1 - \param{q}) \sin(\x)"),)
+    expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "Kepler's equation, which gives the position of a planet on its orbit at a given time, with 1 root. The "
@@ -180,14 +177,15 @@ class KeplersEquationPresentation(FormulaPresentation, formula=KeplersEquation):
     notes = (
         r"Kepler's equation is usually written as $$E - e \sin(E) = M.$$ Here, $E$ is $\x$, an angle that gives the "
         r"planet's position; $e = 1 - \param{q}$ is the eccentricity; and $M = \fn{F}(\param{r})$ grows evenly with "
-        "time.",
+        r"time.",
+        root_moves_by_c_note(r"\param{r}"),
         r"The parameter is the distance of the eccentricity from 1, because an eccentricity within about $10^{-16}$ of "
         r"1 rounds to 1. At $\param{q} = 0$, $\fn{F}$ has a triple root at 0.",
-        r"$\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})$ is computed as $$\param{q} \tmp{u} + (1 - \param{q}) "
-        r"\left(2 \left(\frac{\tmp{u}}{2} - \sin\left(\frac{\tmp{u}}{2}\right)\right) + 4 "
-        r"\sin\left(\frac{\tmp{u}}{2}\right) \sin\left(\frac{\param{r}}{2} + \frac{\tmp{u}}{4}\right)^2\right),$$ "
-        "whose terms have the same sign next to the root, so that they don't cancel, also at the triple root.",
         offset_from_root_note(r"\param{r}"),
+        r"$f$ is computed as $$\param{q} \Delta + (1 - \param{q}) \left(2 \left(\frac{\Delta}{2} - "
+        r"\sin\left(\frac{\Delta}{2}\right)\right) + 4 \sin\left(\frac{\Delta}{2}\right) \sin\left(\frac{\param{r}}{2} "
+        r"+ \frac{\Delta}{4}\right)^2\right),$$ whose terms have the same sign next to the root, so that they don't "
+        r"cancel, also at the triple root.",
     )
     param_conditions = (
         r"$0 \le \param{q} \le 1$",

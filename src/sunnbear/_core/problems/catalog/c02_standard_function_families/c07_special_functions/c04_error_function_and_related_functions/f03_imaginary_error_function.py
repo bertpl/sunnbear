@@ -1,6 +1,6 @@
 """This formula is the imaginary error function minus its value at the root, ``erfi(x - c) - erfi(r)``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -24,8 +24,8 @@ class ImaginaryErrorFunction(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``erfi(r + u) - erfi(r)`` with `erfi_difference`, where ``u = x - c - r``; next to the root,
-    `erfi_difference` sums the Taylor series of ``erfi`` about ``r``, so that the difference does not cancel.
+    The formula computes ``erfi(r + offset) - erfi(r)`` with `erfi_difference`, where ``offset = x - c - r``; next to
+    the root, `erfi_difference` sums the Taylor series of ``erfi`` about ``r``, so that the difference does not cancel.
 
     References:
         - NIST Digital Library of Mathematical Functions, §7.2(ii), whose Dawson integral ``F(x)`` gives ``erfi(x)`` as
@@ -39,7 +39,7 @@ class ImaginaryErrorFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``erfi(r + u) - erfi(r)`` at ``u = x - c - r``."""
+        """Evaluate ``erfi(r + offset) - erfi(r)`` at ``offset = x - c - r``."""
         return erfi_difference(offset_from_root(x, c, r), r)
 
     def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -109,20 +109,21 @@ class ImaginaryErrorFunctionPresentation(FormulaPresentation, formula=ImaginaryE
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = ((r"\tmp{u}", r"\x - \c - \param{r}"),)
-    expression = r"\operatorname{erfi}(\param{r} + \tmp{u}) - \operatorname{erfi}(\param{r})"
+    definitions = ()
+    expression = r"\operatorname{erfi}(\x - \c) - \operatorname{erfi}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
         "The imaginary error function erfi minus a level, with 1 root: at its zero, or away from it. On both sides of "
         "the zero, the function's magnitude grows faster than an exponential."
     )
     notes = (
-        r"$\operatorname{erfi}$ is the imaginary error function, "
-        r"$$\operatorname{erfi}(\x) = \frac{2}{\sqrt{\pi}} \int_0^{\x} e^{t^2} \, dt.$$ It is odd, nearly a line "
-        r"around 0, and grows about as $\frac{e^{\x^2}}{\sqrt{\pi} \x}$ for a large $\x$.",
+        r"$\operatorname{erfi}$ is the imaginary error function, $$\operatorname{erfi}(\x) = \frac{2}{\sqrt{\pi}} "
+        r"\int_0^{\x} e^{t^2} \, dt.$$ It is odd, nearly a line around 0, and grows about as "
+        r"$\frac{e^{\x^2}}{\sqrt{\pi} \x}$ for a large $\x$.",
+        root_moves_by_c_note(r"\param{r}"),
         offset_from_root_note(r"\param{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\operatorname{erfi}$ about $\param{r}$ without "
-        r"its constant term $\operatorname{erfi}(\param{r})$, so that it keeps full precision there.",
+        r"Next to the root, the formula sums the Taylor series of $\operatorname{erfi}$ about $\param{r}$ without its "
+        r"constant term $\operatorname{erfi}(\param{r})$, so that it keeps full precision there.",
     )
     param_conditions = (r"$\param{d1} > 0$ and $\param{d2} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

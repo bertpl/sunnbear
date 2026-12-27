@@ -109,31 +109,24 @@ class SwishPresentation(FormulaPresentation, formula=Swish):
         ParamPresentation("a", latex_symbol="a"),
         ParamPresentation("b", latex_symbol="b"),
     )
-    definitions = (
-        (r"\tmp{u}", r"\x - \c"),
-        (r"\tmp{y_r}", r"-\param{x0}"),
-    )
-    expression = (
-        r"\logistic{\tmp{y_r} + \tmp{u}} \left(\tmp{u} - \tmp{y_r} \logistic{-\tmp{y_r}} "
-        r"(e^{-\tmp{u}} - 1)\right)"
-    )
+    definitions = ((r"\fn{\mathrm{swish}}(\x)", r"\x \logistic{\x}"),)
+    expression = r"\fn{\mathrm{swish}}(\x - \c - \param{x0}) - \fn{\mathrm{swish}}(-\param{x0})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         r"Swish, a line on the right and an exponential tail with a minimum on the left, with the root on the "
         r"line, in the tail or at the origin."
     )
     notes = (
-        r"The expression equals $$\operatorname{swish}(\tmp{u} - \param{x0}) - \operatorname{swish}(-\param{x0}),"
-        r"$$ with $\operatorname{swish}(\x) = \x \logistic{\x}$.",
-        r"Subtracting the 2 values of swish would lose every digit next to the root. The expression avoids that "
-        r"subtraction: the difference equals $\tmp{u} \logistic{\tmp{y_r} + \tmp{u}} + \tmp{y_r} "
-        r"(\logistic{\tmp{y_r} + \tmp{u}} - \logistic{\tmp{y_r}})$, and the expression writes the difference "
-        r"of the 2 values of $\logistic{\x}$ as $$\logistic{\tmp{y_r} + \tmp{u}} - \logistic{\tmp{y_r}} = "
-        r"-\logistic{\tmp{y_r} + \tmp{u}} \logistic{\tmp{y_r}} e^{-\tmp{y_r}} (e^{-\tmp{u}} - 1),$$ with "
-        r"$\logistic{\tmp{y_r}} e^{-\tmp{y_r}} = \logistic{-\tmp{y_r}}$.",
-        r"The factor $e^{-\tmp{u}} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value "
-        r"close to 1, so it keeps full precision next to the root; $\logistic{\x}$ is computed from the exponential "
-        r"of an argument of at most 0, so it never overflows.",
+        r"With $u = \x - \c$ and $y_r = -\param{x0}$, $f$ is computed as $$\logistic{y_r + u} \left(u - y_r "
+        r"\logistic{-y_r} (e^{-u} - 1)\right).$$ Subtracting the 2 values of $\fn{\mathrm{swish}}$ would lose every "
+        r"digit next to the root.",
+        r"That form follows from $u \logistic{y_r + u} + y_r (\logistic{y_r + u} - \logistic{y_r})$, with the "
+        r"difference of the 2 values of $\logistic{\x}$ written as $$\logistic{y_r + u} - \logistic{y_r} = "
+        r"-\logistic{y_r + u} \logistic{y_r} e^{-y_r} (e^{-u} - 1),$$ with "
+        r"$\logistic{y_r} e^{-y_r} = \logistic{-y_r}$.",
+        r"The factor $e^{-u} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1, "
+        r"so it keeps full precision next to the root; $\logistic{\x}$ is computed from the exponential of an argument "
+        r"of at most 0, so it never overflows.",
     )
     param_conditions = (
         r"$\param{a} < 0 < \param{b}$",

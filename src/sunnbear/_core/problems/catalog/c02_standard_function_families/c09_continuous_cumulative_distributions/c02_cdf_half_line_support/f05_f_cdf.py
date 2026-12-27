@@ -1,4 +1,4 @@
-"""This formula is the F distribution's CDF minus its value at the root, ``F(y) - F(r)``."""
+"""This formula is the F distribution's CDF minus its value at the root, ``F(u) - F(r)``."""
 
 import math
 
@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     interval_around_root,
@@ -37,9 +38,9 @@ from .helpers import (
 
 
 class FCDF(Formula):
-    """`FCDF` is ``F(y) - F(r)``, with ``F(y) = I_z(nu1/2, nu2/2)``, the F distribution's CDF.
+    """`FCDF` is ``F(u) - F(r)``, with ``F(u) = I_z(nu1/2, nu2/2)``, the F distribution's CDF.
 
-    ``z`` is ``nu1*y/(nu1*y + nu2)``, ``I`` is the regularized incomplete beta function, and ``nu1`` and ``nu2`` are the
+    ``z`` is ``nu1*u/(nu1*u + nu2)``, ``I`` is the regularized incomplete beta function, and ``nu1`` and ``nu2`` are the
     degrees of freedom of the numerator and the denominator. The docstring of the category "Continuous cumulative
     distributions" describes the form and the other parameters.
     """
@@ -51,14 +52,14 @@ class FCDF(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(y) - F(r)`` with the CDF difference.
+        """Evaluate ``F(u) - F(r)`` with `f_distribution_cdf_difference`.
 
-        Where ``y <= 0`` or ``y`` is infinite, ``F(y)`` is 0 or 1.
+        Where ``u <= 0`` or ``u`` is infinite, ``F(u)`` is 0 or 1.
         """
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if 0.0 < y < math.inf:
-            return f_distribution_cdf_difference(y, u, r, nu1, nu2)
-        elif y <= 0.0:
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        if 0.0 < u < math.inf:
+            return f_distribution_cdf_difference(u, offset, r, nu1, nu2)
+        elif u <= 0.0:
             return -f_distribution_cdf(r, nu1, nu2)
         else:
             return f_distribution_cdf_complement(r, nu1, nu2)
@@ -123,7 +124,7 @@ class FCDF(Formula):
         FormulaTestCase.value(
             params={"nu1": 4.0, "nu2": 6.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0
         ),  # the root
-        # at nu1 = nu2 = 2, F(y) = y/(1 + y), so F(3) - F(1) = 1/4, at c = 1, where y = x*r/(r + c) = 6*1/2
+        # at nu1 = nu2 = 2, F(u) = u/(1 + u), so F(3) - F(1) = 1/4, at c = 1, where u = x*r/(r + c) = 6*1/2
         FormulaTestCase.value(
             params={"nu1": 2.0, "nu2": 2.0, "r": 1.0, "d1": 0.5, "d2": 3.0}, x=6.0, c=1.0, expected=0.25, rtol=1e-14
         ),
@@ -166,10 +167,9 @@ class FCDFPresentation(FormulaPresentation, formula=FCDF):
             r"I_{\param{nu1} \x / (\param{nu1} \x + \param{nu2})}\left(\frac{\param{nu1}}{2}, "
             r"\frac{\param{nu2}}{2}\right)",
         ),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{F}(\param{r} + \tmp{u}) - \fn{F}(\param{r})"
+    expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The CDF of the F distribution, which starts as a power of $\x$, ends in a power tail and steepens around 1 "
@@ -177,12 +177,13 @@ class FCDFPresentation(FormulaPresentation, formula=FCDF):
     )
     notes = (
         r"$\fn{F}$ is the CDF of the F distribution, written with the regularized incomplete beta function $I$.",
+        ROOT_MOVES_BY_C_NOTE,
         CDF_DIFFERENCE_NOTE,
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         CDF_SUPPORT_END_NOTE,
-        r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and "
-        r"$d_2$; this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
+        r"Statistics references often write the degrees of freedom $\param{nu1}$ and $\param{nu2}$ as $d_1$ and $d_2$; "
+        r"this formula uses $\param{d1}$ and $\param{d2}$ for the distances from the root to the bounds.",
     )
     param_conditions = (
         r"$\param{nu1} > 0$ and $\param{nu2} > 0$",

@@ -1,4 +1,4 @@
-"""This formula is the log-logistic density minus its value at the root, ``p(y) - p(r)``."""
+"""This formula is the log-logistic density minus its value at the root, ``p(u) - p(r)``."""
 
 import math
 
@@ -7,7 +7,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
-    SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+    ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     density_difference_off_support,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
     power_limit_at_end,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -33,10 +34,10 @@ from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSI
 
 
 class LogLogisticDensity(Formula):
-    """`LogLogisticDensity` is ``p(y) - p(r)``, with ``p(y) = y^(beta - 1)/(1 + y^beta)^2``, the log-logistic density.
+    """`LogLogisticDensity` is ``p(u) - p(r)``, with ``p(u) = u^(beta - 1)/(1 + u^beta)^2``, the log-logistic density.
 
-    ``beta`` is the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end, a pole for ``beta < 1``, and
-    as ``y^(-beta - 1)`` in its tail. The category's docstring describes the form and the other parameters.
+    ``beta`` is the shape: ``p`` behaves as ``u^(beta - 1)`` next to the support's end, a pole for ``beta < 1``, and
+    as ``u^(-beta - 1)`` in its tail. The category's docstring describes the form and the other parameters.
     """
 
     number = (2, 8, 2, 8)
@@ -46,16 +47,18 @@ class LogLogisticDensity(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``p(y) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
-        y, _, u = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
+        """Evaluate ``p(u) - p(r)`` as ``p(r)*expm1(D)``, and at or past the support's end from the limit of ``p``."""
+        u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         log_density_at_root = log_logistic_log_density(r, beta)
-        if 0.0 < y < math.inf:
+        if 0.0 < u < math.inf:
             return density_difference(
-                log_density_at_root, log_logistic_log_density(y, beta), log_logistic_log_density_ratio(y, u, r, beta)
+                log_density_at_root,
+                log_logistic_log_density(u, beta),
+                log_logistic_log_density_ratio(u, offset, r, beta),
             )
         else:
-            # p tends to 0 at y = inf, which y reaches when x - c overflows
-            return density_difference_off_support(y == 0.0, power_limit_at_end(beta - 1.0), log_density_at_root)
+            # p tends to 0 at u = inf, which u reaches when x - c overflows
+            return density_difference_off_support(u == 0.0, power_limit_at_end(beta - 1.0), log_density_at_root)
 
     def interval_bounds(self, beta: float, r: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1*r, r + d2*r]``."""
@@ -92,7 +95,7 @@ class LogLogisticDensity(Formula):
     test_cases = (
         # the root
         FormulaTestCase.value(params={"beta": 2.0, "r": 1.5, "d1": 0.5, "d2": 1.0}, x=2.0, c=0.5, expected=0.0),
-        # p(2) - p(1) = 2/25 - 1/4, at c = 1, where y = x*r/(r + c) = 4/2
+        # p(2) - p(1) = 2/25 - 1/4, at c = 1, where u = x*r/(r + c) = 4/2
         FormulaTestCase.value(
             params={"beta": 2.0, "r": 1.0, "d1": 0.5, "d2": 1.0},
             x=4.0,
@@ -100,7 +103,7 @@ class LogLogisticDensity(Formula):
             expected=2.0 / 25.0 - 1.0 / 4.0,
             rtol=1e-14,
         ),
-        # p(3) - p(1) = 3/100 - 1/4, at c = -1, where y = x - c
+        # p(3) - p(1) = 3/100 - 1/4, at c = -1, where u = x - c
         FormulaTestCase.value(
             params={"beta": 2.0, "r": 1.0, "d1": 0.5, "d2": 3.0},
             x=2.0,
@@ -138,16 +141,9 @@ class LogLogisticDensityPresentation(FormulaPresentation, formula=LogLogisticDen
     )
     definitions = (
         (r"\fn{p}(\x)", r"\frac{\x^{\param{beta} - 1}}{\left(1 + \x^{\param{beta}}\right)^2}"),
-        (r"\tmp{y}", HALF_LINE_POSITION_LATEX),
-        (r"\tmp{u}", r"\tmp{y} - \param{r}"),
-        (r"\tmp{v}", r"\ln\left(1 + \frac{\tmp{u}}{\param{r}}\right)"),
-        (
-            r"\tmp{D}",
-            r"(\param{beta} - 1) \tmp{v} - 2 \ln\left(1 + \frac{\param{r}^{\param{beta}}}{1 + "
-            r"\param{r}^{\param{beta}}} \left(e^{\param{beta} \tmp{v}} - 1\right)\right)",
-        ),
+        (r"\tmp{u}", HALF_LINE_POSITION_LATEX),
     )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"The log-logistic density, a pole, a falling curve or a skewed bell by its shape, with a power tail, "
@@ -156,15 +152,19 @@ class LogLogisticDensityPresentation(FormulaPresentation, formula=LogLogisticDen
     notes = (
         r"$\fn{p}$ is the density of the log-logistic distribution with scale 1, without its normalizing constant "
         r"$\param{beta}$.",
-        SHIFTS_OR_STRETCHES_X_LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"(\param{beta} - 1) v - 2 \ln\left(1 + \frac{\param{r}^{\param{beta}}}{1 + \param{r}^{\param{beta}}} "
+            r"\left(e^{\param{beta} v} - 1\right)\right)",
+            symbol_definitions=((r"v", r"\ln\left(1 + \frac{\Delta}{\param{r}}\right)"),),
+        ),
         SHIFTS_OR_STRETCHES_X_NOTE,
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
-        r"The 2nd term of $\tmp{D}$ is $-2 \ln\left((1 + \tmp{y}^{\param{beta}}) / (1 + "
-        r"\param{r}^{\param{beta}})\right)$, written in a form that keeps full precision next to the root. Where "
-        r"$\param{beta} \tmp{v} > 1$, the 2 logarithms of $1 + \tmp{y}^{\param{beta}}$ and "
-        r"$1 + \param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most "
-        r"about 8 bits.",
+        r"The 2nd term of $D$ is $-2 \ln\left((1 + \tmp{u}^{\param{beta}}) / (1 + \param{r}^{\param{beta}})\right)$, "
+        r"written in a form that keeps full precision next to the root. Where $\param{beta} v > 1$, the 2 logarithms "
+        r"of $1 + \tmp{u}^{\param{beta}}$ and $1 + \param{r}^{\param{beta}}$ are subtracted; this far from the root, "
+        r"the subtraction loses at most about 8 bits.",
         r"At $\param{beta} = 1$, $\fn{p}(\x)$ is $1 / (1 + \x)^2$.",
     )
     param_conditions = (r"$\param{beta} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)

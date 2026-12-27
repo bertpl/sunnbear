@@ -44,8 +44,8 @@ def test_formula_changes_sign_next_to_its_root(formula_number, zeros, mpmath_fun
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
-    Next to a level crossing, the 2 values of ``F`` differ by about ``F'(r)*u``, with ``u`` the offset from the root, so
-    a plain difference of the 2 float64 values would be rounding noise on a band around the root.
+    Next to a level crossing, the 2 values of ``F`` differ by about ``F'(r)*offset``, with ``offset`` the offset from
+    the root, so a plain difference of the 2 float64 values would be rounding noise on a band around the root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)

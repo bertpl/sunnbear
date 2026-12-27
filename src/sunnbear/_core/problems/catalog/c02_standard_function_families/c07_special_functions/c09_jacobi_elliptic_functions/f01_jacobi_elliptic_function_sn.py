@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -194,8 +195,7 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         r"$\fn{F}^{-1}$ is its inverse function.",
         r"$K = \fn{F}\left(\frac{\pi}{2}\right)$ is the quarter period. The zeros of $\fn{\mathrm{sn}}$ are the even "
         r"multiples of $K$, and its crests lie at the odd multiples.",
-        r"$\c$ shifts the curve along the x-axis, so every root moves by $\c$ and stays at the same point of the "
-        r"curve.",
+        every_root_moves_by_c_note(),
         r"The function never jumps: for an extremely small $\param{m1}$, it is $\tanh(\x)$ next to the root at 0, and "
         r"it has the same form, up to its sign, next to each of its other roots, however long the crests are.",
         r"The formula reduces $\x - \c$ to its offset from the nearest multiple of $K$, with $K$ held to about 32 "

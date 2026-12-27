@@ -3,13 +3,14 @@
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
-    LOG_DENSITY_RATIO_NOTE,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
+    ROOT_MOVES_BY_C_NOTE,
     density_difference,
     interval_around_root,
     is_distribution_param_tuple_valid,
+    log_density_ratio_note,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -24,9 +25,9 @@ from .helpers import (
 
 
 class StudentsTDensity(Formula):
-    """`StudentsTDensity` is ``p(x - c) - p(r)``, with ``p(y) = (1 + y^2/nu)^(-(nu + 1)/2)``.
+    """`StudentsTDensity` is ``p(x - c) - p(r)``, with ``p(u) = (1 + u^2/nu)^(-(nu + 1)/2)``.
 
-    ``nu`` is the degrees of freedom: the tails fall as ``|y|^(-nu - 1)``. The category's docstring describes the form
+    ``nu`` is the degrees of freedom: the tails fall as ``|u|^(-nu - 1)``. The category's docstring describes the form
     and the other parameters.
     """
 
@@ -38,9 +39,11 @@ class StudentsTDensity(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
         """Evaluate ``p(x - c) - p(r)`` as ``p(r)*expm1(D)``."""
-        u = offset_from_root(x, c, r)
+        offset = offset_from_root(x, c, r)
         return density_difference(
-            students_t_log_density(r, nu), students_t_log_density(r + u, nu), students_t_log_density_ratio(u, r, nu)
+            students_t_log_density(r, nu),
+            students_t_log_density(r + offset, nu),
+            students_t_log_density_ratio(offset, r, nu),
         )
 
     def interval_bounds(self, nu: float, r: float, d1: float, d2: float) -> tuple[float, float]:
@@ -102,16 +105,8 @@ class StudentsTDensityPresentation(FormulaPresentation, formula=StudentsTDensity
         ),
         *ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     )
-    definitions = (
-        (r"\fn{p}(\x)", r"\left(1 + \frac{\x^2}{\param{nu}}\right)^{-(\param{nu} + 1)/2}"),
-        (r"\tmp{u}", r"\x - \c - \param{r}"),
-        (
-            r"\tmp{D}",
-            r"-\frac{\param{nu} + 1}{2} \ln\left(1 + \frac{\tmp{u} (2 \param{r} + \tmp{u})}"
-            r"{\param{nu} + \param{r}^2}\right)",
-        ),
-    )
-    expression = r"\fn{p}(\param{r}) \left(e^{\tmp{D}} - 1\right)"
+    definitions = ((r"\fn{p}(\x)", r"\left(1 + \frac{\x^2}{\param{nu}}\right)^{-(\param{nu} + 1)/2}"),)
+    expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
         r"Student's t density, a bell with power tails, shifted down by its value at the root, which lies on a "
@@ -119,12 +114,16 @@ class StudentsTDensityPresentation(FormulaPresentation, formula=StudentsTDensity
     )
     notes = (
         r"$\fn{p}$ is the density of Student's t distribution without its normalizing constant.",
-        LOG_DENSITY_RATIO_NOTE,
+        ROOT_MOVES_BY_C_NOTE,
+        log_density_ratio_note(
+            r"-\frac{\param{nu} + 1}{2} \ln\left(1 + \frac{\Delta (2 \param{r} + \Delta)}{\param{nu} + "
+            r"\param{r}^2}\right)"
+        ),
         OFFSET_FROM_ROOT_NOTE,
         SYMMETRIC_DENSITY_NOTE,
         r"Named cases on the axis of $\param{nu}$: the Cauchy density at $\param{nu} = 1$, which also has its own "
-        r"formula because a reader looks for it by name; the normal density is the limit of a large "
-        r"$\param{nu}$, and has its own formula too.",
+        r"formula because a reader looks for it by name; the normal density is the limit of a large $\param{nu}$, and "
+        r"has its own formula too.",
         r"$\param{nu}$ ends at $10^{2.5}$, where the test problems' difficulty stops rising.",
     )
     param_conditions = (r"$\param{nu} > 0$", *DENSITY_PARAM_CONDITIONS)

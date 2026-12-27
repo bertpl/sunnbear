@@ -34,7 +34,7 @@ class ModifiedBurdenFairesBurden2016Exercise241C(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float) -> float:
-        """Evaluate the published function at ``y = x - c_scale*c``, as ``(y - 2**-y)**3``.
+        """Evaluate the published function at ``u = x - c_scale*c``, as ``(u - 2**-u)**3``.
 
         Category 1 states the rule for ``c_scale``.
         """
