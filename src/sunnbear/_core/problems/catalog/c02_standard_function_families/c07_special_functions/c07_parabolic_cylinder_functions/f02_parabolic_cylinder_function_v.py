@@ -183,8 +183,8 @@ class ParabolicCylinderFunctionVPresentation(FormulaPresentation, formula=Parabo
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The parabolic cylinder function V of a real order. On the right, it grows faster than an exponential. On the "
-        "left, it goes to plus or minus infinity just as fast, or falls to a flat tail if the order is an integer. "
-        "For an order below 0, it has waves in between."
+        "left, it goes to plus or minus infinity just as fast, or falls to a flat tail at an integer order. For a "
+        "negative order, it has waves in between."
     )
     notes = (
         r"$V(\param{alpha}, \x)$ is a solution of $y'' = \left(\frac{\x^2}{4} + \param{alpha}\right) y$ that is about "

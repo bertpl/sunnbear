@@ -9,5 +9,8 @@ from sunnbear._core.utils.double_double import DoubleDouble
 
 @numba.njit
 def is_nonpositive_integer(value: DoubleDouble) -> bool:
-    """Return whether `value` is exactly 0, -1, -2, ...: there, ``1/Gamma`` is 0, and a series in `value` ends."""
+    """Return whether `value` is exactly 0, -1, -2, ...
+
+    There, ``1/Gamma(value)`` is 0, and a hypergeometric series with `value` as a parameter in its numerator ends.
+    """
     return value.lo == 0.0 and value.hi <= 0.0 and value.hi == math.floor(value.hi)

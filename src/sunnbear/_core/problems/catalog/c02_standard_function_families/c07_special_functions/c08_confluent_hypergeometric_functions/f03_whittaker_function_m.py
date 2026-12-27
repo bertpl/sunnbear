@@ -29,16 +29,18 @@ class WhittakerFunctionM(Formula):
     ``M_(kappa,mu)`` is the solution of ``y'' = (1/4 - kappa/u + (mu^2 - 1/4)/u^2)*y`` that starts as ``u^(mu + 1/2)``
     at 0. It has ``kappa - mu - 1/2`` roots above 0, rounded up to an integer.
 
-    Right of its last root, it grows in size as ``u^(-kappa)*exp(u/2)``. If ``kappa - mu - 1/2`` is an integer, the
-    function falls to 0 there instead, as ``u^kappa*exp(-u/2)``.
+    Right of its last root, the function grows in size as ``u^(-kappa)*exp(u/2)``. If ``kappa - mu - 1/2`` is an
+    integer, the function falls to 0 there instead, as ``u^kappa*exp(-u/2)``.
 
-    - ``kappa`` is the 1st parameter. The further it lies above ``mu + 1/2``, the more roots there are.
-    - ``mu`` is the 2nd parameter, of at least 0. The higher it is, the flatter the function's start.
+    - ``kappa`` is the 1st parameter, above ``mu + 1/2`` and at most 30. The further it lies above ``mu + 1/2``, the
+      more roots there are.
+    - ``mu`` is the 2nd parameter, from 0 to 10. The higher it is, the flatter the function's start.
     - ``a`` is the lower bound of the interval, and so its distance from 0, where the function's domain starts.
     - ``b`` is the upper bound of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds. In general, a ``b`` above 850 is not
-    valid either, because `dd_whittaker_m` returns NaN there: a value that it computes on the way overflows.
+    valid either, because `dd_whittaker_m` returns NaN there: Kummer's function, which is a factor of
+    ``M_(kappa,mu)``, overflows.
 
     ``c`` scales x, so that the start of the domain at 0 never moves into the interval. A root at ``x0`` moves to
     ``x0*exp(c)``.
@@ -197,8 +199,8 @@ class WhittakerFunctionMPresentation(FormulaPresentation, formula=WhittakerFunct
         r"$\c$ stretches the curve along the x-axis, so every root is multiplied by $e^{\c}$. Each root stays the same "
         r"point of the curve for every $\c$. A shift could move 0, where the function's domain starts, into the "
         "interval.",
-        r"$\tmp{u}$ and the function are computed with more digits than a float holds, because the terms of the "
-        "function's sum nearly cancel next to a root.",
+        r"$\tmp{u}$ and the function are computed with more digits than a float holds, because the function is "
+        "computed as a sum whose terms nearly cancel next to a root.",
     )
     param_conditions = (
         r"$0 \le \param{mu} \le 10$, the range on which the computation of $M_{\param{kappa},\param{mu}}$ is verified",

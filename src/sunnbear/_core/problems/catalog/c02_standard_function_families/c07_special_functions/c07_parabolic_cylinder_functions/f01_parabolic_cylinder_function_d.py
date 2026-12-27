@@ -41,8 +41,8 @@ class ParabolicCylinderFunctionD(Formula):
 
     - ``nu`` is the order, from -30 to 40. Above 0, it sets the number of roots of ``D_nu``, which is ``nu`` rounded up
       to an integer. At 0 or below, ``D_nu`` is above 0 everywhere.
-    - ``d`` is the level. If ``d = 0``, the roots are those of ``D_nu``. At a small positive level, a root lies on the
-      flat tail on the right.
+    - ``d`` is the level, of at least 0. If ``d = 0``, the roots are those of ``D_nu``. At a small positive level, a
+      root lies on the flat tail on the right.
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds.
@@ -210,15 +210,17 @@ class ParabolicCylinderFunctionDPresentation(FormulaPresentation, formula=Parabo
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The parabolic cylinder function D of a real order, minus a level. On the right, the function falls to a flat "
-        "tail. On the left, it grows faster than an exponential, or falls to a tail too if the order is an integer of "
-        "at least 0. For an order above 0, it has waves in between."
+        "tail. On the left, it in general grows faster than an exponential. For an order above 0, it has waves in "
+        "between."
     )
     notes = (
         r"$D_{\param{nu}}$ is the solution of $y'' = \left(\frac{\x^2}{4} - \param{nu} - \frac{1}{2}\right) y$ that "
         r"falls to 0 for a large $\x$, where it is about $\x^{\param{nu}} e^{-\x^2 / 4}$.",
         r"On the left, the magnitude of $D_{\param{nu}}$ grows about as $e^{\x^2 / 4}$, except if $\param{nu}$ is an "
-        r"integer of at least 0. The function then falls to 0 there too, and describes a state of a particle in a "
-        r"bowl-shaped well, the harmonic oscillator of quantum mechanics. $D_0$ is the bell curve $e^{-\x^2 / 4}$.",
+        "integer of at least 0.",
+        r"If $\param{nu}$ is an integer of at least 0, the function falls to 0 on the left too, and describes a state "
+        "of a particle in a bowl-shaped well, the harmonic oscillator of quantum mechanics. $D_0$ is the bell curve "
+        r"$e^{-\x^2 / 4}$.",
         r"Just above $\param{nu} = 0$, the function is nearly that bell curve, but it has 1 root on the left tail. The "
         r"closer $\param{nu}$ is to 0, the further left the root lies.",
         every_root_moves_by_c_note(),

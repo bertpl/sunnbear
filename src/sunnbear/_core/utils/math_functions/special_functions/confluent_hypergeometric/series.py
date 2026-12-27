@@ -24,7 +24,8 @@ from sunnbear._core.utils.double_double import (
 # The power series stops at a term below `POWER_SERIES_TOLERANCE` times the sum, which is below the precision of a
 # double-double.
 POWER_SERIES_TOLERANCE = 2.0**-108
-# The maximum lies well above the number of terms that the series needs at any x for which M(a, b, x) is finite.
+# `_POWER_SERIES_MAX_N_TERMS` lies well above the number of terms that the series needs at any x for which M(a, b, x) is
+# finite.
 _POWER_SERIES_MAX_N_TERMS = 4000
 # The divergent series stops at a term below `_2F0_TOLERANCE` times the sum, far below the rounding error of a float64.
 _2F0_TOLERANCE = 2.0**-60

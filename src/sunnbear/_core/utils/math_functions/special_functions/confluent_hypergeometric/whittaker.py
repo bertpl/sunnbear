@@ -65,8 +65,8 @@ def _confluent_hypergeometric_parameters(kappa: float, mu: float) -> tuple[Doubl
 def _times_whittaker_prefactor(value: DoubleDouble, mu: float, x: DoubleDouble) -> DoubleDouble:
     """Return ``value*exp(-x/2)*x^(mu + 1/2)``.
 
-    The 2 exponents are added before the exponential, so that the result is 0 for a huge `x`, where ``exp(-x/2)``
-    underflows and ``x^(mu + 1/2)`` can overflow.
+    The exponents ``-x/2`` and ``(mu + 1/2)*ln(x)`` are added before the exponential is computed, so that the result is
+    0 for a huge `x`, where ``exp(-x/2)`` underflows and ``x^(mu + 1/2)`` can overflow.
     """
     exponent = dd_sub(dd_mul(two_sum(mu, 0.5), dd_log(x)), dd_mul_float(x, 0.5))
     return dd_times_exp(value, exponent)

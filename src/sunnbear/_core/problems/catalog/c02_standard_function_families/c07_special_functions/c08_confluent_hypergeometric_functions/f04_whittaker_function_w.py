@@ -29,12 +29,13 @@ class WhittakerFunctionW(Formula):
     ``W_(kappa,mu)`` is the solution of ``y'' = (1/4 - kappa/u + (mu^2 - 1/4)/u^2)*y`` that behaves as
     ``u^kappa*exp(-u/2)`` for a large ``u``. It has ``kappa - mu - 1/2`` roots above 0, rounded up to an integer.
 
-    Next to 0, it in general behaves as a constant times ``u^(1/2 - mu)``, with a further factor ``ln(u)`` at
+    Next to 0, the function in general behaves as a constant times ``u^(1/2 - mu)``, with a further factor ``ln(u)`` at
     ``mu = 0``. If ``kappa - mu - 1/2`` is an integer, the function starts as a constant times ``u^(mu + 1/2)``
     instead.
 
-    - ``kappa`` is the 1st parameter. The further it lies above ``mu + 1/2``, the more roots there are.
-    - ``mu`` is the 2nd parameter, of at least 0. Above 1/2, the function in general has a pole at 0, which is steeper
+    - ``kappa`` is the 1st parameter, above ``mu + 1/2`` and at most 25. The further it lies above ``mu + 1/2``, the
+      more roots there are.
+    - ``mu`` is the 2nd parameter, from 0 to 5. Above 1/2, the function in general has a pole at 0, which is steeper
       for a higher ``mu``.
     - ``a`` is the lower bound of the interval, and so its distance from 0, where the function's domain starts.
     - ``b`` is the upper bound of the interval.
@@ -200,8 +201,8 @@ class WhittakerFunctionWPresentation(FormulaPresentation, formula=WhittakerFunct
         r"$\c$ stretches the curve along the x-axis, so every root is multiplied by $e^{\c}$. Each root stays the same "
         r"point of the curve for every $\c$. A shift could move 0, where the function's domain starts, into the "
         "interval.",
-        r"$\tmp{u}$ and the function are computed with more digits than a float holds, because the terms of the "
-        "function's sum nearly cancel next to a root.",
+        r"$\tmp{u}$ and the function are computed with more digits than a float holds, because the function is "
+        "computed as a sum whose terms nearly cancel next to a root.",
     )
     param_conditions = (
         r"$0 \le \param{mu} \le 5$, the range on which the computation of $W_{\param{kappa},\param{mu}}$ is verified",

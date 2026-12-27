@@ -104,7 +104,7 @@ def test_number_of_roots_of_kummer_function_m(alpha, beta, n_roots_on_left, n_ro
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_KUMMER_FUNCTION_M_NUMBER)
     candidate = formula.build_candidate((alpha, beta, 0.0, -1.0, 1.0))
-    # the roots lie about evenly spaced in sqrt(|x|), more than 0.1 apart, and below 144
+    # |x| is below 144 at every root, and the roots are about evenly spaced in sqrt(|x|), more than 0.1 apart
     distances_from_0 = np.linspace(0.0, 12.0, 121) ** 2
 
     # --- act --------------------------

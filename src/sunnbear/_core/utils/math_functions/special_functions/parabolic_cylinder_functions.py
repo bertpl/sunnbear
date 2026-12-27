@@ -6,12 +6,12 @@ Both solve ``y'' = (x^2/4 + alpha)*y``, with the ``alpha`` that the NIST Digital
 For a large ``x``, ``U`` falls to 0 about as ``exp(-x^2/4)``, and ``V`` grows about as ``exp(x^2/4)``. If ``alpha`` is
 negative, both have waves around 0.
 
-The module computes both functions for ``x > 0``, and gets the values for ``x < 0`` from them:
+The module computes ``U`` and ``V`` for ``x > 0``, and gets the values for ``x < 0`` from those for ``x > 0``:
 
 - **U for x > 0:** from Tricomi's confluent hypergeometric function;
 - **V for x > 0:** from 2 power series of Kummer's function ``M``, or an expansion for a large ``x``;
 - **both for x < 0:** as a combination of ``U`` and ``V`` at ``|x|`` (DLMF 12.2.15 and 12.2.16);
-- **both next to 0:** from the value and the slope at 0.
+- **both next to 0:** from the value and the derivative at 0.
 
 Source: the formulas of the DLMF, https://dlmf.nist.gov/12.
 """
@@ -45,8 +45,9 @@ _THREE_HALVES = DoubleDouble(1.5, 0.0)
 _SQRT_PI = DoubleDouble(1.772453850905516, -7.666586499825799e-17)
 _SQRT_TWO_OVER_PI = DoubleDouble(0.7978845608028654, -4.98465440455546e-17)
 
-# Next to 0, x^2 can underflow, and Tricomi's function has no value at 0.
-_NEXT_TO_ZERO_MAX_ABS_X = 0.01
+# Up to `_NEXT_TO_0_MAX_ABS_X`, both functions are computed from their value and derivative at 0, because x^2 can
+# underflow there, and Tricomi's function has no value at 0.
+_NEXT_TO_0_MAX_ABS_X = 0.01
 # At `_EXPANSION_MIN_X`, the smallest term of the expansion's series, which diverges, is still too large for most values
 # of `alpha`.
 _EXPANSION_MIN_X = 8.0
@@ -65,14 +66,14 @@ def dd_parabolic_cylinder_d(nu: float, x: DoubleDouble) -> DoubleDouble:
       `x`;
     - **where ``|D_nu(x)|`` is below about 1e-290,** where the result loses digits.
 
-    Except at ``nu = 0, 1, 2, ...``, ``|D_nu(x)|`` grows on the left. It overflows float64 below an `x` between -56 and
-    -51, or further left for a `nu` very close to one of those numbers; the result is then NaN.
+    ``|D_nu(x)|`` grows on the left, except at ``nu = 0, 1, 2, ...``. It overflows float64 below an `x` between -56 and
+    -51, or further left for a `nu` very close to 0, 1, 2, ...; the result is then NaN.
     """
     alpha = two_sum(-nu, -0.5)
-    if x.hi > _NEXT_TO_ZERO_MAX_ABS_X:
+    if x.hi > _NEXT_TO_0_MAX_ABS_X:
         return _multiple_of_u(_ONE, alpha, x)
-    elif x.hi >= -_NEXT_TO_ZERO_MAX_ABS_X:
-        return _solution_from_value_and_slope_at_0(alpha, *_u_value_and_slope_at_0(alpha), x)
+    elif x.hi >= -_NEXT_TO_0_MAX_ABS_X:
+        return _solution_from_value_and_derivative_at_0(alpha, *_u_value_and_derivative_at_0(alpha), x)
     else:
         # U(alpha, -t) = -sin(pi*alpha)*U(alpha, t) + pi/Gamma(1/2 + alpha)*V(alpha, t), DLMF 12.2.15
         t = DoubleDouble(-x.hi, -x.lo)
@@ -95,10 +96,10 @@ def dd_parabolic_cylinder_v(alpha: float, x: DoubleDouble) -> DoubleDouble:
     is then infinite or NaN.
     """
     dd_alpha = DoubleDouble(alpha, 0.0)
-    if x.hi > _NEXT_TO_ZERO_MAX_ABS_X:
+    if x.hi > _NEXT_TO_0_MAX_ABS_X:
         return _multiple_of_v(_ONE, dd_alpha, x)
-    elif x.hi >= -_NEXT_TO_ZERO_MAX_ABS_X:
-        return _solution_from_value_and_slope_at_0(dd_alpha, *_v_value_and_slope_at_0(dd_alpha), x)
+    elif x.hi >= -_NEXT_TO_0_MAX_ABS_X:
+        return _solution_from_value_and_derivative_at_0(dd_alpha, *_v_value_and_derivative_at_0(dd_alpha), x)
     else:
         # V(alpha, -t) = cos(pi*alpha)/Gamma(1/2 - alpha)*U(alpha, t) + sin(pi*alpha)*V(alpha, t), DLMF 12.2.16
         t = DoubleDouble(-x.hi, -x.lo)
@@ -141,33 +142,33 @@ def _multiple_of_v(factor: DoubleDouble, alpha: DoubleDouble, x: DoubleDouble) -
     if x.hi > _EXPANSION_MIN_X:
         z = dd_mul_float(dd_mul(x, x), 0.5)
         minus_half_alpha = dd_mul_float(alpha, -0.5)
-        has_converged, series = hypergeometric_2f0_series(
+        is_converged, series = hypergeometric_2f0_series(
             dd_add_float(minus_half_alpha, 0.25), dd_add_float(minus_half_alpha, 0.75), dd_div(_ONE, z)
         )
-        if has_converged:
+        if is_converged:
             exponent = dd_add(dd_mul(dd_add_float(alpha, -0.5), dd_log(x)), dd_mul_float(z, 0.5))
             return dd_times_exp(dd_mul(dd_mul(factor, _SQRT_TWO_OVER_PI), series), exponent)
-    return dd_mul(factor, _solution_from_value_and_slope_at_0(alpha, *_v_value_and_slope_at_0(alpha), x))
+    return dd_mul(factor, _solution_from_value_and_derivative_at_0(alpha, *_v_value_and_derivative_at_0(alpha), x))
 
 
 @numba.njit
-def _solution_from_value_and_slope_at_0(
-    alpha: DoubleDouble, value_at_0: DoubleDouble, slope_at_0: DoubleDouble, x: DoubleDouble
+def _solution_from_value_and_derivative_at_0(
+    alpha: DoubleDouble, value_at_0: DoubleDouble, derivative_at_0: DoubleDouble, x: DoubleDouble
 ) -> DoubleDouble:
-    """Return, at `x`, the solution of ``y'' = (x^2/4 + alpha)*y`` with the given value and slope at 0.
+    """Return, at `x`, the solution of ``y'' = (x^2/4 + alpha)*y`` with the given value and derivative at 0.
 
-    With ``z = x^2/2`` and Kummer's function ``M``, it is ``exp(-z/2)`` times
-    ``value_at_0*M(alpha/2 + 1/4, 1/2, z) + slope_at_0*x*M(alpha/2 + 3/4, 3/2, z)`` (DLMF 12.7.12 and 12.7.13).
+    With ``z = x^2/2`` and Kummer's function ``M``, the solution is ``exp(-z/2)`` times
+    ``value_at_0*M(alpha/2 + 1/4, 1/2, z) + derivative_at_0*x*M(alpha/2 + 3/4, 3/2, z)`` (DLMF 12.7.12 and 12.7.13).
     """
     z = dd_mul_float(dd_mul(x, x), 0.5)
     half_alpha = dd_mul_float(alpha, 0.5)
     even_part = dd_mul(value_at_0, kummer_m_power_series(dd_add_float(half_alpha, 0.25), _ONE_HALF, z))
-    odd_part_over_x = dd_mul(slope_at_0, kummer_m_power_series(dd_add_float(half_alpha, 0.75), _THREE_HALVES, z))
+    odd_part_over_x = dd_mul(derivative_at_0, kummer_m_power_series(dd_add_float(half_alpha, 0.75), _THREE_HALVES, z))
     return dd_times_exp(dd_add(even_part, dd_mul(odd_part_over_x, x)), dd_mul_float(z, -0.5))
 
 
 @numba.njit
-def _u_value_and_slope_at_0(alpha: DoubleDouble) -> tuple[DoubleDouble, DoubleDouble]:
+def _u_value_and_derivative_at_0(alpha: DoubleDouble) -> tuple[DoubleDouble, DoubleDouble]:
     """Return ``U(alpha, 0)`` and ``U'(alpha, 0)``.
 
     They are ``sqrt(pi)*2^(-alpha/2 - 1/4)/Gamma(3/4 + alpha/2)`` (DLMF 12.2.6) and
@@ -175,20 +176,20 @@ def _u_value_and_slope_at_0(alpha: DoubleDouble) -> tuple[DoubleDouble, DoubleDo
     """
     half_alpha = dd_mul_float(alpha, 0.5)
     minus_half_alpha = dd_mul_float(alpha, -0.5)
-    value_without_prefactor = dd_mul(
+    value_over_sqrt_pi = dd_mul(
         dd_power(_TWO, dd_add_float(minus_half_alpha, -0.25)), dd_reciprocal_gamma(dd_add_float(half_alpha, 0.75))
     )
-    minus_slope_without_prefactor = dd_mul(
+    minus_derivative_over_sqrt_pi = dd_mul(
         dd_power(_TWO, dd_add_float(minus_half_alpha, 0.25)), dd_reciprocal_gamma(dd_add_float(half_alpha, 0.25))
     )
     return (
-        dd_mul(_SQRT_PI, value_without_prefactor),
-        dd_mul(DoubleDouble(-_SQRT_PI.hi, -_SQRT_PI.lo), minus_slope_without_prefactor),
+        dd_mul(_SQRT_PI, value_over_sqrt_pi),
+        dd_mul(DoubleDouble(-_SQRT_PI.hi, -_SQRT_PI.lo), minus_derivative_over_sqrt_pi),
     )
 
 
 @numba.njit
-def _v_value_and_slope_at_0(alpha: DoubleDouble) -> tuple[DoubleDouble, DoubleDouble]:
+def _v_value_and_derivative_at_0(alpha: DoubleDouble) -> tuple[DoubleDouble, DoubleDouble]:
     """Return ``V(alpha, 0)`` and ``V'(alpha, 0)``.
 
     They are ``pi*2^(alpha/2 + 1/4)/(Gamma(3/4 - alpha/2)^2*Gamma(1/4 + alpha/2))`` (DLMF 12.2.8) and
@@ -196,15 +197,17 @@ def _v_value_and_slope_at_0(alpha: DoubleDouble) -> tuple[DoubleDouble, DoubleDo
     """
     half_alpha = dd_mul_float(alpha, 0.5)
     minus_half_alpha = dd_mul_float(alpha, -0.5)
-    value_factor = dd_reciprocal_gamma(dd_add_float(minus_half_alpha, 0.75))
-    value_without_prefactor = dd_mul(
-        dd_mul(value_factor, value_factor), dd_reciprocal_gamma(dd_add_float(half_alpha, 0.25))
+    reciprocal_gamma_in_value = dd_reciprocal_gamma(dd_add_float(minus_half_alpha, 0.75))
+    gamma_part_of_value = dd_mul(
+        dd_mul(reciprocal_gamma_in_value, reciprocal_gamma_in_value),
+        dd_reciprocal_gamma(dd_add_float(half_alpha, 0.25)),
     )
-    slope_factor = dd_reciprocal_gamma(dd_add_float(minus_half_alpha, 0.25))
-    slope_without_prefactor = dd_mul(
-        dd_mul(slope_factor, slope_factor), dd_reciprocal_gamma(dd_add_float(half_alpha, 0.75))
+    reciprocal_gamma_in_derivative = dd_reciprocal_gamma(dd_add_float(minus_half_alpha, 0.25))
+    gamma_part_of_derivative = dd_mul(
+        dd_mul(reciprocal_gamma_in_derivative, reciprocal_gamma_in_derivative),
+        dd_reciprocal_gamma(dd_add_float(half_alpha, 0.75)),
     )
     return (
-        dd_mul(dd_mul(DD_PI, dd_power(_TWO, dd_add_float(half_alpha, 0.25))), value_without_prefactor),
-        dd_mul(dd_mul(DD_PI, dd_power(_TWO, dd_add_float(half_alpha, 0.75))), slope_without_prefactor),
+        dd_mul(dd_mul(DD_PI, dd_power(_TWO, dd_add_float(half_alpha, 0.25))), gamma_part_of_value),
+        dd_mul(dd_mul(DD_PI, dd_power(_TWO, dd_add_float(half_alpha, 0.75))), gamma_part_of_derivative),
     )

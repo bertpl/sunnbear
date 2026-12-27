@@ -76,7 +76,8 @@ def test_functions_agree_with_mpmath(regime):
     ],
 )
 def test_functions_next_to_a_zero(function, mpmath_function, order, approximate_zero):
-    """Next to a zero, the error of each function is at most the effect on it of a relative change of 1e-19 in `x`."""
+    """Next to a zero, the error of each function is at most the effect on the function of a relative change of
+    1e-19 in `x`."""
     with mpmath.workdps(_MPMATH_DIGITS):
         # --- arrange ------------------
         zero = mpmath.findroot(lambda t: mpmath_function(order, t), approximate_zero)
@@ -100,7 +101,7 @@ def test_functions_next_to_a_zero(function, mpmath_function, order, approximate_
         (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 3.0, -7.9),
         (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 3.0, -8.1),
         (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 3.0, -36.0),
-        # at a tiny order, a 2nd term next to exp(-x^2/4) grows on the left
+        # at a tiny order, the function is a term that does not grow on the left, plus a tiny multiple of one that does
         (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-450, -36.0),
         (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-450, 36.0),
         (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -(2.0**-450), -36.0),

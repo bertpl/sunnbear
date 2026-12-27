@@ -26,7 +26,7 @@ class TricomiFunctionU(Formula):
     ``U`` is Tricomi's confluent hypergeometric function: the solution of Kummer's equation
     ``x*y'' + (beta - x)*y' - alpha*y = 0`` that behaves as ``x^(-alpha)`` for a large x. It has a singularity at 0.
 
-    - ``alpha`` is the 1st parameter, which the literature calls ``a``:
+    - ``alpha`` is the 1st parameter, from -25 to 20, which the literature calls ``a``:
 
       - for ``alpha > 0``, the function falls everywhere, from plus infinity at 0 to a tail that falls slowly, as
         ``x^(-alpha)``;
@@ -34,11 +34,12 @@ class TricomiFunctionU(Formula):
 
       The values ``alpha = 0, -1, -2, ...`` are not valid: the function is a polynomial there, which has no singularity
       at 0.
-    - ``beta`` is the 2nd parameter, which the literature calls ``b``. The higher it is, the steeper the singularity: a
-      logarithm for ``beta = 1``, and the power ``x^(1 - beta)`` for ``beta > 1``.
+    - ``beta`` is the 2nd parameter, from 1 to 10, which the literature calls ``b``. The higher it is, the steeper the
+      singularity: a logarithm for ``beta = 1``, and the power ``x^(1 - beta)`` for ``beta > 1``.
 
-      A ``beta`` below 1 is not valid: it only gives a ``U`` whose 2nd parameter is above 1, times a power of x, because
-      ``U(alpha, beta, x) = x^(1 - beta)*U(alpha - beta + 1, 2 - beta, x)``.
+      A ``beta`` below 1 is not valid, because it adds no new functions:
+      ``U(alpha, beta, x) = x^(1 - beta)*U(alpha - beta + 1, 2 - beta, x)`` is a power of x times a ``U`` whose 2nd
+      parameter is above 1.
     - ``r`` is a root at ``c = 0``, so the level is the value of ``U`` there.
     - ``a`` is the lower bound of the interval, and so its distance from the singularity.
     - ``b`` is the upper bound of the interval.
@@ -242,9 +243,9 @@ class TricomiFunctionUPresentation(FormulaPresentation, formula=TricomiFunctionU
         r"$-25 \le \param{alpha} \le 20$ and $\param{beta} \le 10$, the range on which the computation of $U$ is "
         "verified",
         r"$\param{alpha}$ is not 0 or a negative integer, where $U$ is a polynomial, which has no singularity at 0",
-        r"$\param{beta} \ge 1$, because $U(\param{alpha}, \param{beta}, \x) = \x^{1 - \param{beta}} U(\param{alpha} - "
-        r"\param{beta} + 1, 2 - \param{beta}, \x)$, so a lower $\param{beta}$ only gives a $U$ whose second parameter "
-        r"is above 1, times a power of $\x$",
+        r"$\param{beta} \ge 1$, because a lower $\param{beta}$ adds no new functions: "
+        r"$U(\param{alpha}, \param{beta}, \x) = \x^{1 - \param{beta}} U(\param{alpha} - \param{beta} + 1, "
+        r"2 - \param{beta}, \x)$ is a power of $\x$ times a $U$ whose second parameter is above 1",
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the interval holds the root and not the singularity",
         r"$f$ has opposite signs at both bounds, for $\c = 0$",
     )

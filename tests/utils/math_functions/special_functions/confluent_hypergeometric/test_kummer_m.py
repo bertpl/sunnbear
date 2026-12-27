@@ -43,7 +43,9 @@ def test_dd_kummer_m_agrees_with_mpmath(regime):
                 two_sum(integer, rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-60.0, -20.0)),
             ]
         )
-        b = DoubleDouble(rng.choice([rng.randint(1, 80) / 4, rng.uniform(0.25, 20.0)]), 0.0)
+        b = DoubleDouble(
+            rng.choice([rng.randint(1, 80) / 4, rng.uniform(0.25, 20.0), 10.0 ** rng.uniform(-12.0, -0.6)]), 0.0
+        )
         x = lowest_x * (highest_x / lowest_x) ** rng.random()
         arguments.append((a, b, DoubleDouble(x, rng.uniform(-0.5, 0.5) * math.ulp(x))))
 
@@ -118,11 +120,14 @@ def test_dd_kummer_m_at_a_tiny_a(a, x):
 )
 def test_dd_kummer_m_at_special_values(a, b, x, expected):
     """`dd_kummer_m` is 1 at ``x = 0``, and equals a polynomial or an elementary function at some whole parameters."""
+    # --- act --------------------------
     result = dd_kummer_m(DoubleDouble(a, 0.0), DoubleDouble(b, 0.0), DoubleDouble(x, 0.0))
+
+    # --- assert -----------------------
     assert result.hi == pytest.approx(expected, rel=1e-15, abs=0.0)
 
 
 @pytest.mark.parametrize("a, x", [(0.5, 730.0), (0.5, 1e4), (math.nan, 1.0), (math.nan, 30.0)])
 def test_dd_kummer_m_is_not_finite_at_an_overflow_or_a_nan(a, x):
-    """`dd_kummer_m` is not finite where ``M(a, b, x)`` overflows float64, by either method, and for a NaN."""
+    """`dd_kummer_m` is not finite where ``M(a, b, x)`` overflows float64, in either regime, and for a NaN."""
     assert not math.isfinite(dd_kummer_m(DoubleDouble(a, 0.0), DoubleDouble(2.0, 0.0), DoubleDouble(x, 0.0)).hi)

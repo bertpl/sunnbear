@@ -90,9 +90,12 @@ def test_dd_tricomi_u_at_a_tiny_a(a, b, x):
     """At a tiny `a`, `dd_tricomi_u` is accurate, although Miller's recurrence divides by `a`, and by its square for a
     `b` of 1.
 
-    ``U(a, b, x)`` is 1 to about 135 digits, except where ``x^(1 - b)`` is large.
+    At these arguments, ``U(a, b, x)`` agrees with 1 in about its first 135 digits.
     """
+    # --- act --------------------------
     result = dd_tricomi_u(DoubleDouble(a, 0.0), DoubleDouble(b, 0.0), DoubleDouble(x, 0.0))
+
+    # --- assert -----------------------
     assert abs(to_mpmath(result) - 1) <= 1e-22
 
 
@@ -113,7 +116,10 @@ def test_dd_tricomi_u_at_a_tiny_a(a, b, x):
 def test_dd_tricomi_u_where_it_is_a_polynomial(a, b, x, expected):
     """Where `a` or ``a - b + 1`` is 0, -1, -2, ..., `dd_tricomi_u` is a polynomial, or such a polynomial
     times a power of `x`."""
+    # --- act --------------------------
     result = dd_tricomi_u(DoubleDouble(a, 0.0), DoubleDouble(b, 0.0), DoubleDouble(x, 0.0))
+
+    # --- assert -----------------------
     assert result.hi == pytest.approx(expected, rel=1e-15, abs=0.0)
 
 
@@ -122,9 +128,12 @@ def test_dd_tricomi_u_is_not_finite_at_an_overflow():
     assert not math.isfinite(dd_tricomi_u(DoubleDouble(0.3, 0.0), DoubleDouble(9.5, 0.0), DoubleDouble(1e-40, 0.0)).hi)
 
 
-def test_euler_gamma_is_mpmath_value():
-    """`_EULER_GAMMA` is normalized, and within 2^-106 of mpmath's value, relatively."""
-    constant = tricomi_u_connection_formula._EULER_GAMMA
+def test_euler_mascheroni_is_mpmath_value():
+    """`_EULER_MASCHERONI` is normalized, and within 2^-106 of mpmath's value, relatively."""
+    # --- arrange ----------------------
+    constant = tricomi_u_connection_formula._EULER_MASCHERONI
+
+    # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
         assert abs(to_mpmath(constant) / mpmath.euler - 1) <= 2.0**-106
     assert constant.hi + constant.lo == constant.hi

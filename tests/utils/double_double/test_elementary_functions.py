@@ -38,11 +38,11 @@ def _random_positive_double_double(
 
 
 def _random_base_and_exponent(
-    rng: random.Random, *, lowest_log_of_power: float, highest_log_of_power: float
+    rng: random.Random, *, smallest_log_of_power: float, largest_log_of_power: float
 ) -> list[DoubleDouble]:
     """Return a random base above 0, and an exponent for which ``exponent*ln(base)`` lies in the given range."""
     base = _random_positive_double_double(rng, smallest_exponent=-900, largest_exponent=900)
-    exponent = rng.uniform(lowest_log_of_power, highest_log_of_power) / math.log(base.hi)
+    exponent = rng.uniform(smallest_log_of_power, largest_log_of_power) / math.log(base.hi)
     exact_exponent = Fraction(exponent) * (1 + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -53)
     return [base, DoubleDouble.from_fraction(exact_exponent)]
 
@@ -75,10 +75,10 @@ _RANDOM_ARGUMENT_DRAWS = {
     ],
     "log next to 1": lambda rng: [_random_double_double_near(rng, Fraction(1), closest_distance_bits=100)],
     "power with a result from 1/e to e": lambda rng: _random_base_and_exponent(
-        rng, lowest_log_of_power=-1.0, highest_log_of_power=1.0
+        rng, smallest_log_of_power=-1.0, largest_log_of_power=1.0
     ),
     "power over its normal range": lambda rng: _random_base_and_exponent(
-        rng, lowest_log_of_power=-670.0, highest_log_of_power=709.0
+        rng, smallest_log_of_power=-670.0, largest_log_of_power=709.0
     ),
     "times_exp over its normal range": _random_factor_and_exponent,
     "sin_pi up to 2^40": lambda rng: [random_double_double(rng, smallest_exponent=-20, largest_exponent=40)],

@@ -72,8 +72,10 @@ def tricomi_u_by_miller_and_wronskian(a: DoubleDouble, b: DoubleDouble, x: Doubl
     start_n = int(_WRONSKIAN_START_N_TIMES_X / x.hi) + _MILLER_EXTRA_STEPS
     v_0, v_1, _ = _miller_recurrence_in_a(a, b, x, start_n)
     a_plus_1 = dd_add_float(a, 1.0)
-    weighted_r = dd_div(dd_div(v_1, v_0), a)  # (a - b + 1)*r
-    denominator = dd_sub(kummer_m_power_series(a_plus_1, b, x), dd_mul(weighted_r, kummer_m_power_series(a, b, x)))
+    a_minus_b_plus_1_times_r = dd_div(dd_div(v_1, v_0), a)
+    denominator = dd_sub(
+        kummer_m_power_series(a_plus_1, b, x), dd_mul(a_minus_b_plus_1_times_r, kummer_m_power_series(a, b, x))
+    )
     ratio_of_gammas = dd_div(dd_reciprocal_gamma(a_plus_1), dd_reciprocal_gamma(b))
     exponent = dd_add(dd_mul(dd_sub(_ONE, b), dd_log(x)), x)
     return dd_div(dd_times_exp(ratio_of_gammas, exponent), denominator)

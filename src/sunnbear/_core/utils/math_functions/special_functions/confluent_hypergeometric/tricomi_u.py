@@ -7,10 +7,11 @@ large ``x`` it is about ``x^(-a)``.
 
 - **polynomial,** where ``a`` or ``a - b + 1`` is 0, -1, -2, ...: ``U`` is then a polynomial, or a polynomial times
   ``x^(1 - b)``;
-- **expansion for a large argument** (DLMF 13.7.3), for ``x > 20``, where its series converges far enough;
+- **expansion for a large argument** (DLMF 13.7.3), for ``x > 20``, where the terms of its divergent series become small
+  enough before they start to grow;
 - **connection formula,** for ``x <= 1/2``, or ``x <= 10`` if ``a <= 0``: ``U`` as a combination of 2 power series;
-- **Miller's recurrence with Temme's sum,** otherwise if ``a <= 0``;
-- **Miller's recurrence with a Wronskian,** otherwise.
+- **Miller's recurrence with Temme's sum,** for every other ``x`` if ``a <= 0``;
+- **Miller's recurrence with a Wronskian,** for every other ``x`` if ``a > 0``.
 
 The module `tricomi_u_miller_recurrence` explains Miller's recurrence, and how Temme's sum or a Wronskian completes it.
 
@@ -68,8 +69,8 @@ def dd_tricomi_u(a: DoubleDouble, b: DoubleDouble, x: DoubleDouble) -> DoubleDou
         polynomial = _tricomi_u_polynomial(int(-a_minus_b_plus_1.hi), dd_add_float(one_minus_b, 1.0), x)
         return dd_mul(polynomial, dd_power(x, one_minus_b))
     if x.hi > _EXPANSION_MIN_X:
-        has_converged, series = hypergeometric_2f0_series(a, a_minus_b_plus_1, dd_div(DoubleDouble(-1.0, 0.0), x))
-        if has_converged:
+        is_converged, series = hypergeometric_2f0_series(a, a_minus_b_plus_1, dd_div(DoubleDouble(-1.0, 0.0), x))
+        if is_converged:
             return dd_mul(series, dd_power(x, DoubleDouble(-a.hi, -a.lo)))
     # --- a small or moderate x ------------------
     if a.hi <= 0.0:

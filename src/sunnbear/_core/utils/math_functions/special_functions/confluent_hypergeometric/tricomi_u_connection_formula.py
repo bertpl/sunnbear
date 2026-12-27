@@ -1,8 +1,8 @@
 """This module holds Tricomi's function ``U(a, b, x)`` for a small ``x``, as a combination of 2 power series.
 
 - For a ``b`` that is no integer, ``U`` is a sum of 2 values of Kummer's function ``M`` (DLMF 13.2.42).
-- For an integer ``b``, the 2 terms of that formula are infinite, and ``U`` is their limit, which contains ``ln(x)`` and
-  the digamma function (DLMF 13.2.9).
+- For an integer ``b``, the 2 terms of that formula are infinite, and ``U`` is the limit of their sum, which contains
+  ``ln(x)`` and the digamma function ``psi`` (DLMF 13.2.9).
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/13).
 """
@@ -28,9 +28,9 @@ from sunnbear._core.utils.math_functions.special_functions.gamma import dd_digam
 from .series import POWER_SERIES_TOLERANCE, kummer_m_power_series
 
 _ONE = DoubleDouble(1.0, 0.0)
-# `_EULER_GAMMA` holds Euler's constant, which is -psi(1), to a relative error of about 2^-106; mpmath computed it at 50
-# digits.
-_EULER_GAMMA = DoubleDouble(0.5772156649015329, -4.942915152430645e-18)
+# `_EULER_MASCHERONI` holds Euler's constant, which is -psi(1), to a relative error of about 2^-106; mpmath computed it
+# at 50 digits.
+_EULER_MASCHERONI = DoubleDouble(0.5772156649015329, -4.942915152430645e-18)
 
 
 @numba.njit
@@ -87,15 +87,15 @@ def _logarithmic_part_of_tricomi_u(a: DoubleDouble, n: int, x: DoubleDouble) -> 
     """
     # --- B_0 ------------------------------------
     # psi(1 + n) = -gamma + 1 + 1/2 + ... + 1/n
-    log_and_digamma_sum = dd_add(dd_add(dd_log(x), dd_digamma(a)), dd_mul_float(_EULER_GAMMA, 2.0))
+    log_and_digamma_sum = dd_add(dd_add(dd_log(x), dd_digamma(a)), dd_mul_float(_EULER_MASCHERONI, 2.0))
     for j in range(1, n + 1):
         log_and_digamma_sum = dd_sub(log_and_digamma_sum, dd_div_float(_ONE, float(j)))
     # --- the series -----------------------------
     coefficient = _ONE
     total = log_and_digamma_sum
     k = 0
-    has_converged = False
-    while not has_converged:
+    is_converged = False
+    while not is_converged:
         a_plus_k = dd_add_float(a, float(k))
         coefficient = dd_mul(coefficient, dd_div_float(dd_mul(a_plus_k, x), (n + 1.0 + k) * (k + 1.0)))
         log_and_digamma_sum = dd_add(log_and_digamma_sum, dd_div(_ONE, a_plus_k))
@@ -107,7 +107,7 @@ def _logarithmic_part_of_tricomi_u(a: DoubleDouble, n: int, x: DoubleDouble) -> 
         # the terms stay small only once a + k no longer changes sign and x^k/k! no longer grows
         is_past_growth = a.hi + k > 0.0 and n + k > x.hi
         # the negated comparison also ends the loop at NaN
-        has_converged = is_past_growth and not abs(term.hi) > POWER_SERIES_TOLERANCE * abs(total.hi)
+        is_converged = is_past_growth and not abs(term.hi) > POWER_SERIES_TOLERANCE * abs(total.hi)
     # --- the factor before the sum --------------
     factor = dd_reciprocal_gamma(dd_add_float(a, -float(n)))
     for j in range(2, n + 1):

@@ -15,7 +15,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, dd_kummer_m
 
-# `dd_kummer_m` is verified for ``alpha`` from `_LOWEST_ALPHA` to `_HIGHEST_ALPHA` and ``beta`` up to `_HIGHEST_BETA`.
+# `dd_kummer_m` is verified for ``alpha`` from `_LOWEST_ALPHA` to `_HIGHEST_ALPHA`, and for ``beta`` from 1e-12 to
+# `_HIGHEST_BETA`.
 _LOWEST_ALPHA = -25.0
 _HIGHEST_ALPHA = 20.0
 _HIGHEST_BETA = 20.0
@@ -32,7 +33,8 @@ class KummerFunctionM(Formula):
 
         M(alpha, beta, x) = 1 + alpha/beta*x + alpha*(alpha + 1)/(beta*(beta + 1))*x^2/2! + ...
 
-    - ``alpha`` is the 1st parameter, which the literature calls ``a``. It decides the shape of the function:
+    - ``alpha`` is the 1st parameter, from -25 to 20, which the literature calls ``a``. It decides the shape of the
+      function:
 
       - for ``alpha < 0``, the function has ``ceil(-alpha)`` zeros, all at a positive x, and then grows in size as
         ``exp(x)*x^(alpha - beta)``;
@@ -41,8 +43,8 @@ class KummerFunctionM(Formula):
 
       The values ``alpha = 0, -1, -2, ...`` are not valid: the function is a polynomial there, which does not grow like
       an exponential.
-    - ``beta`` is the 2nd parameter, which the literature calls ``b``. It is positive.
-    - ``d`` is the level. If ``d = 0``, the roots are the zeros of ``M``.
+    - ``beta`` is the 2nd parameter, which the literature calls ``b``. It is above 0 and at most 20.
+    - ``d`` is the level, of at least 0. If ``d = 0``, the roots are the zeros of ``M``.
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds.
@@ -268,8 +270,8 @@ class KummerFunctionMPresentation(FormulaPresentation, formula=KummerFunctionM):
         r"more correct digits than a float holds, so that $f$ is not 0 on a band around a root.",
     )
     param_conditions = (
-        r"$-25 \le \param{alpha} \le 20$ and $0 < \param{beta} \le 20$, the range on which the computation of $M$ is "
-        "verified",
+        r"$-25 \le \param{alpha} \le 20$ and $0 < \param{beta} \le 20$; the computation of $M$ is verified on this "
+        r"range, for $\param{beta} \ge 10^{-12}$",
         r"$\param{alpha}$ is not 0 or a negative integer, where $M$ is a polynomial, which does not grow like an "
         "exponential",
         r"$\param{d} \ge 0$",
