@@ -1,7 +1,6 @@
 """This module holds the Airy functions ``Ai`` and ``Bi`` with their derivatives.
 
-It also holds the difference of 2 values of each of these 4 functions, and ``Ai`` and ``Bi`` at ``r + offset`` without
-rounding the sum to a float64.
+It also holds the difference of 2 values of each of these 4 functions.
 """
 
 import math
@@ -14,7 +13,7 @@ from .airy_large_arguments import (
     airy_functions_and_derivatives_on_waves,
 )
 from .maclaurin_series import airy_functions_and_derivatives_by_maclaurin_series
-from .taylor_series import differences_by_taylor_series_or_subtraction, value_of_sum_by_taylor_series_or_directly
+from .taylor_series import differences_by_taylor_series_or_subtraction
 
 # A public function of this package returns NaN where it would evaluate Ai, Bi or one of their derivatives left of
 # `LOWEST_AIRY_X`. At this x, the phase of the waves changes by about 0.2 between 2 neighboring floats, and further
@@ -65,7 +64,7 @@ def airy_bi_and_derivative(x: float) -> tuple[float, float]:
 
 
 # ==================================================================================================
-#  Differences, and values of a sum
+#  Differences
 # ==================================================================================================
 @numba.njit
 def airy_ai_difference(x: float, offset: float, r: float) -> float:
@@ -115,27 +114,3 @@ def airy_bi_derivative_difference(x: float, offset: float, r: float) -> float:
     ``r`` lies above about 104.4, because ``Bi'`` overflows float64 there.
     """
     return differences_by_taylor_series_or_subtraction(airy_bi_and_derivative, x, offset, r, ode_constant=0.0)[1]
-
-
-@numba.njit
-def airy_ai_of_sum(offset: float, r: float) -> float:
-    """Return ``Ai(r + offset)``; next to ``r``, the sum ``r + offset`` is not rounded to a float64.
-
-    With ``r`` the float64 nearest to a zero of ``Ai``, the result keeps its relative accuracy also where ``r + offset``
-    lies closer to the zero than the spacing of the floats there.
-
-    The result is NaN where ``r + offset`` lies below -1e10, and where ``offset`` or ``r`` is NaN.
-    """
-    return value_of_sum_by_taylor_series_or_directly(airy_ai_and_derivative, offset, r, ode_constant=0.0)
-
-
-@numba.njit
-def airy_bi_of_sum(offset: float, r: float) -> float:
-    """Return ``Bi(r + offset)``; next to ``r``, the sum ``r + offset`` is not rounded to a float64.
-
-    With ``r`` the float64 nearest to a zero of ``Bi``, the result keeps its relative accuracy also where ``r + offset``
-    lies closer to the zero than the spacing of the floats there.
-
-    The result is NaN where ``r + offset`` lies below -1e10, and where ``offset`` or ``r`` is NaN.
-    """
-    return value_of_sum_by_taylor_series_or_directly(airy_bi_and_derivative, offset, r, ode_constant=0.0)

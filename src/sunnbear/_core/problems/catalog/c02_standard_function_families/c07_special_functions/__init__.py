@@ -60,9 +60,9 @@ These formulas shift x, and their level is not set by a root ``r``:
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
-The formulas of the derivatives of the Airy functions and of the Scorer function Gi shift x too. Some of their recipes
-subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. In both cases, the interval can hold
-many roots.
+The formulas of the Airy functions, of their derivatives and of the Scorer function Gi shift x too. Some of their
+recipes subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. The interval can hold many
+roots, except for Bi with a level, which has 1 root.
 
 Other formulas shift x, or stretch it about a point that stays in place:
 

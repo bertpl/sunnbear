@@ -112,6 +112,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
 # - `ExponentialIntegralEn` (2.7.3.5) keeps the 75 of 90 tuples of order 1 whose lower bound lies below the root, and
 #   every tuple of its other recipes: 90, 100 and 120. The last 2 recipes share 2 tuples, at ``r = 8``.
+# - `AiryFunctionAi` (2.7.5.1) and `AiryFunctionBi` (2.7.5.2) keep every tuple without a level. Of the tuples with a
+#   level, they keep those whose level's root lies inside the interval and, for Ai, whose lower bound lies above the
+#   level: every tuple next to the last crest of Ai, 99 of 100 on its tail and 78 of 80 across its waves; and 96 and 98
+#   of 180 on the growth of Bi.
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
@@ -303,8 +307,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 4, 3), 70 + 200, id="imaginary_error_function"),
     pytest.param((2, 7, 4, 4), 44 + 28 + 110, id="dawson_function"),
     pytest.param((2, 7, 4, 5), 110 + 95 + 110, id="error_function"),
-    pytest.param((2, 7, 5, 1), 24 + 68 + 112, id="airy_function_ai"),
-    pytest.param((2, 7, 5, 2), 24 + 85 + 212, id="airy_function_bi"),
+    pytest.param((2, 7, 5, 1), 33 + 70 + 55 + 99 + 78, id="airy_function_ai"),
+    pytest.param((2, 7, 5, 2), 33 + 70 + 96 + 98, id="airy_function_bi"),
     pytest.param((2, 7, 5, 3), 33 + 110 + 60 + 119 + 130, id="derivative_of_the_airy_function_ai"),
     pytest.param((2, 7, 5, 4), 33 + 90 + 70 + 81 + 108, id="derivative_of_the_airy_function_bi"),
     pytest.param((2, 7, 5, 5), 41 + 110 + 60 + 82 + 87, id="scorer_function_gi"),
