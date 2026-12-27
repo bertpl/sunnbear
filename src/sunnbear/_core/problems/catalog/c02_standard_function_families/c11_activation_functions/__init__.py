@@ -21,12 +21,14 @@ The other formulas have other parameters:
 
 - `LeakyReLU` is 2 straight lines that always meet at the root, on the fixed interval ``[-1, 1]``.
 - `LogisticSigmoid` is ``A(x - c) - A(r)``: ``r`` is the root at ``c = 0``, and the bounds are given by their distances
-  from it. It computes the difference without cancellation too.
-- `ReLU` is ``A(x - c) - d``: the level ``d`` puts the root on the line, because ReLU itself is exactly 0 on its whole
-  flat part.
+  from it. `LogisticSigmoid` computes the difference without cancellation too.
+- `ReLU` is ``A(x - c) - d``: the level ``d`` puts the root on the rising line right of the bend, because ReLU itself is
+  exactly 0 everywhere left of the bend.
 
-The tails of the activations differ: softsign has algebraic ones, `LeakyReLU` and `ReLU` have none, because each is a
-straight line on both sides of its bend, and the others have exponential or Gaussian ones.
+The activations have exponential or Gaussian tails, with these exceptions:
+
+- Softsign has algebraic tails.
+- `LeakyReLU` and `ReLU` have no tails, because each is a straight line on both sides of its bend.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

@@ -25,20 +25,23 @@ class SawtoothWaveFourierPartialSum(Formula):
     The wave has period 1: it falls from 1 to -1 along the line ``1 - 2*y`` on ``(0, 1)``, and jumps back up at each
     integer.
 
-    ``S`` has a climb in place of each jump, with slope ``4*n`` at its center, the integer. With many terms, ``S``
-    overshoots the wave by about 9 % of the jump on both sides of a climb, and ripples along the falling lines (the
-    Gibbs phenomenon).
+    ``S`` has a climb in place of each jump. The center of the climb lies at the integer, where the slope of ``S`` is
+    ``4*n``. With many terms, ``S`` overshoots the wave by about 9 % of the jump on both sides of a climb, and has
+    ripples along the falling lines (the Gibbs phenomenon).
 
     - ``n`` is the number of terms, an integer of at least 1. Each evaluation computes that many sines.
     - ``m`` is the number of climbs after the one at 0, an integer of at least 0.
     - ``d`` is the level, at least 0. ``S`` is odd, so a negative level would give the same curves, turned by 180
       degrees.
     - ``d2`` is the distance from -1/2 to the lower bound, and from the upper bound to ``m + 1/2``. It lies between 0
-      and 1. Above 1/2, the interval starts after the climb at 0 and ends before the one at ``m``.
+      and 1, and below 1/2 for ``m = 0``. Above 1/2, the interval starts after the climb at 0 and ends before the one at
+      ``m``.
 
     At ``d = 0``, the roots are the multiples of 1/2: the center of each climb, and the half-integer on each falling
-    line. At a half-integer, the slope of ``S`` is -4 for an odd ``n``. For an even ``n``, the first 2 derivatives of
-    ``S`` are 0 there, so the root is a triple root.
+    line.
+
+    At a half-integer, the slope of ``S`` is -4 for an odd ``n``. For an even ``n``, the first 2 derivatives of ``S``
+    are 0 there, so the root is a triple root.
 
     A level above 0 crosses each climb and each falling line of the interval at least once, and can cross the ripples
     more often.
@@ -64,7 +67,7 @@ class SawtoothWaveFourierPartialSum(Formula):
         return (-0.5 + d2, m + 0.5 - d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: 1 climb with the root at or above its center, many climbs, and 1 falling line.
+        """Return 5 recipes: 2 with 1 climb, 1 with many climbs, and 2 with 1 falling line.
 
         - 1 climb with the root at its center: ``m = 0`` and ``d = 0``, with ``n`` from 1 to 2^12 and ``d2`` from 2^-20
           to 1/4.
@@ -81,13 +84,13 @@ class SawtoothWaveFourierPartialSum(Formula):
         n_axis = ParamAxis("n", 0.0, 12.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         no_further_climb_axis = ParamAxis("m", 0.0, 0.0, 1.0)
         one_further_climb_axis = ParamAxis("m", 1.0, 1.0, 1.0)
-        level_0_axis = ParamAxis("d", 0.0, 0.0, 1.0)
+        zero_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         return (
             ParamSubsetGrid(
                 axes=(
                     n_axis,
                     no_further_climb_axis,
-                    level_0_axis,
+                    zero_level_axis,
                     ParamAxis("d2", -20.0, -2.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=110,
@@ -136,7 +139,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                 axes=(
                     ParamAxis("n", 1.0, 12.0, 1.0, ParamNotation.POW2),
                     one_further_climb_axis,
-                    level_0_axis,
+                    zero_level_axis,
                     ParamAxis("d2", 0.51, 0.95, 0.01),
                 ),
                 n_tuples=50,
@@ -216,39 +219,41 @@ def _fourier_partial_sum(x: float, c: float, n: int) -> float:
     """Return ``S(x - c)``, the sum of the sawtooth wave's first ``n`` Fourier terms.
 
     ``S`` is 0 at every multiple of 1/2. The function computes the sines from the offset of ``x - c`` from the nearest
-    of these zeros, so that they keep full precision next to it.
+    of these zeros, so that the sines keep full precision next to that zero.
     """
     nearest_zero = 0.5 * math.floor(2.0 * (x - c) + 0.5)
     angle = 2.0 * math.pi * offset_from_root(x, c, nearest_zero)
     if nearest_zero == math.floor(nearest_zero):
-        total = _sum_of_sines(angle, n, base=1.0)
+        # Next to an integer, all sines have the same sign, so the sum does not cancel.
+        total = _sum_of_sines(angle, n, sign_ratio=1.0)
     elif abs(n * angle) > 3.0:
         # At the offset v from a half-integer, the k-th sine is (-1)^k*sin(2*pi*k*v). This far from the half-integer,
         # the sum is about as large as its first term, so it loses little precision.
-        total = _sum_of_sines(angle, n, base=-1.0)
+        total = _sum_of_sines(angle, n, sign_ratio=-1.0)
     else:
-        total = _sum_of_alternating_sines_next_to_0(angle, n)
+        total = _sum_of_alternating_sines_at_small_angle(angle, n)
     return 2.0 / math.pi * total
 
 
 @numba.njit
-def _sum_of_sines(angle: float, n: int, base: float) -> float:
-    """Return ``sum(k = 1 … n) base^k*sin(k*angle)/k``, where ``base`` is 1 or -1."""
+def _sum_of_sines(angle: float, n: int, sign_ratio: float) -> float:
+    """Return ``sum(k = 1 … n) sign_ratio^k*sin(k*angle)/k``, where ``sign_ratio`` is 1 or -1."""
     total = 0.0
     sign = 1.0
     for k in range(1, n + 1):
-        sign *= base
+        sign *= sign_ratio
         total += sign * math.sin(k * angle) / k
     return total
 
 
 @numba.njit
-def _sum_of_alternating_sines_next_to_0(angle: float, n: int) -> float:
+def _sum_of_alternating_sines_at_small_angle(angle: float, n: int) -> float:
     """Return ``sum(k = 1 … n) (-1)^k*sin(k*angle)/k`` without cancellation next to ``angle = 0``.
 
     The linear part of the k-th term is ``(-1)^k*angle``. For an even ``n``, these parts add up to 0, and next to
-    ``angle = 0``, their rounding errors would be far larger than the sum, which is of the order of ``angle^3``. The
-    function therefore sums the terms without their linear parts, and adds the sum of those parts.
+    ``angle = 0``, their rounding errors would be far larger than the sum, which is of the order of ``angle^3``.
+
+    The function therefore sums the terms without their linear parts, and adds the sum of those parts.
     """
     total = 0.0
     sign = 1.0
@@ -305,15 +310,17 @@ class SawtoothWaveFourierPartialSumPresentation(FormulaPresentation, formula=Saw
         r"repeats this with period 1. The factors $\frac{2}{\pi}$ and $2 \pi$ give the wave its height of 1 and its "
         r"period of 1.",
         r"$\fn{S}$ has a climb in place of each jump, with slope $4 \param{n}$ at its center. With many terms, "
-        r"$\fn{S}$ overshoots the wave by about 9 % of the jump on both sides of a climb, and ripples along the "
-        r"falling lines. This is called the Gibbs phenomenon.",
-        r"At $\param{d} = 0$, the function has a root at the center of each climb, and 1 halfway between 2 climbs. "
-        r"Halfway, its slope is $-4$ for an odd $\param{n}$. For an even $\param{n}$, its first 2 derivatives are 0 "
-        r"there, so that the root is a triple root, where the function is flat.",
+        r"$\fn{S}$ overshoots the wave by about 9 % of the jump on both sides of a climb, and has ripples along the "
+        r"falling lines. The overshoot and the ripples are called the Gibbs phenomenon.",
+        r"At $\param{d} = 0$, the function has a root at the center of each climb, and another root halfway between "
+        r"each climb and the next.",
+        r"At $\param{d} = 0$, the slope halfway between 2 climbs is $-4$ for an odd $\param{n}$. For an even "
+        r"$\param{n}$, the first 2 derivatives are 0 there, so that the root is a triple root, where the function is "
+        r"flat.",
         r"The formula computes the sines from the distance of $\x - \c$ to the nearest multiple of $\frac{1}{2}$, so "
-        r"that they keep full precision next to these roots. Next to a triple root, it also leaves out the linear part "
-        r"of each sine. These parts add up to 0 there, but their rounding errors would be larger than the function "
-        r"itself.",
+        r"that the sines keep full precision next to the roots at $\param{d} = 0$.",
+        r"Next to a triple root, the formula also leaves out the linear part of each sine. These parts add up to 0 "
+        r"there, but their rounding errors would be larger than the function itself.",
         r"The recipes stop at about $2^{12}$ terms, because each evaluation computes 1 sine per term.",
         every_root_moves_by_c_note(),
     )

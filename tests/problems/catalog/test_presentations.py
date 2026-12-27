@@ -415,8 +415,8 @@ def test_the_piecewise_constant_formulas_are_those_that_take_few_values_on_a_nar
     narrowest interval takes at most `_MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA` values at c = 0, so that
     `test_formula_applies_c_as_declared` skips no other formula.
 
-    On an extremely wide interval, a window that is 0 beyond its end would take few values as well, because nearly every
-    x-value lies beyond it.
+    On an extremely wide interval, the formula of a signal-processing window, which is constant beyond the window's end,
+    would take few values as well, because nearly every x-value lies beyond that end.
     """
     # --- act --------------------------
     piecewise_constant_formula_numbers = set()

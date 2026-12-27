@@ -39,8 +39,8 @@ _RELU_NUMBER = (2, 11, 9)
 
 
 def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
-    """`_MPMATH_ACTIVATIONS` and the 3 numbers below it name exactly the formulas of the category "Activation
-    functions"."""
+    """`_MPMATH_ACTIVATIONS`, `_LEAKY_RELU_NUMBER`, `_LOGISTIC_SIGMOID_NUMBER` and `_RELU_NUMBER` name exactly the
+    formulas of the category "Activation functions"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 11)
@@ -65,7 +65,8 @@ def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
 )
 @pytest.mark.parametrize("c", [0.05, -0.07])
 def test_formula_changes_sign_at_the_floats_next_to_its_root(formula_number, root_at_c_0_fun, c):
-    """Every candidate is nonzero, with opposite signs, at the 2 floats next to its root, and 0 at a root ``x = c``.
+    """Every candidate has opposite signs at the 2 floats next to its root, and is 0 at the root itself if that root is
+    ``x = c``.
 
     In the formulas of `_MPMATH_ACTIVATIONS`, subtracting ``A(-x0)`` from ``A(x - c - x0)`` would make the function
     exactly 0 on an interval around the root. The test leaves out ``c = 0``, where the floats next to a root ``x = c``
@@ -81,7 +82,8 @@ def test_formula_changes_sign_at_the_floats_next_to_its_root(formula_number, roo
         below = candidate.xc_fun(math.nextafter(root, -math.inf), c)
         above = candidate.xc_fun(math.nextafter(root, math.inf), c)
         assert below < 0.0 < above or above < 0.0 < below, candidate.id
-        if root_at_c_0 == 0.0:  # any other sum root_at_c_0 + c is rarely a float, so f is not 0 at the rounded root
+        # for any other root_at_c_0, the exact root is rarely a float, so f is not 0 at the rounded root
+        if root_at_c_0 == 0.0:
             assert candidate.xc_fun(root, c) == 0.0, candidate.id
 
 

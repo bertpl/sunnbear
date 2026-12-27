@@ -8,7 +8,7 @@ The steps and waves give behaviors absent from the other families:
 - a function that is exactly constant up to a kink, with a root extremely close to that kink;
 - a smooth step with a parameter that sets its steepness, up to a steepness at which float64 cannot tell it from a
   jump, with ripples, an overshoot or exactly constant plateaus beside it;
-- many steep climbs in 1 interval, joined by falling lines that can be flat at their roots.
+- many steep climbs in 1 interval, joined by falling lines, on which a root can be a triple root.
 
 A formula with a level ``d`` subtracts ``d`` from its function. The level sets:
 

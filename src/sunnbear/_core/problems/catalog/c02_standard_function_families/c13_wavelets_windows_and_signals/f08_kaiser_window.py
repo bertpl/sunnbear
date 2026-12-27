@@ -18,16 +18,19 @@ class KaiserWindow(Formula):
     """`KaiserWindow` is ``W(x - c) - d`` on ``[0, b]``, with the Kaiser window ``W`` of width 2.
 
     With ``u = x - c``, the window is ``I0(beta*sqrt(1 - u^2))/I0(beta)`` for ``abs(u) <= 1``, and exactly 0 beyond.
-    ``I0`` is the modified Bessel function of the 1st kind of order 0. The window is even, and falls from 1 at 0 to
-    ``1/I0(beta)`` at its end, where it jumps to 0. It is also called the I0-sinh window.
+    ``I0`` is the modified Bessel function of the 1st kind of order 0.
 
-    - ``beta`` is the shape, above 0. Close to 0, the window is nearly a rectangle. The larger ``beta`` is, the narrower
-      the hump and the lower the jump: for a large ``beta``, the window is close to the bell curve
+    The window is even, and falls from 1 at ``u = 0`` to ``1/I0(beta)`` at its end, where it jumps to 0. It is also
+    called the I0-sinh window.
+
+    - ``beta`` is the shape, above 0. For a ``beta`` close to 0, the window is nearly a rectangle. The larger ``beta``
+      is, the narrower the hump and the lower the jump: for a large ``beta``, the window is close to the bell curve
       ``exp(-beta*u^2/2)``.
     - ``d`` is the level, between 0 and 1. If it lies below ``1/I0(beta)``, f changes sign in the jump and is never
       exactly 0 there.
     - ``b`` is the upper bound of the interval, at least 1, where the window ends. The interval starts at 0, so it
-      leaves out the mirror image of the root.
+      leaves out the mirror image of the root. At ``b = 1``, a tuple is valid only when ``d`` lies above ``1/I0(beta)``,
+      because f must have opposite signs at the bounds.
 
     ``c`` shifts x, so the root at ``c = 0`` moves by ``c``.
 
@@ -50,11 +53,11 @@ class KaiserWindow(Formula):
             return -d
         else:
             # I0 itself overflows for a beta above about 714, so W is computed from exp(-z)*I0(z), which stays finite.
-            # W is then the ratio of 2 such values times exp(-beta*(1 - s)), with s = sqrt(1 - u^2). There, 1 - s is
-            # computed as u^2/(1 + s), which does not cancel next to the center of the window.
+            # W is then the ratio of 2 such values times exp(-beta*(1 - s)), with s = sqrt(1 - u^2). The code computes
+            # 1 - s as u^2/(1 + s), which does not cancel next to the center of the window.
             s = math.sqrt((1.0 - abs_u) * (1.0 + abs_u))
-            decay = math.exp(-beta * abs_u * abs_u / (1.0 + s))
-            return decay * bessel_i0_scaled(beta * s) / bessel_i0_scaled(beta) - d
+            exponential_factor = math.exp(-beta * abs_u * abs_u / (1.0 + s))
+            return exponential_factor * bessel_i0_scaled(beta * s) / bessel_i0_scaled(beta) - d
 
     def interval_bounds(self, beta: float, d: float, b: float) -> tuple[float, float]:
         """Return the interval ``[0, b]``."""
@@ -63,11 +66,10 @@ class KaiserWindow(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the flank of the hump, a low level on a narrow hump, and the jump.
 
-        - The flank: 130 triples of ``beta`` from 4 to 2^20, ``d`` from 0.05 to 0.95 and ``b`` from 1 to 2^30. At
-          ``beta = 2^20``, the hump falls to half its height at about 0.001.
-        - A low level: 130 triples of ``beta`` from 16 to 2^20, ``d`` from 2^-40 to 2^-5 and ``b`` from 1 to 2^30.
-        - The jump: 120 triples of ``beta`` from 2^-5 to 8, ``d`` from 2^-40 to 1/2 and ``b`` from 2 to 2^30. ``b``
-          starts at 2, because at ``b = 1`` no level inside the jump is valid.
+        - The flank: ``beta`` from 4 to 2^20, ``d`` from 0.05 to 0.95 and ``b`` from 1 to 2^30.
+        - A low level: ``beta`` from 16 to 2^20, ``d`` from 2^-40 to 2^-5 and ``b`` from 1 to 2^30.
+        - The jump: ``beta`` from 2^-5 to 8, ``d`` from 2^-40 to 1/2 and ``b`` from 2 to 2^30. ``b`` starts at 2,
+          because at ``b = 1`` no level inside the jump is valid.
         """
         return (
             ParamSubsetGrid(
@@ -173,8 +175,9 @@ class KaiserWindowPresentation(FormulaPresentation, formula=KaiserWindow):
     expression = r"\fn{W}(\x - \c) - \param{d}"
     interval = r"[0, \param{b}]"
     summary = (
-        "The Kaiser window of signal processing, minus a level. The window is a hump that ends with a jump, and "
-        "exactly 0 outside. The function changes sign once, on the flank of the hump or in the jump."
+        "The Kaiser window of signal processing, minus a level. The window is a hump that ends with a jump, and is "
+        "exactly 0 beyond the ends of the hump. The function changes sign once, on the flank of the hump or in the "
+        "jump."
     )
     notes = (
         (
@@ -190,14 +193,14 @@ class KaiserWindowPresentation(FormulaPresentation, formula=KaiserWindow):
             r"With $s = \sqrt{1 - \x^2}$, the window is computed as "
             r"$$e^{-\param{beta} (1 - s)} \cdot \frac{e^{-\param{beta} s} I_0(\param{beta} s)}"
             r"{e^{-\param{beta}} I_0(\param{beta})},$$ because $I_0(\param{beta})$ itself overflows for a "
-            r"$\param{beta}$ above about 714. $1 - s$ is computed as $\frac{\x^2}{1 + s}$, which keeps full precision "
-            r"next to the center of the window."
+            r"$\param{beta}$ above about 714. The factor $1 - s$ is computed as $\frac{\x^2}{1 + s}$, which keeps full "
+            r"precision next to the center of the window."
         ),
         r"The window is even, so the interval starts at 0 and leaves out the mirror image of the root.",
     )
     param_conditions = (
         r"$\param{beta} > 0$, because the window is a plain rectangle at $\param{beta} = 0$",
-        r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 outside",
+        r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 beyond its ends",
         r"$\param{b} \ge 1$, so that the interval reaches the end of the window",
         r"at $\param{b} = 1$, $\param{d} > \frac{1}{I_0(\param{beta})}$, so that $f$ has opposite signs at both bounds",
     )

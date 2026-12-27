@@ -176,8 +176,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `PulseWave` (2.12.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
 # - `SawtoothWaveFourierPartialSum` (2.12.8) keeps every tuple of its 2 recipes at the level 0. Of its other recipes, it
-#   keeps the tuples whose function has opposite signs at the 2 bounds: 104 of 130 with a root above the center of 1
-#   climb, 122 of 150 with many climbs, and 51 of 60 on 1 falling line.
+#   keeps the tuples whose function has opposite signs at the 2 bounds:
+#   - 104 of 130 with a root above the center of 1 climb;
+#   - 122 of 150 with many climbs;
+#   - 51 of 60 on 1 falling line.
 # - `DaubechiesD4ScalingFunction` (2.13.2) and `DaubechiesD4Wavelet` (2.13.3) keep the tuples whose level lies between
 #   the function's values at the 2 bounds:
 #   - the scaling function keeps 52 of the 54 tuples of its recipe for the rise to the peak, and all 130 of its recipe

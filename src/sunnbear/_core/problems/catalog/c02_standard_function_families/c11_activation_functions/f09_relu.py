@@ -19,8 +19,8 @@ class ReLU(Formula):
     ReLU, the rectified linear unit, is 0 left of its bend and a line right of it. It is exactly 0 on its whole flat
     part, so it has no isolated root of its own, and the level ``d`` gives it one.
 
-    - ``d`` is the level, and also the distance from the bend to the root.
-    - ``d1`` is the distance from the bend to the lower bound, at ``c = 0``: the length of the flat part.
+    - ``d`` is the level, between 0 and 1, and also the distance from the bend to the root.
+    - ``d1`` is the distance from the bend to the lower bound, at ``c = 0``: the length of the flat part. It is above 0.
 
     ``c`` shifts x, so the bend lies at ``x = c`` and the root at ``x = d + c``.
 
@@ -55,8 +55,8 @@ class ReLU(Formula):
 
         - Next to the bend: ``d`` from 2^-40 to 2^-5, with ``d1`` from 2^-10 to 2^30.
         - Further up the line: ``d`` from 0.05 to 0.95, with ``d1`` from 2^2 to 2^40. ``d1`` starts above 1, because
-          candidate validation rejects the function as linear where ``d`` is 0.25 or more and the flat part is no
-          longer than the line.
+          candidate validation rejects the function as linear where ``d`` is 0.25 or more and the flat part is at most
+          as long as the line.
         """
         return (
             ParamSubsetGrid(
@@ -92,7 +92,7 @@ class ReLU(Formula):
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=1.0, c=0.0, expected=0.75),
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=0.5, c=0.5, expected=-0.25),  # c moves the bend
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=0.75, c=0.5, expected=0.0),  # and the root
-        FormulaTestCase.invalid(params={"d": 0.0, "d1": 2.0}),  # the level of the flat part
+        FormulaTestCase.invalid(params={"d": 0.0, "d1": 2.0}),  # f would be 0 on the whole flat part
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 2.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"d": 0.25, "d1": 0.0}),
         FormulaTestCase.interval_bounds(params={"d": 0.25, "d1": 2.0}, expected=(-2.0, 1.0)),
@@ -123,7 +123,7 @@ class ReLUPresentation(FormulaPresentation, formula=ReLU):
     )
     notes = (
         r"ReLU itself, $\max(\x, 0)$, has no isolated root, because it is exactly 0 everywhere left of its bend. "
-        r"The level $\param{d}$ gives it one.",
+        r"The level $\param{d}$ gives it an isolated root.",
         root_moves_by_c_note(r"\param{d}"),
         offset_from_root_note(r"\param{d}"),
         r"Right of the bend, where $\x > \c$, $f$ is computed as $\Delta$. Left of the bend, it is exactly "

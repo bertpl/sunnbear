@@ -25,9 +25,14 @@ class LogisticSigmoid(Formula):
     The logistic sigmoid, also known as the logistic growth curve, rises from 0 to 1 and gets extremely flat on both
     sides. It has no root of its own, so the formula subtracts its value at the root.
 
-    - ``r`` is the root at ``c = 0``: 0 is the center of the rise, and the further below 0, the further out on the flat
-      left tail.
-    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
+    - ``r`` is the root at ``c = 0``. At ``r = 0``, the root lies at the center of the rise; the lower ``r`` is, the
+      further out the root lies on the flat left tail.
+
+      - ``r`` is at most 0, because a positive ``r`` would give the same curves, turned by 180 degrees.
+      - ``r`` is at least -300, because some solvers square f, which is about ``-exp(r)`` far left of a root on the
+        tail.
+
+    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound, both above 0.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -51,7 +56,7 @@ class LogisticSigmoid(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: the center of the rise, and 2 on the left tail, with a narrow and a wide left side.
+        """Return 3 recipes: 1 with the root at the center of the rise, and 2 with the root on the left tail.
 
         - The center: ``r = 0``, with ``d1`` from 2^-2 to 2^10 and ``d2`` from 2^11 to 2^40.
         - The left tail, next to the lower bound: ``r`` from -2 to -2^8, with ``d1`` from 2^-2 to 2^4 and ``d2`` from
@@ -59,7 +64,7 @@ class LogisticSigmoid(Formula):
         - The left tail, with a wide interval left of the root: ``r`` from -2 to -2^8, with ``d1`` from 2^10 to 2^40 and
           ``d2`` from 2^-2 to 2^40.
         """
-        r_axis_on_left_tail = ParamAxis("r", 1.0, 8.0, 0.25, ParamNotation.NEG_POW2)
+        left_tail_r_axis = ParamAxis("r", 1.0, 8.0, 0.25, ParamNotation.NEG_POW2)
         return (
             ParamSubsetGrid(
                 axes=(
@@ -75,7 +80,7 @@ class LogisticSigmoid(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    r_axis_on_left_tail,
+                    left_tail_r_axis,
                     ParamAxis("d1", -2.0, 4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 10.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -87,7 +92,7 @@ class LogisticSigmoid(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    r_axis_on_left_tail,
+                    left_tail_r_axis,
                     ParamAxis("d1", 10.0, 40.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -2.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -167,7 +172,7 @@ class LogisticSigmoidPresentation(FormulaPresentation, formula=LogisticSigmoid):
     )
     param_conditions = (
         r"$\param{r} \ge -300$, because some solvers square the function's values: at $\param{r} = -300$, $f$ is about "
-        r"$-10^{-130}$ far left of the root, and the square of that does not underflow",
+        r"$-10^{-130}$ far left of the root, and the square of that value does not underflow",
         r"$\param{r} \le 0$, because a positive $\param{r}$ would give the same curves, turned by 180 degrees",
         r"$\param{d1} > 0$ and $\param{d2} > 0$, so that the root lies inside the interval",
     )

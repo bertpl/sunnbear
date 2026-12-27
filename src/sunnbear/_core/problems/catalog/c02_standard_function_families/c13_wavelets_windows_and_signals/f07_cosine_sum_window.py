@@ -1,4 +1,4 @@
-"""This formula is a cosine-sum window minus a level, ``W(x - c) - d``, for 8 windows of signal processing."""
+"""This formula is a cosine-sum window minus a level, ``W(x - c) - d``, for several windows of signal processing."""
 
 import math
 
@@ -25,8 +25,8 @@ _COEFFICIENTS_PER_WINDOW = (
     (0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368),  # 8: flat top
 )
 # `_VALUE_AT_ENDS_PER_WINDOW` holds each window's value at its ends, x = -1/2 and x = 1/2, which is
-# w0 - w1 + w2 - w3 + w4. The values come from exact decimal arithmetic: in float64, the sum of windows 2 and 3 is about
-# -2e-17, where those windows end at exactly 0.
+# w0 - w1 + w2 - w3 + w4. The values come from exact decimal arithmetic: in float64, the sum is about -2e-17 for windows
+# 2 and 3, which end at exactly 0.
 _VALUE_AT_ENDS_PER_WINDOW = (0.0, 0.0, 0.0, 6e-5, 3.628e-4, 128.0 / 18608.0, 0.08, -4.21051e-4)
 
 
@@ -34,8 +34,8 @@ class CosineSumWindow(Formula):
     """`CosineSumWindow` is ``W(x - c) - d`` on ``[0, b]``, with 1 of 8 named windows ``W`` of width 1.
 
     With ``u = x - c``, the window is ``w0 + w1*cos(2*pi*u) + w2*cos(4*pi*u) + w3*cos(6*pi*u) + w4*cos(8*pi*u)`` for
-    ``abs(u) <= 1/2``, and exactly 0 beyond. It is even, and falls from a height of 1 at 0. The more cosines a window
-    has, the narrower its hump is.
+    ``abs(u) <= 1/2``, and exactly 0 beyond. It is even, and falls on both sides from its height of 1 at ``u = 0``. The
+    more cosines a window has, the narrower its hump is.
 
     - ``window`` picks the window, and with it ``w0`` to ``w4``. The windows differ most in how they end:
 
@@ -47,7 +47,8 @@ class CosineSumWindow(Formula):
     - ``d`` is the level, between 0 and 1. If it lies below the height at which the window ends, f changes sign in the
       jump and is never exactly 0 there.
     - ``b`` is the upper bound of the interval, at least 1/2, where the window ends. The interval starts at 0, so it
-      leaves out the mirror image of the root.
+      leaves out the mirror image of the root. At ``b = 1/2``, a tuple is valid only when ``d`` lies above the height at
+      which the window ends, because f must have opposite signs at the bounds.
 
     ``c`` shifts x, so the root at ``c = 0`` moves by ``c``.
 
@@ -94,13 +95,11 @@ class CosineSumWindow(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: the flank of every window, and a low level for each of the 3 ways in which a window ends.
 
-        - The flank: 150 triples of all 8 windows, ``d`` from 0.05 to 0.95 and ``b`` from 1/2 to 2^30.
-        - The foot of windows 1 to 3, which end at 0: 130 triples with ``d`` from 2^-40 to 2^-5 and ``b`` from 1/2 to
-          2^30.
-        - The jump at the end of windows 4 to 7: 130 triples with ``d`` from 2^-40 to 2^-5 and ``b`` from 1 to 2^30.
-          ``b`` starts at 1, because at ``b = 1/2`` no level inside the jump is valid.
-        - Window 8, which crosses every level before its end: 75 pairs of ``d`` from 2^-40 to 2^-5 and ``b`` from 1/2 to
-          2^30.
+        - The flank: every window, with ``d`` from 0.05 to 0.95 and ``b`` from 1/2 to 2^30.
+        - The foot of windows 1 to 3, which end at 0: ``d`` from 2^-40 to 2^-5 and ``b`` from 1/2 to 2^30.
+        - The jump at the end of windows 4 to 7: ``d`` from 2^-40 to 2^-5 and ``b`` from 1 to 2^30. ``b`` starts at 1,
+          because at ``b = 1/2`` no level inside the jump is valid.
+        - Window 8, which crosses every level before its end: ``d`` from 2^-40 to 2^-5 and ``b`` from 1/2 to 2^30.
         """
         return (
             ParamSubsetGrid(
@@ -155,8 +154,8 @@ class CosineSumWindow(Formula):
 
     def is_param_tuple_valid(self, window: float, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_window = 1.0 <= window <= len(_COEFFICIENTS_PER_WINDOW) and window == math.floor(window)
-        if is_window and 0.0 < d < 1.0 and b >= 0.5:
+        is_window_number_valid = 1.0 <= window <= len(_COEFFICIENTS_PER_WINDOW) and window == math.floor(window)
+        if is_window_number_valid and 0.0 < d < 1.0 and b >= 0.5:
             return self._has_opposite_signs_at_bounds(window, d, b)
         else:
             return False
@@ -219,8 +218,9 @@ class CosineSumWindowPresentation(FormulaPresentation, formula=CosineSumWindow):
     expression = r"\fn{W}(\x - \c) - \param{d}"
     interval = r"[0, \param{b}]"
     summary = (
-        "A window of signal processing, minus a level. The window is a hump made of cosines, and exactly 0 outside. "
-        "The function changes sign once, on the flank of the hump or in the jump at its end."
+        "A window of signal processing, minus a level. The window is a hump, computed as a sum of cosines, and is "
+        "exactly 0 beyond the ends of the hump. The function changes sign once, on the flank of the hump or in the "
+        "jump at its end."
     )
     notes = (
         (
@@ -242,8 +242,11 @@ class CosineSumWindowPresentation(FormulaPresentation, formula=CosineSumWindow):
         r"$\c$ shifts the curve along the x-axis, so the root moves by $\c$ and stays at the same point of the curve.",
         (
             r"Windows 4 to 7 end with a jump, from the height in the table to 0. If the level lies below that height, "
-            r"the function changes sign in the jump and is never exactly 0 there. Windows 1 to 3 end at exactly 0, and "
-            r"window 8 falls below 0 before its end, so they cross every level before they end."
+            r"the function changes sign in the jump and is never exactly 0 there."
+        ),
+        (
+            r"Windows 1 to 3 end at exactly 0, and window 8 falls below 0 before its end, so these 4 windows cross "
+            r"every level before they end."
         ),
         (
             r"The window is computed from the distance $\frac{1}{2} - |\x|$ to its end, as "
@@ -255,7 +258,7 @@ class CosineSumWindowPresentation(FormulaPresentation, formula=CosineSumWindow):
     )
     param_conditions = (
         r"$\param{window}$ is an integer from 1 to 8, because each of these values stands for 1 window",
-        r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 outside",
+        r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 beyond its ends",
         r"$\param{b} \ge \frac{1}{2}$, so that the interval reaches the end of the window",
         r"at $\param{b} = \frac{1}{2}$, $\param{d} > \fn{W}\left(\frac{1}{2}\right)$, so that $f$ has opposite signs "
         r"at both bounds",
