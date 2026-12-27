@@ -53,6 +53,7 @@ def test_incomplete_integral_difference_keeps_its_relative_accuracy(phi_draw_nam
 @pytest.mark.parametrize("phi", [0.0, 0.5 * math.pi, -0.7])
 def test_incomplete_integral_difference_is_accurate_next_to_every_split_of_the_range(phi, m1, n1):
     """The difference is within 1e-14 of mpmath's where ``phi + offset`` is next to a multiple of ``pi/8``."""
+    # --- arrange / act / assert -------
     # the function integrates up to 3/8*pi from the multiple of pi/2 nearest to phi as 1 segment, and splits a longer
     # range at the odd multiples of pi/4; the steps lie at multiples of pi/2
     for n_eighths in (-9, -4, -3, 2, 3, 7):
@@ -76,6 +77,7 @@ def test_incomplete_integral_difference_is_accurate_many_periods_away(offset, ph
 @pytest.mark.parametrize("phi", [0.0, 0.5 * math.pi])
 def test_incomplete_integral_difference_is_accurate_at_the_ends_of_the_parameter_ranges(phi, m1, n1):
     """The difference is within 1e-14 of mpmath's at the lowest and highest ``m1`` and ``n1``."""
+    # --- arrange / act / assert -------
     for offset in (1e-3, -4.0):
         _assert_incomplete_integral_difference_is_accurate(
             offset, phi, m1, n1, mpmath_digits=_MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES
@@ -101,6 +103,7 @@ def test_incomplete_integral_difference_is_accurate_at_the_ends_of_the_parameter
 )
 def test_incomplete_integral_difference_at_special_values(offset, phi, m1, n1, expected):
     """The difference is 0 at ``offset = 0``, and NaN for an argument outside its range, infinite or NaN."""
+    # --- arrange / act / assert -------
     value = incomplete_elliptic_integral_third_kind_difference(offset, phi, m1, n1)
     assert value == pytest.approx(expected, abs=0.0, nan_ok=True)
 
@@ -177,6 +180,7 @@ def test_complete_integral_difference_is_accurate_between_any_2_parameters(
 )
 def test_complete_integral_difference_at_special_values(m1, offset, m1_at_root, n1, expected):
     """The difference is 0 at ``offset = 0``, and NaN for an argument outside its range, infinite or NaN."""
+    # --- arrange / act / assert -------
     value = complete_elliptic_integral_third_kind_difference(m1, offset, m1_at_root, n1)
     assert value == pytest.approx(expected, abs=0.0, nan_ok=True)
 

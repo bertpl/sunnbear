@@ -9,6 +9,7 @@ import pytest
 from sunnbear._core.utils.double_double import DoubleDouble, two_sum
 from sunnbear._core.utils.math_functions import weierstrass_p_difference, weierstrass_sigma, weierstrass_zeta
 
+from .mpmath_theta_functions import n_digits_of_cancellation
 from .mpmath_weierstrass_elliptic_functions import (
     mpmath_weierstrass_p_difference,
     mpmath_weierstrass_sigma,
@@ -18,10 +19,10 @@ from .mpmath_weierstrass_elliptic_functions import (
 
 _MPMATH_DIGITS = 60
 # This is a distance from an even number that no float64 has, except next to 0.
-_TINY = 2.0**-60
+_TINY_DISTANCE = 2.0**-60
 # The values lie on both sides of q1 = 1 - exp(-pi) = 0.95679, where the functions switch between their 2 series.
 _Q1_VALUES = [2.0**-20, 0.01, 0.5, 0.9, 0.9567, 0.9568, 0.99, 1.0 - 2.0**-40]
-_OFFSETS_FROM_EVEN_NUMBER = [-1.0, -0.6, -1e-9, -_TINY, _TINY, 2.0**-20, 0.02, 0.3, 0.7, 0.999]
+_OFFSETS_FROM_EVEN_NUMBER = [-1.0, -0.6, -1e-9, -_TINY_DISTANCE, _TINY_DISTANCE, 2.0**-20, 0.02, 0.3, 0.7, 0.999]
 
 
 # ==================================================================================================
@@ -34,20 +35,26 @@ def test_references_agree_with_theta_functions(q1, x):
     # --- arrange ----------------------
     r = 0.6
     # the additional digits make up for the cancellation in mpmath's series at a nome close to 1
-    n_digits_of_cancellation = int(math.pi**2 / (-math.log(1.0 - q1) * math.log(10.0)))
-    with mpmath.workdps(_MPMATH_DIGITS + n_digits_of_cancellation):
+    with mpmath.workdps(_MPMATH_DIGITS + int(n_digits_of_cancellation(q1))):
         q = 1 - mpmath.mpf(q1)
-        theta, theta_1st, theta_2nd = (mpmath.jtheta(1, mpmath.pi * x / 2, q, k) for k in range(3))
-        theta_r, theta_r_1st, theta_r_2nd = (mpmath.jtheta(1, mpmath.pi * r / 2, q, k) for k in range(3))
-        slope_at_0 = mpmath.jtheta(1, 0, q, 1)
-        eta_1 = -(mpmath.pi**2) / 12 * mpmath.jtheta(1, 0, q, 3) / slope_at_0
+        theta, theta_first_derivative, theta_second_derivative = (
+            mpmath.jtheta(1, mpmath.pi * x / 2, q, k) for k in range(3)
+        )
+        theta_r, theta_r_first_derivative, theta_r_second_derivative = (
+            mpmath.jtheta(1, mpmath.pi * r / 2, q, k) for k in range(3)
+        )
+        theta_first_derivative_at_0 = mpmath.jtheta(1, 0, q, 1)
+        eta_1 = -(mpmath.pi**2) / 12 * mpmath.jtheta(1, 0, q, 3) / theta_first_derivative_at_0
 
         # --- act ----------------------
         p_difference = (mpmath.pi / 2) ** 2 * (
-            (theta_1st / theta) ** 2 - theta_2nd / theta - (theta_r_1st / theta_r) ** 2 + theta_r_2nd / theta_r
+            (theta_first_derivative / theta) ** 2
+            - theta_second_derivative / theta
+            - (theta_r_first_derivative / theta_r) ** 2
+            + theta_r_second_derivative / theta_r
         )
-        zeta = eta_1 * x + mpmath.pi / 2 * theta_1st / theta
-        sigma = 2 / mpmath.pi * mpmath.exp(eta_1 * mpmath.mpf(x) ** 2 / 2) * theta / slope_at_0
+        zeta = eta_1 * x + mpmath.pi / 2 * theta_first_derivative / theta
+        sigma = 2 / mpmath.pi * mpmath.exp(eta_1 * mpmath.mpf(x) ** 2 / 2) * theta / theta_first_derivative_at_0
 
     # --- assert -----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
@@ -74,7 +81,8 @@ def test_p_agrees_with_the_sum_over_the_lattice():
     assert weierstrass_p_difference(DoubleDouble(x, 0.0), x - r, r, q1) == pytest.approx(expected, rel=1e-5)
 
 
-# At the smallest values of q1, p falls below the smallest float64 a short distance from its pole, so r lies close to 0.
+# At the smallest values of q1, p is so flat a short distance from its pole that the difference of 2 of its values
+# underflows there, so r lies close to 0.
 @pytest.mark.parametrize(
     "q1, r",
     [(2.0**-40, 2.0**-40), (2.0**-40, 2.0**-36), (2.0**-20, 2.0**-20), (2.0**-20, 2.0**-15), (0.01, 0.3)]
@@ -84,7 +92,7 @@ def test_p_agrees_with_the_sum_over_the_lattice():
 def test_p_agrees_with_mpmath(q1, r, n_periods):
     """`weierstrass_p_difference` has a relative error of at most 1e-12, also next to a root and next to a pole."""
     # --- arrange ----------------------
-    offsets_from_pole = [-1.0, -0.4, -_TINY, _TINY, 0.01, 0.7, 0.999]
+    offsets_from_pole = [-1.0, -0.4, -_TINY_DISTANCE, _TINY_DISTANCE, 0.01, 0.7, 0.999]
     for relative_offset in (0.0, -1e-3, 1e-9, -1e-9, 4e-16, -4e-16):
         offsets_from_pole += [r * (1.0 + relative_offset), -r * (1.0 + relative_offset)]
 
@@ -106,9 +114,10 @@ def test_p_is_infinite_at_its_poles(x, q1):
 
 
 @pytest.mark.parametrize("q1", [2.0**-1000, 1e-100])
-@pytest.mark.parametrize("x", [_TINY, 0.5, 1.0, 3.5])
+@pytest.mark.parametrize("x", [_TINY_DISTANCE, 0.5, 1.0, 3.5])
 def test_p_is_finite_for_an_extremely_small_q1(x, q1):
-    """`weierstrass_p_difference` underflows to 0 where ``p(x)`` and ``p(r)`` are below the smallest float64."""
+    """`weierstrass_p_difference` underflows to 0 where ``p(x)`` and ``p(r)`` differ by less than the smallest
+    float64."""
     assert weierstrass_p_difference(DoubleDouble(x, 0.0), x - 0.5, 0.5, q1) == 0.0
 
 
@@ -142,7 +151,7 @@ def test_zeta_is_nan_at_its_poles(x, q1):
 @pytest.mark.parametrize("q1", _Q1_VALUES)
 @pytest.mark.parametrize("n_periods", [0, 1, -2, 7, 20])
 def test_sigma_agrees_with_mpmath(q1, n_periods):
-    """`weierstrass_sigma` has a relative error of at most 5e-12, also next to a zero, or is 0 below 1e-300."""
+    """`weierstrass_sigma` is within 5e-12 of mpmath, relatively, plus 1e-300 absolutely, also next to a zero."""
     # --- arrange / act / assert -------
     with mpmath.workdps(_MPMATH_DIGITS):
         for s in _OFFSETS_FROM_EVEN_NUMBER:
@@ -174,6 +183,7 @@ def test_sigma_overflows_and_underflows(x, q1, expected):
 )
 def test_functions_are_nan_outside_their_range(x, q1):
     """All 3 functions are NaN for ``q1`` outside ``[2^-1000, 1)``, for ``|x|`` above 2^50, and for NaN."""
+    # --- arrange / act / assert -------
     x = DoubleDouble(x, 0.0)
     assert math.isnan(weierstrass_p_difference(x, 0.1, 0.4, q1))
     assert math.isnan(weierstrass_zeta(x, q1))

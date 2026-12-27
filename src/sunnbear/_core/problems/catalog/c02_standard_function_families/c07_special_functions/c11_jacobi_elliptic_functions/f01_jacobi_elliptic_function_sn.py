@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_quarter_period, jacobi_sn
 
-from .helpers import QUARTER_PERIOD_AT_ONE_HALF
+from .helpers import INCOMPLETE_INTEGRAL_DEFINITION, INCOMPLETE_INTEGRAL_NOTE, QUARTER_PERIOD_AT_ONE_HALF
 
 
 class JacobiEllipticFunctionSn(Formula):
@@ -179,7 +179,7 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         ),
     )
     definitions = (
-        (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
+        INCOMPLETE_INTEGRAL_DEFINITION,
         (r"\fn{\mathrm{sn}}(\x)", r"\sin(\fn{F}^{-1}(\x))"),
     )
     expression = r"\fn{\mathrm{sn}}(\x - \c)"
@@ -190,8 +190,7 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         "interval holds from 1 to very many roots."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, and "
-        r"$\fn{F}^{-1}$ is its inverse function.",
+        INCOMPLETE_INTEGRAL_NOTE,
         r"$K = \fn{F}\left(\frac{\pi}{2}\right)$ is the quarter period. The zeros of $\fn{\mathrm{sn}}$ are the even "
         r"multiples of $K$, and its crests lie at the odd multiples.",
         every_root_moves_by_c_note(),

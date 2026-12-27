@@ -2,8 +2,6 @@
 
 import math
 
-import numba
-
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     shifted_or_stretched_position_and_offsets,
 )
@@ -49,9 +47,11 @@ class WeierstrassEllipticFunction(Formula):
     ``p`` has the period 2 and a double pole at each even number, where it rises to infinity on both sides. Between 2
     poles it is a valley, whose lowest point is the odd number.
 
-    - ``q1`` is the distance of the nome to 1, between 0 and 1. For a ``q1`` close to 1, the function is close to a
-      squared cosecant. As ``q1`` nears 0, the poles get narrow, which means that the function falls close to its lowest
-      value at a short distance from them, and the valleys between them get wide and flat.
+    - ``q1`` is the distance of the nome to 1, between 0 and 1.
+
+      For a ``q1`` close to 1, the function is close to a squared cosecant. As ``q1`` nears 0, the poles get narrow,
+      which means that the function falls close to its lowest value at a short distance from them, and the valleys
+      between them get wide and flat.
     - ``n`` is the number of poles in the interval, an integer from 0 to 2^36. A tuple is valid only if the function is
       negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the pole at 0 and the lowest point at 1. For ``d > 0``, the root lies at a
@@ -85,7 +85,10 @@ class WeierstrassEllipticFunction(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, q1: float, n: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``p(u) - p(r)``."""
-        r = _first_root(d)
+        if d > 0.0:
+            r = d
+        else:
+            r = 1.0 + d
         if n == 0.0:
             u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         else:
@@ -99,7 +102,7 @@ class WeierstrassEllipticFunction(Formula):
         return (d1, 2.0 * n + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: a root next to a pole, in 2 kinds of valleys and next to a lowest point, and many poles.
+        """Return 5 recipes: 4 with 1 root, at different places in its valley, and 1 with poles in the interval.
 
         - Next to a pole: ``d`` from 2^-20 to 2^-4, with ``q1`` from 0.1 to 0.9.
         - In a wide valley: ``d`` from 0.1 to 0.9, with ``q1`` from 0.2 to 0.9.
@@ -109,8 +112,8 @@ class WeierstrassEllipticFunction(Formula):
         - Across poles: ``n`` from 1 to 2^20, with ``q1`` from 2^-20 to 1/4 and ``d`` from 2^-20 to 1.
 
         ``d1`` goes down to 2^-30, and to 2^-20 in the recipes next to the lowest point and across poles. Many tuples
-        are not valid, because the lower bound does not lie left of the root, or because a tiny ``q1`` makes the valley
-        so flat that the formula hardly falls below 0.
+        are not valid, because the lower bound does not lie left of the root, because ``d = 1`` puts the root at the
+        lowest point, or because a tiny ``q1`` makes the valley so flat that the formula hardly falls below 0.
         """
         return (
             ParamSubsetGrid(
@@ -188,7 +191,11 @@ class WeierstrassEllipticFunction(Formula):
     def is_param_tuple_valid(self, q1: float, n: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         is_n_valid = 0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)
-        is_root_valid = 0.0 < abs(d) < 1.0 and 0.0 < d1 < _first_root(d)
+        if d > 0.0:
+            r = d
+        else:
+            r = 1.0 + d
+        is_root_valid = 0.0 < abs(d) < 1.0 and 0.0 < d1 < r
         if not (0.0 < q1 < 1.0 and is_n_valid and is_root_valid and 0.0 < d2 < 2.0):
             return False
         else:
@@ -274,20 +281,6 @@ class WeierstrassEllipticFunction(Formula):
             params={"q1": 0.5, "n": 2.0, "d": 0.5, "d1": 0.125, "d2": 1.25}, expected=(0.125, 5.25)
         ),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# `WeierstrassEllipticFunction.parametrized_fun` calls this function, so numba compiles it, and numba cannot compile a
-# method.
-@numba.njit
-def _first_root(d: float) -> float:
-    """Return the location of the first root at ``c = 0``: ``d`` for ``d > 0``, and ``1 + d`` otherwise."""
-    if d > 0.0:
-        return d
-    else:
-        return 1.0 + d
 
 
 # ==================================================================================================

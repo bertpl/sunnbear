@@ -125,8 +125,8 @@ class WeierstrassSigmaFunction(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The interval holds 1 root further from 0, where the waves on its 2 sides differ in height, up to "
-                    "extremely much."
+                    "The interval holds 1 root further from 0, where the waves on its 2 sides differ in height, by up "
+                    "to many orders of magnitude."
                 ),
             ),
             ParamSubsetGrid(
@@ -153,8 +153,8 @@ class WeierstrassSigmaFunction(Formula):
         if not (are_counts_valid and 0.0 < q1 < 1.0 and 0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
             return False
         else:
-            # The limit of the exponent comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)``.
-            # The exponent is largest in magnitude at the bound further from 0
+            # The limit of the exponent comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)``
+            # with ``g = zeta(1)*x^2/2``. The exponent is largest in magnitude at the bound further from 0.
             a, b = self.interval_bounds(n1, n2, q1, d1, d2)
             half_of_zeta_at_1 = 0.5 * weierstrass_zeta(DoubleDouble(1.0, 0.0), q1)
             return abs(half_of_zeta_at_1) * max(a * a, b * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES

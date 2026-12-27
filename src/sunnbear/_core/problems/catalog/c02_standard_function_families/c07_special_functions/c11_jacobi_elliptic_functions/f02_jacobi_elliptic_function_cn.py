@@ -14,7 +14,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_cn, jacobi_quarter_period
 
-from .helpers import HIGHEST_N_PERIODS, LOWEST_M1, QUARTER_PERIOD_AT_ONE_HALF
+from .helpers import (
+    HIGHEST_N_PERIODS,
+    INCOMPLETE_INTEGRAL_DEFINITION,
+    INCOMPLETE_INTEGRAL_NOTE,
+    LOWEST_M1,
+    QUARTER_PERIOD_AT_ONE_HALF,
+)
 
 
 class JacobiEllipticFunctionCn(Formula):
@@ -31,9 +37,9 @@ class JacobiEllipticFunctionCn(Formula):
     - ``d1`` is the distance from the first root, at ``K``, to the lower bound, and ``d2`` is the distance from the last
       root to the upper bound, both in quarter periods. Both are below 2, so that no further root lies in the interval.
 
-    ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a cosine. As ``m1`` nears 0, it becomes a row
-    of pulses, alternately up and down and ever farther apart. The roots lie in the middle of the flat stretches between
-    the pulses, where the absolute value of the slope is ``sqrt(m1)``.
+    ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a cosine. As ``m1`` nears 0, the function
+    becomes a row of pulses, alternately up and down and ever farther apart. The roots lie in the middle of the flat
+    stretches between the pulses, where the absolute value of the slope is ``sqrt(m1)``.
 
     ``c`` shifts x, so the roots lie at the odd multiples of ``K``, plus ``c``.
 
@@ -77,7 +83,9 @@ class JacobiEllipticFunctionCn(Formula):
                     ParamAxis("d2", 0.25, 1.75, 0.25),
                 ),
                 n_tuples=80,
-                summary="The interval holds 1 root, on a wave between nearly a cosine and a row of pulses.",
+                summary=(
+                    "The interval holds 1 root, on a wave whose form ranges from nearly a cosine to a row of pulses."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -101,8 +109,8 @@ class JacobiEllipticFunctionCn(Formula):
                 ),
                 n_tuples=70,
                 summary=(
-                    "The interval holds many roots, on waves between nearly a cosine and a row of pulses. More roots "
-                    "are harder."
+                    "The interval holds many roots, on waves whose form ranges from nearly a cosine to a row of "
+                    "pulses. More roots are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -190,7 +198,7 @@ class JacobiEllipticFunctionCnPresentation(FormulaPresentation, formula=JacobiEl
         ),
     )
     definitions = (
-        (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
+        INCOMPLETE_INTEGRAL_DEFINITION,
         (r"\fn{\mathrm{cn}}(\x)", r"\cos(\fn{F}^{-1}(\x))"),
     )
     expression = r"\fn{\mathrm{cn}}(\x - \c)"
@@ -202,8 +210,7 @@ class JacobiEllipticFunctionCnPresentation(FormulaPresentation, formula=JacobiEl
         "holds from 1 to very many roots."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, and "
-        r"$\fn{F}^{-1}$ is its inverse function.",
+        INCOMPLETE_INTEGRAL_NOTE,
         r"$K = \fn{F}\left(\frac{\pi}{2}\right)$ is the quarter period. The zeros of $\fn{\mathrm{cn}}$ are the odd "
         r"multiples of $K$, and its crests, where it is 1 or -1, lie at the even multiples. At a zero, the absolute "
         r"value of the slope is $\sqrt{\param{m1}}$.",

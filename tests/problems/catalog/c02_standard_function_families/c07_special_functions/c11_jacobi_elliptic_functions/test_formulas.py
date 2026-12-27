@@ -44,8 +44,8 @@ _FORMULAS = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, root_function, mpmath_name", _FORMULAS)
-def test_formula_agrees_with_mpmath(formula_number, root_function, mpmath_name):
+@pytest.mark.parametrize("formula_number, root_of, mpmath_name", _FORMULAS)
+def test_formula_agrees_with_mpmath(formula_number, root_of, mpmath_name):
     """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
     from the bounds to next to the first root."""
     # --- arrange ----------------------
@@ -56,7 +56,7 @@ def test_formula_agrees_with_mpmath(formula_number, root_function, mpmath_name):
         a, b = candidate.a, candidate.b
         with mpmath.workdps(_MPMATH_DIGITS):
             m = 1 - mpmath.mpf(candidate.id.param_values[0])
-            root = root_function(candidate.id.param_values, 0)
+            root = root_of(candidate.id.param_values, 0)
             level = mpmath.ellipfun(mpmath_name, root, m=m)
             r = float(root)
             for x in (a, 0.5 * (a + r), r - 1e-6 * (r - a), r + 1e-6 * (r - a), 0.5 * (r + b), b):
@@ -64,9 +64,9 @@ def test_formula_agrees_with_mpmath(formula_number, root_function, mpmath_name):
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= 1e-12 * abs(expected), (candidate.id, x)
 
 
-@pytest.mark.parametrize("formula_number, root_function, mpmath_name", _FORMULAS)
+@pytest.mark.parametrize("formula_number, root_of, mpmath_name", _FORMULAS)
 @pytest.mark.parametrize("c", [0.0, 0.1])
-def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number, root_function, mpmath_name, c):
+def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number, root_of, mpmath_name, c):
     """Every candidate changes its sign within 4 ulps of its first 2 roots, its middle root and its last root, and keeps
     the new sign up to halfway to the closest other root."""
     # --- arrange ----------------------
@@ -80,7 +80,7 @@ def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number,
             sign_right_of_root = 2.0 * (i_root % 2) - 1.0
             with mpmath.workdps(40):
                 previous_root, root, next_root = (
-                    root_function(candidate.id.param_values, i) + c for i in (i_root - 1, i_root, i_root + 1)
+                    root_of(candidate.id.param_values, i) + c for i in (i_root - 1, i_root, i_root + 1)
                 )
                 distance_to_closest_root = min(root - previous_root, next_root - root)
                 for distance in (4.0 * math.ulp(float(root)), 0.5 * distance_to_closest_root):

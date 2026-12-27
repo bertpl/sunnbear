@@ -1,6 +1,13 @@
-"""This module computes in mpmath, for tests, the 3rd Jacobi theta function at a nome close to 1."""
+"""This module holds what the tests need to compute the Jacobi theta functions in mpmath at a nome close to 1."""
+
+import math
 
 import mpmath
+
+
+def n_digits_of_cancellation(q1: float) -> float:
+    """Return how many digits mpmath's series of a theta function can lose at the nome ``q = 1 - q1``."""
+    return math.pi**2 / (-math.log1p(-q1) * math.log(10.0))
 
 
 def mpmath_jacobi_theta_3_by_gaussian_sum(x: mpmath.mpf, q1: float) -> mpmath.mpf:

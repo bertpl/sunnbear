@@ -47,7 +47,8 @@ def argument_moved_off_poles(u: float) -> DoubleDouble:
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-# These are the definitions of ``p`` with its lattice, and those of ``zeta``, which follow from them.
+# These are the definitions of ``p`` with its lattice. The definitions of ``zeta`` are the same ones plus that of
+# ``zeta`` itself.
 WEIERSTRASS_P_DEFINITIONS = (
     (r"\tmp{\omega}_{j, k}", r"2 j - \frac{2 i \ln(1 - \param{q1})}{\pi} k"),
     (

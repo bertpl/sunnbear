@@ -33,14 +33,14 @@ class WeierstrassZetaFunction(Formula):
     lattice that the module `helpers` describes. It has a simple pole at each even number, and between 2 poles it falls
     from infinity to minus infinity, through 1 root. ``zeta(x) - 1/x`` nears 0 as x nears 0.
 
-    From one period of length 2 to the next, the function changes by ``2*zeta(1)``, which is negative for ``q1`` below
-    about 0.81. So the further a period lies from 0, the closer its root lies to 1 of its 2 poles.
-
     - ``n1`` is the number of poles in the interval, which holds ``n1 + 1`` roots.
     - ``n2`` is the number of periods between 0 and the pole left of the interval.
     - ``q1`` is the distance of the nome to 1, between 0 and 1.
     - ``d1`` is the distance from the pole left of the interval to the lower bound.
     - ``d2`` is the distance from the upper bound to the pole right of the interval.
+
+    From one period of length 2 to the next, the function changes by ``2*zeta(1)``, which is negative for ``q1`` below
+    about 0.81. So the further a period lies from 0, the closer its root lies to 1 of its 2 poles.
 
     A tuple is valid only when the function is positive at the lower bound and negative at the upper bound. In a period
     far from 0, ``d1`` or ``d2`` then has to be smaller than the distance from the root to its nearest pole. The
@@ -53,7 +53,7 @@ class WeierstrassZetaFunction(Formula):
 
     References:
         - NIST Digital Library of Mathematical Functions, §23.2(ii), equations 23.2.5 and 23.2.7 for the definition,
-          and §23.2(iii), equation 23.2.11, for the rise per period. https://dlmf.nist.gov/23.2
+          and §23.2(iii), equation 23.2.11, for the change per period. https://dlmf.nist.gov/23.2
     """
 
     number = (2, 7, 12, 2)
@@ -238,7 +238,7 @@ class WeierstrassZetaFunctionPresentation(FormulaPresentation, formula=Weierstra
         r"$0 < \param{q1} < 1$",
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$",
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$. In a period far from 0, a "
-        r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than its "
-        r"distance to that pole",
+        r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than the "
+        r"root's distance to that pole",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

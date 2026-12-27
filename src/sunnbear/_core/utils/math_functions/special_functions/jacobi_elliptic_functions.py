@@ -23,20 +23,21 @@ All 3 functions are computed as quotients of theta functions, except ``sn`` for 
   ``q = exp(-pi*K/K')`` at an imaginary argument (DLMF 22.2). As ``q`` is at most ``exp(-pi)``, a few terms of each
   theta series (DLMF 20.2(i)) are enough.
 - ``x`` is reduced to its offset from the nearest multiple of ``K``, which keeps the theta functions' argument small
-  enough for every term to shrink fast. Next to an odd multiple, the functions follow from their values at the same
-  offset from 0 (DLMF 22.4(iii)). Next to each zero, ``sn`` and ``cn`` are then a product with the factor ``theta_1``,
-  so no terms cancel there.
+  enough for every term to shrink fast.
+
+  Next to an odd multiple, the functions follow from their values at the same offset from 0 (DLMF 22.4(iii)). Next to
+  each zero, ``sn`` and ``cn`` are then a product with the factor ``theta_1``, so no terms cancel there.
 
 For ``m1 < _LOWEST_M1_OF_THETA_FUNCTIONS``, `jacobi_sn` needs no theta functions: between 2 neighboring crests, ``sn``
 equals ``tanh`` of the offset from the zero between them, to float64 accuracy (DLMF 22.10.7), with a sign that
 alternates from one zero to the next.
 
 ``cn`` and ``dn`` are close to ``1/cosh`` around their crests, but halfway to the next multiple of ``K``, they differ
-from it by about ``sqrt(m1)/4``, relatively (DLMF 22.10.8 and 22.10.9). They are therefore computed from the theta
-functions for every ``m1``.
+from ``1/cosh`` by about ``sqrt(m1)/4``, relatively (DLMF 22.10.8 and 22.10.9). They are therefore computed from the
+theta functions for every ``m1``.
 
-The addition theorem of ``dn`` (DLMF 22.8.3) writes the difference of 2 of its values as a product, so the difference
-doesn't cancel either.
+The addition theorem of ``dn`` (DLMF 22.8.3) writes the difference of 2 of its values as a product, so no terms cancel
+next to the zeros of the difference.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/22).
 """
@@ -202,7 +203,7 @@ def _sn_cn_dn(
         cn = theta_4 / theta_2 / (theta_4_at_0 / theta_2_at_0)
         dn = theta_3 / theta_2 / (theta_3_at_0 / theta_2_at_0)
     else:
-        # at K + offset, sn, cn and dn are cn/dn, -sqrt(m1)*sn/dn and sqrt(m1)/dn of the offset
+        # with s the offset, sn(K + s) = cn(s)/dn(s), cn(K + s) = -sqrt(m1)*sn(s)/dn(s) and dn(K + s) = sqrt(m1)/dn(s)
         sn = theta_4 / theta_3 / (theta_4_at_0 / theta_3_at_0)
         cn = -math.sqrt(m1) * (theta_1 / theta_3) * (theta_3_at_0 / theta_4_at_0) * (theta_3_at_0 / theta_2_at_0)
         dn = math.sqrt(m1) * (theta_2 / theta_3) * (theta_3_at_0 / theta_2_at_0)

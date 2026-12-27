@@ -33,9 +33,10 @@ class JacobiThetaFunction3(Formula):
     subtracts a level: the value at the first root ``r``.
 
     - ``q1`` is the distance of the nome ``q`` to 1, between 0 and 1. The formula takes ``q1``, not ``q``, because ``q``
-      as a float64 cannot come closer to 1 than about 1e-16. For a ``q1`` close to 1, the function is close to a cosine.
-      As ``q1`` nears 0, it becomes a row of narrow peaks, whose width is about ``sqrt(q1)``, with extremely flat
-      stretches between them.
+      as a float64 cannot come closer to 1 than about 1e-16.
+
+      For a ``q1`` close to 1, the function is close to a cosine. As ``q1`` nears 0, the function becomes a row of
+      narrow peaks, whose width is about ``sqrt(q1)``, with extremely flat stretches between them.
     - ``n`` is the number of periods in the interval beyond the first one, an integer from 0 to 2^36. A tuple is valid
       only if the function is negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the crest at 0 and the lowest point at ``pi/2``. For ``d > 0``, the root lies
@@ -263,8 +264,9 @@ class JacobiThetaFunction3Presentation(FormulaPresentation, formula=JacobiThetaF
     interval = r"[0, (\param{n} + \param{d2}) \pi]"
     summary = (
         "The 3rd Jacobi theta function minus a level. This periodic function, which describes how heat spreads around "
-        "a ring, has a parameter, the nome: it is nearly a cosine around 1 for a small nome, and a row of narrow peaks "
-        "with extremely flat stretches between them for a nome close to 1. It is always positive, so it needs a level."
+        "a ring, has a parameter, the nome: it is nearly a cosine around the value 1 for a small nome, and a row of "
+        "narrow peaks with extremely flat stretches between them for a nome close to 1. It is always positive, so it "
+        "needs a level."
     )
     notes = (
         r"$\fn{\vartheta_3}$ has the period $\pi$. Its crests are the multiples of $\pi$, and its lowest points lie "

@@ -14,6 +14,6 @@ class JacobiEllipticFunctions(FormulaCategory):
         r"The Jacobi elliptic functions $\operatorname{sn}$, $\operatorname{cn}$ and $\operatorname{dn}$, which are "
         r"periodic, with a parameter $m$ from 0 to 1 that sets their form. At $m = 0$, they are a sine, a cosine and "
         r"the constant 1. As $m$ approaches 1, $\operatorname{sn}$ becomes a wave with ever longer and flatter crests, "
-        r"close to a square wave, $\operatorname{cn}$ a row of pulses, alternately up and down, and "
-        r"$\operatorname{dn}$ a row of pulses that all point up."
+        r"close to a square wave. $\operatorname{cn}$ becomes a row of pulses, alternately up and down, and "
+        r"$\operatorname{dn}$ becomes a row of pulses that all point up."
     )

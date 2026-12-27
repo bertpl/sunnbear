@@ -31,9 +31,10 @@ _HIGHEST_N1 = 1e100
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
 _LOWEST_D2 = 2.0**-53
-# `complete_elliptic_integral_third_kind_difference` also returns NaN for a `1 - u` outside the range from `_LOWEST_N1`
-# to `_HIGHEST_N1`. For every `c` that leaves the root in the interval, `1 - u` lies between `d*d2/(1 - a)` and
-# `1 - a + d`, so this limit keeps it between 10^-92 and 10^61.
+# `complete_elliptic_integral_third_kind_difference` also returns NaN for an `m1` outside the range from `_LOWEST_N1` to
+# `_HIGHEST_N1`. The formula passes `1 - u` as `m1`, with `u` the value of `m` that it computes from `x` and `c`. For
+# every `c` that leaves the root in the interval, `1 - u` lies between `d*d2/(1 - a)` and `1 - a + d`, so this limit
+# keeps it between 10^-92 and 10^61.
 _LOWEST_A = -1e60
 # For n = m, Pi is E(m)/(1 - m), with E the complete elliptic integral of the 2nd kind (DLMF 19.6.2). This is
 # E(1/2)/(1/2), the value of Pi at the root for n1 = d = 1/2.

@@ -7,17 +7,12 @@ import pytest
 
 from sunnbear._core.utils.math_functions import jacobi_theta_1, jacobi_theta_3_difference
 
-from .mpmath_theta_functions import mpmath_jacobi_theta_3_by_gaussian_sum
-
-
-def _n_digits_of_cancellation(q1: float) -> float:
-    """Return how many digits mpmath's series of a theta function can lose at the nome ``q = 1 - q1``."""
-    return math.pi**2 / (-math.log1p(-q1) * math.log(10.0))
+from .mpmath_theta_functions import mpmath_jacobi_theta_3_by_gaussian_sum, n_digits_of_cancellation
 
 
 def _mpmath_jacobi_theta_1(x: float, q: float) -> mpmath.mpf:
     """Return ``theta_1(x, q)``, with enough digits for the cancellation in mpmath's series at a nome close to 1."""
-    with mpmath.workdps(int(40 + _n_digits_of_cancellation(1.0 - q))):
+    with mpmath.workdps(int(40 + n_digits_of_cancellation(1.0 - q))):
         return mpmath.jtheta(1, mpmath.mpf(x), mpmath.mpf(q))
 
 
@@ -28,7 +23,7 @@ def _mpmath_jacobi_theta_3_difference(x: mpmath.mpf, r: float, q1: float) -> mpm
     `mpmath_jacobi_theta_3_by_gaussian_sum`.
     """
     if q1 >= 0.1:
-        with mpmath.workdps(int(80 + _n_digits_of_cancellation(q1))):
+        with mpmath.workdps(int(80 + n_digits_of_cancellation(q1))):
             q = 1 - mpmath.mpf(q1)
             return mpmath.jtheta(3, x, q) - mpmath.jtheta(3, mpmath.mpf(r), q)
     else:
@@ -91,6 +86,7 @@ _Q1_AND_R = [
 @pytest.mark.parametrize("q1, r", _Q1_AND_R)
 def test_jacobi_theta_3_difference_agrees_with_mpmath(q1, r):
     """`jacobi_theta_3_difference` has a relative error of at most 1e-12 against mpmath in the first half period."""
+    # --- arrange / act / assert -------
     for x in (0.0, 1e-9, 0.5 * r, 0.99 * r, min(1.01 * r, 1.57), 0.78, 0.79, 1.57, _HALF_PI):
         expected = _mpmath_jacobi_theta_3_difference(mpmath.mpf(x), r, q1)
         assert abs(jacobi_theta_3_difference(x, x - r, r, q1) - expected) <= 1e-12 * abs(expected), x
@@ -138,7 +134,8 @@ def test_jacobi_theta_3_difference_is_0_at_its_root(q1, r):
 
 @pytest.mark.parametrize("q1", [math.ulp(0.0), 1.0 - 2.0**-53])
 def test_jacobi_theta_3_difference_is_accurate_for_the_lowest_and_highest_q1(q1):
-    """`jacobi_theta_3_difference` neither overflows nor becomes NaN for the q1 closest to 0 and to 1."""
+    """`jacobi_theta_3_difference` has a relative error of at most 1e-12 for the q1 closest to 0 and to 1."""
+    # --- arrange / act / assert -------
     expected = _mpmath_jacobi_theta_3_difference(mpmath.mpf(0), 1.0, q1)
     assert abs(jacobi_theta_3_difference(0.0, -1.0, 1.0, q1) - expected) <= 1e-12 * expected
 

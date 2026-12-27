@@ -3,7 +3,8 @@
 A lattice is the set of all sums of whole multiples of 2 periods. Here the periods are 2, along the real axis, and
 ``2*omega_3``, along the imaginary axis, so the lattice points on the real axis are the even numbers.
 
-The nome ``q = exp(i*pi*omega_3)``, between 0 and 1, gives the other half-period: ``omega_3 = i*(-ln(q))/pi``.
+The nome ``q = exp(i*pi*omega_3)``, between 0 and 1, sets the period along the imaginary axis:
+``omega_3 = i*(-ln(q))/pi``.
 
 On the real axis:
 
@@ -37,7 +38,7 @@ there, because the slope of ``p`` is 0 at its lowest point.
   is ``exp(pi^2/ln(q))``, which is small where ``q`` is close to 1. The argument of the sines is then imaginary, so they
   become hyperbolic sines.
 
-Each hyperbolic sine is computed without the factor by which it grows, so that nothing overflows, and the 3 functions
+Each hyperbolic sine is computed without its growing exponential factor, so that nothing overflows, and the 3 functions
 combine these factors into 1 exponential.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/23).
@@ -57,7 +58,7 @@ _PERIOD = DoubleDouble(2.0, 0.0)
 _LOWEST_Q1_OF_FOURIER_SERIES = 0.9567860817362277
 # For a nome up to exp(-pi), the terms of each series beyond this number are below 1e-20 times its sum.
 _N_TERMS = 4
-# The value of `_hyperbolic_rate` is about 5/q1, which overflows below a q1 of about 3e-308; this limit leaves room for
+# The value of `_sinh_growth_rate` is about 5/q1, which overflows below a q1 of about 3e-308; this limit leaves room for
 # its multiples.
 _LOWEST_Q1 = 2.0**-1000
 # Up to this |x|, the `lo` part of x is at most 1/8, so the even number nearest to the `hi` part is close enough to x
@@ -75,8 +76,12 @@ def weierstrass_p_difference(x: DoubleDouble, offset: float, r: float, q1: float
     For ``0 < x < 1``, the function uses the given ``offset``, because the caller may know it more precisely than ``x``
     and ``r`` give it; elsewhere, it computes the offset from the nearest root itself.
 
-    The result is infinite at a pole, which is an even number. It is NaN for ``r`` outside ``(0, 1]``, for ``q1``
-    outside ``[2^-1000, 1)``, for ``|x|`` above 2^50, and where an argument is infinite or NaN.
+    The result is infinite at a pole, which is an even number. It is NaN:
+
+    - for ``r`` outside ``(0, 1]``;
+    - for ``q1`` outside ``[2^-1000, 1)``;
+    - for ``|x|`` above 2^50;
+    - where an argument is infinite or NaN.
     """
     if not (_is_in_range(x, q1) and 0.0 < r <= 1.0 and math.isfinite(offset)):
         return math.nan
@@ -109,7 +114,7 @@ def weierstrass_p_difference(x: DoubleDouble, offset: float, r: float, q1: float
         theta_first_derivative_at_0, _ = _theta_1_first_and_third_derivative_at_0(q)
         factor = 0.5 * math.pi * theta_first_derivative_at_0
     else:
-        rate = _hyperbolic_rate(q1)
+        rate = _sinh_growth_rate(q1)
         theta_at_s, _ = _scaled_hyperbolic_theta_1_and_derivative(s.hi, rate)
         theta_at_r, _ = _scaled_hyperbolic_theta_1_and_derivative(r, rate)
         theta_at_s_plus_r, _ = _scaled_hyperbolic_theta_1_and_derivative(s_plus_r, rate)
@@ -129,8 +134,12 @@ def weierstrass_zeta(x: DoubleDouble, q1: float) -> float:
 
     So the function keeps its relative accuracy next to a pole, but not next to a zero, where the terms cancel.
 
-    The result is NaN at a pole, which is an even number, for ``q1`` outside ``[2^-1000, 1)``, for ``|x|`` above 2^50,
-    and where an argument is infinite or NaN.
+    The result is NaN:
+
+    - at a pole, which is an even number;
+    - for ``q1`` outside ``[2^-1000, 1)``;
+    - for ``|x|`` above 2^50;
+    - where an argument is infinite or NaN.
     """
     if not _is_in_range(x, q1):
         return math.nan
@@ -145,7 +154,7 @@ def weierstrass_zeta(x: DoubleDouble, q1: float) -> float:
         return eta_1 * x.hi + 0.5 * math.pi * theta_derivative / theta
     else:
         # with the periods swapped, zeta minus its linear term rises by 2*rate over each period (DLMF 23.2.14)
-        rate = _hyperbolic_rate(q1)
+        rate = _sinh_growth_rate(q1)
         theta, theta_derivative = _scaled_hyperbolic_theta_1_and_derivative(s.hi, rate)
         theta_first_derivative_at_0, theta_third_derivative_at_0 = _theta_1_first_and_third_derivative_at_0(
             math.exp(-2.0 * rate)
@@ -179,13 +188,13 @@ def weierstrass_sigma(x: DoubleDouble, q1: float) -> float:
         quotient = theta / (0.5 * math.pi * theta_first_derivative_at_0)
         exponent = -(math.pi**2) / 24.0 * theta_third_derivative_at_0 / theta_first_derivative_at_0 * x.hi * x.hi
     else:
-        rate = _hyperbolic_rate(q1)
+        rate = _sinh_growth_rate(q1)
         theta, _ = _scaled_hyperbolic_theta_1_and_derivative(s.hi, rate)
         theta_first_derivative_at_0, theta_third_derivative_at_0 = _theta_1_first_and_third_derivative_at_0(
             math.exp(-2.0 * rate)
         )
         quotient = theta / (rate * theta_first_derivative_at_0)
-        # rate*|s| is the exponent that the scaled value leaves out; the shift by n_periods periods adds the 2nd term
+        # rate*|s| is the exponent that the scaled value leaves out; the shift by n_periods periods adds `shift_term`
         shift_term = 2.0 * n_periods * (n_periods + s.hi)
         quadratic_term = rate * x.hi * x.hi / 6.0 * theta_third_derivative_at_0 / theta_first_derivative_at_0
         exponent = rate * (abs(s.hi) + shift_term + quadratic_term)
@@ -216,7 +225,7 @@ def _nearest_lattice_point_index_and_offset(x: DoubleDouble) -> tuple[float, Dou
 
 
 @numba.njit
-def _hyperbolic_rate(q1: float) -> float:
+def _sinh_growth_rate(q1: float) -> float:
     """Return ``rate = pi/(2*|omega_3|) = -pi^2/(2*ln(q))``, which describes the lattice with its periods swapped.
 
     The series of ``theta_1`` for that lattice is a sum of ``sinh((2*k + 1)*rate*x)``, and its nome is ``exp(-2*rate)``.
@@ -244,7 +253,7 @@ def _theta_1_and_derivative(s: float, q: float) -> tuple[float, float]:
 
 @numba.njit
 def _scaled_hyperbolic_theta_1_and_derivative(s: float, rate: float) -> tuple[float, float]:
-    """Return the sums of `_theta_1_and_derivative` for the swapped lattice, both times ``exp(-rate*|s|)``.
+    """Return the sums of `_theta_1_and_derivative` with the lattice's periods swapped, both times ``exp(-rate*|s|)``.
 
     The nome is ``exp(-2*rate)``, and the sine and cosine of ``(2*k + 1)*pi*s/2`` become the hyperbolic sine and cosine
     of ``(2*k + 1)*rate*s``. ``|s|`` must be at most about 1, so that the terms shrink fast.
@@ -269,10 +278,10 @@ def _theta_1_first_and_third_derivative_at_0(q: float) -> tuple[float, float]:
 
     The nome `q` must be at most ``exp(-pi)``.
     """
-    first = 0.0
-    third = 0.0
+    first_derivative = 0.0
+    third_derivative = 0.0
     for k in range(_N_TERMS - 1, -1, -1):
         power_of_q = q ** (2 * k + 2)
-        first = (2 * k + 1) - power_of_q * first
-        third = -((2 * k + 1) ** 3) - power_of_q * third
-    return first, third
+        first_derivative = (2 * k + 1) - power_of_q * first_derivative
+        third_derivative = -((2 * k + 1) ** 3) - power_of_q * third_derivative
+    return first_derivative, third_derivative

@@ -12,24 +12,16 @@ from tests.utils.math_functions.special_functions.mpmath_theta_functions import 
 _FORMULA_NUMBER = (2, 7, 10, 2)
 
 
-def _first_root(d: float) -> float:
-    """Return the location of the first root at ``c = 0`` as the formula defines it."""
-    if d > 0.0:
-        return d
-    else:
-        return 0.5 * math.pi + d
-
-
 def test_formula_agrees_with_mpmath():
     """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
-    from the bounds to ``10^-6`` times the root's distance from the crest and from the lowest point next to it."""
+    from the bounds to next to the first root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         q1, n, d, _ = candidate.id.param_values
-        r = _first_root(d)
+        r = d if d > 0.0 else 0.5 * math.pi + d
         x_values = [candidate.a, 0.5 * r, r - 1e-6 * r, r + 1e-6 * (0.5 * math.pi - r), 0.5 * (r + 0.5 * math.pi)]
         x_values += [n * math.pi + 0.5 * r, candidate.b]
         for x in x_values:
@@ -53,7 +45,7 @@ def test_formula_changes_sign_at_its_first_middle_and_last_roots(c):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         _, n, d, _ = candidate.id.param_values
-        r = _first_root(d)
+        r = d if d > 0.0 else 0.5 * math.pi + d
         # the roots are r, pi - r, pi + r, 2*pi - r, 2*pi + r, ..., n*pi + r, so the middle one lies left of its crest
         # if n is odd
         middle_crest = math.ceil(0.5 * n)

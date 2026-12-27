@@ -13,6 +13,6 @@ class ThetaFunctions(FormulaCategory):
     description = (
         "Jacobi theta functions, which are periodic, with a parameter from 0 to 1, the nome, that sets their form. "
         "The 1st is close to a sine for a small nome, and a row of narrow peaks, alternately up and down, for a nome "
-        "close to 1. The 3rd is always positive: close to a cosine around 1 for a small nome, and a row of narrow "
-        "peaks that all point up for a nome close to 1."
+        "close to 1. The 3rd is always positive: close to a cosine around the value 1 for a small nome, and a row of "
+        "narrow peaks that all point up for a nome close to 1."
     )

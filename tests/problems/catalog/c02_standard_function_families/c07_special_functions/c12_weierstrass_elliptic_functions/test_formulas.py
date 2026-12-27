@@ -24,14 +24,6 @@ _MPMATH_DIGITS = 60
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
-def _first_root(d: float) -> float:
-    """Return the location ``r`` of the elliptic function's first root at ``c = 0``."""
-    if d > 0.0:
-        return d
-    else:
-        return 1.0 + d
-
-
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
@@ -46,7 +38,7 @@ def _argument_moved_off_poles(u: mpmath.mpf) -> mpmath.mpf:
 
 def _elliptic_function_reference(x: float, c: float, q1: float, n: float, d: float, *_: float) -> mpmath.mpf:
     """Return ``p(u) - p(r)``, with ``u`` stretched about the pole at 0 for ``n = 0`` and ``c > 0``."""
-    r = mpmath.mpf(_first_root(d))
+    r = mpmath.mpf(d if d > 0.0 else 1.0 + d)
     if n == 0.0:
         u = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
     else:
@@ -98,7 +90,8 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        r = _first_root(candidate.id.param_values[2])
+        d = candidate.id.param_values[2]
+        r = d if d > 0.0 else 1.0 + d
         for relative_offset in (-1e-3, -1e-7, -1e-12, 1e-12, 1e-7, 1e-3):
             x = r * (1.0 + relative_offset) + c
             with mpmath.workdps(_MPMATH_DIGITS):
@@ -132,7 +125,7 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
 # ==================================================================================================
 def _elliptic_function_roots(_q1: float, n: float, d: float, _d1: float, _d2: float) -> list[float]:
     """Return the first, the 2 middle and the last root at ``c = 0``: ``2*j - r`` and ``2*j + r`` around pole ``j``."""
-    r = _first_root(d)
+    r = d if d > 0.0 else 1.0 + d
     if n == 0.0:
         return [r]
     else:

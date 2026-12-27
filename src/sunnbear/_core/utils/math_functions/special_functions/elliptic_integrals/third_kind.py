@@ -4,20 +4,21 @@ With the parameters ``m`` and ``n``, the angle ``phi``, and ``m1 = 1 - m`` and `
 ``Pi(n; phi | m)`` is the integral of ``1/((1 - n*sin(t)^2)*sqrt(1 - m*sin(t)^2))`` over ``t`` from 0 to ``phi`` (DLMF
 19.2.7, which writes ``alpha^2`` for ``n`` and ``k^2`` for ``m``).
 
-The complete integral ``Pi(n | m)`` is its value at ``phi = pi/2`` (DLMF 19.2.8).
+The complete integral ``Pi(n | m)`` is the value of the incomplete integral at ``phi = pi/2`` (DLMF 19.2.8).
 
 For ``m1 > 0`` and ``n1 > 0``, the integrand is positive and finite, so ``Pi(n; phi | m)`` always rises, by the same
-amount over each period ``pi`` of the integrand. It can have 2 kinds of steep steps:
+amount over each period ``pi`` of the integrand. The integral can have 2 kinds of steep steps:
 
 - for ``m1`` or ``n1`` close to 0, a step at each odd multiple of ``pi/2``, where the slope is ``1/(n1*sqrt(m1))``;
-- for a large ``n1``, a step at each multiple of ``pi``, where the slope is 1. It is about ``1/n1`` between the steps.
+- for a large ``n1``, a step at each multiple of ``pi``, where the slope is 1. The slope is about ``1/n1`` between the
+  steps.
 
 The functions take ``m1`` and ``n1``, not ``m`` and ``n``: they need ``1 - m`` and ``1 - n`` without rounding, and a
 float64 below 1 cannot come closer to 1 than about 1e-16. They write ``1 - m*sin(t)^2`` as ``cos(t)^2 + m1*sin(t)^2``,
 and ``1 - n*sin(t)^2`` in the same way, which does not cancel.
 
-Each function computes its difference as the integral of a positive function, so that nothing cancels next to the root
-at ``offset = 0``.
+Each function computes its difference as the integral of a positive function, so that nothing cancels where the 2 values
+are nearly equal.
 
 `incomplete_elliptic_integral_third_kind_difference` integrates from ``phi`` to ``phi + offset``:
 
@@ -25,9 +26,10 @@ at ``offset = 0``.
   In a segment, ``t`` is the angle measured from the segment's multiple. The angles are reduced to their offset from a
   multiple in double-double arithmetic, so that ``t`` keeps its relative accuracy next to a step.
 - In each segment, it substitutes ``tan(t) = scale*sinh(v)``, where ``scale`` is about the width of the step, and 1 if
-  there is none. As a function of ``v``, the integrand is smooth at a scale of about 1, however steep the step is: all
-  its singularities in the complex plane have the imaginary part ``pi/2`` or ``-pi/2``, or lie further from the real
-  axis.
+  there is none.
+
+  As a function of ``v``, the integrand is smooth at a scale of about 1, however steep the step is: all its
+  singularities in the complex plane have the imaginary part ``pi/2`` or ``-pi/2``, or lie further from the real axis.
 - It integrates over ``v`` by Gauss-Legendre quadrature (DLMF 3.5(v)), on panels of at most a fixed width.
 
 `complete_elliptic_integral_third_kind_difference` takes the factor ``offset = m1 - m1_at_root`` out of the difference
@@ -60,8 +62,8 @@ _HIGHEST_M1_OR_N1 = 1e100
 _HIGHEST_ABS_ANGLE = 2.0**50
 _DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
 # A range that ends at most this far from the multiple of pi/2 nearest to phi is integrated as 1 segment. So a range
-# that is split at the odd multiples of pi/4 is always at least about pi/8 long, and the rounding errors of the lengths
-# of its segments, of about 1e-16, don't matter.
+# that is split at the odd multiples of pi/4 is always at least about pi/8 long, and the rounding errors of about 1e-16
+# in the lengths of its segments don't matter.
 _HIGHEST_ABS_T_OF_1_SEGMENT = 0.375 * math.pi
 # The singularities of the integrand lie at least pi/2 from each panel. For a panel of this width, the error of
 # Gauss-Legendre quadrature with N nodes then falls as 4.4^(-2*N), and `_GAUSS_LEGENDRE_N_NODES` nodes leave a relative
@@ -73,8 +75,8 @@ _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss
 # axis. It is largest where n1, m1 and m1_at_root are equal, so that their singularities coincide. This step leaves a
 # relative error below 1e-16 there.
 _TRAPEZOIDAL_STEP = 0.22
-# The sum covers the values of v at which the integrand changes from one exponential growth rate to another, extended by
-# this margin on both sides.
+# The sum covers the range of v in which the integrand changes from one exponential growth rate to another, plus this
+# margin on both sides.
 #
 # Below that range, the integrand falls as exp(3*v), so the terms left out are below 1e-16 times the sum. Above it, the
 # integrand falls as exp(-v), and a geometric series gives the sum of the terms left out.
@@ -88,11 +90,15 @@ def incomplete_elliptic_integral_third_kind_difference(offset: float, phi: float
     The result has a relative accuracy of 1e-14, also next to ``offset = 0`` and on a steep step.
 
     The function reduces ``phi`` and ``phi + offset`` to their offsets from a multiple of ``pi/2`` with an absolute
-    error of about 1e-32 times the angle, so that accuracy holds as long as this error is small compared to the width of
-    a step, which is about the smallest of ``sqrt(m1)``, ``sqrt(n1)`` and ``1/sqrt(n1)``.
+    error of about 1e-32 times the angle. The accuracy of 1e-14 therefore holds as long as this error is small compared
+    to the width of a step, which is about the smallest of ``sqrt(m1)``, ``sqrt(n1)`` and ``1/sqrt(n1)``.
 
-    The result is NaN for ``m1`` outside ``[1e-100, 1]``, for ``n1`` outside ``[1e-100, 1e100]``, where ``|offset|`` or
-    ``|phi|`` is above ``2^50``, and where an argument is NaN.
+    The result is NaN:
+
+    - for ``m1`` outside ``[1e-100, 1]``;
+    - for ``n1`` outside ``[1e-100, 1e100]``;
+    - where ``|offset|`` or ``|phi|`` is above ``2^50``;
+    - where an argument is NaN.
     """
     if not (
         abs(offset) <= _HIGHEST_ABS_ANGLE
@@ -208,8 +214,8 @@ def _integral_around_multiple_of_half_pi(
     return math.copysign(factor * integral, length)
 
 
-# With this error model, numba leaves out the check of each divisor for 0, which would keep LLVM from evaluating 2 nodes
-# at once. No divisor of this function is 0.
+# With this error model, numba does not check each divisor for 0. That check would keep LLVM from evaluating 2 nodes at
+# once, and no divisor of this function is 0.
 @numba.njit(error_model="numpy")
 def _integral_over_nonnegative_angles(t_near: float, t_far: float, length: float, m1: float, n1: float) -> float:
     """Return the integral of the integrand of ``Pi`` over angles from ``t_near`` to ``t_far``.

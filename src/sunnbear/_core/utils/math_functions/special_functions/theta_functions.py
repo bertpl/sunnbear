@@ -19,12 +19,14 @@ absolute value ``s``, the module then computes the function in 1 of 2 ways:
 
 `jacobi_theta_3_difference` computes ``theta_3(x) - theta_3(r)`` without subtracting 2 nearly equal values:
 
-- **Next to a root,** each term of the 2 series is a difference between ``s`` and ``r``, and the function writes it as a
-  product with the factor ``s - r``.
+- **Next to a root,** the function subtracts the 2 series term by term: each term at ``r`` from the same term at ``s``.
+  It writes each of these differences as a product with a factor that is 0 at ``s = r``.
 - **Next to a crest or a lowest point,** the slope of ``theta_3`` nears 0, although the slopes of the single Gaussian
   functions do not. So the function measures ``x`` and ``r`` from a center: the crest, or the lowest point if both lie
-  closer to it. Before it computes the difference, it adds the 2 Gaussian functions whose peaks lie at the same distance
-  on either side of the center.
+  closer to it.
+
+  Before it computes the difference, it adds the 2 Gaussian functions whose peaks lie at the same distance on either
+  side of the center.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/20).
 """
@@ -81,8 +83,8 @@ def jacobi_theta_3_difference(x: float, offset: float, r: float, q1: float) -> f
     """Return ``theta_3(x, q) - theta_3(r, q)`` for the nome ``q = 1 - q1`` and ``offset = x - r``.
 
     ``theta_3(x, q) = 1 + 2*q*cos(2*x) + 2*q^4*cos(4*x) + 2*q^9*cos(6*x) + ...``. As a function of ``x``, the difference
-    has its roots at ``r``, a location with ``0 < r <= pi/2``, at ``-r``, and at every multiple of ``pi`` from these 2.
-    At ``r = pi/2``, a lowest point, it does not change sign.
+    has its roots at ``r`` and ``-r``, with ``0 < r <= pi/2``, and at every location that lies a multiple of ``pi`` away
+    from 1 of them. At ``r = pi/2``, a lowest point, it does not change sign.
 
     - **The function takes ``q1``, not ``q``,** because a float64 cannot hold a ``q`` that is closer to 1 than about
       1e-16.
@@ -92,8 +94,12 @@ def jacobi_theta_3_difference(x: float, offset: float, r: float, q1: float) -> f
     The relative accuracy is about 1e-12, also next to a root, and where ``r`` and ``x`` lie next to a crest or a lowest
     point. For ``q1`` close to 0, the difference underflows to 0 where ``x`` and ``r`` both lie far from a crest.
 
-    The result is NaN for ``q1`` outside ``(0, 1)``, for ``r`` outside ``(0, pi/2]``, for ``|x|`` above 1e12, where the
-    accuracy is not verified, and where an argument is infinite or NaN.
+    The result is NaN:
+
+    - for ``q1`` outside ``(0, 1)``;
+    - for ``r`` outside ``(0, pi/2]``;
+    - for ``|x|`` above 1e12, where the accuracy is not verified;
+    - where an argument is infinite or NaN.
     """
     if not (0.0 < q1 < 1.0 and 0.0 < r <= _DD_HALF_PI.hi and abs(x) <= _HIGHEST_ABS_X and math.isfinite(offset)):
         return math.nan
@@ -176,9 +182,10 @@ def _theta_3_difference_by_fourier_series(
     and ``distance_of_x`` is that of ``x`` from its own center, which is of the same kind.
 
     The difference of 2 cosines is a product of 2 sines, so for a crest as the center, the result is the sum over
-    ``k >= 1`` of ``-4*q^(k^2)*sin(k*(distance_of_x + distance_of_r))*sin(k*(distance_of_x - distance_of_r))``. For a
-    lowest point, ``-q`` takes the place of ``q``, because a shift of x by ``pi/2`` changes the sign of ``cos(2*k*x)``
-    for each odd ``k``.
+    ``k >= 1`` of ``-4*q^(k^2)*sin(k*(distance_of_x + distance_of_r))*sin(k*(distance_of_x - distance_of_r))``.
+
+    For a lowest point, ``-q`` takes the place of ``q``, because a shift of x by ``pi/2`` changes the sign of
+    ``cos(2*k*x)`` for each odd ``k``.
     """
     # this form of distance_of_x + distance_of_r keeps its relative accuracy where x and r are both close to the center
     sum_of_distances = 2.0 * distance_of_r + distance_of_x_minus_distance_of_r
@@ -212,23 +219,23 @@ def _theta_3_difference_by_gaussian_sum(
     Around a center, the peaks come in pairs, 1 on either side at the same distance ``p``. A pair adds
     ``A(d) = exp(-(p - d)^2/L) + exp(-(p + d)^2/L)`` to the sum at the distance ``d`` from the center.
 
-    The function sums ``A(higher) - A(lower)`` over the pairs, where ``lower`` and ``higher`` are the 2 distances in
-    ascending order. As ``A(d) = 2*exp(-(p^2 + d^2)/L)*cosh(2*p*d/L)``, this difference is a rise, from the change in
+    The function sums ``A(longer_distance) - A(shorter_distance)`` over the pairs, for the longer and the shorter one of
+    the 2 distances. As ``A(d) = 2*exp(-(p^2 + d^2)/L)*cosh(2*p*d/L)``, this difference is a rise, from the change in
     ``cosh``, minus a fall, from the change in ``exp(-d^2/L)``.
 
-    The function computes each as a product that nears 0 with ``higher - lower``. The fall is below 0.8 times the rise,
-    so subtracting it loses little precision.
+    The function computes the rise and the fall each as a product with a factor that nears 0 as the 2 distances near
+    each other. The fall is below 0.8 times the rise, so subtracting it loses little precision.
     """
-    lower = min(distance_of_x, distance_of_r)
-    higher = max(distance_of_x, distance_of_r)
-    higher_minus_lower = abs(distance_of_x_minus_distance_of_r)
-    # this form of lower + higher keeps its relative accuracy where x and r are both close to the center
+    shorter_distance = min(distance_of_x, distance_of_r)
+    longer_distance = max(distance_of_x, distance_of_r)
+    longer_minus_shorter_distance = abs(distance_of_x_minus_distance_of_r)
+    # this form of distance_of_x + distance_of_r keeps its relative accuracy where both are close to 0
     sum_of_distances = 2.0 * distance_of_r + distance_of_x_minus_distance_of_r
-    # this is exp(-higher^2/L)/exp(-lower^2/L) - 1, which is negative
-    relative_change = math.expm1(-sum_of_distances * higher_minus_lower / minus_log_q)
+    # this is exp(-longer_distance^2/L)/exp(-shorter_distance^2/L) - 1, which is negative
+    relative_change = math.expm1(-sum_of_distances * longer_minus_shorter_distance / minus_log_q)
     if is_center_a_crest:
         # the peak at the center is not part of a pair
-        total = math.exp(-lower * lower / minus_log_q) * relative_change
+        total = math.exp(-shorter_distance * shorter_distance / minus_log_q) * relative_change
         p = math.pi
     else:
         total = 0.0
@@ -236,14 +243,15 @@ def _theta_3_difference_by_gaussian_sum(
     term = math.inf
     # each term is smaller than the one before it, so the loop stops once a term is too small to change the sum
     while abs(term) > _NEGLIGIBLE_FRACTION_OF_SUM * abs(total):
-        # the exponentials of cosh are combined with exp(-(p^2 + higher^2)/L), because cosh itself can overflow
+        # the exponentials of cosh are combined with exp(-(p^2 + longer_distance^2)/L), because cosh itself can overflow
         rise = (
-            math.exp(-((p - higher) ** 2) / minus_log_q)
+            math.exp(-((p - longer_distance) ** 2) / minus_log_q)
             * math.expm1(-2.0 * p * sum_of_distances / minus_log_q)
-            * math.expm1(-2.0 * p * higher_minus_lower / minus_log_q)
+            * math.expm1(-2.0 * p * longer_minus_shorter_distance / minus_log_q)
         )
-        pair_at_lower = math.exp(-((p - lower) ** 2) / minus_log_q) + math.exp(-((p + lower) ** 2) / minus_log_q)
-        fall = -pair_at_lower * relative_change
+        pair_at_shorter_distance = math.exp(-((p - shorter_distance) ** 2) / minus_log_q)
+        pair_at_shorter_distance += math.exp(-((p + shorter_distance) ** 2) / minus_log_q)
+        fall = -pair_at_shorter_distance * relative_change
         term = rise - fall
         total += term
         p += math.pi

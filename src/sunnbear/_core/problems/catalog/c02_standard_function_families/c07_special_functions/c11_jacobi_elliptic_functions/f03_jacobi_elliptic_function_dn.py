@@ -14,7 +14,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_dn_difference, jacobi_quarter_period, offset_from_root
 
-from .helpers import HIGHEST_N_PERIODS, LOWEST_M1, QUARTER_PERIOD_AT_ONE_HALF
+from .helpers import (
+    HIGHEST_N_PERIODS,
+    INCOMPLETE_INTEGRAL_DEFINITION,
+    INCOMPLETE_INTEGRAL_NOTE,
+    LOWEST_M1,
+    QUARTER_PERIOD_AT_ONE_HALF,
+)
 
 
 class JacobiEllipticFunctionDn(Formula):
@@ -28,15 +34,16 @@ class JacobiEllipticFunctionDn(Formula):
       float64 cannot come closer to 1 than about 1e-16.
     - ``n`` is the number of periods between the first crest, at 0, and the last one, an integer from 0 to 2^36.
     - ``d`` places the first root ``r``, between the crest at 0 and the lowest point at ``K``: ``r = d`` for ``d > 0``,
-      and ``r = K + d`` for ``d < 0``. A root extremely close to either point then keeps its exact distance to it.
+      and ``r = K + d`` for ``d < 0``. A root extremely close to either point then keeps its exact distance to that
+      point.
     - ``d2`` is the distance from the last crest to the upper bound, in periods.
 
     The function crosses the level ``dn(r)`` at the distance ``r`` on each side of every crest. A tuple is valid only if
     the function lies below the level at the upper bound, so the interval holds ``2*n + 1`` roots.
 
     ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a cosine wave around a constant. As ``m1``
-    nears 0, it becomes a row of pulses that all point up, ever farther apart, with extremely flat stretches between
-    them.
+    nears 0, the function becomes a row of pulses that all point up, ever farther apart, with extremely flat stretches
+    between them.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -67,7 +74,7 @@ class JacobiEllipticFunctionDn(Formula):
         return (0.0, 2.0 * (n + d2) * jacobi_quarter_period(m1))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: the root close to a crest, on the side of a pulse or close to a lowest point; many pulses.
+        """Return 4 recipes: 3 with 1 root, each at a different place on the curve, and 1 with many pulses.
 
         - Close to a crest: ``n = 0``, with ``d`` from 2^-20 to 1/4, ``m1`` from 2^-60 to 1/2, and ``d2`` from 0.2 to
           0.8.
@@ -77,7 +84,7 @@ class JacobiEllipticFunctionDn(Formula):
         - Close to a lowest point: ``n = 0``, with ``d`` from -1 to -2^-20, ``m1`` from 2^-700 to 2^-10, and
           ``d2 = 1/2``.
         - Many pulses: ``n`` from 1 to 2^30, with ``d`` from 2^-4 to 2^5, ``m1`` from 2^-700 to 2^-20, and ``d2`` from
-          0.3 to 0.7.
+          0.3 to 0.7. Here too, the largest values of ``d`` are not valid for the larger values of ``m1``.
         """
         return (
             ParamSubsetGrid(
@@ -215,7 +222,7 @@ class JacobiEllipticFunctionDnPresentation(FormulaPresentation, formula=JacobiEl
         ),
     )
     definitions = (
-        (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
+        INCOMPLETE_INTEGRAL_DEFINITION,
         (r"\fn{\mathrm{sn}}(\x)", r"\sin(\fn{F}^{-1}(\x))"),
         (r"\fn{\mathrm{dn}}(\x)", r"\sqrt{1 - (1 - \param{m1}) \, \fn{\mathrm{sn}}(\x)^2}"),
         (
@@ -232,8 +239,7 @@ class JacobiEllipticFunctionDnPresentation(FormulaPresentation, formula=JacobiEl
         "row of narrow pulses that all point up at the other end. The interval holds from 1 to very many roots."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, and "
-        r"$\fn{F}^{-1}$ is its inverse function.",
+        INCOMPLETE_INTEGRAL_NOTE,
         r"$K = \fn{F}\left(\frac{\pi}{2}\right)$ is half the period of $\fn{\mathrm{dn}}$. The crests of "
         r"$\fn{\mathrm{dn}}$, where it is 1, lie at the even multiples of $K$, and its lowest points, where it is "
         r"$\sqrt{\param{m1}}$, at the odd multiples. At $\c = 0$, the roots lie at a distance $\tmp{r}$ on either side "

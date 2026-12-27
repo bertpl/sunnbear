@@ -23,9 +23,11 @@ _LOWEST_M1 = 1e-100
 _LOWEST_N1 = 1e-100
 _HIGHEST_N1 = 1e100
 # `incomplete_elliptic_integral_third_kind_difference` also returns NaN for a root, or an offset from the root, above
-# 2^50 in magnitude. `d1`, `d2` and `abs(d)` are at most `_HIGHEST_DISTANCE`, which keeps the root below 2^50. It also
-# keeps the offset at or below 2^50 for every `c` that leaves the root in the interval, because the offset is then at
-# most `d1 + d2`.
+# 2^50 in magnitude.
+#
+# `d1`, `d2` and `abs(d)` are at most `_HIGHEST_DISTANCE`, which keeps the root below 2^50. This limit also keeps the
+# offset at or below 2^50 for every `c` that leaves the root in the interval, because the offset is then at most
+# `d1 + d2`.
 _HIGHEST_DISTANCE = 2.0**49
 
 
