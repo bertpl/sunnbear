@@ -342,6 +342,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 14, 6), 15 + 130 + 80 + 120, id="keplers_equation"),
     pytest.param((2, 14, 7), 65 + 260, id="colebrook_equation"),
     pytest.param((2, 14, 8), 9 + 150 + 190, id="tan_x_equals_x_without_its_poles"),
+    pytest.param((2, 14, 9), 90 + 48 + 131 + 45, id="plancks_law"),
+    pytest.param((2, 14, 10), 80 + 121 + 90 + 52 + 75, id="morse_potential"),
+    # the recipes of similar and of unlike components share 2 tuples, both at K1 = 2 and K2 = 1/2
+    pytest.param((2, 14, 11), 100 + 130 + 120 - 2, id="rachford_rice_equation"),
     pytest.param((2, 15, 1), 150 + 149 + 241, id="ackley_function"),
     pytest.param((2, 15, 2), 200 + 207, id="schwefel_function"),
     pytest.param((2, 15, 3), 120 + 140 + 135 - 1, id="griewank_function"),
@@ -349,6 +353,11 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 15, 5), 150 + 82 + 150, id="rastrigin_function"),
     pytest.param((2, 15, 6), 20 + 150 + 96, id="forrester_function"),
     pytest.param((2, 15, 7), 130 + 54 + 128, id="levy_function"),
+    # at d = 1, the recipe of a few periods shares 2 tuples with a recipe of low levels, at n = 1, and 2 tuples with the
+    # recipe of many periods, at n = 32
+    pytest.param((2, 15, 8), 60 + 60 + 73 + 95 - 2 - 2, id="shubert_function"),
+    pytest.param((2, 15, 9), 89 + 138 + 107 + 138, id="michalewicz_function"),
+    pytest.param((2, 15, 10), 80 + 120 + 80 + 65 + 80, id="styblinski_tang_function"),
     pytest.param((2, 16, 1), 26 + 60 + 375 - 1 - (7 + 15 - 1), id="weierstrass_function"),
     pytest.param((2, 16, 2), 96 + 60, id="riemann_non_differentiable_function"),
     pytest.param((2, 16, 3), 34 + 19 + 875 - 1, id="takagi_landsberg_function"),

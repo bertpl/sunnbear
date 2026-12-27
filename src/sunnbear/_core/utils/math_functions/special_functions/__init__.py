@@ -34,7 +34,7 @@
 - `theta_functions`: the 1st Jacobi theta function;
 - `zeta`: the Riemann zeta function, and the difference of 2 of its values.
 
-These modules serve the modules above:
+These modules serve the modules above, and `nearest_multiple` also serves formulas:
 
 - `nearest_multiple`: the index n of the multiple n*spacing nearest to x, and the offset x - n*spacing;
 - `polynomials`: the evaluation of a polynomial;
@@ -93,6 +93,7 @@ from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomple
 from .jacobi_elliptic_functions import jacobi_sn, jacobi_sn_quarter_period
 from .lambert_w import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
 from .modified_bessel_real_order import bessel_iv, bessel_iv_difference, bessel_kv, bessel_kv_difference
+from .nearest_multiple import nearest_multiple_index_and_offset
 from .polylogarithm import polylogarithm
 from .sinc import sinc, sinc_difference
 from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
@@ -156,6 +157,7 @@ __all__ = [
     "jacobi_theta_1",
     "lambert_w_minus_level",
     "log_beta",
+    "nearest_multiple_index_and_offset",
     "polylogarithm",
     "regularized_incomplete_beta",
     "regularized_incomplete_beta_complement",
