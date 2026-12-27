@@ -13,6 +13,7 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 # extremum inside the interval than at both bounds.
 _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE = 10.0
 # These formulas have large values, and rely on the search for the c-range to limit them.
+# The search takes too long as plain Python for the formulas with the mark `only_with_numba_jit`.
 _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 1, 2, 6), id="hermite_polynomial"),
     pytest.param((2, 1, 2, 7), id="laguerre_polynomial"),
@@ -32,6 +33,10 @@ _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 7, 6, 2), id="bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 6, 3), id="modified_bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 4), id="modified_bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 7, 7, 2), id="parabolic_cylinder_function_v", marks=pytest.mark.only_with_numba_jit),
+    pytest.param((2, 7, 8, 1), id="kummer_function_m", marks=pytest.mark.only_with_numba_jit),
+    pytest.param((2, 7, 8, 2), id="tricomi_function_u", marks=pytest.mark.only_with_numba_jit),
+    pytest.param((2, 7, 8, 3), id="whittaker_function_m", marks=pytest.mark.only_with_numba_jit),
     pytest.param((2, 7, 13, 4), id="hurwitz_zeta_function"),
     pytest.param((2, 14, 1), id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), id="annuity_value_against_the_interest_rate"),

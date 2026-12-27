@@ -44,13 +44,19 @@ the zeros of ``Y_nu``, and its interval can hold many of them.
 The formula of the cosine integral ``Ci`` scales x in the same way, about the singularity of ``Ci`` at 0. It subtracts
 no level either, and its interval can hold many of the zeros of ``Ci``.
 
+The formulas of Tricomi's function ``U`` and the Whittaker functions scale x by ``exp(-c)``, about the singularity or
+the start of the domain at 0. Those of the Whittaker functions subtract no level. The intervals of all 3 can hold many
+roots.
+
 These formulas shift x, and their level is not set by a root ``r``:
 
-- the formulas of the digamma function, the Barnes G function, the 1st Jacobi theta function, the Jacobi elliptic
-  functions sn and cn, the Weierstrass zeta and sigma functions and the Clausen function subtract no level, so that the
-  roots of each formula at ``c = 0`` are the zeros of its function, and its interval can hold many of them;
-- the formulas of the reciprocal gamma function, the Dirichlet kernel, the Fejér kernel and the Hardy Z function
-  subtract a level that is a parameter of the formula, and their intervals can hold many roots;
+- the formulas of the digamma function, the Barnes G function, the parabolic cylinder function V, the 1st Jacobi theta
+  function, the Jacobi elliptic functions sn and cn, the Weierstrass zeta and sigma functions and the Clausen function
+  subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its function, and its interval can
+  hold many of them;
+- the formulas of the reciprocal gamma function, the Dirichlet kernel, the Fejér kernel, the parabolic cylinder function
+  D, Kummer's function ``M`` and the Hardy Z function subtract a level that is a parameter of the formula, and their
+  intervals can hold many roots;
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
@@ -92,6 +98,8 @@ from . import (
     c04_error_function_and_related_functions,
     c05_airy_functions,
     c06_bessel_functions,
+    c07_parabolic_cylinder_functions,
+    c08_confluent_hypergeometric_functions,
     c09_elliptic_integrals,
     c10_theta_functions,
     c11_jacobi_elliptic_functions,
