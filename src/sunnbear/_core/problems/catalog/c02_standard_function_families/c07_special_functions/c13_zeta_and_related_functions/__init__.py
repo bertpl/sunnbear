@@ -30,7 +30,7 @@ class ZetaAndRelatedFunctions(FormulaCategory):
     description = (
         r"On the real line, the Riemann zeta function $\zeta$ falls from infinity at its pole $\x = 1$ toward its "
         r"limit 1 for a large $\x$. Between $\x = -2$ and the pole, $\zeta$ falls from 0 toward minus infinity. The "
-        r"trivial zeros of $\zeta$ lie at the negative even integers, and the waves between them grow faster than any "
+        r"roots of $\zeta$ lie at the negative even integers, and the waves between them grow faster than any "
         r"exponential as $\x$ goes to $-\infty$. The polylogarithm, a family of functions that contains the logarithm, "
         r"has its root at 0, and depending on its order it goes to infinity at $\x = 1$ or stays finite there. The "
         r"Clausen function, the imaginary part of the polylogarithm on the unit circle, is a wave whose shape lies "

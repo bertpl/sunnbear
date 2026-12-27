@@ -24,11 +24,11 @@ from sunnbear._core.utils.math_functions import (
 
 from .distance_from_pole_and_offset_from_root import distance_from_pole_and_offset_from_root
 
-# With the lower bound at this distance from the pole or closer, the interval starts at -2 or above, right of the waves.
-# Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
+# With ``d1`` at `_LOWEST_D1_FROM_POLE` or above, the interval starts at -2 or above, right of the waves that ``zeta``
+# has left of -2. Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
 _LOWEST_D1_FROM_POLE = -3.0
-# On the right, f approaches ``1 - zeta(1 + d)``, which is about -2^-481 at this ``d``. Some solvers square the
-# function's values, and for a larger ``d``, the square would soon underflow.
+# On the right, f approaches ``1 - zeta(1 + d)``, which is about -2^-481 at ``d = _HIGHEST_D``. Some solvers square
+# the function's values, and for a larger ``d``, the square would soon underflow.
 _HIGHEST_D = 480.0
 
 
@@ -39,8 +39,9 @@ class RiemannZetaFunction(Formula):
 
     - right of the pole, it falls from infinity toward its limit 1, which it approaches as ``1 + 2^-x``;
     - left of the pole, it falls from 0 at -2 toward minus infinity;
-    - from -2 leftward, it has a root at every negative even integer, and between each 2 of them a wave whose height
-      grows faster than any exponential toward minus infinity, about as ``Gamma(1 - x)/(2*pi)^(1 - x)``.
+    - from -2 leftward, it has a root at every negative even integer, and a wave between each 2 neighboring roots. As x
+      goes to minus infinity, the height of the waves grows faster than any exponential, about as
+      ``Gamma(1 - x)/(2*pi)^(1 - x)``.
 
     The parameters are:
 
@@ -64,12 +65,12 @@ class RiemannZetaFunction(Formula):
 
     The formula computes f without cancellation next to the root:
 
-    - for ``p = 1``, `hurwitz_zeta_difference` subtracts the 2 values term by term in their Euler-Maclaurin sum. The
-      formula calls that function with ``q = 1``, where the Hurwitz zeta function is ``zeta``. The function takes both
-      the distance to the pole and the offset from the root, so that f also keeps its precision next to the pole;
-    - for ``p < 0``, ``zeta(p)`` is 0, and `riemann_zeta_difference` uses the reflection formula. It computes that
-      formula's factor ``sin(pi*u/2)`` from ``u = p + offset``, with ``offset = x - c - p``. This sum is a
-      double-double, so that it is not rounded to a float64.
+    - for ``p = 1``, `hurwitz_zeta_difference` with ``q = 1``, where the Hurwitz zeta function is ``zeta``, subtracts
+      the 2 values term by term in their Euler-Maclaurin sum. That function takes both the distance to the pole and the
+      offset from the root, so that f also keeps its precision next to the pole;
+    - for ``p < 0``, ``zeta(p)`` is 0, and `riemann_zeta_difference` uses the reflection formula. That function computes
+      the factor ``sin(pi*u/2)`` of the reflection formula from ``u = p + offset``, with ``offset = x - c - p``. It
+      keeps the sum ``p + offset`` as a double-double, so that the sum is not rounded to a float64.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
@@ -104,7 +105,8 @@ class RiemannZetaFunction(Formula):
         - A root between 2 waves: ``p`` at the even integers nearest to ``-2^(1 + 0.5*i)`` for ``i`` from 0 to 14, so
           from -2 to -256, with both bounds 0.5 to 1.5 from it. The tuples with a wave higher than
           `HIGHEST_ABS_FUNCTION_VALUE` in the interval are not valid.
-        - Many roots across the waves: ``p = -2``, with ``d1`` from -118 to -0.5, and ``d2`` from 0.1 to 2.9.
+        - Many roots across the waves: ``p = -2``, with ``d1`` from -118 to -0.5, so that the lower bound lies between
+          -120 and -2.5, and ``d2`` from 0.1 to 2.9.
         - Left of the pole: ``d`` from -1 to -2^-20, with ``d1`` from -3 to -1, and ``d2`` from -1/8 to -2^-30.
         - Right of the pole, next to it: ``d`` from 2^-20 to 1/2, with ``d1`` from 2^-30 to 1/4, and ``d2`` from 1 to
           2^40.
@@ -148,7 +150,7 @@ class RiemannZetaFunction(Formula):
                 n_tuples=90,
                 summary=(
                     "The root lies left of the pole, up to extremely close to it, with the upper bound even closer. "
-                    "The function falls to minus infinity there."
+                    "The function falls to minus infinity at the pole."
                 ),
             ),
             ParamSubsetGrid(
@@ -252,16 +254,17 @@ class RiemannZetaFunction(Formula):
     def _highest_possible_abs_value(lower: float) -> float:
         """Return an upper bound of ``|zeta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
 
-        The result is an upper bound only where ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`. Next to 0, a wave can be
-        higher than the result, but both are far below that limit there.
+        The result is an upper bound only where ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`. Next to
+        ``x = 0``, a wave can be higher than the result, but there both the wave and the result are far below that
+        limit.
         """
         # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays right of the first
         # root at or left of `lower`.
-        lowest_reachable_root = 2.0 * math.floor(0.5 * lower)
+        root_at_or_below_lower = 2.0 * math.floor(0.5 * lower)
         # The reflection formula gives ``|zeta(x)|`` as ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``.
         # Where ``|zeta|`` nears the limit, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and ``2*zeta(1 - x)``
         # is below 2.1.
-        return 2.1 * (2.0 * math.pi) ** (lowest_reachable_root - 1.0) * gamma_function(1.0 - lowest_reachable_root)
+        return 2.1 * (2.0 * math.pi) ** (root_at_or_below_lower - 1.0) * gamma_function(1.0 - root_at_or_below_lower)
 
 
 # ==================================================================================================
@@ -275,8 +278,8 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
             "p",
             latex_symbol="p",
             meaning=(
-                r"The point from which the root and the bounds are measured: the pole at 1, or one of the roots of "
-                r"$\zeta$, a negative even integer."
+                r"The reference point of the root and the bounds: the pole at 1, or one of the roots of $\zeta$, a "
+                r"negative even integer."
             ),
         ),
         ParamPresentation(

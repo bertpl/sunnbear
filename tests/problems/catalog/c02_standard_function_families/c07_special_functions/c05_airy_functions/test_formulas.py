@@ -17,7 +17,7 @@ _AI_DERIVATIVE_NUMBER = (2, 7, 5, 3)
 _BI_DERIVATIVE_NUMBER = (2, 7, 5, 4)
 _GI_NUMBER = (2, 7, 5, 5)
 _HI_NUMBER = (2, 7, 5, 6)
-_X_OF_LAST_CREST_OF_AI = -1.018792971647471
+_X_OF_MAXIMUM_OF_AI = -1.018792971647471
 _X_OF_MAXIMUM_OF_GI = 0.609075417073051
 # Bisection narrows the interval to 2^-40 of its width in 40 evaluations. The test next to a root evaluates the formula
 # closer to the root than that, at 2^-44 of the interval's width.
@@ -27,15 +27,16 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-def _reference_value(mpmath_function, reference_point, x, _n, distance_or_r, _b):
-    """Return ``F(x)``, minus ``F(r)`` with ``r = reference_point + distance_or_r`` unless `distance_or_r` is 0.
+def _reference_value(mpmath_function, x, _n, r_or_d, _b, *, origin_of_d):
+    """Return ``F(x)``, minus ``F(r)`` with ``r = origin_of_d + r_or_d`` unless `r_or_d` is 0.
 
-    For a formula with the parameter ``r``, `reference_point` is 0.
+    `origin_of_d` is the x from which the formula measures its parameter ``d``. For a formula with the parameter
+    ``r``, it is 0.
     """
-    if distance_or_r == 0.0:
+    if r_or_d == 0.0:
         return mpmath_function(mpmath.mpf(x))
     else:
-        return mpmath_function(mpmath.mpf(x)) - mpmath_function(mpmath.mpf(reference_point + distance_or_r))
+        return mpmath_function(mpmath.mpf(x)) - mpmath_function(mpmath.mpf(origin_of_d + r_or_d))
 
 
 @pytest.mark.parametrize(
@@ -43,12 +44,12 @@ def _reference_value(mpmath_function, reference_point, x, _n, distance_or_r, _b)
     [
         pytest.param(
             _AI_NUMBER,
-            functools.partial(_reference_value, mpmath.airyai, _X_OF_LAST_CREST_OF_AI),
+            functools.partial(_reference_value, mpmath.airyai, origin_of_d=_X_OF_MAXIMUM_OF_AI),
             id="ai",
         ),
         pytest.param(
             _BI_NUMBER,
-            functools.partial(_reference_value, mpmath.airybi, 0.0),
+            functools.partial(_reference_value, mpmath.airybi, origin_of_d=0.0),
             id="bi",
         ),
         pytest.param(
@@ -56,7 +57,7 @@ def _reference_value(mpmath_function, reference_point, x, _n, distance_or_r, _b)
             functools.partial(
                 _reference_value,
                 functools.partial(mpmath.airyai, derivative=1),
-                0.0,
+                origin_of_d=0.0,
             ),
             id="ai_derivative",
         ),
@@ -65,13 +66,13 @@ def _reference_value(mpmath_function, reference_point, x, _n, distance_or_r, _b)
             functools.partial(
                 _reference_value,
                 functools.partial(mpmath.airybi, derivative=1),
-                0.0,
+                origin_of_d=0.0,
             ),
             id="bi_derivative",
         ),
         pytest.param(
             _GI_NUMBER,
-            functools.partial(_reference_value, mpmath.scorergi, _X_OF_MAXIMUM_OF_GI),
+            functools.partial(_reference_value, mpmath.scorergi, origin_of_d=_X_OF_MAXIMUM_OF_GI),
             id="gi",
         ),
         pytest.param(
@@ -120,12 +121,12 @@ def test_scorer_hi_stretches_x_about_the_upper_bound_for_a_negative_c(param_valu
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-def _rightmost_root(reference_point, root_without_level, _n, distance_or_r, _b):
-    """Return the root that sets the level, or `root_without_level` if `distance_or_r` is 0."""
-    if distance_or_r == 0.0:
+def _rightmost_root(_n, r_or_d, _b, *, origin_of_d, root_without_level):
+    """Return the root that sets the level, or `root_without_level` if `r_or_d` is 0."""
+    if r_or_d == 0.0:
         return root_without_level
     else:
-        return reference_point + distance_or_r
+        return origin_of_d + r_or_d
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
@@ -135,27 +136,27 @@ def _rightmost_root(reference_point, root_without_level, _n, distance_or_r, _b):
         # without a level, the rightmost root is that of the function, which mpmath computed
         pytest.param(
             _AI_NUMBER,
-            functools.partial(_rightmost_root, _X_OF_LAST_CREST_OF_AI, -2.338107410459767),
+            functools.partial(_rightmost_root, origin_of_d=_X_OF_MAXIMUM_OF_AI, root_without_level=-2.338107410459767),
             id="ai",
         ),
         pytest.param(
             _BI_NUMBER,
-            functools.partial(_rightmost_root, 0.0, -1.173713222709128),
+            functools.partial(_rightmost_root, origin_of_d=0.0, root_without_level=-1.173713222709128),
             id="bi",
         ),
         pytest.param(
             _AI_DERIVATIVE_NUMBER,
-            functools.partial(_rightmost_root, 0.0, -1.018792971647471),
+            functools.partial(_rightmost_root, origin_of_d=0.0, root_without_level=-1.018792971647471),
             id="ai_derivative",
         ),
         pytest.param(
             _BI_DERIVATIVE_NUMBER,
-            functools.partial(_rightmost_root, 0.0, -2.294439682614123),
+            functools.partial(_rightmost_root, origin_of_d=0.0, root_without_level=-2.294439682614123),
             id="bi_derivative",
         ),
         pytest.param(
             _GI_NUMBER,
-            functools.partial(_rightmost_root, _X_OF_MAXIMUM_OF_GI, -0.7376403323201061),
+            functools.partial(_rightmost_root, origin_of_d=_X_OF_MAXIMUM_OF_GI, root_without_level=-0.7376403323201061),
             id="gi",
         ),
         pytest.param(_HI_NUMBER, lambda r, _a, _b: r, id="hi"),

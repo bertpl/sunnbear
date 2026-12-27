@@ -26,8 +26,8 @@ class AiryFunctionBi(Formula):
     """`AiryFunctionBi` is ``Bi(x - c) - Bi(r)``, or ``Bi(x - c)`` for ``r = 0``, on the interval ``[xi_n, b]``.
 
     ``Bi`` solves ``y'' = x*y``. For ``x < 0``, it has waves that get lower and closer together to the left, with its
-    rightmost root at ``x = -1.1737``. Its last trough, the rightmost one, is at ``x = -2.2944``, and right of it,
-    ``Bi`` grows, for ``x > 0`` faster than an exponential.
+    rightmost root at ``x = -1.1737``. Its last trough, the rightmost one, is at ``x = -2.2944``. Right of that
+    trough, ``Bi`` grows, and for ``x > 0`` it grows faster than an exponential.
 
     - ``n`` is the number of roots of ``Bi`` in the interval. The lower bound ``xi_n`` is the crest or trough just left
       of the ``n``-th root, counted from the right: a trough for an odd ``n``, and a crest for an even ``n``. ``xi_n``

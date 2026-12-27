@@ -21,18 +21,18 @@ from sunnbear._core.utils.math_functions import (
 
 from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
 
-# `_X_OF_LAST_CREST` is the location of the last crest of Ai, the rightmost zero of Ai', which mpmath computed. It is a
-# constant because each evaluation of the formula with a level uses it, and `airy_ai_derivative_zero` would run Newton's
-# method each time.
-_X_OF_LAST_CREST = -1.018792971647471
+# `_X_OF_MAXIMUM` is the location of the last crest of Ai, which is its highest point and the rightmost zero of Ai'.
+# mpmath computed it. It is a constant because each evaluation of the formula with a level uses it, and
+# `airy_ai_derivative_zero` would run Newton's method each time.
+_X_OF_MAXIMUM = -1.018792971647471
 
 
 class AiryFunctionAi(Formula):
     """`AiryFunctionAi` is ``Ai(x - c) - Ai(r)`` with ``r = xi_0 + d``, or ``Ai(x - c)`` for ``d = 0``.
 
     ``Ai`` solves ``y'' = x*y``. For ``x < 0``, it has waves that get lower and closer together to the left, with its
-    rightmost root at ``x = -2.3381``. Its last crest, the rightmost one, is 0.5357 high, at ``xi_0 = -1.0188``, and
-    right of it, ``Ai`` falls to 0, for ``x > 0`` faster than an exponential.
+    rightmost root at ``x = -2.3381``. Its last crest, the rightmost one, is 0.5357 high, at ``xi_0 = -1.0188``. Right
+    of that crest, ``Ai`` falls to 0, and for ``x > 0`` it falls faster than an exponential.
 
     - ``n`` is the number of roots of ``Ai`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
       trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``. Each
@@ -43,13 +43,15 @@ class AiryFunctionAi(Formula):
 
     A tuple is valid only when the function has opposite signs at both bounds:
 
-    - for ``d = 0``, ``n`` is odd, and ``b`` lies right of the last crest, and so of every root: ``Ai`` is then negative
-      at the lower bound and positive at the upper bound;
+    - for ``d = 0``, ``n`` is odd, and ``b`` lies right of the last crest, which itself lies right of every root: ``Ai``
+      is then negative at the lower bound and positive at the upper bound;
     - for ``d > 0``, ``r`` lies below ``b``, so that ``Ai`` is below the level at the upper bound. At the lower bound,
       ``Ai`` must be above the level, so ``n`` is even, and for ``n > 0``, the crest at ``xi_n`` lies above the level.
 
-    ``d`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`, and so is ``b`` for ``d = 0``. Some solvers square the
-    function's values, and further right these values are so small that the squares would underflow.
+    ``d`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. For ``d = 0``, ``b`` has the same maximum. Some solvers square
+    the function's values, and further right, ``Ai`` is so small that the squares would soon underflow.
+
+    For ``d > 0``, ``b`` needs no such limit, because the function approaches ``-Ai(r)`` on the right.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -72,7 +74,7 @@ class AiryFunctionAi(Formula):
         if d == 0.0:
             return airy_ai_and_derivative(x - c)[0]
         else:
-            r = _X_OF_LAST_CREST + d
+            r = _X_OF_MAXIMUM + d
             return airy_ai_difference(x - c, offset_from_root(x, c, r), r)
 
     def interval_bounds(self, n: float, d: float, b: float) -> tuple[float, float]:
@@ -152,8 +154,8 @@ class AiryFunctionAi(Formula):
         if not is_valid_n_roots(n):
             return False
         elif d == 0.0:
-            return n % 2.0 == 1.0 and _X_OF_LAST_CREST < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
-        elif 0.0 < d <= HIGHEST_X_WITH_SQUARABLE_VALUES and _X_OF_LAST_CREST + d < b:
+            return n % 2.0 == 1.0 and _X_OF_MAXIMUM < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
+        elif 0.0 < d <= HIGHEST_X_WITH_SQUARABLE_VALUES and _X_OF_MAXIMUM + d < b:
             return self._has_opposite_signs_at_bounds(n, d, b)
         else:
             return False
@@ -162,14 +164,14 @@ class AiryFunctionAi(Formula):
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "d": 0.0, "b": 4.0}, x=0.0, c=0.0, expected=0.3550280538878172),
         FormulaTestCase.value(params={"n": 1.0, "d": 0.0, "b": 4.0}, x=1.5, c=0.5, expected=0.13529241631288141),
-        FormulaTestCase.value(params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_LAST_CREST + 2.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_MAXIMUM + 2.0, c=0.0, expected=0.0),
         # Ai(xi_0 + 4) - Ai(xi_0 + 2)
         FormulaTestCase.value(
-            params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_LAST_CREST + 4.0, c=0.0, expected=-0.1314886423318743
+            params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_MAXIMUM + 4.0, c=0.0, expected=-0.1314886423318743
         ),
         # Ai(xi_0 + 1) - Ai(xi_0 + 2)
         FormulaTestCase.value(
-            params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_LAST_CREST + 1.0, c=0.0, expected=0.22158445808412394
+            params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_MAXIMUM + 1.0, c=0.0, expected=0.22158445808412394
         ),
         FormulaTestCase.invalid(params={"n": -1.0, "d": 0.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 1.5, "d": 0.0, "b": 4.0}),
@@ -182,7 +184,7 @@ class AiryFunctionAi(Formula):
         FormulaTestCase.invalid(params={"n": 0.0, "d": 65.0, "b": 128.0}),  # the level is too close to 0
         FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0, "b": 4.0}),  # f is negative at both bounds
         FormulaTestCase.invalid(params={"n": 1024.0, "d": 2.0, "b": 4.0}),  # the crest lies below the level
-        FormulaTestCase.interval_bounds(params={"n": 0.0, "d": 2.0, "b": 4.0}, expected=(_X_OF_LAST_CREST, 4.0)),
+        FormulaTestCase.interval_bounds(params={"n": 0.0, "d": 2.0, "b": 4.0}, expected=(_X_OF_MAXIMUM, 4.0)),
         FormulaTestCase.interval_bounds(params={"n": 1.0, "d": 0.0, "b": 4.0}, expected=(-3.2481975821798366, 4.0)),
     )
 

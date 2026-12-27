@@ -62,7 +62,7 @@ These formulas shift x, and their level is not set by a root ``r``:
 
 The formulas of the Airy functions, their derivatives and the Scorer function Gi shift x too. Some of their recipes
 subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. The interval can hold many roots,
-except that of Bi with a level, which holds 1 root.
+except in the recipes of Bi with a level, where it holds 1 root.
 
 Other formulas shift x, or stretch it about a point that stays in place:
 

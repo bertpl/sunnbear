@@ -144,8 +144,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   divide 2 function values: 40 of 40, 114 of 200, 85 of 130 and 90 of 170.
 # - `RiemannZetaFunction` (2.7.13.1) keeps these tuples of its 5 recipes:
 #   - with a root between 2 waves, the 108 of 126 whose function values stay within `HIGHEST_ABS_FUNCTION_VALUE`;
-#   - across the waves, the 92 of 240 whose function has opposite signs at the 2 bounds, 1 of which the recipe with a
-#     root between 2 waves also holds;
+#   - across the waves, the 92 of 240 whose function has opposite signs at the 2 bounds (1 of these 92 tuples also
+#     belongs to the recipe with a root between 2 waves);
 #   - left of the pole, the 62 of 90 whose interval holds the root;
 #   - right of the pole and next to it, the 70 of 100 whose interval holds the root;
 #   - on the flat tail, every tuple, 100.
