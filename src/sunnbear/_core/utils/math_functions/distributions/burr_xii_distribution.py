@@ -1,13 +1,16 @@
 """This module holds the functions of the Burr XII distribution: its log-density, its CDF and the CDF's difference.
 
 The log-density functions use ``p(y) = y^(beta - 1)/(1 + y^beta)^(k + 1)`` for ``y > 0``, the density without its
-normalizing constant ``beta*k``. Both ``beta`` and ``k`` are shapes: ``p`` behaves as ``y^(beta - 1)`` next to the
-support's end 0, a pole for ``beta < 1``, and as ``y^(-beta*k - 1)`` in its tail. `burr_xii_log_normalized_density` is
-the logarithm of the normalized density.
+normalizing constant ``beta*k``.
 
-The CDF is ``1 - (1 + y^beta)^-k``.
+Both ``beta`` and ``k`` are shapes: ``p`` behaves as ``y^(beta - 1)`` next to the support's end 0, a pole for
+``beta < 1``, and as ``y^(-beta*k - 1)`` in its tail. `burr_xii_log_normalized_density` is the logarithm of the
+normalized density.
 
-``log(1 + y^beta)`` is softplus of ``beta*log(y)``, which overflows for no ``y``.
+The CDF is ``F(y) = 1 - (1 + y^beta)^-k``.
+
+``log(1 + y^beta)`` is computed as softplus, ``log(1 + e^z)``, of ``z = beta*log(y)``, so that it overflows for no
+``y``.
 """
 
 import math
@@ -30,10 +33,9 @@ def burr_xii_log_density(y: float, beta: float, k: float) -> float:
 def burr_xii_log_density_ratio(y: float, offset: float, r: float, beta: float, k: float) -> float:
     """Return ``log p(y) - log p(r)``, with full precision next to ``offset = y - r = 0``.
 
-    The ratio is ``(beta - 1)*log(y/r) - (k + 1)*(log(1 + y^beta) - log(1 + r^beta))``. `offset` is ``y - r``, which
-    the caller computes with full precision next to ``y = r``.
+    `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    return (beta - 1.0) * log_position_ratio(y, offset, r) - (k + 1.0) * _log1p_power_change(y, offset, r, beta)
+    return (beta - 1.0) * log_position_ratio(y, offset, r) - (k + 1.0) * _power_log1p_difference(y, offset, r, beta)
 
 
 @numba.njit
@@ -65,10 +67,11 @@ def burr_xii_cdf_difference(y: float, offset: float, r: float, beta: float, k: f
     """Return ``F(y) - F(r)``, for ``y > 0``, with full precision also next to ``offset = y - r = 0``.
 
     With ``s = k*(log(1 + y^beta) - log(1 + r^beta))``, the difference is ``-(1 - F(r))*expm1(-s)`` for ``s >= 0``, and
-    ``(1 - F(y))*expm1(s)`` for ``s < 0``: the argument of ``expm1`` is at most 0, so it never overflows. `offset` is
-    ``y - r``, which the caller computes with full precision next to ``y = r``.
+    ``(1 - F(y))*expm1(s)`` for ``s < 0``: the argument of ``expm1`` is at most 0, so it never overflows.
+
+    `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
     """
-    s = k * _log1p_power_change(y, offset, r, beta)
+    s = k * _power_log1p_difference(y, offset, r, beta)
     if s >= 0.0:
         return -burr_xii_cdf_complement(r, beta, k) * math.expm1(-s)
     else:
@@ -79,15 +82,16 @@ def burr_xii_cdf_difference(y: float, offset: float, r: float, beta: float, k: f
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _log1p_power_change(y: float, offset: float, r: float, beta: float) -> float:
+def _power_log1p_difference(y: float, offset: float, r: float, beta: float) -> float:
     """Return ``log(1 + y^beta) - log(1 + r^beta)``, with full precision next to ``offset = y - r = 0``.
 
-    Both terms are values of softplus, whose difference `softplus_difference` gives with full precision next to
-    ``y = r``. Above ``beta*log(y/r) = 1``, where that function can overflow, the 2 values are subtracted. This loses
-    about ``log2(beta*log(r))`` bits where ``beta*log(r)`` is large, and at most 2 bits elsewhere.
+    Both terms are values of softplus, and `softplus_difference` computes their difference with full precision next to
+    ``y = r``. Where ``beta*log(y/r)`` is above 1, `softplus_difference` can overflow, so the 2 values of softplus are
+    subtracted. The subtraction loses about ``log2(beta*log(r))`` bits where ``beta*log(r)`` is large, and at most 2
+    bits elsewhere.
     """
-    power_log_ratio = beta * log_position_ratio(y, offset, r)
-    if power_log_ratio <= 1.0:
-        return softplus_difference(beta * math.log(r), power_log_ratio)
+    log_power_ratio = beta * log_position_ratio(y, offset, r)
+    if log_power_ratio <= 1.0:
+        return softplus_difference(beta * math.log(r), log_power_ratio)
     else:
         return softplus(beta * math.log(y)) - softplus(beta * math.log(r))

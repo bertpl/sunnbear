@@ -28,11 +28,11 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
 
     - ``xi`` is the shape of ``Q``, which decides at which ends of its domain ``Q`` is infinite:
 
-      - Above 0, ``Q`` has a pole at 1, next to which it is about ``(1 - x)^-xi/xi``. At 0, it is ``-1/xi``, and its
-        slope is infinite.
-      - At 0, ``Q`` is its limit ``-log(-log(x))``, which is -infinity at 0 and infinity at 1.
-      - Below 0, ``Q`` is -infinity at 0. At 1, it is ``-1/xi``, and its slope there is infinite for ``xi > -1``, 1 for
-        ``xi = -1``, and 0 for ``xi < -1``.
+      - For ``xi > 0``, ``Q`` has a pole at ``x = 1``, next to which it is about ``(1 - x)^-xi/xi``. At ``x = 0``, it is
+        ``-1/xi``, and its slope is infinite.
+      - For ``xi = 0``, ``Q`` is its limit ``-log(-log(x))``, which is -infinity at ``x = 0`` and infinity at ``x = 1``.
+      - For ``xi < 0``, ``Q`` is -infinity at ``x = 0``. At ``x = 1``, it is ``-1/xi``, and its slope there is infinite
+        for ``xi > -1``, 1 for ``xi = -1``, and 0 for ``xi < -1``.
 
     - ``d1`` is the distance from 0 to the lower bound. It may be 0 only for a positive ``xi``.
     - ``d2`` is the distance from the upper bound to 1. It may be 0 only for a negative ``xi``. Otherwise, it is at
@@ -67,13 +67,12 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: an upper bound close to the pole at 1, a lower bound at 0, and an upper bound at 1.
 
-        - Close to the pole at 1: ``xi`` from 0.1 to 3, with both bounds at a distance of 2^-30 to 1/2 from 0 and 1. The
-          range of ``d2`` stops at 2^-30, because closer to the pole, the largest ``xi`` give function values beyond
-          the values of ``c`` that the search for the c-range tries.
+        - Close to the pole at 1: ``xi`` from 0.1 to 3, with both bounds at a distance of 2^-30 to 1/2 from 0 and 1.
+
+          The range of ``d2`` stops at 2^-30, because closer to the pole, the function values for the largest ``xi``
+          exceed every value of ``c`` that the search for the c-range tries.
         - A lower bound at 0, where ``Q`` is finite: ``xi`` from 0.05 to 1, and ``d2`` from 2^-20 to 1/2.
         - An upper bound at 1, where ``Q`` is finite: ``xi`` from -3 to -0.1, and ``d1`` from 2^-50 to 1/2.
-
-        No recipe has ``xi = 0``.
         """
         return (
             ParamSubsetGrid(
@@ -164,8 +163,8 @@ class GeneralizedExtremeValueQuantileFunctionPresentation(
             latex_symbol=r"\xi",
             meaning=(
                 "The shape of the function. For a value above 0, the function has a pole at 1 and is finite at 0; for "
-                "a value below 0, it goes to minus infinity at 0 and is finite at 1; at 0, it is infinite at both ends "
-                "of its domain."
+                "a value below 0, it goes to minus infinity at 0 and is finite at 1; for the value 0, it is infinite "
+                "at both ends of its domain."
             ),
         ),
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from 0 to the lower bound."),
@@ -196,7 +195,8 @@ class GeneralizedExtremeValueQuantileFunctionPresentation(
         r"For each $\c$, the root is another point of the curve of $\fn{Q}$: the point at which "
         r"$\fn{Q}(\x) = \tmp{m} - \c$.",
         r"For $\param{xi} > 0$, the upper bound stays at least $2^{-30}$ away from the pole at 1. Closer to it, the "
-        r"function values for the largest $\param{xi}$ are too large to find a range of $\c$.",
+        r"function values for the largest $\param{xi}$ exceed every value of $\c$ that the search for the range of "
+        r"$\c$ tries.",
     )
     param_conditions = (
         r"$\param{d1} + \param{d2} < 1$",

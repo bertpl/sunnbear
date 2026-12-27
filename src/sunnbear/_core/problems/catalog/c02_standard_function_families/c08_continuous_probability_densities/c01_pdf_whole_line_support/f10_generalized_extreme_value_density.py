@@ -63,10 +63,11 @@ class GeneralizedExtremeValueDensity(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: 2 with the root right of the origin, 1 left of it, and 2 with the interval past the origin.
+        """Return 5 recipes: 3 with the interval on 1 side of the origin, and 2 with the origin inside the interval.
 
-        The 2 recipes right of the origin split on the sign of ``xi``, because only a positive ``xi`` gives a tail that
-        falls so slowly that the root can lie extremely far out in it.
+        Of the 3 recipes with the interval on 1 side, 2 have the root right of the origin. These split on the sign of
+        ``xi``, because only a positive ``xi`` gives a tail that falls so slowly that the root can lie extremely far out
+        in it.
         """
         xi_axis = ParamAxis("xi", -0.95, 1.0, 0.05)
         r_axis_near_origin = ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10)
@@ -144,7 +145,8 @@ class GeneralizedExtremeValueDensity(Formula):
     def is_param_tuple_valid(self, xi: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`.
 
-        A root outside the support has the log-density minus infinity, so the check of the level rejects it.
+        A root outside the support has the log-density minus infinity, so the check that the level ``p(r)`` is at least
+        ``2^-1000`` rejects it.
         """
         if not xi > -1.0:
             return False
@@ -232,15 +234,15 @@ class GeneralizedExtremeValueDensityPresentation(FormulaPresentation, formula=Ge
     expression = r"\fn{p}(\x - \c) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        "The generalized extreme value density, a skewed bell whose shape decides whether it starts at a finite point, "
-        "ends at one or does neither, shifted down by its value at the root."
+        "The generalized extreme value density, a skewed bell shifted down by its value at the root. Depending on its "
+        "shape, it starts at a finite point, ends at a finite point or has no end."
     )
     notes = (
         r"$\fn{p}$ is the density of the generalized extreme value distribution, which describes the largest of many "
-        r"values, such as the highest flood of a year. It needs no normalizing constant.",
-        r"For $\param{xi} \ne 0$, the density ends at $\x = -1 / \param{xi}$, on the left for a positive $\param{xi}$ "
-        r"and on the right for a negative one. It falls to 0 there, and is 0 past that end, which may lie inside the "
-        r"interval.",
+        r"values, such as the highest flood of a year. $\fn{p}$ needs no normalizing constant.",
+        r"For $\param{xi} \ne 0$, the support has 1 end, at $\x = -1 / \param{xi}$: its lower end for a positive "
+        r"$\param{xi}$, and its upper end for a negative one. The density falls to 0 there, and is 0 past that end, "
+        r"which may lie inside the interval.",
         ROOT_MOVES_BY_C_NOTE,
         log_density_ratio_note(
             r"v \left(e^{-w} - 1 - \param{xi}\right) - e^{-w} \left(e^{-v} - 1 + v\right)",

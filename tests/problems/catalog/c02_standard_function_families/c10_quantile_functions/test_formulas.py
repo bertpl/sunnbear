@@ -47,7 +47,10 @@ def _mpmath_logit(p: mpmath.mpf) -> mpmath.mpf:
 
 def _mpmath_generalized_extreme_value_quantile(p: mpmath.mpf, xi: float) -> mpmath.mpf:
     """Return the quantile of the generalized extreme value distribution at the probability `p`, for ``xi != 0``."""
-    minus_log_p = mpmath.inf if p == 0 else -mpmath.log(p)
+    if p == 0:
+        minus_log_p = mpmath.inf
+    else:
+        minus_log_p = -mpmath.log(p)
     return (minus_log_p ** (-mpmath.mpf(xi)) - 1) / mpmath.mpf(xi)
 
 

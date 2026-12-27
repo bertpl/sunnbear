@@ -175,8 +175,12 @@ def test_log_density_derivative_agrees_with_mpmath(prefix, shape, r):
         pytest.param(
             distributions.gumbel_cdf_difference, (-800.0, -6.0), -math.exp(-math.exp(6.0)), id="gumbel-cdf-difference"
         ),
-        pytest.param(distributions.generalized_extreme_value_log_density, (3.0, -0.5), -math.inf, id="gev-above"),
-        pytest.param(distributions.generalized_extreme_value_log_density, (-3.0, 0.5), -math.inf, id="gev-below"),
+        pytest.param(
+            distributions.generalized_extreme_value_log_density, (3.0, -0.5), -math.inf, id="gev-log-density-above"
+        ),
+        pytest.param(
+            distributions.generalized_extreme_value_log_density, (-3.0, 0.5), -math.inf, id="gev-log-density-below"
+        ),
         pytest.param(
             distributions.generalized_extreme_value_log_density_ratio, (2.0, 1.0, -0.5), -math.inf, id="gev-ratio-above"
         ),
@@ -217,7 +221,7 @@ def test_log_density_derivative_agrees_with_mpmath(prefix, shape, r):
         pytest.param(distributions.irwin_hall_log_density, (3.5, 3), -math.inf, id="irwin-hall-past-the-end"),
     ],
 )
-def test_function_returns_its_limit_where_a_power_or_an_exponential_overflows(function, args, expected):
+def test_function_returns_its_limit_where_a_term_overflows_or_the_density_is_0(function, args, expected):
     """Where ``e^-y`` or a power of ``y`` overflows, or the density is 0, a function returns its limit, never NaN, and
     does not raise; at the generalized normal density's mode, the derivative is 0."""
     # --- act / assert -----------------

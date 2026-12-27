@@ -148,12 +148,10 @@ def _exponentially_modified_gaussian_cdf_difference(r, y, lambda_):
 
 
 def _generalized_extreme_value_cdf_difference(r, y, xi):
-    """Return ``F(y) - F(r)`` of the generalized extreme value distribution, ``F(z) = exp(-t(z))``.
-
-    Past an end of the support, ``t`` is infinite or 0, so ``F`` is 0 or 1.
-    """
+    """Return ``F(y) - F(r)`` of the generalized extreme value distribution, ``F(z) = exp(-t(z))``."""
 
     def t(z):
+        """Return ``t(z) = (1 + xi*z)^(-1/xi)``; past an end of the support, it is infinite or 0, so ``F`` is 0 or 1."""
         if xi == 0:
             return mpmath.exp(-z)
         elif 1 + xi * z > 0:

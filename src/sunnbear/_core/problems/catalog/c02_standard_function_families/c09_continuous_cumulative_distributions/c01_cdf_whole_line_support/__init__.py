@@ -1,4 +1,4 @@
-"""This category holds the CDFs of the distributions whose support is the whole real line, at least at some parameters.
+"""This category holds the CDFs of the distributions whose support is the whole line, at least at some parameter values.
 
 At other parameter values, the support may have an end, past which the CDF is exactly 0 or 1. ``c`` shifts every CDF of
 this category, and an interval may reach past an end.

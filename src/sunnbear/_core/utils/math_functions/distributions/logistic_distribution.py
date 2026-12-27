@@ -1,9 +1,11 @@
 """This module holds the logistic distribution's log-density functions, the logistic function, the logit and softplus.
 
 The log-density functions use ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``, the logistic density, which needs no
-normalizing constant. The logistic function ``1/(1 + e^-y)`` is the distribution's CDF, and softplus,
-``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of the CDF and of softplus. The logit,
-``log(p/(1 - p))``, is the inverse of the CDF.
+normalizing constant.
+
+The logistic function ``1/(1 + e^-y)`` is the distribution's CDF, and softplus, ``log(1 + e^y)``, its integral; the
+module also holds the difference of 2 values of the CDF and of softplus. The logit, ``log(p/(1 - p))``, is the inverse
+of the CDF.
 
 Each function of ``y`` here except the 2 differences is computed from ``exp`` of an argument of at most 0, so it does
 not overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of

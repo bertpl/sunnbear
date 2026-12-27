@@ -71,19 +71,19 @@ class BurrXIIDensity(Formula):
 
         With the bound at the support's end, ``beta`` is at least 1, so that the density has no pole on the bound.
 
-        The recipes have their own ranges, because those of `half_line_recipes` put the upper bound less far into the
-        tail, and wide intervals are harder.
+        The recipes have their own ranges, not those of `half_line_recipes` in the module `helpers`: its upper bounds
+        reach less far into the tail, which gives easier test problems.
         """
         k_axis = ParamAxis("k", -5.0, 5.0, 0.25, ParamNotation.POW2)
-        d1_axis_at_end = ParamAxis("d1", 1.0, 1.0, 1.0)
-        d2_axis_far_into_tail = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
+        d1_axis_at_support_end = ParamAxis("d1", 1.0, 1.0, 1.0)
+        d2_axis_up_to_far_into_tail = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("beta", 1.0, 1.0, 1.0),
                     k_axis,
                     ParamAxis("r", -2.0, 2.0, 0.05, ParamNotation.POW10),
-                    d1_axis_at_end,
+                    d1_axis_at_support_end,
                     ParamAxis("d2", 0.0, 12.0, 0.2, ParamNotation.POW10),
                 ),
                 n_tuples=90,
@@ -97,7 +97,7 @@ class BurrXIIDensity(Formula):
                     ParamAxis("beta", 0.0, 5.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", -2.0, 0.0, 0.05, ParamNotation.POW10),
-                    d1_axis_at_end,
+                    d1_axis_at_support_end,
                     ParamAxis("d2", -2.0, 2.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=80,
@@ -112,7 +112,7 @@ class BurrXIIDensity(Formula):
                     k_axis,
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
                     ParamAxis("d1", -2.0, -0.05, 0.05, ParamNotation.POW10),
-                    d2_axis_far_into_tail,
+                    d2_axis_up_to_far_into_tail,
                 ),
                 n_tuples=180,
                 summary=(
@@ -126,7 +126,7 @@ class BurrXIIDensity(Formula):
                     k_axis,
                     ParamAxis("r", -2.0, 2.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d1", 0.5, 0.99, 0.01),
-                    d2_axis_far_into_tail,
+                    d2_axis_up_to_far_into_tail,
                 ),
                 n_tuples=110,
                 summary=(
@@ -228,8 +228,8 @@ class BurrXIIDensityPresentation(FormulaPresentation, formula=BurrXIIDensity):
     expression = r"\fn{p}(\tmp{u}) - \fn{p}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The Burr XII density, used for incomes and insurance claims: a pole, a falling curve or a skewed bell by its "
-        r"1st shape, with a power tail, shifted down by its value at the root."
+        "The Burr XII density, used for incomes and insurance claims, shifted down by its value at the root. Depending "
+        r"on its 1st shape, it has a pole at 0, only falls or is a skewed bell. Its tail falls as a power of $\x$."
     )
     notes = (
         r"$\fn{p}$ is the density of the Burr XII distribution with scale 1, without its normalizing constant "

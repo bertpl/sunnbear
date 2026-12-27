@@ -1,7 +1,7 @@
 """This category holds the densities whose support is the whole real line, at least at some parameter values.
 
-At other parameter values, the support may have an end. The density falls to 0 there and is 0 past it, so ``c`` shifts
-every density of this category, and an interval may reach past an end.
+At other parameter values, the support may have an end. The density falls to 0 at that end and is 0 past it, so an
+interval may reach past the end, and ``c`` can shift every density of this category without stretching x.
 
 Each formula takes the root on a flank of the density, and its recipes split on the distance from the root to the
 bound on the side of the density's origin ``x = 0`` (``d2`` for a root left of 0, ``d1`` for a root right of 0), as a

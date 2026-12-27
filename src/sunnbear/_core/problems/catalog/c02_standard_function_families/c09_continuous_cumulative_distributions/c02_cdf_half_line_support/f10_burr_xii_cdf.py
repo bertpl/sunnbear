@@ -39,7 +39,8 @@ from sunnbear._core.utils.math_functions import (
 class BurrXIICDF(Formula):
     """`BurrXIICDF` is ``F(u) - F(r)``, with ``F(u) = 1 - (1 + u^beta)^-k``, the Burr XII CDF.
 
-    ``beta`` and ``k`` are shapes. ``F(u) - F(r)`` is computed by an exact identity, a product whose factors keep their
+    ``beta`` and ``k`` are shapes: ``F`` rises as ``u^beta`` next to the support's end, and ``1 - F`` falls as
+    ``u^(-beta*k)`` in its tail. ``F(u) - F(r)`` is computed by an exact identity, a product whose factors keep their
     relative precision. The docstring of the category "Continuous cumulative distributions" describes the form and the
     other parameters.
     """
@@ -68,13 +69,13 @@ class BurrXIICDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes, 1 per kind of the module `helpers`: body, lower tail, upper tail and step.
+        """Return 4 recipes, 1 of each kind that the module `helpers` describes: body, lower tail, upper tail and step.
 
-        The recipes have their own ranges, because those of `half_line_recipes` put the upper bound less far into the
-        tail, and wide intervals are harder.
+        The recipes have their own ranges, not those of `half_line_recipes` in the module `helpers`: its upper bounds
+        reach less far into the tail, which gives easier test problems.
         """
         k_axis = ParamAxis("k", -5.0, 5.0, 0.25, ParamNotation.POW2)
-        d1_axis_up_to_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
+        d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
@@ -94,7 +95,7 @@ class BurrXIICDF(Formula):
                     ParamAxis("beta", 0.0, 4.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", -4.0, 0.0, 0.1, ParamNotation.POW10),
-                    d1_axis_up_to_end,
+                    d1_axis_up_to_support_end,
                     ParamAxis("d2", -2.0, 1.0, 0.1, ParamNotation.POW10),
                 ),
                 n_tuples=80,
@@ -108,7 +109,7 @@ class BurrXIICDF(Formula):
                     ParamAxis("beta", -1.0, 4.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
-                    d1_axis_up_to_end,
+                    d1_axis_up_to_support_end,
                     ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10),
                 ),
                 n_tuples=170,
@@ -207,8 +208,8 @@ class BurrXIICDFPresentation(FormulaPresentation, formula=BurrXIICDF):
     expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        r"The Burr XII CDF, which starts as a power of $\x$ and ends in a power tail, shifted down by its value at the "
-        "root."
+        r"The Burr XII CDF, which rises from 0 as a power of $\x$ and nears 1 as another power of $\x$, shifted down "
+        "by its value at the root."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the Burr XII distribution with scale 1.",

@@ -135,8 +135,9 @@ class GeneralizedExtremeValueCDF(Formula):
     def is_param_tuple_valid(self, xi: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`.
 
-        The density needs no normalizing constant, so its log-density is that of the normalized density. A root outside
-        the support has the log-density minus infinity, so the check of the density at the root rejects it.
+        The generalized extreme value density needs no normalizing constant, so its log-density is also the logarithm of
+        the slope of ``F``, which the check of the density at the root needs. That check rejects a root outside the
+        support, where the log-density is minus infinity.
         """
         if not xi > -1.0:
             return False
@@ -221,14 +222,14 @@ class GeneralizedExtremeValueCDFPresentation(FormulaPresentation, formula=Genera
     expression = r"\fn{F}(\x - \c) - \fn{F}(\param{r})"
     interval = INTERVAL_AROUND_ROOT_LATEX
     summary = (
-        "The generalized extreme value CDF, whose shape decides whether it leaves 0 at a finite point, reaches 1 at "
-        "one or does neither, shifted down by its value at the root."
+        "The generalized extreme value CDF, shifted down by its value at the root. Depending on its shape, it leaves 0 "
+        "at a finite point, reaches 1 at a finite point or does neither."
     )
     notes = (
         r"$\fn{F}$ is the CDF of the generalized extreme value distribution, which describes the largest of many "
         r"values, such as the highest flood of a year.",
-        r"For $\param{xi} \ne 0$, the distribution ends at $\x = -1 / \param{xi}$, on the left for a positive "
-        r"$\param{xi}$ and on the right for a negative one. Past that end, which may lie inside the interval, "
+        r"For $\param{xi} \ne 0$, the support has 1 end, at $\x = -1 / \param{xi}$: its lower end for a positive "
+        r"$\param{xi}$, and its upper end for a negative one. Past that end, which may lie inside the interval, "
         r"$\fn{F}$ is exactly 0 or 1.",
         ROOT_MOVES_BY_C_NOTE,
         OFFSET_FROM_ROOT_NOTE,
