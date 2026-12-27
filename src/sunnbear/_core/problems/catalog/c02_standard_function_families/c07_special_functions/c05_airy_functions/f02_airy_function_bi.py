@@ -26,12 +26,12 @@ class AiryFunctionBi(Formula):
     """`AiryFunctionBi` is ``Bi(x - c) - Bi(r)``, or ``Bi(x - c)`` for ``r = 0``, on the interval ``[xi_n, b]``.
 
     ``Bi`` solves ``y'' = x*y``. For ``x < 0``, it has waves that get lower and closer together to the left, with its
-    first root at ``x = -1.1737``. Its last trough is at ``x = -2.2944``, and right of it, ``Bi`` grows, for ``x > 0``
-    faster than an exponential.
+    rightmost root at ``x = -1.1737``. Its last trough, the rightmost one, is at ``x = -2.2944``, and right of it,
+    ``Bi`` grows, for ``x > 0`` faster than an exponential.
 
     - ``n`` is the number of roots of ``Bi`` in the interval. The lower bound ``xi_n`` is the crest or trough just left
-      of the ``n``-th root, counted from the right: a trough for an odd ``n``, and a crest for an even ``n``. It is the
-      ``n``-th zero of ``Bi'``.
+      of the ``n``-th root, counted from the right: a trough for an odd ``n``, and a crest for an even ``n``. ``xi_n``
+      is the ``n``-th zero of ``Bi'``.
     - ``r`` is the location of the root at ``c = 0``, which sets the level ``Bi(r)``. For ``r = 0``, the formula
       subtracts no level.
     - ``b`` is the upper bound.
@@ -202,8 +202,8 @@ class AiryFunctionBiPresentation(FormulaPresentation, formula=AiryFunctionBi):
     )
     param_conditions = (
         VALID_N_ROOTS_CONDITION,
-        r"$\param{n} \ge 1$, because $\operatorname{Bi}$ has no crest or trough right of $\xi_1$ at which an interval "
-        r"with 0 of its roots could start",
+        r"$\param{n} \ge 1$, because an interval with 0 roots of $\operatorname{Bi}$ would have to start at a crest or "
+        r"trough right of $\xi_1$, and $\operatorname{Bi}$ has none there",
         r"for $\param{r} = 0$, $\param{n}$ is odd, so that $f$ is negative at the lower bound",
         r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound",
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ at "

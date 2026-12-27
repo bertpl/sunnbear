@@ -60,9 +60,9 @@ These formulas shift x, and their level is not set by a root ``r``:
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
-The formulas of the Airy functions, of their derivatives and of the Scorer function Gi shift x too. Some of their
-recipes subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. The interval can hold many
-roots, except for Bi with a level, which has 1 root.
+The formulas of the Airy functions, their derivatives and the Scorer function Gi shift x too. Some of their recipes
+subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. The interval can hold many roots,
+except that of Bi with a level, which holds 1 root.
 
 Other formulas shift x, or stretch it about a point that stays in place:
 
@@ -77,8 +77,8 @@ Other formulas shift x, or stretch it about a point that stays in place:
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
 - the formulas of the Riemann and Hurwitz zeta functions stretch x about the pole at 1, so that the pole never moves
-  into the interval. For an interval that holds zeros of the Riemann zeta function, its formula only shifts x, and
-  subtracts no level;
+  into the interval. Where the interval holds zeros of the Riemann zeta function, the formula of that function only
+  shifts x, and subtracts no level;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
   that this end never moves into the interval;
 - the formula of the Weierstrass elliptic function stretches x about its pole at 0 where the interval holds no pole, so

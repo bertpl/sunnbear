@@ -1,4 +1,4 @@
-"""This formula is the Riemann zeta function, or ``zeta`` minus its value at the root next to the pole."""
+"""This formula is the Riemann zeta function, or ``zeta`` minus a level that it crosses left or right of its pole."""
 
 import math
 
@@ -26,7 +26,7 @@ from .distance_from_pole_and_offset_from_root import distance_from_pole_and_offs
 
 # With the lower bound at this distance from the pole or closer, the interval starts at -2 or above, right of the waves.
 # Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
-_LOWEST_D1 = -3.0
+_LOWEST_D1_FROM_POLE = -3.0
 # On the right, f approaches ``1 - zeta(1 + d)``, which is about -2^-481 at this ``d``. Some solvers square the
 # function's values, and for a larger ``d``, the square would soon underflow.
 _HIGHEST_D = 480.0
@@ -44,29 +44,32 @@ class RiemannZetaFunction(Formula):
 
     The parameters are:
 
-    - ``p`` is the point from which the root and the bounds are measured: the pole at 1, or a root of ``zeta``.
-    - ``d`` is the signed distance from ``p`` to the root, at ``c = 0``. For ``p = 1``, it sets the level
-      ``zeta(1 + d)``, and its sign is the side of the pole on which the interval lies. For ``p < 0``, it is 0.
+    - ``p`` is the reference point of the root and the bounds: the pole at 1, or a root of ``zeta``.
+    - ``d`` is the signed distance from ``p`` to the root, at ``c = 0``. For ``p = 1``, ``d`` sets the level
+      ``zeta(1 + d)``, and the sign of ``d`` is the side of the pole on which the interval lies. For ``p < 0``, ``d``
+      is 0.
     - ``d1`` and ``d2`` are the signed distances from ``p`` to the lower and the upper bound.
 
-    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole. For
-    ``p < 0``, the interval holds ``p`` and can hold many other roots. The other conditions limit the function's values
-    and keep an interval next to the pole right of the waves.
+    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole.
+
+    For ``p < 0``, the interval holds ``p`` and can hold many other roots. The other conditions limit the function's
+    values and, for ``p = 1``, keep the interval right of the waves.
 
     ``c`` moves the root to ``x = p + d + c``. ``u`` is x with ``c`` applied:
 
-    - for ``p = 1``, where ``c`` has the sign of ``d``, x is stretched about the pole, so that the pole never moves
-      toward the interval;
-    - elsewhere, x is shifted. For ``p < 0``, f is NaN at and right of the pole, so the calibrated range of ``c`` keeps
-      the pole outside the interval.
+    - in general, x is shifted. For ``p < 0``, f is NaN at and right of the pole, so the calibrated range of ``c`` keeps
+      the pole outside the interval;
+    - for ``p = 1``, where ``c`` has the sign of ``d``, x is stretched about the pole instead, so that the pole never
+      moves toward the interval.
 
     The formula computes f without cancellation next to the root:
 
-    - for ``p = 1``, `hurwitz_zeta_difference` subtracts the 2 values term by term in their Euler-Maclaurin sum. Its
-      ``q`` is 1, where the Hurwitz zeta function is ``zeta``. It takes both the distance to the pole and the offset
-      from the root, so that f also keeps its precision next to the pole;
-    - for ``p < 0``, ``zeta(p)`` is 0, and `riemann_zeta_difference` computes the factor ``sin(pi*u/2)`` of the
-      reflection formula from ``p + offset`` held without rounding as a double-double, with ``offset = x - c - p``.
+    - for ``p = 1``, `hurwitz_zeta_difference` subtracts the 2 values term by term in their Euler-Maclaurin sum. The
+      formula calls that function with ``q = 1``, where the Hurwitz zeta function is ``zeta``. The function takes both
+      the distance to the pole and the offset from the root, so that f also keeps its precision next to the pole;
+    - for ``p < 0``, ``zeta(p)`` is 0, and `riemann_zeta_difference` uses the reflection formula. It computes that
+      formula's factor ``sin(pi*u/2)`` from ``u = p + offset``, with ``offset = x - c - p``. This sum is a
+      double-double, so that it is not rounded to a float64.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
@@ -98,8 +101,9 @@ class RiemannZetaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 2 around the roots of ``zeta``, 1 left of the pole, and 2 right of it.
 
-        - A root between 2 waves: ``p`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256, with both
-          bounds 0.5 to 1.5 from it. The tuples whose wave exceeds `HIGHEST_ABS_FUNCTION_VALUE` are not valid.
+        - A root between 2 waves: ``p`` at the even integers nearest to ``-2^(1 + 0.5*i)`` for ``i`` from 0 to 14, so
+          from -2 to -256, with both bounds 0.5 to 1.5 from it. The tuples with a wave higher than
+          `HIGHEST_ABS_FUNCTION_VALUE` in the interval are not valid.
         - Many roots across the waves: ``p = -2``, with ``d1`` from -118 to -0.5, and ``d2`` from 0.1 to 2.9.
         - Left of the pole: ``d`` from -1 to -2^-20, with ``d1`` from -3 to -1, and ``d2`` from -1/8 to -2^-30.
         - Right of the pole, next to it: ``d`` from 2^-20 to 1/2, with ``d1`` from 2^-30 to 1/4, and ``d2`` from 1 to
@@ -117,7 +121,7 @@ class RiemannZetaFunction(Formula):
                     ParamAxis("d2", 0.5, 1.5, 0.5),
                 ),
                 summary=(
-                    "The root is one of the function's own, between 2 waves. From $-8$ leftward, test problems get "
+                    "The root is a root of $\\zeta$ itself, between 2 waves. From $-8$ leftward, test problems get "
                     "harder, because the wave left of the root increasingly outgrows the one on its right."
                 ),
             ),
@@ -130,8 +134,8 @@ class RiemannZetaFunction(Formula):
                 ),
                 n_tuples=240,
                 summary=(
-                    "The interval holds up to 59 of the function's own roots, on waves that grow extremely fast to the "
-                    "left. More waves are harder."
+                    "The interval holds up to 59 roots of $\\zeta$, on waves that grow extremely fast to the left. "
+                    "More waves are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -185,11 +189,13 @@ class RiemannZetaFunction(Formula):
         if not d1 < d < d2:
             return False
         elif p == 1.0 and d < 0.0:
-            is_within_limits = d1 >= _LOWEST_D1 and upper < 1.0
+            is_within_limits = d1 >= _LOWEST_D1_FROM_POLE and upper < 1.0
         elif p == 1.0:
             is_within_limits = lower > 1.0 and d <= _HIGHEST_D
-        elif p < 0.0 and p % 2.0 == 0.0 and d == 0.0:
-            is_within_limits = upper < 1.0 and self._highest_possible_wave(lower) <= HIGHEST_ABS_FUNCTION_VALUE
+        elif p < 0.0 and p % 2.0 == 0.0 and d == 0.0 and upper < 1.0:
+            # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range
+            # checks ``|f|`` only at the bounds.
+            is_within_limits = self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE
         else:
             return False
         if is_within_limits:
@@ -225,7 +231,8 @@ class RiemannZetaFunction(Formula):
         FormulaTestCase.invalid(params={"p": 1.0, "d": 0.5, "d1": -0.5, "d2": 1.0}),  # the pole inside the interval
         FormulaTestCase.invalid(params={"p": 1.0, "d": -0.5, "d1": -1.0, "d2": 0.5}),
         FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0, "d1": 2.0**-60, "d2": 2.0}),  # the lower bound rounds to 1
-        FormulaTestCase.invalid(params={"p": 1.0, "d": -1.0, "d1": -2.0, "d2": -(2.0**-60)}),  # the upper bound does
+        # the upper bound rounds to 1
+        FormulaTestCase.invalid(params={"p": 1.0, "d": -1.0, "d1": -2.0, "d2": -(2.0**-60)}),
         FormulaTestCase.invalid(params={"p": 1.0, "d": -0.5, "d1": -3.5, "d2": -0.25}),  # the lower bound below -2
         FormulaTestCase.invalid(params={"p": 1.0, "d": 481.0, "d1": 1.0, "d2": 1024.0}),  # f is too small on the right
         FormulaTestCase.invalid(params={"p": -3.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),  # neither the pole nor a root
@@ -242,21 +249,18 @@ class RiemannZetaFunction(Formula):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _highest_possible_wave(lower: float) -> float:
+    def _highest_possible_abs_value(lower: float) -> float:
         """Return an upper bound of ``|zeta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
 
-        A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
-        ``|f|`` only at the bounds.
-
-        The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays right of the first root
-        at or left of `lower`.
-
-        The reflection formula gives ``|zeta(x)|`` as ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where
-        ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and
-        ``2*zeta(1 - x)`` is below 2.1. Therefore 2.1 times the value of ``(2*pi)^(x - 1)*Gamma(1 - x)`` at that root is
-        an upper bound of ``|zeta|``.
+        The result is an upper bound only where ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`. Next to 0, a wave can be
+        higher than the result, but both are far below that limit there.
         """
+        # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays right of the first
+        # root at or left of `lower`.
         lowest_reachable_root = 2.0 * math.floor(0.5 * lower)
+        # The reflection formula gives ``|zeta(x)|`` as ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``.
+        # Where ``|zeta|`` nears the limit, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and ``2*zeta(1 - x)``
+        # is below 2.1.
         return 2.1 * (2.0 * math.pi) ** (lowest_reachable_root - 1.0) * gamma_function(1.0 - lowest_reachable_root)
 
 
@@ -279,9 +283,9 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
             "d",
             latex_symbol="d",
             meaning=(
-                r"The signed distance from $\param{p}$ to the root, at $\c = 0$, which sets the level. It is 0 if the "
-                r"root is one of the roots of $\zeta$; otherwise, its sign is the side of the pole on which the "
-                r"interval lies."
+                r"The signed distance from $\param{p}$ to the root, at $\c = 0$, which sets the level. The distance is "
+                r"0 if the root is one of the roots of $\zeta$; otherwise, its sign is the side of the pole on which "
+                r"the interval lies."
             ),
         ),
         ParamPresentation(
@@ -313,12 +317,12 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
         root_moves_by_c_note(r"\param{p} + \param{d}"),
         r"For $\param{p} = 1$, where a shift by $\c$ would move the pole toward the interval, $\x$ is stretched about "
         r"the pole instead, so the pole comes no closer to the interval than at $\c = 0$.",
-        r"For $\param{p} < 0$, the interval can hold more roots of $\zeta$ than $\param{p}$, and $\c$ moves all of "
-        r"them by the same distance.",
+        r"For $\param{p} < 0$, the interval can hold other roots of $\zeta$ besides $\param{p}$, and $\c$ moves all "
+        r"of them by the same distance.",
         offset_from_root_note(r"\param{p} + \param{d}"),
-        r"For $\param{p} = 1$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, "
-        r"next to the root in a form proportional to $\Delta$, so that $f$ keeps full precision there, also where both "
-        r"values lie close to the limit 1.",
+        r"For $\param{p} = 1$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum. "
+        r"Next to the root, it computes each of these differences in a form proportional to $\Delta$, so that $f$ "
+        r"keeps full precision there, also where both values lie close to the limit 1.",
     )
     param_conditions = (
         r"$\param{p}$ is 1 or a negative even integer",

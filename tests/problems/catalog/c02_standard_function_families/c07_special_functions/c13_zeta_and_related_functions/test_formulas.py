@@ -17,7 +17,7 @@ _POLYLOGARITHM_NUMBER = (2, 7, 13, 2)
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
 # On the flat tail, zeta - 1 falls to about 2^-257. mpmath's error of zeta is an absolute one, so such a small value
-# needs about 80 more digits. On the waves, zeta reaches 10^115.
+# needs about 80 more digits.
 _MPMATH_DIGITS = 150
 
 
@@ -34,8 +34,10 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_at_c_0_fun, 
     candidate is nonzero, with the same sign as at the bound on that side.
 
     On the approach of ``zeta`` to its limit 1, the 2 values of ``zeta`` differ by about ``2^-r*ln(2)*offset``, with
-    ``r`` the root and ``offset`` the offset from it, so a plain difference of the 2 float64 values would be 0 on a band
-    around the root wider than ``2^-44`` of the interval's width.
+    ``r`` the root and ``offset`` the offset from it.
+
+    A plain difference of the 2 float64 values would therefore be 0 on a band around the root wider than ``2^-44`` of
+    the interval's width.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -55,7 +57,7 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_at_c_0_fun, 
 
 
 def _reference_value_of_zeta_formula(x, c, p, d):
-    """Return ``zeta(u) - zeta(1 + d)`` for ``p = 1`` and ``zeta(x - c)`` for ``p < 0``, from mpmath."""
+    """Return ``zeta(u) - zeta(1 + d)`` for ``p = 1``, with ``u`` the shifted or stretched x, else ``zeta(x - c)``."""
     if p == 1.0:
         # left of the pole, the domain runs from the pole to the left, so x - 1, c and d are mirrored
         side = math.copysign(1.0, d)
@@ -67,15 +69,18 @@ def _reference_value_of_zeta_formula(x, c, p, d):
         return mpmath.zeta(mpmath.mpf(x) - mpmath.mpf(c))
 
 
-@pytest.mark.parametrize("share_of_c_range", [-0.25, 0.0, 0.25])
-def test_zeta_formula_agrees_with_mpmath(share_of_c_range):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, from the bounds
-    to ``2^-20`` of the distance between the root and a bound, for ``c = 0`` and a quarter of the c-range's ends."""
+@pytest.mark.parametrize("signed_share_of_c_range_end", [-0.25, 0.0, 0.25])
+def test_zeta_formula_agrees_with_mpmath(signed_share_of_c_range_end):
+    """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively.
+
+    The x-values run from each bound to ``2^-20`` of that bound's distance from the root, and ``c`` is 0 or a quarter of
+    the c-range's lower or upper end.
+    """
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(FormulaRegistry.formula_from_number(_ZETA_NUMBER)):
         c_range = c_range_or_rejection_reason(candidate)
         assert isinstance(c_range, CRange), candidate.id
-        c = share_of_c_range * (c_range.c_max if share_of_c_range > 0.0 else -c_range.c_min)
+        c = signed_share_of_c_range_end * (c_range.c_max if signed_share_of_c_range_end > 0.0 else -c_range.c_min)
         p, d, _, _ = candidate.id.param_values
         a, b, root = candidate.a, candidate.b, p + d + c
         x_values = [a, b]

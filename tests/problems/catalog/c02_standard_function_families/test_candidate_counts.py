@@ -113,9 +113,13 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `ExponentialIntegralEn` (2.7.3.5) keeps the 75 of 90 tuples of order 1 whose lower bound lies below the root, and
 #   every tuple of its other recipes: 90, 100 and 120. The last 2 recipes share 2 tuples, at ``r = 8``.
 # - `AiryFunctionAi` (2.7.5.1) and `AiryFunctionBi` (2.7.5.2) keep every tuple without a level. Of the tuples with a
-#   level, they keep those whose level's root lies inside the interval and, for Ai, whose lower bound lies above the
-#   level: every tuple next to the last crest of Ai, 99 of 100 on its tail and 78 of 80 across its waves; and 96 and 98
-#   of 180 on the growth of Bi.
+#   level, they keep those whose root lies inside the interval; for Ai, the value at the lower bound must also lie above
+#   the level:
+#   - every tuple next to the last crest of Ai, 55;
+#   - 99 of 100 on the tail of Ai;
+#   - 78 of 80 across the waves of Ai;
+#   - 96 of 180 on the growth of Bi, without waves below the level;
+#   - 98 of 180 on the growth of Bi, with waves below the level.
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
@@ -138,11 +142,13 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   the upper bound: 91 of 100, 61 of 120 and 136 of 240.
 # - `WeierstrassSigmaFunction` (2.7.12.3) keeps the tuples whose waves don't differ too much in height for a solver to
 #   divide 2 function values: 40 of 40, 114 of 200, 85 of 130 and 90 of 170.
-# - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples of its recipe with a root between 2 waves whose
-#   values stay within `HIGHEST_ABS_FUNCTION_VALUE`. Its recipe across the waves keeps the 92 of 240 tuples whose
-#   function has opposite signs at the 2 bounds, and shares 1 of them with the first recipe. Next to the pole, it
-#   keeps the tuples whose interval holds the root: 62 of 90 left of the pole, and 70 of 100 right of it. It keeps
-#   every tuple on the flat tail, 100.
+# - `RiemannZetaFunction` (2.7.13.1) keeps these tuples of its 5 recipes:
+#   - with a root between 2 waves, the 108 of 126 whose function values stay within `HIGHEST_ABS_FUNCTION_VALUE`;
+#   - across the waves, the 92 of 240 whose function has opposite signs at the 2 bounds, 1 of which the recipe with a
+#     root between 2 waves also holds;
+#   - left of the pole, the 62 of 90 whose interval holds the root;
+#   - right of the pole and next to it, the 70 of 100 whose interval holds the root;
+#   - on the flat tail, every tuple, 100.
 # - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
 #   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function value at the upper bound
 #   is neither too small nor too large to be squared:

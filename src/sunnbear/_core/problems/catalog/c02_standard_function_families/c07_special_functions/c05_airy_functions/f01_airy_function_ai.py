@@ -21,7 +21,9 @@ from sunnbear._core.utils.math_functions import (
 
 from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
 
-# `_X_OF_LAST_CREST` is the location of the last crest of Ai, the rightmost zero of Ai', which mpmath computed.
+# `_X_OF_LAST_CREST` is the location of the last crest of Ai, the rightmost zero of Ai', which mpmath computed. It is a
+# constant because each evaluation of the formula with a level uses it, and `airy_ai_derivative_zero` would run Newton's
+# method each time.
 _X_OF_LAST_CREST = -1.018792971647471
 
 
@@ -29,8 +31,8 @@ class AiryFunctionAi(Formula):
     """`AiryFunctionAi` is ``Ai(x - c) - Ai(r)`` with ``r = xi_0 + d``, or ``Ai(x - c)`` for ``d = 0``.
 
     ``Ai`` solves ``y'' = x*y``. For ``x < 0``, it has waves that get lower and closer together to the left, with its
-    first root at ``x = -2.3381``. Its last crest is 0.5357 high, at ``xi_0 = -1.0188``, and right of it, ``Ai`` falls
-    to 0, for ``x > 0`` faster than an exponential.
+    rightmost root at ``x = -2.3381``. Its last crest, the rightmost one, is 0.5357 high, at ``xi_0 = -1.0188``, and
+    right of it, ``Ai`` falls to 0, for ``x > 0`` faster than an exponential.
 
     - ``n`` is the number of roots of ``Ai`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
       trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``. Each
@@ -75,10 +77,7 @@ class AiryFunctionAi(Formula):
 
     def interval_bounds(self, n: float, d: float, b: float) -> tuple[float, float]:
         """Return the interval ``[xi_n, b]``."""
-        if n == 0.0:
-            return (_X_OF_LAST_CREST, b)
-        else:
-            return (airy_ai_derivative_zero(n + 1.0), b)
+        return (airy_ai_derivative_zero(n + 1.0), b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: the first root, many roots, and a level at the crest, on the tail, and across the waves.
@@ -155,8 +154,7 @@ class AiryFunctionAi(Formula):
         elif d == 0.0:
             return n % 2.0 == 1.0 and _X_OF_LAST_CREST < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
         elif 0.0 < d <= HIGHEST_X_WITH_SQUARABLE_VALUES and _X_OF_LAST_CREST + d < b:
-            lower_bound, _ = self.interval_bounds(n, d, b)
-            return self.parametrized_fun(lower_bound, 0.0, n, d, b) > 0.0
+            return self._has_opposite_signs_at_bounds(n, d, b)
         else:
             return False
 

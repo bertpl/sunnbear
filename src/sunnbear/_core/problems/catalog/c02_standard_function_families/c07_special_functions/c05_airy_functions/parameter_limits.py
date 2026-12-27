@@ -13,9 +13,8 @@ VALID_N_ROOTS_CONDITION = (
     r"$\param{n}$ is an integer from 0 to $2^{31}$, so that the interval lies far right of $-10^{10}$: further left, "
     r"neighboring floats lie too far apart to resolve the waves"
 )
-# At `HIGHEST_X_WITH_SQUARABLE_VALUES`, Ai and Ai' are about 6e-150 and -5e-149, and Bi, Bi' and Hi are about 3e147,
-# 3e148 and 3e147. Some solvers square the function's values, and further right, the squares would soon underflow or
-# overflow.
+# At `HIGHEST_X_WITH_SQUARABLE_VALUES`, Ai is about 6e-150, Ai' about -5e-149, Bi and Hi about 3e147, and Bi' about
+# 3e148. Some solvers square the function's values, and further right, the squares would soon underflow or overflow.
 HIGHEST_X_WITH_SQUARABLE_VALUES = 64.0
 
 
