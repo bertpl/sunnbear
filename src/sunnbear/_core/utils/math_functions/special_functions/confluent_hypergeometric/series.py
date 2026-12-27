@@ -24,18 +24,11 @@ from sunnbear._core.utils.double_double import (
 # The power series stops at a term below `POWER_SERIES_TOLERANCE` times the sum, which is below the precision of a
 # double-double.
 POWER_SERIES_TOLERANCE = 2.0**-108
-# The power series needs about 1050 terms at x = 700 and 1350 at x = 1000. M(a, b, x) overflows float64 from an x
-# between about 600 and 1150 on, depending on a and b.
+# The maximum lies well above the number of terms that the series needs at any x for which M(a, b, x) is finite.
 _POWER_SERIES_MAX_N_TERMS = 4000
 # The divergent series stops at a term below `_2F0_TOLERANCE` times the sum, far below the rounding error of a float64.
 _2F0_TOLERANCE = 2.0**-60
 _2F0_MAX_N_TERMS = 300
-
-
-@numba.njit
-def is_nonpositive_integer(value: DoubleDouble) -> bool:
-    """Return whether `value` is exactly 0, -1, -2, ...: there, ``1/Gamma`` is 0, and a series in `value` ends."""
-    return value.lo == 0.0 and value.hi <= 0.0 and value.hi == math.floor(value.hi)
 
 
 @numba.njit
@@ -44,8 +37,8 @@ def kummer_m_power_series(a: DoubleDouble, b: DoubleDouble, x: DoubleDouble) -> 
 
     The terms can cancel, such as next to a zero of ``M``; the sum keeps about 32 digits relative to its largest term.
 
-    A `b` of 0, -1, -2, ... divides by 0. The result is NaN where a term overflows float64, and where the series has
-    not converged after `_POWER_SERIES_MAX_N_TERMS` terms.
+    For a `b` of 0, -1, -2, ..., the series divides by 0. The result is NaN where a term overflows float64, and where
+    the series has not converged after `_POWER_SERIES_MAX_N_TERMS` terms.
     """
     term = DoubleDouble(1.0, 0.0)
     total = term

@@ -19,10 +19,10 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 _LOWEST_ALPHA = -25.0
 _HIGHEST_ALPHA = 20.0
 _HIGHEST_BETA = 20.0
-# `_LOWEST_FUNCTION_VALUE` is the lowest allowed magnitude at the lower bound, where the function can be close to 0
+# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed magnitude at the lower bound, where the function can be close to 0
 # without being close to a root. Some solvers square the function's values, and the square of a value below
-# `_LOWEST_FUNCTION_VALUE` could underflow.
-_LOWEST_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
+_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class KummerFunctionM(Formula):
@@ -108,8 +108,8 @@ class KummerFunctionM(Formula):
                 ),
                 n_tuples=200,
                 summary=(
-                    "The function always rises, from a tail on the left, in general a slow one, to exponential growth "
-                    "on the right. The further the interval reaches to the left, the harder the test problems."
+                    "The function always rises: on the left in general slowly, like a power, and on the right like an "
+                    "exponential. The further the interval reaches to the left, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -123,7 +123,7 @@ class KummerFunctionM(Formula):
                 n_tuples=220,
                 summary=(
                     "The roots lie on waves left of the exponential growth, and the interval reaches past them into "
-                    "the tail, in some test problems extremely far. In general, that tail is a slow one."
+                    "the tail, in some test problems extremely far. In general, that tail falls slowly, like a power."
                 ),
             ),
             ParamSubsetGrid(
@@ -137,7 +137,7 @@ class KummerFunctionM(Formula):
                 n_tuples=160,
                 summary=(
                     "The function is almost constant on a plateau, in some test problems an extremely wide one, and "
-                    "then plunges toward minus infinity at the right end of the interval."
+                    "then falls steeply toward minus infinity at the right end of the interval."
                 ),
             ),
         )
@@ -150,7 +150,7 @@ class KummerFunctionM(Formula):
             return False
         else:
             abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
-            if d > 0.0 or abs_value_at_a >= _LOWEST_FUNCTION_VALUE:
+            if d > 0.0 or abs_value_at_a >= _LOWEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(alpha, beta, d, a, b)
             else:
                 return False
@@ -260,7 +260,7 @@ class KummerFunctionMPresentation(FormulaPresentation, formula=KummerFunctionM):
         r"For $\param{alpha} > \param{beta}$, it has $\param{alpha} - \param{beta}$ roots, rounded up to an integer, "
         r"all at a negative $\x$. Otherwise, it has no root, and the formula needs a level above 0.",
         r"To the right, $M$ grows in size as $e^{\x} \x^{\param{alpha} - \param{beta}}$. To the left, it in general "
-        r"behaves as $|\x|^{-\param{alpha}}$, which for a positive $\param{alpha}$ is a slow tail. If $\param{alpha} - "
+        r"behaves as $|\x|^{-\param{alpha}}$, which falls slowly for a positive $\param{alpha}$. If $\param{alpha} - "
         r"\param{beta}$ is 0 or a positive integer, $M$ is $e^{\x}$ times a polynomial, and that tail falls like an "
         "exponential instead.",
         every_root_moves_by_c_note(),

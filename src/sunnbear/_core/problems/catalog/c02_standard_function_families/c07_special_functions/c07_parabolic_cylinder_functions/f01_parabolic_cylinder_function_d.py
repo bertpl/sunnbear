@@ -18,10 +18,12 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `dd_parabolic_cylinder_d` is verified for the orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`.
 _LOWEST_ORDER = -30.0
 _HIGHEST_ORDER = 40.0
-# `_LOWEST_FUNCTION_VALUE` is the lowest allowed level above 0 and, without a level, the lowest allowed magnitude of f
-# at the upper bound. On the flat tail there, f is close to 0 without being close to a root. Some solvers square the
-# function's values, and the square of a value below `_LOWEST_FUNCTION_VALUE` could underflow.
-_LOWEST_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed level above 0 and, without a level, the lowest allowed magnitude of
+# f at the upper bound. On the flat tail there, f is close to 0 without being close to a root.
+#
+# Some solvers square the function's values, and the square of a value below `_LOWEST_ABS_FUNCTION_VALUE` could
+# underflow.
+_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ParabolicCylinderFunctionD(Formula):
@@ -32,8 +34,8 @@ class ParabolicCylinderFunctionD(Formula):
 
     On the left, the behavior depends on ``nu``:
 
+    - In general, the function's magnitude grows about as ``exp(x^2/4)``.
     - At an integer ``nu >= 0``, the function falls to 0 there too. ``D_0`` is the bell curve ``exp(-x^2/4)``.
-    - At any other ``nu``, its magnitude grows about as ``exp(x^2/4)``.
 
     For ``nu > 0``, the function has waves in the middle.
 
@@ -46,7 +48,7 @@ class ParabolicCylinderFunctionD(Formula):
     A tuple is valid only when the function has opposite signs at both bounds.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, so that it is exact, and subtracts ``d`` from a
-    double-double value of ``D_nu``, because the 2 nearly cancel next to a root. f then has the right sign up to the
+    double-double value of ``D_nu``, because the 2 nearly cancel next to a root. f then has the right sign even at the
     floats next to a root.
 
     References:
@@ -90,8 +92,9 @@ class ParabolicCylinderFunctionD(Formula):
                 ),
                 n_tuples=350,
                 summary=(
-                    "The function has 1 to many roots on its waves. The interval reaches up to far into the flat tail "
-                    "on the right and, in most test problems, into the growth on the left."
+                    "The function has 1 to many roots on its waves. The interval reaches into the flat tail on the "
+                    "right, in some test problems far into it. In most test problems, it also reaches into the growth "
+                    "on the left."
                 ),
             ),
             ParamSubsetGrid(
@@ -116,21 +119,21 @@ class ParabolicCylinderFunctionD(Formula):
                 ),
                 n_tuples=180,
                 summary=(
-                    "The function falls to a flat tail on the right, in most test problems from fast growth on the "
-                    "left, and the root lies up to far out on that tail. The wider the interval, the harder the test "
-                    "problems."
+                    "On the right, the function falls to a flat tail, and the root lies on that tail, in some test "
+                    "problems far out. On the left, the function grows fast in most test problems. The wider the "
+                    "interval, the harder the test problems."
                 ),
             ),
         )
 
     def is_param_tuple_valid(self, nu: float, d: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_level_valid = d == 0.0 or d >= _LOWEST_FUNCTION_VALUE
+        is_level_valid = d == 0.0 or d >= _LOWEST_ABS_FUNCTION_VALUE
         if not (_LOWEST_ORDER <= nu <= _HIGHEST_ORDER and is_level_valid and a < b):
             return False
         elif self._has_opposite_signs_at_bounds(nu, d, a, b):
             abs_value_at_b = abs(self.parametrized_fun(b, 0.0, nu, d, a, b))
-            return d > 0.0 or abs_value_at_b >= _LOWEST_FUNCTION_VALUE
+            return d > 0.0 or abs_value_at_b >= _LOWEST_ABS_FUNCTION_VALUE
         else:
             return False
 
@@ -220,8 +223,8 @@ class ParabolicCylinderFunctionDPresentation(FormulaPresentation, formula=Parabo
         r"closer $\param{nu}$ is to 0, the further left the root lies.",
         every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and the level is subtracted from a value of "
-        r"$D_{\param{nu}}$ that has more correct digits than a float holds. $f$ therefore has the right sign up to the "
-        "floats next to a root.",
+        r"$D_{\param{nu}}$ that has more correct digits than a float holds. $f$ therefore has the right sign even at "
+        "the floats next to a root.",
     )
     param_conditions = (
         r"$-30 \le \param{nu} \le 40$, the range on which the computation of $D_{\param{nu}}$ is verified",

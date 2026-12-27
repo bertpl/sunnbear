@@ -29,9 +29,10 @@ def dd_whittaker_m(kappa: float, mu: float, x: DoubleDouble) -> DoubleDouble:
     """Return the Whittaker function of the 1st kind ``M_(kappa,mu)(x)`` for ``mu >= 0`` and ``x > 0``.
 
     For `kappa` from 0 to 30, `mu` up to 10 and `x` from 2^-45 to 690, the relative error is below 1e-17, except next
-    to a zero: there, the error is at most that of a relative change of `x` by 1e-19.
+    to a zero: there, the error is at most the effect on the function of a relative change of 1e-19 in `x`.
 
-    The result is not finite where the value of ``M`` in it overflows float64, which happens for no `x` below about 710.
+    The result is not finite where its factor ``M(a, b, x)``, Kummer's function, overflows float64, which needs an `x`
+    above about 710.
     """
     a, b = _confluent_hypergeometric_parameters(kappa, mu)
     return _times_whittaker_prefactor(dd_kummer_m(a, b, x), mu, x)
@@ -42,10 +43,10 @@ def dd_whittaker_w(kappa: float, mu: float, x: DoubleDouble) -> DoubleDouble:
     """Return the Whittaker function of the 2nd kind ``W_(kappa,mu)(x)`` for ``mu >= 0`` and ``x > 0``.
 
     For `kappa` from 0 to 25, `mu` up to 5 and `x` from 2^-45 to 690, the relative error is below 1e-17, except next to
-    a zero: there, the error is at most that of a relative change of `x` by 1e-20.
+    a zero: there, the error is at most the effect on the function of a relative change of 1e-20 in `x`.
 
-    These errors hold for a ``2*mu`` that is a whole number, or lies at least 0.05 from one. Closer to a whole number,
-    the error grows in proportion to 1 over the distance.
+    These errors hold for a ``2*mu`` that is a whole number, or lies at least 0.05 from the nearest whole number.
+    Closer to a whole number, the error grows in proportion to 1 over the distance.
     """
     a, b = _confluent_hypergeometric_parameters(kappa, mu)
     return _times_whittaker_prefactor(dd_tricomi_u(a, b, x), mu, x)

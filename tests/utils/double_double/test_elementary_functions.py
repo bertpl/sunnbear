@@ -37,11 +37,14 @@ def _random_positive_double_double(
         return x
 
 
-def _random_base_and_exponent(rng: random.Random, *, lowest_log: float, highest_log: float) -> list[DoubleDouble]:
+def _random_base_and_exponent(
+    rng: random.Random, *, lowest_log_of_power: float, highest_log_of_power: float
+) -> list[DoubleDouble]:
     """Return a random base above 0, and an exponent for which ``exponent*ln(base)`` lies in the given range."""
     base = _random_positive_double_double(rng, smallest_exponent=-900, largest_exponent=900)
-    exponent = rng.uniform(lowest_log, highest_log) / math.log(base.hi)
-    return [base, DoubleDouble.from_fraction(Fraction(exponent) * (1 + Fraction(rng.uniform(-1.0, 1.0)) * 2**-53))]
+    exponent = rng.uniform(lowest_log_of_power, highest_log_of_power) / math.log(base.hi)
+    exact_exponent = Fraction(exponent) * (1 + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -53)
+    return [base, DoubleDouble.from_fraction(exact_exponent)]
 
 
 def _random_factor_and_exponent(rng: random.Random) -> list[DoubleDouble]:
@@ -53,11 +56,6 @@ def _random_factor_and_exponent(rng: random.Random) -> list[DoubleDouble]:
         DoubleDouble.from_fraction(value * (1 + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -53))
         for value in (factor, exponent)
     ]
-
-
-def _mpmath_times_exp(factor: mpmath.mpf, exponent: mpmath.mpf) -> mpmath.mpf:
-    """Return ``factor*e^exponent`` as mpmath computes it."""
-    return factor * mpmath.exp(exponent)
 
 
 # Each entry draws the random arguments of 1 call from 1 range of a function, where the function keeps its documented
@@ -76,8 +74,12 @@ _RANDOM_ARGUMENT_DRAWS = {
         _random_positive_double_double(rng, smallest_exponent=-1000, largest_exponent=1000)
     ],
     "log next to 1": lambda rng: [_random_double_double_near(rng, Fraction(1), closest_distance_bits=100)],
-    "power with a result from 1/e to e": lambda rng: _random_base_and_exponent(rng, lowest_log=-1.0, highest_log=1.0),
-    "power over its normal range": lambda rng: _random_base_and_exponent(rng, lowest_log=-670.0, highest_log=709.0),
+    "power with a result from 1/e to e": lambda rng: _random_base_and_exponent(
+        rng, lowest_log_of_power=-1.0, highest_log_of_power=1.0
+    ),
+    "power over its normal range": lambda rng: _random_base_and_exponent(
+        rng, lowest_log_of_power=-670.0, highest_log_of_power=709.0
+    ),
     "times_exp over its normal range": _random_factor_and_exponent,
     "sin_pi up to 2^40": lambda rng: [random_double_double(rng, smallest_exponent=-20, largest_exponent=40)],
     "sin_pi next to integers": lambda rng: [
@@ -99,7 +101,7 @@ _RANDOM_ARGUMENT_DRAWS = {
         (dd_log, mpmath.log, "log next to 1", 6.0),
         (dd_power, mpmath.power, "power with a result from 1/e to e", 6.0),
         (dd_power, mpmath.power, "power over its normal range", 6.0 * 709.0),
-        (dd_times_exp, _mpmath_times_exp, "times_exp over its normal range", 6.0),
+        (dd_times_exp, lambda factor, exponent: factor * mpmath.exp(exponent), "times_exp over its normal range", 6.0),
         (dd_sin_pi, mpmath.sinpi, "sin_pi up to 2^40", 5.0),
         (dd_sin_pi, mpmath.sinpi, "sin_pi next to integers", 5.0),
         (dd_sin_pi, mpmath.sinpi, "sin_pi next to half-integers", 5.0),
@@ -241,7 +243,8 @@ def test_function_at_the_edges_of_its_domain(function, x, expected):
     ],
 )
 def test_power_and_times_exp_at_special_values(function, base_or_factor, exponent, expected):
-    """Each function returns its exact limits, and a result that is not finite where the exact one overflows."""
+    """Each function agrees with the exact value, also where that value underflows to a subnormal number or to 0, and is
+    not finite where the exact value overflows."""
     # --- act --------------------------
     result = function(DoubleDouble(base_or_factor, 0.0), DoubleDouble(exponent, 0.0)).hi
 

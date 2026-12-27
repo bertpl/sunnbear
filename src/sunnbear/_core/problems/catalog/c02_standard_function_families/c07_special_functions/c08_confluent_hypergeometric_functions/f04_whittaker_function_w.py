@@ -17,10 +17,10 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `_HIGHEST_KAPPA` and `_HIGHEST_MU` are the highest parameters for which `dd_whittaker_w` is verified.
 _HIGHEST_KAPPA = 25.0
 _HIGHEST_MU = 5.0
-# `_LOWEST_FUNCTION_VALUE` is the lowest allowed ``|f|`` at both bounds: f can be close to 0 there without being close
-# to a root. Some solvers square the function's values, and the square of a value below `_LOWEST_FUNCTION_VALUE` could
-# underflow.
-_LOWEST_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed ``|f|`` at both bounds: f can be close to 0 there without being
+# close to a root. Some solvers square the function's values, and the square of a value below
+# `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
+_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class WhittakerFunctionW(Formula):
@@ -29,8 +29,9 @@ class WhittakerFunctionW(Formula):
     ``W_(kappa,mu)`` is the solution of ``y'' = (1/4 - kappa/u + (mu^2 - 1/4)/u^2)*y`` that behaves as
     ``u^kappa*exp(-u/2)`` for a large ``u``. It has ``kappa - mu - 1/2`` roots above 0, rounded up to an integer.
 
-    Next to 0, it is in general about a constant times ``u^(1/2 - mu)``, with a further factor ``ln(u)`` at ``mu = 0``.
-    If ``kappa - mu - 1/2`` is an integer, it starts as a constant times ``u^(mu + 1/2)`` instead.
+    Next to 0, it in general behaves as a constant times ``u^(1/2 - mu)``, with a further factor ``ln(u)`` at
+    ``mu = 0``. If ``kappa - mu - 1/2`` is an integer, the function starts as a constant times ``u^(mu + 1/2)``
+    instead.
 
     - ``kappa`` is the 1st parameter. The further it lies above ``mu + 1/2``, the more roots there are.
     - ``mu`` is the 2nd parameter, of at least 0. Above 1/2, the function in general has a pole at 0, which is steeper
@@ -109,7 +110,7 @@ class WhittakerFunctionW(Formula):
         else:
             abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
             abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
-            if min(abs_value_at_a, abs_value_at_b) >= _LOWEST_FUNCTION_VALUE:
+            if min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(kappa, mu, a, b)
             else:
                 return False
@@ -168,8 +169,8 @@ class WhittakerFunctionWPresentation(FormulaPresentation, formula=WhittakerFunct
         ParamPresentation(
             "mu",
             latex_symbol=r"\mu",
-            meaning=r"Next to 0, the function is in general about a constant times $\tmp{u}^{1/2 - \param{mu}}$, so a "
-            r"$\param{mu}$ above $\frac{1}{2}$ gives a pole at 0.",
+            meaning=r"Next to 0, the function in general behaves as a constant times $\tmp{u}^{1/2 - \param{mu}}$, so "
+            r"a $\param{mu}$ above $\frac{1}{2}$ gives a pole at 0.",
         ),
         ParamPresentation(
             "a",
@@ -182,8 +183,9 @@ class WhittakerFunctionWPresentation(FormulaPresentation, formula=WhittakerFunct
     expression = r"W_{\param{kappa},\param{mu}}(\tmp{u})"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        "The Whittaker function W of 2 real parameters. It starts at 0, in general with a pole or an infinite slope, "
-        "has 1 to many roots on its waves, and then falls to 0 like an exponential."
+        "The Whittaker function W of 2 real parameters. Its domain starts at 0, where the function in general has a "
+        "pole or an infinite slope. The function then has 1 to many roots on its waves, and falls to 0 like an "
+        "exponential."
     )
     notes = (
         r"$W_{\param{kappa},\param{mu}}(\x)$ is the Whittaker function W: the solution of "
@@ -193,8 +195,8 @@ class WhittakerFunctionWPresentation(FormulaPresentation, formula=WhittakerFunct
         r"The function has $\param{kappa} - \param{mu} - \frac{1}{2}$ roots above 0, rounded up to an integer. The "
         "interval can leave out some of them.",
         r"Next to 0, the function in general has a pole if $\param{mu} > \frac{1}{2}$, and stays finite otherwise. If "
-        r"$\param{kappa} - \param{mu} - \frac{1}{2}$ is an integer, it has no pole, and starts as a constant times "
-        r"$\x^{\param{mu} + 1/2}$.",
+        r"$\param{kappa} - \param{mu} - \frac{1}{2}$ is an integer, the function has no pole, and starts as a "
+        r"constant times $\x^{\param{mu} + 1/2}$.",
         r"$\c$ stretches the curve along the x-axis, so every root is multiplied by $e^{\c}$. Each root stays the same "
         r"point of the curve for every $\c$. A shift could move 0, where the function's domain starts, into the "
         "interval.",

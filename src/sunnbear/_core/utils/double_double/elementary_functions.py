@@ -160,8 +160,9 @@ def dd_times_exp(factor: DoubleDouble, exponent: DoubleDouble) -> DoubleDouble:
     """Return ``factor*e^exponent``, also where ``e^exponent`` alone overflows or underflows but the product does not.
 
     The function multiplies twice by the exponential of half the exponent, so `exponent` can be any value up to 1419.
-    The result is infinite or NaN where the product overflows. For an `exponent` below about -1343, that exponential is
-    below 2^-969, so the result loses digits in its ``lo`` part, whatever its size.
+
+    The result is infinite or NaN where the product overflows. For an `exponent` below about -1343, the exponential of
+    half the exponent is below 2^-969, so the ``lo`` part of the result loses digits, even where the result is large.
     """
     exp_of_half_exponent = dd_exp(DoubleDouble(0.5 * exponent.hi, 0.5 * exponent.lo))
     return dd_mul(dd_mul(factor, exp_of_half_exponent), exp_of_half_exponent)

@@ -8,10 +8,10 @@ from itertools import pairwise
 from sunnbear._core.problems.core import CandidateTestProblem
 
 
-def grid_steps_with_a_root(
-    candidate: CandidateTestProblem, c: float, grid: Iterable[float]
+def grid_steps_with_root(
+    candidate: CandidateTestProblem, grid: Iterable[float], *, c: float
 ) -> list[tuple[float, float]]:
-    """Return each pair of neighboring x-values of `grid` between which ``f`` changes between positive and not positive.
+    """Return each pair of neighboring x-values of `grid` where ``f`` is positive at exactly 1 of the 2.
 
     The result holds 1 pair per root if no 2 roots lie between 2 neighboring x-values.
     """
@@ -22,11 +22,11 @@ def grid_steps_with_a_root(
     ]
 
 
-def floats_next_to_root(candidate: CandidateTestProblem, c: float, left: float, right: float) -> tuple[float, float]:
-    """Return the 2 adjacent floats between which ``f`` changes between positive and not positive.
+def floats_next_to_root(candidate: CandidateTestProblem, left: float, right: float, *, c: float) -> tuple[float, float]:
+    """Return the 2 adjacent floats where ``f`` is positive at exactly 1 of the 2.
 
-    Bisection finds them between `left` and `right`, between which ``f`` changes too. 1 of the 2 floats can be the exact
-    root, at which ``f`` is 0.
+    Bisection finds them between `left` and `right`, where ``f`` is also positive at exactly 1 of the 2. One of the 2
+    floats can be the exact root, at which ``f`` is 0.
     """
     is_positive_on_left = candidate.xc_fun(left, c) > 0.0
     while math.nextafter(left, math.inf) < right:

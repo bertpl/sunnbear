@@ -18,10 +18,10 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `dd_parabolic_cylinder_v` is verified for the orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`.
 _LOWEST_ORDER = -40.0
 _HIGHEST_ORDER = 30.0
-# `_LOWEST_FUNCTION_VALUE` is the lowest allowed magnitude of f at the lower bound, where f can be close to 0 without
-# being close to a root. Some solvers square the function's values, and the square of a value below
-# `_LOWEST_FUNCTION_VALUE` could underflow.
-_LOWEST_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed magnitude of f at the lower bound, where f can be close to 0
+# without being close to a root. Some solvers square the function's values, and the square of a value below
+# `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
+_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ParabolicCylinderFunctionV(Formula):
@@ -29,10 +29,12 @@ class ParabolicCylinderFunctionV(Formula):
 
     ``V(alpha, x)`` is the parabolic cylinder function V of the real order ``alpha``, which the literature calls ``a``.
     It is a solution of ``y'' = (x^2/4 + alpha)*y`` that grows as ``sqrt(2/pi)*x^(alpha - 1/2)*exp(x^2/4)`` for a large
-    ``x``. Other solutions grow in the same way; the reference gives the value and the slope at 0 that define ``V``.
+    ``x``.
 
-    On the left, the function goes to plus or minus infinity as fast, except at an integer ``alpha``, where it falls to
-    0. For ``alpha < 0`` it has waves in the middle.
+    Other solutions grow in the same way; the reference gives the value and the slope at 0 that define ``V``.
+
+    On the left, ``V`` goes to plus or minus infinity just as fast as on the right, except at an integer ``alpha``,
+    where ``V`` falls to 0. For ``alpha < 0``, the function has waves in the middle.
 
     - ``alpha`` is the order, from -40 to 30. Below 0, it sets the number of roots, which is ``-alpha`` rounded up to an
       integer.
@@ -44,8 +46,8 @@ class ParabolicCylinderFunctionV(Formula):
     - For ``alpha >= 0``, ``y''`` has the sign of ``y``, so the function has at most 1 root. It has that root only where
       it goes to minus infinity on the left: strictly between an odd integer and the next even one.
 
-    ``c`` shifts x. The formula computes ``x - c`` and ``V`` as double-doubles, so that f has the right sign up to the
-    floats next to a root.
+    ``c`` shifts x. The formula computes ``x - c`` and ``V`` as double-doubles, so that f has the right sign even at
+    the floats next to a root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §12.2 for the differential equation and the values at 0, and
@@ -74,7 +76,8 @@ class ParabolicCylinderFunctionV(Formula):
         - A root far out on the left tail: ``alpha`` from -2^-10 to -2^-450, with ``a`` from -36 to -10 and ``b`` from 0
           to 36.
 
-        ``alpha`` goes no further from 0, because the difficulty hardly changes below -6 and above 20.
+        The recipes stop at ``alpha = -30`` and ``alpha = 30``, because the difficulty hardly changes below -6 and above
+        20.
 
         In the invalid tuples, the function has the same sign at both bounds. Above ``alpha = 20``, validation also
         rejects some of the widest intervals, because the function exceeds 10^150 at a bound.
@@ -125,7 +128,7 @@ class ParabolicCylinderFunctionV(Formula):
         if not (_LOWEST_ORDER <= alpha <= _HIGHEST_ORDER and has_root and a < b):
             return False
         elif self._has_opposite_signs_at_bounds(alpha, a, b):
-            return abs(self.parametrized_fun(a, 0.0, alpha, a, b)) >= _LOWEST_FUNCTION_VALUE
+            return abs(self.parametrized_fun(a, 0.0, alpha, a, b)) >= _LOWEST_ABS_FUNCTION_VALUE
         else:
             return False
 
@@ -180,8 +183,8 @@ class ParabolicCylinderFunctionVPresentation(FormulaPresentation, formula=Parabo
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The parabolic cylinder function V of a real order. On the right, it grows faster than an exponential. On the "
-        "left, it goes to plus or minus infinity as fast, or falls to a flat tail if the order is an integer. For an "
-        "order below 0, it has waves in between."
+        "left, it goes to plus or minus infinity just as fast, or falls to a flat tail if the order is an integer. "
+        "For an order below 0, it has waves in between."
     )
     notes = (
         r"$V(\param{alpha}, \x)$ is a solution of $y'' = \left(\frac{\x^2}{4} + \param{alpha}\right) y$ that is about "
@@ -196,13 +199,13 @@ class ParabolicCylinderFunctionVPresentation(FormulaPresentation, formula=Parabo
         r"infinity left of it. The closer $\param{alpha}$ is to 0, the further left the root lies.",
         every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and $V$ with more correct digits than a float holds. "
-        r"$f$ therefore has the right sign up to the floats next to a root.",
+        r"$f$ therefore has the right sign even at the floats next to a root.",
     )
     param_conditions = (
         r"$-40 \le \param{alpha} \le 30$, the range on which the computation of $V$ is verified",
         r"if $\param{alpha} \ge 0$, it lies strictly between an odd integer and the next even one, such as between 1 "
         r"and 2 or between 3 and 4: the function then has 1 root, and at every other $\param{alpha} \ge 0$, integers "
-        "included, it is above 0 everywhere",
+        "included, the function is above 0 everywhere",
         r"$\param{a} < \param{b}$",
         r"$f$ has opposite signs at both bounds, for $\c = 0$",
         r"$|f| \ge 10^{-150}$ at the lower bound, for $\c = 0$, because some solvers square the function's values",

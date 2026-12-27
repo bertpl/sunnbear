@@ -28,14 +28,16 @@ class TricomiFunctionU(Formula):
 
     - ``alpha`` is the 1st parameter, which the literature calls ``a``:
 
-      - for ``alpha > 0``, the function falls everywhere, from plus infinity at 0 to a slow tail;
-      - for ``alpha < 0``, the function has waves if ``alpha < -1``, and then grows.
+      - for ``alpha > 0``, the function falls everywhere, from plus infinity at 0 to a tail that falls slowly, as
+        ``x^(-alpha)``;
+      - for ``alpha < 0``, the function grows for a large x; if ``alpha < -1``, it has waves before that.
 
       The values ``alpha = 0, -1, -2, ...`` are not valid: the function is a polynomial there, which has no singularity
       at 0.
     - ``beta`` is the 2nd parameter, which the literature calls ``b``. The higher it is, the steeper the singularity: a
-      logarithm for ``beta = 1``, and the power ``x^(1 - beta)`` for ``beta > 1``. A ``beta`` below 1 is not valid: it
-      only gives such a function times a power of x, because
+      logarithm for ``beta = 1``, and the power ``x^(1 - beta)`` for ``beta > 1``.
+
+      A ``beta`` below 1 is not valid: it only gives a ``U`` whose 2nd parameter is above 1, times a power of x, because
       ``U(alpha, beta, x) = x^(1 - beta)*U(alpha - beta + 1, 2 - beta, x)``.
     - ``r`` is a root at ``c = 0``, so the level is the value of ``U`` there.
     - ``a`` is the lower bound of the interval, and so its distance from the singularity.
@@ -122,8 +124,8 @@ class TricomiFunctionU(Formula):
                 ),
                 n_tuples=140,
                 summary=(
-                    "The function always falls, and the root lies on its slow tail, in some test problems extremely "
-                    "far out. The wider the interval, the harder the test problems."
+                    "The function always falls, and the root lies on its slowly falling tail, in some test problems "
+                    "extremely far out. The wider the interval, the harder the test problems."
                 ),
             ),
         )
@@ -223,8 +225,8 @@ class TricomiFunctionUPresentation(FormulaPresentation, formula=TricomiFunctionU
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "Tricomi's confluent hypergeometric function minus its value at a root, on an interval that starts next to the "
-        r"function's singularity at 0. For a positive $\param{alpha}$, the function always falls, to a slow tail. For "
-        r"a negative $\param{alpha}$, it in general has waves, and then grows like a power."
+        r"function's singularity at 0. For a positive $\param{alpha}$, the function always falls, but only slowly at a "
+        r"large $\x$. For a negative $\param{alpha}$, it in general has waves, and then grows like a power."
     )
     notes = (
         r"$U$ is Tricomi's confluent hypergeometric function: the solution of Kummer's equation $$\x y'' + "
@@ -241,8 +243,8 @@ class TricomiFunctionUPresentation(FormulaPresentation, formula=TricomiFunctionU
         "verified",
         r"$\param{alpha}$ is not 0 or a negative integer, where $U$ is a polynomial, which has no singularity at 0",
         r"$\param{beta} \ge 1$, because $U(\param{alpha}, \param{beta}, \x) = \x^{1 - \param{beta}} U(\param{alpha} - "
-        r"\param{beta} + 1, 2 - \param{beta}, \x)$, so a lower $\param{beta}$ only gives such a function times a power "
-        r"of $\x$",
+        r"\param{beta} + 1, 2 - \param{beta}, \x)$, so a lower $\param{beta}$ only gives a $U$ whose second parameter "
+        r"is above 1, times a power of $\x$",
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the interval holds the root and not the singularity",
         r"$f$ has opposite signs at both bounds, for $\c = 0$",
     )

@@ -17,10 +17,10 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `_HIGHEST_KAPPA` and `_HIGHEST_MU` are the highest parameters for which `dd_whittaker_m` is verified.
 _HIGHEST_KAPPA = 30.0
 _HIGHEST_MU = 10.0
-# `_LOWEST_FUNCTION_VALUE` is the lowest allowed ``|f|`` at both bounds: f can be close to 0 there without being close
-# to a root. Some solvers square the function's values, and the square of a value below `_LOWEST_FUNCTION_VALUE` could
-# underflow.
-_LOWEST_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed ``|f|`` at both bounds: f can be close to 0 there without being
+# close to a root. Some solvers square the function's values, and the square of a value below
+# `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
+_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class WhittakerFunctionM(Formula):
@@ -29,8 +29,8 @@ class WhittakerFunctionM(Formula):
     ``M_(kappa,mu)`` is the solution of ``y'' = (1/4 - kappa/u + (mu^2 - 1/4)/u^2)*y`` that starts as ``u^(mu + 1/2)``
     at 0. It has ``kappa - mu - 1/2`` roots above 0, rounded up to an integer.
 
-    Right of its last root, it grows in size as ``u^(-kappa)*exp(u/2)``. If ``kappa - mu - 1/2`` is an integer, it
-    falls to 0 there instead, as ``u^kappa*exp(-u/2)``.
+    Right of its last root, it grows in size as ``u^(-kappa)*exp(u/2)``. If ``kappa - mu - 1/2`` is an integer, the
+    function falls to 0 there instead, as ``u^kappa*exp(-u/2)``.
 
     - ``kappa`` is the 1st parameter. The further it lies above ``mu + 1/2``, the more roots there are.
     - ``mu`` is the 2nd parameter, of at least 0. The higher it is, the flatter the function's start.
@@ -109,7 +109,7 @@ class WhittakerFunctionM(Formula):
         else:
             abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
             abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
-            if min(abs_value_at_a, abs_value_at_b) >= _LOWEST_FUNCTION_VALUE:
+            if min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE:
                 return self._has_opposite_signs_at_bounds(kappa, mu, a, b)
             else:
                 return False
@@ -192,7 +192,7 @@ class WhittakerFunctionMPresentation(FormulaPresentation, formula=WhittakerFunct
         r"The function has $\param{kappa} - \param{mu} - \frac{1}{2}$ roots above 0, rounded up to an integer. The "
         "interval can leave out some of them.",
         r"Right of its last root, the function in general grows in size as $\x^{-\param{kappa}} e^{\x/2}$. If "
-        r"$\param{kappa} - \param{mu} - \frac{1}{2}$ is an integer, it falls to 0 instead, as "
+        r"$\param{kappa} - \param{mu} - \frac{1}{2}$ is an integer, the function falls to 0 instead, as "
         r"$\x^{\param{kappa}} e^{-\x/2}$.",
         r"$\c$ stretches the curve along the x-axis, so every root is multiplied by $e^{\c}$. Each root stays the same "
         r"point of the curve for every $\c$. A shift could move 0, where the function's domain starts, into the "

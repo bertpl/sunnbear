@@ -12,6 +12,8 @@ large ``x`` it is about ``x^(-a)``.
 - **Miller's recurrence with Temme's sum,** otherwise if ``a <= 0``;
 - **Miller's recurrence with a Wronskian,** otherwise.
 
+The module `tricomi_u_miller_recurrence` explains Miller's recurrence, and how Temme's sum or a Wronskian completes it.
+
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/13).
 """
 
@@ -22,23 +24,27 @@ from sunnbear._core.utils.double_double import (
     dd_add,
     dd_add_float,
     dd_div,
+    dd_div_float,
     dd_mul,
     dd_mul_float,
     dd_power,
     dd_sub,
 )
 
-from .series import hypergeometric_2f0_series, is_nonpositive_integer
+from .helpers import is_nonpositive_integer
+from .series import hypergeometric_2f0_series
 from .tricomi_u_connection_formula import tricomi_u_by_connection_formula
 from .tricomi_u_miller_recurrence import tricomi_u_by_miller_and_temme_sum, tricomi_u_by_miller_and_wronskian
 
 _ONE = DoubleDouble(1.0, 0.0)
 
-# Up to `_EXPANSION_MIN_X`, the smallest term of the divergent series is too large for most parameters.
+# Up to `_EXPANSION_MIN_X`, the smallest term of the expansion's series, which diverges, is too large for most
+# parameters.
 _EXPANSION_MIN_X = 20.0
-# The 2 power series cancel more as x grows, and for a > 0 much more than for a <= 0. Miller's recurrence needs more
-# steps as x falls. For a <= 0, it also loses digits as x falls, because the terms of Temme's sum then cancel: for
-# a = -24 and b = 10, the largest term is about 1e11 times the sum at x = 10, and 1e21 times at x = 4.
+# The 2 power series of the connection formula cancel more as x grows, and for a > 0 much more than for a <= 0.
+#
+# Miller's recurrence needs more steps as x falls. For a <= 0, it also loses digits as x falls, because the terms of
+# Temme's sum then cancel.
 _CONNECTION_FORMULA_MAX_X = 0.5
 _CONNECTION_FORMULA_MAX_X_FOR_NONPOSITIVE_A = 10.0
 
@@ -48,10 +54,10 @@ def dd_tricomi_u(a: DoubleDouble, b: DoubleDouble, x: DoubleDouble) -> DoubleDou
     """Return Tricomi's function ``U(a, b, x)`` for ``b >= 1`` and ``x > 0``; not finite where it overflows float64.
 
     For `a` from -25 to 20, `b` from 1 to 10 and `x` from 2^-45 to 2^42, the relative error is below 1e-17, except next
-    to a zero of ``U``: there, the error is at most that of a relative change of `x` by 1e-20.
+    to a zero of ``U``: there, the error is at most the effect on ``U`` of a relative change of 1e-20 in `x`.
 
-    These errors hold for a `b` that is a whole number, or lies at least 0.05 from one. Closer to a whole number, the
-    error grows in proportion to 1 over the distance.
+    These errors hold for a `b` that is a whole number, or lies at least 0.05 from the nearest whole number. Closer to
+    a whole number, the error grows in proportion to 1 over the distance.
     """
     one_minus_b = dd_sub(_ONE, b)
     a_minus_b_plus_1 = dd_add(a, one_minus_b)
@@ -96,7 +102,7 @@ def _tricomi_u_polynomial(m: int, b: DoubleDouble, x: DoubleDouble) -> DoubleDou
     for s in range(m - 1, -1, -1):
         # C(m, s) = C(m, s + 1)*(s + 1)/(m - s) and (b + s)_(m - s) = (b + s)*(b + s + 1)_(m - s - 1)
         coefficient = dd_mul(coefficient, dd_mul_float(dd_add_float(b, float(s)), s + 1.0))
-        coefficient = dd_div(coefficient, DoubleDouble(float(m - s), 0.0))
+        coefficient = dd_div_float(coefficient, float(m - s))
         total = dd_add(dd_mul(total, minus_x), coefficient)
     if m % 2 == 1:
         return DoubleDouble(-total.hi, -total.lo)

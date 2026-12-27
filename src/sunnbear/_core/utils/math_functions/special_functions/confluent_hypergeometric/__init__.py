@@ -1,4 +1,4 @@
-"""This package holds the confluent hypergeometric functions: Kummer's ``M``, Tricomi's ``U``, and Whittaker's 2.
+"""This package holds the confluent hypergeometric functions of Kummer, Tricomi and Whittaker.
 
 The functions with the prefix ``dd_`` compute in double-double arithmetic and return a double-double, so that the
 difference of 2 of their values, or of a value and a level, keeps its accuracy where the 2 nearly cancel.
@@ -9,6 +9,7 @@ difference of 2 of their values, or of a value and a level, keeps its accuracy w
 
 These modules serve the 3 modules above:
 
+- `helpers`: the test whether a parameter is 0, -1, -2, ...;
 - `series`: the power series of ``M``, and the divergent series in the expansions for a large argument;
 - `tricomi_u_connection_formula`: ``U`` for a small ``x``, as a combination of 2 power series;
 - `tricomi_u_miller_recurrence`: ``U`` for a moderate ``x``, by Miller's backward recurrence.

@@ -9,12 +9,12 @@ import pytest
 
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_a_root
+from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
 _WHITTAKER_FUNCTION_M_NUMBER = (2, 7, 8, 3)
 _WHITTAKER_FUNCTION_W_NUMBER = (2, 7, 8, 4)
 
-_FORMULAS_WITH_MPMATH_FUNCTION = pytest.mark.parametrize(
+_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION = pytest.mark.parametrize(
     "formula_number, mpmath_function",
     [
         pytest.param(_WHITTAKER_FUNCTION_M_NUMBER, mpmath.whitm, id="whittaker_function_m"),
@@ -28,7 +28,7 @@ def _grid_that_separates_roots(candidate: CandidateTestProblem) -> np.ndarray:
     return np.linspace(math.sqrt(candidate.a), math.sqrt(candidate.b), 250) ** 2
 
 
-@_FORMULAS_WITH_MPMATH_FUNCTION
+@_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c):
     """At each recipe's first, middle and last tuple, the formula agrees with mpmath within a relative error of 1e-12,
@@ -49,7 +49,7 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c):
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
-@_FORMULAS_WITH_MPMATH_FUNCTION
+@_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION
 def test_formula_changes_sign_at_the_floats_next_to_a_root(formula_number, mpmath_function):
     """At each recipe's first, middle and last tuple, the formula has the sign of mpmath's function at the 2 floats next
     to the leftmost, the middle and the rightmost root, or is 0 where a float is the exact root."""
@@ -59,10 +59,10 @@ def test_formula_changes_sign_at_the_floats_next_to_a_root(formula_number, mpmat
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         kappa, mu, _, _ = candidate.id.param_values
-        steps = grid_steps_with_a_root(candidate, 0.0, _grid_that_separates_roots(candidate))
+        steps = grid_steps_with_root(candidate, _grid_that_separates_roots(candidate), c=0.0)
         assert steps, candidate.id
         for step in (steps[0], steps[len(steps) // 2], steps[-1]):
-            for x in floats_next_to_root(candidate, 0.0, *step):
+            for x in floats_next_to_root(candidate, *step, c=0.0):
                 with mpmath.workdps(40):
                     expected = mpmath_function(kappa, mu, mpmath.mpf(x))
                 assert np.sign(candidate.xc_fun(x, 0.0)) == mpmath.sign(expected), (candidate.id, x)
@@ -76,7 +76,7 @@ def test_number_of_roots(formula_number, kappa, mu):
     candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((kappa, mu, 1e-6, 500.0))
 
     # --- act --------------------------
-    steps = grid_steps_with_a_root(candidate, 0.0, _grid_that_separates_roots(candidate))
+    steps = grid_steps_with_root(candidate, _grid_that_separates_roots(candidate), c=0.0)
 
     # --- assert -----------------------
     assert len(steps) == math.ceil(kappa - mu - 0.5)

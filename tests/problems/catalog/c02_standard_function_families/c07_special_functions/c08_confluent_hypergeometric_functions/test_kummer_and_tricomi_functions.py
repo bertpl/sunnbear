@@ -9,7 +9,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_a_root
+from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
 _KUMMER_FUNCTION_M_NUMBER = (2, 7, 8, 1)
 _TRICOMI_FUNCTION_U_NUMBER = (2, 7, 8, 2)
@@ -80,7 +80,7 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        for x in floats_next_to_root(candidate, c, candidate.a, candidate.b):
+        for x in floats_next_to_root(candidate, candidate.a, candidate.b, c=c):
             expected = float(reference(x, c, *candidate.id.param_values))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=0.0), (candidate.id, x)
 
@@ -108,8 +108,8 @@ def test_number_of_roots_of_kummer_function_m(alpha, beta, n_roots_on_left, n_ro
     distances_from_0 = np.linspace(0.0, 12.0, 121) ** 2
 
     # --- act --------------------------
-    steps_on_left = grid_steps_with_a_root(candidate, 0.0, -distances_from_0)
-    steps_on_right = grid_steps_with_a_root(candidate, 0.0, distances_from_0)
+    steps_on_left = grid_steps_with_root(candidate, -distances_from_0, c=0.0)
+    steps_on_right = grid_steps_with_root(candidate, distances_from_0, c=0.0)
 
     # --- assert -----------------------
     assert len(steps_on_left) == n_roots_on_left

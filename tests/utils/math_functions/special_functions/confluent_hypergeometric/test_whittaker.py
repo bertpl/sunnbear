@@ -14,17 +14,21 @@ _MPMATH_DIGITS = 50
 _N_RANDOM_ARGUMENTS = 60
 
 # Each entry holds a function, mpmath's function, and the largest ``kappa`` and ``mu``.
-_M = (dd_whittaker_m, mpmath.whitm, 30, 10)
-_W = (dd_whittaker_w, mpmath.whitw, 25, 5)
+_WHITTAKER_M_FUNCTIONS_AND_LIMITS = (dd_whittaker_m, mpmath.whitm, 30, 10)
+_WHITTAKER_W_FUNCTIONS_AND_LIMITS = (dd_whittaker_w, mpmath.whitw, 25, 5)
 
 
-@pytest.mark.parametrize("function, mpmath_function, highest_kappa, highest_mu", [_M, _W], ids=["M", "W"])
+@pytest.mark.parametrize(
+    "function, mpmath_function, highest_kappa, highest_mu",
+    [_WHITTAKER_M_FUNCTIONS_AND_LIMITS, _WHITTAKER_W_FUNCTIONS_AND_LIMITS],
+    ids=["M", "W"],
+)
 @pytest.mark.parametrize("lowest_x, highest_x", [(2.0**-45, 1.0), (1.0, 25.0), (25.0, 690.0)])
 def test_functions_agree_with_mpmath(function, mpmath_function, highest_kappa, highest_mu, lowest_x, highest_x):
     """Each function has a relative error below 1e-17 in each range of `x`, for random parameters.
 
-    For multiples of 0.05, the rounding errors of `kappa` and `mu` often put ``mu - kappa + 1/2`` within 1e-15 of a
-    whole number, and not on it.
+    The test draws `kappa` and `mu` as multiples of 0.05, because their rounding errors often put
+    ``mu - kappa + 1/2`` within 1e-15 of a whole number, but not on it.
     """
     # --- arrange ----------------------
     rng = random.Random(highest_x)
@@ -46,16 +50,16 @@ def test_functions_agree_with_mpmath(function, mpmath_function, highest_kappa, h
 @pytest.mark.parametrize(
     "function, mpmath_function, kappa, mu, zero",
     [
-        (*_M[:2], 3.3, 0.0, 0.4413341510631424),
-        (*_M[:2], 29.4, 0.4, 23.469673913528812),
-        (*_M[:2], 24.7, 10.0, 93.42504502820101),
-        (*_W[:2], 12.8, 0.1, 0.002033306473006696),
-        (*_W[:2], 3.5, 0.45, 2.2373040690444332),
-        (*_W[:2], 24.0, 5.0, 50.93262723066289),
+        (*_WHITTAKER_M_FUNCTIONS_AND_LIMITS[:2], 3.3, 0.0, 0.4413341510631424),
+        (*_WHITTAKER_M_FUNCTIONS_AND_LIMITS[:2], 29.4, 0.4, 23.469673913528812),
+        (*_WHITTAKER_M_FUNCTIONS_AND_LIMITS[:2], 24.7, 10.0, 93.42504502820101),
+        (*_WHITTAKER_W_FUNCTIONS_AND_LIMITS[:2], 12.8, 0.1, 0.002033306473006696),
+        (*_WHITTAKER_W_FUNCTIONS_AND_LIMITS[:2], 3.5, 0.45, 2.2373040690444332),
+        (*_WHITTAKER_W_FUNCTIONS_AND_LIMITS[:2], 24.0, 5.0, 50.93262723066289),
     ],
 )
 def test_functions_next_to_a_zero(function, mpmath_function, kappa, mu, zero, relative_distance):
-    """Next to a zero, the error of each function is at most that of a relative change of 1e-19 in `x`."""
+    """Next to a zero, the error of each function is at most the effect on it of a relative change of 1e-19 in `x`."""
     # --- arrange ----------------------
     x = zero * (1.0 + relative_distance)
     with mpmath.workdps(_MPMATH_DIGITS):

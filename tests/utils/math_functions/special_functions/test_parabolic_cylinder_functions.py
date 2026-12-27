@@ -8,12 +8,13 @@ import pytest
 
 from sunnbear._core.utils.double_double import DoubleDouble
 from sunnbear._core.utils.math_functions import dd_parabolic_cylinder_d, dd_parabolic_cylinder_v
+from tests.utils.double_double.helpers import to_mpmath
 
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 40
 
-_D = (dd_parabolic_cylinder_d, mpmath.pcfd)
-_V = (dd_parabolic_cylinder_v, mpmath.pcfv)
+_PARABOLIC_CYLINDER_D_FUNCTIONS = (dd_parabolic_cylinder_d, mpmath.pcfd)
+_PARABOLIC_CYLINDER_V_FUNCTIONS = (dd_parabolic_cylinder_v, mpmath.pcfv)
 _LOWEST_AND_HIGHEST_NU = (-30, 40)
 _LOWEST_AND_HIGHEST_ALPHA = (-40, 30)
 
@@ -21,21 +22,16 @@ _LOWEST_AND_HIGHEST_ALPHA = (-40, 30)
 # docstring of the module `parabolic_cylinder_functions` describes the regimes. In each range of ``x``, every value is
 # finite, and above 1e-290 in magnitude.
 _REGIMES = {
-    "D, next to 0": (*_D, _LOWEST_AND_HIGHEST_NU, (-0.01, 0.01)),
-    "D, x > 0": (*_D, _LOWEST_AND_HIGHEST_NU, (0.01, 45.0)),
-    "D, x < 0, V from power series": (*_D, _LOWEST_AND_HIGHEST_NU, (-8.0, -0.01)),
-    "D, x < 0, V from the expansion": (*_D, _LOWEST_AND_HIGHEST_NU, (-50.0, -8.0)),
-    "V, next to 0": (*_V, _LOWEST_AND_HIGHEST_ALPHA, (-0.01, 0.01)),
-    "V, x > 0, from power series": (*_V, _LOWEST_AND_HIGHEST_ALPHA, (0.01, 8.0)),
-    "V, x > 0, from the expansion": (*_V, _LOWEST_AND_HIGHEST_ALPHA, (8.0, 48.0)),
-    "V, x < 0, V from power series": (*_V, _LOWEST_AND_HIGHEST_ALPHA, (-8.0, -0.01)),
-    "V, x < 0, V from the expansion": (*_V, _LOWEST_AND_HIGHEST_ALPHA, (-45.0, -8.0)),
+    "D, next to 0": (*_PARABOLIC_CYLINDER_D_FUNCTIONS, _LOWEST_AND_HIGHEST_NU, (-0.01, 0.01)),
+    "D, x > 0": (*_PARABOLIC_CYLINDER_D_FUNCTIONS, _LOWEST_AND_HIGHEST_NU, (0.01, 45.0)),
+    "D, x < 0, V from power series": (*_PARABOLIC_CYLINDER_D_FUNCTIONS, _LOWEST_AND_HIGHEST_NU, (-8.0, -0.01)),
+    "D, x < 0, V from the expansion": (*_PARABOLIC_CYLINDER_D_FUNCTIONS, _LOWEST_AND_HIGHEST_NU, (-50.0, -8.0)),
+    "V, next to 0": (*_PARABOLIC_CYLINDER_V_FUNCTIONS, _LOWEST_AND_HIGHEST_ALPHA, (-0.01, 0.01)),
+    "V, x > 0, from power series": (*_PARABOLIC_CYLINDER_V_FUNCTIONS, _LOWEST_AND_HIGHEST_ALPHA, (0.01, 8.0)),
+    "V, x > 0, from the expansion": (*_PARABOLIC_CYLINDER_V_FUNCTIONS, _LOWEST_AND_HIGHEST_ALPHA, (8.0, 48.0)),
+    "V, x < 0, V from power series": (*_PARABOLIC_CYLINDER_V_FUNCTIONS, _LOWEST_AND_HIGHEST_ALPHA, (-8.0, -0.01)),
+    "V, x < 0, V from the expansion": (*_PARABOLIC_CYLINDER_V_FUNCTIONS, _LOWEST_AND_HIGHEST_ALPHA, (-45.0, -8.0)),
 }
-
-
-def _relative_error(result: DoubleDouble, exact: mpmath.mpf) -> float:
-    """Return the relative error of ``result.hi + result.lo``."""
-    return float(abs((mpmath.mpf(result.hi) + mpmath.mpf(result.lo)) / exact - 1))
 
 
 @pytest.mark.parametrize("regime", list(_REGIMES))
@@ -62,25 +58,25 @@ def test_functions_agree_with_mpmath(regime):
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
         for order, x in arguments:
-            exact = mpmath_function(order, mpmath.mpf(x.hi) + mpmath.mpf(x.lo))
-            assert _relative_error(function(order, x), exact) <= 1e-16, (order, x)
+            exact = mpmath_function(order, to_mpmath(x))
+            assert abs(to_mpmath(function(order, x)) / exact - 1) <= 1e-16, (order, x)
 
 
 @pytest.mark.parametrize(
     "function, mpmath_function, order, approximate_zero",
     [
-        (*_D, 7.3, 3.87),
-        (*_D, 7.3, -3.43),
-        (*_D, 2.0**-60, -9.26),
-        (*_V, -7.3, 4.55),
-        (*_V, -29.4, 8.95),
-        (*_V, -7.3, -3.22),
-        (*_V, 5.3, -0.1),
-        (*_V, -(2.0**-60), -8.95),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 7.3, 3.87),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 7.3, -3.43),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-60, -9.26),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -7.3, 4.55),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -29.4, 8.95),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -7.3, -3.22),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 5.3, -0.1),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -(2.0**-60), -8.95),
     ],
 )
 def test_functions_next_to_a_zero(function, mpmath_function, order, approximate_zero):
-    """Next to a zero, the error is at most that of a relative change of 1e-19 in `x`."""
+    """Next to a zero, the error of each function is at most the effect on it of a relative change of 1e-19 in `x`."""
     with mpmath.workdps(_MPMATH_DIGITS):
         # --- arrange ------------------
         zero = mpmath.findroot(lambda t: mpmath_function(order, t), approximate_zero)
@@ -93,36 +89,36 @@ def test_functions_next_to_a_zero(function, mpmath_function, order, approximate_
             result = function(order, DoubleDouble(x, 0.0))
 
             # --- assert ---------------
-            assert _relative_error(result, exact) <= 1e-19 / abs(relative_distance), relative_distance
+            assert abs(to_mpmath(result) / exact - 1) <= 1e-19 / abs(relative_distance), relative_distance
 
 
 @pytest.mark.parametrize(
     "function, mpmath_function, order, x",
     [
         # V falls to 0 on the left at a whole order, while its 2 power series grow
-        (*_V, 0.0, -7.9),
-        (*_V, 3.0, -7.9),
-        (*_V, 3.0, -8.1),
-        (*_D, 3.0, -36.0),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 0.0, -7.9),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 3.0, -7.9),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 3.0, -8.1),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 3.0, -36.0),
         # at a tiny order, a 2nd term next to exp(-x^2/4) grows on the left
-        (*_D, 2.0**-450, -36.0),
-        (*_D, 2.0**-450, 36.0),
-        (*_V, -(2.0**-450), -36.0),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-450, -36.0),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-450, 36.0),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -(2.0**-450), -36.0),
         # V(29.5, 51) overflows
-        (*_D, -30.0, -51.0),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, -30.0, -51.0),
         # U(29, 49.5) is subnormal
-        (*_V, 29.0, -49.5),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 29.0, -49.5),
     ],
 )
 def test_functions_at_hard_arguments(function, mpmath_function, order, x):
-    """Each function keeps a relative error below 1e-16 where terms cancel, or where a factor of 1 term overflows or
-    underflows."""
+    """Each function keeps a relative error below 1e-16 where terms cancel, or where a factor in one of the terms
+    overflows or underflows."""
     # --- act --------------------------
     result = function(order, DoubleDouble(x, 0.0))
 
     # --- assert -----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        assert _relative_error(result, mpmath_function(order, x)) <= 1e-16
+        assert abs(to_mpmath(result) / mpmath_function(order, x) - 1) <= 1e-16
 
 
 @pytest.mark.parametrize(

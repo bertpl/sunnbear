@@ -70,7 +70,8 @@ def test_dd_kummer_m_agrees_with_mpmath(regime):
     ],
 )
 def test_dd_kummer_m_next_to_a_zero(a, b, zero, relative_distance):
-    """Next to a zero, the error of `dd_kummer_m` is at most that of a relative change of 1e-19 in `x`."""
+    """Next to a zero, the error of `dd_kummer_m` is at most the effect on ``M`` of a relative change of 1e-19 in
+    `x`."""
     # --- arrange ----------------------
     x = zero * (1.0 + relative_distance)
     with mpmath.workdps(_MPMATH_DIGITS):
@@ -86,7 +87,7 @@ def test_dd_kummer_m_next_to_a_zero(a, b, zero, relative_distance):
 @pytest.mark.parametrize("x", [-(2.0**41), -300.0, -1.0, 100.0, 300.0])
 @pytest.mark.parametrize("a", [-(2.0**-450), 2.0**-450])
 def test_dd_kummer_m_at_a_tiny_a(a, x):
-    """At a tiny `a`, `dd_kummer_m` keeps the term ``a*exp(x)*...``, which outgrows 1 for a large `x`."""
+    """At a tiny `a`, `dd_kummer_m` keeps the term ``a*exp(x)*...``, which exceeds 1 for a large `x`."""
     # --- arrange ----------------------
     # at 60 digits, mpmath would lose `a` next to 1
     with mpmath.workdps(260):

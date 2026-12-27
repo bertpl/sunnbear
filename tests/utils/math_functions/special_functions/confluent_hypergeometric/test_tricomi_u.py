@@ -69,7 +69,8 @@ def test_dd_tricomi_u_agrees_with_mpmath(regime):
     ],
 )
 def test_dd_tricomi_u_next_to_a_zero(a, b, zero, relative_distance):
-    """Next to a zero, the error of `dd_tricomi_u` is at most that of a relative change of 1e-20 in `x`."""
+    """Next to a zero, the error of `dd_tricomi_u` is at most the effect on ``U`` of a relative change of 1e-20 in
+    `x`."""
     # --- arrange ----------------------
     x = zero * (1.0 + relative_distance)
     with mpmath.workdps(_MPMATH_DIGITS):
