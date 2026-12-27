@@ -137,22 +137,16 @@ class HyperbolicTangentPresentation(FormulaPresentation, formula=HyperbolicTange
             "d", latex_symbol="d", meaning=r"The height of $\tanh$ above its lower asymptote, $-1$, at the root."
         ),
     )
-    definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = (
-        r"\begin{cases} "
-        r"\frac{2 e^{2 \tmp{u}}}{1 + e^{2 \tmp{u}}} - \param{d} "
-        r"& \text{if } \tmp{u} < 0 \text{ and } \param{d} \le 0.5 \\ "
-        r"\tanh(\tmp{u}) + (1 - \param{d}) & \text{otherwise} "
-        r"\end{cases}"
-    )
+    definitions = ()
+    expression = r"1 + \tanh(\x - \c) - \param{d}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
         "The hyperbolic tangent, a smooth step much narrower than a wide interval, with the root in the step or far"
         " out in the step's lower tail."
     )
     notes = (
-        r"Both cases equal $$1 + \tanh(\x - \c) - \param{d};$$ the first keeps full precision next to a root in "
-        r"the lower tail of $\tanh$.",
+        r"For $\x < \c$ and $\param{d} \le 0.5$, $f$ is computed as $$\frac{2 e^{2 (\x - \c)}}{1 + e^{2 (\x - \c)}} - "
+        r"\param{d},$$ which keeps full precision next to a root in the lower tail of $\tanh$.",
     )
     param_conditions = (
         r"$\param{b} > 0$",

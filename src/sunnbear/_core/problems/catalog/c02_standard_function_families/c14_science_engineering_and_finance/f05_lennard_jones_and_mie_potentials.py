@@ -176,29 +176,26 @@ class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=Lenn
         ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
-    definitions = (
-        (r"\tmp{u}", r"\x e^{-\c}"),
-        (r"\tmp{y}", r"\tmp{u}^{-\param{p}}"),
-    )
-    expression = r"\tmp{y} (\tmp{y} - 1) - \param{d}"
+    definitions = ((r"\tmp{u}", r"\x e^{-\c}"),)
+    expression = r"\tmp{u}^{-2 \param{p}} - \tmp{u}^{-\param{p}} - \param{d}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
         "The energy of 2 molecules as a function of the distance between them, minus a level, with 1 root: at a "
         "short distance, where the energy falls extremely steeply, or at a larger one, where it slowly rises toward 0."
     )
     notes = (
-        r"The expression equals $$\tmp{u}^{-2 \param{p}} - \tmp{u}^{-\param{p}} - \param{d}.$$ $\tmp{y} - 1$ is "
-        r"computed without cancellation, so that the function keeps full precision next to $\tmp{u} = 1$, where the "
-        "potential is 0.",
+        r"With $y = \tmp{u}^{-\param{p}}$, $f$ is computed as $$y (y - 1) - \param{d},$$ with $y - 1$ computed without "
+        r"cancellation, so that $f$ keeps full precision next to $\tmp{u} = 1$, where the potential is 0.",
         r"The energy of 2 molecules at the distance $R$ is $$4 \varepsilon \left(\left(\frac{\sigma}{R}\right)^{12} - "
         r"\left(\frac{\sigma}{R}\right)^{6}\right)$$ in the Lennard-Jones potential, with $\varepsilon$ the depth of "
         r"its minimum and $\sigma$ the distance at which the energy is 0. So $\tmp{u} = \frac{R}{\sigma}$, and "
         r"$\param{d}$ is an energy divided by $4 \varepsilon$.",
-        "A Mie potential has other powers than the Lennard-Jones potential; here, the first is always twice the "
-        "second.",
-        r"The potential $\tmp{y} (\tmp{y} - 1)$ has its minimum, $-\frac{1}{4}$, at $\tmp{u} = 2^{1/\param{p}}$.",
+        r"A Mie potential has other powers than the Lennard-Jones potential; here, the first is always twice the "
+        r"second.",
+        r"The potential $\tmp{u}^{-2 \param{p}} - \tmp{u}^{-\param{p}}$ has its minimum, $-\frac{1}{4}$, at $\tmp{u} = "
+        r"2^{1/\param{p}}$.",
         r"Ridders' method squares function values, so $\param{b}^{-\param{p}}$ has a lower limit that keeps the square "
-        "of a value next to the upper bound from underflowing to 0.",
+        r"of a value next to the upper bound from underflowing to 0.",
     )
     param_conditions = (
         r"$\param{p}$ is an integer of at least 1",

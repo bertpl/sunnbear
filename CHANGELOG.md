@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Move "Split slope - linear" to the activation functions (cat. 2) as "Leaky ReLU", which changes the ids of its test problems and of those of 3 other formulas
 - Merge the subcategories of the zeta functions and the polylogarithm, which changes the ids of the test problems of the Riemann zeta function and the Clausen function
 - Renumber 7 formulas of the standard function families (cat. 2), which changes the ids of their test problems
-- Rewrite the LaTeX expressions of 76 formulas, mostly as a known function minus its value at the root
+- Rewrite the LaTeX expressions of 85 formulas, mostly as a known function minus its value at the root
 
 ### Deprecated
 

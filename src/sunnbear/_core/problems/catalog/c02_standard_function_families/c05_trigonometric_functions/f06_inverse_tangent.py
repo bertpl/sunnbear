@@ -144,22 +144,16 @@ class InverseTangentPresentation(FormulaPresentation, formula=InverseTangent):
             meaning=r"The height of $\frac{2}{\pi} \arctan$ above its lower asymptote, $-1$, at the root.",
         ),
     )
-    definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = (
-        r"\begin{cases} "
-        r"\frac{2}{\pi} \arctan\left(-\frac{1}{\tmp{u}}\right) - \param{d} "
-        r"& \text{if } \tmp{u} < 0 \text{ and } \param{d} \le 0.5 \\ "
-        r"\frac{2}{\pi} \arctan(\tmp{u}) + (1 - \param{d}) & \text{otherwise} "
-        r"\end{cases}"
-    )
+    definitions = ()
+    expression = r"\frac{2}{\pi} \arctan(\x - \c) + 1 - \param{d}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (
         "The inverse tangent, a step whose tails approach their plateaus only as the reciprocal of the distance "
         "from the step, with the root in the step or far out in the step's lower tail."
     )
     notes = (
-        r"Both cases equal $$\frac{2}{\pi} \arctan(\x - \c) + 1 - \param{d};$$ the first keeps full precision next "
-        r"to a root in the lower tail of $\arctan$.",
+        r"For $\x < \c$ and $\param{d} \le 0.5$, $f$ is computed as $$\frac{2}{\pi} \arctan\left(-\frac{1}{\x - "
+        r"\c}\right) - \param{d},$$ which keeps full precision next to a root in the lower tail of $\arctan$.",
     )
     param_conditions = (
         r"$\param{b} > 0$",
