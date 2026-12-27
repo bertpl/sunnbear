@@ -105,8 +105,8 @@ def test_binary_entropy_function_agrees_with_mpmath(c):
 
 @pytest.mark.parametrize("c_over_d", [0.0, 0.1])
 def test_lambert_w_function_changes_sign_next_to_its_root(c_over_d):
-    """At 4 floats on each side of its root, `LambertWFunction` has the signs of its branch: it rises through the root
-    on the main branch, and falls through it on the 2nd branch.
+    """At a distance of 4 floats on each side of its root, `LambertWFunction` has the sign that its branch implies: it
+    rises through the root on the main branch, and falls through it on the 2nd branch.
 
     The exact root is ``v*exp(v)`` with ``v = d - 1 - c``. Taking the float nearest to -1/e as the start of the branches
     moves the root by less than 1 float.

@@ -1,6 +1,6 @@
 """This category holds the 6 hyperbolic functions, and the inverses of ``sinh``, ``cosh`` and ``tanh``.
 
-The hyperbolic functions give 4 behaviors absent from the polynomials and the power functions:
+The hyperbolic functions give behaviors absent from the polynomials and the power functions:
 
 - growth as an exponential, for ``sinh`` and ``cosh``;
 - a function that is close to a step, for ``tanh``;
@@ -13,7 +13,7 @@ Parameters set its interval.
 A scale of ``x`` would add nothing: the benchmark's ``xtol`` is a fixed fraction of the interval's width, so
 ``sinh(s*x)`` on ``[-1, 1]`` and ``sinh(x)`` on ``[-s, s]`` are the same problem for every solver, up to rounding.
 
-The category has 3 kinds of formulas, which differ in how ``c`` enters:
+The formulas differ in how ``c`` enters:
 
 - **`HyperbolicSine`, `HyperbolicCosine`, `HyperbolicTangent` and `HyperbolicSecant` shift ``x`` by ``c``.** The
   function keeps its form, and ``c`` changes the values at the bounds, or where the step of ``tanh`` or the crest of

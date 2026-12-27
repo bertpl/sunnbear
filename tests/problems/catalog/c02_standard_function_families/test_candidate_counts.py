@@ -59,10 +59,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `Sine` (2.5.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.5.6) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
 # - `LambertWFunction` (2.4.6), `Secant` (2.5.5) and `HyperbolicCosecant` (2.6.6) keep the tuples whose interval holds
-#   the root. The recipes that lose tuples to this condition are:
-#   - of the Lambert W function, the slow growth of the main branch, 77 of 130, and the fall of the 2nd branch, 119 of
-#     120;
-#   - of the secant, the root on the side of 1 valley, 67 of 110, and the higher level across poles, 73 of 130;
+#   the root. The recipes that lose tuples to this condition, each with the number of tuples that it keeps, are:
+#   - of the Lambert W function, the recipe further along the main branch, 77 of 130, and the one further along the 2nd
+#     branch, 119 of 120;
+#   - of the secant, the root on the side of half a valley, 67 of 110, and the higher level across poles, 73 of 130;
 #   - of the hyperbolic cosecant, the root next to the pole, 120 of 150, and the narrow intervals, 27 of 40.
 # - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 190 tuples
 #   of its recipe next to the pole, it keeps the 128 with a root above the lower bound.

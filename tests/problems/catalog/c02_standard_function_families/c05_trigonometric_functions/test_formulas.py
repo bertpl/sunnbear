@@ -13,10 +13,11 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonometric_functions.f05_secant import (
-    smallest_positive_root,
+    smallest_positive_root_of_secant_minus_level,
 )
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -88,7 +89,7 @@ def test_inverse_tangent_keeps_full_precision_at_every_d():
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
 
 
-def _x_values_0_1_apart(candidate: CandidateTestProblem) -> list[float]:
+def _x_values_between_roots_and_poles_of_tangent(candidate: CandidateTestProblem) -> list[float]:
     """Return the bounds of a `TangentAcrossPoles` candidate and x-values 0.1 apart, none on an integer.
 
     The roots and the poles lie at integers, so each of them lies between 2 of the x-values.
@@ -103,7 +104,7 @@ def _x_values_between_roots_and_poles_of_secant(candidate: CandidateTestProblem)
     # the bottom of each valley, and the top of each upside-down valley
     x_values = [-k * math.pi for k in range(int(n) + 1)]
     # halfway between each root and the pole next to it, on both sides of a valley
-    halfway = 0.5 * (smallest_positive_root(d) + 0.5 * math.pi)
+    halfway = 0.5 * (smallest_positive_root_of_secant_minus_level(d) + 0.5 * math.pi)
     x_values += [-k * math.pi + offset for k in range(0, int(n) + 1, 2) for offset in (-halfway, halfway)]
     return [*sorted(x for x in x_values if candidate.a <= x < candidate.b), candidate.b]
 
@@ -111,7 +112,7 @@ def _x_values_between_roots_and_poles_of_secant(candidate: CandidateTestProblem)
 @pytest.mark.parametrize(
     "formula_number, x_values_fun",
     [
-        pytest.param((2, 5, 4), _x_values_0_1_apart, id="tangent_across_poles"),
+        pytest.param((2, 5, 4), _x_values_between_roots_and_poles_of_tangent, id="tangent_across_poles"),
         pytest.param((2, 5, 5), _x_values_between_roots_and_poles_of_secant, id="secant"),
     ],
 )
@@ -157,7 +158,7 @@ def test_secant_has_opposite_signs_at_the_floats_next_to_its_root():
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         _, d, _ = candidate.id.param_values
-        root = smallest_positive_root(d)
+        root = smallest_positive_root_of_secant_minus_level(d)
         assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
@@ -165,8 +166,9 @@ def test_secant_has_opposite_signs_at_the_floats_next_to_its_root():
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 def test_secant_agrees_with_mpmath(c):
-    """At each recipe's first, middle and last tuple, `Secant` agrees with ``sec(u) - sec(r)`` from mpmath in the valley
-    around ``x = 0``, from its bottom to the upper bound and up to a relative distance of ``10^-9`` from the root.
+    """At each recipe's first, middle and last tuple, `Secant` agrees with ``sec(u) - sec(r)`` from mpmath at x-values
+    from the bottom of the valley around ``x = 0`` to the upper bound, including 2 at a relative distance of ``10^-9``
+    from the root.
 
     ``r`` is the root as the formula rounds it. For a large ``d``, that rounding changes the level ``1 + d`` by up to
     about ``10^-8`` of its value, so ``1 + d`` itself would be a less precise reference.
@@ -181,7 +183,7 @@ def test_secant_agrees_with_mpmath(c):
     with mpmath.workdps(MPMATH_DIGITS):
         half_pi = mpmath.pi / 2
         for candidate in first_middle_and_last_candidate_per_recipe(formula):
-            r = mpmath.mpf(smallest_positive_root(candidate.id.param_values[1]))
+            r = mpmath.mpf(smallest_positive_root_of_secant_minus_level(candidate.id.param_values[1]))
             root = float(r + c)
             for x in (
                 0.0,
@@ -191,10 +193,8 @@ def test_secant_agrees_with_mpmath(c):
                 0.5 * (root + candidate.b),
                 candidate.b,
             ):
-                if c >= 0.0:
-                    u = mpmath.mpf(x) - c
-                else:
-                    u = half_pi - (half_pi - x) * (half_pi - r) / (half_pi - r - c)
+                # the secant's axis, mirrored about pi/2, is a half-line that starts at the pole
+                u = half_pi - mpmath_shifted_or_stretched_position(half_pi - x, -c, half_pi - r, math.inf)
                 expected = float(mpmath.sec(u) - mpmath.sec(r))
                 rtol = 1e-12 + 2e-16 / float(half_pi - max(u, r))
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=rtol, abs=0.0), (candidate.id, x)
@@ -202,8 +202,11 @@ def test_secant_agrees_with_mpmath(c):
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
     """At ``c = 0`` and each recipe's first, middle and last tuple with a pole in the interval, `Secant` agrees with
-    ``sec(x) - sec(r)`` from mpmath at x-values near the lower bound, to within what a change of x by a few floats
-    changes: the formula rounds ``x - r`` and ``pi/2 - x``."""
+    ``sec(x) - sec(r)`` from mpmath at x-values near the lower bound.
+
+    The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``x - r`` and
+    ``pi/2 - x``.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
     candidates = [
@@ -216,7 +219,7 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
     assert len(candidates) == 9  # the 3 tuples of each recipe with poles
     with mpmath.workdps(MPMATH_DIGITS):
         for candidate in candidates:
-            r = mpmath.mpf(smallest_positive_root(candidate.id.param_values[1]))
+            r = mpmath.mpf(smallest_positive_root_of_secant_minus_level(candidate.id.param_values[1]))
             for x in (candidate.a, candidate.a + 0.7, candidate.a + 1.4, candidate.a + 2.5):
                 expected = float(mpmath.sec(x) - mpmath.sec(r))
                 slope = abs(float(mpmath.sec(x) * mpmath.tan(x)))
@@ -238,11 +241,11 @@ def test_secant_is_finite_and_changes_sign_next_to_its_poles(c):
             if c >= 0.0:
                 pole = 0.5 * math.pi - i * math.pi + c
             else:
-                distance_from_root_to_pole = 0.5 * math.pi - smallest_positive_root(d)
+                distance_from_root_to_pole = 0.5 * math.pi - smallest_positive_root_of_secant_minus_level(d)
                 pole = 0.5 * math.pi - i * math.pi * (1.0 - c / distance_from_root_to_pole)
             values = [candidate.xc_fun(pole + k * math.ulp(pole), c) for k in range(-4, 5)]
             assert all(math.isfinite(value) for value in values), (candidate.id, i)
-            # an upright valley, in which f goes to infinity, lies right of every odd pole
+            # right of every pole with an odd i lies an upright valley, in which f goes to infinity next to the pole
             sign_right_of_pole = 1.0 if i % 2 == 1 else -1.0
             assert sign_right_of_pole * values[0] < 0.0 < sign_right_of_pole * values[-1], (candidate.id, i)
 
@@ -260,7 +263,7 @@ def test_secant_is_nan_for_a_c_that_moves_its_root_or_a_pole_across_a_bound():
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         n, d, d2 = candidate.id.param_values
-        distance_from_root_to_pole = 0.5 * math.pi - smallest_positive_root(d)
+        distance_from_root_to_pole = 0.5 * math.pi - smallest_positive_root_of_secant_minus_level(d)
         c_limits = [distance_from_root_to_pole - d2]
         if n >= 1.0:
             c_limits.append(-distance_from_root_to_pole / (2.0 * n))

@@ -20,15 +20,17 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, csch
 
-# For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(-r)``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
-# also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r`` is at most that value.
+# For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(g)`` with ``g = -r``.
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r``
+# is at most that value.
 _HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 # Up to this distance from the root, f is computed as a product, which keeps full precision next to the root. Further
 # out, f is computed as the difference of the 2 values of ``csch``, because the product's factors ``cosh`` and ``sinh``
-# overflow far from the root. The 2 values differ by more than a factor 2 there, so their difference loses at most 1
-# bit.
-_HIGHEST_ABS_OFFSET_OF_PRODUCT = 1.0
+# overflow far from the root.
+#
+# Further out than this distance, the 2 values differ by more than a factor 2, so their difference loses at most 1 bit.
+_HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM = 1.0
 
 
 class HyperbolicCosecant(Formula):
@@ -37,8 +39,8 @@ class HyperbolicCosecant(Formula):
     For a positive ``u``, ``csch(u) = 1/sinh(u)`` falls from infinity at its pole at 0 toward 0, which it approaches as
     ``2*exp(-u)``. It has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, at most 300. For a large ``r``, ``abs(f)`` right of the root is at most about
-      ``2*exp(-r)``, which would be too small for a solver that squares f if the root lay further right.
+    - ``r`` is the root at ``c = 0``, at most 300: for a larger ``r``, ``abs(f)`` right of the root, at most about
+      ``2*exp(-r)``, would be too small for a solver that squares f.
     - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval. It lies
       above 0 and below ``r``.
     - ``b`` is the upper bound of the interval, above ``r``.
@@ -63,7 +65,7 @@ class HyperbolicCosecant(Formula):
         ``-2*cosh((u + r)/2)*sinh((u - r)/2)*csch(u)*csch(r)``.
         """
         u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        if abs(offset) > _HIGHEST_ABS_OFFSET_OF_PRODUCT:
+        if abs(offset) > _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM:
             return csch(u) - csch(r)
         else:
             return -2.0 * math.cosh(r + 0.5 * offset) * math.sinh(0.5 * offset) * csch(u) * csch(r)
@@ -135,7 +137,7 @@ class HyperbolicCosecant(Formula):
         FormulaTestCase.value(
             params={"r": math.log(2.0), "a": 0.125, "b": 8.0}, x=math.log(3.0), c=0.0, expected=3.0 / 4.0 - 4.0 / 3.0
         ),
-        # further than 1 from the root, on both sides
+        # far enough from the root that f is computed as the difference, on both sides
         FormulaTestCase.value(
             params={"r": math.log(6.0), "a": 0.125, "b": 8.0}, x=math.log(2.0), c=0.0, expected=4.0 / 3.0 - 12.0 / 35.0
         ),

@@ -22,7 +22,7 @@ def _diode_value_and_level(x, s, d, *_):
 
 
 def _diode_root(s, d, *_):
-    """Return the voltage over the diode, from the principal branch of the Lambert W function."""
+    """Return the voltage over the diode, from the main branch of the Lambert W function."""
     return 1 + d - mpmath.lambertw(s * mpmath.exp(s * (1 + d))).real / s
 
 
@@ -69,7 +69,7 @@ def _colebrook_value_and_level(x, eps, reynolds_number, *_):
 
 
 def _colebrook_root(eps, reynolds_number, *_):
-    """Return the friction factor, from the principal branch of the Lambert W function."""
+    """Return the friction factor, from the main branch of the Lambert W function."""
     # With s = 1/sqrt(x), g = eps/3.7, h = 2.51/Re and k = log(10)/2, the equation is g + h*s = exp(-k*s), so
     # w = k*(s + g/h) solves w*exp(w) = (k/h)*exp(k*g/h).
     g, h, k = eps / mpmath.mpf("3.7"), mpmath.mpf("2.51") / reynolds_number, mpmath.log(10) / 2

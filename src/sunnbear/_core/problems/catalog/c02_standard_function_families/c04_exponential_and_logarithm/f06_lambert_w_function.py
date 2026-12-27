@@ -26,13 +26,16 @@ class LambertWFunction(Formula):
 
     The interval starts where the branches start, and holds 1 root.
 
-    - ``d`` is the distance from -1, the value at which both branches start, to the level ``d - 1``. Its sign picks the
-      branch: the main one for ``d > 0``, and the 2nd one for ``d < 0``. For a small ``|d|``, the root lies next to the
-      start. At ``d = 1``, the level is 0, so the root is that of ``W`` itself.
+    - ``d`` is the distance from -1, the value at which both branches start, to the level ``d - 1``:
+
+      - its sign picks the branch: the main one for ``d > 0``, and the 2nd one for ``d < 0``;
+      - for a small ``|d|``, the root lies next to the start;
+      - at ``d = 1``, the level is 0, so the root is that of ``W`` itself.
+
     - ``b`` is the upper bound of the interval. On the 2nd branch it is negative, because the branch ends at 0.
 
     ``c`` adds to the function value, so the root lies at ``x = v*exp(v)`` with ``v = d - 1 - c``. A shift of x would
-    move the start of the branches into the interval, or the singularity of the 2nd branch at 0.
+    move the start of the branches, or the singularity of the 2nd branch at 0, into the interval.
 
     `lambert_w_minus_level` computes the difference of ``W(x)`` and the level ``d - 1 - c`` with full precision next to
     the root. It takes the lower bound, the float nearest to -1/e, as the start of the branches.
@@ -51,7 +54,7 @@ class LambertWFunction(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
         """Evaluate ``W(x) - (d - 1) + c`` on the main branch for ``d > 0``, and on the 2nd branch otherwise."""
-        return lambert_w_minus_level(x, d - c, d > 0.0)
+        return lambert_w_minus_level(x, d - c, is_main_branch=d > 0.0)
 
     def interval_bounds(self, d: float, b: float) -> tuple[float, float]:
         """Return the interval ``[-1/e, b]``, whose lower bound is the float nearest to -1/e."""
@@ -61,16 +64,16 @@ class LambertWFunction(Formula):
         """Return 5 recipes: 3 on the main branch, and 2 on the 2nd branch.
 
         - The main branch, next to its start: ``d`` from 2^-20 to 1/4, and ``b`` from 1/2 to 2^30.
-        - The main branch, on its slow growth: ``d`` from 1/4 to 30, and ``b`` from 1 to 2^60.
+        - The main branch, further from its start: ``d`` from 1/4 to 30, and ``b`` from 1 to 2^60.
         - The root of ``W`` itself: ``d = 1``, and ``b`` from 2^-10 to 2^60.
         - The 2nd branch, next to its start: ``d`` from -2^-20 to -2^-7, and ``b`` from -2^-1000 to -2^-50. The largest
           ``b`` is close to -2^-1022, the negative normal float64 nearest to 0.
-        - The 2nd branch, on its fall: ``d`` from -2^-7 to -32, and ``b`` from -2^-500 to -2^-10.
+        - The 2nd branch, further from its start: ``d`` from -2^-7 to -32, and ``b`` from -2^-500 to -2^-10.
 
         A pair whose root lies at or above ``b`` is invalid.
 
-        ``b`` ends at 2^60 on the main branch, and at -2^-500 on the fall of the 2nd branch, because the difficulty
-        levels off there.
+        ``b`` ends at 2^60 further along the main branch and for the root of ``W`` itself, and at -2^-500 further along
+        the 2nd branch, because the difficulty levels off there.
         """
         return (
             ParamSubsetGrid(
@@ -191,8 +194,8 @@ class LambertWFunctionPresentation(FormulaPresentation, formula=LambertWFunction
     interval = r"\left[-\frac{1}{e}, \param{b}\right]"
     summary = (
         "The Lambert W function minus a level, with 1 root, on an interval that begins where the function starts with "
-        "an infinite slope. Its main branch then grows ever more slowly, and its 2nd branch falls to minus infinity "
-        "at 0."
+        "an infinite slope. The function's main branch then grows ever more slowly, and its 2nd branch falls to minus "
+        "infinity at 0."
     )
     notes = (
         r"The Lambert W function gives the solutions $w$ of $w e^w = \x$. The main branch, $W_0$, holds the solutions "
@@ -202,10 +205,11 @@ class LambertWFunctionPresentation(FormulaPresentation, formula=LambertWFunction
         r"for each $\c$, the root is another point of the curve of $\fn{W}$, at $\x = v e^v$ with "
         r"$v = \param{d} - 1 - \c$.",
         r"The lower bound is the float nearest to $-1/e$. It lies about $1.2 \cdot 10^{-17}$ below $-1/e$, where the "
-        r"Lambert W function has no real value. The formula takes this float as the start of both branches, so next "
-        r"to it, $f$ is the function at a point about $1.2 \cdot 10^{-17}$ further right. That is less than the "
-        r"distance to the next float.",
-        r"Next to the root, the formula solves an equation of the difference between $\fn{W}(\x)$ and the level, so "
+        r"Lambert W function has no real value.",
+        r"The formula takes the float nearest to $-1/e$ as the start of both branches, so next to it, $f$ is the "
+        r"function at a point about $1.2 \cdot 10^{-17}$ further right. That is less than the distance to the next "
+        r"float.",
+        r"Next to the root, the formula solves an equation for the difference between $\fn{W}(\x)$ and the level, so "
         r"that $f$ keeps full precision there.",
     )
     param_conditions = (

@@ -82,20 +82,22 @@ def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
 
 
 def _half_line_position(x: float, c: float, r: float) -> mpmath.mpf:
-    """Return the position ``u`` of ``x`` in mpmath for a function that is defined from 0 up to infinity."""
+    """Return ``u``, which is ``x`` shifted or stretched by ``c``, in mpmath, for a function that is defined from 0 up
+    to infinity.
+    """
     return mpmath_shifted_or_stretched_position(x, c, r, math.inf)
 
 
 @pytest.mark.parametrize("c_over_r", [0.0, 0.25, -0.25])
 @pytest.mark.parametrize(
-    "formula_number, mpmath_function, mpmath_position",
+    "formula_number, mpmath_function, mpmath_position_fun",
     [
         pytest.param((2, 6, 4), mpmath.coth, _half_line_position, id="hyperbolic_cotangent"),
         pytest.param((2, 6, 5), mpmath.sech, lambda x, c, r: mpmath.mpf(x) - mpmath.mpf(c), id="hyperbolic_secant"),
         pytest.param((2, 6, 6), mpmath.csch, _half_line_position, id="hyperbolic_cosecant"),
     ],
 )
-def test_formula_agrees_with_mpmath(formula_number, mpmath_function, mpmath_position, c_over_r):
+def test_formula_agrees_with_mpmath(formula_number, mpmath_function, mpmath_position_fun, c_over_r):
     """At each recipe's first, middle and last tuple, each formula is within 1e-12 of mpmath, relatively, at x-values
     from the bounds to a relative distance of ``10^-9`` from the root."""
     # --- arrange ----------------------
@@ -117,6 +119,6 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function, mpmath_posi
         for x in x_values:
             # coth(r) - 1 is about 2*exp(-2*r), so a large r needs more than MPMATH_DIGITS digits
             with mpmath.workdps(200):
-                u = mpmath_position(x, c, r)
+                u = mpmath_position_fun(x, c, r)
                 expected = float(mpmath_function(u) - mpmath_function(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)

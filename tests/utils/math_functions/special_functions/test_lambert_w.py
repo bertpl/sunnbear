@@ -9,15 +9,15 @@ from sunnbear._core.utils.math_functions import LOWEST_X_OF_LAMBERT_W, lambert_w
 
 # mpmath computes the reference values with this many decimal digits.
 _MPMATH_DIGITS = 50
-# The largest errors that the tests allow, in ulps and as a relative error. They are about 3 times the largest ones
-# measured on macOS.
+# These are the largest errors that the tests allow, in ulps and as a relative error. They leave a margin for platforms
+# whose math library rounds differently.
 _MAX_ERROR_IN_ULPS = 8
 _MAX_RELATIVE_ERROR = 1e-14
 
-# The x-values at which the function switches from the iteration next to the start to another one, on both branches,
-# and from Halley's method to Newton's method, on the main branch.
-_X_AT_END_OF_START_ITERATION = LOWEST_X_OF_LAMBERT_W + 0.25 / math.e
-_X_AT_END_OF_HALLEY_ITERATION = 3.0
+# At the 1st of these x-values, the function switches from the iteration next to the start to another one, on both
+# branches. At the 2nd, it switches from Halley's method to Newton's method, on the main branch.
+_HIGHEST_X_OF_ITERATION_NEXT_TO_START = LOWEST_X_OF_LAMBERT_W + 0.25 / math.e
+_HIGHEST_X_OF_HALLEY_ITERATION = 3.0
 
 
 def _mpmath_lambert_w(x: float, is_main_branch: bool) -> mpmath.mpf:
@@ -27,30 +27,33 @@ def _mpmath_lambert_w(x: float, is_main_branch: bool) -> mpmath.mpf:
     that distance is negligible.
     """
     if x < -0.27:
-        shifted_x = mpmath.mpf(x) - mpmath.mpf(LOWEST_X_OF_LAMBERT_W) - mpmath.exp(-1)
+        mpmath_x = mpmath.mpf(x) - mpmath.mpf(LOWEST_X_OF_LAMBERT_W) - mpmath.exp(-1)
     else:
-        shifted_x = mpmath.mpf(x)
+        mpmath_x = mpmath.mpf(x)
     if is_main_branch:
-        return mpmath.lambertw(shifted_x, 0).real
+        return mpmath.lambertw(mpmath_x, 0).real
     else:
-        return mpmath.lambertw(shifted_x, -1).real
-
-
-def _floats_around(x: float) -> list[float]:
-    """Return `x` and the 2 floats next to it on each side."""
-    return [x + i * math.ulp(x) for i in range(-2, 3)]
+        return mpmath.lambertw(mpmath_x, -1).real
 
 
 _X_VALUES_NEXT_TO_START = [
     *(LOWEST_X_OF_LAMBERT_W + i * math.ulp(LOWEST_X_OF_LAMBERT_W) for i in (1, 2, 3, 1000)),
     *(LOWEST_X_OF_LAMBERT_W + 2.0**-k for k in range(4, 50, 3)),
-    *_floats_around(_X_AT_END_OF_START_ITERATION),
+    *(
+        _HIGHEST_X_OF_ITERATION_NEXT_TO_START + i * math.ulp(_HIGHEST_X_OF_ITERATION_NEXT_TO_START)
+        for i in range(-2, 3)
+    ),
 ]
 # Each entry holds the x-values of 1 range of 1 branch.
 _X_VALUES = {
     ("main", "next to the start"): _X_VALUES_NEXT_TO_START,
     ("main", "around 0"): [0.0, *(side * x for side in (-1.0, 1.0) for x in (5e-324, 1e-310, 1e-200, 1e-9, 0.01, 0.2))],
-    ("main", "around the switch to the logarithms"): [1.0, 2.0, *_floats_around(_X_AT_END_OF_HALLEY_ITERATION), 4.0],
+    ("main", "around the switch to the logarithms"): [
+        1.0,
+        2.0,
+        *(_HIGHEST_X_OF_HALLEY_ITERATION + i * math.ulp(_HIGHEST_X_OF_HALLEY_ITERATION) for i in range(-2, 3)),
+        4.0,
+    ],
     ("main", "up to 2^1000"): [1.7 * 2.0**k for k in (*range(3, 60, 4), 60, 200, 999)],
     ("2nd", "next to the start"): _X_VALUES_NEXT_TO_START,
     ("2nd", "up to -2^-60"): [-0.27, -0.2, *(-1.3 * 2.0**-k for k in range(4, 60, 4))],
@@ -62,11 +65,7 @@ _X_VALUES = {
 def test_lambert_w_minus_level_agrees_with_mpmath(branch, range_name):
     """At each x-value, the function agrees with mpmath for levels from extremely close to ``W(x)`` to far from it.
 
-    The levels include 1 that the branch does not reach. The allowed error is:
-
-    - where the result lies within 1/2 of 0: `_MAX_RELATIVE_ERROR`, plus the effect of `_MAX_ERROR_IN_ULPS` ulps in
-      ``x``;
-    - elsewhere: `_MAX_ERROR_IN_ULPS` ulps of ``|W(x)| + |level|``.
+    One of the levels is a level that the branch does not reach.
     """
     # --- arrange ----------------------
     is_main_branch = branch == "main"
@@ -111,6 +110,7 @@ def test_lambert_w_counts_as_minus_1_at_and_below_the_start(x, is_main_branch, l
 
 def test_lowest_x_of_lambert_w_is_the_float_nearest_to_minus_1_over_e():
     """`LOWEST_X_OF_LAMBERT_W` is the float nearest to -1/e, and lies below it."""
+    # --- arrange / act / assert -------
     with mpmath.workdps(_MPMATH_DIGITS):
         exact = -mpmath.exp(-1)
         assert float(exact) == LOWEST_X_OF_LAMBERT_W

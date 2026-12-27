@@ -14,14 +14,17 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root, sech
 
-# For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(-r)``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
-# also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r`` is at most that value.
+# For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(g)`` with ``g = -r``.
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r``
+# is at most that value.
 _HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 # Up to this distance from the root, f is computed as a product, which keeps full precision next to the root. Further
 # out, f is computed as the difference of the 2 values of ``sech``, because the product's factors ``sinh`` overflow far
-# from the root. That difference loses more than a few bits only next to the 2nd root, which lies outside the interval.
-_HIGHEST_ABS_OFFSET_OF_PRODUCT = 1.0
+# from the root.
+#
+# That difference loses more than a few bits only next to the 2nd root of f, at ``-r``, which lies outside the interval.
+_HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM = 1.0
 
 
 class HyperbolicSecant(Formula):
@@ -31,8 +34,8 @@ class HyperbolicSecant(Formula):
     ``2*exp(-abs(x))``. It has no root of its own.
 
     - ``r`` is the root at ``c = 0``, and so its distance from the crest. It lies above 0, and is at most 300: for a
-      large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(-r)``, which would be too small for a solver
-      that squares f if the root lay further right.
+      larger ``r``, ``abs(f)`` right of the root, at most about ``2*exp(-r)``, would be too small for a solver that
+      squares f.
     - ``d1`` is the distance from the crest to the lower bound, as a multiple of ``r``. A negative ``d1`` puts the lower
       bound right of the crest. ``d1`` lies between -1 and 1, so that the interval holds the root ``r``, but not the 2nd
       root, at ``-r``.
@@ -58,7 +61,7 @@ class HyperbolicSecant(Formula):
         """
         offset = offset_from_root(x, c, r)
         u = r + offset
-        if abs(offset) > _HIGHEST_ABS_OFFSET_OF_PRODUCT:
+        if abs(offset) > _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM:
             return sech(u) - sech(r)
         else:
             return -2.0 * math.sinh(r + 0.5 * offset) * math.sinh(0.5 * offset) * sech(u) * sech(r)
@@ -130,7 +133,7 @@ class HyperbolicSecant(Formula):
         FormulaTestCase.value(
             params={"r": math.log(2.0), "d1": 0.75, "b": 8.0}, x=math.log(3.0), c=0.0, expected=3.0 / 5.0 - 4.0 / 5.0
         ),
-        # further than 1 from the root, on both sides
+        # far enough from the root that f is computed as the difference, on both sides
         FormulaTestCase.value(
             params={"r": math.log(2.0), "d1": 0.75, "b": 8.0},
             x=-math.log(1.5),

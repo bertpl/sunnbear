@@ -20,22 +20,24 @@ from sunnbear._core.utils.math_functions import offset_from_root
 class Secant(Formula):
     """`Secant` is ``sec(u) - (1 + d)`` on ``[-n*pi, pi/2 - d2]``, with ``u`` equal to x, shifted or stretched.
 
-    ``sec(u) = 1/cos(u)`` has a pole at every odd multiple of ``pi/2``. Between 2 neighboring poles it is a valley whose
-    lowest value is 1, or an upside-down valley whose highest value is -1, in turn. So it has no root of its own, and
-    the level ``1 + d`` gives it 2 roots in each valley.
+    ``sec(u) = 1/cos(u)`` has a pole at every odd multiple of ``pi/2``. Between the poles, valleys whose lowest value is
+    1 alternate with upside-down valleys whose highest value is -1.
+
+    The secant has no root of its own, and the level ``1 + d`` gives it 2 roots in each valley.
 
     - ``n`` is the number of poles in the interval, a whole number of at least 0. The interval holds ``n + 1`` roots. It
       starts at the bottom of a valley for an even ``n``, and at the top of an upside-down valley for an odd ``n``.
     - ``d`` is the distance of the level above 1, the lowest value in a valley. It is above 0.
     - ``d2`` is the distance from the upper bound to the pole at ``pi/2``. The root next to the upper bound,
-      ``r = arccos(1/(1 + d))``, lies further from that pole.
+      ``r = arccos(1/(1 + d))``, lies further from that pole than the upper bound does.
 
     ``c`` moves the root next to the upper bound to ``x = r + c``. ``u`` is x, shifted for ``c >= 0`` and stretched
     about ``pi/2`` for ``c < 0``, so that the pole at ``pi/2`` never moves into the interval.
 
     f is NaN for a ``c`` that moves the root next to the upper bound past that bound, or a pole past the lower bound, so
-    the calibrated range of ``c`` holds no such value. For every other ``c``, f is finite on the whole interval, because
-    no float lies exactly on a pole.
+    the calibrated range of ``c`` holds no such value.
+
+    For every other ``c``, f is finite on the whole interval, because no float lies exactly on a pole.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.14, for the definition. https://dlmf.nist.gov/4.14
@@ -53,36 +55,36 @@ class Secant(Formula):
         The 2 forms are equal, and only the product keeps full precision next to the root. Each cosine is computed as
         the sine of the distance to the pole at ``pi/2``, which keeps full precision next to that pole.
         """
-        root = smallest_positive_root(d)
-        distance_from_root_to_pole = 0.5 * math.pi - root
+        r = smallest_positive_root_of_secant_minus_level(d)
+        distance_from_root_to_pole = 0.5 * math.pi - r
 
-        # --- position of x and check of c -----------
-        # A c that moves a root or a pole across a bound gives f the same sign at both bounds, but in some test problems
-        # only on an extremely narrow range of c. The search for the c-range could step over that range, and accept
-        # values of c for which the interval holds another number of roots or poles. So f is NaN for those values.
+        # --- position of x and check of c -------
+        # f is NaN for a c that moves a root or a pole across a bound, because the interval then holds a different
+        # number of them. Such a c gives f the same sign at both bounds, but in some test problems only on an extremely
+        # narrow range of c, which the search for the c-range could step over.
         if c >= 0.0:
             stretch_factor = 1.0
-            distance_to_pole = (0.5 * math.pi - x) + c
+            distance_from_u_to_pole = (0.5 * math.pi - x) + c
             # c is allowed as long as the root next to the upper bound stays inside the interval
             is_c_allowed = c <= distance_from_root_to_pole - d2
         else:
             stretch_factor = distance_from_root_to_pole / (distance_from_root_to_pole - c)
-            distance_to_pole = (0.5 * math.pi - x) * stretch_factor
+            distance_from_u_to_pole = (0.5 * math.pi - x) * stretch_factor
             # c is allowed as long as the leftmost pole, at x = pi/2 - n*pi/stretch_factor, stays inside the interval.
             # For n = 0, the condition rejects only a stretch_factor below about 1e-16, which could round
-            # distance_to_pole to 0.
+            # distance_from_u_to_pole to 0.
             is_c_allowed = (2.0 * n + 1.0) * (1.0 - stretch_factor) < 1.0
 
-        # --- function value -------------------------
+        # --- function value ---------------------
         if is_c_allowed:
-            # distance_to_pole is above 0 on the whole interval, and no float above 0 is a multiple of pi, so its sine
-            # is never 0
-            offset = offset_from_root(x, c, root) * stretch_factor
+            # distance_from_u_to_pole is above 0 on the whole interval, and no float above 0 is a multiple of pi, so
+            # sin(distance_from_u_to_pole) is never 0
+            offset = offset_from_root(x, c, r) * stretch_factor
             return (
                 2.0
-                * math.sin(root + 0.5 * offset)
+                * math.sin(r + 0.5 * offset)
                 * math.sin(0.5 * offset)
-                / (math.sin(distance_to_pole) * math.sin(distance_from_root_to_pole))
+                / (math.sin(distance_from_u_to_pole) * math.sin(distance_from_root_to_pole))
             )
         else:
             return math.nan
@@ -94,16 +96,19 @@ class Secant(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes, which differ in the number of poles in the interval and in the height of the level.
 
-        - 1 valley, and a root next to its bottom: ``n = 0``, with ``d`` from 2^-40 to 2^-4 and ``d2`` from 2^-30 to 1.
-        - 1 valley, and a root on its side: ``n = 0``, with ``d`` from 1/4 to 2^25 and ``d2`` from 2^-30 to 1/2.
+        - Half a valley, and a root next to its bottom: ``n = 0``, with ``d`` from 2^-40 to 2^-4 and ``d2`` from 2^-30
+          to 1.
+        - Half a valley, and a root on its side: ``n = 0``, with ``d`` from 1/4 to 2^25 and ``d2`` from 2^-30 to 1/2.
         - A few poles and a low level: ``n`` from 1 to 32, with ``d`` from 2^-20 to 2^-4 and ``d2`` from 2^-30 to 1/4.
         - Many poles and a low level: odd ``n`` from 33 to 2^20 + 1, with ``d`` from 2^-20 to 2^-4 and ``d2`` from 2^-20
           to 1/4. An even ``n`` gives easier test problems at such a level.
         - Poles and a higher level: ``n`` from 1 to 2^20, with ``d`` from 1/4 to 2^20 and ``d2`` from 2^-20 to 1/4.
 
-        ``d2`` stops at 2^-30, because closer to the pole the range of ``c`` gets too narrow for validation. ``d`` stops
-        at 2^25, where the root lies only about 2^-25 from the pole: the upper bound has to lie between the 2.
-        `is_param_tuple_valid` drops the tuples whose root does not lie below the upper bound.
+        ``d2`` stops at 2^-30, because closer to the pole the range of ``c`` gets too narrow for validation.
+
+        ``d`` stops at 2^25, where the root lies only about 2^-25 from the pole, because the upper bound has to lie
+        between the root and the pole. `is_param_tuple_valid` drops the tuples whose root does not lie below the upper
+        bound.
         """
         return (
             ParamSubsetGrid(
@@ -114,8 +119,8 @@ class Secant(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The interval holds half a valley, and the root lies close to its bottom. The closer, the harder "
-                    "the test problems."
+                    "The interval holds half a valley, and the root lies close to its bottom. The closer the root is "
+                    "to the bottom, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -174,7 +179,7 @@ class Secant(Formula):
             # In exact arithmetic, the root lies below the upper bound exactly when (1 + d)*sin(d2) < 1. Comparing the
             # floats also rejects a d so large, or a d2 so small, that the root or the upper bound rounds to the pole.
             upper_bound = 0.5 * math.pi - d2
-            return smallest_positive_root(d) < upper_bound < 0.5 * math.pi
+            return smallest_positive_root_of_secant_minus_level(d) < upper_bound < 0.5 * math.pi
         else:
             return False
 
@@ -223,10 +228,10 @@ class Secant(Formula):
 # ==================================================================================================
 # `Secant.parametrized_fun` calls this function, so numba compiles it, and numba cannot compile a method.
 @numba.njit
-def smallest_positive_root(d: float) -> float:
+def smallest_positive_root_of_secant_minus_level(d: float) -> float:
     """Return the smallest positive root of ``sec(x) - (1 + d)``, which is ``arccos(1/(1 + d))``, for ``d > 0``.
 
-    It is computed as ``atan(sqrt(d*(2 + d)))``, because ``1/(1 + d)`` loses the digits of a small ``d``.
+    The root is computed as ``atan(sqrt(d*(2 + d)))``, because ``1/(1 + d)`` loses the digits of a small ``d``.
     """
     return math.atan(math.sqrt(d * (2.0 + d)))
 
@@ -276,13 +281,14 @@ class SecantPresentation(FormulaPresentation, formula=Secant):
         r"stretched about that pole instead, which then stays at $\x = \frac{\pi}{2}$. "
         r"$\arcsin\left(\frac{1}{1 + \param{d}}\right)$ is the distance from $r$ to that pole.",
         r"A $\c$ that moves the root next to the upper bound past that bound, or a pole past the lower bound, is not "
-        r"used, because the interval would then hold another number of roots or poles.",
+        r"used, because the interval would then hold a different number of roots or poles.",
         r"$f$ is computed as $$\frac{2 \sin\left(\frac{\tmp{u} + r}{2}\right) \sin\left(\frac{\tmp{u} - r}{2}\right)}"
         r"{\cos(\tmp{u}) \cos(r)},$$ which keeps full precision next to $\tmp{u} = r$, where $\sec(\tmp{u})$ and the "
         r"level cancel. No $\x$ lies exactly on a pole in float64, so $f$ is always finite.",
         r"The recipes take no $\param{d2}$ below $2^{-30}$, because closer to the pole, the range of $\c$ that keeps "
-        r"the root inside the interval gets too narrow. They take no $\param{d}$ above $2^{25}$, at which the root "
-        r"lies only about $2^{-25}$ from the pole, because the upper bound has to lie between the root and the pole.",
+        r"the root inside the interval gets too narrow.",
+        r"The recipes take no $\param{d}$ above $2^{25}$, at which the root lies only about $2^{-25}$ from the pole, "
+        r"because the upper bound has to lie between the root and the pole.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 0",
