@@ -23,8 +23,8 @@ _HIGHEST_M = 2.0**24
 class FejerKernel(Formula):
     """`FejerKernel` is ``F_n(x - c) - d`` on ``[0, (2*m + 1)*pi]``, with ``F_n(x) = (sin(n*x/2)/(n*sin(x/2)))^2``.
 
-    ``F_n`` is the square of the Dirichlet kernel, and comes from the averages of the partial sums of a Fourier series.
-    It has the period ``2*pi``, with a peak of height 1 at each multiple of ``2*pi``.
+    ``F_n`` comes from the averages of the partial sums of a Fourier series. It has the period ``2*pi``, with a peak of
+    height 1 at each multiple of ``2*pi``.
 
     Between 2 peaks, it has ``n - 1`` evenly spaced zeros, and ``n - 2`` small waves between those zeros. It is never
     negative, so it touches 0 at each zero without crossing it.
