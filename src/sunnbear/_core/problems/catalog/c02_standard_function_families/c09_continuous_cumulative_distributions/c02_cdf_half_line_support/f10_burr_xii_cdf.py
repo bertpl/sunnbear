@@ -40,9 +40,10 @@ class BurrXIICDF(Formula):
     """`BurrXIICDF` is ``F(u) - F(r)``, with ``F(u) = 1 - (1 + u^beta)^-k``, the Burr XII CDF.
 
     ``beta`` and ``k`` are shapes: ``F`` rises as ``u^beta`` next to the support's end, and ``1 - F`` falls as
-    ``u^(-beta*k)`` in its tail. ``F(u) - F(r)`` is computed by an exact identity, a product whose factors keep their
-    relative precision. The docstring of the category "Continuous cumulative distributions" describes the form and the
-    other parameters.
+    ``u^(-beta*k)`` in its tail.
+
+    `burr_xii_cdf_difference` computes ``F(u) - F(r)`` as a product whose factors keep their relative precision. The
+    docstring of the category "Continuous cumulative distributions" describes the form and the other parameters.
     """
 
     number = (2, 9, 2, 10)
@@ -71,8 +72,8 @@ class BurrXIICDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes, 1 of each kind that the module `helpers` describes: body, lower tail, upper tail and step.
 
-        The recipes have their own ranges, not those of `half_line_recipes` in the module `helpers`: its upper bounds
-        reach less far into the tail, which gives easier test problems.
+        The recipes have their own ranges, because the upper bounds of `half_line_recipes` in the module `helpers` reach
+        less far into the tail, which gives easier test problems.
         """
         k_axis = ParamAxis("k", -5.0, 5.0, 0.25, ParamNotation.POW2)
         d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
@@ -221,9 +222,10 @@ class BurrXIICDFPresentation(FormulaPresentation, formula=BurrXIICDF):
         r"\fn{F}(\param{r})) \, (1 - e^{-s})$ for $s \ge 0$, and as $-(1 - \fn{F}(\tmp{u})) \, (1 - e^{s})$ for $s < "
         r"0$: products in which no 2 nearly equal values are subtracted.",
         r"$s$ equals $\param{k} \ln(q)$ with $q = (1 + \tmp{u}^{\param{beta}}) / (1 + \param{r}^{\param{beta}})$, "
-        r"written in a form that keeps full precision next to the root. Where $\param{beta} v > 1$ or $q \le 1/2$, the "
-        r"logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + \param{r}^{\param{beta}}$ are subtracted; this far from "
-        r"the root, the subtraction loses at most about 9 bits at the parameter values of the recipes.",
+        "written in a form that keeps full precision next to the root.",
+        r"Where $\param{beta} v > 1$ or $q \le 1/2$, the logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + "
+        r"\param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most about 9 bits "
+        r"at the parameter values of the recipes.",
         CDF_SUPPORT_END_NOTE,
         r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $1 - (1 + \x)^{-\param{k}}$, the CDF of the Lomax distribution.",
     )

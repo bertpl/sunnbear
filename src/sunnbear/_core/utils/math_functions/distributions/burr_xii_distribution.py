@@ -9,8 +9,8 @@ normalized density.
 
 The CDF is ``F(y) = 1 - (1 + y^beta)^-k``.
 
-``log(1 + y^beta)`` is computed as softplus, ``log(1 + e^z)``, of ``z = beta*log(y)``, so that it overflows for no
-``y``.
+``log(1 + y^beta)`` is computed as ``softplus(z) = log(1 + e^z)`` with ``z = beta*log(y)``, which does not overflow for
+any ``y``.
 """
 
 import math
@@ -86,9 +86,10 @@ def _power_log1p_difference(y: float, offset: float, r: float, beta: float) -> f
     """Return ``log(1 + y^beta) - log(1 + r^beta)``, with full precision next to ``offset = y - r = 0``.
 
     Both terms are values of softplus, and `softplus_difference` computes their difference with full precision next to
-    ``y = r``. Where ``beta*log(y/r)`` is above 1, `softplus_difference` can overflow, so the 2 values of softplus are
-    subtracted. The subtraction loses about ``log2(beta*log(r))`` bits where ``beta*log(r)`` is large, and at most 2
-    bits elsewhere.
+    ``y = r``.
+
+    Where ``beta*log(y/r)`` is above 1, `softplus_difference` can overflow, so the 2 values of softplus are subtracted.
+    The subtraction loses about ``log2(beta*log(r))`` bits where ``beta*log(r)`` is large, and at most 2 bits elsewhere.
     """
     log_power_ratio = beta * log_position_ratio(y, offset, r)
     if log_power_ratio <= 1.0:

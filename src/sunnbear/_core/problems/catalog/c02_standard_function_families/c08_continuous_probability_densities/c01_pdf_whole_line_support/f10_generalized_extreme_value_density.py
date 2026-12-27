@@ -31,9 +31,9 @@ from sunnbear._core.utils.math_functions import (
 
 
 class GeneralizedExtremeValueDensity(Formula):
-    """`GeneralizedExtremeValueDensity` is ``p(x - c) - p(r)``, with ``p(u) = t^(xi + 1)*exp(-t)``.
+    """`GeneralizedExtremeValueDensity` is ``p(x - c) - p(r)``, with ``p`` the generalized extreme value density.
 
-    ``p`` is the generalized extreme value density, with ``t = (1 + xi*u)^(-1/xi)``, and ``t = exp(-u)`` at ``xi = 0``.
+    The density is ``p(u) = t^(xi + 1)*exp(-t)``, with ``t = (1 + xi*u)^(-1/xi)``, and ``t = exp(-u)`` at ``xi = 0``.
     The shape ``xi`` decides where the support lies:
 
     - above 0, it starts at ``-1/xi``, and the right tail falls only as a power of ``u``;
@@ -68,9 +68,12 @@ class GeneralizedExtremeValueDensity(Formula):
         Of the 3 recipes with the interval on 1 side, 2 have the root right of the origin. These split on the sign of
         ``xi``, because only a positive ``xi`` gives a tail that falls so slowly that the root can lie extremely far out
         in it.
+
+        The recipes have their own ranges, because the intervals of `whole_line_recipes` in the module `helpers` reach
+        less far from the root, which gives easier test problems.
         """
         xi_axis = ParamAxis("xi", -0.95, 1.0, 0.05)
-        r_axis_near_origin = ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10)
+        r_axis_right_of_origin = ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10)
         d1_axis_before_origin = ParamAxis("d1", -2.0, -0.05, 0.05, ParamNotation.POW10)
         d2_axis_up_to_far_right = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
         d1_axis_up_to_far_left = ParamAxis("d1", -2.0, 12.0, 0.2, ParamNotation.POW10)
@@ -91,7 +94,7 @@ class GeneralizedExtremeValueDensity(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("xi", -0.95, 0.0, 0.05),
-                    r_axis_near_origin,
+                    r_axis_right_of_origin,
                     d1_axis_before_origin,
                     d2_axis_up_to_far_right,
                 ),
@@ -117,7 +120,7 @@ class GeneralizedExtremeValueDensity(Formula):
             ParamSubsetGrid(
                 axes=(
                     xi_axis,
-                    r_axis_near_origin,
+                    r_axis_right_of_origin,
                     ParamAxis("d1", 0.05, 1.0, 0.05, ParamNotation.POW10),
                     d2_axis_up_to_far_right,
                 ),
@@ -146,7 +149,7 @@ class GeneralizedExtremeValueDensity(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`.
 
         A root outside the support has the log-density minus infinity, so the check that the level ``p(r)`` is at least
-        ``2^-1000`` rejects it.
+        ``2^-1000`` rejects that root.
         """
         if not xi > -1.0:
             return False

@@ -10,6 +10,7 @@ from scipy.optimize import bisect
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.utils.math_functions.distributions.mpmath_quantiles import mpmath_generalized_extreme_value_quantile
 
 # mpmath computes the reference values with this many decimal digits.
 _MPMATH_DIGITS = 50
@@ -45,22 +46,13 @@ def _mpmath_logit(p: mpmath.mpf) -> mpmath.mpf:
     return mpmath.log(p / (1 - p))
 
 
-def _mpmath_generalized_extreme_value_quantile(p: mpmath.mpf, xi: float) -> mpmath.mpf:
-    """Return the quantile of the generalized extreme value distribution at the probability `p`, for ``xi != 0``."""
-    if p == 0:
-        minus_log_p = mpmath.inf
-    else:
-        minus_log_p = -mpmath.log(p)
-    return (minus_log_p ** (-mpmath.mpf(xi)) - 1) / mpmath.mpf(xi)
-
-
 # _MPMATH_QUANTILE_FUNCTIONS maps each formula number to the formula's quantile function in mpmath.
 _MPMATH_QUANTILE_FUNCTIONS = {
     (2, 10, 1): _mpmath_tukey_lambda_quantile,
     (2, 10, 2): _mpmath_normal_quantile,
     (2, 10, 3): _mpmath_gumbel_quantile,
     (2, 10, 4): _mpmath_logit,
-    (2, 10, 5): _mpmath_generalized_extreme_value_quantile,
+    (2, 10, 5): mpmath_generalized_extreme_value_quantile,
 }
 
 

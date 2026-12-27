@@ -29,14 +29,17 @@ from sunnbear._core.utils.math_functions import (
 
 
 class GeneralizedExtremeValueCDF(Formula):
-    """`GeneralizedExtremeValueCDF` is ``F(x - c) - F(r)``, with ``F(u) = exp(-t)``.
+    """`GeneralizedExtremeValueCDF` is ``F(x - c) - F(r)``, with ``F`` the generalized extreme value CDF.
 
-    ``F`` is the generalized extreme value CDF, with ``t = (1 + xi*u)^(-1/xi)``, and ``t = exp(-u)`` at ``xi = 0``. The
-    shape ``xi`` decides where the support lies:
+    The CDF is ``F(u) = exp(-t)``, with ``t = (1 + xi*u)^(-1/xi)``, and ``t = exp(-u)`` at ``xi = 0``. The shape ``xi``
+    decides where the support lies:
 
     - above 0, it starts at ``-1/xi``, below which ``F`` is 0, and ``1 - F`` falls only as a power of ``u``;
     - at 0, it is the whole line, and ``1 - F`` falls exponentially;
     - below 0, it ends at ``-1/xi``, above which ``F`` is 1.
+
+    Next to the root, ``F(x - c) - F(r)`` is computed as ``F(r)*expm1(z)``, with ``z`` the logarithm of
+    ``F(x - c)/F(r)``. Where ``|z| > 1``, the 2 values of ``F`` are subtracted.
 
     The docstring of the category "Continuous cumulative distributions" describes the form and the other parameters.
     """
@@ -60,6 +63,9 @@ class GeneralizedExtremeValueCDF(Formula):
 
         The 2 recipes in the right tail split on the sign of ``xi``, because only a positive ``xi`` gives a tail that
         falls so slowly that the root can lie extremely far out in it.
+
+        The recipes have their own ranges, because the intervals of `whole_line_recipes` in the module `helpers` reach
+        less far from the root, which gives easier test problems.
         """
         r_axis_near_origin = ParamAxis("r", -2.0, 0.0, 0.05, ParamNotation.POW10)
         d1_axis_up_to_origin = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
@@ -135,9 +141,9 @@ class GeneralizedExtremeValueCDF(Formula):
     def is_param_tuple_valid(self, xi: float, r: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`.
 
-        The generalized extreme value density needs no normalizing constant, so its log-density is also the logarithm of
-        the slope of ``F``, which the check of the density at the root needs. That check rejects a root outside the
-        support, where the log-density is minus infinity.
+        The check of the density at the root needs the logarithm of the slope of ``F``. That logarithm is the
+        generalized extreme value log-density, because this density needs no normalizing constant. The check also
+        rejects a root outside the support, where the log-density is minus infinity.
         """
         if not xi > -1.0:
             return False

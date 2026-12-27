@@ -26,7 +26,10 @@ from .gumbel_distribution import (
 
 @numba.njit
 def generalized_extreme_value_log_density(y: float, xi: float) -> float:
-    """Return ``log p(y) = -(1 + xi)*w - e^-w``, with ``w = w(y)``, or minus infinity outside the support."""
+    """Return ``log p(y) = -(1 + xi)*w - e^-w``, or minus infinity outside the support, for ``xi > -1``.
+
+    ``w`` is ``log(1 + xi*y)/xi``, or `y` at ``xi = 0``.
+    """
     w = _gumbel_position(y, xi)
     if math.isinf(w):
         return -math.inf
@@ -38,7 +41,7 @@ def generalized_extreme_value_log_density(y: float, xi: float) -> float:
 def generalized_extreme_value_log_density_ratio(offset: float, r: float, xi: float) -> float:
     """Return ``log p(r + offset) - log p(r)``, for `r` inside the support, with full precision next to ``offset = 0``.
 
-    Where ``r + offset`` lies outside the support, the ratio is minus infinity.
+    `xi` must be above -1. Where ``r + offset`` lies outside the support, the ratio is minus infinity.
     """
     w_difference = _gumbel_position_difference(offset, r, xi)
     if math.isinf(w_difference):
@@ -49,9 +52,9 @@ def generalized_extreme_value_log_density_ratio(offset: float, r: float, xi: flo
 
 @numba.njit
 def generalized_extreme_value_log_density_derivative(y: float, xi: float) -> float:
-    """Return the derivative of ``log p`` at `y`, ``(e^-w - 1 - xi)/(1 + xi*y)`` with ``w = w(y)``, inside the support.
+    """Return the derivative of ``log p`` at `y`, ``(e^-w - 1 - xi)/(1 + xi*y)``, inside the support, for ``xi > -1``.
 
-    Where ``e^-w`` overflows, the derivative is infinity.
+    ``w`` is ``log(1 + xi*y)/xi``, or `y` at ``xi = 0``. Where ``e^-w`` overflows, the derivative is infinity.
     """
     return (gumbel_log_density_derivative(_gumbel_position(y, xi)) - xi) / (1.0 + xi * y)
 

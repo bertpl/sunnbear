@@ -7,14 +7,7 @@ from sunnbear._core.utils.math_functions import (
     generalized_extreme_value_quantile,
     generalized_extreme_value_quantile_of_complement,
 )
-
-
-def _mpmath_quantile(p: mpmath.mpf, xi: float) -> mpmath.mpf:
-    """Return the quantile of the generalized extreme value distribution at the probability `p`, for ``0 < p < 1``."""
-    if xi == 0:
-        return -mpmath.log(-mpmath.log(p))
-    else:
-        return ((-mpmath.log(p)) ** (-mpmath.mpf(xi)) - 1) / mpmath.mpf(xi)
+from tests.utils.math_functions.distributions.mpmath_quantiles import mpmath_generalized_extreme_value_quantile
 
 
 @pytest.mark.parametrize("xi", [-3.0, -0.5, -1e-9, 0.0, 1e-9, 0.5, 3.0])
@@ -23,7 +16,7 @@ def test_generalized_extreme_value_quantile_agrees_with_mpmath(p, xi):
     """The quantile is within 1e-13 of mpmath's, or within a relative 1e-13 where it is larger than 1."""
     # --- arrange ----------------------
     with mpmath.workdps(60):
-        expected = float(_mpmath_quantile(mpmath.mpf(p), xi))
+        expected = float(mpmath_generalized_extreme_value_quantile(mpmath.mpf(p), xi))
 
     # --- act --------------------------
     quantile = generalized_extreme_value_quantile(p, xi)
@@ -39,7 +32,7 @@ def test_generalized_extreme_value_quantile_of_complement_agrees_with_mpmath(q, 
     larger than 1, also for a ``q`` so small that the float ``1 - q`` loses most or all of its digits."""
     # --- arrange ----------------------
     with mpmath.workdps(60):
-        expected = float(_mpmath_quantile(1 - mpmath.mpf(q), xi))
+        expected = float(mpmath_generalized_extreme_value_quantile(1 - mpmath.mpf(q), xi))
 
     # --- act --------------------------
     quantile = generalized_extreme_value_quantile_of_complement(q, xi)

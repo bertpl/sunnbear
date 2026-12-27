@@ -2,10 +2,12 @@
 
 The log-density functions use ``p(y) = y^(beta - 1)/(1 + y^beta)^2`` for ``y > 0``, the density without its
 normalizing constant ``beta``, with ``beta`` the shape: ``p`` behaves as ``y^(beta - 1)`` next to the support's end 0, a
-pole for ``beta < 1``, and as ``y^(-beta - 1)`` in its tail.
+pole for ``beta < 1``, and as ``y^(-beta - 1)`` in its tail. ``log(1 + y^beta)`` is softplus of ``beta*log(y)``.
 
-`log_logistic_log_normalized_density` is the logarithm of the normalized density. ``p`` is the density of the Burr XII
-distribution at ``k = 1``, so these functions call those of `burr_xii_distribution`.
+`log_logistic_log_normalized_density` is the logarithm of the normalized density.
+
+``p`` is the density of the Burr XII distribution with that distribution's 2nd shape ``k`` equal to 1, so the
+log-density functions call those of `burr_xii_distribution`.
 
 The CDF is ``y^beta/(1 + y^beta)``, the logistic function of ``beta*log(y)``. The CDF's difference is therefore a
 difference of 2 values of the logistic function; `log_logistic_cdf_difference` computes it by an exact identity as a

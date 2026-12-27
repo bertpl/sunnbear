@@ -55,7 +55,10 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, d1: float, d2: float) -> float:
-        """Evaluate ``Q(x) - (Q(d1) + Q(1 - d2))/2 + c``, with ``Q(1 - d2)`` from ``d2`` itself."""
+        """Evaluate ``Q(x) - (Q(d1) + Q(1 - d2))/2 + c``.
+
+        ``Q(1 - d2)`` is computed from ``d2``, because the rounding of ``1 - d2`` drops digits of ``d2``.
+        """
         value_at_lower_bound = generalized_extreme_value_quantile(d1, xi)
         value_at_upper_bound = generalized_extreme_value_quantile_of_complement(d2, xi)
         return generalized_extreme_value_quantile(x, xi) - 0.5 * (value_at_lower_bound + value_at_upper_bound) + c
@@ -83,8 +86,8 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The function has a pole at 1, and the interval ends up to extremely close to it. The closer, the "
-                    "harder the test problems."
+                    "The function has a pole at 1, and some of the intervals end extremely close to it. The closer an "
+                    "interval ends to the pole, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -162,9 +165,8 @@ class GeneralizedExtremeValueQuantileFunctionPresentation(
             "xi",
             latex_symbol=r"\xi",
             meaning=(
-                "The shape of the function. For a value above 0, the function has a pole at 1 and is finite at 0; for "
-                "a value below 0, it goes to minus infinity at 0 and is finite at 1; for the value 0, it is infinite "
-                "at both ends of its domain."
+                "The shape. Above 0, the function has a pole at 1 and is finite at 0. Below 0, it goes to minus "
+                "infinity at 0 and is finite at 1. For a shape of 0, it is infinite at both ends of its domain."
             ),
         ),
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from 0 to the lower bound."),
@@ -189,8 +191,8 @@ class GeneralizedExtremeValueQuantileFunctionPresentation(
         "function of the generalized extreme value distribution, which describes the largest of many values, such as "
         r"the highest flood of a year. At $\param{xi} = 0$, that cumulative distribution function is its limit "
         r"$e^{-e^{-\x}}$.",
-        r"At the end of its domain where $\fn{Q}$ is finite, it is $-\frac{1}{\param{xi}}$: at 0 for $\param{xi} > 0$, "
-        r"and at 1 for $\param{xi} < 0$. The interval may include that end.",
+        r"For $\param{xi} \ne 0$, $\fn{Q}$ is finite at 1 end of its domain, where it equals $-\frac{1}{\param{xi}}$: "
+        r"at 0 for $\param{xi} > 0$, and at 1 for $\param{xi} < 0$. The interval may include that end.",
         ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE,
         r"For each $\c$, the root is another point of the curve of $\fn{Q}$: the point at which "
         r"$\fn{Q}(\x) = \tmp{m} - \c$.",

@@ -45,7 +45,10 @@ class LogitFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
-        """Evaluate ``Q(x) - (Q(d1) - Q(d2))/2 + c``, which uses ``Q(1 - d2) = -Q(d2)``."""
+        """Evaluate ``Q(x) - (Q(d1) - Q(d2))/2 + c``.
+
+        ``-Q(d2)`` equals ``Q(1 - d2)``, and keeps the digits of ``d2`` that the rounding of ``1 - d2`` drops.
+        """
         return logit(x) - 0.5 * (logit(d1) - logit(d2)) + c
 
     def interval_bounds(self, d1: float, d2: float) -> tuple[float, float]:
@@ -138,12 +141,12 @@ class LogitFunctionPresentation(FormulaPresentation, formula=LogitFunction):
     )
     notes = (
         r"$\fn{Q}$ is the inverse of $\frac{1}{1 + e^{-\x}}$, the cumulative distribution function of the logistic "
-        r"distribution, and $\fn{Q}(1 - \x) = -\fn{Q}(\x)$. In logistic regression, it turns a probability into a "
-        "number between minus infinity and infinity.",
+        r"distribution, and $\fn{Q}(1 - \x) = -\fn{Q}(\x)$. In logistic regression, $\fn{Q}$ turns a probability into "
+        "a number between minus infinity and infinity.",
         ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE,
         r"The lower bound can lie far closer to 0 than the upper bound to 1, because $1 - 2^{-53}$ is the last float "
-        r"before 1. The test problems stop at $\param{d1} = 2^{-100}$, because a lower bound even closer to 0 hardly "
-        "makes them harder.",
+        r"before 1. The smallest $\param{d1}$ of the test problems is $2^{-100}$, because a lower bound even closer to "
+        "0 hardly makes them harder.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$",

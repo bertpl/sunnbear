@@ -71,8 +71,8 @@ class BurrXIIDensity(Formula):
 
         With the bound at the support's end, ``beta`` is at least 1, so that the density has no pole on the bound.
 
-        The recipes have their own ranges, not those of `half_line_recipes` in the module `helpers`: its upper bounds
-        reach less far into the tail, which gives easier test problems.
+        The recipes have their own ranges, because the upper bounds of `half_line_recipes` in the module `helpers` reach
+        less far into the tail, which gives easier test problems.
         """
         k_axis = ParamAxis("k", -5.0, 5.0, 0.25, ParamNotation.POW2)
         d1_axis_at_support_end = ParamAxis("d1", 1.0, 1.0, 1.0)
@@ -102,8 +102,8 @@ class BurrXIIDensity(Formula):
                 ),
                 n_tuples=80,
                 summary=(
-                    "The interval starts at 0, from where the density rises, except for a few that only fall. Test "
-                    "problems get harder as the density is flatter there."
+                    "The interval starts at 0, from where most of the densities rise; a few only fall. Test problems "
+                    "get harder as the density is flatter at 0."
                 ),
             ),
             ParamSubsetGrid(
@@ -208,7 +208,7 @@ class BurrXIIDensityPresentation(FormulaPresentation, formula=BurrXIIDensity):
             latex_symbol=r"\beta",
             meaning=(
                 r"The 1st shape: next to the support's end $\fn{p}$ behaves as $\x^{\param{beta} - 1}$, a pole for "
-                r"$\param{beta} < 1$, a finite value at 1 and a zero above."
+                r"$\param{beta} < 1$."
             ),
         ),
         ParamPresentation(
@@ -244,8 +244,8 @@ class BurrXIIDensityPresentation(FormulaPresentation, formula=BurrXIIDensity):
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         SUPPORT_END_NOTE,
         r"The 2nd term of $D$ is $-(\param{k} + 1) \ln(q)$ with $q = (1 + \tmp{u}^{\param{beta}}) / (1 + "
-        r"\param{r}^{\param{beta}})$, written in a form that keeps full precision next to the root. Where "
-        r"$\param{beta} v > 1$ or $q \le 1/2$, the logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + "
+        r"\param{r}^{\param{beta}})$, written in a form that keeps full precision next to the root.",
+        r"Where $\param{beta} v > 1$ or $q \le 1/2$, the logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + "
         r"\param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most about 9 bits "
         r"at the parameter values of the recipes.",
         r"At $\param{beta} = 1$, $\fn{p}(\x)$ is $1 / (1 + \x)^{\param{k} + 1}$, the density of the Lomax distribution "

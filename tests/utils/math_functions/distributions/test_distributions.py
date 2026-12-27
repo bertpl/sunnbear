@@ -17,11 +17,13 @@ from tests.utils.math_functions.distributions.mpmath_log_densities import (
 )
 
 # _CASES maps each distribution's prefix to how its functions take a position, to its shape tuples and to its roots r:
-# - "whole line or circle": the support is the whole line or a circle, and the log-density ratio takes ``(offset, r)``;
+# - "whole line or circle": the support is a circle, or the whole line at some shape at least, and the log-density ratio
+#   takes ``(offset, r)``;
 # - "starts at 0": the support is a half-line, or [0, n] for Irwin-Hall, and the log-density ratio takes ``(y, offset,
 #   r)``;
 # - "unit interval": the support is [0, 1], and each function also takes ``1 - y`` after ``y``.
-# The 4th entry is the support's upper end at a shape tuple, or None for an unbounded or periodic support.
+# The 4th entry is the support's upper end at a shape tuple, or None for an unbounded or periodic support and for every
+# "whole line or circle" entry.
 _CASES = {
     "normal": ("whole line or circle", [()], [-1.5, 0.7], None),
     "students_t": ("whole line or circle", [(0.5,), (3.0,), (100.0,)], [-2.0, 0.8], None),
