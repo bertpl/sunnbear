@@ -201,7 +201,7 @@ class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=Lenn
         r"$\param{p}$ is an integer of at least 1",
         r"$0 < \param{a} < \param{b}$",
         r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be that small at the upper bound, and some solvers "
-        "square the function's values",
+        r"square the function's values, so the widest intervals only go with a $\param{p}$ of at most 12",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
     )
     effect_of_c = ScalesX()

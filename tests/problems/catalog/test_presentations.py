@@ -417,8 +417,10 @@ def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_f
         if formula.number[0] != 1:
             candidate = formula.build_all_candidates()[0]
             n_x_values = _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
-            shares_of_width = [*np.linspace(0.0, 1.0, n_x_values), *np.geomspace(1e-20, 1.0, n_x_values)]
-            x_values = [candidate.a + share * (candidate.b - candidate.a) for share in shares_of_width]
+            evenly_spread_x_values = np.linspace(candidate.a, candidate.b, n_x_values)
+            shares_of_width = np.geomspace(1e-20, 1.0, n_x_values, endpoint=False)
+            x_values_near_lower_bound = candidate.a + shares_of_width * (candidate.b - candidate.a)
+            x_values = [*evenly_spread_x_values, *x_values_near_lower_bound]
             n_distinct_values = len({candidate.xc_fun(float(x), 0.0) for x in x_values})
             if n_distinct_values <= _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
                 piecewise_constant_formula_numbers.add(formula.number)
