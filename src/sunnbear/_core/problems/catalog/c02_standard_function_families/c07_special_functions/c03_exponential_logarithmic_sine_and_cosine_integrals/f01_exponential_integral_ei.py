@@ -156,8 +156,8 @@ class ExponentialIntegralEi(Formula):
                 n_tuples=85,
                 summary=(
                     r"The root lies further left of the singularity, where $\operatorname{Ei}$ levels off toward its "
-                    "limit 0, up to where it is extremely small. Test problems get harder as the interval reaches "
-                    "further left."
+                    r"limit 0, up to where $\operatorname{Ei}$ is extremely small. Test problems get harder as the "
+                    "interval reaches further left."
                 ),
             ),
         )

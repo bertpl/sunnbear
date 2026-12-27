@@ -78,12 +78,13 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
           ``b`` from 2 to 2^40.
         - On the decay: ``nu`` from 0 to 50, ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^40.
 
-        At a low order, ``a`` goes no lower, because with a lower ``a``, candidate validation finds a c-range only for
-        the lowest orders: a negative ``c`` shifts x, and next to the pole even a tiny shift changes the value at the
-        lower bound by a large factor.
+        At a low order, ``a`` goes no lower than 2^-30. Below that, candidate validation finds a c-range only for the
+        lowest orders, because a negative ``c`` shifts x, and so close to the pole even a tiny shift changes the value
+        at the lower bound by a large factor.
 
-        At a high order, ``a`` starts higher, because candidate validation rejects the tuples in which ``abs(f)``
-        exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
+        At a high order, ``a`` goes no lower than 2^-10, because the function rises so steeply toward the pole that
+        ``abs(f)`` at the lower bound soon exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and candidate validation rejects such
+        tuples. Both recipes next to the pole still hold some tuples that are rejected for that reason.
 
         ``nu`` goes no higher than 50, because the difficulty hardly rises beyond an order of about 40.
         """
@@ -98,7 +99,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                 n_tuples=260,
                 summary=(
                     "The order is at most 20. The root lies close to the pole at 0, up to extremely close, and the "
-                    "function is nearly flat right of it. The wider the interval, the harder the test problems."
+                    "function is nearly flat right of the root. The wider the interval, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -110,8 +111,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                 ),
                 n_tuples=230,
                 summary=(
-                    "The order is higher, so the pole at 0 is steeper, and the root lies close to it. The function is "
-                    "nearly flat right of the root. The wider the interval, the harder the test problems."
+                    "The order is at least 21, so the pole at 0 is steep, and the root lies close to it. The function "
+                    "is nearly flat right of the root. The wider the interval, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(

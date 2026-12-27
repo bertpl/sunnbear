@@ -23,8 +23,7 @@ def _root_at_c_0(w: float, r: float) -> mpmath.mpf:
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 def test_formula_changes_sign_next_to_its_root(c):
-    """Every candidate is nonzero on each side of its root, with the same sign as at the bound on that side, at a
-    distance of ``2^-44`` of the interval's width or 2 floats, whichever is larger.
+    """Every candidate is nonzero on each side of its root, with the same sign as at the bound on that side.
 
     Toward minus infinity, where ``Ei`` approaches 0, the 2 values of ``Ei`` differ by about ``Ei(r)*offset``, with
     ``offset`` the offset from the root, and next to the singularity by about ``offset/r``, so a plain difference of the
@@ -37,7 +36,7 @@ def test_formula_changes_sign_next_to_its_root(c):
     for candidate in formula.build_all_candidates():
         w, r, _, _ = candidate.id.param_values
         root = float(_root_at_c_0(w, r)) * math.exp(c)
-        # far from 0, this fraction of a narrow interval's width can be less than the spacing of the floats at the root
+        # far from 0, 2^-44 of a narrow interval's width can be less than the spacing of the floats at the root
         distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 2.0 * math.ulp(root))
         is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
         assert (candidate.xc_fun(root - distance, c) > 0.0) == is_positive_at_a, candidate.id

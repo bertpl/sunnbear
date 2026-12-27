@@ -77,7 +77,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
           a line.
 
         Both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part of a period to
-        5 periods. Only across many flat points, the upper bound lies further away.
+        5 periods. The recipe across many flat points is the exception: its upper bound lies further away.
         """
         return (
             ParamSubsetGrid(

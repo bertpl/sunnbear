@@ -76,7 +76,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
           from 16 to 2^30. The test problems get easier as ``d2`` grows, because the staircase then resembles a line.
 
         Both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part of a period to
-        5 periods. Only across many steps, the upper bound lies further away.
+        5 periods. The recipe across many steps is the exception: its upper bound lies further away.
         """
         return (
             ParamSubsetGrid(
