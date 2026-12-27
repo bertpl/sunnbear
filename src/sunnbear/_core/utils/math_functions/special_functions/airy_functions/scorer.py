@@ -5,21 +5,21 @@ import math
 import numba
 
 from .airy import airy_bi_and_derivative
-from .maclaurin_series import scorer_functions_by_maclaurin_series
+from .maclaurin_series import scorer_functions_and_derivatives_by_maclaurin_series
 from .scorer_tail import (
     SCORER_TAIL_MIN_ABS_X,
     is_within_scorer_tail_difference_range,
     scorer_tail_and_derivative,
     scorer_tail_difference,
 )
-from .taylor_series import differences_by_taylor_series, is_within_taylor_series_range
+from .taylor_series import differences_by_taylor_series_or_subtraction
 
 
 @numba.njit
 def scorer_gi_and_derivative(x: float) -> tuple[float, float]:
     """Return the Scorer function ``Gi(x)`` and its derivative; both are NaN below -1e10 and for NaN."""
     if abs(x) <= SCORER_TAIL_MIN_ABS_X:
-        gi, gi_derivative, _, _ = scorer_functions_by_maclaurin_series(x)
+        gi, gi_derivative, _, _ = scorer_functions_and_derivatives_by_maclaurin_series(x)
         return gi, gi_derivative
     else:
         tail, tail_derivative = scorer_tail_and_derivative(x)
@@ -38,7 +38,7 @@ def scorer_hi_and_derivative(x: float) -> tuple[float, float]:
     Both are infinite above about 104.4, where they overflow float64.
     """
     if abs(x) <= SCORER_TAIL_MIN_ABS_X:
-        _, _, hi, hi_derivative = scorer_functions_by_maclaurin_series(x)
+        _, _, hi, hi_derivative = scorer_functions_and_derivatives_by_maclaurin_series(x)
         return hi, hi_derivative
     else:
         tail, tail_derivative = scorer_tail_and_derivative(x)
@@ -51,24 +51,34 @@ def scorer_hi_and_derivative(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def scorer_gi_difference(x: float, r: float, offset: float) -> float:
-    """Return ``Gi(x) - Gi(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
+def scorer_gi_difference(x: float, offset: float, r: float) -> float:
+    """Return ``Gi(x) - Gi(r)``, without cancellation next to ``x = r``.
+
+    ``offset`` is ``x - r``, computed more accurately than from the rounded ``x`` and ``r``, such as with
+    `offset_from_root`: next to ``r``, the result depends on ``x`` only through ``offset``.
+
+    The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10.
+    """
     if r > 0.0 and is_within_scorer_tail_difference_range(offset, r):
         return scorer_tail_difference(offset, r)
-    gi_at_r, derivative_at_r = scorer_gi_and_derivative(r)
-    if is_within_taylor_series_range(offset, r):
-        return differences_by_taylor_series(offset, r, gi_at_r, derivative_at_r, -1.0 / math.pi)[0]
     else:
-        return scorer_gi_and_derivative(x)[0] - gi_at_r
+        return differences_by_taylor_series_or_subtraction(
+            scorer_gi_and_derivative, x, offset, r, constant=-1.0 / math.pi
+        )[0]
 
 
 @numba.njit
-def scorer_hi_difference(x: float, r: float, offset: float) -> float:
-    """Return ``Hi(x) - Hi(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
+def scorer_hi_difference(x: float, offset: float, r: float) -> float:
+    """Return ``Hi(x) - Hi(r)``, without cancellation next to ``x = r``.
+
+    ``offset`` is ``x - r``, computed more accurately than from the rounded ``x`` and ``r``, such as with
+    `offset_from_root`: next to ``r``, the result depends on ``x`` only through ``offset``.
+
+    The result is NaN where ``x`` or ``r`` is NaN.
+    """
     if r < 0.0 and is_within_scorer_tail_difference_range(offset, r):
         return -scorer_tail_difference(offset, r)
-    hi_at_r, derivative_at_r = scorer_hi_and_derivative(r)
-    if is_within_taylor_series_range(offset, r):
-        return differences_by_taylor_series(offset, r, hi_at_r, derivative_at_r, 1.0 / math.pi)[0]
     else:
-        return scorer_hi_and_derivative(x)[0] - hi_at_r
+        return differences_by_taylor_series_or_subtraction(
+            scorer_hi_and_derivative, x, offset, r, constant=1.0 / math.pi
+        )[0]

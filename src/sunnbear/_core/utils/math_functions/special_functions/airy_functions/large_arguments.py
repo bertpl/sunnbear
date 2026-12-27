@@ -1,11 +1,11 @@
-"""This module computes the Airy functions and their derivatives for a large ``|x|``, with 1 function per behavior.
+"""This module computes the Airy functions and their derivatives for a large ``|x|``.
 
-With ``zeta = 2/3*|x|^(3/2)``:
+It has 1 function for the waves, 1 for the decay and 1 for the growth. With ``zeta = 2/3*|x|^(3/2)``:
 
-- `airy_functions_on_waves`: all 4 functions on the negative side, as an amplitude times the sine or cosine of a phase
-  close to ``zeta``;
-- `airy_ai_on_tail`: ``Ai`` and ``Ai'`` on the positive side, where both approach 0 like ``exp(-zeta)``;
-- `airy_bi_on_growth`: ``Bi`` and ``Bi'`` on the positive side, where both grow like ``exp(zeta)``.
+- `airy_functions_and_derivatives_on_waves`: all 4 functions on the negative side, as an amplitude times the sine or
+  cosine of a phase close to ``zeta``;
+- `airy_ai_and_derivative_on_tail`: ``Ai`` and ``Ai'`` on the positive side, where both approach 0 like ``exp(-zeta)``;
+- `airy_bi_and_derivative_on_growth`: ``Bi`` and ``Bi'`` on the positive side, where both grow like ``exp(zeta)``.
 """
 
 # The function `_steed_continued_fraction_minus_1` is ported from C++ code under the Boost Software License 1.0,
@@ -37,20 +37,20 @@ _TOLERANCE = 2.0**-60
 
 
 @numba.njit
-def airy_functions_on_waves(x: float) -> tuple[float, float, float, float]:
+def airy_functions_and_derivatives_on_waves(x: float) -> tuple[float, float, float, float]:
     """Return ``Ai(x)``, ``Ai'(x)``, ``Bi(x)`` and ``Bi'(x)`` for ``x`` from -1e10 to -11.5.
 
-    ``Ai = M*sin(theta)``, ``Bi = M*cos(theta)``, ``Ai' = N*sin(phi)`` and ``Bi' = N*cos(phi)`` (DLMF 9.8.1, 9.8.2,
-    9.8.5 and 9.8.6). DLMF 9.7.9 to 9.7.12 give each function as 1 series times ``sin(zeta - pi/4)`` and another times
-    ``cos(zeta - pi/4)``, and the 2 series give the moduli ``M`` and ``N`` and the phases ``theta`` and ``phi``.
-
-    The phases are double-doubles, because rounding a large phase to a float64 would move the zeros of the waves.
+    With the moduli ``M`` and ``N`` and the phases ``theta`` and ``phi``, ``Ai = M*sin(theta)``, ``Bi = M*cos(theta)``,
+    ``Ai' = N*sin(phi)`` and ``Bi' = N*cos(phi)`` (DLMF 9.8.1, 9.8.2, 9.8.5 and 9.8.6).
     """
     zeta = _exponent_zeta(-x)
-    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, -1.0)
+    # these sums multiply the sine and the cosine of zeta - pi/4 in DLMF 9.7.9 to 9.7.12
+    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, sign=-1.0)
+    # the phases are double-doubles, because rounding a large phase to a float64 would move the zeros of the waves
     quarter_pi = dd_mul_float(DD_PI, 0.25)
     theta = dd_add_float(dd_add(zeta, quarter_pi), -math.atan2(u_odd, u_even))
     phi = dd_add_float(dd_sub(zeta, quarter_pi), -math.atan2(v_odd, v_even))
+    # m and n are the moduli M and N
     fourth_root = math.sqrt(math.sqrt(-x))
     m = _INVERSE_SQRT_PI / fourth_root * math.hypot(u_even, u_odd)
     n = _INVERSE_SQRT_PI * fourth_root * math.hypot(v_even, v_odd)
@@ -60,7 +60,7 @@ def airy_functions_on_waves(x: float) -> tuple[float, float, float, float]:
 
 
 @numba.njit
-def airy_ai_on_tail(x: float) -> tuple[float, float]:
+def airy_ai_and_derivative_on_tail(x: float) -> tuple[float, float]:
     """Return ``Ai(x)`` and ``Ai'(x)`` for ``x > 8``; both are 0 above 110.
 
     ``Ai(x) = sqrt(x/3)/pi*K_(1/3)(zeta)`` and ``Ai'(x) = -x/(sqrt(3)*pi)*K_(2/3)(zeta)`` (DLMF 9.6.2 and 9.6.3), with
@@ -80,12 +80,12 @@ def airy_ai_on_tail(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def airy_bi_on_growth(x: float) -> tuple[float, float]:
+def airy_bi_and_derivative_on_growth(x: float) -> tuple[float, float]:
     """Return ``Bi(x)`` and ``Bi'(x)`` for ``x > 10.5``, from DLMF 9.7.7 and 9.7.8; both are infinite above 105."""
     if x > _BI_MAX_EVALUATED_X:
         return math.inf, math.inf
     zeta = _exponent_zeta(x)
-    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, 1.0)
+    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, sign=1.0)
     fourth_root = math.sqrt(math.sqrt(x))
     # exp(zeta) is applied as 2 factors, because it overflows before Bi does; 1 + zeta.lo corrects for the low part of
     # zeta

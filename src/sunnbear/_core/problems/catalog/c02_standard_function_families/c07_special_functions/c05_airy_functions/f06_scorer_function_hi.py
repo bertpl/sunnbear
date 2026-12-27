@@ -12,26 +12,26 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import offset_from_root, scorer_hi_difference
 
-from .parameter_limits import HIGHEST_X
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES
 
 
 class ScorerFunctionHi(Formula):
     """`ScorerFunctionHi` is ``Hi(u) - Hi(r)`` on ``[a, b]``.
 
-    ``Hi`` solves ``y'' = x*y + 1/pi``. It is positive everywhere, and always rises: for ``x < 0`` only as slowly as
+    ``Hi`` solves ``y'' = x*y + 1/pi``. It is positive everywhere, and always rises: for ``x < 0`` slowly, like
     ``-1/(pi*x)``, and for ``x > 0`` faster than an exponential.
 
     - ``r`` is the root at ``c = 0``, which sets the level ``Hi(r)``.
     - ``a`` and ``b`` are the bounds of the interval, which holds the root.
 
-    ``b`` is at most 64. Some solvers square the function's values, and further right these values are so large that the
-    squares would overflow.
+    ``b`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. Some solvers square the function's values, and further right
+    these values are so large that the squares would overflow.
 
     ``c`` moves the root to ``x = r + c``. ``u`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``u`` is x stretched about
     ``b``, because a shift could evaluate ``Hi`` so far right of ``b`` that ``Hi`` overflows.
 
     The formula computes the difference with `scorer_hi_difference`. Next to ``r``, that function sums the Taylor series
-    of ``Hi`` about ``r``, or the differences of the terms of a series in ``1/x`` for a large ``-r``, so that the
+    of ``Hi`` about ``r``; for a large ``-r``, it subtracts 2 series in ``1/x`` term by term. In both cases, the
     difference does not cancel.
 
     References:
@@ -55,27 +55,29 @@ class ScorerFunctionHi(Formula):
             factor = (b - r) / (b - r - c)
             u = b - (b - x) * factor
             offset *= factor
-        return scorer_hi_difference(u, r, offset)
+        return scorer_hi_difference(u, offset, r)
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: a root on the slow rise and on the growth, each with a short and with a wide interval.
+        """Return 4 recipes: a root on the slow rise and on the growth, each in an interval without and with the other.
 
         - On the slow rise: ``r`` from -2^30 to -2 and ``a`` from -2^40 to -4, with ``b`` from 0 to 3.
-        - On the slow rise, with the growth: the same ``r`` and ``a``, with ``b`` from 4 to 64.
+        - On the slow rise, with an interval that reaches far to the right, where ``Hi`` grows: the same ``r`` and
+          ``a``, with ``b`` from 4 to 64.
         - On the growth: ``r`` from 0 to 60 and ``a`` from -8 to -1, with ``b`` from 4 to 64.
-        - On the growth, with the slow rise: the same ``r`` and ``b``, with ``a`` from -2^40 to -16.
+        - On the growth, with an interval that reaches far to the left, where ``Hi`` rises slowly: the same ``r`` and
+          ``b``, with ``a`` from -2^40 to -16.
         """
         r_on_slow_rise_axis = ParamAxis("r", 1.0, 30.0, 0.5, ParamNotation.NEG_POW2)
         r_on_growth_axis = ParamAxis("r", 0.0, 60.0, 1.0)
-        a_from_minus_4_axis = ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2)
+        a_up_to_minus_4_axis = ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2)
         b_up_to_64_axis = ParamAxis("b", 4.0, 64.0, 4.0)
         return (
             ParamSubsetGrid(
-                axes=(r_on_slow_rise_axis, a_from_minus_4_axis, ParamAxis("b", 0.0, 3.0, 1.0)),
+                axes=(r_on_slow_rise_axis, a_up_to_minus_4_axis, ParamAxis("b", 0.0, 3.0, 1.0)),
                 n_tuples=110,
                 summary=(
                     "The root lies on the slow rise left of 0, where the function behaves like -1/x, and the interval "
@@ -83,7 +85,7 @@ class ScorerFunctionHi(Formula):
                 ),
             ),
             ParamSubsetGrid(
-                axes=(r_on_slow_rise_axis, a_from_minus_4_axis, b_up_to_64_axis),
+                axes=(r_on_slow_rise_axis, a_up_to_minus_4_axis, b_up_to_64_axis),
                 n_tuples=130,
                 summary=(
                     "The root lies on the slow rise left of 0, and the interval also holds the growth on the right, "
@@ -110,7 +112,7 @@ class ScorerFunctionHi(Formula):
 
     def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return a < r < b <= HIGHEST_X
+        return a < r < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

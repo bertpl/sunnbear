@@ -9,16 +9,21 @@ import math
 
 import numba
 
-# The largest |x| at which `scorer_functions_by_maclaurin_series` is still accurate, and the smallest at which the
-# series of this module is.
+# `scorer_functions_and_derivatives_by_maclaurin_series` is accurate up to this |x|, and the series of this module is
+# accurate from this |x| on.
 SCORER_TAIL_MIN_ABS_X = 14.5
+# The largest |offset|/|r| of `scorer_tail_difference`. Beyond it, T(r + offset) and T(r) differ by about 10% or more,
+# so subtracting them costs at most about 1 digit.
 _MAX_RELATIVE_OFFSET = 0.1
 _TOLERANCE = 2.0**-60
 
 
 @numba.njit
 def scorer_tail_and_derivative(x: float) -> tuple[float, float]:
-    """Return ``T(x)`` and ``T'(x)`` for ``|x| >= 14.5``; the terms of ``T'`` follow from those of ``T``."""
+    """Return ``T(x)`` and ``T'(x)`` for ``|x| >= 14.5``.
+
+    ``T`` is ``Gi`` for ``x > 0`` and ``-Hi`` for ``x < 0``.
+    """
     x_cubed = x * x * x
     term = 1.0 / (math.pi * x)
     total = term
@@ -43,6 +48,8 @@ def is_within_scorer_tail_difference_range(offset: float, r: float) -> bool:
 @numba.njit
 def scorer_tail_difference(offset: float, r: float) -> float:
     """Return ``T(r + offset) - T(r)``, where `is_within_scorer_tail_difference_range` holds.
+
+    ``T`` is ``Gi`` for ``r > 0`` and ``-Hi`` for ``r < 0``.
 
     The differences of the terms ``x^-(3*k + 1)`` are summed, each through `math.expm1`, so that none of them cancels.
     """

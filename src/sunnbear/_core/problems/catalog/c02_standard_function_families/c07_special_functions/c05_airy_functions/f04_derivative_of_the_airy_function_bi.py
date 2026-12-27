@@ -19,19 +19,20 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X, is_valid_n_roots
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
 
 
 class DerivativeOfTheAiryFunctionBi(Formula):
     """`DerivativeOfTheAiryFunctionBi` is ``Bi'(x - c) - Bi'(r)``, or ``Bi'(x - c)`` for ``r = 0``, on ``[xi_n, b]``.
 
     For ``x < 0``, ``Bi'`` has waves that get slowly higher and closer together to the left, with its first root at
-    ``x = -2.2944``. Its last trough is 0.4483, at ``x = 0``, and right of it, ``Bi'`` grows faster than an exponential.
+    ``x = -2.2944``. Its rightmost trough is 0.4483, at ``x = 0``, and right of it, ``Bi'`` grows faster than an
+    exponential.
 
     - ``n`` is the number of roots of ``Bi'`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
-      trough just left of the ``n``-th of them, counted from the right. It is the ``(n + 1)``-th zero of ``Bi``, because
-      ``Bi'' = x*Bi``, and the first zero of ``Bi`` lies right of all roots of ``Bi'``. For ``n = 0``, the lower bound
-      is ``xi_0 = 0``.
+      trough just left of the ``n``-th of them, counted from the right. ``xi_n`` is the ``(n + 1)``-th zero of ``Bi``,
+      because ``Bi'' = x*Bi``, and the first zero of ``Bi`` lies right of all roots of ``Bi'``. For ``n = 0``, the lower
+      bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Bi'(r)``. For ``r = 0``, the
       formula subtracts no level.
     - ``b`` is the upper bound.
@@ -40,8 +41,8 @@ class DerivativeOfTheAiryFunctionBi(Formula):
     and above the level there for ``r < b``. So ``n`` is odd, which makes the lower bound a trough below 0, or ``n`` is
     0 and ``r > 0``.
 
-    ``b`` is at most 64. Some solvers square the function's values, and further right these values are so large that the
-    squares would overflow.
+    ``b`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. Some solvers square the function's values, and further right
+    these values are so large that the squares would overflow.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -64,7 +65,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         if r == 0.0:
             return airy_bi_and_derivative(x - c)[1]
         else:
-            return airy_bi_derivative_difference(x - c, r, offset_from_root(x, c, r))
+            return airy_bi_derivative_difference(x - c, offset_from_root(x, c, r), r)
 
     def interval_bounds(self, n: float, r: float, b: float) -> tuple[float, float]:
         """Return the interval ``[xi_n, b]``."""
@@ -80,24 +81,25 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         - Many roots: ``r = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
         - A level next to the trough: ``n = 0``, with ``r`` from 2^-20 to 1/2, and ``b`` from 1 to 64.
         - A level on the growth: ``n = 0``, with ``r`` from 1 to 60, and ``b`` from 2 to 64.
-        - A level that the far waves reach: ``n`` from 1 to 2^20 and ``r`` from 1/4 to 4, with ``b`` from 4 to 64.
+        - A level across the waves and the growth: ``n`` from 1 to 2^20 and ``r`` from 1/4 to 4, with ``b`` from 4 to
+          64.
         """
         no_level_axis = ParamAxis("r", 0.0, 0.0, 1.0)
         no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)
-        b_from_quarter_axis = ParamAxis("b", -2.0, 6.0, 0.25, ParamNotation.POW2)
+        b_up_to_64_axis = ParamAxis("b", -2.0, 6.0, 0.25, ParamNotation.POW2)
         return (
             ParamProductGrid(
-                axes=(ParamAxis("n", 1.0, 1.0, 1.0), no_level_axis, b_from_quarter_axis),
+                axes=(ParamAxis("n", 1.0, 1.0, 1.0), no_level_axis, b_up_to_64_axis),
                 summary=(
-                    "The interval holds only the first root. Test problems get harder as it reaches further up the "
-                    "growth, which is faster than any exponential."
+                    "The interval holds only the first root. Test problems get harder as the interval reaches further "
+                    "up the growth, which is faster than any exponential."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     no_level_axis,
-                    b_from_quarter_axis,
+                    b_up_to_64_axis,
                 ),
                 n_tuples=90,
                 summary=(
@@ -141,7 +143,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
 
     def is_param_tuple_valid(self, n: float, r: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_n_roots(n) or not 0.0 <= r < b <= HIGHEST_X:
+        if not is_valid_n_roots(n) or not 0.0 <= r < b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
             return False
         elif n == 0.0:
             return r > 0.0
@@ -182,8 +184,8 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
             "n",
             latex_symbol="n",
             meaning=(
-                r"The number of roots of $\operatorname{Bi'}$ in the interval. If $\param{n} = 0$, the interval starts "
-                r"at the last trough, at $\x = 0$."
+                r"How many of the function's own roots the interval holds. If $\param{n} = 0$, the "
+                r"interval starts at the trough at $\x = 0$, where the function is 0.45."
             ),
         ),
         ParamPresentation(
@@ -191,7 +193,7 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
             latex_symbol="r",
             meaning=(
                 r"The location of the rightmost root at $\c = 0$, which sets the level. If $\param{r} = 0$, there is "
-                r"no level, and the roots are those of $\operatorname{Bi'}$."
+                r"no level, and the roots are the function's own."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -208,19 +210,18 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
     )
     notes = (
         r"$\operatorname{Bi}$ is a solution of $y'' = \x y$, so $\operatorname{Bi'}$ has a crest or a trough at every "
-        r"zero of $\operatorname{Bi}$ and at 0. The last trough, at 0, is 0.4483 high, so $\operatorname{Bi'}$ has no "
-        r"root next to it.",
+        r"zero of $\operatorname{Bi}$ and at 0. The rightmost trough, at 0, is 0.4483 high, so $\operatorname{Bi'}$ "
+        r"has no root next to it.",
         r"$\xi_{\param{n}}$ is the crest or trough just left of the $\param{n}$-th root of $\operatorname{Bi'}$, "
         r"counted from the right: $\xi_1 = -3.2711$, $\xi_2 = -4.8307$, $\xi_3 = -6.1699$ and so on. $\xi_0 = 0$ is "
-        r"the last trough.",
+        r"the rightmost trough.",
         every_root_moves_by_c_note(),
         offset_from_root_note(r"\param{r}", root_name="the rightmost root"),
         r"For $\param{r} > 0$, the formula sums the Taylor series of $\operatorname{Bi'}$ about $\param{r}$ next to "
         r"the rightmost root, so that it keeps full precision there.",
     )
     param_conditions = (
-        r"$\param{n}$ is an integer from 0 to $2^{31}$, so that the interval lies far right of $-10^{10}$: further "
-        r"left, neighboring floats lie too far apart to resolve the waves",
+        VALID_N_ROOTS_CONDITION,
         r"$\param{n}$ is odd, or $\param{n} = 0$ and $\param{r} > 0$, so that $f$ is negative at the lower bound",
         r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound",
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "

@@ -19,31 +19,32 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X, is_valid_n_roots
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
 
 
 class DerivativeOfTheAiryFunctionAi(Formula):
     """`DerivativeOfTheAiryFunctionAi` is ``Ai'(x - c) - Ai'(r)``, or ``Ai'(x - c)`` for ``r = 0``, on ``[xi_n, b]``.
 
     For ``x < 0``, ``Ai'`` has waves that get slowly higher and closer together to the left, with its first root at
-    ``x = -1.0188``. For ``x > 0``, it rises toward 0 from below, faster than an exponential. Its lowest point right of
-    the waves is -0.2588, at ``x = 0``.
+    ``x = -1.0188``. For ``x > 0``, it approaches 0 from below, faster than a decaying exponential. Its lowest point
+    right of the waves is -0.2588, at ``x = 0``.
 
     - ``n`` is the number of roots of ``Ai'`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
-      trough just left of the ``n``-th of them, counted from the right. It is the ``n``-th zero of ``Ai``, because
-      ``Ai'' = x*Ai``. For ``n = 0``, the lower bound is ``xi_0 = 0``.
+      trough just left of the ``n``-th of them, counted from the right. ``xi_n`` is the ``n``-th zero of ``Ai``,
+      because ``Ai'' = x*Ai``. For ``n = 0``, the lower bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Ai'(r)``. For ``r = 0``, the
       formula subtracts no level.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:
 
-    - for ``r = 0``, ``n`` is odd, because ``Ai'`` is negative at the upper bound and positive at a crest;
+    - for ``r = 0``, ``n`` is odd, because ``Ai'`` is negative at the upper bound, and the lower bound must be a crest,
+      where ``Ai'`` is positive;
     - for ``r > 0``, ``n`` is even, and ``r`` lies below ``b``: ``Ai'`` is then above the level at the upper bound, and
-      below it at a trough and at 0.
+      below it at the lower bound, which is a trough or 0.
 
-    ``r`` is at most 64, and so is ``b`` for ``r = 0``. Some solvers square the function's values, and further right
-    these values are so small that the squares would underflow.
+    ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`, and so is ``b`` for ``r = 0``. Some solvers square the
+    function's values, and further right these values are so small that the squares would underflow.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -66,7 +67,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         if r == 0.0:
             return airy_ai_and_derivative(x - c)[1]
         else:
-            return airy_ai_derivative_difference(x - c, r, offset_from_root(x, c, r))
+            return airy_ai_derivative_difference(x - c, offset_from_root(x, c, r), r)
 
     def interval_bounds(self, n: float, r: float, b: float) -> tuple[float, float]:
         """Return the interval ``[xi_n, b]``."""
@@ -76,11 +77,12 @@ class DerivativeOfTheAiryFunctionAi(Formula):
             return (airy_ai_zero(n), b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: the first root, many roots, and a level at the trough, on the tail, and across the waves.
+        """Return 5 recipes: 1 root, many roots, and a level at the lowest point, on the tail, and across the waves.
 
         - The first root: ``n = 1`` and ``r = 0``, with ``b`` from 1/4 to 64.
         - Many roots: ``r = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
-        - A level next to the trough: ``n = 0``, with ``r`` from 2^-20 to 1/2, and ``b`` from 1 to 2^20.
+        - A level next to the lowest point right of the waves: ``n = 0``, with ``r`` from 2^-20 to 1/2, and ``b`` from 1
+          to 2^20.
         - A level on the tail: ``n = 0``, with ``r`` from 1/2 to 64, and ``b`` from 16 to 2^40.
         - A level across the waves and the tail: ``n`` from 2 to 2^20 and ``r`` from 1/4 to 64, with ``b`` from 128 to
           2^40.
@@ -92,8 +94,8 @@ class DerivativeOfTheAiryFunctionAi(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 1.0, 1.0), no_level_axis, b_up_to_64_axis),
                 summary=(
-                    "The interval holds only the first root. Test problems get harder as it reaches further into the "
-                    "extremely flat tail."
+                    "The interval holds only the first root. Test problems get harder as the interval reaches further "
+                    "into the extremely flat tail."
                 ),
             ),
             ParamSubsetGrid(
@@ -151,9 +153,9 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         if not is_valid_n_roots(n):
             return False
         elif r == 0.0:
-            return n % 2.0 == 1.0 and 0.0 < b <= HIGHEST_X
+            return n % 2.0 == 1.0 and 0.0 < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
         else:
-            return n % 2.0 == 0.0 and 0.0 < r <= HIGHEST_X and r < b
+            return n % 2.0 == 0.0 and 0.0 < r <= HIGHEST_X_WITH_SQUARABLE_VALUES and r < b
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -190,8 +192,8 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
             "n",
             latex_symbol="n",
             meaning=(
-                r"The number of roots of $\operatorname{Ai'}$ in the interval. If $\param{n} = 0$, the interval starts "
-                r"at the lowest point right of the waves, at $\x = 0$."
+                r"How many of the function's own roots the interval holds. If $\param{n} = 0$, the "
+                r"interval starts at the function's lowest point right of its waves, at $\x = 0$."
             ),
         ),
         ParamPresentation(
@@ -199,7 +201,7 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
             latex_symbol="r",
             meaning=(
                 r"The location of the rightmost root at $\c = 0$, which sets the level. If $\param{r} = 0$, there is "
-                r"no level, and the roots are those of $\operatorname{Ai'}$."
+                r"no level, and the roots are the function's own."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -226,8 +228,7 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
         r"the rightmost root, so that it keeps full precision there.",
     )
     param_conditions = (
-        r"$\param{n}$ is an integer from 0 to $2^{31}$, so that the interval lies far right of $-10^{10}$: further "
-        r"left, neighboring floats lie too far apart to resolve the waves",
+        VALID_N_ROOTS_CONDITION,
         r"for $\param{r} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds",
         r"for $\param{r} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
         r"$-5 \cdot 10^{-149}$ at 64 and even smaller further right",

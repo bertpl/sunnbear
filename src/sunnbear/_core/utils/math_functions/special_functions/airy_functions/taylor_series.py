@@ -1,8 +1,11 @@
-"""This module holds the difference of 2 values of an Airy or Scorer function, as a Taylor series about 1 of them.
+"""This module holds the difference of 2 values of an Airy or Scorer function, as a Taylor series.
 
-The series serves ``Ai``, ``Bi``, ``Gi`` and ``Hi``, because each solves ``y'' = x*y + constant``. That equation gives
-every coefficient from the function's value and derivative at the point of expansion.
+The point of expansion is the x of 1 of the 2 values. The series serves ``Ai``, ``Bi``, ``Gi`` and ``Hi``, because each
+solves ``y'' = x*y + constant``. That equation gives every coefficient from the function's value and derivative at the
+point of expansion.
 """
+
+from collections.abc import Callable
 
 import numba
 
@@ -61,3 +64,19 @@ def differences_by_taylor_series(
         else:
             n_small_terms += 1
     return difference, derivative_difference
+
+
+@numba.njit
+def differences_by_taylor_series_or_subtraction(
+    function_and_derivative: Callable, x: float, offset: float, r: float, constant: float
+) -> tuple[float, float]:
+    """Return ``y(x) - y(r)`` and ``y'(x) - y'(r)`` for a solution ``y`` of ``y'' = x*y + constant``.
+
+    ``offset`` is ``x - r``. `function_and_derivative` is a numba-compiled function that returns ``y`` and ``y'``.
+    """
+    y_at_r, derivative_at_r = function_and_derivative(r)
+    if is_within_taylor_series_range(offset, r):
+        return differences_by_taylor_series(offset, r, y_at_r, derivative_at_r, constant)
+    else:
+        y, derivative = function_and_derivative(x)
+        return y - y_at_r, derivative - derivative_at_r

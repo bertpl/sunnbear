@@ -28,7 +28,7 @@ _X_OF_MAXIMUM_OF_GI = 0.609075417073051
         pytest.param(scorer_gi_and_derivative, mpmath.scorergi, -14.5, 8.0, 8, 8, id="gi-maclaurin-series"),
         # toward 14.5, the terms of the Maclaurin series cancel more and more
         pytest.param(scorer_gi_and_derivative, mpmath.scorergi, 8.0, 14.5, 40, 2500, id="gi-end-of-maclaurin-series"),
-        # from 14.5 on, the terms of the asymptotic series get smaller
+        # the smallest term of the asymptotic series, which limits its accuracy, is largest next to 14.5
         pytest.param(scorer_gi_and_derivative, mpmath.scorergi, 14.5, 20.0, 16, 300, id="gi-start-of-tail"),
         pytest.param(scorer_gi_and_derivative, mpmath.scorergi, 20.0, 1e12, 12, 12, id="gi-tail"),
         pytest.param(scorer_hi_and_derivative, mpmath.scorerhi, -1e12, -20.0, 12, 12, id="hi-tail"),
@@ -43,6 +43,7 @@ def test_scorer_function_and_derivative_agree_with_mpmath(
 ):
     """Each Scorer function and its derivative agree with mpmath's values on the x-range of each method that computes
     them."""
+    # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in random_arguments(x_low, x_high, _N_RANDOM_ARGUMENTS):
             value, derivative = function(x)
@@ -100,7 +101,7 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
         for r, log2_fraction, sign in zip(rs, log2_fractions, signs, strict=True):
             offset = sign * abs(r) * 2.0**log2_fraction
             exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath_function(mpmath.mpf(r))
-            assert abs(mpmath.mpf(function_difference(r + offset, r, offset)) - exact) <= 1e-12 * abs(exact), (
+            assert abs(mpmath.mpf(function_difference(r + offset, offset, r)) - exact) <= 1e-12 * abs(exact), (
                 offset,
                 r,
             )
@@ -122,11 +123,11 @@ def test_difference_agrees_with_the_values(function_and_derivative, function_dif
     expected = function_and_derivative(r + offset)[0] - function_and_derivative(r)[0]
 
     # --- act / assert -----------------
-    assert function_difference(r + offset, r, offset) == pytest.approx(expected, rel=1e-13, abs=0.0)
+    assert function_difference(r + offset, offset, r) == pytest.approx(expected, rel=1e-13, abs=0.0)
 
 
 @pytest.mark.parametrize("function_difference", [scorer_gi_difference, scorer_hi_difference])
 @pytest.mark.parametrize("offset, r", [(math.nan, 1.0), (0.5, math.nan)])
 def test_difference_is_nan_for_nan(function_difference, offset, r):
     """Each difference is NaN where ``r`` or ``offset`` is NaN."""
-    assert math.isnan(function_difference(r + offset, r, offset))
+    assert math.isnan(function_difference(r + offset, offset, r))

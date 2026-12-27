@@ -20,8 +20,7 @@ class AiryFunctions(FormulaCategory):
     description = (
         r"The Airy functions $\operatorname{Ai}$ and $\operatorname{Bi}$, the 2 standard solutions of $y'' = \x y$, "
         r"their derivatives, and the Scorer functions $\operatorname{Gi}$ and $\operatorname{Hi}$, which solve the "
-        r"same equation with a constant added. All except $\operatorname{Hi}$ oscillate for $\x < 0$, in waves that "
-        r"get closer together toward $-\infty$. For $\x > 0$, $\operatorname{Ai}$ decays and $\operatorname{Bi}$ and "
-        r"$\operatorname{Hi}$ grow, all 3 faster than an exponential, while $\operatorname{Gi}$ falls slowly, as "
-        r"$\frac{1}{\x}$ does."
+        r"same equation with a constant added. All except $\operatorname{Hi}$ oscillate for $\x < 0$. For $\x > 0$, "
+        r"$\operatorname{Ai}$ decays, $\operatorname{Bi}$ and $\operatorname{Hi}$ grow, and $\operatorname{Gi}$ falls "
+        r"slowly, as $\frac{1}{\x}$ does."
     )

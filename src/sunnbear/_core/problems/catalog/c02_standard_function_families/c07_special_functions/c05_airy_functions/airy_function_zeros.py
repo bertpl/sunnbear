@@ -28,10 +28,6 @@ AIRY_BI_ZEROS = (
     -9.538194379346239,
 )
 _N_SELECTABLE_ZEROS = 6
-# The parameter conditions of both formulas keep the interval above `LOWEST_BOUND`, and the root at or below
-# `HIGHEST_ROOT`; both limits lie a little beyond the values that the recipes reach.
-LOWEST_BOUND = -11.5
-HIGHEST_ROOT = 8.0
 
 
 # `airy_zero` is numba-compiled, because the formulas' compiled `parametrized_fun` calls it.

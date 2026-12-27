@@ -16,10 +16,10 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
     scorer_gi_and_derivative,
     scorer_gi_difference,
-    scorer_gi_extremum,
+    scorer_gi_extremum_left_of_maximum,
 )
 
-from .parameter_limits import is_valid_n_roots
+from .parameter_limits import VALID_N_ROOTS_CONDITION, is_valid_n_roots
 
 # `_X_OF_MAXIMUM` is the location of the highest point of Gi, the rightmost zero of Gi', which mpmath computed.
 _X_OF_MAXIMUM = 0.609075417073051
@@ -30,26 +30,26 @@ class ScorerFunctionGi(Formula):
 
     ``Gi`` solves ``y'' = x*y - 1/pi``. For ``x < 0``, it has waves that get lower and closer together to the left, with
     its first root at ``x = -0.7376``. Its highest point is 0.2458, at ``xi_0 = 0.6091``, and right of it, ``Gi`` falls
-    only as slowly as ``1/(pi*x)``.
+    slowly, like ``1/(pi*x)``.
 
     - ``n`` is the number of roots of ``Gi`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
       trough just left of the ``n``-th of them, counted from the right. For ``n = 0``, the lower bound is ``xi_0``.
-    - ``d`` is the distance of the rightmost root to the highest point, at ``c = 0``, which sets the level ``Gi(r)``.
-      For ``d = 0``, the formula subtracts no level.
+    - ``d`` is the distance from the highest point to the rightmost root at ``c = 0``. This distance sets the level
+      ``Gi(r)``. For ``d = 0``, the formula subtracts no level.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:
 
     - for ``d = 0``, ``n`` is odd, and ``b`` is above 0, right of every root: ``Gi`` is then negative at the lower bound
       and positive at the upper bound;
-    - for ``d > 0``, ``r`` lies below ``b``, where ``Gi`` is below the level, and ``Gi`` is above the level at the lower
-      bound. ``n`` is therefore even, and the crest at ``xi_n`` is high enough.
+    - for ``d > 0``, ``r`` lies below ``b``, so that ``Gi`` is below the level at the upper bound. At the lower bound,
+      ``Gi`` must be above the level, so ``n`` is even, and for ``n > 0``, the crest at ``xi_n`` lies above the level.
 
     ``c`` shifts x, so every root moves by ``c``.
 
     For ``d > 0``, the formula computes the difference with `scorer_gi_difference`. Next to ``r``, that function sums
-    the Taylor series of ``Gi`` about ``r``, or the differences of the terms of a series in ``1/x`` for a large ``r``,
-    so that the difference does not cancel.
+    the Taylor series of ``Gi`` about ``r``; for a large ``r``, it subtracts 2 series in ``1/x`` term by term. In both
+    cases, the difference does not cancel.
 
     References:
         - NIST Digital Library of Mathematical Functions, §9.12 for the Scorer functions. https://dlmf.nist.gov/9.12
@@ -67,14 +67,14 @@ class ScorerFunctionGi(Formula):
             return scorer_gi_and_derivative(x - c)[0]
         else:
             r = _X_OF_MAXIMUM + d
-            return scorer_gi_difference(x - c, r, offset_from_root(x, c, r))
+            return scorer_gi_difference(x - c, offset_from_root(x, c, r), r)
 
     def interval_bounds(self, n: float, d: float, b: float) -> tuple[float, float]:
         """Return the interval ``[xi_n, b]``."""
         if n == 0.0:
             return (_X_OF_MAXIMUM, b)
         else:
-            return (scorer_gi_extremum(n), b)
+            return (scorer_gi_extremum_left_of_maximum(n), b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: the first root, many roots, and a level at the maximum, on the tail, and across the waves.
@@ -96,8 +96,8 @@ class ScorerFunctionGi(Formula):
                     ParamAxis("b", 0.0, 40.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    "The interval holds only the first root. Test problems get harder as it reaches further into the "
-                    "tail, which falls only as slowly as 1/x."
+                    "The interval holds only the first root. Test problems get harder as the interval reaches further "
+                    "into the tail, which falls only as slowly as 1/x."
                 ),
             ),
             ParamSubsetGrid(
@@ -141,7 +141,7 @@ class ScorerFunctionGi(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The level cuts both the waves and the tail, and the lower the level, the more waves cross it. "
+                    "Both the waves and the tail cross the level, and the lower the level, the more waves cross it. "
                     "Wider intervals are harder."
                 ),
             ),
@@ -193,8 +193,8 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
             "n",
             latex_symbol="n",
             meaning=(
-                r"The number of roots of $\fn{\mathrm{Gi}}$ in the interval. If $\param{n} = 0$, the interval starts "
-                r"at the highest point, at $\xi_0$."
+                r"How many of the function's own roots the interval holds. If $\param{n} = 0$, the "
+                r"interval starts at the highest point of the function."
             ),
         ),
         ParamPresentation(
@@ -202,7 +202,7 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
             latex_symbol="d",
             meaning=(
                 r"The distance of the rightmost root to the highest point, at $\c = 0$, which sets the level. If "
-                r"$\param{d} = 0$, there is no level, and the roots are those of $\fn{\mathrm{Gi}}$."
+                r"$\param{d} = 0$, there is no level, and the roots are the function's own."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -235,8 +235,7 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
         r"precision there.",
     )
     param_conditions = (
-        r"$\param{n}$ is an integer from 0 to $2^{31}$, so that the interval lies far right of $-10^{10}$: further "
-        r"left, neighboring floats lie too far apart to resolve the waves",
+        VALID_N_ROOTS_CONDITION,
         r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds",
         r"for $\param{d} \ne 0$, $\param{d} > 0$ and $\xi_0 + \param{d} < \param{b}$, so that the root lies inside "
         r"the interval",

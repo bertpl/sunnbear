@@ -25,7 +25,7 @@ _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param(
         (2, 7, 5, 4),
         id="derivative_of_the_airy_function_bi",
-        marks=pytest.mark.only_with_numba_jit,  # without JIT, the calibration of its c-ranges takes about 30 s
+        marks=pytest.mark.only_with_numba_jit,  # without JIT, the calibration of its c-ranges is slow
     ),
     pytest.param((2, 7, 6, 2), id="bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 6, 3), id="modified_bessel_function_of_the_1st_kind"),

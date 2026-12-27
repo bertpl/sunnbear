@@ -12,20 +12,14 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    airy_ai,
+    airy_ai_and_derivative,
     airy_ai_difference,
     airy_ai_of_sum,
     offset_from_root,
 )
 
-from .airy_function_zeros import (
-    AIRY_AI_ZEROS,
-    HIGHEST_ROOT,
-    LOWEST_BOUND,
-    airy_zero,
-    is_only_zero_in_interval,
-    is_valid_airy_zero_index,
-)
+from .airy_function_zeros import AIRY_AI_ZEROS, airy_zero, is_only_zero_in_interval, is_valid_airy_zero_index
+from .parameter_limits import HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS, LOWEST_BOUND_OF_AI_AND_BI_FORMULAS
 
 # `_X_OF_LAST_MAXIMUM` is the location of the last maximum of Ai, the first zero of Ai', which mpmath computed.
 _X_OF_LAST_MAXIMUM = -1.018792971647471
@@ -43,11 +37,13 @@ class AiryFunctionAi(Formula):
       otherwise a crossing of the level ``Ai(r)`` where ``Ai`` decays.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    A tuple is valid only when the interval lies above -11.5, and holds 1 root at ``c = 0``:
+    A tuple is valid only when the interval lies above `LOWEST_BOUND_OF_AI_AND_BI_FORMULAS`, and holds 1 root at
+    ``c = 0``:
 
     - at ``d = 0``, the interval lies between the zeros next to ``a_m``; for ``m = 1``, there is no zero right of it;
-    - otherwise, ``m = 1``, and the root lies right of the last maximum. ``Ai`` crosses the level also left of that
-      maximum, and the lower bound lies between that crossing and the root.
+    - otherwise, ``m = 1``, and the root lies right of the last maximum and is at most
+      `HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS`. ``Ai`` crosses the level also left of that maximum, and the lower bound lies
+      between that crossing and the root.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -75,7 +71,7 @@ class AiryFunctionAi(Formula):
         if d == 0.0:
             return airy_ai_of_sum(offset_from_root(x, c, r), r)
         else:
-            return airy_ai_difference(x - c, r, offset_from_root(x, c, r))
+            return airy_ai_difference(x - c, offset_from_root(x, c, r), r)
 
     def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``, with ``r = a_m + d``."""
@@ -139,15 +135,15 @@ class AiryFunctionAi(Formula):
             return False
         r = airy_zero(AIRY_AI_ZEROS, m) + d
         lower, upper = self.interval_bounds(m, d, d1, d2)
-        if lower < LOWEST_BOUND:
+        if lower < LOWEST_BOUND_OF_AI_AND_BI_FORMULAS:
             return False
         elif d == 0.0:
             return is_only_zero_in_interval(AIRY_AI_ZEROS, m, lower, upper)
-        elif m != 1.0 or not (_X_OF_LAST_MAXIMUM < r <= HIGHEST_ROOT) or lower <= AIRY_AI_ZEROS[0]:
+        elif m != 1.0 or not _X_OF_LAST_MAXIMUM < r <= HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS or lower <= AIRY_AI_ZEROS[0]:
             return False
         else:
             # Ai is positive right of its first zero, and has 1 maximum there
-            return airy_ai(lower) > airy_ai(r)
+            return airy_ai_and_derivative(lower)[0] > airy_ai_and_derivative(r)[0]
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

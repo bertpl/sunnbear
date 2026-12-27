@@ -3,7 +3,7 @@
 The terms cancel for ``x < 0``, and for ``Ai`` and ``Gi`` also for ``x > 0``. The cancellation grows with ``|x|``, and
 leaves enough of the 32 digits of a double-double for a float64 result:
 
-- for ``Ai``, from -14.5 to 8: ``Ai`` decays while its terms grow, which costs twice as many digits as the growth alone;
+- for ``Ai``, from -14.5 to 8: for ``x > 0``, the terms grow as fast as ``Ai`` decays, and both cost digits;
 - for the other functions, from -14.5 to 14.5.
 """
 
@@ -30,7 +30,9 @@ _TOLERANCE = 1e-34
 
 
 @numba.njit
-def airy_functions_by_maclaurin_series(x: float) -> tuple[DoubleDouble, DoubleDouble, DoubleDouble, DoubleDouble]:
+def airy_functions_and_derivatives_by_maclaurin_series(
+    x: float,
+) -> tuple[DoubleDouble, DoubleDouble, DoubleDouble, DoubleDouble]:
     """Return ``Ai(x)``, ``Ai'(x)``, ``Bi(x)`` and ``Bi'(x)``, for ``|x|`` up to 14.5; ``Ai`` and ``Ai'`` only up to 8.
 
     With the 2 series ``f = 1 + x^3/(2*3) + x^6/(2*3*5*6) + ...`` and ``g = x + x^4/(3*4) + x^7/(3*4*6*7) + ...``,
@@ -68,12 +70,12 @@ def airy_functions_by_maclaurin_series(x: float) -> tuple[DoubleDouble, DoubleDo
 
 
 @numba.njit
-def scorer_functions_by_maclaurin_series(x: float) -> tuple[float, float, float, float]:
+def scorer_functions_and_derivatives_by_maclaurin_series(x: float) -> tuple[float, float, float, float]:
     """Return ``Gi(x)``, ``Gi'(x)``, ``Hi(x)`` and ``Hi'(x)``, for ``|x|`` up to 14.5.
 
-    ``Gi - Bi/3`` and ``Hi - 2/3*Bi`` are 0 at 0, and so are their derivatives (DLMF 9.12.6 and 9.12.7). Both follow
-    from the solution ``W`` of ``W'' = x*W + 1`` with ``W(0) = W'(0) = 0``: ``Gi = Bi/3 - W/pi`` and
-    ``Hi = 2/3*Bi + W/pi``. Its series is ``W = x^2/2 + x^5/(2*4*5) + x^8/(2*4*5*7*8) + ...``.
+    ``Gi - Bi/3`` and ``Hi - 2/3*Bi`` are 0 at 0, and so are their derivatives (DLMF 9.12.6 and 9.12.7). ``Gi`` and
+    ``Hi`` follow from the solution ``W`` of ``W'' = x*W + 1`` with ``W(0) = W'(0) = 0``: ``Gi = Bi/3 - W/pi`` and
+    ``Hi = 2/3*Bi + W/pi``. The series of ``W`` is ``x^2/2 + x^5/(2*4*5) + x^8/(2*4*5*7*8) + ...``.
     """
     # --- W and W' -------------------------------
     x_squared = two_product(x, x)
@@ -92,7 +94,7 @@ def scorer_functions_by_maclaurin_series(x: float) -> tuple[float, float, float,
         term_size = abs(w_term.hi) + abs(w_derivative_term.hi)
         largest_term_size = max(largest_term_size, term_size)
     # --- from Bi and W to Gi and Hi -------------
-    _, _, bi, bi_derivative = airy_functions_by_maclaurin_series(x)
+    _, _, bi, bi_derivative = airy_functions_and_derivatives_by_maclaurin_series(x)
     third_of_bi, third_of_bi_derivative = dd_div_float(bi, 3.0), dd_div_float(bi_derivative, 3.0)
     w_over_pi, w_derivative_over_pi = dd_div(w, DD_PI), dd_div(w_derivative, DD_PI)
     return (
