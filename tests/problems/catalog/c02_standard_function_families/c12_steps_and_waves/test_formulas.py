@@ -2,9 +2,11 @@
 
 - the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`, where ``c`` moves them and where the functions take
   no value 0; `follows_effect_of_c` cannot judge these 3, because they are constant between jumps;
-- the sign changes of `SawtoothWave`, `PulseWave` and `RectifiedSineWave`;
+- the sign changes of `SawtoothWave`, `PulseWave`, `RectifiedSineWave` and `SawtoothWaveFourierPartialSum`;
 - `TriangleWave` against mpmath, its sign changes next to its roots, and its values at the floats around the 1st root;
-- the sum of `SquareWaveFourierPartialSum`, and its 1 root at ``d = 0``;
+- the sums of `SquareWaveFourierPartialSum` and `SawtoothWaveFourierPartialSum` against mpmath;
+- the 1 root of `SquareWaveFourierPartialSum` at ``d = 0``;
+- `SawtoothWaveFourierPartialSum` at the floats next to a triple root;
 - `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
   overflows;
 - `RectifiedSineWave` at the floats next to its 1st root right of 0;
@@ -84,51 +86,87 @@ def _n_sign_changes_of_the_rectified_sine_wave(w, n, d):
         return 2 * n + 1
 
 
-# Each entry holds a formula's number, its number of sign changes at ``c = 0`` as a function of its parameters, and
-# x-values between each sign change and the next, as a function of the candidate and ``n``:
+def _n_sign_changes_of_the_sawtooth_partial_sum(n, m, d, d2):
+    """Return the number of climbs and falling lines that the interval of the sawtooth wave's Fourier partial sum
+    holds."""
+    if d2 < 0.5:
+        return 2 * m + 1
+    else:
+        return 2 * m - 1
+
+
+def _x_values_between_sign_changes_of_the_sawtooth_partial_sum(candidate, m):
+    """Return the bounds of the sawtooth wave's Fourier partial sum and, between them, the extrema at the 2 ends of each
+    climb, at ``c = 0``."""
+    n = candidate.id.param_values[0]
+    extrema = [k + side / (2.0 * n + 2.0) for k in range(m + 1) for side in (-1.0, 1.0)]
+    return [candidate.a, *(x for x in extrema if candidate.a < x < candidate.b), candidate.b]
+
+
+# Each entry holds a formula's number, the name of the parameter that sets how many waves its interval holds, its number
+# of sign changes at ``c = 0`` as a function of its parameters, and x-values between each sign change and the next, as a
+# function of the candidate and the value of the named parameter:
 #
 # - for the sawtooth wave, each root plus and minus 1/4;
 # - for the pulse wave, the middle of each high and low part;
-# - for the rectified sine wave, the kinks and the crests.
+# - for the rectified sine wave, the kinks and the crests;
+# - for the sawtooth wave's Fourier partial sum, the bounds and the 2 ends of each climb.
 SIGN_CHANGES = [
     pytest.param(
         (2, 12, 3),
+        "n",
         lambda n: 4 * n + 1,
         lambda candidate, n: [k + offset for k in range(-n, n + 1) for offset in (-0.25, 0.25)],
         id="sawtooth_wave",
     ),
-    pytest.param((2, 12, 4), lambda n, d: 2 * n + 1, _x_values_between_sign_changes_of_the_pulse_wave, id="pulse_wave"),
+    pytest.param(
+        (2, 12, 4), "n", lambda n, d: 2 * n + 1, _x_values_between_sign_changes_of_the_pulse_wave, id="pulse_wave"
+    ),
     pytest.param(
         (2, 12, 6),
+        "n",
         _n_sign_changes_of_the_rectified_sine_wave,
         lambda candidate, n: [0.5 * math.pi * k for k in range(-2, 4 * n + 2)],
         id="rectified_sine_wave",
     ),
+    pytest.param(
+        (2, 12, 8),
+        "m",
+        _n_sign_changes_of_the_sawtooth_partial_sum,
+        _x_values_between_sign_changes_of_the_sawtooth_partial_sum,
+        id="sawtooth_partial_sum",
+    ),
 ]
 
 
-@pytest.mark.parametrize("formula_number, n_sign_changes, x_values_between_sign_changes", SIGN_CHANGES)
+@pytest.mark.parametrize("formula_number, wave_count_name, n_sign_changes, x_values_between_sign_changes", SIGN_CHANGES)
 def test_waves_change_sign_as_often_as_their_docstrings_say(
-    formula_number, n_sign_changes, x_values_between_sign_changes
+    formula_number, wave_count_name, n_sign_changes, x_values_between_sign_changes
 ):
     """At ``c = 0``, each wave changes sign as often as its docstring says:
 
     - `SawtoothWave` changes sign ``4*n + 1`` times, at its roots and its jumps;
     - `PulseWave` changes sign ``2*n + 1`` times, at its jumps;
     - `RectifiedSineWave` changes sign at its roots: ``2*n + 1`` times in the half-wave form, and ``4*n + 3`` times in
-      the full-wave form.
+      the full-wave form;
+    - `SawtoothWaveFourierPartialSum` changes sign on each climb and each falling line of its interval: ``2*m + 1``
+      times if the interval holds the climbs at 0 and at ``m``, and otherwise ``2*m - 1`` times. The x-values skip the
+      further sign changes that its ripples can add.
 
-    The test covers the candidates with ``n`` up to 64, which keeps it fast.
+    The test covers the candidates with a wave count up to 64, which keeps it fast.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    i_n = formula.param_names.index("n")
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[i_n] <= 64]
+    i_wave_count = formula.param_names.index(wave_count_name)
+    candidates = [
+        candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[i_wave_count] <= 64
+    ]
 
     # --- act / assert -----------------
     for candidate in candidates:
-        n = int(candidate.id.param_values[i_n])
-        signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values_between_sign_changes(candidate, n)]
+        wave_count = int(candidate.id.param_values[i_wave_count])
+        x_values = x_values_between_sign_changes(candidate, wave_count)
+        signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values]
         n_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
         assert n_changes == n_sign_changes(*candidate.id.param_values), candidate.id
 
@@ -213,26 +251,48 @@ def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_first_root_
 
 
 # ==================================================================================================
-#  Fourier partial sum of the square wave
+#  Fourier partial sums of the square wave and the sawtooth wave
 # ==================================================================================================
+# Each entry holds a formula's number, the values of its parameters after ``n``, with the level 0, its partial sum
+# computed by mpmath, as a function of an `mpmath.mpf` value ``x`` and the number of terms ``n``, and x-values.
+#
+# The sawtooth wave's x-values lie around integers and around a half-integer. Around a half-integer, the formula
+# computes the sum in 1 of 2 ways, and the test's values of ``n`` use both ways at an even and at an odd ``n``.
+MPMATH_FOURIER_PARTIAL_SUMS = [
+    pytest.param(
+        (2, 12, 7),
+        (0.0,),
+        lambda x, n: (
+            4 / mpmath.pi * mpmath.fsum(mpmath.sin((2 * k + 1) * mpmath.pi * x) / (2 * k + 1) for k in range(n))
+        ),
+        (-0.4, -0.01, 1e-6, 0.03, 0.25, 0.5),
+        id="square_wave",
+    ),
+    pytest.param(
+        (2, 12, 8),
+        (1.0, 0.0, 0.25),
+        lambda x, n: 2 / mpmath.pi * mpmath.fsum(mpmath.sin(2 * mpmath.pi * k * x) / k for k in range(1, n + 1)),
+        (-0.2, -1e-9, 0.01, 0.3, 0.5 - 1e-9, 0.5004, 0.54, 1.0 + 1e-6, 1.2),
+        id="sawtooth_wave",
+    ),
+]
+
+
+@pytest.mark.parametrize("formula_number, params_after_n, mpmath_sum, x_values", MPMATH_FOURIER_PARTIAL_SUMS)
 @pytest.mark.parametrize("n", [1, 7, 64, 1024])
-def test_fourier_partial_sum_agrees_with_mpmath(n):
-    """`SquareWaveFourierPartialSum` agrees with its sum computed by mpmath, to within 1e-13 of the square wave's
-    height."""
+def test_fourier_partial_sum_agrees_with_mpmath(formula_number, params_after_n, mpmath_sum, x_values, n):
+    """At the level 0, the formula agrees with its partial sum computed by mpmath, to within a relative 1e-12."""
     # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number((2, 12, 7)).build_candidate((float(n), 0.0))
+    partial_sum = FormulaRegistry.formula_from_number(formula_number).bind_xc_fun((float(n), *params_after_n))
 
     # --- act / assert -----------------
-    with mpmath.workdps(MPMATH_DIGITS):
-        for x in (-0.4, -0.01, 1e-6, 0.03, 0.25, 0.5):
-            pi_u = mpmath.pi * mpmath.mpf(x)
-            expected = float(
-                4 / mpmath.pi * mpmath.fsum(mpmath.sin((2 * k + 1) * pi_u) / (2 * k + 1) for k in range(n))
-            )
-            assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=1e-13), x
+    for x in x_values:
+        with mpmath.workdps(MPMATH_DIGITS):
+            expected = float(mpmath_sum(mpmath.mpf(x), n))
+        assert partial_sum(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), x
 
 
-def test_fourier_partial_sum_at_level_0_has_1_root():
+def test_fourier_partial_sum_of_the_square_wave_at_level_0_has_1_root():
     """At ``d = 0`` and ``c = 0``, every candidate of `SquareWaveFourierPartialSum` is negative on ``[-1/2, 0)`` and
     positive on ``(0, 1/2]``, at x-values 0.005 apart, so its 1 root lies at 0."""
     # --- arrange ----------------------
@@ -245,6 +305,26 @@ def test_fourier_partial_sum_at_level_0_has_1_root():
     for candidate in candidates:
         assert all(candidate.xc_fun(x, 0.0) > 0.0 for x in x_values), candidate.id
         assert all(candidate.xc_fun(-x, 0.0) < 0.0 for x in x_values), candidate.id
+
+
+def test_fourier_partial_sum_of_the_sawtooth_wave_changes_sign_between_the_floats_next_to_its_triple_root():
+    """At ``d = 0`` and each even ``n`` of the recipes, `SawtoothWaveFourierPartialSum` is positive at the 3 floats
+    below its triple root ``x = 1/2 + c`` and negative at the 3 floats above it, so it is not 0 on a band around it."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 12, 8))
+    n_values = {candidate.id.param_values[0] for candidate in formula.build_all_candidates()}
+    even_n_values = sorted(n for n in n_values if n % 2 == 0)
+
+    # --- act / assert -----------------
+    assert max(even_n_values) == 4096
+    for n in even_n_values:
+        partial_sum = formula.bind_xc_fun((n, 1.0, 0.0, 0.25))
+        for c in (0.0, 0.01):
+            for n_floats in (1, 2, 3):
+                x_below_root = math.nextafter(0.5 + c, -math.inf, steps=n_floats)
+                x_above_root = math.nextafter(0.5 + c, math.inf, steps=n_floats)
+                assert partial_sum(x_below_root, c) > 0.0, (n, c, n_floats)
+                assert partial_sum(x_above_root, c) < 0.0, (n, c, n_floats)
 
 
 # ==================================================================================================

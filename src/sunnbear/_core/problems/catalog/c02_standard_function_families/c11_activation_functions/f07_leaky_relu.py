@@ -102,8 +102,6 @@ class LeakyReLUPresentation(FormulaPresentation, formula=LeakyReLU):
     notes = (
         r"Leaky ReLU, the leaky rectified linear unit, usually has the slope 1 right of the bend and a slope $\alpha$ "
         r"left of it. $f$ is $1 + \param{w}$ times that function, with $\alpha = \frac{1}{1 + \param{w}}$.",
-        r"Plain ReLU, with $\alpha = 0$, is not in the catalog, because it has no isolated root: it is exactly 0 "
-        r"everywhere left of the bend.",
         r"A steeper slope left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{w}$ is positive.",
     )

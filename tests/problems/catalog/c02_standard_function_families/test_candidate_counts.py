@@ -164,8 +164,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   root and an interval inside the support. For the Irwin-Hall CDF, the root must also lie in the lower half of the
 #   support.
 # - `GumbelQuantileFunction` (2.10.3) has 3 subsets, 2 of which share 1 tuple, at ``d1 = d2 = 2^-30``.
-# - An activation function (2.11) other than `LeakyReLU` (2.11.7) has 3 subsets, which share no tuple. Unless the
-#   formula sets its own counts, the subsets hold:
+# - An activation function (2.11) other than `LeakyReLU` (2.11.7), `LogisticSigmoid` (2.11.8) and `ReLU` (2.11.9) has 3
+#   subsets, which share no tuple. Unless the formula sets its own counts, the subsets hold:
 #   - 250 tuples with the root right of the activation's origin;
 #   - 250 with it left of the origin;
 #   - 100 with it at the origin.
@@ -175,6 +175,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   ``a`` underflows to 0.
 # - `PulseWave` (2.12.4) has 81 candidates from the sweep of ``d`` and 76 from the sweep of ``n``, which meet at 1
 #   tuple.
+# - `SawtoothWaveFourierPartialSum` (2.12.8) keeps every tuple of its 2 recipes at the level 0. Of its other recipes, it
+#   keeps the tuples whose function has opposite signs at the 2 bounds: 104 of 130 with a root above the center of 1
+#   climb, 122 of 150 with many climbs, and 51 of 60 on 1 falling line.
 # - `DaubechiesD4ScalingFunction` (2.13.2) and `DaubechiesD4Wavelet` (2.13.3) keep the tuples whose level lies between
 #   the function's values at the 2 bounds:
 #   - the scaling function keeps 52 of the 54 tuples of its recipe for the rise to the peak, and all 130 of its recipe
@@ -187,6 +190,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   its recipe with a level below 0: those whose function lies above the level at the upper bound.
 # - `MorletWavelet` (2.13.6) keeps the tuples with a negative value at the upper bound: 172 of 320 at the level 0, and
 #   189 of 190 above it.
+# - `KaiserWindow` (2.13.8) keeps the tuples whose level lies above the window's value at the upper bound: 129 of 130 on
+#   the flank, 129 of 130 at a low level, and every tuple at the jump.
 # - The recipes of a formula of science, engineering and finance (2.14) have no tuple in common, and the formula keeps
 #   every tuple, with these exceptions:
 #   - `AnnuityValueAgainstTheInterestRate` (2.14.2): 398 of 400, those with the root inside the interval;
@@ -361,6 +366,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 11, 5), 325 + 141 + 100, id="mish"),
     pytest.param((2, 11, 6), 88 + 88 + 63, id="softsign"),
     pytest.param((2, 11, 7), 201, id="leaky_relu"),
+    pytest.param((2, 11, 8), 100 + 110 + 120, id="logistic_sigmoid"),
+    pytest.param((2, 11, 9), 130 + 110, id="relu"),
     pytest.param((2, 12, 1), 151, id="heaviside_step"),
     pytest.param((2, 12, 2), 186, id="floor_function"),
     pytest.param((2, 12, 3), 176, id="sawtooth_wave"),
@@ -368,6 +375,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 12, 5), 84 + 157, id="triangle_wave"),
     pytest.param((2, 12, 6), 81 + 38 + 250 + 150, id="rectified_sine_wave"),
     pytest.param((2, 12, 7), 96 + 137, id="fourier_partial_sum_of_the_square_wave"),
+    pytest.param((2, 12, 8), 110 + 104 + 122 + 51 + 50, id="fourier_partial_sum_of_the_sawtooth_wave"),
     pytest.param((2, 12, 9), 156 + 247 - 2, id="butterworth_filter_gain"),
     pytest.param((2, 12, 10), 176 + 255 - 2 + 29, id="chebyshev_filter_gain"),
     pytest.param((2, 12, 11), 83 + 165 + 800 - 2, id="smoothstep"),
@@ -377,6 +385,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 13, 4), 97 + 117, id="damped_oscillation"),
     pytest.param((2, 13, 5), 75 + 120 + 140 + 109, id="ricker_wavelet"),
     pytest.param((2, 13, 6), 172 + 189, id="morlet_wavelet"),
+    pytest.param((2, 13, 7), 150 + 130 + 130 + 75, id="cosine_sum_window"),
+    pytest.param((2, 13, 8), 129 + 129 + 120, id="kaiser_window"),
     pytest.param((2, 14, 1), 300 + 100, id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
