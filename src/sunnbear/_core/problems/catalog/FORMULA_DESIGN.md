@@ -39,7 +39,7 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
   - where the parameter's effect, such as on the difficulty of the test problems, levels off. This is often the upper end.
 - **A sweep may start at a round value that is not valid,** such as 1 for an exponent that must be greater than 1. The formula's `is_param_tuple_valid` then rejects the parameter tuples with that value.
 - **Closely related formulas give corresponding parameters the same limits,** unless a technical limit or a clear downside prevents it.
-- **The end of a range never hides an assumption.** If a technical limit keeps a parameter from going further, the formula's condition states that limit and its reason, and the range runs to its natural or a round limit. If a range stops because the difficulty levels off, the recipe's docstring says so.
+- **The end of a range never hides an assumption.** If a technical limit keeps a parameter from going further, the formula's condition states that limit and its reason, and the range runs to its natural or a round limit. If a range stops because the difficulty levels off, the recipe's summary says so.
 - **A recipe may give a few test problems that are nearly the same,** because the selection of the benchmark suites picks test problems that differ from each other.
 
 ## Names and texts
