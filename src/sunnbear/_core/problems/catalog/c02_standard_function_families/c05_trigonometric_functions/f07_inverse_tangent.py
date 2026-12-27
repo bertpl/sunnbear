@@ -41,7 +41,7 @@ class InverseTangent(Formula):
         - NIST Digital Library of Mathematical Functions, §4.23, for the definition. https://dlmf.nist.gov/4.23
     """
 
-    number = (2, 5, 6)
+    number = (2, 5, 7)
     name = "Inverse tangent"
     stable_id = "vpu4od2z"
     param_names = ("b", "d")

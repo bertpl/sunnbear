@@ -59,7 +59,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
           modulus ``k`` is ``sqrt(m)``. https://dlmf.nist.gov/19.2
     """
 
-    number = (2, 7, 7, 3)
+    number = (2, 7, 9, 3)
     name = "Complete elliptic integral of the 1st kind"
     stable_id = "og14r4e6"
     param_names = ("d", "d2", "a")

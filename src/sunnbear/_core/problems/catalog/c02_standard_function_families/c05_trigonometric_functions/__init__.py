@@ -30,8 +30,8 @@ from . import (
     f02_cosine,
     f03_tangent_between_its_poles,
     f04_tangent_across_its_poles,
-    f05_inverse_sine,
-    f06_inverse_tangent,
+    f06_inverse_sine,
+    f07_inverse_tangent,
 )
 
 

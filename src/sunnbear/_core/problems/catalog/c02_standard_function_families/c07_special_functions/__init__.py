@@ -77,10 +77,10 @@ from . import (
     c04_error_function_and_related_functions,
     c05_airy_functions,
     c06_bessel_functions,
-    c07_elliptic_integrals,
-    c08_theta_functions,
-    c09_jacobi_elliptic_functions,
-    c10_zeta_and_related_functions,
+    c09_elliptic_integrals,
+    c10_theta_functions,
+    c11_jacobi_elliptic_functions,
+    c13_zeta_and_related_functions,
 )
 
 

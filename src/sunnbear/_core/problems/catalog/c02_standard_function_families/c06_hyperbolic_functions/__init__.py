@@ -32,9 +32,9 @@ from . import (
     f02_hyperbolic_cosine,
     f03_hyperbolic_tangent,
     f04_hyperbolic_cotangent,
-    f05_inverse_hyperbolic_sine,
-    f06_inverse_hyperbolic_cosine,
-    f07_inverse_hyperbolic_tangent,
+    f07_inverse_hyperbolic_sine,
+    f08_inverse_hyperbolic_cosine,
+    f09_inverse_hyperbolic_tangent,
 )
 
 

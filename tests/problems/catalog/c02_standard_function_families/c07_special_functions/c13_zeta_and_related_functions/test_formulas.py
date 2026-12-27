@@ -6,7 +6,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-_FORMULA_NUMBER = (2, 7, 10, 1)
+_FORMULA_NUMBER = (2, 7, 13, 1)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -15,8 +15,8 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 @pytest.mark.parametrize(
     "formula_number, root_at_c_0_fun",
     [
-        pytest.param((2, 7, 10, 1), lambda r, *_: r, id="riemann_zeta_function"),
-        pytest.param((2, 7, 10, 2), lambda *_: 0.0, id="polylogarithm"),
+        pytest.param((2, 7, 13, 1), lambda r, *_: r, id="riemann_zeta_function"),
+        pytest.param((2, 7, 13, 2), lambda *_: 0.0, id="polylogarithm"),
     ],
 )
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])

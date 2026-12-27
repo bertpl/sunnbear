@@ -43,7 +43,7 @@ class Polylogarithm(Formula):
         - NIST Digital Library of Mathematical Functions, §25.12(ii). https://dlmf.nist.gov/25.12
     """
 
-    number = (2, 7, 10, 2)
+    number = (2, 7, 13, 2)
     name = "Polylogarithm"
     stable_id = "u1c7puye"
     param_names = ("s", "d1", "d2")

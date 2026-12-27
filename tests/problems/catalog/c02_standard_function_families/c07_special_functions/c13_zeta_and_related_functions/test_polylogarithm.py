@@ -6,7 +6,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-_FORMULA_NUMBER = (2, 7, 10, 2)
+_FORMULA_NUMBER = (2, 7, 13, 2)
 
 
 @pytest.mark.parametrize("c", [-0.25, 0.0, 0.25])

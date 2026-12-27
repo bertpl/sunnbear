@@ -42,7 +42,7 @@ class ButterworthFilterGain(Formula):
     ``c`` shifts x, so the root at ``c = 0`` moves by ``c``.
     """
 
-    number = (2, 12, 8)
+    number = (2, 12, 9)
     name = "Butterworth filter gain"
     stable_id = "vcfppi53"
     param_names = ("n", "d")

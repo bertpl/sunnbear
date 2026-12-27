@@ -34,7 +34,7 @@ class InverseSine(Formula):
         - NIST Digital Library of Mathematical Functions, §4.23, for the definition. https://dlmf.nist.gov/4.23
     """
 
-    number = (2, 5, 5)
+    number = (2, 5, 6)
     name = "Inverse sine"
     stable_id = "ni2mffaf"
     param_names = ("d",)

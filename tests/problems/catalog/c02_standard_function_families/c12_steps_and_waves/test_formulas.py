@@ -253,8 +253,8 @@ def test_fourier_partial_sum_at_level_0_has_1_root():
 # Each entry holds a formula's number and its gain computed by mpmath, as a function of an `mpmath.mpf` value ``u``
 # and the order ``n``.
 MPMATH_GAINS = [
-    pytest.param((2, 12, 8), lambda u, n: 1 / mpmath.sqrt(1 + u ** (2 * n)), id="butterworth_filter_gain"),
-    pytest.param((2, 12, 9), lambda u, n: 1 / mpmath.sqrt(1 + mpmath.chebyt(n, u) ** 2), id="chebyshev_filter_gain"),
+    pytest.param((2, 12, 9), lambda u, n: 1 / mpmath.sqrt(1 + u ** (2 * n)), id="butterworth_filter_gain"),
+    pytest.param((2, 12, 10), lambda u, n: 1 / mpmath.sqrt(1 + mpmath.chebyt(n, u) ** 2), id="chebyshev_filter_gain"),
 ]
 
 
@@ -273,7 +273,7 @@ def test_filter_gain_agrees_with_mpmath(formula_number, mpmath_gain, n):
         assert gain(u, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), u
 
 
-@pytest.mark.parametrize("formula_number", [(2, 12, 8), (2, 12, 9)])
+@pytest.mark.parametrize("formula_number", [(2, 12, 9), (2, 12, 10)])
 def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formula_number):
     """At the highest order among its candidates, the filter gain is exactly ``-d`` at the upper bound, where
     ``u^(2*n)`` or ``T_n(u)`` overflows in float64."""
@@ -301,7 +301,7 @@ def test_smoothstep_agrees_with_mpmath():
     is compared with an absolute tolerance of 1e-300.
     """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 12, 10))
+    formula = FormulaRegistry.formula_from_number((2, 12, 11))
     orders = sorted({candidate.id.param_values[0] for candidate in formula.build_all_candidates()})
 
     # --- act / assert -----------------
@@ -320,7 +320,7 @@ def test_smoothstep_is_symmetric_about_its_middle(n):
     """``S_n(1 - t) = 1 - S_n(t)`` to within 1e-12 at each order of the parametrization, so the sum of the Bernstein
     form keeps its precision at a high order."""
     # --- arrange ----------------------
-    smoothstep_n = FormulaRegistry.formula_from_number((2, 12, 10)).bind_xc_fun((float(n), 4.0, 0.0))
+    smoothstep_n = FormulaRegistry.formula_from_number((2, 12, 11)).bind_xc_fun((float(n), 4.0, 0.0))
 
     # --- act / assert -----------------
     for t in (0.01, 0.2, 0.45, 0.49):

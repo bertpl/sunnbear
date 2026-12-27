@@ -45,7 +45,7 @@ def test_inverse_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_its_r
     """At ``d = 1``, `InverseTangent` is 0 at its root ``x = c`` and has the sign of ``x - c`` at the floats next to
     the root."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 6))
+    formula = FormulaRegistry.formula_from_number((2, 5, 7))
     candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 1.0]
 
     # --- act / assert -----------------
@@ -64,7 +64,7 @@ def test_inverse_tangent_keeps_full_precision_at_every_d():
     whatever its size, which next to a root at ``d = 2^-30`` is about 1e-7 of ``d``.
     """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 6))
+    formula = FormulaRegistry.formula_from_number((2, 5, 7))
     # 1 candidate per level: at c = 0 the function does not depend on b
     candidates = list(
         {candidate.id.param_values[1]: candidate for candidate in formula.build_all_candidates()}.values()
