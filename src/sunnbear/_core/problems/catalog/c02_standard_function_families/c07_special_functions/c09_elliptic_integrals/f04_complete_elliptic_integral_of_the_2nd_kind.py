@@ -19,12 +19,10 @@ from sunnbear._core.utils.math_functions import complete_elliptic_integral_secon
 
 from .helpers import (
     COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
+    E_AT_ONE_HALF,
     POSITION_IN_DOMAIN_UP_TO_1_LATEX,
     complementary_parameter_and_offset,
 )
-
-# This is E(1/2), the value of the integral at the root for d = 1/2.
-_E_AT_ONE_HALF = math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / (8.0 * math.sqrt(math.pi))
 
 
 class CompleteEllipticIntegralOfTheSecondKind(Formula):
@@ -107,18 +105,18 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
         FormulaTestCase.value(params={"d": 0.5, "a": -2.0}, x=0.75, c=0.25, expected=0.0),
         FormulaTestCase.value(params={"d": 0.5, "a": -2.0}, x=0.25, c=-0.25, expected=0.0),
         # E(1) = 1, at the end of the domain
-        FormulaTestCase.value(params={"d": 0.5, "a": -2.0}, x=1.0, c=0.0, expected=1.0 - _E_AT_ONE_HALF, rtol=1e-14),
+        FormulaTestCase.value(params={"d": 0.5, "a": -2.0}, x=1.0, c=0.0, expected=1.0 - E_AT_ONE_HALF, rtol=1e-14),
         # E(0) = pi/2
         FormulaTestCase.value(
-            params={"d": 0.5, "a": -2.0}, x=0.0, c=0.0, expected=0.5 * math.pi - _E_AT_ONE_HALF, rtol=1e-14
+            params={"d": 0.5, "a": -2.0}, x=0.0, c=0.0, expected=0.5 * math.pi - E_AT_ONE_HALF, rtol=1e-14
         ),
         # c = 1/4 shifts x, so x = 1/4 is u = 0
         FormulaTestCase.value(
-            params={"d": 0.5, "a": -2.0}, x=0.25, c=0.25, expected=0.5 * math.pi - _E_AT_ONE_HALF, rtol=1e-14
+            params={"d": 0.5, "a": -2.0}, x=0.25, c=0.25, expected=0.5 * math.pi - E_AT_ONE_HALF, rtol=1e-14
         ),
         # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is u = 0
         FormulaTestCase.value(
-            params={"d": 0.5, "a": -2.0}, x=-1.0, c=-0.5, expected=0.5 * math.pi - _E_AT_ONE_HALF, rtol=1e-14
+            params={"d": 0.5, "a": -2.0}, x=-1.0, c=-0.5, expected=0.5 * math.pi - E_AT_ONE_HALF, rtol=1e-14
         ),
         FormulaTestCase.invalid(params={"d": 0.0, "a": 0.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"d": 0.5, "a": 0.5}),  # the root on the lower bound

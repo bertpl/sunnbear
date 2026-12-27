@@ -21,8 +21,8 @@ _HIGHEST_Q = 0.99
 _HIGHEST_N_PERIODS = 2.0**36
 
 
-class JacobiThetaFunction(Formula):
-    """`JacobiThetaFunction` is ``theta_1(x - c, q)`` on ``[-d1, 2*n*pi + d2]``.
+class JacobiThetaFunction1(Formula):
+    """`JacobiThetaFunction1` is ``theta_1(x - c, q)`` on ``[-d1, 2*n*pi + d2]``.
 
     ``theta_1(x, q) = 2*q^(1/4)*(sin(x) - q^2*sin(3*x) + q^6*sin(5*x) - ...)`` has the period ``2*pi``, and its zeros
     are the multiples of ``pi``.
@@ -44,7 +44,7 @@ class JacobiThetaFunction(Formula):
     """
 
     number = (2, 7, 10, 1)
-    name = "Jacobi theta function"
+    name = "Jacobi theta function 1"
     stable_id = "ljkw7174"
     param_names = ("q", "n", "d1", "d2")
 
@@ -156,8 +156,8 @@ class JacobiThetaFunction(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class JacobiThetaFunctionPresentation(FormulaPresentation, formula=JacobiThetaFunction):
-    """This class declares what a reader sees of `JacobiThetaFunction`."""
+class JacobiThetaFunction1Presentation(FormulaPresentation, formula=JacobiThetaFunction1):
+    """This class declares what a reader sees of `JacobiThetaFunction1`."""
 
     param_presentations = (
         ParamPresentation("q", latex_symbol="q", meaning="The nome. The closer to 1, the narrower the peaks."),

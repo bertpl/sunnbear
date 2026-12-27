@@ -121,6 +121,19 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.9.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.9.4) keep the
 #   tuples whose interval holds the root: the 1st keeps 155 of 190, 106 of 130 and 180 of 230, the 2nd 57 of 58 and
 #   110 of 175.
+#   So does `CompleteEllipticIntegralOfTheThirdKind` (2.7.9.6): it keeps 91 of 110, 109 of 130 and 100 of 130.
+# - `JacobiThetaFunction3` (2.7.10.2) keeps the tuples whose function lies below the level at the upper bound, and falls
+#   far enough below it between 2 peaks for a solver to square its values: 45 of 45, 87 of 110, 102 of 170, 82 of 90 and
+#   128 of 180.
+# - `JacobiEllipticFunctionDn` (2.7.11.3) keeps the tuples whose first root lies left of the lowest point, and whose
+#   function lies below the level at the upper bound: 90 of 90, 158 of 170, 100 of 100 and 106 of 110.
+# - `WeierstrassEllipticFunction` (2.7.12.1) keeps the tuples whose first root lies right of the lower bound, whose
+#   function lies below the level at the upper bound, and falls far enough below it between 2 poles for a solver to
+#   square its values: 63 of 80, 49 of 70, 132 of 300, 84 of 90 and 113 of 370.
+# - `WeierstrassZetaFunction` (2.7.12.2) keeps the tuples whose function is positive at the lower bound and negative at
+#   the upper bound: 91 of 100, 61 of 120 and 136 of 240.
+# - `WeierstrassSigmaFunction` (2.7.12.3) keeps the tuples whose waves don't differ too much in height for a solver to
+#   divide 2 function values: 40 of 40, 114 of 200, 85 of 130 and 90 of 170.
 # - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
 #   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
 #   it, and 45 on the approach of zeta to its limit 1.
@@ -304,8 +317,16 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 9, 2), 188 + 40 + 138 + 70, id="incomplete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 9, 3), 155 + 106 + 180, id="complete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 9, 4), 57 + 110, id="complete_elliptic_integral_of_the_2nd_kind"),
-    pytest.param((2, 7, 10, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
+    pytest.param((2, 7, 9, 5), 100 + 40 + 120 + 80 + 70, id="incomplete_elliptic_integral_of_the_3rd_kind"),
+    pytest.param((2, 7, 9, 6), 91 + 109 + 100, id="complete_elliptic_integral_of_the_3rd_kind"),
+    pytest.param((2, 7, 10, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function_1"),
+    pytest.param((2, 7, 10, 2), 45 + 87 + 102 + 82 + 128, id="jacobi_theta_function_3"),
     pytest.param((2, 7, 11, 1), 90 + 70 + 90 + 90, id="jacobi_elliptic_function_sn"),
+    pytest.param((2, 7, 11, 2), 80 + 110 + 70 + 90, id="jacobi_elliptic_function_cn"),
+    pytest.param((2, 7, 11, 3), 90 + 158 + 100 + 106, id="jacobi_elliptic_function_dn"),
+    pytest.param((2, 7, 12, 1), 63 + 49 + 132 + 84 + 113, id="weierstrass_elliptic_function"),
+    pytest.param((2, 7, 12, 2), 91 + 61 + 136, id="weierstrass_zeta_function"),
+    pytest.param((2, 7, 12, 3), 40 + 114 + 85 + 90, id="weierstrass_sigma_function"),
     pytest.param((2, 7, 13, 1), 108 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
     pytest.param((2, 7, 13, 2), 200 + 170, id="polylogarithm"),
     pytest.param((2, 7, 13, 3), 170 + 170, id="clausen_function"),

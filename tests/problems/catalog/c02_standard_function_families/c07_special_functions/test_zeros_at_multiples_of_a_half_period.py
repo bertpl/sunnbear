@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 @pytest.mark.parametrize(
     "formula_number, half_period_function, smallest_distance",
     [
-        pytest.param((2, 7, 10, 1), lambda q: mpmath.pi, 1e-6, id="jacobi_theta_function"),
+        pytest.param((2, 7, 10, 1), lambda q: mpmath.pi, 1e-6, id="jacobi_theta_function_1"),
         pytest.param(
             (2, 7, 11, 1),
             lambda m1: mpmath.pi / mpmath.agm(1, mpmath.sqrt(m1)),

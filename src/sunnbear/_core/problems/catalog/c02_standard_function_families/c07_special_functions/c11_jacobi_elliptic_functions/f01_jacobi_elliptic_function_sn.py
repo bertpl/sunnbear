@@ -12,10 +12,9 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import jacobi_sn, jacobi_sn_quarter_period
+from sunnbear._core.utils.math_functions import jacobi_quarter_period, jacobi_sn
 
-# This is K(1/2), the quarter period for m1 = 1/2.
-_QUARTER_PERIOD_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
+from .helpers import INCOMPLETE_INTEGRAL_DEFINITION, INCOMPLETE_INTEGRAL_NOTE, QUARTER_PERIOD_AT_ONE_HALF
 
 
 class JacobiEllipticFunctionSn(Formula):
@@ -54,7 +53,7 @@ class JacobiEllipticFunctionSn(Formula):
 
     def interval_bounds(self, m1: float, n: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[-d1*K, (4*n + d2)*K]``."""
-        quarter_period = jacobi_sn_quarter_period(m1)
+        quarter_period = jacobi_quarter_period(m1)
         return (-d1 * quarter_period, (4.0 * n + d2) * quarter_period)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
@@ -125,7 +124,7 @@ class JacobiEllipticFunctionSn(Formula):
         # sn(K) = 1, on a crest
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
-            x=_QUARTER_PERIOD_AT_ONE_HALF,
+            x=QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=1.0,
             rtol=1e-15,
@@ -133,7 +132,7 @@ class JacobiEllipticFunctionSn(Formula):
         # sn(K/2) = 1/sqrt(1 + sqrt(m1))
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
-            x=0.5 * _QUARTER_PERIOD_AT_ONE_HALF,
+            x=0.5 * QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=1.0 / math.sqrt(1.0 + math.sqrt(0.5)),
             rtol=1e-14,
@@ -148,7 +147,7 @@ class JacobiEllipticFunctionSn(Formula):
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 2.0}),
         FormulaTestCase.interval_bounds(
             params={"m1": 0.5, "n": 2.0, "d1": 1.0, "d2": 0.5},
-            expected=(-_QUARTER_PERIOD_AT_ONE_HALF, 8.5 * _QUARTER_PERIOD_AT_ONE_HALF),
+            expected=(-QUARTER_PERIOD_AT_ONE_HALF, 8.5 * QUARTER_PERIOD_AT_ONE_HALF),
         ),
     )
 
@@ -180,7 +179,7 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         ),
     )
     definitions = (
-        (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
+        INCOMPLETE_INTEGRAL_DEFINITION,
         (r"\fn{\mathrm{sn}}(\x)", r"\sin(\fn{F}^{-1}(\x))"),
     )
     expression = r"\fn{\mathrm{sn}}(\x - \c)"
@@ -191,8 +190,7 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         "interval holds from 1 to very many roots."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, and "
-        r"$\fn{F}^{-1}$ is its inverse function.",
+        INCOMPLETE_INTEGRAL_NOTE,
         r"$K = \fn{F}\left(\frac{\pi}{2}\right)$ is the quarter period. The zeros of $\fn{\mathrm{sn}}$ are the even "
         r"multiples of $K$, and its crests lie at the odd multiples.",
         every_root_moves_by_c_note(),

@@ -17,7 +17,8 @@ The most common form is ``F(x - c) - F(r)``, with ``F`` the special function at 
 - the interval holds, ends at or lies next to a zero, an extremum, a steep step or a flat point of ``F``, lies next to a
   singularity such as a pole, or lies where ``F`` approaches a limit or grows exponentially; the formula's parameters
   place the interval there;
-- ``c`` shifts x, so the root lies at ``x = r + c``;
+- ``c`` shifts x, so the root lies at ``x = r + c``; if ``F`` is periodic, the interval can hold further roots, where
+  ``F`` has the value ``F(r)`` again;
 - the formula computes ``offset = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps
   ``offset`` nonzero on every float of x next to the root, and computes ``F(r + offset) - F(r)``; where the root is a
   zero of ``F`` that a table holds as a float64, ``F(r)`` is 0, and the formula computes ``F(r + offset)`` alone, as the
@@ -27,9 +28,10 @@ Next to the root, ``F(r + offset) - F(r)`` keeps its relative accuracy in 2 ways
 
 - where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
   `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
-- where ``F(r)`` is close to an extremum or a limit of ``F``, and for the elliptic integrals, ``li`` and the modified
-  Bessel functions, the formula subtracts the 2 values of ``F`` in a form that does not cancel; each formula's docstring
-  gives that form, or names the function that computes the difference.
+- where ``F(r)`` is close to an extremum or a limit of ``F``, and for the elliptic integrals, ``li``, the modified
+  Bessel functions, the 3rd Jacobi theta function, the Jacobi elliptic function dn and the Weierstrass elliptic
+  function, the formula subtracts the 2 values of ``F`` in a form that does not cancel; each formula's docstring gives
+  that form, or names the function that computes the difference.
 
 The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
@@ -44,9 +46,9 @@ no level either, and its interval can hold many of the zeros of ``Ci``.
 
 These formulas shift x, and their level is not set by a root ``r``:
 
-- the formulas of the digamma function, the Barnes G function, the Jacobi theta function, the Jacobi elliptic function
-  sn and the Clausen function subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its
-  function, and its interval can hold many of them;
+- the formulas of the digamma function, the Barnes G function, the 1st Jacobi theta function, the Jacobi elliptic
+  functions sn and cn, the Weierstrass zeta and sigma functions and the Clausen function subtract no level, so that the
+  roots of each formula at ``c = 0`` are the zeros of its function, and its interval can hold many of them;
 - the formulas of the reciprocal gamma function, the Dirichlet kernel, the Fejér kernel and the Hardy Z function
   subtract a level that is a parameter of the formula, and their intervals can hold many roots;
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
@@ -71,7 +73,9 @@ Other formulas shift x, or stretch it about a point that stays in place:
 - the formula of the Hurwitz zeta function stretches x about its pole at 1, so that the pole never moves into the
   interval;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
-  that this end never moves into the interval.
+  that this end never moves into the interval;
+- the formula of the Weierstrass elliptic function stretches x about its pole at 0 where the interval holds no pole, so
+  that this pole never moves into the interval.
 
 The formula of the polylogarithm subtracts no level, because its root is the zero of the polylogarithm at 0.
 
@@ -91,6 +95,7 @@ from . import (
     c09_elliptic_integrals,
     c10_theta_functions,
     c11_jacobi_elliptic_functions,
+    c12_weierstrass_elliptic_functions,
     c13_zeta_and_related_functions,
 )
 

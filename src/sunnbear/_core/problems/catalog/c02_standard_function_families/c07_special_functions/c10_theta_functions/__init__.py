@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_jacobi_theta_function
+from . import f01_jacobi_theta_function_1, f02_jacobi_theta_function_3
 
 
 class ThetaFunctions(FormulaCategory):
@@ -11,7 +11,8 @@ class ThetaFunctions(FormulaCategory):
     number = (2, 7, 10)
     name = "Theta functions"
     description = (
-        r"The 1st Jacobi theta function, a periodic function with a parameter from 0 to 1, the nome, that sets its "
-        r"form: close to a sine for a small nome, and a row of narrow peaks, alternately up and down, for a nome close "
-        r"to 1."
+        "Jacobi theta functions, which are periodic, with a parameter from 0 to 1, the nome, that sets their form. "
+        "The 1st is close to a sine for a small nome, and a row of narrow peaks, alternately up and down, for a nome "
+        "close to 1. The 3rd is always positive: close to a cosine around the value 1 for a small nome, and a row of "
+        "narrow peaks that all point up for a nome close to 1."
     )
