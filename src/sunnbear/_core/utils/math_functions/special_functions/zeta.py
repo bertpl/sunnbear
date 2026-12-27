@@ -15,10 +15,9 @@
 
 `riemann_zeta_difference` computes ``zeta(r + offset) - zeta(r)`` without cancellation next to ``offset = 0``:
 
-- **above -2,** with ``s = r + offset``, the value at ``r`` of each term of the Euler-Maclaurin sum ``1 + 2^-s + ... +
-  10^-s`` and of its remainder is subtracted from its value at ``s`` in a form whose value is proportional to
-  ``offset``, such as ``n^-(r + offset) - n^-r = n^-r*expm1(-offset*ln(n))``; so the difference keeps its relative
-  accuracy, also on the near-flat approach of ``zeta`` to 1 for a large ``x``;
+- **above -2,** it calls `hurwitz_zeta_difference` with ``q = 1``, where the Hurwitz zeta function is the Riemann zeta
+  function; that function subtracts the 2 values term by term in their Euler-Maclaurin sum, so the difference keeps its
+  relative accuracy, also on the near-flat approach of ``zeta`` to 1 for a large ``x``;
 - **from -2 down,** where the terms of the sum would cancel, `riemann_zeta_difference` subtracts the 2 values of
   `riemann_zeta`, with ``sin(pi*(r + offset)/2)`` computed from ``r + offset`` held without rounding as a double-double;
   at a trivial zero ``r``, ``zeta(r)`` is 0, so the difference keeps the relative accuracy of `riemann_zeta`.
@@ -45,7 +44,7 @@ import numba
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sin_pi, two_sum
 
 from .gamma import approximate_digamma, gamma_function
-from .gamma.bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
+from .hurwitz_zeta import BERNOULLI_TERM_FACTORS, hurwitz_zeta_difference
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial, evaluate_polynomial_in_ascending_powers
 
 _UNIT_ROUNDOFF = 2.0**-53
@@ -56,17 +55,16 @@ _HALF_LN_TWO_PI = 0.5 * _LN_TWO_PI
 _TWO_PI_RELATIVE_ERROR = -3.8981718325193755e-17
 _SQRT_PI = 1.772453850905516
 
-# Below `_EULER_MACLAURIN_MIN_S`, the terms of the Euler-Maclaurin sum would cancel, so `riemann_zeta_difference` uses
-# that sum only above it.
+# Below this value, the terms of the Euler-Maclaurin sum would cancel, so `riemann_zeta_difference` uses that sum only
+# above it.
 _EULER_MACLAURIN_MIN_S = -2.0
-# The Euler-Maclaurin sum adds the terms n^-s for n up to `_EULER_MACLAURIN_N - 1`, and expands the rest at
-# w = `_EULER_MACLAURIN_N`: w^(1 - s)/(s - 1) + w^-s/2 + sum over j of B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with
-# (s)_m = s*(s + 1)*...*(s + m - 1). Its 12 terms, j from 1 to 12, leave a remainder below 1e-20 of zeta(s) - 1 for s
-# from -2 on.
+# `_zeta_minus_one_by_euler_maclaurin` adds the terms n^-s for n from 2 to `_EULER_MACLAURIN_N - 1`, and expands the
+# rest of the sum at w = `_EULER_MACLAURIN_N`: w^(1 - s)/(s - 1) + w^-s/2 + sum over j of
+# B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with (s)_m = s*(s + 1)*...*(s + m - 1).
+#
+# `BERNOULLI_TERM_FACTORS` holds the factors B_2j/(2j)!. For s > 1, the sum leaves a remainder below 1e-20 of
+# zeta(s) - 1.
 _EULER_MACLAURIN_N = 11
-_BERNOULLI_TERM_FACTORS = tuple(
-    float(b / math.factorial(2 * k)) for k, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
-)
 
 # fmt: off
 # The tuples below hold the coefficients of Boost.Math's rational approximations of zeta for 53 bits, from the
@@ -148,39 +146,20 @@ def riemann_zeta(x: float) -> float:
     The result is exactly 0 at the trivial zeros -2, -4, -6, ..., and infinite below about -260, where ``zeta(x)``
     overflows float64.
     """
-    return _riemann_zeta_of_double_double(DoubleDouble(x, 0.0))
+    return riemann_zeta_of_double_double(DoubleDouble(x, 0.0))
 
 
 @numba.njit
-def riemann_zeta_difference(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset) - zeta(r)`` with full precision, also next to ``offset = 0``.
+def riemann_zeta_of_double_double(x: DoubleDouble) -> float:
+    """Return ``zeta(x)`` for the double-double `x`, within 8 ulps except next to the pole.
 
-    Where ``r`` and ``r + offset`` lie above -2, the difference keeps its relative accuracy:
+    The function has the ranges of `riemann_zeta`. The ranges use ``x.hi``, because ``x.lo`` changes their results by
+    less than the results' own rounding error. There are 2 exceptions:
 
-    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + offset)`` and ``zeta(r)`` are close to 1;
-    - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
-
-    Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
-    ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
-
-    The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
-    """
-    if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
-        return _zeta_difference_by_euler_maclaurin(offset, r)
-    else:
-        return _riemann_zeta_of_double_double(two_sum(r, offset)) - riemann_zeta(r)
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-@numba.njit
-def _riemann_zeta_of_double_double(x: DoubleDouble) -> float:
-    """Return ``zeta(x)`` for the double-double `x`, in the ranges of `riemann_zeta`.
-
-    The ranges use ``x.hi``, because ``x.lo`` changes their results by less than the results' own rounding error. The
-    exception is the reflection formula, below -1e-8, which uses ``x.lo`` in ``sin(pi*x/2)``, the factor that is 0 at
-    each trivial zero, and in the rounding error of ``1 - x``.
+    - next to the pole at 1, the result is ``zeta(x.hi)``, which can differ from ``zeta(x)`` by far more than 8 ulps,
+      and is infinite where ``x.hi`` is 1;
+    - the reflection formula, below -1e-8, uses ``x.lo`` in ``sin(pi*x/2)``, the factor that is 0 at each trivial zero,
+      and in the rounding error of ``1 - x``.
     """
     if math.isnan(x.hi):
         return x.hi
@@ -198,6 +177,30 @@ def _riemann_zeta_of_double_double(x: DoubleDouble) -> float:
         return 1.0 + _zeta_minus_one_by_cephes_approximation_and_sums(x.hi)
 
 
+@numba.njit
+def riemann_zeta_difference(offset: float, r: float) -> float:
+    """Return ``zeta(r + offset) - zeta(r)`` with full precision, also next to ``offset = 0``.
+
+    Where ``r`` and ``r + offset`` lie above -2, the difference keeps its relative accuracy:
+
+    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + offset)`` and ``zeta(r)`` are close to 1;
+    - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
+
+    Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
+    ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
+
+    The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
+    """
+    if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
+        r_minus_one = r - 1.0
+        return hurwitz_zeta_difference(r_minus_one + offset, offset, r_minus_one, q=1.0)
+    else:
+        return riemann_zeta_of_double_double(two_sum(r, offset)) - riemann_zeta(r)
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
 @numba.njit
 def _zeta_by_boost_approximations(s: float, one_minus_s: float) -> float:
     """Return ``zeta(s)`` for ``s >= 0``, from Boost.Math's rational approximations for 53 bits.
@@ -258,7 +261,7 @@ def _zeta_minus_one_by_euler_maclaurin(s: float) -> float:
     bernoulli_sum = 0.0
     rising_factorial = s
     power = w_power / w
-    for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
+    for j, factor in enumerate(BERNOULLI_TERM_FACTORS):
         term = factor * rising_factorial * power
         bernoulli_sum += term
         if abs(term) < _UNIT_ROUNDOFF * 1e-3 * w_power:
@@ -350,58 +353,3 @@ def _zeta_by_reflection(x: DoubleDouble) -> float:
             return result * (gamma_function(half_y_plus_half.hi) * half_y_plus_half_correction * power_at_half_y)
         else:
             return sine * math.inf
-
-
-@numba.njit
-def _zeta_difference_by_euler_maclaurin(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset) - zeta(r)`` from the Euler-Maclaurin sum, for ``r`` and ``r + offset`` from -2 on.
-
-    With ``s = r + offset`` and ``w = 11``, the same term of ``zeta(r)`` is subtracted from each term of ``zeta(s)`` in
-    a form proportional to ``offset``, so that no subtraction cancels next to ``offset = 0``:
-
-    - ``n^-s - n^-r = n^-r*expm1(-offset*ln(n))``, for ``n`` from 2 to 10, and ``w^-s/2 - w^-r/2`` likewise;
-    - ``w^(1 - s)/(s - 1) - w^(1 - r)/(r - 1) = w^(1 - r)*((r - 1)*expm1(-offset*ln(w)) - offset)/((r - 1)*(s - 1))``,
-      which holds the pole at 1;
-    - ``(s)_m*w^-s - (r)_m*w^-r = w^-r*((s)_m*expm1(-offset*ln(w)) + ((s)_m - (r)_m))``, for each Bernoulli term, with
-      ``(s)_m - (r)_m`` from the recurrence ``(s)_(m+1) - (r)_(m+1) = ((s)_m - (r)_m)*(s + m) + (r)_m*offset``; where
-      ``w^-offset`` lies outside ``(1/2, 3/2)``, the 2 terms differ by enough to be subtracted as they are.
-
-    For ``r`` from 1 on, every term has the sign of ``-offset``, so the sum does not cancel. Below 1, it cancels by less
-    than a factor of 2 for ``r`` from 0 on, and by up to a factor of about 500 at ``r = -2``.
-    """
-    s = r + offset
-    r_minus_one = r - 1.0
-    s_minus_one = r_minus_one + offset
-    if r_minus_one == 0.0:
-        return -math.inf
-    elif s_minus_one == 0.0:
-        return math.inf
-    else:
-        w = float(_EULER_MACLAURIN_N)
-        # --- the terms n^-s - n^-r --------------
-        total = 0.0
-        for n in range(_EULER_MACLAURIN_N - 1, 1, -1):
-            total += math.pow(float(n), -r) * math.expm1(-offset * math.log(float(n)))
-        # --- the expansion at w -----------------
-        w_power = math.pow(w, -r)
-        w_power_relative_change = math.expm1(-offset * math.log(w))
-        total += w * w_power * (r_minus_one * w_power_relative_change - offset) / (r_minus_one * s_minus_one)
-        total += 0.5 * w_power * w_power_relative_change
-        rising_factorial_r = r
-        rising_factorial_s = s
-        rising_factorial_difference = offset
-        power = w_power / w
-        # Where w^-offset is far from 1, (s)_m*w_power_relative_change and (s)_m - (r)_m nearly cancel, while
-        # (s)_m*w^-offset and (r)_m do not.
-        is_w_power_relative_change_small = abs(w_power_relative_change) < 0.5
-        for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
-            if is_w_power_relative_change_small:
-                total += factor * power * (rising_factorial_s * w_power_relative_change + rising_factorial_difference)
-            else:
-                total += factor * power * (rising_factorial_s * (w_power_relative_change + 1.0) - rising_factorial_r)
-            for m in (2.0 * j + 1.0, 2.0 * j + 2.0):
-                rising_factorial_difference = rising_factorial_difference * (s + m) + rising_factorial_r * offset
-                rising_factorial_r *= r + m
-                rising_factorial_s *= s + m
-            power /= w * w
-        return total

@@ -1,8 +1,11 @@
 """This category holds the special functions of mathematical physics and analysis, 1 subcategory per kind of function.
 
 The special functions are those that the NIST Digital Library of Mathematical Functions (DLMF,
-https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and some that it does not list: the
-sinc function with its related kernels, and Hadamard's gamma function, which belongs with the gamma function.
+https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and some that it does not list:
+
+- the sinc function with its related kernels;
+- Hadamard's gamma function, which belongs with the gamma function;
+- the Dirichlet eta function, which belongs with the zeta function.
 
 Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are in the order of those chapters. The
 exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no
@@ -44,8 +47,8 @@ These formulas shift x, and their level is not set by a root ``r``:
 - the formulas of the digamma function, the Barnes G function, the Jacobi theta function, the Jacobi elliptic function
   sn and the Clausen function subtract no level, so that the roots of each formula at ``c = 0`` are the zeros of its
   function, and its interval can hold many of them;
-- the formulas of the reciprocal gamma function and the Dirichlet kernel subtract a level that is a parameter of the
-  formula and can be 0, and their intervals can hold many roots;
+- the formulas of the reciprocal gamma function, the Dirichlet kernel and the Hardy Z function subtract a level that is
+  a parameter of the formula and can be 0, and their intervals can hold many roots;
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
@@ -63,6 +66,8 @@ Other formulas shift x, or stretch it about a point that stays in place:
   interval, so that the function does not overflow there;
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
+- the formula of the Hurwitz zeta function stretches x about its pole at 1, so that the pole never moves into the
+  interval;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
   that this end never moves into the interval.
 
