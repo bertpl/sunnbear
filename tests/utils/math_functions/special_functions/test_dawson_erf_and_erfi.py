@@ -4,8 +4,14 @@ import random
 import mpmath
 import pytest
 
-from sunnbear._core.utils.math_functions import dawson_function, dawson_function_difference, erfi, erfi_difference
-from sunnbear._core.utils.math_functions.special_functions import dawson_and_erfi
+from sunnbear._core.utils.math_functions import (
+    dawson_function,
+    dawson_function_difference,
+    erf_difference,
+    erfi,
+    erfi_difference,
+)
+from sunnbear._core.utils.math_functions.special_functions import dawson_erf_and_erfi
 
 _MPMATH_DIGITS = 60
 # A difference with |offset| down to 2^-50 cancels about 15 digits of the 2 values, and up to 20 on the decay of the
@@ -28,13 +34,13 @@ def test_tables_hold_the_values_and_derivatives_of_mpmath():
     """The 2 tables hold the float64 values of the Dawson function and its derivative at the multiples of 1/2."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        xs = [mpmath.mpf(i) / 2 for i in range(len(dawson_and_erfi.DAWSON_FUNCTION_VALUES))]
+        xs = [mpmath.mpf(i) / 2 for i in range(len(dawson_erf_and_erfi.DAWSON_FUNCTION_VALUES))]
         expected_values = [float(_mpmath_dawson_function(x)) for x in xs]
         expected_derivatives = [float(1 - 2 * x * _mpmath_dawson_function(x)) for x in xs]
 
     # --- assert -----------------------
-    assert list(dawson_and_erfi.DAWSON_FUNCTION_VALUES) == expected_values
-    assert list(dawson_and_erfi.DAWSON_FUNCTION_DERIVATIVES) == expected_derivatives
+    assert list(dawson_erf_and_erfi.DAWSON_FUNCTION_VALUES) == expected_values
+    assert list(dawson_erf_and_erfi.DAWSON_FUNCTION_DERIVATIVES) == expected_derivatives
 
 
 @pytest.mark.parametrize(
@@ -91,6 +97,10 @@ def test_function_at_special_values(function, x, expected):
     + [
         pytest.param(erfi_difference, mpmath.erfi, r_low, r_high, id=f"erfi-{r_low}-{r_high}")
         for r_low, r_high in [(0.0, 0.0), (-1.0, 1.0), (1.0, 26.0)]
+    ]
+    + [
+        pytest.param(erf_difference, mpmath.erf, r_low, r_high, id=f"erf-{r_low}-{r_high}")
+        for r_low, r_high in [(0.0, 0.0), (-1.0, 1.0), (1.0, 5.0)]
     ],
 )
 def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_function, r_low, r_high):
@@ -138,3 +148,39 @@ def test_difference_at_special_values(function_difference, function, offset, r):
     assert function_difference(offset, r) == pytest.approx(
         function(r + offset) - function(r), rel=1e-14, abs=1e-15, nan_ok=True
     )
+
+
+@pytest.mark.parametrize("r", [0.0, 0.5, 3.0, 16.0, 25.0, -0.5, -3.0, -16.0])
+@pytest.mark.parametrize("offset", [-40.0, -3.0, -0.75, -1e-3, 1e-12, 0.05, 0.6, 4.0, 2.0**40])
+def test_erf_difference_keeps_its_relative_accuracy_far_from_0(offset, r):
+    """`erf_difference` is within 1e-14 of mpmath, relatively, plus the effect of rounding ``r + offset`` to float64,
+    also where ``erf(r)`` rounds to 1 or -1."""
+    # --- arrange ----------------------
+    with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
+        x = mpmath.mpf(r) + mpmath.mpf(offset)
+        # erf is odd, so the difference of its values at r and x is that of 1 - erf at |r| and at x*sign(r)
+        sign = -1 if r < 0.0 else 1
+        exact = sign * (mpmath.erfc(sign * mpmath.mpf(r)) - mpmath.erfc(sign * x))
+        rounding_effect = mpmath.exp(-x * x) * math.ulp(r + offset)
+
+        # --- act / assert -----------------
+        error = abs(mpmath.mpf(erf_difference(offset, r)) - exact)
+        assert error <= 1e-14 * abs(exact) + rounding_effect
+
+
+@pytest.mark.parametrize(
+    "offset, r, expected",
+    [
+        (0.0, 0.5, 0.0),
+        (1e-300, 1e299, 0.0),
+        (0.01, -28.0, 0.0),
+        (math.inf, 0.0, 1.0),
+        (-math.inf, 0.0, -1.0),
+        (math.nan, 0.5, math.nan),
+        (0.5, math.nan, math.nan),
+    ],
+)
+def test_erf_difference_at_special_values(offset, r, expected):
+    """`erf_difference` is 0 at ``offset = 0`` and where ``1 - |erf|`` underflows, reaches the limits ±1, and is NaN for
+    NaN."""
+    assert erf_difference(offset, r) == pytest.approx(expected, abs=0.0, nan_ok=True)
