@@ -21,9 +21,9 @@ class RungesFunction(Formula):
     it has no root of its own.
 
     - ``r`` is the root at ``c = 0``, above 0. It is also the root's distance to the crest.
-    - ``d1`` sets the lower bound, ``-d1*r``, and lies between -1 and 1. For a positive ``d1``, the interval starts left
-      of the crest, and for a negative ``d1``, right of it. ``F`` takes the value ``F(r)`` at ``-r`` too, so the
-      function has a 2nd root there at ``c = 0``, which lies outside the interval.
+    - ``d1`` is the distance from the crest to the lower bound at ``c = 0``, as a multiple of ``r``. A negative ``d1``
+      puts the lower bound right of the crest. ``d1`` lies between -1 and 1, so that the interval holds the root ``r``,
+      but not the 2nd root, at ``-r``, where ``F`` takes the value ``F(r)`` too.
     - ``b`` is the upper bound of the interval, above ``r``.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
@@ -138,8 +138,8 @@ class RungesFunctionPresentation(FormulaPresentation, formula=RungesFunction):
             "d1",
             latex_symbol="d_1",
             meaning=(
-                r"How far the interval reaches left of the crest, as a multiple of $\param{r}$. Below 0, the interval "
-                "starts right of the crest."
+                r"The distance from the crest to the lower bound at $\c = 0$, as a multiple of $\param{r}$. A negative "
+                "value puts the lower bound right of the crest."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
