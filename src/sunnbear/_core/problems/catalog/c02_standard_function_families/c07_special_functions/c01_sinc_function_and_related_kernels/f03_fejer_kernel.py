@@ -1,0 +1,217 @@
+"""This formula is the Fejér kernel minus a level, ``(sin(n*u/2)/(n*sin(u/2)))^2 - d`` at ``u = x - c``."""
+
+import math
+
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamRounding,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import fejer_kernel_minus_level
+
+# `_HIGHEST_N` and `_HIGHEST_M` keep n and x within the verified range of `fejer_kernel_minus_level`.
+_HIGHEST_N = 2.0**24
+_HIGHEST_M = 2.0**24
+
+
+class FejerKernel(Formula):
+    """`FejerKernel` is ``F_n(x - c) - d`` on ``[0, (2*m + 1)*pi]``, with ``F_n(x) = (sin(n*x/2)/(n*sin(x/2)))^2``.
+
+    ``F_n`` comes from the averages of the partial sums of a Fourier series. It has the period ``2*pi``, with a peak of
+    height 1 at each multiple of ``2*pi``.
+
+    Between 2 peaks, it has ``n - 1`` evenly spaced zeros, and ``n - 2`` small waves between those zeros. It is never
+    negative, so it touches 0 at each zero without crossing it.
+
+    - ``n`` is an integer from 2 to `_HIGHEST_N`. The larger it is, the narrower the peaks, and the more waves lie
+      between them. At ``n = 1``, the kernel would be the constant 1.
+    - ``m`` sets the length of the interval, which starts on the top of a peak, and holds ``m`` further peaks. ``m``
+      is an integer from 0 to `_HIGHEST_M`. The interval ends halfway between the last peak and the next one.
+    - ``d`` is the level, above 0 and below 1.
+
+    At the upper bound, ``F_n`` is 0 for an even ``n``, and ``1/n^2`` for an odd ``n``. A tuple is valid only when this
+    value is below ``d``, so that the function changes sign on the interval.
+
+    ``c`` shifts x, so every root moves by ``c``.
+
+    The formula subtracts the level with `fejer_kernel_minus_level`, in double-double arithmetic, because a float64
+    subtraction would give exactly 0 at several neighboring floats around a root.
+
+    References:
+        - Zygmund, A. (2003). Trigonometric Series, 3rd edition. Cambridge University Press.
+          https://doi.org/10.1017/CBO9781316036587
+        - NIST Digital Library of Mathematical Functions, §1.15(iii), for the kernel scaled to peaks of another height.
+          https://dlmf.nist.gov/1.15.iii
+    """
+
+    number = (2, 7, 1, 3)
+    name = "Fejér kernel"
+    stable_id = "r4jytt7t"
+    param_names = ("n", "m", "d")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, n: float, m: float, d: float) -> float:
+        """Evaluate ``F_n(x - c) - d``."""
+        return fejer_kernel_minus_level(x - c, n, d)
+
+    def interval_bounds(self, n: float, m: float, d: float) -> tuple[float, float]:
+        """Return the interval ``[0, (2*m + 1)*pi]``."""
+        return (0.0, (2.0 * m + 1.0) * math.pi)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 4 recipes: a level on 1 peak, a level across many peaks, and levels among and below the small waves.
+
+        - A level on 1 peak: ``m = 0``, and ``d`` from 0.05 to 0.95, with ``n`` up to 2^20.
+        - A level across many peaks: the same levels, with ``m`` from 1 to 2^20, and ``n`` up to 2^12.
+        - A level among the small waves: ``d`` from 2^-30 to 2^-5, with up to 4 further peaks, and ``n`` up to 2^20. The
+          tuples with an odd ``n`` and a level below ``1/n^2`` are invalid.
+        - A level below every small wave: ``d`` from 2^-40 to 2^-21, with up to 4 further peaks. ``n`` stops at 2^10,
+          because the lowest small waves have a height of about ``1/n^2``. ``n`` is even, because the kernel lies above
+          these levels at the upper bound for an odd ``n``.
+        """
+        up_to_4_further_peaks_axis = ParamAxis("m", 0.0, 4.0, 1.0)
+        level_on_peak_axis = ParamAxis("d", 0.05, 0.95, 0.05)
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("m", 0.0, 0.0, 1.0),
+                    level_on_peak_axis,
+                ),
+                n_tuples=80,
+                summary=(
+                    "The interval holds 1 peak, and the level crosses its flank. A low level also crosses small waves "
+                    "beside the peak, if there are any that high."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 1.0, 12.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("m", 0.0, 20.0, 1.0, ParamNotation.POW2),
+                    level_on_peak_axis,
+                ),
+                n_tuples=100,
+                summary=(
+                    "The interval holds from a few to an extremely large number of peaks, and the level crosses each "
+                    "of them."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 2.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    up_to_4_further_peaks_axis,
+                    ParamAxis("d", -30.0, -5.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=160,
+                summary=(
+                    "The level lies at the height of the small waves between the peaks. The number of waves that the "
+                    "level crosses goes from 0 to an extremely large number. Test problems with more waves are harder."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 1.0, 10.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_EVEN_INTEGER),
+                    up_to_4_further_peaks_axis,
+                    ParamAxis("d", -40.0, -21.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=80,
+                summary=(
+                    "The level lies below every small wave, so 2 roots lie close together wherever the kernel touches "
+                    "0. The lower the level, the harder the test problems."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, n: float, m: float, d: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        is_n_valid = 2.0 <= n <= _HIGHEST_N and n == math.floor(n)
+        is_m_valid = 0.0 <= m <= _HIGHEST_M and m == math.floor(m)
+        if not (is_n_valid and is_m_valid and 0.0 < d < 1.0):
+            return False
+        elif n % 2.0 == 1.0:
+            # F_n is 1/n^2 at the upper bound
+            return d > 1.0 / (n * n)
+        else:
+            # F_n is 0 at the upper bound, below every level
+            return True
+
+    test_cases = (
+        # F_2(x) = (1 + cos(x))/2, with a peak at 0 and a zero at pi
+        FormulaTestCase.value(params={"n": 2.0, "m": 0.0, "d": 0.25}, x=0.0, c=0.0, expected=0.75),
+        FormulaTestCase.value(params={"n": 2.0, "m": 0.0, "d": 0.25}, x=math.pi, c=0.0, expected=-0.25),
+        FormulaTestCase.value(params={"n": 2.0, "m": 0.0, "d": 0.5}, x=0.5 * math.pi, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"n": 2.0, "m": 1.0, "d": 0.25}, x=2.0 * math.pi, c=0.0, expected=0.75),
+        FormulaTestCase.value(params={"n": 2.0, "m": 0.0, "d": 0.5}, x=0.75, c=0.25, expected=0.5 * math.cos(0.5)),
+        # F_3(x) = ((1 + 2*cos(x))/3)^2, with a zero at 2*pi/3 and the crest of a small wave at pi
+        FormulaTestCase.value(params={"n": 3.0, "m": 0.0, "d": 0.5}, x=2.0 * math.pi / 3.0, c=0.0, expected=-0.5),
+        FormulaTestCase.value(params={"n": 3.0, "m": 0.0, "d": 0.5}, x=math.pi, c=0.0, expected=1.0 / 9.0 - 0.5),
+        FormulaTestCase.invalid(params={"n": 1.0, "m": 0.0, "d": 0.5}),
+        FormulaTestCase.invalid(params={"n": 2.5, "m": 0.0, "d": 0.5}),
+        FormulaTestCase.invalid(params={"n": 2.0**24 + 1.0, "m": 0.0, "d": 0.5}),
+        FormulaTestCase.invalid(params={"n": 2.0, "m": -1.0, "d": 0.5}),
+        FormulaTestCase.invalid(params={"n": 2.0, "m": 0.5, "d": 0.5}),
+        FormulaTestCase.invalid(params={"n": 2.0, "m": 2.0**25, "d": 0.5}),
+        FormulaTestCase.invalid(params={"n": 2.0, "m": 0.0, "d": 0.0}),  # the kernel touches 0 without crossing it
+        FormulaTestCase.invalid(params={"n": 2.0, "m": 0.0, "d": 1.0}),  # the level of the peaks
+        FormulaTestCase.invalid(params={"n": 3.0, "m": 0.0, "d": 0.1}),  # the level is below 1/9
+        FormulaTestCase.interval_bounds(params={"n": 2.0, "m": 2.0, "d": 0.5}, expected=(0.0, 5.0 * math.pi)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class FejerKernelPresentation(FormulaPresentation, formula=FejerKernel):
+    """This class declares what a reader sees of `FejerKernel`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "n",
+            latex_symbol="n",
+            meaning="A whole number. The larger it is, the narrower the peaks and the more waves between them.",
+        ),
+        ParamPresentation(
+            "m",
+            latex_symbol="m",
+            meaning=(
+                "The number of further peaks in the interval, which starts on the top of a peak and ends halfway "
+                "between its last peak and the next one."
+            ),
+        ),
+        ParamPresentation("d", latex_symbol="d", meaning="The level."),
+    )
+    definitions = (
+        (
+            r"\fn{F}(\x)",
+            r"\left(\frac{\sin\left(\frac{\param{n} \x}{2}\right)}{\param{n} \sin\left(\frac{\x}{2}\right)}\right)^2",
+        ),
+    )
+    expression = r"\fn{F}(\x - \c) - \param{d}"
+    interval = r"[0, (2 \param{m} + 1) \pi]"
+    summary = (
+        "The Fejér kernel, from the theory of Fourier series, minus a level. The kernel is a row of equal peaks, with "
+        r"small waves between them if $\param{n} > 2$. It is never negative: between 2 peaks, it touches 0 without "
+        "crossing it. The interval holds from 1 to very many roots."
+    )
+    notes = (
+        r"The Fejér kernel is scaled to peaks of height 1, which lie at the multiples of $2 \pi$. It is often scaled "
+        r"to peaks of height $\param{n}$ instead. At a peak, the numerator and the denominator are both 0, so the "
+        r"kernel's value is the limit of the quotient.",
+        every_root_moves_by_c_note(),
+        r"The quotient is computed from the offset of $\x - \c$ from the nearest peak, with about 32 digits, and "
+        r"$\param{d}$ is subtracted before the result is rounded, so that the formula keeps full precision next to "
+        r"every root.",
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer from 2 to $2^{24}$, the highest value for which the computation is verified",
+        r"$\param{m}$ is an integer from 0 to $2^{24}$, the highest value for which the computation is verified",
+        r"$0 < \param{d} < 1$, and $\param{d} > \frac{1}{\param{n}^2}$ if $\param{n}$ is odd: the kernel is then "
+        r"$\frac{1}{\param{n}^2}$ at the upper bound, and must lie below the level there",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

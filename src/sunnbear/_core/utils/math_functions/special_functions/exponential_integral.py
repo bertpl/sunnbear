@@ -1,4 +1,4 @@
-"""This module holds the exponential integral ``Ei``, and the difference of 2 of its values.
+"""This module holds the exponential integrals ``Ei`` and ``E1``, and the difference of 2 values of ``Ei``.
 
 ``Ei(x)`` is minus the principal value of the integral of ``exp(-t)/t`` over ``t`` from ``-x`` to infinity (DLMF
 6.2.5). On the real line, ``Ei``:
@@ -8,11 +8,14 @@
 - grows as ``exp(x)/x`` for a large ``x``;
 - approaches 0 from below as ``-exp(x)/|x|`` toward minus infinity.
 
+``E1(z)`` is the integral of ``exp(-t)/t`` over ``t`` from ``z`` to infinity, for ``z > 0`` (DLMF 6.2.1).
+
 `exponential_integral_ei` is within 4 ulps, also next to its zero. It computes ``Ei(x)`` in 1 of these ways,
 depending on the range of ``x``:
 
-- **below 0:** ``-E1(-x)`` (DLMF 6.2.6), with ``E1(z)`` for ``z = -x`` from Boost.Math's rational approximations below
-  0.5 and above 1, and from a Taylor series in between, where Boost's approximation for ``z`` below 1 cancels;
+- **below 0:** ``-E1(-x)`` (DLMF 6.2.6). `exponential_integral_e1` takes ``E1(z)`` from Boost.Math's rational
+  approximations for ``z`` below 0.5 and above 1, and from a Taylor series in between, where Boost's approximation for
+  ``z`` below 1 cancels;
 - **above 0 and below 3:** Boost.Math's form ``(x - x0)*R(x) + ln(x/x0)``, with ``x0`` the zero and ``R`` a rational
   function, so that ``Ei`` keeps its relative accuracy next to the zero;
 - **from 3 to 6:** a Taylor series about 3.75 or 5.25, where Boost's rational function loses accuracy;
@@ -141,7 +144,7 @@ def exponential_integral_ei(x: float) -> float:
     if math.isnan(x):
         return x
     elif x < 0.0:
-        return -_exponential_integral_e1(-x)
+        return -exponential_integral_e1(-x)
     elif x == 0.0:
         return -math.inf
     elif x < 3.0:
@@ -173,11 +176,8 @@ def exponential_integral_ei_difference(offset: float, r: float) -> float:
         return exponential_integral_ei(r + offset) - exponential_integral_ei(r)
 
 
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
 @numba.njit
-def _exponential_integral_e1(z: float) -> float:
+def exponential_integral_e1(z: float) -> float:
     """Return ``E1(z)`` for ``z > 0``, within 3 ulps, and 0 above 746, where ``E1(z)`` underflows float64.
 
     Above 700, the factor ``exp(-z)`` is applied in 2 halves, so that a value in the subnormal range keeps its bits.
@@ -205,6 +205,9 @@ def _exponential_integral_e1(z: float) -> float:
             return factor * (math.exp(-z) / z)
 
 
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
 @numba.njit
 def _ei_up_to_6(x: float) -> float:
     """Return ``Ei(x)`` for ``0 < x <= 6`` as Boost.Math's ``(x - x0)*R(x) + ln(x/x0)``, with ``x0`` the zero of ``Ei``.

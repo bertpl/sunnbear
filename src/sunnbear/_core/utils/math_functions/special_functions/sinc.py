@@ -1,9 +1,10 @@
 """This module holds the normalized sinc function ``sin(pi*x)/(pi*x)``, and the difference of 2 of its values.
 
-Both compute ``sinc`` as a double-double, dividing ``sin(pi*x)`` by ``pi*x``; `dd_sin_pi` computes ``sin(pi*x)`` and
-reduces ``x`` modulo 1 without rounding. So ``sinc`` keeps its relative accuracy next to each of its zeros at the
-nonzero integers, and the difference keeps its relative accuracy where the 2 values of ``sinc`` nearly cancel, as next
-to the flat maximum at 0.
+`dd_sinc` computes ``sinc`` as a double-double, dividing ``sin(pi*x)`` by ``pi*x``; `dd_sin_pi` computes
+``sin(pi*x)`` and reduces ``x`` modulo 1 without rounding.
+
+So ``sinc`` keeps its relative accuracy next to each of its zeros at the nonzero integers, and the difference keeps its
+relative accuracy where the 2 values of ``sinc`` nearly cancel, as next to the flat maximum at 0.
 
 Source: the sine's definition, DLMF 4.14 (NIST Digital Library of Mathematical Functions,
 https://dlmf.nist.gov/4.14), and the double-double arithmetic of `sunnbear._core.utils.double_double`.
@@ -25,7 +26,7 @@ def sinc(x: float) -> float:
     if math.isnan(x):
         return x
     else:
-        return _sinc_double_double(DoubleDouble(x, 0.0)).hi
+        return dd_sinc(DoubleDouble(x, 0.0)).hi
 
 
 @numba.njit
@@ -40,14 +41,11 @@ def sinc_difference(offset: float, r: float) -> float:
 
     The result is NaN where ``r`` or ``r + offset`` is NaN or infinite.
     """
-    return dd_sub(_sinc_double_double(two_sum(r, offset)), _sinc_double_double(DoubleDouble(r, 0.0))).hi
+    return dd_sub(dd_sinc(two_sum(r, offset)), dd_sinc(DoubleDouble(r, 0.0))).hi
 
 
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
 @numba.njit
-def _sinc_double_double(x: DoubleDouble) -> DoubleDouble:
+def dd_sinc(x: DoubleDouble) -> DoubleDouble:
     """Return ``sinc(x)`` as a double-double, with a relative error of a few times 2^-106, for an `x` that is not NaN.
 
     It returns the limit 1 at 0, 0 at infinity, and 0 at every float64 of at least 2^52 in magnitude, because every
