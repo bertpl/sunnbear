@@ -1,4 +1,4 @@
-"""This formula is the Riemann zeta function minus its value at the root, ``zeta(x - c) - zeta(r)``."""
+"""This formula is the Riemann zeta function, or ``zeta`` minus its value at the root next to the pole."""
 
 import math
 
@@ -11,195 +11,253 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamSubsetGrid,
 )
-from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
     gamma_function,
+    hurwitz_zeta_difference,
     offset_from_root,
     riemann_zeta_difference,
 )
 
+from .distance_from_pole_and_offset_from_root import distance_from_pole_and_offset_from_root
+
+# With the lower bound at this distance from the pole or closer, the interval starts at -2 or above, right of the waves.
+# Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
+_LOWEST_D1 = -3.0
+# On the right, f approaches ``1 - zeta(1 + d)``, which is about -2^-481 at this ``d``. Some solvers square the
+# function's values, and for a larger ``d``, the square would soon underflow.
+_HIGHEST_D = 480.0
+
 
 class RiemannZetaFunction(Formula):
-    """`RiemannZetaFunction` is ``zeta(x - c) - zeta(r)`` on the interval ``[r - d1, r + d2]``.
+    """`RiemannZetaFunction` is ``zeta(u) - zeta(p + d)`` for ``p = 1``, and ``zeta(u)`` for ``p < 0``.
 
     On the real line, ``zeta`` has its pole at 1:
 
     - right of the pole, it falls from infinity toward its limit 1, which it approaches as ``1 + 2^-x``;
     - left of the pole, it falls from 0 at -2 toward minus infinity;
-    - below -2, it has its trivial zeros at the negative even integers, and between each 2 of them a hump whose extremum
+    - from -2 leftward, it has a root at every negative even integer, and between each 2 of them a wave whose height
       grows faster than any exponential toward minus infinity, about as ``Gamma(1 - x)/(2*pi)^(1 - x)``.
 
-    - ``r`` is the root at ``c = 0``: a trivial zero, where ``zeta(r)`` is 0, or any x above -2 other than the pole,
-      where the root is a crossing of the level ``zeta(r)``.
-    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
+    The parameters are:
 
-    A tuple is valid only when the interval holds 1 root and no pole at ``c = 0``:
+    - ``p`` is the point from which the root and the bounds are measured: the pole at 1, or a root of ``zeta``.
+    - ``d`` is the signed distance from ``p`` to the root, at ``c = 0``. For ``p = 1``, it sets the level
+      ``zeta(1 + d)``, and its sign is the side of the pole on which the interval lies. For ``p < 0``, it is 0.
+    - ``d1`` and ``d2`` are the signed distances from ``p`` to the lower and the upper bound.
 
-    - around a trivial zero, both distances are below 2, so that the interval leaves out the next zeros, and the hump
-      left of the zero is low enough that ``abs(f)`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE`;
-    - for a root between -2 and 1, the interval lies in ``[-2, 1)``, where ``zeta`` falls monotonically;
-    - for a root above 1, the interval lies above 1, where ``zeta`` falls monotonically too.
+    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole. For
+    ``p < 0``, the interval holds ``p`` and can hold many other roots. The other conditions limit the function's values
+    and keep an interval next to the pole right of the waves.
 
-    ``c`` shifts x, so the root lies at ``x = r + c``.
+    ``c`` moves the root to ``x = p + d + c``. ``u`` is x with ``c`` applied:
 
-    The formula computes ``zeta(r + offset) - zeta(r)`` with `riemann_zeta_difference`, where ``offset = x - c - r``:
+    - for ``p = 1``, where ``c`` has the sign of ``d``, x is stretched about the pole, so that the pole never moves
+      toward the interval;
+    - elsewhere, x is shifted. For ``p < 0``, f is NaN at and right of the pole, so the calibrated range of ``c`` keeps
+      the pole outside the interval.
 
-    - above -2, `riemann_zeta_difference` subtracts the 2 values term by term in the Euler-Maclaurin sum of ``zeta``,
-      each term in a form proportional to ``offset``, so that the difference does not cancel next to the root, also on
-      the near-flat approach of ``zeta`` to its limit 1;
-    - around a trivial zero, ``zeta(r)`` is 0, and the factor ``sin(pi*x/2)`` of the reflection formula is computed
-      from ``r + offset`` held without rounding as a double-double.
+    The formula computes f without cancellation next to the root:
+
+    - for ``p = 1``, `hurwitz_zeta_difference` subtracts the 2 values term by term in their Euler-Maclaurin sum. Its
+      ``q`` is 1, where the Hurwitz zeta function is ``zeta``. It takes both the distance to the pole and the offset
+      from the root, so that f also keeps its precision next to the pole;
+    - for ``p < 0``, ``zeta(p)`` is 0, and `riemann_zeta_difference` computes the factor ``sin(pi*u/2)`` of the
+      reflection formula from ``p + offset`` held without rounding as a double-double, with ``offset = x - c - p``.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
-          formula and the trivial zeros. https://dlmf.nist.gov/25.2
+          formula and the roots at the negative even integers. https://dlmf.nist.gov/25.2
     """
 
     number = (2, 7, 13, 1)
     name = "Riemann zeta function"
     stable_id = "co01x8tl"
-    param_names = ("r", "d1", "d2")
+    param_names = ("p", "d", "d1", "d2")
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
-        """Evaluate ``zeta(r + offset) - zeta(r)`` with `riemann_zeta_difference`, at ``offset = x - c - r``."""
-        return riemann_zeta_difference(offset_from_root(x, c, r), r)
+    def parametrized_fun(x: float, c: float, p: float, d: float, d1: float, d2: float) -> float:
+        """Evaluate ``zeta(u) - zeta(p + d)`` for ``p = 1``, else ``zeta(u)``, or NaN at and right of the pole."""
+        if p == 1.0:
+            u_minus_1, offset = distance_from_pole_and_offset_from_root(x, c, d)
+            return hurwitz_zeta_difference(u_minus_1, offset, d, q=1.0)
+        else:
+            offset = offset_from_root(x, c, p)
+            if p + offset >= 1.0:
+                return math.nan
+            else:
+                return riemann_zeta_difference(offset, p)
 
-    def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
-        """Return the interval ``[r - d1, r + d2]``."""
-        return (r - d1, r + d2)
+    def interval_bounds(self, p: float, d: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[p + d1, p + d2]``."""
+        return (p + d1, p + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 6 recipes: the trivial zeros, crossings on both sides of the pole, and on the approach to the limit 1.
+        """Return 5 recipes: 2 around the roots of ``zeta``, 1 left of the pole, and 2 right of it.
 
-        - The trivial zeros: ``r`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256. At a large
-          ``|r|``, the hump on the left of the zero is about ``(r/(2*pi))^2`` times as high as the one on its right, and
-          the empirical difficulty index (EDI) rises with that factor. The tuples whose hump exceeds
-          `HIGHEST_ABS_FUNCTION_VALUE` are not valid.
-        - Left of the pole: at ``r = 0.99``, where ``zeta`` is close to ``-1/(1 - x)``, the upper bound 0.001 to 0.009
-          below the pole; at ``r = 0``, the upper bound 0.1 to 0.9 below the pole.
-        - Right of the pole: at ``r = 1.01``, ``d1`` from 0.1 to 0.9 times the root's distance from the pole; at
-          ``r = 1.5``, ``d1`` from 0.5 to 0.9 times that distance. Toward the upper bound, ``zeta`` approaches 1, and
-          the EDI rises with ``d2``.
-        - On the approach of ``zeta`` to its limit 1: ``r`` at 4, 16 and 64, where ``zeta(x) - 1`` is about ``2^-x``,
-          so that the level ``zeta(r)`` lies about ``2^-r`` above the limit 1.
+        - A root between 2 waves: ``p`` at the even integers nearest to ``-2^(1 + 0.5*i)``, from -2 to -256, with both
+          bounds 0.5 to 1.5 from it. The tuples whose wave exceeds `HIGHEST_ABS_FUNCTION_VALUE` are not valid.
+        - Many roots across the waves: ``p = -2``, with ``d1`` from -118 to -0.5, and ``d2`` from 0.1 to 2.9.
+        - Left of the pole: ``d`` from -1 to -2^-20, with ``d1`` from -3 to -1, and ``d2`` from -1/8 to -2^-30.
+        - Right of the pole, next to it: ``d`` from 2^-20 to 1/2, with ``d1`` from 2^-30 to 1/4, and ``d2`` from 1 to
+          2^40.
+        - On the flat tail: ``d`` from 1 to 2^8, with ``d1`` from 2^-10 to 1/2, and ``d2`` from 2^9 to 2^40.
         """
+        no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
+        at_pole_axis = ParamAxis("p", 1.0, 1.0, 1.0)
         return (
             ParamProductGrid(
                 axes=(
-                    ParamAxis("r", 1.0, 8.0, 0.5, ParamNotation.NEG_POW2, ParamRounding.NEAREST_EVEN_INTEGER),
-                    ParamAxis("d1", 0.5, 1.5, 0.5),
+                    ParamAxis("p", 1.0, 8.0, 0.5, ParamNotation.NEG_POW2, ParamRounding.NEAREST_EVEN_INTEGER),
+                    no_level_axis,
+                    ParamAxis("d1", -1.5, -0.5, 0.5),
                     ParamAxis("d2", 0.5, 1.5, 0.5),
                 ),
                 summary=(
-                    "The root is a trivial zero. From $-8$ leftward, test problems get harder, because the hump left "
-                    "of the root increasingly outgrows the one on its right."
+                    "The root is one of the function's own, between 2 waves. From $-8$ leftward, test problems get "
+                    "harder, because the wave left of the root increasingly outgrows the one on its right."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 0.99, 0.99, 1.0),
-                    ParamAxis("d1", -4.0, 1.5, 0.5, ParamNotation.POW2),
-                    ParamAxis("d2", 0.001, 0.009, 0.002),
+                    ParamAxis("p", -2.0, -2.0, 1.0),
+                    no_level_axis,
+                    ParamAxis("d1", -118.0, -0.5, 0.5),
+                    ParamAxis("d2", 0.1, 2.9, 0.1),
                 ),
+                n_tuples=240,
                 summary=(
-                    "The root lies just left of the pole, with the upper bound even closer. The function falls steeply "
-                    "toward that bound."
+                    "The interval holds up to 59 of the function's own roots, on waves that grow extremely fast to the "
+                    "left. More waves are harder."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 0.0, 0.0, 1.0),
-                    ParamAxis("d1", 0.5, 2.0, 0.5),
-                    ParamAxis("d2", 0.1, 0.9, 0.2),
+                    at_pole_axis,
+                    ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.NEG_POW2),
+                    ParamAxis("d1", -3.0, -1.0, 0.5),
+                    ParamAxis("d2", -30.0, -3.0, 0.5, ParamNotation.NEG_POW2),
                 ),
+                n_tuples=90,
                 summary=(
-                    "The root lies well left of the pole, where the function falls more gradually than close to it."
+                    "The root lies left of the pole, up to extremely close to it, with the upper bound even closer. "
+                    "The function falls to minus infinity there."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 1.01, 1.01, 1.0),
-                    ParamAxis("d1", 0.001, 0.009, 0.004),
-                    ParamAxis("d2", -6.0, 8.0, 1.0, ParamNotation.POW2),
+                    at_pole_axis,
+                    ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d1", -30.0, -2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
+                n_tuples=100,
                 summary=(
-                    "The root lies just right of the pole, with the lower bound even closer. Test problems get harder "
-                    "as the interval reaches further into the function's flat part."
+                    "The root lies right of the pole, up to extremely close to it, and the interval reaches up to "
+                    "extremely far into the flat tail. Wider intervals are harder."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 1.5, 1.5, 1.0),
-                    ParamAxis("d1", 0.25, 0.45, 0.05),
-                    ParamAxis("d2", -2.0, 6.0, 2.0, ParamNotation.POW2),
+                    at_pole_axis,
+                    ParamAxis("d", 0.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d1", -10.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 9.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
+                n_tuples=100,
                 summary=(
-                    "The root lies well right of the pole, where the function falls more gradually than close to it."
-                ),
-            ),
-            ParamProductGrid(
-                axes=(
-                    ParamAxis("r", 2.0, 6.0, 2.0, ParamNotation.POW2),
-                    ParamAxis("d1", -1.0, 1.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", -1.0, 7.0, 2.0, ParamNotation.POW2),
-                ),
-                summary=(
-                    "The root lies where the function levels off toward its limit 1. Test problems get harder as the "
-                    "interval extends further beyond the root."
+                    "The root lies where the function has nearly leveled off just above 1. The further out and the "
+                    "wider the interval, the harder the test problems."
                 ),
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        lower, upper = self.interval_bounds(r, d1, d2)
-        if not (d1 > 0.0 and d2 > 0.0):
+    def is_param_tuple_valid(self, p: float, d: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`.
+
+        The rounded bounds are compared with the pole, so that a tuple with a bound that rounds to the pole is not
+        valid.
+        """
+        lower, upper = self.interval_bounds(p, d, d1, d2)
+        if not d1 < d < d2:
             return False
-        elif r > 1.0:
-            return lower > 1.0
-        elif r > -2.0:
-            return lower >= -2.0 and upper < 1.0
-        elif r == 2.0 * round(0.5 * r) and d1 < 2.0 and d2 < 2.0:
-            # ``|f|`` is largest at a hump inside the interval, where the search for the c-range does not check it.
-            #
-            # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays between the zeros
-            # ``r - 2`` and ``r + 2`` for every ``c``.
-            #
-            # The reflection formula gives ``|zeta(x)|`` as
-            # ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where ``|zeta|`` nears
-            # `HIGHEST_ABS_FUNCTION_VALUE`, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and
-            # ``2*zeta(1 - x)`` is below 2.1. Therefore 2.1 times the value of ``(2*pi)^(x - 1)*Gamma(1 - x)`` at
-            # ``x = r - 2`` is an upper bound of ``|zeta|``.
-            highest_possible_abs_value = 2.1 * (2.0 * math.pi) ** (r - 3.0) * gamma_function(3.0 - r)
-            return highest_possible_abs_value <= HIGHEST_ABS_FUNCTION_VALUE
+        elif p == 1.0 and d < 0.0:
+            is_within_limits = d1 >= _LOWEST_D1 and upper < 1.0
+        elif p == 1.0:
+            is_within_limits = lower > 1.0 and d <= _HIGHEST_D
+        elif p < 0.0 and p % 2.0 == 0.0 and d == 0.0:
+            is_within_limits = upper < 1.0 and self._highest_possible_wave(lower) <= HIGHEST_ABS_FUNCTION_VALUE
+        else:
+            return False
+        if is_within_limits:
+            return self._has_opposite_signs_at_bounds(p, d, d1, d2)
         else:
             return False
 
     test_cases = (
-        FormulaTestCase.value(params={"r": -4.0, "d1": 1.0, "d2": 1.0}, x=-4.0, c=0.0, expected=0.0),
-        FormulaTestCase.value(params={"r": -4.0, "d1": 1.0, "d2": 1.0}, x=-3.75, c=0.25, expected=0.0),
-        # zeta(-3) - zeta(-4) = 1/120
-        FormulaTestCase.value(params={"r": -4.0, "d1": 1.0, "d2": 1.0}, x=-3.0, c=0.0, expected=1.0 / 120.0),
+        FormulaTestCase.value(params={"p": -4.0, "d": 0.0, "d1": -1.0, "d2": 1.0}, x=-4.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"p": -4.0, "d": 0.0, "d1": -1.0, "d2": 1.0}, x=-3.75, c=0.25, expected=0.0),
+        # zeta(-3) = 1/120
+        FormulaTestCase.value(params={"p": -4.0, "d": 0.0, "d1": -1.0, "d2": 1.0}, x=-3.0, c=0.0, expected=1.0 / 120.0),
+        # x - c = 1.1 lies right of the pole
+        FormulaTestCase.value(params={"p": -2.0, "d": 0.0, "d1": -1.0, "d2": 2.9}, x=0.9, c=-0.2, expected=math.nan),
         # zeta(0) - zeta(0.5) = -1/2 + 1.4603545088095868
         FormulaTestCase.value(
-            params={"r": 0.5, "d1": 1.0, "d2": 0.25}, x=0.0, c=0.0, expected=0.9603545088095868, rtol=1e-14
+            params={"p": 1.0, "d": -0.5, "d1": -1.5, "d2": -0.25}, x=0.0, c=0.0, expected=0.9603545088095868, rtol=1e-14
         ),
         # zeta(4) - zeta(2) = pi^4/90 - pi^2/6
         FormulaTestCase.value(
-            params={"r": 2.0, "d1": 0.5, "d2": 4.0}, x=4.0, c=0.0, expected=-0.5626108331370882, rtol=1e-14
+            params={"p": 1.0, "d": 1.0, "d1": 0.5, "d2": 6.0}, x=4.0, c=0.0, expected=-0.5626108331370882, rtol=1e-14
         ),
-        FormulaTestCase.invalid(params={"r": 2.0, "d1": 0.0, "d2": 0.5}),  # the root on the lower bound
-        FormulaTestCase.invalid(params={"r": -3.0, "d1": 0.5, "d2": 0.5}),  # not a trivial zero
-        FormulaTestCase.invalid(params={"r": -4.0, "d1": 2.0, "d2": 0.5}),  # the zero at -6 on the lower bound
-        FormulaTestCase.invalid(params={"r": 0.5, "d1": 0.25, "d2": 0.5}),  # the pole on the upper bound
-        FormulaTestCase.invalid(params={"r": 1.5, "d1": 0.5, "d2": 1.0}),  # the pole on the lower bound
-        FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.5, "d2": 0.5}),  # the lower bound below -2
-        FormulaTestCase.invalid(params={"r": -160.0, "d1": 1.0, "d2": 0.5}),  # the hump left of the zero is too high
-        FormulaTestCase.interval_bounds(params={"r": 1.5, "d1": 0.25, "d2": 2.0}, expected=(1.25, 3.5)),
+        # c = 1 halves the distance of x from the pole, so x = 7 gives u = 4
+        FormulaTestCase.value(
+            params={"p": 1.0, "d": 1.0, "d1": 0.5, "d2": 6.0}, x=7.0, c=1.0, expected=-0.5626108331370882, rtol=1e-14
+        ),
+        # c = -0.5 shifts x, so x = 3.5 gives u = 4
+        FormulaTestCase.value(
+            params={"p": 1.0, "d": 1.0, "d1": 0.5, "d2": 6.0}, x=3.5, c=-0.5, expected=-0.5626108331370882, rtol=1e-14
+        ),
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0, "d1": 1.0, "d2": 2.0}),  # the root on the lower bound
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),  # the pole as the root
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 0.5, "d1": -0.5, "d2": 1.0}),  # the pole inside the interval
+        FormulaTestCase.invalid(params={"p": 1.0, "d": -0.5, "d1": -1.0, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0, "d1": 2.0**-60, "d2": 2.0}),  # the lower bound rounds to 1
+        FormulaTestCase.invalid(params={"p": 1.0, "d": -1.0, "d1": -2.0, "d2": -(2.0**-60)}),  # the upper bound does
+        FormulaTestCase.invalid(params={"p": 1.0, "d": -0.5, "d1": -3.5, "d2": -0.25}),  # the lower bound below -2
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 481.0, "d1": 1.0, "d2": 1024.0}),  # f is too small on the right
+        FormulaTestCase.invalid(params={"p": -3.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),  # neither the pole nor a root
+        FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"p": -4.0, "d": 0.5, "d1": -0.5, "d2": 1.0}),  # a level away from the pole
+        FormulaTestCase.invalid(params={"p": -2.0, "d": 0.0, "d1": -0.5, "d2": 3.0}),  # the pole on the upper bound
+        FormulaTestCase.invalid(params={"p": -4.0, "d": 0.0, "d1": -2.5, "d2": 1.0}),  # f is positive at both bounds
+        FormulaTestCase.invalid(params={"p": -160.0, "d": 0.0, "d1": -1.0, "d2": 0.5}),  # a wave is too high
+        FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.5, "d1": 0.25, "d2": 2.5}, expected=(1.25, 3.5)),
+        FormulaTestCase.interval_bounds(params={"p": -2.0, "d": 0.0, "d1": -5.0, "d2": 2.5}, expected=(-7.0, 0.5)),
     )
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @staticmethod
+    def _highest_possible_wave(lower: float) -> float:
+        """Return an upper bound of ``|zeta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
+
+        A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
+        ``|f|`` only at the bounds.
+
+        The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays right of the first root
+        at or left of `lower`.
+
+        The reflection formula gives ``|zeta(x)|`` as ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. Where
+        ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and
+        ``2*zeta(1 - x)`` is below 2.1. Therefore 2.1 times the value of ``(2*pi)^(x - 1)*Gamma(1 - x)`` at that root is
+        an upper bound of ``|zeta|``.
+        """
+        lowest_reachable_root = 2.0 * math.floor(0.5 * lower)
+        return 2.1 * (2.0 * math.pi) ** (lowest_reachable_root - 1.0) * gamma_function(1.0 - lowest_reachable_root)
 
 
 # ==================================================================================================
@@ -210,33 +268,76 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
 
     param_presentations = (
         ParamPresentation(
-            "r",
-            latex_symbol="r",
-            meaning=r"The location of the root at $\c = 0$: a trivial zero of $\zeta$, or any $\x > -2$ other than 1.",
+            "p",
+            latex_symbol="p",
+            meaning=(
+                r"The point from which the root and the bounds are measured: the pole at 1, or one of the roots of "
+                r"$\zeta$, a negative even integer."
+            ),
         ),
-        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
-        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
+        ParamPresentation(
+            "d",
+            latex_symbol="d",
+            meaning=(
+                r"The signed distance from $\param{p}$ to the root, at $\c = 0$, which sets the level. It is 0 if the "
+                r"root is one of the roots of $\zeta$; otherwise, its sign is the side of the pole on which the "
+                r"interval lies."
+            ),
+        ),
+        ParamPresentation(
+            "d1", latex_symbol="d_1", meaning=r"The signed distance from $\param{p}$ to the lower bound."
+        ),
+        ParamPresentation(
+            "d2", latex_symbol="d_2", meaning=r"The signed distance from $\param{p}$ to the upper bound."
+        ),
     )
-    expression = r"\zeta(\x - \c) - \zeta(\param{r})"
-    interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
+    definitions = (
+        (
+            r"\tmp{u}",
+            r"\begin{cases} 1 + \frac{\param{d}}{\param{d} + \c} (\x - 1) & \text{for}\: \param{p} = 1 \:\text{and}\: "
+            r"\param{d} \c > 0 \\ \x - \c & \text{otherwise} \end{cases}",
+        ),
+    )
+    expression = (
+        r"\begin{cases} \zeta(\tmp{u}) - \zeta(\param{p} + \param{d}) & \text{if } \param{p} = 1 \\ "
+        r"\zeta(\tmp{u}) & \text{if } \param{p} < 0 \end{cases}"
+    )
+    interval = r"[\param{p} + \param{d1}, \param{p} + \param{d2}]"
     summary = (
-        "The Riemann zeta function minus a level, with 1 root: at a trivial zero between 2 humps whose heights grow "
-        "faster than any exponential, a crossing of a level on either side of the pole at 1, or a crossing of a level "
-        "on the near-flat approach to the limit 1."
+        "The Riemann zeta function, with or without a level. Right of its pole at 1, it falls from infinity to an "
+        "extremely flat tail just above 1. Left of the pole, it falls to minus infinity. Left of 0, it has a root at "
+        "every negative even integer, on waves that grow extremely fast to the left."
     )
     notes = (
         r"$\zeta$ is the Riemann zeta function, continued to the whole real line apart from its pole at 1.",
-        root_moves_by_c_note(r"\param{r}"),
-        offset_from_root_note(r"\param{r}"),
-        r"Above $-2$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, each term "
-        r"in a form proportional to $\Delta$, so that the formula keeps full precision next to the root, also where "
-        r"both values lie close to the limit 1.",
+        root_moves_by_c_note(r"\param{p} + \param{d}"),
+        r"For $\param{p} = 1$, where a shift by $\c$ would move the pole toward the interval, $\x$ is stretched about "
+        r"the pole instead, so the pole comes no closer to the interval than at $\c = 0$.",
+        r"For $\param{p} < 0$, the interval can hold more roots of $\zeta$ than $\param{p}$, and $\c$ moves all of "
+        r"them by the same distance.",
+        offset_from_root_note(r"\param{p} + \param{d}"),
+        r"For $\param{p} = 1$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum, "
+        r"next to the root in a form proportional to $\Delta$, so that $f$ keeps full precision there, also where both "
+        r"values lie close to the limit 1.",
     )
     param_conditions = (
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$\param{r}$ is a negative even integer, with $\param{d1} < 2$ and $\param{d2} < 2$; or "
-        r"$-2 < \param{r} < 1$, with the interval inside $[-2, 1)$; or $\param{r} > 1$, with the interval above 1",
-        r"for a negative even $\param{r}$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers "
-        "square the function's values",
+        r"$\param{p}$ is 1 or a negative even integer",
+        r"$\param{d1} < \param{d} < \param{d2}$, so that the root lies inside the interval",
+        r"for $\param{p} = 1$, $\param{d1}$, $\param{d}$ and $\param{d2}$ have the same sign, so that the interval "
+        r"lies on 1 side of the pole",
+        r"for $\param{p} = 1$, $\param{d1} \ge -3$, so that the interval starts right of the waves",
+        r"for $\param{p} = 1$, $\param{d} \le 480$, because $f$ approaches $1 - \zeta(1 + \param{d})$ on the right, "
+        r"which is about $-2^{-481}$ at 480, and for a larger $\param{d}$ the square of this value, which some solvers "
+        r"compute, would soon underflow",
+        r"for $\param{p} < 0$, $\param{d} = 0$, so that the root is one of the roots of $\zeta$",
+        r"for $\param{p} < 0$, $\param{p} + \param{d2} < 1$, so that the interval ends left of the pole",
+        r"for $\param{p} < 0$, $f$ has opposite signs at the 2 bounds at $\c = 0$",
+        r"for $\param{p} < 0$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers square the "
+        r"function's values",
     )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+    effect_of_c = OtherEffectOfC(
+        sentence=(
+            "Shifts the function along the x-axis. Next to the pole, the function is stretched about the pole instead "
+            "when the shift would move the pole toward the interval."
+        )
+    )

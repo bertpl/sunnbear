@@ -76,8 +76,9 @@ Other formulas shift x, or stretch it about a point that stays in place:
   interval, so that the function does not overflow there;
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
-- the formula of the Hurwitz zeta function stretches x about its pole at 1, so that the pole never moves into the
-  interval;
+- the formulas of the Riemann and Hurwitz zeta functions stretch x about the pole at 1, so that the pole never moves
+  into the interval. For an interval that holds zeros of the Riemann zeta function, its formula only shifts x, and
+  subtracts no level;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
   that this end never moves into the interval;
 - the formula of the Weierstrass elliptic function stretches x about its pole at 0 where the interval holds no pole, so

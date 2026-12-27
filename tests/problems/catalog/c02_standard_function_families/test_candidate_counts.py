@@ -138,9 +138,11 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   the upper bound: 91 of 100, 61 of 120 and 136 of 240.
 # - `WeierstrassSigmaFunction` (2.7.12.3) keeps the tuples whose waves don't differ too much in height for a solver to
 #   divide 2 function values: 40 of 40, 114 of 200, 85 of 130 and 90 of 170.
-# - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
-#   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
-#   it, and 45 on the approach of zeta to its limit 1.
+# - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples of its recipe with a root between 2 waves whose
+#   values stay within `HIGHEST_ABS_FUNCTION_VALUE`. Its recipe across the waves keeps the 92 of 240 tuples whose
+#   function has opposite signs at the 2 bounds, and shares 1 of them with the first recipe. Next to the pole, it
+#   keeps the tuples whose interval holds the root: 62 of 90 left of the pole, and 70 of 100 right of it. It keeps
+#   every tuple on the flat tail, 100.
 # - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
 #   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function value at the upper bound
 #   is neither too small nor too large to be squared:
@@ -337,7 +339,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 12, 1), 63 + 49 + 132 + 84 + 113, id="weierstrass_elliptic_function"),
     pytest.param((2, 7, 12, 2), 91 + 61 + 136, id="weierstrass_zeta_function"),
     pytest.param((2, 7, 12, 3), 40 + 114 + 85 + 90, id="weierstrass_sigma_function"),
-    pytest.param((2, 7, 13, 1), 108 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
+    pytest.param((2, 7, 13, 1), 108 + 92 + 62 + 70 + 100 - 1, id="riemann_zeta_function"),
     pytest.param((2, 7, 13, 2), 200 + 170, id="polylogarithm"),
     pytest.param((2, 7, 13, 3), 170 + 170, id="clausen_function"),
     pytest.param((2, 7, 13, 4), 57 + 117 + 89 + 72 + 86, id="hurwitz_zeta_function"),

@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Merge the subcategories of the zeta functions and the polylogarithm, which changes the ids of the test problems of the Riemann zeta function and the Clausen function
 - Renumber 12 formulas of the standard function families (cat. 2), which changes the ids of their test problems
 - Rewrite the LaTeX expressions of 85 formulas, mostly as a known function minus its value at the root
-- Extend the recipes of 9 formulas of the standard function families (cat. 2) to wider intervals and roots in more extreme places, which replaces many of their test problems
+- Extend the recipes of 12 formulas of the standard function families (cat. 2) to wider intervals and roots in more extreme places, which replaces many of their test problems
 
 ### Deprecated
 
