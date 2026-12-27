@@ -1,9 +1,16 @@
 """This formula is a power on an interval that starts at or near the edge of the power's domain, ``x^p - 0.5 + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamProductGrid,
+    ParamRecipe,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import FINE_LOG10_POWER_STEP, distance_axis, power_axis
+from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
 LOWEST_LOG10_POWER = -2.0
 
@@ -44,9 +51,9 @@ class NearEdgePower(Formula):
 
         - At the edge: ``d = 0``, with ``p`` up to 10^6.
         - Near the edge: ``d`` from 10^-9 to 10^-1, at whole decades, with ``p`` up to 1. Above ``p = 1`` the
-          function is flat near the edge, so a small ``d`` barely changes it. A coarser grid of ``d`` suffices,
-          because the benchmark suites pick these candidates far less often than a random draw within each
-          difficulty bin would.
+          function is flat near the edge, so a small ``d`` barely changes it. Whole decades of ``d`` suffice, because
+          the benchmark suites pick these candidates far less often than a random draw within each difficulty bin
+          would.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
         `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more
@@ -63,7 +70,7 @@ class NearEdgePower(Formula):
             ParamProductGrid(
                 axes=(
                     power_axis(LOWEST_LOG10_POWER, 0.0, log10_power_step=FINE_LOG10_POWER_STEP),
-                    distance_axis(lowest_log10_distance=-9.0, log10_distance_step=1.0),
+                    ParamAxis("d", -9.0, -1.0, 1.0, ParamNotation.POW10),
                 ),
                 summary=(
                     "The interval starts just inside the edge, which limits the steepness there. Functions that are "

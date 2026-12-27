@@ -1,9 +1,16 @@
 """This formula is a reciprocal power on an interval that starts near its pole, ``(d/x)^p - 0.5 + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import distance_axis, power_axis
+from .helpers import power_axis
 
 
 class NearPolePower(Formula):
@@ -49,7 +56,7 @@ class NearPolePower(Formula):
             ParamSubsetGrid(
                 axes=(
                     power_axis(-2.0, 6.0),
-                    distance_axis(lowest_log10_distance=-12.0, log10_distance_step=0.25),
+                    ParamAxis("d", -12.0, -1.0, 0.25, ParamNotation.POW10),
                 ),
                 n_tuples=540,
                 summary=(

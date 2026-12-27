@@ -76,12 +76,12 @@ class LennardJonesAndMiePotentials(Formula):
 
         - The zero: ``d = 0``, with the lower bound on the wall, from 0.1 to 0.9.
         - On the wall: ``d`` from 1/16 to 2^20, with the lower bound from 0.1 to 0.5.
-        - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.5. It has to lie between the function's 2
-          roots, and its place between them hardly matters for the difficulty.
+        - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.5. The lower bound has to lie between the
+          function's 2 roots, and its place between them hardly matters for the difficulty.
 
         The upper bound lies up to 2^40. `is_param_tuple_valid` drops the tuples whose root lies outside the interval,
-        and those for which ``b^(-p)`` is so small that its square would underflow, so the widest intervals only go with
-        a ``p`` of at most 12.
+        and those for which ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows only a
+        smaller upper bound.
         """
         return (
             ParamSubsetGrid(
@@ -200,8 +200,9 @@ class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=Lenn
     param_conditions = (
         r"$\param{p}$ is an integer of at least 1",
         r"$0 < \param{a} < \param{b}$",
-        r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be that small at the upper bound, and some solvers "
-        r"square the function's values, so the widest intervals only go with a $\param{p}$ of at most 12",
+        r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be as small as $\param{b}^{-\param{p}}$ at the "
+        r"upper bound, and some solvers square the function's values; at $\param{b} = 2^{40}$, $\param{p}$ is "
+        "therefore at most 12",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
     )
     effect_of_c = ScalesX()

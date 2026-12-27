@@ -58,10 +58,10 @@ class LambertWEquation(Formula):
         return (-1.0, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: a root from next to the minimum to up the growth, and a root further up the growth.
+        """Return 2 recipes: roots from next to the minimum to partway up the exponential growth, and roots further up.
 
-        - From next to the minimum: ``d`` from 10^-6 to 10, and ``b`` from 10^-1 to 10^2.
-        - Further up the growth: ``d`` from 2 to 30, in steps of 1, and ``b`` from 10 to 10^2.
+        - From next to the minimum to partway up: ``d`` from 10^-6 to 10, and ``b`` from 10^-1 to 10^2.
+        - Further up: ``d`` from 2 to 30, and ``b`` from 10 to 10^2.
 
         No value of a parameter stands out as the one to hold fixed, so each recipe is a spread subset of the pairs of
         ``d`` and ``b``. `is_param_tuple_valid` drops the pairs with ``d - 1 >= b``, which put the root outside the
@@ -76,7 +76,8 @@ class LambertWEquation(Formula):
                 n_tuples=300,
                 summary=(
                     "The root lies anywhere from almost at the function's minimum, where the function is nearly flat, "
-                    "to up its exponential growth. Roots close to the minimum and wide intervals are the hardest."
+                    "to partway up its exponential growth. Roots close to the minimum and wide intervals are the "
+                    "hardest."
                 ),
             ),
             ParamSubsetGrid(
@@ -86,8 +87,8 @@ class LambertWEquation(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    "The root lies further up the exponential growth, which goes on far beyond it in the wider "
-                    "intervals. These are the harder ones."
+                    "The root lies further up the exponential growth, which goes on far beyond the root in the wider "
+                    "intervals. Wider intervals are harder."
                 ),
             ),
         )

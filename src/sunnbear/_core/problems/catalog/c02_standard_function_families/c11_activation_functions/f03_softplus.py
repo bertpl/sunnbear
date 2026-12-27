@@ -49,16 +49,17 @@ class Softplus(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: the root on the line, on the flat side, and at the bend between them.
+        """Return 3 recipes: the root on the line, in the exponential left tail, and at the bend between them.
 
         - On the line: ``x0`` from -10^2 to -10^-1.
-        - On the flat side: ``x0`` from 10^-1 to 10^2.
+        - In the exponential left tail: ``x0`` from 10^-1 to 10^2.
         - At the bend: ``x0 = 0``, plain softplus.
 
         In each recipe, ``a`` runs from -10^-1 down to -10^12, and ``b`` from 10^-1 to 10^2. ``a`` reaches much further
-        than ``b``, because a longer flat side makes the test problems harder, and a longer line hardly does.
+        than ``b``, and than in the shared `activation_recipes`, because a longer left tail makes the test problems
+        harder, while a longer line hardly affects their difficulty.
 
-        The recipes with the root on the flat side and at the bend hold fewer tuples, because the benchmark suites pick
+        The recipes with the root in the left tail and at the bend hold fewer tuples, because the benchmark suites pick
         those candidates far less often than a random draw within each difficulty bin would.
         """
         a_axis = ParamAxis("a", -1.0, 12.0, 0.25, ParamNotation.NEG_POW10)

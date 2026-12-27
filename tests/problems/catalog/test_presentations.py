@@ -40,11 +40,13 @@ _SHIPPED_FORMULAS = [
 _SHIPPED_CATEGORIES = [
     category for category in FormulaRegistry.categories() if type(category).__module__.startswith(_CATALOG_PREFIX)
 ]
-# A formula counts as piecewise constant when its first candidate takes at most this many values at c = 0, at
-# _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values spread evenly over its interval and as many x-values ever
-# closer to its lower bound, because a function next to a pole can change only extremely close to that bound.
+# A formula counts as piecewise constant when its first candidate takes at most this many values at c = 0.
+#
+# The values are counted at _N_X_VALUES_PER_SPACING_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values spread evenly over the
+# interval, and at as many x-values ever closer to its lower bound, because a function next to a pole can change only
+# extremely close to that bound.
 _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA = 8
-_N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
+_N_X_VALUES_PER_SPACING_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
 
 
 def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestProblem, ...]:
@@ -416,9 +418,9 @@ def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_f
     for formula in _SHIPPED_FORMULAS:
         if formula.number[0] != 1:
             candidate = formula.build_all_candidates()[0]
-            n_x_values = _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
-            evenly_spread_x_values = np.linspace(candidate.a, candidate.b, n_x_values)
-            shares_of_width = np.geomspace(1e-20, 1.0, n_x_values, endpoint=False)
+            n_x_values_per_spacing = _N_X_VALUES_PER_SPACING_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
+            evenly_spread_x_values = np.linspace(candidate.a, candidate.b, n_x_values_per_spacing)
+            shares_of_width = np.geomspace(1e-20, 1.0, n_x_values_per_spacing, endpoint=False)
             x_values_near_lower_bound = candidate.a + shares_of_width * (candidate.b - candidate.a)
             x_values = [*evenly_spread_x_values, *x_values_near_lower_bound]
             n_distinct_values = len({candidate.xc_fun(float(x), 0.0) for x in x_values})

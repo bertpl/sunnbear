@@ -52,12 +52,12 @@ def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_
     pairs = list(itertools.product(np.logspace(-3, 6, 37).tolist(), np.logspace(-12, -1, 23).tolist()))
 
     # --- act --------------------------
-    near_edge_pairs = {pair for pair in pairs if near_edge_formula.is_param_tuple_valid(*pair)}
-    near_pole_pairs = {pair for pair in pairs if near_pole_formula.is_param_tuple_valid(*pair)}
+    pairs_accepted_by_near_edge_formula = {pair for pair in pairs if near_edge_formula.is_param_tuple_valid(*pair)}
+    pairs_accepted_by_near_pole_formula = {pair for pair in pairs if near_pole_formula.is_param_tuple_valid(*pair)}
 
     # --- assert -----------------------
-    assert 0 < len(near_edge_pairs) < len(pairs)
-    assert near_edge_pairs == near_pole_pairs
+    assert 0 < len(pairs_accepted_by_near_edge_formula) < len(pairs)
+    assert pairs_accepted_by_near_edge_formula == pairs_accepted_by_near_pole_formula
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])
