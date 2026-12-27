@@ -36,10 +36,11 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # For size 1024, `sec_per_worker_iteration` holds for a pool of 92,000 candidates. The value is
-                # extrapolated from the time measured on a pool of 63,000 candidates, in proportion to the
-                # number of candidates.
-                1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=1.45e-2),
+                # For size 1024, `sec_per_worker_iteration` is set by hand between the 9.9e-3 measured on a pool of
+                # 63,000 candidates and the 1.45e-2 that this measurement gives for 92,000 candidates, in proportion
+                # to their number. A search on the larger pool then takes longer than modeled, but loses fewer
+                # iterations.
+                1024: SearchTimeConstants(setup_sec=37.0, sec_per_worker_iteration=1.1e-2),
                 512: SearchTimeConstants(setup_sec=3.8, sec_per_worker_iteration=5.9e-4),
                 256: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.9e-4),
                 128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=4.4e-4),
