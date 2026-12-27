@@ -1,6 +1,7 @@
 """This category holds the CDFs of the probability distributions whose support is the half-line ``u > 0``.
 
-The docstring of the `helpers` module describes the kinds of each formula's recipes.
+The docstring of the `helpers` module describes the kinds of each formula's recipes. The ranges in that docstring hold
+only for the recipes that `half_line_recipes` builds.
 
 ``c`` shifts the CDF along x. For ``c > 0``, a shift would move the support's end toward the interval's lower bound, so
 the formulas instead stretch x about the support's end (`ShiftsOrStretchesX`), as the
@@ -19,6 +20,7 @@ from . import (
     f07_inverse_gamma_cdf,
     f08_log_logistic_cdf,
     f09_chi_cdf,
+    f10_burr_xii_cdf,
 )
 
 

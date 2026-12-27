@@ -1,5 +1,7 @@
 """This category holds the CDFs of continuous probability distributions, grouped by their support.
 
+A distribution belongs to the group of the largest support that its parameters allow, apart from shifting and scaling.
+
 This category holds the same distributions as the category "Continuous probability densities", in the same order of
 subcategories and formulas. Each formula takes the parameters of its density's formula.
 

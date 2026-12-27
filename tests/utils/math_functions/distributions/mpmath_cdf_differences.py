@@ -147,6 +147,23 @@ def _exponentially_modified_gaussian_cdf_difference(r, y, lambda_):
         return mpmath.ncdf(-r) + normal_cdf_minus_cdf(r) - mpmath.ncdf(-y) - normal_cdf_minus_cdf(y)
 
 
+def _generalized_extreme_value_cdf_difference(r, y, xi):
+    """Return ``F(y) - F(r)`` of the generalized extreme value distribution, ``F(z) = exp(-t(z))``."""
+
+    def t(z):
+        """Return ``t(z) = (1 + xi*z)^(-1/xi)``; past an end of the support, it is infinite or 0, so ``F`` is 0 or 1."""
+        if xi == 0:
+            return mpmath.exp(-z)
+        elif 1 + xi * z > 0:
+            return (1 + xi * z) ** (-1 / mpmath.mpf(xi))
+        elif xi > 0:
+            return mpmath.inf
+        else:
+            return mpmath.mpf(0)
+
+    return _tail_difference(lambda z: mpmath.exp(-t(z)), lambda z: -mpmath.expm1(-t(z)), r, y)
+
+
 def _inverse_gaussian_cdf(y, lambda_):
     """Return ``F(y) = Phi(z1) + exp(2*lambda)*Phi(-z2)`` of the inverse Gaussian distribution with mean 1."""
     sqrt_lambda_over_y = mpmath.sqrt(lambda_ / y)
@@ -196,6 +213,10 @@ MPMATH_CDFS_AND_COMPLEMENTS = {
     "chi": (
         lambda y, k: mpmath.gammainc(k / 2, 0, y * y / 2, regularized=True),
         lambda y, k: mpmath.gammainc(k / 2, y * y / 2, mpmath.inf, regularized=True),
+    ),
+    "burr_xii": (
+        lambda y, beta, k: -mpmath.expm1(-k * mpmath.log1p(y**beta)),
+        lambda y, beta, k: (1 + y**beta) ** (-k),
     ),
 }
 
@@ -343,6 +364,7 @@ MPMATH_CDF_DIFFERENCES = {
     "generalized_normal": _generalized_normal_cdf_difference,
     "skew_normal": _skew_normal_cdf_difference,
     "exponentially_modified_gaussian": _exponentially_modified_gaussian_cdf_difference,
+    "generalized_extreme_value": _generalized_extreme_value_cdf_difference,
     **{prefix: _make_cdf_difference_from_tails(prefix) for prefix in MPMATH_CDFS_AND_COMPLEMENTS},
     "beta": _beta_cdf_difference,
     "von_mises": _von_mises_cdf_difference,

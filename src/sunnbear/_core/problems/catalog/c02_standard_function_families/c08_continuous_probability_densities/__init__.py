@@ -1,5 +1,11 @@
 """This category holds the densities of continuous probability distributions, grouped by their support.
 
+A distribution belongs to the group of the largest support that its parameters allow, apart from shifting and scaling:
+the whole line, a half-line, or a bounded support, which is an interval or a circle.
+
+The generalized extreme value distribution, for example, belongs to the group of the whole line, which is its support
+when its shape is 0; for any other shape, its support has an end.
+
 Every formula is ``p(u) - p(r)``, with ``p`` the textbook density on its own x-axis, at scale 1 and without its
 normalizing constant, and ``u`` the position of ``x`` on that axis:
 
@@ -9,9 +15,11 @@ normalizing constant, and ``u`` the position of ``x`` on that axis:
   root's distance to 0: the interval is ``[r - d1*|r|, r + d2*|r|]``, and a distance of 1 puts a bound on 0, the
   density's origin or the end of its support. A density with 2 support ends measures ``d2`` as a multiple of
   ``upper end - r``, so ``d2 = 1`` puts the upper bound on the upper end;
-- ``c`` shifts the density, ``u = x - c``, so the root lies at ``x = r + c``. Where the shift would move an end of the
-  support toward the nearer bound of the interval, x is stretched about that end instead
-  (`ShiftsOrStretchesX`), which also puts the root at ``x = r + c``.
+- ``c`` shifts the density, ``u = x - c``, so the root lies at ``x = r + c``.
+
+  In the groups of a half-line and of a bounded support, where the shift would move an end of the support toward the
+  nearer bound of the interval, x is stretched about that end instead (`ShiftsOrStretchesX`), which also puts the root
+  at ``x = r + c``.
 
 The distances are relative to ``|r|``, and ``d2`` of a density with 2 support ends to ``upper end - r``, so that
 logarithmic axes of ``d1`` and ``d2`` give intervals equally narrow relative to the root's distance to the origin or

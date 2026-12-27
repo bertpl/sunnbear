@@ -12,7 +12,13 @@ of the domain into the interval.
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_tukey_lambda_quantile_function, f02_probit_function, f03_gumbel_quantile_function
+from . import (
+    f01_tukey_lambda_quantile_function,
+    f02_probit_function,
+    f03_gumbel_quantile_function,
+    f04_logit_function,
+    f05_generalized_extreme_value_quantile_function,
+)
 
 
 class QuantileFunctions(FormulaCategory):

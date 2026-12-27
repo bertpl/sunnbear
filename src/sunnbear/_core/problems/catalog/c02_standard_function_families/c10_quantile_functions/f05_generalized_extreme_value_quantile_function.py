@@ -1,0 +1,210 @@
+"""This formula is the generalized extreme value quantile function minus the mean of its values at the bounds."""
+
+import math
+
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import (
+    generalized_extreme_value_quantile,
+    generalized_extreme_value_quantile_of_complement,
+)
+
+from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
+
+
+class GeneralizedExtremeValueQuantileFunction(Formula):
+    """`GeneralizedExtremeValueQuantileFunction` is ``Q(x) - m + c`` on ``[d1, 1 - d2]``.
+
+    ``Q(x) = ((-log(x))^-xi - 1)/xi`` is the inverse of the CDF of the generalized extreme value distribution,
+    ``exp(-(1 + xi*y)^(-1/xi))``. It increases over its whole domain, and ``m = (Q(d1) + Q(1 - d2))/2`` is the mean of
+    its values at the bounds.
+
+    - ``xi`` is the shape of ``Q``, which decides at which ends of its domain ``Q`` is infinite:
+
+      - For ``xi > 0``, ``Q`` has a pole at ``x = 1``, next to which it is about ``(1 - x)^-xi/xi``. At ``x = 0``, it is
+        ``-1/xi``, and its slope is infinite.
+      - For ``xi = 0``, ``Q`` is its limit ``-log(-log(x))``, which is -infinity at ``x = 0`` and infinity at ``x = 1``.
+      - For ``xi < 0``, ``Q`` is -infinity at ``x = 0``. At ``x = 1``, it is ``-1/xi``, and its slope there is infinite
+        for ``xi > -1``, 1 for ``xi = -1``, and 0 for ``xi < -1``.
+
+    - ``d1`` is the distance from 0 to the lower bound. It may be 0 only for a positive ``xi``.
+    - ``d2`` is the distance from the upper bound to 1. It may be 0 only for a negative ``xi``. Otherwise, it is at
+      least 2^-53, because ``1 - 2^-53`` is the largest float64 below 1.
+
+    ``d1 + d2`` is below 1, so that the interval is not empty.
+
+    ``c`` adds to the function value, so the root lies where ``Q(x) = m - c``.
+
+    References:
+        - Jenkinson, A. F. (1955), "The frequency distribution of the annual maximum (or minimum) values of
+          meteorological elements", Quarterly Journal of the Royal Meteorological Society 81(348), 158-171, for the
+          distribution. https://doi.org/10.1002/qj.49708134804
+    """
+
+    number = (2, 10, 5)
+    name = "Generalized extreme value quantile function"
+    stable_id = "nfkxb6y5"
+    param_names = ("xi", "d1", "d2")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, xi: float, d1: float, d2: float) -> float:
+        """Evaluate ``Q(x) - (Q(d1) + Q(1 - d2))/2 + c``.
+
+        ``Q(1 - d2)`` is computed from ``d2``, because the rounding of ``1 - d2`` drops digits of ``d2``.
+        """
+        value_at_lower_bound = generalized_extreme_value_quantile(d1, xi)
+        value_at_upper_bound = generalized_extreme_value_quantile_of_complement(d2, xi)
+        return generalized_extreme_value_quantile(x, xi) - 0.5 * (value_at_lower_bound + value_at_upper_bound) + c
+
+    def interval_bounds(self, xi: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[d1, 1 - d2]``."""
+        return (d1, 1.0 - d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: an upper bound close to the pole at 1, a lower bound at 0, and an upper bound at 1.
+
+        - Close to the pole at 1: ``xi`` from 0.1 to 3, with both bounds at a distance of 2^-30 to 1/2 from 0 and 1.
+
+          The range of ``d2`` stops at 2^-30, because closer to the pole, the function values for the largest ``xi``
+          exceed every value of ``c`` that the search for the c-range tries.
+        - A lower bound at 0, where ``Q`` is finite: ``xi`` from 0.05 to 1, and ``d2`` from 2^-20 to 1/2.
+        - An upper bound at 1, where ``Q`` is finite: ``xi`` from -3 to -0.1, and ``d1`` from 2^-50 to 1/2.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("xi", 0.1, 3.0, 0.1),
+                    ParamAxis("d1", -30.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -30.0, -1.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=130,
+                summary=(
+                    "The function has a pole at 1, and some of the intervals end extremely close to it. The closer an "
+                    "interval ends to the pole, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("xi", 0.05, 1.0, 0.05),
+                    ParamAxis("d1", 0.0, 0.0, 1.0),
+                    ParamAxis("d2", -20.0, -1.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=80,
+                summary=(
+                    "The function has a pole at 1, and the interval starts exactly at 0, where the function is finite "
+                    "and its slope is infinite."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("xi", -3.0, -0.1, 0.1),
+                    ParamAxis("d1", -50.0, -1.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d2", 0.0, 0.0, 1.0),
+                ),
+                n_tuples=130,
+                summary=(
+                    "The function goes to minus infinity at 0, and the interval ends exactly at 1, where the function "
+                    "is finite. The closer the interval starts to 0, the harder the test problems."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, xi: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        is_finite_at_lower_bound = d1 > 0.0 or (d1 == 0.0 and xi > 0.0)
+        is_finite_at_upper_bound = d2 >= 2.0**-53 or (d2 == 0.0 and xi < 0.0)
+        return is_finite_at_lower_bound and is_finite_at_upper_bound and d1 < 1.0 - d2
+
+    test_cases = (
+        # at xi = 1, Q(x) = -1/log(x) - 1, so Q(0) = -1, Q(1/4) = 1/(2*log(2)) - 1 and Q(1/2) = 1/log(2) - 1
+        FormulaTestCase.value(params={"xi": 1.0, "d1": 0.0, "d2": 0.5}, x=0.0, c=0.0, expected=-0.5 / math.log(2.0)),
+        FormulaTestCase.value(params={"xi": 1.0, "d1": 0.0, "d2": 0.5}, x=0.25, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"xi": 1.0, "d1": 0.0, "d2": 0.5}, x=0.5, c=0.0, expected=0.5 / math.log(2.0)),
+        FormulaTestCase.value(params={"xi": 1.0, "d1": 0.0, "d2": 0.5}, x=0.25, c=0.5, expected=0.5),
+        # at xi = 2, Q(x) = (1/log(x)^2 - 1)/2
+        FormulaTestCase.value(
+            params={"xi": 2.0, "d1": 0.25, "d2": 0.5}, x=0.5, c=0.0, expected=0.1875 / math.log(2.0) ** 2
+        ),
+        # at xi = -1, Q(x) = 1 + log(x)
+        FormulaTestCase.value(params={"xi": -1.0, "d1": 0.25, "d2": 0.0}, x=0.25, c=0.0, expected=-math.log(2.0)),
+        FormulaTestCase.value(params={"xi": -1.0, "d1": 0.25, "d2": 0.0}, x=0.5, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"xi": -1.0, "d1": 0.25, "d2": 0.0}, x=1.0, c=0.0, expected=math.log(2.0)),
+        # at xi = 0, Q(x) = -log(-log(x)), so Q(1/2) - Q(1/4) = log(2)
+        FormulaTestCase.value(params={"xi": 0.0, "d1": 0.25, "d2": 0.5}, x=0.25, c=0.0, expected=-0.5 * math.log(2.0)),
+        FormulaTestCase.value(params={"xi": 0.0, "d1": 0.25, "d2": 0.5}, x=0.5, c=0.0, expected=0.5 * math.log(2.0)),
+        FormulaTestCase.invalid(params={"xi": 1.0, "d1": -0.25, "d2": 0.25}),
+        FormulaTestCase.invalid(params={"xi": 0.0, "d1": 0.0, "d2": 0.25}),  # Q is -infinity at the lower bound
+        FormulaTestCase.invalid(params={"xi": -1.0, "d1": 0.0, "d2": 0.25}),  # Q is -infinity at the lower bound
+        FormulaTestCase.invalid(params={"xi": -1.0, "d1": 0.25, "d2": -0.25}),
+        FormulaTestCase.invalid(params={"xi": 0.0, "d1": 0.25, "d2": 0.0}),  # Q is infinity at the upper bound
+        FormulaTestCase.invalid(params={"xi": 1.0, "d1": 0.25, "d2": 0.0}),  # the upper bound on the pole
+        FormulaTestCase.invalid(params={"xi": 1.0, "d1": 0.25, "d2": 2.0**-54}),  # 1 - d2 rounds to 1
+        FormulaTestCase.invalid(params={"xi": 1.0, "d1": 0.5, "d2": 0.5}),  # an empty interval
+        FormulaTestCase.interval_bounds(params={"xi": 1.0, "d1": 0.125, "d2": 0.25}, expected=(0.125, 0.75)),
+        FormulaTestCase.interval_bounds(params={"xi": -1.0, "d1": 0.125, "d2": 0.0}, expected=(0.125, 1.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GeneralizedExtremeValueQuantileFunctionPresentation(
+    FormulaPresentation, formula=GeneralizedExtremeValueQuantileFunction
+):
+    """This class declares what a reader sees of `GeneralizedExtremeValueQuantileFunction`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "xi",
+            latex_symbol=r"\xi",
+            meaning=(
+                "The shape. Above 0, the function has a pole at 1 and is finite at 0. Below 0, it goes to minus "
+                "infinity at 0 and is finite at 1. For a shape of 0, it is infinite at both ends of its domain."
+            ),
+        ),
+        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from 0 to the lower bound."),
+        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the upper bound to 1."),
+    )
+    definitions = (
+        (
+            r"\fn{Q}(\x)",
+            r"\begin{cases} \frac{(-\ln(\x))^{-\param{xi}} - 1}{\param{xi}} & \text{if } \param{xi} \ne 0 \\ "
+            r"-\ln(-\ln(\x)) & \text{otherwise} \end{cases}",
+        ),
+        (r"\tmp{m}", r"\frac{\fn{Q}(\param{d1}) + \fn{Q}(1 - \param{d2})}{2}"),
+    )
+    expression = r"\fn{Q}(\x) - \tmp{m} + \c"
+    interval = r"[\param{d1}, 1 - \param{d2}]"
+    summary = (
+        "The quantile function of the generalized extreme value distribution, with 1 root. Depending on its shape, it "
+        "is infinite at 1, at 0 or at both ends of its domain."
+    )
+    notes = (
+        r"$\fn{Q}$ is the inverse of $e^{-(1 + \param{xi} \x)^{-1 / \param{xi}}}$, the cumulative distribution "
+        "function of the generalized extreme value distribution, which describes the largest of many values, such as "
+        r"the highest flood of a year. At $\param{xi} = 0$, that cumulative distribution function is its limit "
+        r"$e^{-e^{-\x}}$.",
+        r"For $\param{xi} \ne 0$, $\fn{Q}$ is finite at 1 end of its domain, where it equals $-\frac{1}{\param{xi}}$: "
+        r"at 0 for $\param{xi} > 0$, and at 1 for $\param{xi} < 0$. The interval may include that end.",
+        ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE,
+        r"For each $\c$, the root is another point of the curve of $\fn{Q}$: the point at which "
+        r"$\fn{Q}(\x) = \tmp{m} - \c$.",
+        r"For $\param{xi} > 0$, the upper bound stays at least $2^{-30}$ away from the pole at 1. Closer to it, the "
+        r"function values for the largest $\param{xi}$ exceed every value of $\c$ that the search for the range of "
+        r"$\c$ tries.",
+    )
+    param_conditions = (
+        r"$\param{d1} + \param{d2} < 1$",
+        r"$\param{d1} > 0$, or $\param{d1} = 0$ for $\param{xi} > 0$, because for any other $\param{xi}$, $\fn{Q}$ is "
+        "infinite at 0",
+        r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1, or $\param{d2} = 0$ for "
+        r"$\param{xi} < 0$, because for any other $\param{xi}$, $\fn{Q}$ is infinite at 1",
+    )
+    effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

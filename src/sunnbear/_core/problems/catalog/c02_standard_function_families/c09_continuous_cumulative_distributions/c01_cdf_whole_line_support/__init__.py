@@ -1,6 +1,9 @@
-"""This category holds the CDFs of the probability distributions whose support is the whole real line.
+"""This category holds the CDFs of the distributions whose support is the whole line, at least at some parameter values.
 
-The docstring of the `helpers` module describes the kinds of each formula's recipes, and its
+At other parameter values, the support may have an end, past which the CDF is exactly 0 or 1. ``c`` shifts every CDF of
+this category, and an interval may reach past an end.
+
+The docstring of the `helpers` module describes the kinds of recipes that `whole_line_recipes` builds, and its
 `SYMMETRIC_DISTRIBUTION_NOTE` why a symmetric distribution's recipes put the root left of its median only.
 """
 
@@ -16,11 +19,12 @@ from . import (
     f07_generalized_normal_cdf,
     f08_skew_normal_cdf,
     f09_exponentially_modified_gaussian_cdf,
+    f10_generalized_extreme_value_cdf,
 )
 
 
 class WholeLineSupportCDFs(FormulaCategory):
-    """`WholeLineSupportCDFs` is the category of the CDFs of the distributions whose support is the whole real line."""
+    """`WholeLineSupportCDFs` is the category of the CDFs of distributions whose support can be the whole real line."""
 
     number = (2, 9, 1)
     name = "CDF - whole-line support"

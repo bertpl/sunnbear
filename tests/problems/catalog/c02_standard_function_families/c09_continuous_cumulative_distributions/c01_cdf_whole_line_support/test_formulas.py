@@ -19,6 +19,7 @@ _DISTRIBUTIONS = {
     (2, 9, 1, 7): "generalized_normal",
     (2, 9, 1, 8): "skew_normal",
     (2, 9, 1, 9): "exponentially_modified_gaussian",
+    (2, 9, 1, 10): "generalized_extreme_value",
 }
 
 

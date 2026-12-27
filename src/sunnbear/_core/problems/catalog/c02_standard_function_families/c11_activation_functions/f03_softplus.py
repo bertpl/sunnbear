@@ -107,6 +107,10 @@ class Softplus(Formula):
             expected=math.log1p(math.exp(-30.0)) - (10.0 + math.log1p(math.exp(-10.0))),
             rtol=1e-14,
         ),
+        # softplus(1000) - softplus(0), where e^(x - c) overflows
+        FormulaTestCase.value(
+            params={"x0": 0.0, "a": -1e4, "b": 100.0}, x=100.0, c=-900.0, expected=1000.0 - math.log(2.0), rtol=1e-14
+        ),
         FormulaTestCase.invalid(params={"x0": 0.0, "a": -1.0, "b": 0.0}),
         FormulaTestCase.interval_bounds(params={"x0": 0.0, "a": -2.0, "b": 5.0}, expected=(-2.0, 5.0)),
     )
@@ -143,6 +147,9 @@ class SoftplusPresentation(FormulaPresentation, formula=Softplus):
         r"more than $\ln(2)$. In that branch, each value of softplus is computed as $\max(\x, 0) + \ln(1 + "
         r"e^{-|\x|})$; that form and $\logistic{\x}$ both use the exponential of an argument of at most 0, so neither "
         r"overflows.",
+        r"Where $u > 700$, far right of the root, $e^{u}$ can overflow. There, $f$ is computed as $$u + \ln(1 + "
+        r"e^{-(y_r + u)}) - \ln(1 + e^{-y_r})$$ for $y_r \ge 0$, and as the direct difference of the 2 values of "
+        r"softplus for $y_r < 0$.",
     )
     param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
