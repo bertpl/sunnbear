@@ -114,9 +114,14 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
 #   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
 #   it, and 45 on the approach of zeta to its limit 1.
-# - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole, and
-#   whose function has opposite signs at the 2 bounds: 57 of 80 next to the pole, 117 of 130 on the flat tail, 89 of 260
-#   on the growth, 72 of 270 next to the minimum, and 86 of 210 left of the pole.
+# - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
+#   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function value at the upper bound
+#   is neither too small nor too large to be squared:
+#   - 57 of 80 next to the pole;
+#   - 117 of 130 on the flat tail;
+#   - 89 of 260 on the exponential growth right of the minimum;
+#   - 72 of 270 next to the minimum;
+#   - 86 of 210 left of the pole.
 # - `DirichletEtaFunction` (2.7.13.5) and `HardyZFunction` (2.7.13.6) keep the tuples whose function has opposite signs
 #   at the 2 bounds. `DirichletEtaFunction` also leaves out the tuples whose lower bound lies below -120 or is a root
 #   of eta.

@@ -28,8 +28,8 @@ from .reciprocal_power_difference import reciprocal_power_difference
 
 # These are the factors B_2j/(2j)! of the Bernoulli terms, for j from 1 on.
 #
-# With 10 terms (q + k)^-x and 12 Bernoulli terms, the Euler-Maclaurin sum leaves a remainder whose absolute value is
-# below 1e-21 for x from -2 to 1, and whose value relative to zeta(x, q) is below 1e-21 for x above 1.
+# With `_N_SUMMED_TERMS` terms (q + k)^-x and these Bernoulli terms, the Euler-Maclaurin sum leaves a remainder whose
+# absolute value is below 1e-21 for x from -2 to 1, and whose value relative to zeta(x, q) is below 1e-21 for x above 1.
 BERNOULLI_TERM_FACTORS = tuple(
     float(b / math.factorial(2 * j)) for j, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
 )
@@ -86,7 +86,7 @@ def _difference_by_euler_maclaurin(x_minus_1: float, offset: float, r_minus_1: f
 
     The terms of the expansion at ``w`` are subtracted in a form proportional to ``offset`` where ``w^-offset`` is close
     to 1. Elsewhere, the 2 values are subtracted as they are, because they differ by enough that the subtraction loses
-    little precision, while the recurrence of the first form would cancel.
+    little precision, while the terms of the form proportional to ``offset`` would cancel.
     """
     x = 1.0 + x_minus_1
     r = 1.0 + r_minus_1
@@ -99,23 +99,23 @@ def _difference_by_euler_maclaurin(x_minus_1: float, offset: float, r_minus_1: f
 
     # --- the first 2 terms of the expansion -----
     w = q + _N_SUMMED_TERMS
-    power_at_x_minus_1 = math.pow(w, -x_minus_1)
-    power_at_r_minus_1 = math.pow(w, -r_minus_1)
-    power_difference = reciprocal_power_difference(w, offset, r_minus_1)
+    reciprocal_power_at_x_minus_1 = math.pow(w, -x_minus_1)
+    reciprocal_power_at_r_minus_1 = math.pow(w, -r_minus_1)
+    difference_of_reciprocal_powers = reciprocal_power_difference(w, offset, r_minus_1)
     is_power_ratio_near_1 = abs(offset * math.log(w)) < 0.5
     # with p(s) = w^(1 - s), the 1st term is p(x)/(x - 1) - p(r)/(r - 1) = (p(x) - p(r) - offset/(r - 1)*p(r))/(x - 1)
     if is_power_ratio_near_1:
-        total += (power_difference - offset / r_minus_1 * power_at_r_minus_1) / x_minus_1
+        total += (difference_of_reciprocal_powers - offset / r_minus_1 * reciprocal_power_at_r_minus_1) / x_minus_1
     else:
-        total += power_at_x_minus_1 / x_minus_1 - power_at_r_minus_1 / r_minus_1
-    total += 0.5 * power_difference / w
+        total += reciprocal_power_at_x_minus_1 / x_minus_1 - reciprocal_power_at_r_minus_1 / r_minus_1
+    total += 0.5 * difference_of_reciprocal_powers / w
 
     # --- the Bernoulli terms --------------------
     # `term_at_x` is (x)_m*w^(-x - m), and `term_at_r` is the same with r; `term_difference` is their difference.
     # Dividing by w at each step of m keeps the 3 values from overflowing for a large x or r.
-    term_at_x = x * power_at_x_minus_1 / (w * w)
-    term_at_r = r * power_at_r_minus_1 / (w * w)
-    term_difference = (x * power_difference + offset * power_at_r_minus_1) / (w * w)
+    term_at_x = x * reciprocal_power_at_x_minus_1 / (w * w)
+    term_at_r = r * reciprocal_power_at_r_minus_1 / (w * w)
+    term_difference = (x * difference_of_reciprocal_powers + offset * reciprocal_power_at_r_minus_1) / (w * w)
     for j, factor in enumerate(BERNOULLI_TERM_FACTORS):
         if is_power_ratio_near_1:
             total += factor * term_difference

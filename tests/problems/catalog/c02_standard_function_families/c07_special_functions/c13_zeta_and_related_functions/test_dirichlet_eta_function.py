@@ -14,7 +14,7 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 
 _FORMULA_NUMBER = (2, 7, 13, 5)
 # eta is lowest at this x between its roots at -4 and -2.
-_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
+_X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
@@ -51,7 +51,7 @@ def test_formula_changes_sign_next_to_the_root_at_r(c, distance):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         r, _, _ = candidate.id.param_values
-        direction = math.copysign(1.0, r - _MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2)
+        direction = math.copysign(1.0, r - _X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2)
         assert candidate.xc_fun(r + c - distance, c) * direction < 0.0, candidate.id
         assert candidate.xc_fun(r + c + distance, c) * direction > 0.0, candidate.id
 

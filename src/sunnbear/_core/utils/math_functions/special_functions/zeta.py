@@ -151,11 +151,15 @@ def riemann_zeta(x: float) -> float:
 
 @numba.njit
 def riemann_zeta_of_double_double(x: DoubleDouble) -> float:
-    """Return ``zeta(x)`` for the double-double `x`, within 8 ulps, in the ranges of `riemann_zeta`.
+    """Return ``zeta(x)`` for the double-double `x`, within 8 ulps except next to the pole.
 
-    The ranges use ``x.hi``, because ``x.lo`` changes their results by less than the results' own rounding error. The
-    exception is the reflection formula, below -1e-8, which uses ``x.lo`` in ``sin(pi*x/2)``, the factor that is 0 at
-    each trivial zero, and in the rounding error of ``1 - x``.
+    The function has the ranges of `riemann_zeta`. The ranges use ``x.hi``, because ``x.lo`` changes their results by
+    less than the results' own rounding error. There are 2 exceptions:
+
+    - next to the pole at 1, the result is ``zeta(x.hi)``, which can differ from ``zeta(x)`` by far more than 8 ulps,
+      and is infinite where ``x.hi`` is 1;
+    - the reflection formula, below -1e-8, uses ``x.lo`` in ``sin(pi*x/2)``, the factor that is 0 at each trivial zero,
+      and in the rounding error of ``1 - x``.
     """
     if math.isnan(x.hi):
         return x.hi
@@ -188,8 +192,8 @@ def riemann_zeta_difference(offset: float, r: float) -> float:
     The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
     """
     if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
-        r_minus_1 = r - 1.0
-        return hurwitz_zeta_difference(r_minus_1 + offset, offset, r_minus_1, q=1.0)
+        r_minus_one = r - 1.0
+        return hurwitz_zeta_difference(r_minus_one + offset, offset, r_minus_one, q=1.0)
     else:
         return riemann_zeta_of_double_double(two_sum(r, offset)) - riemann_zeta(r)
 

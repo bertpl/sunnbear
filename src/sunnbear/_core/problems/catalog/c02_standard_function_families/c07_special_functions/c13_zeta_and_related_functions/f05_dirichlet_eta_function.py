@@ -18,7 +18,7 @@ from sunnbear._core.utils.math_functions import dirichlet_eta_difference, offset
 # `HIGHEST_ABS_FUNCTION_VALUE`.
 #
 # The c-range ends at the latest where a root reaches the lower bound. That far left, the roots of f lie right next to
-# the even integers, so ``c`` moves ``x - c`` at most about to the next even integer left of the lower bound, and that
+# the even integers. So the lowest value of ``x - c`` is about the next even integer left of the lower bound, and that
 # integer is not below `_LOWEST_LOWER_BOUND`.
 _LOWEST_LOWER_BOUND = -120.0
 # At the upper bound, f nears ``1 - eta(r)``, which is about ``2^-r``. Some solvers square the function's values, and
@@ -83,7 +83,7 @@ class DirichletEtaFunction(Formula):
         - Below 0: ``r`` from -3.9 to -2.1, with ``d1`` from 0.25 to 12 and ``d2`` from 1/4 to 2^30.
 
         In the invalid tuples, the function has the same sign at both bounds, or the lower bound is below
-        `_LOWEST_LOWER_BOUND` or a root of ``eta``.
+        `_LOWEST_LOWER_BOUND` or is a root of ``eta``.
         """
         return (
             ParamSubsetGrid(
@@ -201,9 +201,9 @@ class DirichletEtaFunctionPresentation(FormulaPresentation, formula=DirichletEta
     expression = r"\eta(\x - \c) - \eta(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
-        "The Dirichlet eta function minus a level. The eta function rises toward its limit 1 on the right, where it "
-        "gets nearly flat. To the left, it swings around 0 in waves that grow faster than any exponential, with a zero "
-        "at every negative even integer. The interval holds from 1 to many roots."
+        "The Dirichlet eta function minus a level. On the right, the eta function rises toward its limit 1, where it "
+        "gets nearly flat. On the left, it swings around 0 in waves that grow faster than any exponential. The "
+        "interval holds from 1 to many roots."
     )
     notes = (
         r"$\eta(\x) = 1 - \frac{1}{2^{\x}} + \frac{1}{3^{\x}} - \frac{1}{4^{\x}} + \dots$ for $\x > 0$, and "
@@ -211,10 +211,10 @@ class DirichletEtaFunctionPresentation(FormulaPresentation, formula=DirichletEta
         r"function. At $\x = 1$, the pole of $\zeta$, $\eta$ is $\ln(2)$.",
         every_root_moves_by_c_note(),
         offset_from_root_note(r"\param{r}", root_name=r"the root at $\param{r} + \c$"),
-        r"Next to that root, the formula subtracts the 2 values of $\eta$ term by term in an alternating sum, each "
-        r"term in a form proportional to $\Delta$, so that the difference does not cancel, also where both values "
-        r"lie close to the limit 1. If $\param{r}$ is a negative even integer, the subtraction drops out, "
-        r"because $\eta(\param{r}) = 0$.",
+        r"Next to the root at $\param{r} + \c$, the formula subtracts the 2 values of $\eta$ term by term in an "
+        r"alternating sum, each term in a form proportional to $\Delta$, so that the difference does not cancel, also "
+        r"where both values lie close to the limit 1. If $\param{r}$ is a negative even integer, the subtraction drops "
+        r"out, because $\eta(\param{r}) = 0$.",
     )
     param_conditions = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$",

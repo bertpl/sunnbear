@@ -35,7 +35,7 @@ _LOGARITHMS = _compute_logarithms()
 def dd_log_of_integer(n: int) -> DoubleDouble:
     """Return ``ln(n)`` for an integer ``n >= 1``, from a table up to `_HIGHEST_TABULATED_N`, and from `dd_log` above.
 
-    The table makes the function about 10 times as fast as `dd_log`.
+    The table is there for speed, because a lookup takes far less time than `dd_log`.
     """
     if n <= _HIGHEST_TABULATED_N:
         return DoubleDouble(_LOGARITHMS[n, 0], _LOGARITHMS[n, 1])

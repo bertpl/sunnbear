@@ -27,7 +27,7 @@ def test_formula_agrees_with_mpmath(relative_root_shift):
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         q, d, d1, d2 = candidate.id.param_values
         side = math.copysign(1.0, d)
-        # c moves the root by this share of its distance to the nearer bound
+        # c moves the root by `relative_root_shift` times the distance from the root to the nearer bound
         c = relative_root_shift * min(d - d1, d2 - d)
         a, b = candidate.a, candidate.b
         root = 1.0 + (d + c)
@@ -54,7 +54,7 @@ def test_formula_changes_sign_next_to_its_root(relative_root_shift):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         _, d, d1, d2 = candidate.id.param_values
-        # c moves the root by this share of its distance to the nearer bound
+        # c moves the root by `relative_root_shift` times the distance from the root to the nearer bound
         c = relative_root_shift * min(d - d1, d2 - d)
         root = 1.0 + (d + c)
         distance_from_root = 2.0 * math.ulp(root)

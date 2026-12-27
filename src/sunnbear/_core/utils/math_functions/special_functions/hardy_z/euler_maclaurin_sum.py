@@ -11,9 +11,8 @@ from .cosine_and_sine import cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
 from .riemann_siegel_theta import LOWEST_T_OF_THETA_SERIES, riemann_siegel_theta_and_remainder
 
-# These are the factors B_2j/(2j)!, with B_2j a Bernoulli number, of the Bernoulli terms: the terms of the sum over j in
-# the docstring of `_zeta_on_critical_line`. The 12 terms, for j from 1 to 12, leave a remainder below 1e-18 for t up to
-# 50.
+# The Bernoulli terms are the terms of the sum over j in the docstring of `_zeta_on_critical_line`. The tuple holds
+# their factors B_2j/(2j)!, with B_2j a Bernoulli number. These terms leave a remainder below 1e-18 for t up to 50.
 _BERNOULLI_TERM_FACTORS = tuple(
     float(b / math.factorial(2 * j)) for j, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
 )
@@ -23,8 +22,8 @@ _BERNOULLI_TERM_FACTORS = tuple(
 def hardy_z_by_euler_maclaurin(t: DoubleDouble) -> float:
     """Return ``Z(t)`` for ``t`` from 0 to 50, with an absolute error of at most about 3e-15.
 
-    - Below 14, ``Z(t)`` is ``-|zeta(1/2 + i*t)|``, because ``Z(0)`` is negative and the first root of ``Z`` lies at
-      14.13.
+    - Below 14, where the series of ``theta`` is not accurate enough, ``Z(t)`` is ``-|zeta(1/2 + i*t)|``, because
+      ``Z(0)`` is negative and the first root of ``Z`` lies at 14.13.
     - From 14 on, ``Z(t)`` is the real part of ``exp(i*theta(t))*zeta(1/2 + i*t)``, whose imaginary part is 0.
     """
     zeta = _zeta_on_critical_line(t)

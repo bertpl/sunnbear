@@ -24,12 +24,14 @@ def test_the_script_writes_the_table_of_the_package(riemann_siegel_script: Modul
     """Run on a copy of the module with an empty table, the script writes the package's module, byte for byte."""
     # --- arrange ----------------------
     shipped_source = Path(riemann_siegel_coefficients.__file__).read_text()
-    module = tmp_path / "riemann_siegel_coefficients.py"
-    module.write_text(re.sub("# fmt: off\n.*# fmt: on\n", "# fmt: off\n# fmt: on\n", shipped_source, flags=re.DOTALL))
-    monkeypatch.setattr(riemann_siegel_script, "_COEFFICIENTS_MODULE_PATH", module)
+    module_path = tmp_path / "riemann_siegel_coefficients.py"
+    module_path.write_text(
+        re.sub("# fmt: off\n.*# fmt: on\n", "# fmt: off\n# fmt: on\n", shipped_source, flags=re.DOTALL)
+    )
+    monkeypatch.setattr(riemann_siegel_script, "_COEFFICIENTS_MODULE_PATH", module_path)
 
     # --- act --------------------------
     riemann_siegel_script.main()
 
     # --- assert -----------------------
-    assert module.read_text() == shipped_source
+    assert module_path.read_text() == shipped_source

@@ -20,8 +20,8 @@ def hardy_z_minus_level(t: DoubleDouble, level: float) -> float:
 
     ``t`` is a double-double, so that a caller can evaluate ``Z`` at a sum of float64 values without rounding that sum.
 
-    The time per value grows as ``sqrt(|t|)``, from about 1 microsecond at 50 to about 20 microseconds at 2^21, and up
-    to 10 times as much next to a root. The result is NaN where ``t`` is infinite or NaN.
+    The time per value grows as ``sqrt(|t|)``, and is up to 10 times as long next to a root. The result is NaN where
+    ``t`` is infinite or NaN.
     """
     if t.hi < 0.0:
         # Z is even

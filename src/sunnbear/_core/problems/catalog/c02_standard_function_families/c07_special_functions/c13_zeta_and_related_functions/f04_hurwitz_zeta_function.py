@@ -36,11 +36,14 @@ class HurwitzZetaFunction(Formula):
     """`HurwitzZetaFunction` is ``zeta(u, q) - zeta(1 + d, q)`` on the interval ``[1 + d1, 1 + d2]``.
 
     For ``x > 1``, ``zeta(x, q)`` is the sum of the terms ``(k + q)^-x`` over ``k = 0, 1, 2, ...``. It continues
-    analytically to ``x < 1``. At ``q = 1``, it is the Riemann zeta function. It has a pole at 1, and its shape depends
-    on the side of the pole and on ``q``:
+    analytically to ``x < 1``. At ``q = 1``, it is the Riemann zeta function.
 
-    - right of the pole, it falls from infinity: for ``q > 1`` to 0, for ``q = 1`` to 1, and for ``q < 1`` to a minimum,
-      after which it grows like the exponential ``q^-x``;
+    The function has a pole at 1, and its shape depends on the side of the pole and on ``q``:
+
+    - right of the pole, it falls from infinity:
+      - for ``q > 1``, to 0;
+      - for ``q = 1``, to 1;
+      - for ``q < 1``, to a minimum, after which it grows like the exponential ``q^-x``;
     - left of the pole, it falls to minus infinity at the pole; for a small ``q``, it first rises, and it rises higher
       the smaller ``q`` is.
 
@@ -54,10 +57,12 @@ class HurwitzZetaFunction(Formula):
     A tuple is valid only when f has opposite signs at the 2 bounds. For ``q < 1`` and ``d > 0``, f has a root on each
     side of the function's minimum, and this condition leaves 1 of them out of the interval.
 
-    ``c`` moves the root to ``x = 1 + d + c``. ``u`` is x, shifted where ``c`` and ``d`` have opposite signs, and
-    stretched about the pole where they have the same sign, so that the pole never moves into the interval;
-    `distance_from_pole_and_offset_from_root` computes ``u - 1`` and the offset from the root.
+    ``c`` moves the root to ``x = 1 + d + c``. ``u`` is x with ``c`` applied:
 
+    - where ``c`` and ``d`` have opposite signs, x is shifted;
+    - where they have the same sign, x is stretched about the pole, so that the pole never moves into the interval.
+
+    `distance_from_pole_and_offset_from_root` computes ``u - 1`` and the offset from the root.
     `hurwitz_zeta_difference` computes the difference from ``u - 1`` and this offset, with full precision next to the
     root and next to the pole.
 
@@ -91,7 +96,7 @@ class HurwitzZetaFunction(Formula):
           1/2, and ``d2`` from 2 to 2^9.
         - Mostly between the pole and the minimum, for ``q`` from 2^-20 to 1/2: ``d`` from 2^-20 to 1/2, ``d1`` from
           2^-30 to 1/16, and ``d2`` from 2^-6 to 8. For a small ``q``, the minimum lies so close to the pole that the
-          root can lie right of it.
+          root can lie right of the minimum.
         - Left of the pole, for ``q`` from 2^-40 to 1/2: ``d`` from -1/2 to -2^-20, ``d1`` at -1, and ``d2`` from -1/8
           to -2^-30.
         """
@@ -238,7 +243,7 @@ class HurwitzZetaFunction(Formula):
         FormulaTestCase.invalid(params={"q": 2.0, "d": -1.0, "d1": -2.5, "d2": 0.5}),  # the pole inside the interval
         # the upper bound rounds to the pole
         FormulaTestCase.invalid(params={"q": 2.0, "d": -1.0, "d1": -2.5, "d2": -(2.0**-60)}),
-        # 2 roots inside the interval, on both sides of the maximum of f left of the pole
+        # the interval holds 2 roots, on both sides of the maximum of f left of the pole
         FormulaTestCase.invalid(params={"q": 2.0**-10, "d": -0.0625, "d1": -1.0, "d2": -(2.0**-10)}),
         FormulaTestCase.interval_bounds(
             params={"q": 0.5, "d": -0.25, "d1": -1.0, "d2": -0.0625}, expected=(0.0, 0.9375)

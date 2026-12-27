@@ -24,23 +24,14 @@ _D_AND_C = [
 ]
 
 
-def _floats_around(x: float, n_floats: int) -> list[float]:
-    """Return ``x`` and the `n_floats` floats on each side of it."""
-    floats = [x]
-    for direction in (-math.inf, math.inf):
-        neighbor = x
-        for _ in range(n_floats):
-            neighbor = math.nextafter(neighbor, direction)
-            floats.append(neighbor)
-    return floats
-
-
 @pytest.mark.parametrize("d, c", _D_AND_C)
 def test_distance_and_offset_agree_with_exact_fractions(d, c):
     """Both values are within a relative error of 2e-15 of their exact values, at the floats next to the root, at x next
     to the pole, and elsewhere."""
     # --- arrange ----------------------
-    x_values = _floats_around(1.0 + d + c, n_floats=5)
+    root = 1.0 + d + c
+    x_values = [math.nextafter(root, direction, steps=k) for direction in (-math.inf, math.inf) for k in range(1, 6)]
+    x_values.append(root)
     x_values += [1.0 + math.copysign(2.0**-k, d) for k in (52, 40, 10, 1)]
     if c * d > 0.0:
         stretch_factor, shift = Fraction(d) / (Fraction(d) + Fraction(c)), Fraction(0)

@@ -12,11 +12,6 @@ from sunnbear._core.utils.math_functions.special_functions.hardy_z import hardy_
 _MPMATH_DIGITS = 40
 
 
-def _mpmath_hardy_z(t: DoubleDouble) -> mpmath.mpf:
-    """Return ``Z(t)`` at mpmath's present precision."""
-    return mpmath.siegelz(mpmath.mpf(t.hi) + mpmath.mpf(t.lo))
-
-
 @pytest.mark.parametrize(
     "t_low, t_high, n_arguments",
     [
@@ -38,7 +33,7 @@ def test_hardy_z_agrees_with_mpmath(t_low, t_high, n_arguments):
     with mpmath.workdps(_MPMATH_DIGITS):
         for t_hi in arguments:
             t = DoubleDouble(t_hi, rng.uniform(-0.5, 0.5) * math.ulp(t_hi))
-            exact = _mpmath_hardy_z(t)
+            exact = mpmath.siegelz(mpmath.mpf(t.hi) + mpmath.mpf(t.lo))
             for level in (0.0, 0.75):
                 assert abs(mpmath.mpf(hardy_z_minus_level(t, level)) - (exact - level)) <= 5e-15, (t, level)
 
@@ -60,7 +55,7 @@ def test_hardy_z_keeps_its_accuracy_next_to_a_root(root_guess, level):
         # --- act / assert -------------
         for argument in arguments:
             t = DoubleDouble(float(argument), float(argument - mpmath.mpf(float(argument))))
-            exact = _mpmath_hardy_z(t) - level
+            exact = mpmath.siegelz(mpmath.mpf(t.hi) + mpmath.mpf(t.lo)) - level
             assert abs(mpmath.mpf(hardy_z_minus_level(t, level)) - exact) <= 3e-16, argument
 
 

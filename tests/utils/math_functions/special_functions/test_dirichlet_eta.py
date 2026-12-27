@@ -1,5 +1,5 @@
-"""`dirichlet_eta_difference` agrees with mpmath next to every kind of root and far from it, at the borders between its
-methods, and at special values."""
+"""`dirichlet_eta_difference` agrees with mpmath next to ``r`` and far from it, at the borders between its methods, and
+at special values."""
 
 import math
 import random
@@ -15,13 +15,8 @@ _MPMATH_DIGITS = 60
 _MPMATH_DIGITS_FOR_LARGE_R = 180
 _N_RANDOM_ARGUMENTS = 200
 # `dirichlet_eta_difference` calls functions of the platform's math library, such as `math.pow`, whose errors differ
-# between platforms; the bound leaves 4 ulps of margin above the 6 ulps that the function documents.
+# between platforms; the bound leaves a margin above the error that the function documents.
 _ULPS_AT_A_ROOT_OF_ETA = 10.0
-
-
-def _mpmath_difference(offset: float, r: float) -> mpmath.mpf:
-    """Return ``eta(r + offset) - eta(r)`` at mpmath's present precision."""
-    return mpmath.altzeta(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath.altzeta(mpmath.mpf(r))
 
 
 # ==================================================================================================
@@ -58,20 +53,20 @@ def test_difference_at_a_root_of_eta_is_within_a_few_ulps(draw_name):
 
 
 # ==================================================================================================
-#  r is any other root
+#  r is not a root of eta
 # ==================================================================================================
 @pytest.mark.parametrize(
     "r_low, r_high, log2_offset_low, log2_offset_high, relative_error_bound",
     [
-        # next to the root, on both sides of the minimum of eta at -3.04
+        # r + offset lies next to r, on both sides of the minimum of eta at -3.04
         (-4.0, -3.1, -70.0, -10.0, 1e-8),
         (-3.0, -2.0, -70.0, -10.0, 3e-9),
         (-2.0, 0.0, -70.0, -10.0, 2e-11),
-        # farther from the root, down to x = -122 and up to x = 2^40
+        # r + offset lies farther from r, down to -122 and up to 2^40
         (-4.0, -3.1, -10.0, 40.0, 1e-10),
         (-3.0, -2.0, -10.0, 40.0, 1e-10),
         (-2.0, 0.0, -10.0, 40.0, 1e-11),
-        # from 0 on, also on the near-flat approach to 1
+        # r lies from 0 on, also on the near-flat approach of eta to 1
         (0.0, 1.0, -70.0, 40.0, 1e-13),
         (1.0, 10.0, -70.0, 40.0, 2e-14),
         (10.0, 60.0, -70.0, 40.0, 1e-14),
@@ -79,7 +74,7 @@ def test_difference_at_a_root_of_eta_is_within_a_few_ulps(draw_name):
     ],
 )
 def test_difference_keeps_its_relative_accuracy(r_low, r_high, log2_offset_low, log2_offset_high, relative_error_bound):
-    """Between -4 and 400, the result is within the bound of mpmath's ``eta(r + offset) - eta(r)``, relatively.
+    """For ``r`` from -4 to 400, the relative error against mpmath is at most `relative_error_bound`.
 
     The bound grows toward -4 for an ``offset`` close to 0, because the terms of the alternating sum cancel there.
     """
@@ -95,7 +90,7 @@ def test_difference_keeps_its_relative_accuracy(r_low, r_high, log2_offset_low, 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS if r_high <= 10.0 else _MPMATH_DIGITS_FOR_LARGE_R):
         for offset, r in arguments:
-            exact = _mpmath_difference(offset, r)
+            exact = mpmath.altzeta(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath.altzeta(mpmath.mpf(r))
             error = abs(mpmath.mpf(dirichlet_eta_difference(offset, r)) - exact)
             assert error <= relative_error_bound * abs(exact), (offset, r)
 
@@ -117,7 +112,7 @@ def test_difference_agrees_with_mpmath_on_both_sides_of_a_border_between_methods
     # --- arrange ----------------------
     offset = border_offset * (1.0 + side * 2.0**-40)
     with mpmath.workdps(_MPMATH_DIGITS):
-        expected = float(_mpmath_difference(offset, r))
+        expected = float(mpmath.altzeta(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath.altzeta(mpmath.mpf(r)))
 
     # --- act --------------------------
     difference = dirichlet_eta_difference(offset, r)

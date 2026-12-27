@@ -7,11 +7,12 @@ import numba
 
 @numba.njit
 def reciprocal_power_difference(base: float, offset: float, r: float) -> float:
-    """Return ``base^-(r + offset) - base^-r`` for ``base > 0``, with full precision, also next to ``offset = 0``.
+    """Return ``base^-(r + offset) - base^-r`` for ``base > 0``, without cancellation next to ``offset = 0``.
 
     The difference is ``base^-r*expm1(-offset*ln(base))``, which is proportional to ``offset`` next to 0. Where
     ``base^-offset`` is above e, the 2 powers are subtracted as they are, because ``base^-r`` can then underflow to 0
-    while `math.expm1` overflows to infinity, and their product would be NaN.
+    while `math.expm1` overflows to infinity, and their product would be NaN. The relative error then grows with
+    ``|(r + offset)*ln(base)|``, because the power magnifies the rounding of ``r + offset``.
     """
     exponent = -offset * math.log(base)
     if exponent > 1.0:

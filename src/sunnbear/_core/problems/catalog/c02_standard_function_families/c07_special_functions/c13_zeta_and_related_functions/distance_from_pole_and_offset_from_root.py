@@ -4,8 +4,9 @@
 a root left of it. The formula's domain is the side of the pole on which the root lies, so the domain ends at the pole.
 
 ``c`` moves the root to ``x = 1 + d + c``. It shifts x, except where ``c`` has the sign of ``d``: there, a shift would
-move the pole toward the interval, so ``c`` stretches x about the pole instead, and the pole stays in place. This way of
-applying ``c`` is `ShiftsOrStretchesX`.
+move the pole toward the interval, so ``c`` stretches x about the pole instead, and the pole stays in place.
+
+This way of applying ``c`` is `ShiftsOrStretchesX`.
 """
 
 import numba

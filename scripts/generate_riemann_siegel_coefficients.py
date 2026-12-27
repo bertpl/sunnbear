@@ -5,8 +5,11 @@ coefficients as float64 constants, so that sunnbear needs no mpmath at run time.
 if the coefficients are to change, such as for another precision.
 
 The formula is that of J. Arias de Reyna, "High precision computation of Riemann's zeta function by the Riemann-Siegel
-formula, I", Math. Comp. 80 (2011), 995-1009, doi:10.1090/S0025-5718-2010-02426-3. On the critical line, its correction
-is a series in ``1/a``, with ``a = sqrt(t/(2*pi))``. The coefficient of ``a^-k`` is a function of ``p`` in ``[-1, 1]``::
+formula, I", Math. Comp. 80 (2011), 995-1009, doi:10.1090/S0025-5718-2010-02426-3.
+
+At the point ``1/2 + i*t`` of the critical line, its correction is a series in ``1/a``, with ``a = sqrt(t/(2*pi))``. The
+coefficient of ``a^-k`` is a function of ``p = 1 - 2*(a - N)``, which lies in ``[-1, 1]``, with ``N`` the integer part
+of ``a``::
 
     C_k(p) = pi^(-2*k) * sum over j from 0 to 3*k/2 of (pi/(2*i))^j * d(k, j) * F^(3*k - 2*j)(p)
 
@@ -20,9 +23,9 @@ Usage:
     uv run python scripts/generate_riemann_siegel_coefficients.py
 """
 
-# `_compute_d` follows the recurrence as mpmath's function `Rzeta_set` in `mpmath/functions/rszeta.py` arranges it,
-# which is Python code under the BSD 3-Clause license, (c) 2005-2026 Fredrik Johansson and mpmath contributors.
-# THIRD_PARTY_NOTICES.md holds its copyright and license notice.
+# `_compute_d` arranges the recurrence as mpmath's function `Rzeta_set` does. That function is in
+# `mpmath/functions/rszeta.py`, which is Python code under the BSD 3-Clause license, (c) 2005-2026 Fredrik Johansson and
+# mpmath contributors. THIRD_PARTY_NOTICES.md holds its copyright and license notice.
 
 import itertools
 import math

@@ -1,8 +1,9 @@
 """This module holds the difference of 2 values of the Dirichlet eta function on the real line.
 
-``eta(x) = 1 - 2^-x + 3^-x - 4^-x + ... = (1 - 2^(1 - x))*zeta(x)``, continued to the whole real line. It has no pole:
-the factor ``1 - 2^(1 - x)`` is 0 at the pole of ``zeta``, where ``eta(1) = ln(2)``. Its roots on the real line are
-the negative even integers, and it approaches 1 as ``1 - 2^-x`` for a large ``x``.
+``eta(x) = 1 - 2^-x + 3^-x - 4^-x + ... = (1 - 2^(1 - x))*zeta(x)``, continued to the whole real line.
+
+The function has no pole: the factor ``1 - 2^(1 - x)`` is 0 at the pole of ``zeta``, where ``eta(1) = ln(2)``. Its roots
+on the real line are the negative even integers, and it approaches 1 as ``1 - 2^-x`` for a large ``x``.
 
 `dirichlet_eta_difference` computes ``eta(r + offset) - eta(r)`` in 1 of these ways, with ``s = r + offset``:
 
@@ -35,19 +36,20 @@ from .zeta import riemann_zeta_of_double_double
 
 _LN_2 = 0.6931471805599453
 
-# Where r or r + offset is below 0, the difference of 2 values of the product is more accurate than the alternating sum,
-# unless ``|offset|`` is below about `_HIGHEST_ABS_OFFSET_OF_ALTERNATING_SUM_BELOW_0`.
-_HIGHEST_ABS_OFFSET_OF_ALTERNATING_SUM_BELOW_0 = 2.0**-10
+# Where r or s = r + offset is below 0, the difference of 2 values of the product is more accurate than the alternating
+# sum, unless ``|offset|`` is below about
+# `_HIGHEST_ABS_OFFSET_OF_ALTERNATING_SUM_FOR_NEGATIVE_R_OR_S`.
+_HIGHEST_ABS_OFFSET_OF_ALTERNATING_SUM_FOR_NEGATIVE_R_OR_S = 2.0**-10
 # The relative error of the sum grows fast as r falls, so the module uses the sum only for r above
 # `_LOWEST_R_OF_ALTERNATING_SUM`.
 _LOWEST_R_OF_ALTERNATING_SUM = -4.0
 
-# Borwein's sum with n terms has the weights w_k = 1 - d_(k-1)/d_n of (-1)^(k-1)*k^-s, for k from 1 to n, with
-# d_k = n * (sum over i from 0 to k of (n + i - 1)!*4^i/((n - i)!*(2*i)!)). `_SIGNED_WEIGHTS` holds
-# (-1)^(k-1)*w_k, each rounded from its exact fraction.
+# Borwein's sum with n terms adds w_k*(-1)^(k-1)*k^-s for k from 1 to n, with the weights w_k = 1 - d_(k-1)/d_n and
+# d_k = n * (sum over i from 0 to k of (n + i - 1)!*4^i/((n - i)!*(2*i)!)). `_SIGNED_WEIGHTS` holds (-1)^(k-1)*w_k, each
+# rounded from its exact fraction.
 #
-# With fewer terms, the error of the sum itself exceeds its rounding error for s below about -3; with more terms, the
-# rounding error grows.
+# With fewer terms, the truncation error of the sum exceeds its rounding error for s below about -3; with more terms,
+# the rounding error grows.
 _N_TERMS = 28
 _PARTIAL_SUMS_D = tuple(
     itertools.accumulate(
@@ -64,35 +66,37 @@ _SIGNED_WEIGHTS = tuple(
 
 @numba.njit
 def dirichlet_eta_difference(offset: float, r: float) -> float:
-    """Return ``eta(r + offset) - eta(r)`` with full precision, also next to ``offset = 0``.
+    """Return ``eta(r + offset) - eta(r)``, with a relative error that depends on ``r``.
 
-    The relative error of the difference depends on ``r``:
+    The relative error is:
 
     - at a negative even integer, where ``eta(r)`` is 0, it is within 6 ulps;
     - where ``r`` and ``r + offset`` are at least 0, it is about 1e-14, also where both values are close to 1;
-    - for any other ``r`` above -4, it is about 1e-12 for ``|offset|`` from 2^-10 on. For a smaller ``|offset|``, it
-      grows from about 1e-13 for ``r`` next to 0 to about 1e-9 for ``r`` next to -4. It is larger next to -3.04, the
-      minimum of ``eta`` between -4 and -2, where the difference is close to 0;
+    - for any other ``r`` above -4, it depends on ``offset`` too:
+      - for ``|offset|`` from 2^-10 on, it is about 1e-12;
+      - for a smaller ``|offset|``, it grows from about 1e-13 for ``r`` next to 0 to about 1e-9 for ``r`` next to -4;
+      - next to -3.04, the minimum of ``eta`` between -4 and -2, it is larger, because the difference is close to 0
+        there;
     - for any other ``r``, the difference loses its relative accuracy next to ``offset = 0``.
 
     The result is infinite where ``eta`` overflows float64, for ``r + offset`` below about -219. It is NaN where ``r``
     or ``offset`` is NaN, and where ``r + offset`` is an even integer from -1024 down, although ``eta`` is 0 there.
     """
     if r < 0.0 and r % 2.0 == 0.0:
-        return _dirichlet_eta_of_sum(offset, r)
+        return _dirichlet_eta_of_sum_by_product(offset, r)
     elif min(r, r + offset) >= 0.0 or (
-        r > _LOWEST_R_OF_ALTERNATING_SUM and abs(offset) < _HIGHEST_ABS_OFFSET_OF_ALTERNATING_SUM_BELOW_0
+        r > _LOWEST_R_OF_ALTERNATING_SUM and abs(offset) < _HIGHEST_ABS_OFFSET_OF_ALTERNATING_SUM_FOR_NEGATIVE_R_OR_S
     ):
         return _dirichlet_eta_difference_by_alternating_sum(offset, r)
     else:
-        return _dirichlet_eta_of_sum(offset, r) - _dirichlet_eta_of_sum(0.0, r)
+        return _dirichlet_eta_of_sum_by_product(offset, r) - _dirichlet_eta_of_sum_by_product(0.0, r)
 
 
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _dirichlet_eta_of_sum(offset: float, r: float) -> float:
+def _dirichlet_eta_of_sum_by_product(offset: float, r: float) -> float:
     """Return ``eta(r + offset) = (1 - 2^(1 - s))*zeta(s)``, with ``s = r + offset`` held without rounding.
 
     With ``r`` a negative even integer, the result keeps its relative accuracy also where ``r + offset`` lies closer to

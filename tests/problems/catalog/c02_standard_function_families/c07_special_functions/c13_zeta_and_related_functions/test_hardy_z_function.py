@@ -1,4 +1,5 @@
-"""The formula of the Hardy Z function agrees with mpmath, and tells neighboring floats next to its roots apart."""
+"""The formula of the Hardy Z function agrees with mpmath, changes its sign within 100 floats of a root, and moves by
+``c``."""
 
 import math
 

@@ -37,7 +37,6 @@ class ZetaAndRelatedFunctions(FormulaCategory):
         r"between a sawtooth and a sine, with roots that are alternately steep and gentle. The Hurwitz zeta function "
         r"is $\zeta$ with a shift in the terms of its sum. Depending on that shift, it falls to 0 right of its pole at "
         r"1, or to a minimum from which it grows exponentially. The Dirichlet eta function is $\zeta$ with alternating "
-        r"signs, which remove the pole, so 1 interval can hold both the growing waves on the left and the flat end on "
-        r"the right. The Hardy Z function has the absolute value of $\zeta$ on the critical line, and swings around 0 "
-        r"in irregular waves."
+        r"signs, which remove the pole. The Hardy Z function has the absolute value of $\zeta$ on the critical line, "
+        r"the complex numbers with real part $\frac{1}{2}$, and swings around 0 in irregular waves."
     )

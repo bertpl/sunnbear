@@ -1,11 +1,14 @@
 """This module holds the coefficients of the correction terms of the Riemann-Siegel formula on the critical line.
 
-The correction is a series in ``1/a``, with ``a = sqrt(t/(2*pi))``. The coefficient of ``a^-k`` is a function
-``C_k(p)`` of ``p`` in ``[-1, 1]``, even in ``p`` for an even ``k`` and odd for an odd ``k``.
+At the point ``1/2 + i*t`` of that line, the correction is a series in ``1/a``, with ``a = sqrt(t/(2*pi))``. The
+coefficient of ``a^-k`` is a function ``C_k(p)`` of ``p = 1 - 2*(a - N)``, which lies in ``[-1, 1]``, with ``N`` the
+integer part of ``a``. ``C_k`` is even for an even ``k``, and odd for an odd ``k``.
 
 Row ``k`` of `RIEMANN_SIEGEL_COEFFICIENTS` holds the coefficients of ``p^(k % 2)``, ``p^(k % 2 + 2)``,
-``p^(k % 2 + 4)``, ... of ``C_k(p)``. The table leaves out the last coefficients of each row, and the last rows, where
-those of 1 row together add less than 1e-19 to the correction for ``t >= 50``.
+``p^(k % 2 + 4)``, ... of ``C_k(p)``.
+
+Each row leaves out its last coefficients, as long as together they add less than 1e-19 to the correction for
+``t >= 50``. The table ends before the first row that would leave out all of its coefficients.
 
 `scripts/generate_riemann_siegel_coefficients.py` computes the table with mpmath and writes it into this module; do not
 change it by hand. The docstring of that script gives the formula of ``C_k`` and its source.

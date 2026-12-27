@@ -87,7 +87,7 @@ _ARGUMENT_RANGES = {
 def _assert_agrees_with_mpmath(
     x_minus_1: float, offset: float, r_minus_1: float, q: float, *, relative_error_bound: float
 ) -> None:
-    """Assert that `hurwitz_zeta_difference` is within the bound of mpmath's ``zeta(x, q) - zeta(r, q)``.
+    """Assert that the error of `hurwitz_zeta_difference` against mpmath is at most `relative_error_bound`.
 
     The error is relative to the larger of the difference and ``q^-x - q^-r``, the difference of the 1st terms of the 2
     sums. Next to an extremum of ``zeta``, the other terms cancel the 1st one, so the difference itself is much smaller
