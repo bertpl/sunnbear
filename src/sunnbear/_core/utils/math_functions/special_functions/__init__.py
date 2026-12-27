@@ -13,6 +13,7 @@
 - `dirichlet_kernel`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, minus a level;
 - `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
   kind;
+- `euler_polynomial`: the Euler polynomial, divided by the height of its waves;
 - `exponential_integral`: the exponential integral ``Ei``, and the difference of 2 of its values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`:
@@ -72,6 +73,7 @@ from .elliptic_integrals import (
     incomplete_elliptic_integral_first_kind_difference,
     incomplete_elliptic_integral_second_kind_difference,
 )
+from .euler_polynomial import scaled_euler_polynomial
 from .exponential_integral import exponential_integral_ei, exponential_integral_ei_difference
 from .fresnel_integrals import (
     fresnel_integral_c,
@@ -165,6 +167,7 @@ __all__ = [
     "regularized_incomplete_gamma_complement",
     "riemann_zeta",
     "riemann_zeta_difference",
+    "scaled_euler_polynomial",
     "scorer_gi_and_derivative",
     "scorer_gi_difference",
     "scorer_gi_extremum_left_of_maximum",

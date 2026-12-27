@@ -413,3 +413,39 @@ def test_check_of_shifts_rejects_a_wrong_shift_of_a_periodic_function(
         )
         is expected
     )
+
+
+def test_check_of_shifts_accepts_a_curve_that_is_constant_up_to_rounding(isolated_formula_registry):
+    """`follows_curve_shifts` accepts the shift of a narrow bell on a wide interval: where ``c`` moves the bell out of
+    the interval, f is constant there up to rounding error, and the 2 sides of the check's equation differ by that
+    error."""
+
+    # --- arrange ----------------------
+    class ShiftedNarrowBell(Formula):
+        """This formula is ``1/(1 + t^2) - 0.8`` as 1 fraction, with ``t = x/3 - c/3``."""
+
+        number = (99, 905)
+        name = "Shifted narrow bell"
+        jit = False
+
+        @staticmethod
+        def parametrized_fun(x: float, c: float) -> float:
+            """Return ``(0.25 - t^2)/(1.25*(1 + t^2))``, with ``t = x/3 - c/3``."""
+            t = x / 3 - c / 3
+            return (0.25 - t * t) / (1.25 * (1.0 + t * t))
+
+        def interval_bounds(self) -> tuple[float, float]:
+            """Return the interval ``[0, 10^9]``."""
+            return (0.0, 1e9)
+
+        def recipes(self) -> tuple[ParamRecipe, ...]:
+            """Return no recipe, since the formula has no parameters."""
+            return ()
+
+    candidate = ShiftedNarrowBell().build_all_candidates()[0]
+
+    # --- act / assert -----------------
+    assert (
+        follows_curve_shifts(candidate, CurveShiftsPerUnitOfC(x_shift_per_unit_of_c=1.0, y_shift_per_unit_of_c=0.0))
+        is True
+    )
