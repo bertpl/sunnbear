@@ -77,10 +77,10 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: roots next to the singularity on a short and a long interval, and roots on the slow rise.
 
-        - Next to the singularity: ``d`` from 2^-20 to 1/2, with ``d2`` from 2^-50 to 1/4. The lower bound, from 0 to
-          1/2, hardly changes the difficulty.
-        - Next to the singularity, with a long slow rise: the same ranges of ``d`` and ``d2``, with ``a`` from -4 down
-          to -2^40.
+        - Next to the singularity, on a short interval: ``d`` from 2^-20 to 1/2, with ``d2`` from 2^-50 to 1/4. The
+          lower bound, from 0 to 1/2, hardly changes the difficulty.
+        - Next to the singularity, on a long interval: the same ranges of ``d`` and ``d2``, with ``a`` from -4 down to
+          -2^40.
         - On the slow rise: ``d`` from 2 to 2^30 and ``d2`` from 2^-20 to 1, with ``a`` from -4 down to -2^60. The
           difficulty depends mostly on how far ``a`` lies to the left.
         """

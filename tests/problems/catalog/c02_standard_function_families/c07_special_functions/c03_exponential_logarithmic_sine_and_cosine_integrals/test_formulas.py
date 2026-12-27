@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 _FORMULA_NUMBER = (2, 7, 3, 1)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
+# distance from the root, or 2 floats from the root if that is further.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
@@ -23,8 +23,8 @@ def _root_at_c_0(w: float, r: float) -> mpmath.mpf:
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 def test_formula_changes_sign_next_to_its_root(c):
-    """At ``2^-44`` of the interval's width on each side of its root, or 2 floats from the root if that is further,
-    every candidate is nonzero, with the same sign as at the bound on that side.
+    """Every candidate is nonzero on each side of its root, with the same sign as at the bound on that side, at a
+    distance of ``2^-44`` of the interval's width or 2 floats, whichever is larger.
 
     Toward minus infinity, where ``Ei`` approaches 0, the 2 values of ``Ei`` differ by about ``Ei(r)*offset``, with
     ``offset`` the offset from the root, and next to the singularity by about ``offset/r``, so a plain difference of the
@@ -37,6 +37,7 @@ def test_formula_changes_sign_next_to_its_root(c):
     for candidate in formula.build_all_candidates():
         w, r, _, _ = candidate.id.param_values
         root = float(_root_at_c_0(w, r)) * math.exp(c)
+        # far from 0, this fraction of a narrow interval's width can be less than the spacing of the floats at the root
         distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 2.0 * math.ulp(root))
         is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
         assert (candidate.xc_fun(root - distance, c) > 0.0) == is_positive_at_a, candidate.id

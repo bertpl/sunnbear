@@ -73,13 +73,17 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         """Return 3 recipes: roots next to the pole, at a low and at a high order, and roots on the exponential decay.
 
         - Next to the pole, a low order: ``nu`` from 0 to 20, ``r`` from 2^-20 to 1, ``a`` from 2^-30 to 1/2, and ``b``
-          from 2 to 2^40. ``a`` goes no lower, because validation then finds a c-range only for the lowest orders: a
-          negative ``c`` shifts x, and next to the pole even a tiny shift changes the value at the lower bound by a
-          large factor.
+          from 2 to 2^40.
         - Next to the pole, a high order: ``nu`` from 21 to 50, ``r`` from 2^-10 to 1, ``a`` from 2^-10 to 1/2, and
-          ``b`` from 2 to 2^40. ``a`` starts higher than at a low order, because candidate validation rejects the tuples
-          in which ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
+          ``b`` from 2 to 2^40.
         - On the decay: ``nu`` from 0 to 50, ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^40.
+
+        At a low order, ``a`` goes no lower, because with a lower ``a``, candidate validation finds a c-range only for
+        the lowest orders: a negative ``c`` shifts x, and next to the pole even a tiny shift changes the value at the
+        lower bound by a large factor.
+
+        At a high order, ``a`` starts higher, because candidate validation rejects the tuples in which ``abs(f)``
+        exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
 
         ``nu`` goes no higher than 50, because the difficulty hardly rises beyond an order of about 40.
         """

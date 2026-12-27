@@ -65,7 +65,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: on a flat point, halfway between 2, next to a flat point, and across many flat points.
+        """Return 4 recipes: on a flat point, halfway between 2 flat points, next to a flat point, and across many.
 
         - On a flat point: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The
           function gets flatter there, and the test problems harder, as ``m1`` falls.
@@ -76,8 +76,8 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
           with ``d2`` from 16 to 2^30. The test problems get easier as ``d2`` grows, because the function then resembles
           a line.
 
-        In the first 3 recipes, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges
-        from part of a period to 5 periods.
+        Both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part of a period to
+        5 periods. Only across many flat points, the upper bound lies further away.
         """
         return (
             ParamSubsetGrid(

@@ -87,12 +87,14 @@ class ExponentialIntegralEi(Formula):
           (EDI) rises with ``d2``. The other recipes have ``w = 1``.
         - Right of the singularity: ``r = 0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the lower bound from
           0.09 down to 0.01.
-        - Left of the singularity: ``r`` from -1/8 to -2^-15, with ``d1`` from 1/8 to 8 and ``d2`` from 2^-20 to 1/16.
-          `is_param_tuple_valid` drops the tuples whose upper bound would not lie left of the singularity.
+        - Left of the singularity: ``r`` from -1/8 to -2^-15, where ``Ei`` is also close to ``gamma + ln|x|``, with
+          ``d1`` from 1/8 to 8 and ``d2`` from 2^-20 to 1/16.
         - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``; the EDI rises with
           ``d2``.
         - On the tail: ``r`` from -1 to -2^8, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises with
           ``d1``.
+
+        `is_param_tuple_valid` drops the tuples whose interval would reach the singularity.
         """
         return (
             ParamProductGrid(

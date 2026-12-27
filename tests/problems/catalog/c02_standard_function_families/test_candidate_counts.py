@@ -69,7 +69,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `GammaFunction` (2.7.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
 # - `DigammaFunction` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper
-#   bound: every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 143 of the 213 across
+#   bound: every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 158 of the 160 across
 #   poles.
 # - `LogGammaFunction` (2.7.2.4) keeps the tuples whose ``|d|`` lies below the width, whose interval holds exactly ``m``
 #   poles, and whose level lies above the function's value at the bound that is an extremum: 144 of 160, 40 of 44, 68 of
@@ -78,9 +78,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   whose function has opposite signs at the 2 bounds, and whose values stay within the limit of 10^150.
 # - `ReciprocalGammaFunction` (2.7.2.6) and `HadamardsGammaFunction` (2.7.2.7) keep the tuples whose function has
 #   opposite signs at the 2 bounds.
-# - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its 2 recipes next to the
-#   singularity, 21 each; of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
-#   singularity: 80 of 100 and 60 of 75.
+# - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its recipe right of the
+#   singularity, 21; of its recipes left of the singularity, where Ei grows and on its tail, the tuples whose interval
+#   lies on 1 side of the singularity: 49 of 70, 80 of 100 and 72 of 85.
 # - `LogarithmicIntegralLi` (2.7.3.2) keeps the tuples whose interval holds the root: 132 of 190 next to the
 #   singularity, and 118 of 170 further from it.
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
@@ -88,11 +88,12 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
-# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 311 of the 400 tuples of its subset next to the pole, and
-#   235 of the 270 of its subset on the decay: those with the root inside the interval, and with a level that is not too
-#   low for a solver to square.
+# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 177 of the 260 tuples of its subset next to the pole at a
+#   low order, 124 of the 230 of its subset next to the pole at a high order, and 239 of the 270 of its subset on the
+#   decay: those with the root inside the interval, and with a level that is not too low for a solver to square.
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.9.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.9.4) keep the
-#   tuples whose interval holds the root: the 1st keeps 155 of 190 and 147 of 190, the 2nd 57 of 58 and 110 of 175.
+#   tuples whose interval holds the root: the 1st keeps 155 of 190, 106 of 130 and 180 of 230, the 2nd 57 of 58 and
+#   110 of 175.
 # - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
 #   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
 #   it, and 45 on the approach of zeta to its limit 1.

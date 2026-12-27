@@ -72,7 +72,9 @@ class DigammaFunction(Formula):
         - Between 2 poles: ``n1 = 0``, with ``n2`` from 1 to 50, ``d1`` from 2^-20 to 1/4 and ``d2`` from 0.7 to 0.95.
           The recipe is small, because ``n2``, ``d1`` and ``d2`` hardly change the difficulty.
         - Across poles: ``n2 = 0``, with ``n1`` at the powers of 2 from 1 to 64, ``d1`` from 2^-20 to 1/4 and ``d2``
-          from 2 to 2^30. A larger ``d1`` can lie right of the 1st root, where the function is positive.
+          from 2 to 2^30. ``d1`` goes no higher, because the 1st root lies closer to its pole as ``n1`` grows: at
+          ``d1 = 1/4``, the lower bound already lies right of that root for ``n1`` at 32 and 64, where the function is
+          positive, so `is_param_tuple_valid` drops those tuples.
         """
         return (
             ParamSubsetGrid(
