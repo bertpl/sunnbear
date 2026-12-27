@@ -96,8 +96,8 @@ class WeierstrassSigmaFunction(Formula):
                 ),
                 n_tuples=40,
                 summary=(
-                    "The interval holds only the root at 0, and the function is close to a sine for the smallest "
-                    "nomes. Most of these test problems are easy."
+                    "The interval holds only the root at 0, and the function is close to a sine for a nome of about "
+                    "0.2. Most of these test problems are easy."
                 ),
             ),
             ParamSubsetGrid(

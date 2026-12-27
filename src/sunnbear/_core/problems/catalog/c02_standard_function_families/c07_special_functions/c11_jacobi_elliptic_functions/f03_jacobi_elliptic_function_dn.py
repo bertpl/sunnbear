@@ -130,8 +130,8 @@ class JacobiEllipticFunctionDn(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The interval holds many pulses, and the level cuts each of them twice, from close to their crests "
-                    "to far down their tails."
+                    "The interval holds many pulses, and the level cuts all but the first of them twice, from close to "
+                    "their crests to far down their tails."
                 ),
             ),
         )
