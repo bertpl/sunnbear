@@ -22,8 +22,8 @@ class RungesFunction(Formula):
 
     - ``r`` is the root at ``c = 0``, above 0. It is also the root's distance to the crest.
     - ``d1`` sets the lower bound, ``-d1*r``, and lies between -1 and 1. For a positive ``d1``, the interval starts left
-      of the crest, and for a negative ``d1``, right of it. ``F`` takes the value ``F(r)`` at ``-r`` too, and this 2nd
-      root lies outside the interval.
+      of the crest, and for a negative ``d1``, right of it. ``F`` takes the value ``F(r)`` at ``-r`` too, so the
+      function has a 2nd root there at ``c = 0``, which lies outside the interval.
     - ``b`` is the upper bound of the interval, above ``r``.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.

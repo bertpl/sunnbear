@@ -8,16 +8,19 @@ The module computes ``F_n(u) = E_n(u)*pi^(n+1)/(4*n!)``. On ``[0, 1]``, its Four
 The leading term has the amplitude 1, so ``F_n`` has waves of a height of about 1 for every degree. The waves continue
 outside ``[0, 1]``, and reach further at a higher degree. Beyond them, ``|F_n(u)|`` grows as ``|u|^n``.
 
-A sum of powers of ``u`` does not give these waves at a high degree, because its large terms cancel. The module
-therefore splits the u-axis into 3 regions. The regions below describe ``u >= 1/2`` and the whole middle; the symmetry
-``F_n(1 - u) = (-1)^n*F_n(u)`` gives the values further left.
+A sum of powers of ``u`` loses its precision at a high degree, because its large terms cancel. The module therefore
+splits the u-axis into 3 regions.
+
+The list below covers ``u >= 1/2`` and all of ``[0, 1]``; the symmetry ``F_n(1 - u) = (-1)^n*F_n(u)`` gives the values
+further left.
 
 - **The middle, ``0 <= u <= 1``.** The module sums the Taylor series about a root here: the root 1/2 for an odd ``n``,
   and the root 0 for an even ``n``.
 
   The derivative of ``F_n`` is ``pi*F_(n-1)``, so the coefficients of the series are values of ``F_(n-j)`` at the root.
-  By the Fourier series above, those of a degree ``n - j >= 1`` are 0 or, up to their signs, values of the Dirichlet
-  beta function at the root 1/2, and of the Dirichlet lambda function at the root 0::
+
+  By the Fourier series above, each value for a degree ``n - j >= 1`` is 0 or, up to its sign, a value of the Dirichlet
+  beta function if the root is 1/2, and of the Dirichlet lambda function if the root is 0::
 
       beta(s) = 1 - 1/3^s + 1/5^s - ...
       lambda(s) = 1 + 1/3^s + 1/5^s + ...
@@ -51,8 +54,9 @@ import math
 import numba
 
 # These tuples hold the Dirichlet beta function at s = 1, 3, 5, ..., 33, and the Dirichlet lambda function at
-# s = 2, 4, 6, ..., 32. So beta(s) has the index (s - 1)/2, and lambda(s) the index s/2 - 1. At every higher odd s,
-# beta(s) rounds to 1.0 in float64, and at every higher even s, lambda(s) does.
+# s = 2, 4, 6, ..., 32. So beta(s) has the index (s - 1)/2, and lambda(s) the index s/2 - 1.
+#
+# At every higher odd s, beta(s) rounds to 1.0 in float64, and at every higher even s, lambda(s) does.
 _DIRICHLET_BETA_AT_ODD_S = (
     0.7853981633974483,
     0.9689461462593694,
@@ -100,8 +104,9 @@ _HIGHEST_POWER_ABOUT_ROOT = 23
 def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> float:
     """Return ``E_n(u)*pi^(n+1)/(4*n!)``, with ``E_n`` the Euler polynomial of degree ``n``.
 
-    The error is at most about ``2e-16*(n + 4)*max(1, |result|)``. Next to the roots 1/2 of an odd ``n`` and 0 and 1 of
-    an even ``n``, the error is that small relative to the result itself, and the result is exactly 0 at these roots.
+    The error is at most about ``2e-16*(n + 4)*max(1, |result|)``. Next to the root 1/2 for an odd ``n``, and next to
+    the roots 0 and 1 for an even ``n`` of at least 2, the error is at most about ``2e-16*(n + 4)*|result|``, and the
+    result is exactly 0 at these roots.
 
     The accuracy is verified for ``n`` up to 513 and ``|u - 1/2|`` up to 2^30. In that range, a result too large for a
     float64 is infinite, with the right sign.
@@ -111,8 +116,9 @@ def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> floa
 
     Args:
         u: The argument of the polynomial.
-        offset_from_middle: ``u - 1/2``. It is a separate argument, because the root 1/2 of an odd ``n`` needs it with
-            full precision, and a caller that computes ``u`` as a rounded difference loses that precision.
+        offset_from_middle: ``u - 1/2``. It is a separate argument, because next to the root 1/2 of an odd ``n``, the
+            result is only as precise as this offset, and a caller that computes ``u`` as a rounded difference loses
+            that precision.
         n: The degree, an integer of at least 0.
     """
     # F_n(1/2 - t) is (-1)^n*F_n(1/2 + t), so the value right of the middle gives the one left of it
@@ -122,10 +128,10 @@ def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> floa
     else:
         sign = 1.0
     if math.pi * t > 1.2 * n + 5.0:
-        return sign * _taylor_series_about_middle(math.pi * t, n)
+        return sign * _taylor_series_far_outside(math.pi * t, n)
     elif n % 2 == 0 and abs(u) <= 0.5:
         # next to the root at 0, only u itself has full precision
-        value_at_abs_u = _taylor_series_about_root(math.pi * abs(u), n)
+        value_at_abs_u = _taylor_series_in_middle(math.pi * abs(u), n)
         if u >= 0.0:
             return value_at_abs_u
         else:
@@ -136,10 +142,10 @@ def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> floa
         n_steps = round(t)
         t_in_middle = t - n_steps
         if n % 2 == 1:
-            value = _taylor_series_about_root(math.pi * t_in_middle, n)
+            value = _taylor_series_in_middle(math.pi * t_in_middle, n)
         else:
             # for an even n, F_n has the same value at the same distance from its roots 0 and 1
-            value = _taylor_series_about_root(math.pi * (0.5 - abs(t_in_middle)), n)
+            value = _taylor_series_in_middle(math.pi * (0.5 - abs(t_in_middle)), n)
         for i_step in range(n_steps):
             value = _sum_of_values_1_apart(t_in_middle + 0.5 + i_step, n) - value
         return sign * value
@@ -149,7 +155,7 @@ def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> floa
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _taylor_series_about_root(y: float, n: int) -> float:
+def _taylor_series_in_middle(y: float, n: int) -> float:
     """Return ``F_n`` at a distance of ``y/pi`` above its root, which is 1/2 for an odd ``n`` and 0 for an even ``n``.
 
     ``|y|`` is at most ``pi/2``.
@@ -169,13 +175,14 @@ def _taylor_series_about_root(y: float, n: int) -> float:
         total += _dirichlet_beta_or_lambda(n - j + 1) * signed_term
         signed_term *= -y * y / ((j + 1) * (j + 2))
     if n % 2 == 0:
-        # the sines make the coefficients of the even j zero, except that of j = n, because F_0 is pi/4 everywhere
+        # for an even j below n, the coefficient is 0, because each sine in the Fourier series of F_(n-j) is 0 at the
+        # root 0; for j = n, it is F_0, which is pi/4 everywhere
         total += 0.25 * math.pi * _power_over_factorial(y, n)
     return total
 
 
 @numba.njit
-def _taylor_series_about_middle(y: float, n: int) -> float:
+def _taylor_series_far_outside(y: float, n: int) -> float:
     """Return ``F_n(1/2 + y/pi)`` for ``y > 1.2*n + 5``, from its Taylor series about 1/2."""
     # The coefficient of y^j/j! is F_(n-j) at 1/2. Its degree n - j is even, so its Fourier series gives it the sign
     # (-1)^((n-j)/2): the signs alternate, starting with a plus at j = n.

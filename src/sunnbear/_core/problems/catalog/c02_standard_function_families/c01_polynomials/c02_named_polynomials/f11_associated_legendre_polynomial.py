@@ -17,10 +17,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# On the interval, f has the factor ``(1 - u^2)^(m/2)``, which at ``c = 0`` is at least ``min(d1, d2)^(m/2)``. Some
-# solvers square the function's values, so a tuple is valid only if the decimal logarithm of ``min(d1, d2)^(m/2)`` is at
-# least minus half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
-_LOWEST_LOG10_OF_FACTOR = -0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+# With ``u = (x - c)/(1 + abs(c))``, f has the factor ``(1 - u^2)^(m/2)``. On the interval ``[-1 + d1, 1 - d2]`` at
+# ``c = 0``, that factor is at least ``min(d1, d2)^(m/2)``.
+#
+# Some solvers square the function's values, and the square of a much smaller value would underflow to 0. A parameter
+# tuple is therefore valid only if the decimal logarithm of ``min(d1, d2)^(m/2)`` is at least minus half of
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+_LOWEST_LOG10_OF_DISTANCE_POWER = -0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class AssociatedLegendrePolynomial(Formula):
@@ -28,7 +31,9 @@ class AssociatedLegendrePolynomial(Formula):
 
     ``P_l^m(u)``, of degree ``l`` and order ``m``, is ``(-1)^m*(1 - u^2)^(m/2)`` times the ``m``-th derivative of the
     Legendre polynomial ``P_l(u)``. Its domain is ``[-1, 1]``, where it has ``l - m`` roots between the 2 ends and is 0
-    at both ends. For an odd ``m``, it is not a polynomial in the strict sense, because of the square root.
+    at both ends.
+
+    For an odd ``m``, ``P_l^m(u)`` is not a polynomial in the strict sense, because of the square root.
 
     ``N = (-1)^m*sqrt((2*l + 1)*(l - m)!/(2*(l + m)!))`` scales the function so that the area under its square, over the
     whole domain, is 1. It also removes the sign ``(-1)^m``. Without ``N``, the values would overflow for a high order.
@@ -43,8 +48,10 @@ class AssociatedLegendrePolynomial(Formula):
     is therefore valid if it holds an odd number of them.
 
     ``c`` stretches x about -1 where it is positive, and about 1 where it is negative, and so moves the middle root from
-    0 to ``c``. A shift of x by ``c`` could move an end of the domain into the interval, and beyond the domain the
-    function takes the square root of a negative number for an odd ``m``.
+    0 to ``c``.
+
+    A shift of x by ``c`` could move an end of the domain into the interval, and beyond the domain the function takes
+    the square root of a negative number for an odd ``m``.
 
     References:
         - NIST Digital Library of Mathematical Functions, §14.6(i), for the definition, where the function is called the
@@ -162,7 +169,7 @@ class AssociatedLegendrePolynomial(Formula):
         if not (n >= 1.0 and n % 2.0 == 1.0 and m >= 1.0 and m == math.floor(m) and 0.0 < d1 < 1.0 and 0.0 < d2 < 1.0):
             return False
 
-        if 0.5 * m * math.log10(min(d1, d2)) < _LOWEST_LOG10_OF_FACTOR:
+        if 0.5 * m * math.log10(min(d1, d2)) < _LOWEST_LOG10_OF_DISTANCE_POWER:
             return False
         else:
             return self._has_opposite_signs_at_bounds(n, m, d1, d2)
@@ -276,8 +283,8 @@ class AssociatedLegendrePolynomialPresentation(FormulaPresentation, formula=Asso
         r"$0 < \param{d1} < 1$ and $0 < \param{d2} < 1$, so that both bounds lie inside the domain, on either side of "
         r"the middle root",
         r"$\min(\param{d1}, \param{d2})^{\param{m}/2} \ge 10^{-150}$, because some solvers square the function's "
-        r"values: this power is a lower limit of the factor $(1 - \tmp{u}^2)^{\param{m}/2}$ of $f$ on the interval, "
-        r"for $\c = 0$",
+        r"values, and the square of a much smaller value would underflow to 0; this power is a lower limit of the "
+        r"factor $(1 - \tmp{u}^2)^{\param{m}/2}$ of $f$ on the interval, for $\c = 0$",
         r"$f$ has opposite signs at the 2 bounds, for $\c = 0$, so that the interval holds an odd number of roots",
     )
     effect_of_c = ShiftsOrStretchesX()

@@ -35,8 +35,8 @@ class EulerPolynomial(Formula):
     Every root is a simple root, except the 2 outermost roots of ``E_5``, ``(1 - sqrt(5))/2`` and ``(1 + sqrt(5))/2``,
     which are double roots. The function touches 0 there without changing its sign.
 
-    - ``n`` is the degree, an integer of at least 2. The function has about 1 more root per 4 degrees. The docstring of
-      `scaled_euler_polynomial` gives the highest degree at which its accuracy is verified.
+    - ``n`` is the degree, an integer of at least 2. The function has about 1 more root per 4 degrees. Its accuracy is
+      verified up to degree 513.
     - ``a`` and ``b`` are the bounds of the interval, with ``a <= 1/2 < b``. A tuple is valid only when the function has
       opposite signs there.
 
@@ -73,9 +73,9 @@ class EulerPolynomial(Formula):
           whole numbers, because the roots of an odd degree lie next to half-integers.
         - Far beyond the roots: ``n`` from 2 to 23, ``a`` from -1.5 to 0.5 and ``b`` from 2^3 to 2^20.
 
-        A bound extremely close to a root gives a test problem that validation rejects. In the 2 recipes with both odd
-        and even degrees, the bounds around the middle therefore take steps of 0.2, so that 4 of 5 of them are neither
-        integers nor half-integers.
+        The roots lie close to integers or half-integers, and a bound extremely close to a root gives a test problem
+        that validation rejects. In the 2 recipes with both odd and even degrees, ``a`` therefore takes steps of 0.2, as
+        does ``b`` in the 1st of them, so that 4 of 5 of these values are neither integers nor half-integers.
 
         `is_param_tuple_valid` drops the tuples whose function has the same sign at both bounds.
         """

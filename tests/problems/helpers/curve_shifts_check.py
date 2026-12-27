@@ -46,8 +46,8 @@ _N_X_VALUES = 101
 # _C_FRACTIONS are the distances by which the check's values of c move the curve, as fractions of the interval's width
 # along x or of f's range along y; no 2 of them are in a ratio of small whole numbers.
 _C_FRACTIONS = (-0.53, -0.23, 0.19, 0.61)
-# _RTOL is the largest difference between the 2 sides, relative to the range of f(x, c) over the interval, that still
-# counts as agreement; the plots on sunnbear's website need about 1e-3.
+# _RTOL is the tolerance for the difference between the 2 sides, relative to the range of f(x, c) over the interval,
+# unless _MIN_TOLERANCE_ULPS gives a larger tolerance; the plots on sunnbear's website need about 1e-3.
 _RTOL = 1e-6
 # _MIN_TOLERANCE_ULPS is the smallest tolerance, in float64 units of the largest |f(x, c)| over the interval. Where c
 # moves a narrow bell out of a wide interval, f is constant there up to rounding error, so _RTOL times its range is

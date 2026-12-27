@@ -47,13 +47,17 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   except `GegenbauerPolynomial` (2.1.2.4) and `JacobiPolynomial` (2.1.2.5), whose subset grids hold 4 of them each,
 #   and the formulas whose recipes generate no tuple with degree 1.
 # - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose function has
-#   opposite signs at the 2 bounds. The terms of each sum are the tuples that the recipes keep, in their order.
+#   opposite signs at the 2 bounds. Each term of their sums below is the number of tuples that 1 recipe keeps, in the
+#   order of the recipes.
+# - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps every tuple of its 3 recipes, which share no tuple.
 # - `SecularEquation` (2.2.1) keeps 126, 98 and 208 tuples of its 3 recipes, whose function has opposite signs at the 2
 #   bounds.
 # - `RationalChebyshevFunction` (2.2.2) keeps the 151 and 147 tuples whose interval holds every root.
 # - `SerpentineCurve` (2.2.3) keeps every tuple of its 3 recipes: 180, 140 and 120.
-# - `Hyperbola` (2.2.5) keeps every tuple of its 4 recipes. The recipe very close to a line shares 1 tuple with the
-#   recipe extremely close to a line, at ``d = 2^25``, and 1 with the recipe of a gentle curve, at ``d = 2^24``.
+# - `RungesFunction` (2.2.4) keeps every tuple of its 3 recipes, which share no tuple.
+# - `Hyperbola` (2.2.5) keeps every tuple of its 4 recipes. The recipe whose function is very close to a line shares 1
+#   tuple with the recipe whose function is extremely close to a line, at ``d = 2^25``, and 1 with the recipe of a
+#   gentle curve, at ``d = 2^24``.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 209 whose
 #   interval starts near it: the pairs among its 41 powers and 9 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) keeps the 489 of the 540 tuples of its subset that put the root inside the interval.

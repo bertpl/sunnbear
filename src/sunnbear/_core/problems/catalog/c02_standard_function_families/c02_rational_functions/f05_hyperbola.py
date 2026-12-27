@@ -157,9 +157,10 @@ class HyperbolaPresentation(FormulaPresentation, formula=Hyperbola):
         r"$f$ is computed as $$\frac{(\x - \c) (1 + \param{d})}{(\x + 1) + \param{d}},$$ which keeps full precision "
         r"next to the pole, also for a tiny $\param{d}$.",
         r"The recipes stop at $\param{d} = 2^{35}$, because most test problems beyond it are left out as straight "
-        r"lines. As $\param{d}$ grows from about $2^{23}$ to $2^{26}$ times the width of the interval, the test "
-        r"problems become as easy as those of a straight line, so 1 recipe covers the middle of that narrow range in "
-        r"fine steps.",
+        r"lines.",
+        r"As $\param{d}$ grows from about $2^{23}$ to $2^{26}$ times the width of the interval, the test problems "
+        r"become as easy as those of a straight line, so 1 recipe covers the middle of that narrow range in fine "
+        r"steps.",
     )
     param_conditions = (
         r"$\param{d} > 0$, so that the pole lies left of the interval",

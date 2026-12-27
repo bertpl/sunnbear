@@ -12,8 +12,8 @@ In the other formulas, the interval does not depend on whether the degree is odd
 - `BernoulliPolynomial` and `EulerPolynomial` take both bounds as parameters, because most of their zeros are complex at
   a high degree.
 - `AssociatedLegendrePolynomial` takes the distances from the interval's bounds to the ends of the function's domain, -1
-  and 1, as parameters, because the function is 0 at those ends too. Its ``n`` is the number of zeros between them, not
-  the degree.
+  and 1, as parameters. The function is 0 at those ends too, so both bounds have to lie inside the domain. Its ``n`` is
+  the number of zeros between the 2 ends, not the degree.
 - `GeneralizedLaguerrePolynomial` takes odd degrees only. Its interval holds every zero, and a parameter sets how far it
   reaches beyond them.
 
@@ -23,8 +23,8 @@ In every formula but `ChebyshevFirstKindPolynomial`, ``c`` moves the zeros along
 - by a common factor in `SecondWilkinsonPolynomial`;
 - by a stretch of ``x`` about an end of the domain in `AssociatedLegendrePolynomial`.
 
-The function then keeps its form and, across the calibrated range of ``c``, the number of its sign changes in the
-interval.
+Moving the zeros changes neither the function's form nor, across the calibrated range of ``c``, the number of its sign
+changes in the interval.
 
 The function's values at the bounds of the interval do change with ``c``, and those values decide a solver's first
 steps.

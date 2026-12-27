@@ -127,16 +127,6 @@ def test_rational_chebyshev_function_changes_sign_n_times():
 # ==================================================================================================
 #  Serpentine curve and Runge's function
 # ==================================================================================================
-def _serpentine(x: mpmath.mpf) -> mpmath.mpf:
-    """Return the serpentine ``x/(1 + x^2)``."""
-    return x / (1 + x**2)
-
-
-def _runges_function(x: mpmath.mpf) -> mpmath.mpf:
-    """Return Runge's function ``1/(1 + 25*x^2)``."""
-    return 1 / (1 + 25 * x**2)
-
-
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 @pytest.mark.parametrize(
     "formula_number", [pytest.param((2, 2, 3), id="serpentine_curve"), pytest.param((2, 2, 4), id="runges_function")]
@@ -161,8 +151,8 @@ def test_curve_minus_its_value_at_the_root_changes_sign_next_to_the_root(formula
 @pytest.mark.parametrize(
     "formula_number, curve",
     [
-        pytest.param((2, 2, 3), _serpentine, id="serpentine_curve"),
-        pytest.param((2, 2, 4), _runges_function, id="runges_function"),
+        pytest.param((2, 2, 3), lambda x: x / (1 + x**2), id="serpentine_curve"),
+        pytest.param((2, 2, 4), lambda x: 1 / (1 + 25 * x**2), id="runges_function"),
     ],
 )
 def test_curve_minus_its_value_at_the_root_agrees_with_mpmath(

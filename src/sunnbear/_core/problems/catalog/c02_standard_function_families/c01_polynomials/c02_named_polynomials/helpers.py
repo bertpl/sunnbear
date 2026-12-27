@@ -42,7 +42,9 @@ GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
 #
 # A formula whose values grow quickly as the degree rises sweeps every degree from 1 up to the highest degree whose
 # range of values is at most ``10^VALUE_RANGE_EXPONENT_LIMIT``, so that its ranges of values stay modest; other formulas
-# cover extreme ranges of values. The docstring of this package names the formulas whose recipes go beyond that limit.
+# cover extreme ranges of values.
+#
+# The docstring of this package names the formulas whose recipes go beyond that limit.
 #
 # A shift by ``c`` changes the values at the bounds, so at the ends of the calibrated range of ``c`` the range of values
 # can exceed the limit.

@@ -25,12 +25,12 @@ class GeneralizedLaguerrePolynomial(Formula):
 
     - ``n`` is the degree, an odd integer of at least 3. It is also the number of roots.
     - ``alpha`` is the polynomial's 2nd parameter, above -1. The larger it is, the further right the roots lie, and the
-      lower the waves between them. At -1, the lowest root lies at 0.
+      lower the waves between them. At ``alpha = -1``, the lowest root would lie at 0.
     - ``reach`` is the upper bound, as a multiple of ``4*n + 2*alpha + 2``. It is at least 1, so that the interval holds
       every root.
 
-    For an odd ``n``, the function is 1 at the lower bound and negative at the upper bound. An even ``n`` has the same
-    sign at both bounds, so it is not valid.
+    For an odd ``n``, the function is 1 at the lower bound and negative at the upper bound. For an even ``n``, the
+    function has the same sign at both bounds, so an even ``n`` is not valid.
 
     The polynomial is divided by its value at 0, which is the binomial coefficient of ``n + alpha`` over ``n``. For a
     large ``alpha``, this value can exceed 10^150, which is too large for a solver that squares f.
@@ -57,7 +57,7 @@ class GeneralizedLaguerrePolynomial(Formula):
         from the recurrence of ``L_k^(alpha)`` and its value at 0. It takes ``n`` steps.
         """
         # For a large alpha, the roots lie close to alpha, where u - alpha is much smaller than u. The recurrence needs
-        # only this offset, which is computed with full precision.
+        # only u - alpha, which is computed with full precision.
         u_minus_alpha = offset_from_root(x, c, alpha)
         r_previous = 0.0
         r = 1.0
