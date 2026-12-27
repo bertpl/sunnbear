@@ -1,7 +1,7 @@
 """This category holds activation functions of neural networks, most of them close to a line on 1 side.
 
-Every formula except `LeakyReLU` is ``A(x - c - x0) - A(-x0)`` on ``[a, b]``, ``a < 0 < b``, with ``A`` the activation
-function, the same form that `GompertzFunction` uses:
+Every formula except `LeakyReLU`, `LogisticSigmoid` and `ReLU` is ``A(x - c - x0) - A(-x0)`` on ``[a, b]``, with
+``a < 0 < b`` and ``A`` the activation function, the same form that `GompertzFunction` uses:
 
 - the root lies at ``x = c``, so ``x - c`` is exact next to the root;
 - ``x0`` is the location of the activation's origin, where the argument of ``A`` is 0, relative to the root: ``x0``
@@ -17,11 +17,18 @@ spacing of the floats near ``x0``.
 A parameter that scales ``x`` would add nothing to a formula, because the benchmark's ``xtol`` is a fixed fraction of
 the interval's width: the activations' own scales, such as softplus's and swish's ``beta``, only scale x and f.
 
-`LeakyReLU` has no ``x0``, ``a`` or ``b``: it is 2 straight lines that always meet at the root, on the fixed interval
-``[-1, 1]``.
+The other formulas have other parameters:
 
-Most activations of the category have exponential or Gaussian tails. Softsign has algebraic ones, and leaky ReLU has no
-tail, because it is a straight line on each side of its root.
+- `LeakyReLU` is 2 straight lines that always meet at the root, on the fixed interval ``[-1, 1]``.
+- `LogisticSigmoid` is ``A(x - c) - A(r)``: ``r`` is the root at ``c = 0``, and the bounds are given by their distances
+  from it.
+- `ReLU` is ``A(x - c) - d``: the level ``d`` puts the root on the rising line right of the bend, because ReLU itself is
+  exactly 0 everywhere left of the bend.
+
+The activations have exponential or Gaussian tails, with these exceptions:
+
+- Softsign has algebraic tails.
+- `LeakyReLU` and `ReLU` have no tails, because each is a straight line on both sides of its bend.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -34,6 +41,8 @@ from . import (
     f05_mish,
     f06_softsign,
     f07_leaky_relu,
+    f08_logistic_sigmoid,
+    f09_relu,
 )
 
 

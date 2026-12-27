@@ -40,7 +40,8 @@ _SHIPPED_FORMULAS = [
 _SHIPPED_CATEGORIES = [
     category for category in FormulaRegistry.categories() if type(category).__module__.startswith(_CATALOG_PREFIX)
 ]
-# A formula counts as piecewise constant when its first candidate takes at most this many values at c = 0.
+# A formula counts as piecewise constant when its candidate with the narrowest interval takes at most this many values
+# at c = 0.
 #
 # The values are counted at _N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values spread evenly over the
 # interval, and at as many x-values that lie ever closer to its lower bound, because on an interval that starts next to
@@ -409,15 +410,19 @@ def test_every_rough_formula_is_shipped():
     assert {formula.number for formula in _ROUGH_FORMULAS} == ROUGH_FORMULA_NUMBERS
 
 
-def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_few_values():
-    """`PIECEWISE_CONSTANT_FORMULA_NUMBERS` holds exactly the formulas outside category 1 whose first candidate takes at
-    most `_MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA` values at c = 0, so that
-    `test_formula_applies_c_as_declared` skips no other formula."""
+def test_the_piecewise_constant_formulas_are_those_that_take_few_values_on_their_narrowest_interval():
+    """`PIECEWISE_CONSTANT_FORMULA_NUMBERS` holds exactly the formulas outside category 1 whose candidate with the
+    narrowest interval takes at most `_MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA` values at c = 0, so that
+    `test_formula_applies_c_as_declared` skips no other formula.
+
+    On an extremely wide interval, the formula of a signal-processing window, which is constant beyond the window's end,
+    would take few values as well, because nearly every x-value lies beyond that end.
+    """
     # --- act --------------------------
     piecewise_constant_formula_numbers = set()
     for formula in _SHIPPED_FORMULAS:
         if formula.number[0] != 1:
-            candidate = formula.build_all_candidates()[0]
+            candidate = min(formula.build_all_candidates(), key=lambda candidate: candidate.b - candidate.a)
             n_x_values_per_grid = _N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
             evenly_spread_x_values = np.linspace(candidate.a, candidate.b, n_x_values_per_grid)
             relative_distances_to_lower_bound = np.geomspace(1e-20, 1.0, n_x_values_per_grid, endpoint=False)
