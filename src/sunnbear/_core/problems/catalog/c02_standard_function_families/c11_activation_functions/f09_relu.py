@@ -67,15 +67,15 @@ class ReLU(Formula):
                 n_tuples=130,
                 summary=(
                     "The root lies close to the bend, so the function is only a little below 0 on the whole flat part. "
-                    "The closer the root lies to the bend, the harder the test problems."
+                    "The closer, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("d", 0.05, 0.95, 0.05), ParamAxis("d1", 2.0, 40.0, 0.5, ParamNotation.POW2)),
                 n_tuples=110,
                 summary=(
-                    "The root lies up the line, not next to the bend, and the flat part is longer than the line, up to "
-                    "extremely long. The longer the flat part, the harder the test problems."
+                    "The root lies further up the line, and the flat part is much longer than the line. The longer the "
+                    "flat part, the harder the test problems."
                 ),
             ),
         )

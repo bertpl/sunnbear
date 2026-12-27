@@ -269,13 +269,13 @@ class SawtoothWaveFourierPartialSumPresentation(FormulaPresentation, formula=Saw
 
     param_presentations = (
         ParamPresentation(
-            "n", latex_symbol="n", meaning="The number of terms. The more terms, the steeper the climbs."
+            "n", latex_symbol="n", meaning="The number of terms. The larger it is, the steeper the climbs."
         ),
         ParamPresentation(
             "m",
             latex_symbol="m",
             meaning=(
-                r"The number of climbs after the one at 0, so that the climbs lie at $0, 1, \ldots, \param{m}$ for "
+                r"The number of climbs after the one at 0, so the climbs lie at $0, 1, \ldots, \param{m}$ for "
                 r"$\c = 0$."
             ),
         ),

@@ -20,8 +20,8 @@ MPMATH_DIGITS = 50
 COSINE_SUM_COEFFICIENTS = {
     1: ("0.5", "0.5"),  # Hann
     2: ("0.42", "0.5", "0.08"),  # Blackman
-    3: ("0.355768", "0.487396", "0.144232", "0.012604"),  # Nuttall, with a continuous 1st derivative
-    4: ("0.35875", "0.48829", "0.14128", "0.01168"),  # Blackman-Harris, 4 terms
+    3: ("0.355768", "0.487396", "0.144232", "0.012604"),  # Nuttall (with a continuous 1st derivative)
+    4: ("0.35875", "0.48829", "0.14128", "0.01168"),  # Blackman-Harris (4 terms)
     5: ("0.3635819", "0.4891775", "0.1365995", "0.0106411"),  # Blackman-Nuttall
     6: ("7938/18608", "9240/18608", "1430/18608"),  # exact Blackman
     7: ("0.54", "0.46"),  # Hamming

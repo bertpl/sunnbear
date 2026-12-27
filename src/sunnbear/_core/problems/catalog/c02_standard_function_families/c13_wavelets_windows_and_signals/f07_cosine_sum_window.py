@@ -17,8 +17,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 _COEFFICIENTS_PER_WINDOW = (
     (0.5, 0.5, 0.0, 0.0, 0.0),  # 1: Hann
     (0.42, 0.5, 0.08, 0.0, 0.0),  # 2: Blackman
-    (0.355768, 0.487396, 0.144232, 0.012604, 0.0),  # 3: Nuttall, with a continuous 1st derivative
-    (0.35875, 0.48829, 0.14128, 0.01168, 0.0),  # 4: Blackman-Harris, 4 terms
+    (0.355768, 0.487396, 0.144232, 0.012604, 0.0),  # 3: Nuttall (with a continuous 1st derivative)
+    (0.35875, 0.48829, 0.14128, 0.01168, 0.0),  # 4: Blackman-Harris (4 terms)
     (0.3635819, 0.4891775, 0.1365995, 0.0106411, 0.0),  # 5: Blackman-Nuttall
     (7938.0 / 18608.0, 9240.0 / 18608.0, 1430.0 / 18608.0, 0.0, 0.0),  # 6: exact Blackman
     (0.54, 0.46, 0.0, 0.0, 0.0),  # 7: Hamming
@@ -230,8 +230,9 @@ class CosineSumWindowPresentation(FormulaPresentation, formula=CosineSumWindow):
             r"& w_{\param{window},3} & w_{\param{window},4} & \fn{W}\left(\frac{1}{2}\right) \\ \hline "
             r"1 & \text{Hann} & 0.5 & 0.5 & 0 & 0 & 0 & 0 \\ "
             r"2 & \text{Blackman} & 0.42 & 0.5 & 0.08 & 0 & 0 & 0 \\ "
-            r"3 & \text{Nuttall, continuous first derivative} & 0.355768 & 0.487396 & 0.144232 & 0.012604 & 0 & 0 \\ "
-            r"4 & \text{Blackman-Harris, 4 terms} & 0.35875 & 0.48829 & 0.14128 & 0.01168 & 0 & 0.00006 \\ "
+            r"3 & \text{Nuttall (with a continuous 1st derivative)} & 0.355768 & 0.487396 & 0.144232 & 0.012604 & 0 "
+            r"& 0 \\ "
+            r"4 & \text{Blackman-Harris (4 terms)} & 0.35875 & 0.48829 & 0.14128 & 0.01168 & 0 & 0.00006 \\ "
             r"5 & \text{Blackman-Nuttall} & 0.3635819 & 0.4891775 & 0.1365995 & 0.0106411 & 0 & 0.0003628 \\ "
             r"6 & \text{exact Blackman} & 7938/18608 & 9240/18608 & 1430/18608 & 0 & 0 & 128/18608 \\ "
             r"7 & \text{Hamming} & 0.54 & 0.46 & 0 & 0 & 0 & 0.08 \\ "

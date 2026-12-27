@@ -70,7 +70,7 @@ class LogisticSigmoid(Formula):
                 n_tuples=100,
                 summary=(
                     "The root lies at the center of the rise, closer to the lower bound than to the upper one, which "
-                    "is up to extremely far away. The wider the interval, the harder the test problems."
+                    "is up to extremely far away. Wider intervals are harder."
                 ),
             ),
             ParamSubsetGrid(
