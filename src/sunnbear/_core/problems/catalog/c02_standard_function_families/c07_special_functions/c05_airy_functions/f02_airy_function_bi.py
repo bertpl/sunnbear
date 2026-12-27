@@ -75,7 +75,7 @@ class AiryFunctionBi(Formula):
         if d == 0.0:
             return airy_bi_of_sum(offset_from_root(x, c, r), r)
         else:
-            return airy_bi_difference(offset_from_root(x, c, r), r)
+            return airy_bi_difference(x - c, r, offset_from_root(x, c, r))
 
     def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``, with ``r = b_m + d``."""

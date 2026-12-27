@@ -1,0 +1,179 @@
+"""This formula is the Scorer function Hi minus its value at the root, ``Hi(u) - Hi(r)``."""
+
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+from sunnbear._core.utils.math_functions import offset_from_root, scorer_hi_difference
+
+from .parameter_limits import HIGHEST_X
+
+
+class ScorerFunctionHi(Formula):
+    """`ScorerFunctionHi` is ``Hi(u) - Hi(r)`` on ``[a, b]``.
+
+    ``Hi`` solves ``y'' = x*y + 1/pi``. It is positive everywhere, and always rises: for ``x < 0`` only as slowly as
+    ``-1/(pi*x)``, and for ``x > 0`` faster than an exponential.
+
+    - ``r`` is the root at ``c = 0``, which sets the level ``Hi(r)``.
+    - ``a`` and ``b`` are the bounds of the interval, which holds the root.
+
+    ``b`` is at most 64. Some solvers square the function's values, and further right these values are so large that the
+    squares would overflow.
+
+    ``c`` moves the root to ``x = r + c``. ``u`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``u`` is x stretched about
+    ``b``, because a shift could evaluate ``Hi`` so far right of ``b`` that ``Hi`` overflows.
+
+    The formula computes the difference with `scorer_hi_difference`. Next to ``r``, that function sums the Taylor series
+    of ``Hi`` about ``r``, or the differences of the terms of a series in ``1/x`` for a large ``-r``, so that the
+    difference does not cancel.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §9.12 for the Scorer functions. https://dlmf.nist.gov/9.12
+    """
+
+    number = (2, 7, 5, 6)
+    name = "Scorer function Hi"
+    stable_id = "zn1qj6j7"
+    param_names = ("r", "a", "b")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
+        """Evaluate ``Hi(u) - Hi(r)``."""
+        offset = offset_from_root(x, c, r)
+        if c >= 0.0:
+            u = x - c
+        else:
+            # stretching x about b multiplies its distance from b, and its offset from the moved root r + c, by the
+            # same factor
+            factor = (b - r) / (b - r - c)
+            u = b - (b - x) * factor
+            offset *= factor
+        return scorer_hi_difference(u, r, offset)
+
+    def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[a, b]``."""
+        return (a, b)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 4 recipes: a root on the slow rise and on the growth, each with a short and with a wide interval.
+
+        - On the slow rise: ``r`` from -2^30 to -2 and ``a`` from -2^40 to -4, with ``b`` from 0 to 3.
+        - On the slow rise, with the growth: the same ``r`` and ``a``, with ``b`` from 4 to 64.
+        - On the growth: ``r`` from 0 to 60 and ``a`` from -8 to -1, with ``b`` from 4 to 64.
+        - On the growth, with the slow rise: the same ``r`` and ``b``, with ``a`` from -2^40 to -16.
+        """
+        r_on_slow_rise_axis = ParamAxis("r", 1.0, 30.0, 0.5, ParamNotation.NEG_POW2)
+        r_on_growth_axis = ParamAxis("r", 0.0, 60.0, 1.0)
+        a_from_minus_4_axis = ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2)
+        b_up_to_64_axis = ParamAxis("b", 4.0, 64.0, 4.0)
+        return (
+            ParamSubsetGrid(
+                axes=(r_on_slow_rise_axis, a_from_minus_4_axis, ParamAxis("b", 0.0, 3.0, 1.0)),
+                n_tuples=110,
+                summary=(
+                    "The root lies on the slow rise left of 0, where the function behaves like -1/x, and the interval "
+                    "ends near 0. Wider intervals are harder."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(r_on_slow_rise_axis, a_from_minus_4_axis, b_up_to_64_axis),
+                n_tuples=130,
+                summary=(
+                    "The root lies on the slow rise left of 0, and the interval also holds the growth on the right, "
+                    "which is faster than any exponential."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(r_on_growth_axis, ParamAxis("a", -8.0, -1.0, 1.0), b_up_to_64_axis),
+                n_tuples=70,
+                summary=(
+                    "The root lies on the growth, up to where the function is extremely large, and the interval "
+                    "starts near 0."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(r_on_growth_axis, ParamAxis("a", 4.0, 40.0, 0.5, ParamNotation.NEG_POW2), b_up_to_64_axis),
+                n_tuples=120,
+                summary=(
+                    "The root lies on the growth, and the interval also holds the slow rise, up to extremely far to "
+                    "the left. Wider intervals are harder."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return a < r < b <= HIGHEST_X
+
+    # the expected values other than 0 are mpmath's, at 40 digits
+    test_cases = (
+        FormulaTestCase.value(params={"r": 0.0, "a": -4.0, "b": 3.0}, x=0.0, c=0.0, expected=0.0),
+        # Hi(1) - Hi(0)
+        FormulaTestCase.value(params={"r": 0.0, "a": -4.0, "b": 3.0}, x=1.0, c=0.0, expected=0.5622540701784329),
+        FormulaTestCase.value(params={"r": 0.0, "a": -4.0, "b": 3.0}, x=1.5, c=0.5, expected=0.5622540701784329),
+        # c = -1 stretches x about b = 3 by the factor 3/4, so x = 1/3 is u = 1
+        FormulaTestCase.value(params={"r": 0.0, "a": -4.0, "b": 3.0}, x=1.0 / 3.0, c=-1.0, expected=0.5622540701784329),
+        # Hi(-2) - Hi(0)
+        FormulaTestCase.value(params={"r": 0.0, "a": -4.0, "b": 3.0}, x=-2.0, c=0.0, expected=-0.2690020887225093),
+        FormulaTestCase.invalid(params={"r": -4.0, "a": -4.0, "b": 3.0}),  # the root on the lower bound
+        FormulaTestCase.invalid(params={"r": 3.0, "a": -4.0, "b": 3.0}),  # the root on the upper bound
+        FormulaTestCase.invalid(params={"r": 0.0, "a": -4.0, "b": 65.0}),  # f is too large at the upper bound
+        FormulaTestCase.interval_bounds(params={"r": 0.0, "a": -4.0, "b": 3.0}, expected=(-4.0, 3.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi):
+    """This class declares what a reader sees of `ScorerFunctionHi`."""
+
+    param_presentations = (
+        ParamPresentation("r", latex_symbol="r", meaning=r"The location of the root at $\c = 0$."),
+        ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
+        ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
+    )
+    definitions = (
+        (
+            r"\fn{\mathrm{Hi}}(\x)",
+            r"\frac{1}{\pi} \int_0^{\infty} \exp\left(-\frac{t^3}{3} + \x t\right) \, dt",
+        ),
+        (
+            r"\tmp{u}",
+            r"\begin{cases} \x - \c & \text{for}\: \c \ge 0 \\ \param{b} - \frac{\param{b} - \param{r}}{\param{b} - "
+            r"\param{r} - \c} (\param{b} - \x) & \text{for}\: \c < 0 \end{cases}",
+        ),
+    )
+    expression = r"\fn{\mathrm{Hi}}(\tmp{u}) - \fn{\mathrm{Hi}}(\param{r})"
+    interval = r"[\param{a}, \param{b}]"
+    summary = (
+        "The Scorer function Hi minus a level, with 1 root. The function is always positive and always rises: slowly "
+        "on the left, where it behaves like -1/x, and faster than any exponential on the right."
+    )
+    notes = (
+        r"$\fn{\mathrm{Hi}}$ is a solution of $y'' = \x y + \frac{1}{\pi}$.",
+        root_moves_by_c_note(r"\param{r}"),
+        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift could evaluate "
+        r"$\fn{\mathrm{Hi}}$ so far right of that bound that $\fn{\mathrm{Hi}}$ overflows.",
+        offset_from_root_note(r"\param{r}"),
+        r"The formula computes the difference next to the root as a series in $\Delta$, or term by term from a series "
+        r"in $\frac{1}{\x}$ for a root far to the left, so that it keeps full precision there.",
+    )
+    param_conditions = (
+        r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
+        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ "
+        r"at 64 and even larger further right",
+    )
+    effect_of_c = OtherEffectOfC(
+        sentence=(
+            "Shifts the function along the x-axis, or stretches it about the upper bound of the interval when the "
+            "shift would move the function left."
+        )
+    )

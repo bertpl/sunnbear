@@ -1,0 +1,166 @@
+"""The formulas of Ai', Bi', Gi and Hi agree with mpmath, keep their precision next to a root, and change sign on every
+interval that their parameter conditions accept.
+
+`test_formulas.py` holds the tests of the formulas of Ai and Bi.
+"""
+
+import functools
+import math
+
+import mpmath
+import pytest
+
+from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+
+_AI_DERIVATIVE_NUMBER = (2, 7, 5, 3)
+_BI_DERIVATIVE_NUMBER = (2, 7, 5, 4)
+_GI_NUMBER = (2, 7, 5, 5)
+_HI_NUMBER = (2, 7, 5, 6)
+_X_OF_MAXIMUM_OF_GI = 0.609075417073051
+# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
+# distance from the root.
+_LOG2_DISTANCE_FROM_ROOT = -44
+
+
+# ==================================================================================================
+#  Agreement with mpmath
+# ==================================================================================================
+def _reference(mpmath_function, root_of, x, *param_values):
+    """Return ``F(x)``, minus ``F(r)`` if `root_of` gives a root ``r`` that sets a level."""
+    r = root_of(*param_values)
+    if r is None:
+        return mpmath_function(mpmath.mpf(x))
+    else:
+        return mpmath_function(mpmath.mpf(x)) - mpmath_function(mpmath.mpf(r))
+
+
+def _root_r_or_none(_n, r, _b):
+    """Return the root ``r`` that sets the level of the formulas of Ai' and Bi', or None without a level."""
+    return None if r == 0.0 else r
+
+
+def _root_of_gi_or_none(_n, d, _b):
+    """Return the root that sets the level of the formula of Gi, or None without a level."""
+    return None if d == 0.0 else _X_OF_MAXIMUM_OF_GI + d
+
+
+@pytest.mark.parametrize(
+    "formula_number, reference",
+    [
+        pytest.param(
+            _AI_DERIVATIVE_NUMBER,
+            functools.partial(_reference, functools.partial(mpmath.airyai, derivative=1), _root_r_or_none),
+            id="ai_derivative",
+        ),
+        pytest.param(
+            _BI_DERIVATIVE_NUMBER,
+            functools.partial(_reference, functools.partial(mpmath.airybi, derivative=1), _root_r_or_none),
+            id="bi_derivative",
+        ),
+        pytest.param(_GI_NUMBER, functools.partial(_reference, mpmath.scorergi, _root_of_gi_or_none), id="gi"),
+        pytest.param(_HI_NUMBER, functools.partial(_reference, mpmath.scorerhi, lambda r, _a, _b: r), id="hi"),
+    ],
+)
+def test_formula_agrees_with_mpmath(formula_number, reference):
+    """At each recipe's first, middle and last tuple, the formula at ``c = 0`` is within 1e-11 of mpmath, relatively,
+    across the interval."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        a, b = candidate.a, candidate.b
+        for share in (0.0, 1e-9, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0):
+            x = a + share * (b - a)
+            with mpmath.workdps(50):
+                expected = float(reference(x, *candidate.id.param_values))
+            assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
+
+
+@pytest.mark.parametrize("c", [0.25, -0.25, -100.0])
+@pytest.mark.parametrize("param_values", [(-1024.0, -4096.0, 3.0), (-4.0, -16.0, 64.0), (40.0, -8.0, 48.0)])
+def test_scorer_hi_stretches_x_about_the_upper_bound_for_a_negative_c(param_values, c):
+    """The formula of Hi is ``Hi(u) - Hi(r)``, with ``u = x - c`` for ``c >= 0``, and with ``u`` x stretched about ``b``
+    for ``c < 0``."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number(_HI_NUMBER).build_candidate(param_values)
+    r, a, b = param_values
+
+    # --- act / assert -----------------
+    for x in (a, 0.5 * (a + r), r, 0.5 * (r + b), b):
+        with mpmath.workdps(50):
+            if c >= 0.0:
+                u = mpmath.mpf(x) - c
+            else:
+                u = b - (b - mpmath.mpf(x)) * (b - r) / (b - r - c)
+            expected = float(mpmath.scorerhi(u) - mpmath.scorerhi(r))
+        assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), x
+
+
+# ==================================================================================================
+#  Next to a root
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
+@pytest.mark.parametrize(
+    "formula_number, rightmost_root_of",
+    [
+        # without a level, the rightmost root is that of the function, which mpmath computed
+        pytest.param(_AI_DERIVATIVE_NUMBER, lambda _n, r, _b: r or -1.018792971647471, id="ai_derivative"),
+        pytest.param(_BI_DERIVATIVE_NUMBER, lambda _n, r, _b: r or -2.294439682614123, id="bi_derivative"),
+        pytest.param(
+            _GI_NUMBER, lambda _n, d, _b: _X_OF_MAXIMUM_OF_GI + d if d > 0.0 else -0.7376403323201061, id="gi"
+        ),
+        pytest.param(_HI_NUMBER, lambda r, _a, _b: r, id="hi"),
+    ],
+)
+def test_formula_changes_sign_next_to_its_rightmost_root(formula_number, rightmost_root_of, c):
+    """At ``2^-44`` of the interval's width on both sides of its rightmost root, every candidate is nonzero, with
+    opposite signs.
+
+    Next to a root close to an extremum, or on a flat tail, a plain difference of 2 float64 values would be rounding
+    noise there.
+    """
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        root = rightmost_root_of(*candidate.id.param_values) + c
+        distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 4.0 * math.ulp(root))
+        value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
+        assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
+
+
+# ==================================================================================================
+#  Parameter conditions
+# ==================================================================================================
+@pytest.mark.parametrize(
+    "formula_number, roots",
+    [
+        pytest.param(_AI_DERIVATIVE_NUMBER, (0.0, 2.0**-20, 0.5, 3.0, 64.0), id="ai_derivative"),
+        pytest.param(_BI_DERIVATIVE_NUMBER, (0.0, 2.0**-20, 0.5, 3.0, 63.0), id="bi_derivative"),
+        pytest.param(_GI_NUMBER, (0.0, 2.0**-20, 0.5, 3.0, 2.0**20), id="gi"),
+    ],
+)
+def test_param_conditions_give_opposite_signs_at_both_bounds(formula_number, roots):
+    """On a grid of parameter values, the parameter conditions accept only tuples whose formula has opposite signs at
+    both bounds at ``c = 0``."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(formula_number)
+    grid = [
+        (n, root, b)
+        for n in (0.0, 1.0, 2.0, 3.0, 4.0, 1024.0, 1025.0, 2.0**31 - 1.0, 2.0**31)
+        for root in roots
+        for b in (0.25, 1.0, 10.0, 64.0, 2.0**40)
+    ]
+
+    # --- act --------------------------
+    accepted = [t for t in grid if formula.is_param_tuple_valid(*t)]
+
+    # --- assert -----------------------
+    assert 0 < len(accepted) < len(grid)
+    for param_values in accepted:
+        a, b = formula.interval_bounds(*param_values)
+        f = formula.bind_xc_fun(param_values)
+        assert f(a, 0.0) * f(b, 0.0) < 0.0, param_values

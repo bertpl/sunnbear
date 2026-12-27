@@ -49,14 +49,18 @@ These formulas shift x, and their level is not set by a root ``r``:
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
+The formulas of the derivatives of the Airy functions and of the Scorer function Gi shift x too. Some of their recipes
+subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. In both cases, the interval can hold
+many roots.
+
 Other formulas shift x, or stretch it about a point that stays in place:
 
 - the formulas of Stirling's approximation and of the modified Bessel functions stretch x about the end of the domain at
   0, so that this end never moves into the interval;
 - the formula of the log-gamma function stretches x about a pole next to the root, so that no pole moves toward the
   root;
-- the formula of Hadamard's gamma function stretches x about the upper bound of the interval, so that the function does
-  not overflow there;
+- the formulas of Hadamard's gamma function and of the Scorer function Hi stretch x about the upper bound of the
+  interval, so that the function does not overflow there;
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so

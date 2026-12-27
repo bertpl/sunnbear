@@ -100,7 +100,10 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
         for r, log2_fraction, sign in zip(rs, log2_fractions, signs, strict=True):
             offset = sign * abs(r) * 2.0**log2_fraction
             exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset)) - mpmath_function(mpmath.mpf(r))
-            assert abs(mpmath.mpf(function_difference(offset, r)) - exact) <= 1e-12 * abs(exact), (offset, r)
+            assert abs(mpmath.mpf(function_difference(r + offset, r, offset)) - exact) <= 1e-12 * abs(exact), (
+                offset,
+                r,
+            )
 
 
 @pytest.mark.parametrize(
@@ -119,11 +122,11 @@ def test_difference_agrees_with_the_values(function_and_derivative, function_dif
     expected = function_and_derivative(r + offset)[0] - function_and_derivative(r)[0]
 
     # --- act / assert -----------------
-    assert function_difference(offset, r) == pytest.approx(expected, rel=1e-13, abs=0.0)
+    assert function_difference(r + offset, r, offset) == pytest.approx(expected, rel=1e-13, abs=0.0)
 
 
 @pytest.mark.parametrize("function_difference", [scorer_gi_difference, scorer_hi_difference])
 @pytest.mark.parametrize("offset, r", [(math.nan, 1.0), (0.5, math.nan)])
 def test_difference_is_nan_for_nan(function_difference, offset, r):
     """Each difference is NaN where ``r`` or ``offset`` is NaN."""
-    assert math.isnan(function_difference(offset, r))
+    assert math.isnan(function_difference(r + offset, r, offset))

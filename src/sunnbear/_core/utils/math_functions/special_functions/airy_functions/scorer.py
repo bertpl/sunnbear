@@ -51,24 +51,24 @@ def scorer_hi_and_derivative(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def scorer_gi_difference(offset: float, r: float) -> float:
-    """Return ``Gi(r + offset) - Gi(r)``, without cancellation next to ``offset = 0``."""
+def scorer_gi_difference(x: float, r: float, offset: float) -> float:
+    """Return ``Gi(x) - Gi(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
     if r > 0.0 and is_within_scorer_tail_difference_range(offset, r):
         return scorer_tail_difference(offset, r)
     gi_at_r, derivative_at_r = scorer_gi_and_derivative(r)
     if is_within_taylor_series_range(offset, r):
         return differences_by_taylor_series(offset, r, gi_at_r, derivative_at_r, -1.0 / math.pi)[0]
     else:
-        return scorer_gi_and_derivative(r + offset)[0] - gi_at_r
+        return scorer_gi_and_derivative(x)[0] - gi_at_r
 
 
 @numba.njit
-def scorer_hi_difference(offset: float, r: float) -> float:
-    """Return ``Hi(r + offset) - Hi(r)``, without cancellation next to ``offset = 0``."""
+def scorer_hi_difference(x: float, r: float, offset: float) -> float:
+    """Return ``Hi(x) - Hi(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
     if r < 0.0 and is_within_scorer_tail_difference_range(offset, r):
         return -scorer_tail_difference(offset, r)
     hi_at_r, derivative_at_r = scorer_hi_and_derivative(r)
     if is_within_taylor_series_range(offset, r):
         return differences_by_taylor_series(offset, r, hi_at_r, derivative_at_r, 1.0 / math.pi)[0]
     else:
-        return scorer_hi_and_derivative(r + offset)[0] - hi_at_r
+        return scorer_hi_and_derivative(x)[0] - hi_at_r

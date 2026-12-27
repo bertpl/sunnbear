@@ -24,6 +24,10 @@ These modules serve the modules above, each with 1 way to compute the functions:
 - `scorer_tail`: the asymptotic series of ``Gi`` for a large ``x``, and of ``Hi`` for a large ``-x``;
 - `taylor_series`: the difference of 2 values that lie close together, as a Taylor series.
 
+A function for the difference ``F(x) - F(r)`` takes both ``x`` and ``offset = x - r``. Next to ``r``, it uses only
+``offset``, which the caller computes more accurately than ``x - r`` from 2 rounded values, such as with
+`offset_from_root`. Elsewhere, it uses ``x``, because ``r + offset`` would round ``x`` where ``|r|`` is far larger.
+
 The functions reach this accuracy:
 
 - ``Ai``, ``Bi`` and their derivatives are within 6 ulps;

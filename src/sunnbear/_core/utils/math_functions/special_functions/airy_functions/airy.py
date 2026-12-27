@@ -74,27 +74,27 @@ def airy_bi(x: float) -> float:
 #  Differences, and values of a sum
 # ==================================================================================================
 @numba.njit
-def airy_ai_difference(offset: float, r: float) -> float:
-    """Return ``Ai(r + offset) - Ai(r)``, without cancellation next to ``offset = 0``."""
-    return _differences_of_ai_and_derivative(offset, r)[0]
+def airy_ai_difference(x: float, r: float, offset: float) -> float:
+    """Return ``Ai(x) - Ai(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
+    return _differences_of_ai_and_derivative(x, r, offset)[0]
 
 
 @numba.njit
-def airy_ai_derivative_difference(offset: float, r: float) -> float:
-    """Return ``Ai'(r + offset) - Ai'(r)``, without cancellation next to ``offset = 0``."""
-    return _differences_of_ai_and_derivative(offset, r)[1]
+def airy_ai_derivative_difference(x: float, r: float, offset: float) -> float:
+    """Return ``Ai'(x) - Ai'(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
+    return _differences_of_ai_and_derivative(x, r, offset)[1]
 
 
 @numba.njit
-def airy_bi_difference(offset: float, r: float) -> float:
-    """Return ``Bi(r + offset) - Bi(r)``, without cancellation next to ``offset = 0``."""
-    return _differences_of_bi_and_derivative(offset, r)[0]
+def airy_bi_difference(x: float, r: float, offset: float) -> float:
+    """Return ``Bi(x) - Bi(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
+    return _differences_of_bi_and_derivative(x, r, offset)[0]
 
 
 @numba.njit
-def airy_bi_derivative_difference(offset: float, r: float) -> float:
-    """Return ``Bi'(r + offset) - Bi'(r)``, without cancellation next to ``offset = 0``."""
-    return _differences_of_bi_and_derivative(offset, r)[1]
+def airy_bi_derivative_difference(x: float, r: float, offset: float) -> float:
+    """Return ``Bi'(x) - Bi'(r)``, without cancellation next to ``x = r``; ``offset`` is ``x - r``."""
+    return _differences_of_bi_and_derivative(x, r, offset)[1]
 
 
 @numba.njit
@@ -129,22 +129,22 @@ def airy_bi_of_sum(offset: float, r: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _differences_of_ai_and_derivative(offset: float, r: float) -> tuple[float, float]:
-    """Return ``Ai(r + offset) - Ai(r)`` and ``Ai'(r + offset) - Ai'(r)``."""
+def _differences_of_ai_and_derivative(x: float, r: float, offset: float) -> tuple[float, float]:
+    """Return ``Ai(x) - Ai(r)`` and ``Ai'(x) - Ai'(r)``, with ``offset = x - r``."""
     ai_at_r, derivative_at_r = airy_ai_and_derivative(r)
     if is_within_taylor_series_range(offset, r):
         return differences_by_taylor_series(offset, r, ai_at_r, derivative_at_r, 0.0)
     else:
-        ai, ai_derivative = airy_ai_and_derivative(r + offset)
+        ai, ai_derivative = airy_ai_and_derivative(x)
         return ai - ai_at_r, ai_derivative - derivative_at_r
 
 
 @numba.njit
-def _differences_of_bi_and_derivative(offset: float, r: float) -> tuple[float, float]:
-    """Return ``Bi(r + offset) - Bi(r)`` and ``Bi'(r + offset) - Bi'(r)``."""
+def _differences_of_bi_and_derivative(x: float, r: float, offset: float) -> tuple[float, float]:
+    """Return ``Bi(x) - Bi(r)`` and ``Bi'(x) - Bi'(r)``, with ``offset = x - r``."""
     bi_at_r, derivative_at_r = airy_bi_and_derivative(r)
     if is_within_taylor_series_range(offset, r):
         return differences_by_taylor_series(offset, r, bi_at_r, derivative_at_r, 0.0)
     else:
-        bi, bi_derivative = airy_bi_and_derivative(r + offset)
+        bi, bi_derivative = airy_bi_and_derivative(x)
         return bi - bi_at_r, bi_derivative - derivative_at_r
