@@ -65,14 +65,12 @@ def test_function_values_stay_within_the_limit_on_the_deepest_waves():
     candidate = formula.build_candidate(param_values)
     c_range = c_range_or_rejection_reason(candidate)
 
-    # --- act --------------------------
+    # --- act / assert -----------------
     assert isinstance(c_range, CRange)
     highest_abs_value = max(
         abs(candidate.xc_fun(float(x), float(c)))
         for x in np.linspace(candidate.a, candidate.a + 4.0, 200)
         for c in np.linspace(c_range.c_min, c_range.c_max, 20)
     )
-
-    # --- assert -----------------------
     assert formula.is_param_tuple_valid(*param_values)
     assert 1e138 < highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE

@@ -9,10 +9,6 @@ from sunnbear._core.utils.double_double import DoubleDouble
 from .euler_maclaurin_sum import hardy_z_by_euler_maclaurin
 from .riemann_siegel_formula import LOWEST_T_OF_RIEMANN_SIEGEL_FORMULA, hardy_z_minus_level_by_riemann_siegel
 
-# Where the float64 sum of the Riemann-Siegel formula gives an ``|Z(t) - level|`` below this value, the sum is computed
-# again in double-double arithmetic.
-_HIGHEST_VALUE_IN_DOUBLE_DOUBLE = 1e-3
-
 
 @numba.njit
 def hardy_z_minus_level(t: DoubleDouble, level: float) -> float:
@@ -27,24 +23,13 @@ def hardy_z_minus_level(t: DoubleDouble, level: float) -> float:
     The time per value grows as ``sqrt(|t|)``, from about 1 microsecond at 50 to about 20 microseconds at 2^21, and up
     to 10 times as much next to a root. The result is NaN where ``t`` is infinite or NaN.
     """
+    if t.hi < 0.0:
+        # Z is even
+        t = DoubleDouble(-t.hi, -t.lo)
+
     if not math.isfinite(t.hi):
         return math.nan
-    elif abs(t.hi) < LOWEST_T_OF_RIEMANN_SIEGEL_FORMULA:
-        return hardy_z_by_euler_maclaurin(_absolute_value(t)) - level
+    elif t.hi < LOWEST_T_OF_RIEMANN_SIEGEL_FORMULA:
+        return hardy_z_by_euler_maclaurin(t) - level
     else:
-        value = hardy_z_minus_level_by_riemann_siegel(_absolute_value(t), level, False)
-        if abs(value) < _HIGHEST_VALUE_IN_DOUBLE_DOUBLE:
-            value = hardy_z_minus_level_by_riemann_siegel(_absolute_value(t), level, True)
-        return value
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-@numba.njit
-def _absolute_value(t: DoubleDouble) -> DoubleDouble:
-    """Return ``|t|``."""
-    if t.hi < 0.0:
-        return DoubleDouble(-t.hi, -t.lo)
-    else:
-        return t
+        return hardy_z_minus_level_by_riemann_siegel(t, level)

@@ -9,10 +9,11 @@ from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbe
 
 from .cosine_and_sine import cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
-from .riemann_siegel_theta import LOWEST_T_OF_THETA, riemann_siegel_theta_and_remainder
+from .riemann_siegel_theta import LOWEST_T_OF_THETA_SERIES, riemann_siegel_theta_and_remainder
 
-# These are the factors B_2j/(2j)! of the Bernoulli terms, for j from 1 to 12, which leave a remainder below 1e-18 for t
-# up to 50.
+# These are the factors B_2j/(2j)!, with B_2j a Bernoulli number, of the Bernoulli terms: the terms of the sum over j in
+# the docstring of `_zeta_on_critical_line`. The 12 terms, for j from 1 to 12, leave a remainder below 1e-18 for t up to
+# 50.
 _BERNOULLI_TERM_FACTORS = tuple(
     float(b / math.factorial(2 * j)) for j, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
 )
@@ -27,7 +28,7 @@ def hardy_z_by_euler_maclaurin(t: DoubleDouble) -> float:
     - From 14 on, ``Z(t)`` is the real part of ``exp(i*theta(t))*zeta(1/2 + i*t)``, whose imaginary part is 0.
     """
     zeta = _zeta_on_critical_line(t)
-    if t.hi < LOWEST_T_OF_THETA:
+    if t.hi < LOWEST_T_OF_THETA_SERIES:
         return -abs(zeta)
     else:
         theta, _ = riemann_siegel_theta_and_remainder(t)
@@ -47,22 +48,22 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
 
     ``N = (t + 40)/2`` makes each Bernoulli term at most about 1/20 of the one before it.
     """
-    n_expansion = int(0.5 * (t.hi + 40.0))
+    first_expanded_n = int(0.5 * (t.hi + 40.0))
 
     # --- the expansion at N, divided by N^-s ----
     s = complex(0.5, t.hi)
-    rest = n_expansion / (s - 1.0) + 0.5
-    term = s / n_expansion
+    rest = first_expanded_n / (s - 1.0) + 0.5
+    term = s / first_expanded_n
     for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
         rest += factor * term
-        term *= (s + 2.0 * j + 1.0) * (s + 2.0 * j + 2.0) / (n_expansion * n_expansion)
+        term *= (s + 2.0 * j + 1.0) * (s + 2.0 * j + 2.0) / (first_expanded_n * first_expanded_n)
 
     # --- the terms n^-s, compensated ------------
-    power = _reciprocal_power_on_critical_line(n_expansion, t)
+    power = _reciprocal_power_on_critical_line(first_expanded_n, t)
     rest *= power
     real_part = DoubleDouble(rest.real, 0.0)
     imaginary_part = DoubleDouble(rest.imag, 0.0)
-    for n in range(n_expansion - 1, 0, -1):
+    for n in range(first_expanded_n - 1, 0, -1):
         power = _reciprocal_power_on_critical_line(n, t)
         real_part = dd_add_float(real_part, power.real)
         imaginary_part = dd_add_float(imaginary_part, power.imag)
@@ -73,5 +74,5 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
 def _reciprocal_power_on_critical_line(n: int, t: DoubleDouble) -> complex:
     """Return ``n^-(1/2 + i*t) = (cos(t*ln(n)) - i*sin(t*ln(n)))/sqrt(n)``."""
     cosine, sine = cosine_and_sine(dd_mul(t, dd_log_of_integer(n)))
-    root_of_n = math.sqrt(float(n))
-    return complex(cosine / root_of_n, -sine / root_of_n)
+    sqrt_n = math.sqrt(float(n))
+    return complex(cosine / sqrt_n, -sine / sqrt_n)

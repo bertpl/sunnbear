@@ -44,12 +44,10 @@ def test_hardy_z_agrees_with_mpmath(t_low, t_high, n_arguments):
 
 
 @pytest.mark.parametrize("level", [0.0, 0.5])
+# The 2 roots near 7005 lie 0.04 apart, and Z stays within 0.004 of 0 between them.
 @pytest.mark.parametrize("root_guess", [56.45, 98.83, 1001.35, 7005.063, 7005.1005, 9877.783])
 def test_hardy_z_keeps_its_accuracy_next_to_a_root(root_guess, level):
-    """From 50 on, the absolute error is at most 3e-16 next to a point where ``Z`` is `level`.
-
-    The 2 roots near 7005 lie 0.04 apart, and ``Z`` stays within 0.004 of 0 between them.
-    """
+    """From 50 on, the absolute error is at most 3e-16 next to a point where ``Z`` is `level`."""
     with mpmath.workdps(_MPMATH_DIGITS):
         # --- arrange ------------------
         if level == 0.0:

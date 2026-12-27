@@ -18,8 +18,8 @@ from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbe
 
 from .cosine_and_sine import DD_TWO_PI
 
-# From this t on, the 8 terms below leave an error below 1e-19 in theta.
-LOWEST_T_OF_THETA = 14.0
+# From this t on, the terms in `_SERIES_COEFFICIENTS` leave an error below 1e-19 in theta.
+LOWEST_T_OF_THETA_SERIES = 14.0
 # The terms of the asymptotic series are (1 - 2^(1 - 2k))*|B_2k|/(4k*(2k - 1))*t^(1 - 2k), for k from 1 on, with B_2k a
 # Bernoulli number.
 _SERIES_COEFFICIENTS = tuple(

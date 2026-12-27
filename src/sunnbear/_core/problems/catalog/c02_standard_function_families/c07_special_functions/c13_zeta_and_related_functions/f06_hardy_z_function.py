@@ -15,9 +15,11 @@ from sunnbear._core.utils.double_double import dd_add_float, two_sum
 from sunnbear._core.utils.math_functions import hardy_z_minus_level
 
 # From a `t0` of `_LOWEST_POSITIVE_T0` on, with a lower bound of at least `_LOWEST_A`, ``t0 + x`` stays above 50, where
-# `hardy_z_minus_level` has an error of about 1e-16 next to a root. Below 50, its error of about 1e-15 is that of
-# rounding ``t0 + x`` to a float64. For ``t0 = 0``, ``x`` has that rounding error itself; for another ``t0``, ``x`` can
-# be close to 0, and the error would cover many floats of ``x`` around a root.
+# `hardy_z_minus_level` has an error of about 1e-16 next to a root.
+#
+# Below 50, its error of about 1e-15 is about as large as the error of rounding ``t0 + x`` to a float64. For ``t0 = 0``,
+# that is no more than the rounding error of ``x`` itself. For another ``t0``, ``x`` can be close to 0, where floats lie
+# much closer together, so the error would cover many floats of ``x`` around a root.
 _LOWEST_POSITIVE_T0 = 60.0
 _LOWEST_A = -5.0
 # `hardy_z_minus_level` is verified up to this value.
@@ -31,9 +33,9 @@ class HardyZFunction(Formula):
     roots are the ``t`` of the zeros of the Riemann zeta function on the critical line. ``Z`` swings around 0 in
     irregular waves, which get closer together as ``t`` grows. It stays below 0 from 0 up to its first root at 14.13.
 
-    - ``t0`` is the argument of ``Z`` at ``x = 0``, for ``c = 0``: 0, or a whole number from 60 on. It places the
-      interval anywhere along ``Z``, while ``x`` itself starts near 0. With ``x`` as the argument of ``Z``, an interval
-      of width 1 near 7005 would be too narrow for its distance from 0.
+    - ``t0`` is the argument of ``Z`` at ``x = 0``, for ``c = 0``. It is 0 or a whole number from 60 on, and places the
+      interval anywhere along ``Z``, while ``x`` itself starts near 0. With ``x`` as the argument of ``Z``, validation
+      would reject an interval of width 1 near 7005, because its bounds are too large for its width.
     - ``a`` and ``b`` are the bounds of the interval, ``a`` from -5 on, and ``t0 + b`` at most 2^21.
     - ``d`` is the level. At 0, the roots are those of ``Z``.
 
@@ -199,14 +201,14 @@ class HardyZFunctionPresentation(FormulaPresentation, formula=HardyZFunction):
     expression = r"Z(\param{t0} + \x - \c) - \param{d}"
     interval = r"[\param{a}, \param{b}]"
     summary = (
-        "The Hardy Z function minus a level. It swings around 0 in irregular waves, whose heights and distances vary, "
-        "and some neighboring roots lie extremely close together. The interval holds from 1 to an extremely large "
-        "number of roots."
+        "The Hardy Z function minus a level. The Z function swings around 0 in irregular waves, whose heights and "
+        "distances vary, and some neighboring roots lie extremely close together. The interval holds from 1 to an "
+        "extremely large number of roots."
     )
     notes = (
         r"$Z(t) = e^{i \theta(t)} \zeta\left(\frac{1}{2} + i t\right)$, where $\zeta$ is the Riemann zeta function, "
-        r"and $\theta$ is the Riemann-Siegel theta function, which makes $Z$ real. The roots of $Z$ are the famous "
-        r"zeros of $\zeta$ on the critical line. The first one lies at $t = 14.1347$.",
+        r"and $\theta$ is the Riemann-Siegel theta function, which makes $Z$ real. The roots of $Z$ are the zeros of "
+        r"$\zeta$ on the critical line. The first one lies at $t = 14.1347$.",
         every_root_moves_by_c_note(),
         r"Near $t = 7005$, 2 roots of $Z$ lie only 0.04 apart, and $Z$ reaches only 0.004 between them.",
         r"$Z$ is a sum of cosines, and next to a root they nearly cancel. From $t = 50$ on, the formula therefore "

@@ -33,7 +33,7 @@ _LOGARITHMS = _compute_logarithms()
 
 @numba.njit
 def dd_log_of_integer(n: int) -> DoubleDouble:
-    """Return ``ln(n)`` for an integer ``n >= 1``, from a table up to 1024, and from `dd_log` above it.
+    """Return ``ln(n)`` for an integer ``n >= 1``, from a table up to `_HIGHEST_TABULATED_N`, and from `dd_log` above.
 
     The table makes the function about 10 times as fast as `dd_log`.
     """

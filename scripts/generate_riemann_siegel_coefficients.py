@@ -2,7 +2,7 @@
 
 `riemann_siegel_coefficients`, a module of `sunnbear._core.utils.math_functions.special_functions.hardy_z`, holds the
 coefficients as float64 constants, so that sunnbear needs no mpmath at run time. The maintainer runs this script by hand
-if the coefficients are to change, such as for another precision. A test computes them again with more digits.
+if the coefficients are to change, such as for another precision.
 
 The formula is that of J. Arias de Reyna, "High precision computation of Riemann's zeta function by the Riemann-Siegel
 formula, I", Math. Comp. 80 (2011), 995-1009, doi:10.1090/S0025-5718-2010-02426-3. On the critical line, its correction
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import mpmath
 
-_MODULE = (
+_COEFFICIENTS_MODULE_PATH = (
     Path(__file__).resolve().parents[1]
     / "src/sunnbear/_core/utils/math_functions/special_functions/hardy_z/riemann_siegel_coefficients.py"
 )
@@ -39,13 +39,14 @@ _MODULE = (
 # 150 digits, every coefficient is still correct to more digits than a float64 holds.
 N_DIGITS = 150
 
-# sunnbear uses the formula from this t on; a smaller t would need more coefficients.
+# This is `LOWEST_T_OF_RIEMANN_SIEGEL_FORMULA` of the package's module `riemann_siegel_formula`; a smaller t would need
+# more coefficients.
 _LOWEST_T = 50.0
 # The last coefficients of each C_k are left out as long as together they add less than this to the correction, at any p
-# in [-1, 1] and any t from `_LOWEST_T` on. The last C_k are left out where all of their coefficients are.
+# in [-1, 1] and any t from `_LOWEST_T` on. The table ends before the first C_k whose coefficients are all left out.
 _TOLERANCE = 1e-19
-# These 2 limits lie beyond the last coefficient that the tolerance keeps: the series of F in p^2 has this number of
-# terms, and k stays below this number.
+# These 2 limits lie beyond the last coefficient that the tolerance keeps: the series of F in p^2 has `_N_TERMS_OF_F`
+# terms, and k stays below `_N_ROWS_COMPUTED`.
 _N_TERMS_OF_F = 80
 _N_ROWS_COMPUTED = 30
 
@@ -53,10 +54,11 @@ _N_ROWS_COMPUTED = 30
 def main() -> None:
     """Compute the coefficients, and replace the table in the module by them."""
     rows = compute_correction_coefficients(N_DIGITS)
-    before, _, rest = _MODULE.read_text().partition("# fmt: off\n")
+    before, _, rest = _COEFFICIENTS_MODULE_PATH.read_text().partition("# fmt: off\n")
     _, _, after = rest.partition("# fmt: on\n")
-    _MODULE.write_text(f"{before}# fmt: off\n{_table_source(rows)}# fmt: on\n{after}")
-    print(f"wrote {sum(len(row) for row in rows)} complex coefficients in {len(rows)} rows to {_MODULE}")
+    _COEFFICIENTS_MODULE_PATH.write_text(f"{before}# fmt: off\n{_build_table_source(rows)}# fmt: on\n{after}")
+    n_coefficients = sum(len(row) for row in rows)
+    print(f"wrote {n_coefficients} complex coefficients in {len(rows)} rows to {_COEFFICIENTS_MODULE_PATH}")
 
 
 def compute_correction_coefficients(n_digits: int) -> list[list[complex]]:
@@ -109,6 +111,8 @@ def _compute_d() -> dict[tuple[int, int], mpmath.mpf]:
             if m > 0:
                 d[k, j] = d.get((k - 1, j), 0) / (4 * m) - (m + 1) * d.get((k - 1, j - 2), 0)
             else:
+                # the recurrence divides by m; at m = 0, d(k, j) follows from the condition that the sum over i from 0
+                # to j of (-1)^(j - i)*(2*(j - i))!/(j - i)!*d(k, i) is 0
                 d[k, j] = -mpmath.fsum(
                     (-1) ** (j - i) * d[k, i] * mpmath.factorial(2 * (j - i)) / mpmath.factorial(j - i)
                     for i in range(j)
@@ -134,7 +138,7 @@ def _compute_series_of_c(
     return row
 
 
-def _table_source(rows: list[list[complex]]) -> str:
+def _build_table_source(rows: list[list[complex]]) -> str:
     """Return the Python source of the table that holds `rows`, with 2 coefficients per line."""
     lines = ["RIEMANN_SIEGEL_COEFFICIENTS = ("]
     for row in rows:

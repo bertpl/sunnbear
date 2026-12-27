@@ -14,11 +14,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import dirichlet_eta_difference, offset_from_root
 
-# With the lower bound at or above `_LOWEST_BOUND`, ``|f|`` stays below 10^139 for every ``c``, so below
-# `HIGHEST_ABS_FUNCTION_VALUE`. The c-range ends where f changes its sign at the lower bound. That far left, every wave
-# of ``eta`` crosses the level ``eta(r)`` right next to the 2 even integers at its ends, so ``c`` hardly moves ``x - c``
-# below `_LOWEST_BOUND`.
-_LOWEST_BOUND = -120.0
+# With the lower bound at or above `_LOWEST_LOWER_BOUND`, ``|f|`` stays below 10^139 for every ``c``, so below
+# `HIGHEST_ABS_FUNCTION_VALUE`.
+#
+# The c-range ends at the latest where a root reaches the lower bound. That far left, the roots of f lie right next to
+# the even integers, so ``c`` moves ``x - c`` at most about to the next even integer left of the lower bound, and that
+# integer is not below `_LOWEST_LOWER_BOUND`.
+_LOWEST_LOWER_BOUND = -120.0
 # At the upper bound, f nears ``1 - eta(r)``, which is about ``2^-r``. Some solvers square the function's values, and
 # the square of ``2^-_HIGHEST_R``, which is about 10^-271, still fits in float64.
 _HIGHEST_R = 450.0
@@ -37,6 +39,8 @@ class DirichletEtaFunction(Formula):
     - left of -2, it has a root at every even integer, and between each 2 of them a wave whose height grows faster than
       any exponential toward minus infinity. Its first wave, between -4 and -2, is only about 1/8 deep.
 
+    The parameters are:
+
     - ``r`` is a root at ``c = 0``: a negative even integer, where ``eta(r)`` is 0, or any other x above -4, where the
       root is a crossing of the level ``eta(r)``.
     - ``d1`` and ``d2`` are the distances from that root to the lower and the upper bound.
@@ -46,8 +50,9 @@ class DirichletEtaFunction(Formula):
 
     ``c`` shifts x, so every root moves by ``c``.
 
-    The formula computes ``eta(r + offset) - eta(r)`` with `dirichlet_eta_difference`, where ``offset = x - c - r``. It
-    does not cancel next to the root at ``r + c``, also on the near-flat approach of ``eta`` to its limit 1.
+    The formula computes ``eta(r + offset) - eta(r)`` with `dirichlet_eta_difference`, where ``offset = x - c - r``.
+    This difference does not cancel next to the root at ``r + c``, also where ``eta`` is nearly flat close to its limit
+    1.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2, whose formula 25.2.3 gives ``zeta(x)`` as
@@ -69,7 +74,7 @@ class DirichletEtaFunction(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: the roots of ``eta``, a level near the limit 1 without and with waves, and one below 0.
+        """Return 4 recipes: 1 at the roots of ``eta``, 2 with a level near the limit 1, and 1 with a level below 0.
 
         - The roots of ``eta``: ``r = -2``, with ``d1`` from 0.5 to 118 and ``d2`` from 1 to 2^40.
         - Near the limit 1, without waves: ``r`` from 1 to 256, with ``d1`` from 0.1 to 2 and ``d2`` from 4 to 2^40. The
@@ -78,7 +83,7 @@ class DirichletEtaFunction(Formula):
         - Below 0: ``r`` from -3.9 to -2.1, with ``d1`` from 0.25 to 12 and ``d2`` from 1/4 to 2^30.
 
         In the invalid tuples, the function has the same sign at both bounds, or the lower bound is below
-        `_LOWEST_BOUND` or a root of ``eta``.
+        `_LOWEST_LOWER_BOUND` or a root of ``eta``.
         """
         return (
             ParamSubsetGrid(
@@ -135,7 +140,7 @@ class DirichletEtaFunction(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         lower, _ = self.interval_bounds(r, d1, d2)
         is_r_valid = r <= _HIGHEST_R and (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0)
-        is_lower_bound_valid = lower >= _LOWEST_BOUND and not (lower < 0.0 and lower % 2.0 == 0.0)
+        is_lower_bound_valid = lower >= _LOWEST_LOWER_BOUND and not (lower < 0.0 and lower % 2.0 == 0.0)
         if d1 > 0.0 and d2 > 0.0 and is_r_valid and is_lower_bound_valid:
             return self._has_opposite_signs_at_bounds(r, d1, d2)
         else:
@@ -196,9 +201,9 @@ class DirichletEtaFunctionPresentation(FormulaPresentation, formula=DirichletEta
     expression = r"\eta(\x - \c) - \eta(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
-        "The Dirichlet eta function minus a level. It rises toward its limit 1 on the right, where it gets nearly "
-        "flat. To the left, it swings around 0 in waves that grow faster than any exponential, with a zero at every "
-        "negative even integer. The interval holds from 1 to many roots."
+        "The Dirichlet eta function minus a level. The eta function rises toward its limit 1 on the right, where it "
+        "gets nearly flat. To the left, it swings around 0 in waves that grow faster than any exponential, with a zero "
+        "at every negative even integer. The interval holds from 1 to many roots."
     )
     notes = (
         r"$\eta(\x) = 1 - \frac{1}{2^{\x}} + \frac{1}{3^{\x}} - \frac{1}{4^{\x}} + \dots$ for $\x > 0$, and "

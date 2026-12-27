@@ -9,7 +9,7 @@ from sunnbear._core.utils.math_functions.special_functions.hardy_z import rieman
 
 
 def test_every_coefficient_is_the_same_with_more_digits(riemann_siegel_script: ModuleType):
-    """Every coefficient of the package's table equals the one computed with 50 digits more than the table was."""
+    """Every coefficient of the package's table equals the one that the script computes with 50 more digits."""
     # --- arrange ----------------------
     table = riemann_siegel_coefficients.RIEMANN_SIEGEL_COEFFICIENTS
 
@@ -26,7 +26,7 @@ def test_the_script_writes_the_table_of_the_package(riemann_siegel_script: Modul
     shipped_source = Path(riemann_siegel_coefficients.__file__).read_text()
     module = tmp_path / "riemann_siegel_coefficients.py"
     module.write_text(re.sub("# fmt: off\n.*# fmt: on\n", "# fmt: off\n# fmt: on\n", shipped_source, flags=re.DOTALL))
-    monkeypatch.setattr(riemann_siegel_script, "_MODULE", module)
+    monkeypatch.setattr(riemann_siegel_script, "_COEFFICIENTS_MODULE_PATH", module)
 
     # --- act --------------------------
     riemann_siegel_script.main()

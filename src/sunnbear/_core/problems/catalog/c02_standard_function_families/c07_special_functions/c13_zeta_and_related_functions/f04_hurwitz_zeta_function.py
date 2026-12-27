@@ -41,8 +41,8 @@ class HurwitzZetaFunction(Formula):
 
     - right of the pole, it falls from infinity: for ``q > 1`` to 0, for ``q = 1`` to 1, and for ``q < 1`` to a minimum,
       after which it grows like the exponential ``q^-x``;
-    - left of the pole, it falls to minus infinity at the pole; for a small ``q``, it first rises, and the smaller
-      ``q``, the higher.
+    - left of the pole, it falls to minus infinity at the pole; for a small ``q``, it first rises, and it rises higher
+      the smaller ``q`` is.
 
     The parameters are:
 
@@ -51,15 +51,15 @@ class HurwitzZetaFunction(Formula):
       the interval lies.
     - ``d1`` and ``d2`` are the signed distances from the pole to the lower and the upper bound.
 
-    A tuple is valid only when f has opposite signs at the 2 bounds. For ``q < 1``, the function takes the same level on
-    both sides of its minimum, and this condition leaves 1 of those 2 roots out of the interval.
+    A tuple is valid only when f has opposite signs at the 2 bounds. For ``q < 1`` and ``d > 0``, f has a root on each
+    side of the function's minimum, and this condition leaves 1 of them out of the interval.
 
     ``c`` moves the root to ``x = 1 + d + c``. ``u`` is x, shifted where ``c`` and ``d`` have opposite signs, and
     stretched about the pole where they have the same sign, so that the pole never moves into the interval;
     `distance_from_pole_and_offset_from_root` computes ``u - 1`` and the offset from the root.
 
-    `hurwitz_zeta_difference` computes the difference from these 2 distances, with full precision next to the root and
-    next to the pole.
+    `hurwitz_zeta_difference` computes the difference from ``u - 1`` and this offset, with full precision next to the
+    root and next to the pole.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.11. https://dlmf.nist.gov/25.11
@@ -176,10 +176,14 @@ class HurwitzZetaFunction(Formula):
             if lower <= 1.0:
                 return False
             abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
-            has_valid_size = _LOWEST_ABS_VALUE_AT_UPPER_BOUND <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE
-            return has_valid_size and self._has_opposite_signs_at_bounds(q, d, d1, d2)
+            if _LOWEST_ABS_VALUE_AT_UPPER_BOUND <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
+                return self._has_opposite_signs_at_bounds(q, d, d1, d2)
+            else:
+                return False
+        elif d1 > _LOWEST_D1 and upper < 1.0:
+            return self._has_opposite_signs_at_bounds(q, d, d1, d2)
         else:
-            return d1 > _LOWEST_D1 and upper < 1.0 and self._has_opposite_signs_at_bounds(q, d, d1, d2)
+            return False
 
     test_cases = (
         # zeta(2, 1/2) = pi^2/2 and zeta(4, 1/2) = pi^4/6
@@ -225,7 +229,7 @@ class HurwitzZetaFunction(Formula):
         FormulaTestCase.invalid(params={"q": 1.0, "d": 1.0, "d1": 0.0, "d2": 3.0}),  # the lower bound on the pole
         FormulaTestCase.invalid(params={"q": 1.0, "d": 1.0, "d1": 2.0**-60, "d2": 3.0}),  # the lower bound rounds to 1
         FormulaTestCase.invalid(params={"q": 0.5, "d": 1.0, "d1": 0.25, "d2": 3.0}),  # 2 roots inside the interval
-        # q^-(1 + d2) is 2^660 at the upper bound, and overflows float64 in the next case
+        # q^-(1 + d2) is 2^660 at the upper bound for d2 = 32, and overflows float64 for d2 = 512
         FormulaTestCase.invalid(params={"q": 2.0**-20, "d": 1.0, "d1": 0.5, "d2": 32.0}),
         FormulaTestCase.invalid(params={"q": 2.0**-20, "d": 1.0, "d1": 0.5, "d2": 512.0}),
         # f is about -3^-401 at the upper bound
@@ -291,14 +295,14 @@ class HurwitzZetaFunctionPresentation(FormulaPresentation, formula=HurwitzZetaFu
         r"$\sum_{k=0}^{\infty} \frac{1}{(k + \param{q})^{\x}}$, and it continues analytically to $\x < 1$.",
         r"For $\param{q} < 1$, the 1st term of the sum, $\param{q}^{-\x}$, grows with $\x$, while the other terms "
         r"fall. So the function has a minimum right of the pole, and takes each level above it twice.",
-        "The formula takes the side of the pole on which the root lies as the domain of the function, so the end of "
-        "the domain is the pole at 1.",
+        "The domain of the formula is the side of the pole on which the root lies, so the end of the domain is the "
+        "pole at 1.",
         shifts_or_stretches_x_note(),
         root_moves_by_c_note(r"1 + \param{d}"),
         shifted_or_stretched_position_and_offsets_note(root_latex=r"(1 + \param{d})"),
         r"The formula computes both values of $\zeta$ with the Euler-Maclaurin sum: the terms up to $k = 9$, and an "
-        r"expansion of the rest of the sum. It subtracts them term by term, next to the root in a form proportional to "
-        r"$\Delta$, so that $f$ keeps full precision there.",
+        r"expansion of the rest of the sum. It subtracts the 2 values term by term. Next to the root, it computes each "
+        r"difference in a form proportional to $\Delta$, so that $f$ keeps full precision there.",
     )
     param_conditions = (
         r"$\param{q} > 0$",

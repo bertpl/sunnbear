@@ -4,7 +4,7 @@
 absolute value is ``|zeta(1/2 + i*t)|``, and its roots are the ``t`` of the zeros of the Riemann zeta function on the
 critical line. The first one lies near 14.13.
 
-`hardy_z_minus_level` computes it in 1 of 2 ways, depending on ``|t|``:
+`hardy_z_minus_level` computes ``Z`` in 1 of 2 ways, depending on ``|t|``:
 
 - **below 50:** from ``zeta(1/2 + i*t)``, by an Euler-Maclaurin sum;
 - **from 50 on:** by the Riemann-Siegel formula, a sum of ``sqrt(t/(2*pi))`` cosines and a correction.

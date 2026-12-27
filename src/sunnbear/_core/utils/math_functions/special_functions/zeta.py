@@ -60,8 +60,10 @@ _SQRT_PI = 1.772453850905516
 _EULER_MACLAURIN_MIN_S = -2.0
 # `_zeta_minus_one_by_euler_maclaurin` adds the terms n^-s for n from 2 to `_EULER_MACLAURIN_N - 1`, and expands the
 # rest of the sum at w = `_EULER_MACLAURIN_N`: w^(1 - s)/(s - 1) + w^-s/2 + sum over j of
-# B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with (s)_m = s*(s + 1)*...*(s + m - 1). `BERNOULLI_TERM_FACTORS` holds the
-# factors B_2j/(2j)!. The sum leaves a remainder below 1e-20 of zeta(s) - 1.
+# B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with (s)_m = s*(s + 1)*...*(s + m - 1).
+#
+# `BERNOULLI_TERM_FACTORS` holds the factors B_2j/(2j)!. For s > 1, the sum leaves a remainder below 1e-20 of
+# zeta(s) - 1.
 _EULER_MACLAURIN_N = 11
 
 # fmt: off
@@ -144,46 +146,12 @@ def riemann_zeta(x: float) -> float:
     The result is exactly 0 at the trivial zeros -2, -4, -6, ..., and infinite below about -260, where ``zeta(x)``
     overflows float64.
     """
-    return _riemann_zeta_of_double_double(DoubleDouble(x, 0.0))
+    return riemann_zeta_of_double_double(DoubleDouble(x, 0.0))
 
 
 @numba.njit
-def riemann_zeta_of_sum(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset)``, within 8 ulps, without rounding ``r + offset`` to a float64 next to a trivial zero.
-
-    With ``r`` a trivial zero, the result keeps its relative accuracy also where ``r + offset`` lies closer to that zero
-    than the spacing of the floats there.
-    """
-    return _riemann_zeta_of_double_double(two_sum(r, offset))
-
-
-@numba.njit
-def riemann_zeta_difference(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset) - zeta(r)`` with full precision, also next to ``offset = 0``.
-
-    Where ``r`` and ``r + offset`` lie above -2, the difference keeps its relative accuracy:
-
-    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + offset)`` and ``zeta(r)`` are close to 1;
-    - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
-
-    Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
-    ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
-
-    The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
-    """
-    if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
-        r_minus_1 = r - 1.0
-        return hurwitz_zeta_difference(r_minus_1 + offset, offset, r_minus_1, q=1.0)
-    else:
-        return riemann_zeta_of_sum(offset, r) - riemann_zeta(r)
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-@numba.njit
-def _riemann_zeta_of_double_double(x: DoubleDouble) -> float:
-    """Return ``zeta(x)`` for the double-double `x`, in the ranges of `riemann_zeta`.
+def riemann_zeta_of_double_double(x: DoubleDouble) -> float:
+    """Return ``zeta(x)`` for the double-double `x`, within 8 ulps, in the ranges of `riemann_zeta`.
 
     The ranges use ``x.hi``, because ``x.lo`` changes their results by less than the results' own rounding error. The
     exception is the reflection formula, below -1e-8, which uses ``x.lo`` in ``sin(pi*x/2)``, the factor that is 0 at
@@ -205,6 +173,30 @@ def _riemann_zeta_of_double_double(x: DoubleDouble) -> float:
         return 1.0 + _zeta_minus_one_by_cephes_approximation_and_sums(x.hi)
 
 
+@numba.njit
+def riemann_zeta_difference(offset: float, r: float) -> float:
+    """Return ``zeta(r + offset) - zeta(r)`` with full precision, also next to ``offset = 0``.
+
+    Where ``r`` and ``r + offset`` lie above -2, the difference keeps its relative accuracy:
+
+    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + offset)`` and ``zeta(r)`` are close to 1;
+    - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
+
+    Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
+    ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
+
+    The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
+    """
+    if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
+        r_minus_1 = r - 1.0
+        return hurwitz_zeta_difference(r_minus_1 + offset, offset, r_minus_1, q=1.0)
+    else:
+        return riemann_zeta_of_double_double(two_sum(r, offset)) - riemann_zeta(r)
+
+
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
 @numba.njit
 def _zeta_by_boost_approximations(s: float, one_minus_s: float) -> float:
     """Return ``zeta(s)`` for ``s >= 0``, from Boost.Math's rational approximations for 53 bits.

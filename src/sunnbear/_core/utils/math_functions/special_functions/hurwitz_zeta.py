@@ -4,16 +4,17 @@ For ``x > 1`` and ``q > 0``, ``zeta(x, q)`` is the sum of the terms ``(q + k)^-x
 25.11.1). It continues analytically to every other real ``x``, except to its pole at 1. At ``q = 1``, it is the Riemann
 zeta function.
 
-`hurwitz_zeta_difference` computes both values with the Euler-Maclaurin sum of ``zeta``. It adds the first 10 terms, up
-to ``k = 9``, and expands the rest of the sum at ``w = q + 10`` (DLMF 25.11.4 and 25.11.28), with 12 Bernoulli terms,
-for ``j`` from 1 to 12:
+`hurwitz_zeta_difference` computes both values with the Euler-Maclaurin sum of ``zeta``. It adds the first
+`_N_SUMMED_TERMS` terms, and expands the rest of the sum at ``w = q + _N_SUMMED_TERMS`` (DLMF 25.11.4 and 25.11.28),
+with 1 Bernoulli term for each ``j`` from 1 to the length of `BERNOULLI_TERM_FACTORS`:
 
     w^(1 - x)/(x - 1) + w^-x/2 + sum over j of B_2j/(2j)!*(x)_(2j - 1)*w^(1 - x - 2j)
 
 Here, ``B_2j`` is a Bernoulli number, and ``(x)_m = x*(x + 1)*...*(x + m - 1)``.
 
-Each term of ``zeta(r, q)`` is subtracted from the same term of ``zeta(x, q)``. Next to ``offset = x - r = 0``, this is
-done in a form whose value is proportional to ``offset``, so that the difference keeps its relative accuracy there.
+Each term of ``zeta(r, q)`` is subtracted from the same term of ``zeta(x, q)``. Next to ``offset = x - r = 0``, the
+difference of the 2 terms is computed in a form proportional to ``offset``, so that the difference of the 2 values keeps
+its relative accuracy there.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/25.11).
 """
@@ -27,8 +28,8 @@ from .reciprocal_power_difference import reciprocal_power_difference
 
 # These are the factors B_2j/(2j)! of the Bernoulli terms, for j from 1 on.
 #
-# With 10 terms (q + k)^-x and 12 Bernoulli terms, the Euler-Maclaurin sum leaves a remainder below 1e-21 for x from -2
-# to 1, and below 1e-21 of zeta(x, q) for x above 1.
+# With 10 terms (q + k)^-x and 12 Bernoulli terms, the Euler-Maclaurin sum leaves a remainder whose absolute value is
+# below 1e-21 for x from -2 to 1, and whose value relative to zeta(x, q) is below 1e-21 for x above 1.
 BERNOULLI_TERM_FACTORS = tuple(
     float(b / math.factorial(2 * j)) for j, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
 )
@@ -51,8 +52,8 @@ def hurwitz_zeta_difference(x_minus_1: float, offset: float, r_minus_1: float, q
     For ``x`` and ``r`` at 0 or above, the relative error of the difference is:
 
     - about 1e-15 next to ``offset = 0``;
-    - up to about ``2e-16*|ln(q)|*max(x, r)`` elsewhere if that is more, because the power ``q^-x`` magnifies the
-      rounding of ``r_minus_1 + offset``.
+    - elsewhere, at most about the larger of 1e-15 and ``2e-16*|ln(q)|*max(x, r)``, because the power ``q^-x`` magnifies
+      the rounding of ``r_minus_1 + offset``.
 
     The relative error is larger where the terms of the sum cancel: for ``x`` and ``r`` next to an extremum of ``zeta``
     or on both sides of it, and below 0, where it grows to about 1e-11 at -2.
@@ -83,13 +84,9 @@ def _difference_by_euler_maclaurin(x_minus_1: float, offset: float, r_minus_1: f
     Each power ``base^-x`` is computed as ``base^-(x - 1)/base``, because ``x = 1 + x_minus_1`` rounds where ``x`` lies
     next to the pole.
 
-    The terms of the expansion at ``w`` are subtracted in 1 of 2 forms:
-
-    - where ``w^-offset`` is close to 1, in a form proportional to ``offset``: with ``p(s) = w^(1 - s)``, the 1st term
-      is ``(p(x) - p(r) - offset/(r - 1)*p(r))/(x - 1)``, and the Bernoulli terms follow from a recurrence in ``m`` for
-      the difference of ``(s)_m*w^(-s - m)`` at ``s = x`` and at ``s = r``;
-    - elsewhere, the 2 values are subtracted as they are, because they differ by enough, while the recurrence would
-      cancel.
+    The terms of the expansion at ``w`` are subtracted in a form proportional to ``offset`` where ``w^-offset`` is close
+    to 1. Elsewhere, the 2 values are subtracted as they are, because they differ by enough that the subtraction loses
+    little precision, while the recurrence of the first form would cancel.
     """
     x = 1.0 + x_minus_1
     r = 1.0 + r_minus_1
@@ -102,28 +99,30 @@ def _difference_by_euler_maclaurin(x_minus_1: float, offset: float, r_minus_1: f
 
     # --- the first 2 terms of the expansion -----
     w = q + _N_SUMMED_TERMS
-    power_at_x = math.pow(w, -x_minus_1)
-    power_at_r = math.pow(w, -r_minus_1)
+    power_at_x_minus_1 = math.pow(w, -x_minus_1)
+    power_at_r_minus_1 = math.pow(w, -r_minus_1)
     power_difference = reciprocal_power_difference(w, offset, r_minus_1)
     is_power_ratio_near_1 = abs(offset * math.log(w)) < 0.5
+    # with p(s) = w^(1 - s), the 1st term is p(x)/(x - 1) - p(r)/(r - 1) = (p(x) - p(r) - offset/(r - 1)*p(r))/(x - 1)
     if is_power_ratio_near_1:
-        total += (power_difference - offset / r_minus_1 * power_at_r) / x_minus_1
+        total += (power_difference - offset / r_minus_1 * power_at_r_minus_1) / x_minus_1
     else:
-        total += power_at_x / x_minus_1 - power_at_r / r_minus_1
+        total += power_at_x_minus_1 / x_minus_1 - power_at_r_minus_1 / r_minus_1
     total += 0.5 * power_difference / w
 
     # --- the Bernoulli terms --------------------
     # `term_at_x` is (x)_m*w^(-x - m), and `term_at_r` is the same with r; `term_difference` is their difference.
     # Dividing by w at each step of m keeps the 3 values from overflowing for a large x or r.
-    term_at_x = x * power_at_x / (w * w)
-    term_at_r = r * power_at_r / (w * w)
-    term_difference = (x * power_difference + offset * power_at_r) / (w * w)
+    term_at_x = x * power_at_x_minus_1 / (w * w)
+    term_at_r = r * power_at_r_minus_1 / (w * w)
+    term_difference = (x * power_difference + offset * power_at_r_minus_1) / (w * w)
     for j, factor in enumerate(BERNOULLI_TERM_FACTORS):
         if is_power_ratio_near_1:
             total += factor * term_difference
         else:
             total += factor * (term_at_x - term_at_r)
         for m in (2.0 * j + 1.0, 2.0 * j + 2.0):
+            # this recurrence in m gives the difference without subtracting the 2 terms
             term_difference = (term_difference * (x + m) + term_at_r * offset) / w
             term_at_x *= (x + m) / w
             term_at_r *= (r + m) / w

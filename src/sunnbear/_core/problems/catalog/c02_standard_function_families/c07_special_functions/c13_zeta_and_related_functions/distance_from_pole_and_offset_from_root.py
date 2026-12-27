@@ -1,10 +1,10 @@
-"""This module holds the map of x onto the axis of a zeta function, seen from its pole at 1 and from the root.
+"""This module computes the signed distances of x from the pole of a zeta function at 1 and from its root.
 
 ``d`` is the signed distance from the pole to the root at ``c = 0``: positive for a root right of the pole, negative for
-a root left of it. The side of the pole on which the root lies is the function's domain, so the pole is its end.
+a root left of it. The formula's domain is the side of the pole on which the root lies, so the domain ends at the pole.
 
-``c`` moves the root to ``x = 1 + d + c``. It shifts x, unless the shift would move the pole toward the interval; that
-is so where ``c`` has the sign of ``d``. There, it stretches x about the pole instead, which stays in place. This way of
+``c`` moves the root to ``x = 1 + d + c``. It shifts x, except where ``c`` has the sign of ``d``: there, a shift would
+move the pole toward the interval, so ``c`` stretches x about the pole instead, and the pole stays in place. This way of
 applying ``c`` is `ShiftsOrStretchesX`.
 """
 
@@ -30,7 +30,8 @@ def distance_from_pole_and_offset_from_root(x: float, c: float, d: float) -> tup
         c: The value of ``c``.
         d: The signed distance from the pole to the root at ``c = 0``; it is not 0.
     """
-    # offset_from_root adds c to the rounded 1 + d exactly, and the rounding error of 1 + d follows
+    # offset_from_root adds c to the rounded 1 + d exactly, and subtracting `root_at_c_0.lo` corrects for the rounding
+    # error of 1 + d
     root_at_c_0 = two_sum(1.0, d)
     offset = offset_from_root(x, c, root_at_c_0.hi) - root_at_c_0.lo
     if c * d > 0.0:

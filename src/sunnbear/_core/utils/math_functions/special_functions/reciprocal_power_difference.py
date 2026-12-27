@@ -1,8 +1,4 @@
-"""This module holds the difference ``base^-(r + offset) - base^-r``, the terms of the difference of 2 zeta values.
-
-The zeta functions are sums of terms ``base^-s``. The difference of 2 values of such a function keeps its relative
-accuracy next to ``offset = 0`` if each term is subtracted in a form proportional to ``offset``.
-"""
+"""This module holds the difference of 2 powers of the same base, ``base^-(r + offset) - base^-r``."""
 
 import math
 

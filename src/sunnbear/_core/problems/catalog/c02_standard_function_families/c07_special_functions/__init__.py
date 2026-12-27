@@ -1,9 +1,11 @@
 """This category holds the special functions of mathematical physics and analysis, 1 subcategory per kind of function.
 
 The special functions are those that the NIST Digital Library of Mathematical Functions (DLMF,
-https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and some that it does not list: the
-sinc function with its related kernels, Hadamard's gamma function, which belongs with the gamma function, and the
-Dirichlet eta function, which belongs with the zeta function.
+https://dlmf.nist.gov) defines, such as the gamma function and the Bessel functions, and some that it does not list:
+
+- the sinc function with its related kernels;
+- Hadamard's gamma function, which belongs with the gamma function;
+- the Dirichlet eta function, which belongs with the zeta function.
 
 Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are in the order of those chapters. The
 exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no

@@ -12,13 +12,9 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 _FORMULA_NUMBER = (2, 7, 13, 4)
-# On the flat tail, zeta falls to about 1e-150, and mpmath's error of zeta is an absolute one.
+# On the flat tail, zeta falls to about 1e-150. mpmath's error of zeta is an absolute one, so such a small value needs
+# about 150 more digits.
 _MPMATH_DIGITS = 180
-
-
-def _c_that_moves_the_root(relative_root_shift: float, d: float, d1: float, d2: float) -> float:
-    """Return `relative_root_shift` times the distance from the root to the nearer bound."""
-    return relative_root_shift * min(d - d1, d2 - d)
 
 
 @pytest.mark.parametrize("relative_root_shift", [0.0, 0.25, -0.25])
@@ -31,7 +27,8 @@ def test_formula_agrees_with_mpmath(relative_root_shift):
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         q, d, d1, d2 = candidate.id.param_values
         side = math.copysign(1.0, d)
-        c = _c_that_moves_the_root(relative_root_shift, d, d1, d2)
+        # c moves the root by this share of its distance to the nearer bound
+        c = relative_root_shift * min(d - d1, d2 - d)
         a, b = candidate.a, candidate.b
         root = 1.0 + (d + c)
         for x in (a, 0.5 * (a + root), root - 2.0**-20 * (root - a), root + 2.0**-20 * (b - root), 0.5 * (root + b), b):
@@ -46,8 +43,8 @@ def test_formula_agrees_with_mpmath(relative_root_shift):
 
 @pytest.mark.parametrize("relative_root_shift", [0.0, 0.25, -0.25])
 def test_formula_changes_sign_next_to_its_root(relative_root_shift):
-    """Every candidate has the sign of its lower bound 2 ulps below the root, and the sign of its upper bound 2 ulps
-    above it, also where ``c`` moves the root.
+    """For every candidate, f has the same sign 2 ulps below the root as at the lower bound, and the opposite sign 2
+    ulps above the root, also where ``c`` moves the root.
 
     At the floats directly next to the root, rounding in the root and in the function can decide the sign.
     """
@@ -57,7 +54,8 @@ def test_formula_changes_sign_next_to_its_root(relative_root_shift):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         _, d, d1, d2 = candidate.id.param_values
-        c = _c_that_moves_the_root(relative_root_shift, d, d1, d2)
+        # c moves the root by this share of its distance to the nearer bound
+        c = relative_root_shift * min(d - d1, d2 - d)
         root = 1.0 + (d + c)
         distance_from_root = 2.0 * math.ulp(root)
         sign_at_lower_bound = math.copysign(1.0, candidate.xc_fun(candidate.a, 0.0))

@@ -28,7 +28,7 @@ def test_formula_agrees_with_mpmath(c):
 
 
 @pytest.mark.parametrize("root", [0.0628661749205813, 0.1005646726467215])
-def test_formula_changes_its_sign_within_100_floats_of_a_root(root):
+def test_formula_changes_sign_within_100_floats_of_a_root(root):
     """Next to the 2 roots near ``t = 7005``, f has opposite signs 100 floats of x left and right of the root, although
     65536 floats of x lie between 2 floats of ``t0 + x``."""
     # --- arrange ----------------------

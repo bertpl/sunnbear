@@ -5,7 +5,7 @@ The correction is a series in ``1/a``, with ``a = sqrt(t/(2*pi))``. The coeffici
 
 Row ``k`` of `RIEMANN_SIEGEL_COEFFICIENTS` holds the coefficients of ``p^(k % 2)``, ``p^(k % 2 + 2)``,
 ``p^(k % 2 + 4)``, ... of ``C_k(p)``. The table leaves out the last coefficients of each row, and the last rows, where
-they add less than 1e-19 to the correction for ``t >= 50``.
+those of 1 row together add less than 1e-19 to the correction for ``t >= 50``.
 
 `scripts/generate_riemann_siegel_coefficients.py` computes the table with mpmath and writes it into this module; do not
 change it by hand. The docstring of that script gives the formula of ``C_k`` and its source.

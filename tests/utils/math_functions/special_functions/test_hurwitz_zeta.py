@@ -14,11 +14,14 @@ _N_RANDOM_ARGUMENTS = 100
 
 @dataclass(frozen=True)
 class _ArgumentRange:
-    """A range of arguments of `hurwitz_zeta_difference`, with the bounds of its relative error there.
+    """This class holds a range of arguments of `hurwitz_zeta_difference`, and the bounds of the function's relative
+    error there.
 
-    ``x`` lies on the same side of the pole as ``r``. The 1st bound holds for an ``x`` with
-    ``|x - r| <= |r - 1|/1024``, and the 2nd one for the ``x`` that `draw_x_minus_1` draws. The 2nd bound is higher
-    where ``x`` or ``r`` can be large, because the power ``q^-x`` then magnifies the rounding of ``r + offset``.
+    ``x`` lies on the same side of the pole as ``r``. `error_bound_next_to_r` holds for an ``x`` with
+    ``|x - r| <= |r - 1|/1024``, and `error_bound_elsewhere` for the ``x`` that `draw_x_minus_1` draws.
+
+    `error_bound_elsewhere` is higher where ``x`` or ``r`` can be large, because the power ``q^-x`` then magnifies the
+    rounding of ``r + offset``.
     """
 
     draw_q: Callable[[random.Random], float]
@@ -88,7 +91,7 @@ def _assert_agrees_with_mpmath(
 
     The error is relative to the larger of the difference and ``q^-x - q^-r``, the difference of the 1st terms of the 2
     sums. Next to an extremum of ``zeta``, the other terms cancel the 1st one, so the difference itself is much smaller
-    than the values that it is computed from.
+    than the terms of the 2 sums.
     """
     difference = hurwitz_zeta_difference(x_minus_1, offset, r_minus_1, q)
     # mpmath's error of zeta is an absolute one, so a value of 10^-n takes n more digits
