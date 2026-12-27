@@ -53,11 +53,12 @@ class Softplus(Formula):
 
         - On the line: ``x0`` from -10^2 to -10^-1.
         - In the exponential left tail: ``x0`` from 10^-1 to 10^2.
-        - At the bend: ``x0 = 0``, plain softplus.
+        - At the bend: ``x0 = 0``.
 
         In each recipe, ``a`` runs from -10^-1 down to -10^12, and ``b`` from 10^-1 to 10^2. ``a`` reaches much further
-        than ``b``, and than in the shared `activation_recipes`, because a longer left tail makes the test problems
-        harder, while a longer line hardly affects their difficulty.
+        out than ``b``, because extending the interval into the left tail makes the test problems harder, while
+        extending it along the line hardly affects their difficulty. For the same reason, ``a`` reaches further out here
+        than in `activation_recipes`, the recipes that other activation functions share.
 
         The recipes with the root in the left tail and at the bend hold fewer tuples, because the benchmark suites pick
         those candidates far less often than a random draw within each difficulty bin would.

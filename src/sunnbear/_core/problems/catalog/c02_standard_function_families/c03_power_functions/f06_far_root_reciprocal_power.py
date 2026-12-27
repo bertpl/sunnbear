@@ -58,8 +58,8 @@ class FarRootReciprocalPower(Formula):
         As ``p`` falls, ``(sqrt(d)/x)^p - 1`` nears ``p*log(sqrt(d)/x)``, which has the same shape for every ``p``, so a
         ``p`` below 10^-1 would add little variety, except at an extremely small ``d``.
 
-        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because `LOG10_POWER_STEP` gives too few pairs for a
-        `ParamSubsetGrid` of this many tuples.
+        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because a `ParamSubsetGrid` may hold at most a quarter of
+        the pairs of its axes, and with `LOG10_POWER_STEP` that quarter would be smaller than this recipe's `n_tuples`.
         """
         return (
             ParamSubsetGrid(

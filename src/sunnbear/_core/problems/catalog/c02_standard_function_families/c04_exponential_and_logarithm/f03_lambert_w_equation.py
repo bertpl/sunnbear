@@ -58,9 +58,9 @@ class LambertWEquation(Formula):
         return (-1.0, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: roots from next to the minimum to partway up the exponential growth, and roots further up.
+        """Return 2 recipes: a root near the minimum or partway up the exponential growth, and a root further up.
 
-        - From next to the minimum to partway up: ``d`` from 10^-6 to 10, and ``b`` from 10^-1 to 10^2.
+        - Near the minimum or partway up: ``d`` from 10^-6 to 10, and ``b`` from 10^-1 to 10^2.
         - Further up: ``d`` from 2 to 30, and ``b`` from 10 to 10^2.
 
         No value of a parameter stands out as the one to hold fixed, so each recipe is a spread subset of the pairs of
