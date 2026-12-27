@@ -7,9 +7,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.problems.presentation import ScalesX
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
-from tests.problems.helpers.presentations import presentation_of_shipped_formula
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
 
@@ -91,9 +89,59 @@ def _tan_x_equals_x_root(a, *_):
         return mpmath.besseljzero(mpmath.mpf(3) / 2, 1)
 
 
+def _planck_maximum_x():
+    """Return the x-value of the maximum of Planck's law, from the principal branch of the Lambert W function."""
+    return 3 + mpmath.lambertw(-3 * mpmath.exp(-3)).real
+
+
+def _planck_value_and_level(x, d, *_):
+    """Return Planck's law at the frequency ``x`` and at the distance ``d`` from its maximum."""
+    return tuple(u**3 / mpmath.expm1(u) if u != 0 else mpmath.mpf(0) for u in (x, _planck_maximum_x() + d))
+
+
+def _morse_value_and_level(x, r, *_):
+    """Return the energy at the distances ``x`` and ``r``, with the square written out, because far out on the tail the
+    square minus 1 would be 0 in `_MPMATH_DIGITS` digits."""
+    return tuple(mpmath.exp(-2 * u) - 2 * mpmath.exp(-u) for u in (x, r))
+
+
+def _rachford_rice_value_and_level(x, r, k_1, k_2):
+    """Return the 1st component's term of the sum, and the 2nd component's term with its sign changed."""
+    share_1 = (1 + r * (k_1 - 1)) * (1 - k_2) / (k_1 - k_2)
+    return share_1 * (k_1 - 1) / (1 + x * (k_1 - 1)), -(1 - share_1) * (k_2 - 1) / (1 + x * (k_2 - 1))
+
+
+# ==================================================================================================
+#  How c acts, in mpmath
+# ==================================================================================================
+# Each function returns the x and the parameters at which the formula's equation at ``c = 0`` gives ``f(x, c)``.
+def _shift_x(x, c, *params):
+    """Return the x and the parameters for a formula in which ``c`` shifts x."""
+    return x - c, params
+
+
+def _scale_x(x, c, *params):
+    """Return the x and the parameters for a formula in which ``c`` scales x by ``exp(c)``."""
+    return x * mpmath.exp(-c), params
+
+
+def _shift_or_stretch_frequency(x, c, d, *params):
+    """Return the x and the parameters for Planck's law, in which a positive ``c`` stretches x about 0."""
+    if c > 0:
+        root = _planck_maximum_x() + d
+        return x * root / (root + c), (d, *params)
+    else:
+        return x - c, (d, *params)
+
+
+def _move_root_only(x, c, r, *params):
+    """Return the x and the parameters for a formula in which ``c`` adds to the parameter ``r``."""
+    return x, (r + c, *params)
+
+
 # Each entry holds a formula's number and 2 functions. The 1st returns the value of the formula's function and the level
-# that the formula subtracts from it, for the shifted or scaled x and the parameters. The 2nd returns the root at
-# ``c = 0`` for the parameters.
+# that the formula subtracts from it at ``c = 0``, for an x and the parameters. The 2nd returns the root at ``c = 0``
+# for the parameters.
 _FORMULAS = [
     pytest.param((2, 14, 1), _diode_value_and_level, _diode_root, id="diode"),
     pytest.param((2, 14, 2), _annuity_value_and_level, lambda n, r, b: r, id="annuity"),
@@ -103,7 +151,16 @@ _FORMULAS = [
     pytest.param((2, 14, 6), _kepler_value_and_level, lambda q, r, d1, d2: r, id="kepler"),
     pytest.param((2, 14, 7), _colebrook_value_and_level, _colebrook_root, id="colebrook"),
     pytest.param((2, 14, 8), _tan_x_equals_x_value_and_level, _tan_x_equals_x_root, id="tan_x_equals_x"),
+    pytest.param((2, 14, 9), _planck_value_and_level, lambda d, d1, d2: _planck_maximum_x() + d, id="planck"),
+    pytest.param((2, 14, 10), _morse_value_and_level, lambda r, a, b: r, id="morse"),
+    pytest.param((2, 14, 11), _rachford_rice_value_and_level, lambda r, k_1, k_2: r, id="rachford_rice"),
 ]
+# In the formulas that are not listed here, ``c`` shifts x.
+_X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER = {
+    (2, 14, 5): _scale_x,
+    (2, 14, 9): _shift_or_stretch_frequency,
+    (2, 14, 11): _move_root_only,
+}
 _MPMATH_DIGITS = 60
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
 # distance from the root.
@@ -159,6 +216,7 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     c = sign_of_c * _ABS_C_BY_FORMULA_NUMBER.get(formula_number, _ABS_C)
+    x_and_params_at_c_0_fun = _X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER.get(formula_number, _shift_x)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
@@ -167,11 +225,8 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
         for share in (0.0, 0.001, 0.1, 0.5, 0.9, 1.0):
             x = candidate.a + share * (candidate.b - candidate.a)
             with mpmath.workdps(_MPMATH_DIGITS):
-                if isinstance(presentation_of_shipped_formula(formula).effect_of_c, ScalesX):
-                    x_at_c_0 = mpmath.mpf(x) * mpmath.exp(-mpmath.mpf(c))
-                else:
-                    x_at_c_0 = mpmath.mpf(x) - mpmath.mpf(c)
-                value, level = value_and_level_fun(x_at_c_0, *map(mpmath.mpf, candidate.id.param_values))
+                x_at_c_0, params_at_c_0 = x_and_params_at_c_0_fun(*map(mpmath.mpf, (x, c, *candidate.id.param_values)))
+                value, level = value_and_level_fun(x_at_c_0, *params_at_c_0)
                 error = abs(mpmath.mpf(candidate.xc_fun(x, c)) - (value - level))
                 assert error <= 1e-12 * (abs(value) + abs(level)), (candidate.id, x)
 

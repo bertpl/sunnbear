@@ -4,9 +4,15 @@ Each equation is dimensionless: its quantities are divided by reference values, 
 that 1 equation covers all cases, such as every gas. The presentation of each formula gives the original equation, or
 says what its quantities are divided by.
 
-In most formulas, ``c`` shifts ``x``. In `LennardJonesAndMiePotentials` it scales ``x`` instead, because a shift
-would move the pole of the potential, at 0, into the interval. `ColebrookEquation` also has a pole at 0, but it shifts
-``x``: f is NaN at and left of the pole, so the calibrated range of ``c`` keeps the pole outside the interval.
+In most formulas, ``c`` shifts ``x``. In the following ones, a shift would move a pole or an end of the function's
+domain into the interval, so ``c`` acts in another way:
+
+- `LennardJonesAndMiePotentials` scales ``x``, so that the potential's pole at 0 stays in place;
+- `PlancksLaw` stretches ``x`` about 0 for a positive ``c``, so that no frequency falls below 0;
+- `RachfordRiceEquation` changes the shares of the mixture's components, so that its 2 poles stay in place.
+
+`ColebrookEquation` also has a pole at 0, but it shifts ``x``: f is NaN at and left of the pole, so the calibrated range
+of ``c`` keeps the pole outside the interval.
 """
 
 from sunnbear._core.problems.core import FormulaCategory
@@ -20,6 +26,9 @@ from . import (
     f06_keplers_equation,
     f07_colebrook_equation,
     f08_tan_x_equals_x_without_its_poles,
+    f09_plancks_law,
+    f10_morse_potential,
+    f11_rachford_rice_equation,
 )
 
 
