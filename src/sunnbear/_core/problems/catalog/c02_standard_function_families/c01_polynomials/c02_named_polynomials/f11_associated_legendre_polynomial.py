@@ -131,7 +131,7 @@ class AssociatedLegendrePolynomial(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The only root lies in the middle, between 2 waves that fade to 0 at both ends of the domain. The "
+                    "The root lies in the middle, between 2 waves that fade to 0 at both ends of the domain. The "
                     "higher the order, the flatter these ends and the harder the test problems."
                 ),
             ),
