@@ -19,7 +19,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 _LOWEST_ORDER = -30.0
 _HIGHEST_ORDER = 40.0
 # `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed level above 0 and, without a level, the lowest allowed magnitude of
-# f at the upper bound. On the flat tail there, f is close to 0 without being close to a root.
+# f at both bounds. On a flat tail there, f is close to 0 without being close to a root.
 #
 # Some solvers square the function's values, and the square of a value below `_LOWEST_ABS_FUNCTION_VALUE` could
 # underflow.
@@ -132,8 +132,9 @@ class ParabolicCylinderFunctionD(Formula):
         if not (_LOWEST_ORDER <= nu <= _HIGHEST_ORDER and is_level_valid and a < b):
             return False
         elif self._has_opposite_signs_at_bounds(nu, d, a, b):
+            abs_value_at_a = abs(self.parametrized_fun(a, 0.0, nu, d, a, b))
             abs_value_at_b = abs(self.parametrized_fun(b, 0.0, nu, d, a, b))
-            return d > 0.0 or abs_value_at_b >= _LOWEST_ABS_FUNCTION_VALUE
+            return d > 0.0 or min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE
         else:
             return False
 
@@ -176,7 +177,8 @@ class ParabolicCylinderFunctionD(Formula):
         FormulaTestCase.invalid(params={"nu": 1.0, "d": 0.0, "a": 8.0, "b": -4.0}),
         FormulaTestCase.invalid(params={"nu": -1.0, "d": -0.125, "a": -8.0, "b": 64.0}),  # a level below 0
         FormulaTestCase.invalid(params={"nu": -1.0, "d": 1e-160, "a": -8.0, "b": 64.0}),  # too low a level
-        FormulaTestCase.invalid(params={"nu": 1.0, "d": 0.0, "a": -4.0, "b": 40.0}),  # f is too small on the tail
+        FormulaTestCase.invalid(params={"nu": 1.0, "d": 0.0, "a": -4.0, "b": 40.0}),  # f is too small on the right tail
+        FormulaTestCase.invalid(params={"nu": 3.0, "d": 0.0, "a": -50.0, "b": 8.0}),  # f is too small on the left tail
         FormulaTestCase.invalid(params={"nu": 0.0, "d": 0.0, "a": -4.0, "b": 8.0}),  # D_0 has no root
         FormulaTestCase.invalid(params={"nu": 0.5, "d": 0.0, "a": -60.0, "b": 8.0}),  # D_nu overflows on the left
         FormulaTestCase.interval_bounds(params={"nu": 1.0, "d": 0.0, "a": -4.0, "b": 8.0}, expected=(-4.0, 8.0)),
@@ -232,7 +234,7 @@ class ParabolicCylinderFunctionDPresentation(FormulaPresentation, formula=Parabo
         r"$-30 \le \param{nu} \le 40$, the range on which the computation of $D_{\param{nu}}$ is verified",
         r"$\param{a} < \param{b}$",
         r"$f$ has opposite signs at both bounds, for $\c = 0$",
-        r"$\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and $|f| \ge 10^{-150}$ at the upper bound for $\c = 0$, "
+        r"$\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and $|f| \ge 10^{-150}$ at both bounds for $\c = 0$, "
         "because some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

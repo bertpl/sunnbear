@@ -15,10 +15,11 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, dd_kummer_m
 
-# `dd_kummer_m` is verified for ``alpha`` from `_LOWEST_ALPHA` to `_HIGHEST_ALPHA`, and for ``beta`` from 1e-12 to
-# `_HIGHEST_BETA`.
+# `dd_kummer_m` is verified for ``alpha`` from `_LOWEST_ALPHA` to `_HIGHEST_ALPHA`, and for ``beta`` from `_LOWEST_BETA`
+# to `_HIGHEST_BETA`.
 _LOWEST_ALPHA = -25.0
 _HIGHEST_ALPHA = 20.0
+_LOWEST_BETA = 1e-12
 _HIGHEST_BETA = 20.0
 # `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed magnitude at the lower bound, where the function can be close to 0
 # without being close to a root. Some solvers square the function's values, and the square of a value below
@@ -43,7 +44,7 @@ class KummerFunctionM(Formula):
 
       The values ``alpha = 0, -1, -2, ...`` are not valid: the function is a polynomial there, which does not grow like
       an exponential.
-    - ``beta`` is the 2nd parameter, which the literature calls ``b``. It is above 0 and at most 20.
+    - ``beta`` is the 2nd parameter, from 1e-12 to 20, which the literature calls ``b``.
     - ``d`` is the level, of at least 0. If ``d = 0``, the roots are the zeros of ``M``.
     - ``a`` and ``b`` are the bounds of the interval.
 
@@ -148,7 +149,7 @@ class KummerFunctionM(Formula):
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         is_polynomial = alpha <= 0.0 and alpha == math.floor(alpha)
         is_alpha_valid = _LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and not is_polynomial
-        if not (is_alpha_valid and 0.0 < beta <= _HIGHEST_BETA and d >= 0.0 and a < b):
+        if not (is_alpha_valid and _LOWEST_BETA <= beta <= _HIGHEST_BETA and d >= 0.0 and a < b):
             return False
         else:
             abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
@@ -205,6 +206,7 @@ class KummerFunctionM(Formula):
         FormulaTestCase.invalid(params={"alpha": 20.5, "beta": 1.0, "d": 2.0, "a": -8.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": -1.0, "beta": 1.0, "d": 0.0, "a": 0.0, "b": 8.0}),  # 1 - x
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 0.0, "d": 2.0, "a": -8.0, "b": 8.0}),
+        FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 1e-13, "d": 2.0, "a": -8.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 20.5, "d": 2.0, "a": -8.0, "b": 100.0}),
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": -1.0, "a": 0.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": 8.0, "b": -8.0}),
@@ -270,8 +272,8 @@ class KummerFunctionMPresentation(FormulaPresentation, formula=KummerFunctionM):
         r"more correct digits than a float holds, so that $f$ is not 0 on a band around a root.",
     )
     param_conditions = (
-        r"$-25 \le \param{alpha} \le 20$ and $0 < \param{beta} \le 20$; the computation of $M$ is verified on this "
-        r"range, for $\param{beta} \ge 10^{-12}$",
+        r"$-25 \le \param{alpha} \le 20$ and $10^{-12} \le \param{beta} \le 20$, the range on which the computation of "
+        "$M$ is verified",
         r"$\param{alpha}$ is not 0 or a negative integer, where $M$ is a polynomial, which does not grow like an "
         "exponential",
         r"$\param{d} \ge 0$",
