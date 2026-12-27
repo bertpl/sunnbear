@@ -36,11 +36,11 @@ _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM = 1.0
 class HyperbolicCosecant(Formula):
     """`HyperbolicCosecant` is ``csch(u) - csch(r)`` on ``[a, b]``, with ``u`` equal to x, shifted or stretched.
 
-    For a positive ``u``, ``csch(u) = 1/sinh(u)`` falls from infinity at its pole at 0 toward 0, which it approaches as
-    ``2*exp(-u)``. It has no root of its own.
+    For a positive ``u``, ``csch(u) = 1/sinh(u)`` falls from infinity at its pole ``u = 0``, and approaches the value 0
+    as ``2*exp(-u)`` for a large ``u``. It has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, at most 300: for a larger ``r``, ``abs(f)`` right of the root, at most about
-      ``2*exp(-r)``, would be too small for a solver that squares f.
+    - ``r`` is the root at ``c = 0``, at most 300. For a larger ``r``, ``abs(f)`` right of the root would be too
+      small for a solver that squares f, because it is at most about ``2*exp(-r)``.
     - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval. It lies
       above 0 and below ``r``.
     - ``b`` is the upper bound of the interval, above ``r``.
@@ -61,7 +61,8 @@ class HyperbolicCosecant(Formula):
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
         """Evaluate ``csch(u) - csch(r)``.
 
-        Next to the root, where the 2 values of ``csch`` nearly cancel, the method computes f as the equal product
+        Next to the root, where the 2 values of ``csch`` nearly cancel, the method computes f as a product that
+        equals this difference:
         ``-2*cosh((u + r)/2)*sinh((u - r)/2)*csch(u)*csch(r)``.
         """
         u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
@@ -82,8 +83,8 @@ class HyperbolicCosecant(Formula):
           ``r`` would exceed its limit, `_HIGHEST_R`.
         - Narrow intervals: ``r`` from 1/4 to 4, ``a`` from 1/16 to 2 and ``b`` from 2 to 8.
 
-        `is_param_tuple_valid` drops the tuples whose root does not lie between ``a`` and ``b``. ``b`` ends at 2^40 in
-        the first 2 recipes, because the difficulty levels off there.
+        `is_param_tuple_valid` drops the tuples whose root does not lie between ``a`` and ``b``. ``b`` ends at 2^40 next
+        to the pole and on the tail, because the difficulty levels off there.
         """
         return (
             ParamSubsetGrid(

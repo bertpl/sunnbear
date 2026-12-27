@@ -1,4 +1,6 @@
-"""`lambert_w_minus_level` agrees with mpmath on both branches, also next to their start and next to its root."""
+"""`lambert_w_minus_level` agrees with mpmath on both branches, also next to the start of the branches and next to the
+root of the function.
+"""
 
 import math
 
@@ -14,9 +16,9 @@ _MPMATH_DIGITS = 50
 _MAX_ERROR_IN_ULPS = 8
 _MAX_RELATIVE_ERROR = 1e-14
 
-# At the 1st of these x-values, the function switches from the iteration next to the start to another one, on both
-# branches. At the 2nd, it switches from Halley's method to Newton's method, on the main branch.
+# At this x-value, the function switches from the iteration next to the start to another one, on both branches.
 _HIGHEST_X_OF_ITERATION_NEXT_TO_START = LOWEST_X_OF_LAMBERT_W + 0.25 / math.e
+# At this x-value, the function switches from Halley's method to Newton's method, on the main branch.
 _HIGHEST_X_OF_HALLEY_ITERATION = 3.0
 
 
@@ -44,7 +46,6 @@ _X_VALUES_NEXT_TO_START = [
         for i in range(-2, 3)
     ),
 ]
-# Each entry holds the x-values of 1 range of 1 branch.
 _X_VALUES = {
     ("main", "next to the start"): _X_VALUES_NEXT_TO_START,
     ("main", "around 0"): [0.0, *(side * x for side in (-1.0, 1.0) for x in (5e-324, 1e-310, 1e-200, 1e-9, 0.01, 0.2))],
@@ -105,6 +106,7 @@ def test_lambert_w_minus_level_for_an_extreme_level(x, level_plus_1, is_main_bra
 @pytest.mark.parametrize("level_plus_1", [2.0**-30, -(2.0**-30), 3.0, -3.0, 0.0])
 def test_lambert_w_counts_as_minus_1_at_and_below_the_start(x, is_main_branch, level_plus_1):
     """At and below the float nearest to -1/e, the function returns ``-1 - level`` on both branches."""
+    # --- act / assert -----------------
     assert lambert_w_minus_level(x, level_plus_1, is_main_branch) == -level_plus_1
 
 

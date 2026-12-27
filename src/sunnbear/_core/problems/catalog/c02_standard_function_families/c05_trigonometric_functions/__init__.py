@@ -7,8 +7,8 @@ The trigonometric functions give behaviors absent from the other families:
 - an interval in which roots and poles alternate.
 
 The sine, the cosine and the tangent take ``0.5*pi*x`` as their argument, so that their zeros, extrema and poles lie
-at integers. The secant takes ``x`` itself, so its extrema lie at the multiples of ``pi``, and its poles at the odd
-multiples of ``pi/2``, none of which is a float.
+at integers. The secant takes ``x`` itself, so its extrema lie at the multiples of ``pi``. Its poles lie at the odd
+multiples of ``pi/2``, and no float lies exactly on a pole.
 
 Scaling ``x`` further would add nothing: the benchmark's ``xtol`` is a fixed fraction of the interval's width, so a
 formula on a wider interval gives the same problem as a steeper formula on a narrower one.

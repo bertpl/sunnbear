@@ -62,8 +62,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   the root. The recipes that lose tuples to this condition, each with the number of tuples that it keeps, are:
 #   - of the Lambert W function, the recipe further along the main branch, 77 of 130, and the one further along the 2nd
 #     branch, 119 of 120;
-#   - of the secant, the root on the side of half a valley, 67 of 110, and the higher level across poles, 73 of 130;
-#   - of the hyperbolic cosecant, the root next to the pole, 120 of 150, and the narrow intervals, 27 of 40.
+#   - of the secant, the recipe with the root on the side of half a valley, 67 of 110, and the one with poles and a
+#     higher level, 73 of 130;
+#   - of the hyperbolic cosecant, the recipe with the root next to the pole, 120 of 150, and the one with narrow
+#     intervals, 27 of 40.
 # - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 190 tuples
 #   of its recipe next to the pole, it keeps the 128 with a root above the lower bound.
 # - `NormalizedSincFunction` (2.7.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of

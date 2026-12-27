@@ -38,7 +38,7 @@ class LambertWFunction(Formula):
     move the start of the branches, or the singularity of the 2nd branch at 0, into the interval.
 
     `lambert_w_minus_level` computes the difference of ``W(x)`` and the level ``d - 1 - c`` with full precision next to
-    the root. It takes the lower bound, the float nearest to -1/e, as the start of the branches.
+    the root. `lambert_w_minus_level` takes the lower bound, the float nearest to -1/e, as the start of the branches.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.13. https://dlmf.nist.gov/4.13
@@ -72,8 +72,8 @@ class LambertWFunction(Formula):
 
         A pair whose root lies at or above ``b`` is invalid.
 
-        ``b`` ends at 2^60 further along the main branch and for the root of ``W`` itself, and at -2^-500 further along
-        the 2nd branch, because the difficulty levels off there.
+        In the recipes further from the start of a branch, and in the recipe for the root of ``W`` itself, ``b`` ends
+        where the difficulty levels off: at 2^60 on the main branch, and at -2^-500 on the 2nd branch.
         """
         return (
             ParamSubsetGrid(
@@ -91,8 +91,8 @@ class LambertWFunction(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The root lies further along the main branch, up to far out on its slow growth. Wide intervals are "
-                    "harder."
+                    "The root lies further along the main branch, up to where the branch grows extremely slowly. Wide "
+                    "intervals are harder."
                 ),
             ),
             ParamProductGrid(
@@ -130,12 +130,10 @@ class LambertWFunction(Formula):
         )
 
     def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
-
-        The root lies inside the interval exactly when the function has opposite signs at both bounds. Comparing the
-        signs is safe for a large ``d``, for which the root ``(d - 1)*exp(d - 1)`` overflows.
-        """
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
         if d > 0.0 or (d < 0.0 and b < 0.0):
+            # The root lies inside the interval exactly when the function has opposite signs at both bounds. Comparing
+            # the signs is safe for a large d, for which the root (d - 1)*exp(d - 1) overflows.
             return self._has_opposite_signs_at_bounds(d, b)
         else:
             return False
@@ -206,9 +204,9 @@ class LambertWFunctionPresentation(FormulaPresentation, formula=LambertWFunction
         r"$v = \param{d} - 1 - \c$.",
         r"The lower bound is the float nearest to $-1/e$. It lies about $1.2 \cdot 10^{-17}$ below $-1/e$, where the "
         r"Lambert W function has no real value.",
-        r"The formula takes the float nearest to $-1/e$ as the start of both branches, so next to it, $f$ is the "
-        r"function at a point about $1.2 \cdot 10^{-17}$ further right. That is less than the distance to the next "
-        r"float.",
+        r"The formula takes the float nearest to $-1/e$ as the start of both branches, so next to that float, $f$ has "
+        r"the value that its expression takes at an $\x$ about $1.2 \cdot 10^{-17}$ further right. This shift is less "
+        r"than the distance to the next float.",
         r"Next to the root, the formula solves an equation for the difference between $\fn{W}(\x)$ and the level, so "
         r"that $f$ keeps full precision there.",
     )

@@ -101,9 +101,9 @@ def _x_values_between_roots_and_poles_of_tangent(candidate: CandidateTestProblem
 def _x_values_between_roots_and_poles_of_secant(candidate: CandidateTestProblem) -> list[float]:
     """Return the bounds of a `Secant` candidate and 1 x-value between every 2 neighboring roots or poles."""
     n, d, _ = candidate.id.param_values
-    # the bottom of each valley, and the top of each upside-down valley
+    # These are the bottom of each valley and the top of each upside-down valley.
     x_values = [-k * math.pi for k in range(int(n) + 1)]
-    # halfway between each root and the pole next to it, on both sides of a valley
+    # These x-values lie halfway between each root and the pole next to it, on both sides of a valley.
     halfway = 0.5 * (smallest_positive_root_of_secant_minus_level(d) + 0.5 * math.pi)
     x_values += [-k * math.pi + offset for k in range(0, int(n) + 1, 2) for offset in (-halfway, halfway)]
     return [*sorted(x for x in x_values if candidate.a <= x < candidate.b), candidate.b]
@@ -193,7 +193,8 @@ def test_secant_agrees_with_mpmath(c):
                 0.5 * (root + candidate.b),
                 candidate.b,
             ):
-                # the secant's axis, mirrored about pi/2, is a half-line that starts at the pole
+                # the helper stretches about 0 for a positive c, and the secant about its pole at pi/2 for a negative
+                # c, so the helper gets the distance pi/2 - x to the pole, and -c
                 u = half_pi - mpmath_shifted_or_stretched_position(half_pi - x, -c, half_pi - r, math.inf)
                 expected = float(mpmath.sec(u) - mpmath.sec(r))
                 rtol = 1e-12 + 2e-16 / float(half_pi - max(u, r))
@@ -245,7 +246,7 @@ def test_secant_is_finite_and_changes_sign_next_to_its_poles(c):
                 pole = 0.5 * math.pi - i * math.pi * (1.0 - c / distance_from_root_to_pole)
             values = [candidate.xc_fun(pole + k * math.ulp(pole), c) for k in range(-4, 5)]
             assert all(math.isfinite(value) for value in values), (candidate.id, i)
-            # right of every pole with an odd i lies an upright valley, in which f goes to infinity next to the pole
+            # right of every pole with an odd i lies a valley, in which f goes to infinity next to the pole
             sign_right_of_pole = 1.0 if i % 2 == 1 else -1.0
             assert sign_right_of_pole * values[0] < 0.0 < sign_right_of_pole * values[-1], (candidate.id, i)
 

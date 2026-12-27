@@ -34,10 +34,9 @@ class Secant(Formula):
     ``c`` moves the root next to the upper bound to ``x = r + c``. ``u`` is x, shifted for ``c >= 0`` and stretched
     about ``pi/2`` for ``c < 0``, so that the pole at ``pi/2`` never moves into the interval.
 
-    f is NaN for a ``c`` that moves the root next to the upper bound past that bound, or a pole past the lower bound, so
-    the calibrated range of ``c`` holds no such value.
-
-    For every other ``c``, f is finite on the whole interval, because no float lies exactly on a pole.
+    f is finite on the whole interval, because no float lies exactly on a pole. The exception is a ``c`` that moves the
+    root next to the upper bound past that bound, or a pole past the lower bound: f is then NaN, so the calibrated range
+    of ``c`` holds no such value.
 
     References:
         - NIST Digital Library of Mathematical Functions, §4.14, for the definition. https://dlmf.nist.gov/4.14
@@ -60,8 +59,11 @@ class Secant(Formula):
 
         # --- position of x and check of c -------
         # f is NaN for a c that moves a root or a pole across a bound, because the interval then holds a different
-        # number of them. Such a c gives f the same sign at both bounds, but in some test problems only on an extremely
-        # narrow range of c, which the search for the c-range could step over.
+        # number of them.
+        #
+        # With 1 root or pole more or less, f has the same sign at both bounds, which ends the c-range. In some test
+        # problems, the range of c with equal signs is extremely narrow, so the search for the c-range could step over
+        # it.
         if c >= 0.0:
             stretch_factor = 1.0
             distance_from_u_to_pole = (0.5 * math.pi - x) + c
@@ -104,7 +106,8 @@ class Secant(Formula):
           to 1/4. An even ``n`` gives easier test problems at such a level.
         - Poles and a higher level: ``n`` from 1 to 2^20, with ``d`` from 1/4 to 2^20 and ``d2`` from 2^-20 to 1/4.
 
-        ``d2`` stops at 2^-30, because closer to the pole the range of ``c`` gets too narrow for validation.
+        ``d2`` stops at 2^-30, because closer to the pole, the range of ``c`` that keeps the root inside the interval
+        gets too narrow for a valid test problem.
 
         ``d`` stops at 2^25, where the root lies only about 2^-25 from the pole, because the upper bound has to lie
         between the root and the pole. `is_param_tuple_valid` drops the tuples whose root does not lie below the upper
@@ -278,7 +281,7 @@ class SecantPresentation(FormulaPresentation, formula=Secant):
         r"The root next to the upper bound lies at $\x = r + \c$, with $r = \arccos\left(\frac{1}{1 + \param{d}}"
         r"\right)$. For every $\c$, it is the same point of the curve.",
         r"For $\c < 0$, a shift by $\c$ would move the pole at $\frac{\pi}{2}$ toward the upper bound, so $\x$ is "
-        r"stretched about that pole instead, which then stays at $\x = \frac{\pi}{2}$. "
+        r"stretched about that pole, which then stays at $\x = \frac{\pi}{2}$. "
         r"$\arcsin\left(\frac{1}{1 + \param{d}}\right)$ is the distance from $r$ to that pole.",
         r"A $\c$ that moves the root next to the upper bound past that bound, or a pole past the lower bound, is not "
         r"used, because the interval would then hold a different number of roots or poles.",
