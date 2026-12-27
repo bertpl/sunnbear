@@ -43,7 +43,7 @@ class NearEdgePower(Formula):
         """Return 2 recipes: one for the interval that starts at the edge, and one for the intervals that start near it.
 
         - At the edge: ``d = 0``, with ``p`` up to 10^6.
-        - Near the edge: the distances of `distance_axis` at whole decades, with ``p`` up to 1. Above ``p = 1`` the
+        - Near the edge: ``d`` from 10^-9 to 10^-1, at whole decades, with ``p`` up to 1. Above ``p = 1`` the
           function is flat near the edge, so a small ``d`` barely changes it. A coarser grid of ``d`` suffices,
           because the benchmark suites pick these candidates far less often than a random draw within each
           difficulty bin would.
@@ -63,7 +63,7 @@ class NearEdgePower(Formula):
             ParamProductGrid(
                 axes=(
                     power_axis(LOWEST_LOG10_POWER, 0.0, log10_power_step=FINE_LOG10_POWER_STEP),
-                    distance_axis(log10_distance_step=1.0),
+                    distance_axis(lowest_log10_distance=-9.0, log10_distance_step=1.0),
                 ),
                 summary=(
                     "The interval starts just inside the edge, which limits the steepness there. Functions that are "

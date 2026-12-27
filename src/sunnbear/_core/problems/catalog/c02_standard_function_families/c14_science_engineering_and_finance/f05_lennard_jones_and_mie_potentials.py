@@ -76,10 +76,12 @@ class LennardJonesAndMiePotentials(Formula):
 
         - The zero: ``d = 0``, with the lower bound on the wall, from 0.1 to 0.9.
         - On the wall: ``d`` from 1/16 to 2^20, with the lower bound from 0.1 to 0.5.
-        - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.2.
+        - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.5. It has to lie between the function's 2
+          roots, and its place between them hardly matters for the difficulty.
 
-        The upper bound lies up to 2^30. `is_param_tuple_valid` drops the tuples whose root lies outside the interval,
-        and those for which ``b^(-p)`` is so small that its square would underflow.
+        The upper bound lies up to 2^40. `is_param_tuple_valid` drops the tuples whose root lies outside the interval,
+        and those for which ``b^(-p)`` is so small that its square would underflow, so the widest intervals only go with
+        a ``p`` of at most 12.
         """
         return (
             ParamSubsetGrid(
@@ -87,12 +89,12 @@ class LennardJonesAndMiePotentials(Formula):
                     _POWER_AXIS,
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", 0.1, 0.9, 0.1),
-                    ParamAxis("b", 0.5, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 0.5, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=160,
                 summary=(
-                    "The root is the potential's zero, between an extremely steep part at short distances and a nearly "
-                    "flat part at large distances."
+                    "The root is that of the potential itself, between an extremely steep part at short distances and "
+                    "a nearly flat part at large distances."
                 ),
             ),
             ParamSubsetGrid(
@@ -100,9 +102,9 @@ class LennardJonesAndMiePotentials(Formula):
                     _POWER_AXIS,
                     ParamAxis("d", -4.0, 20.0, 1.0, ParamNotation.POW2),
                     ParamAxis("a", 0.1, 0.5, 0.1),
-                    ParamAxis("b", 0.5, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 0.5, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=170,
                 summary=(
                     "The energy level is positive, and the root lies at a short distance, where the potential is steep."
                 ),
@@ -111,10 +113,10 @@ class LennardJonesAndMiePotentials(Formula):
                 axes=(
                     _POWER_AXIS,
                     ParamAxis("d", -30.0, -3.0, 1.0, ParamNotation.NEG_POW2),
-                    ParamAxis("a", 1.2, 1.2, 1.0),
-                    ParamAxis("b", 2.0, 20.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("a", 1.5, 1.5, 1.0),
+                    ParamAxis("b", 2.0, 40.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=120,
+                n_tuples=152,
                 summary=(
                     "The energy level is negative, and the root lies right of the potential's minimum, where the "
                     "potential slowly rises toward 0. The closer the level to 0, the harder the test problems."
@@ -194,13 +196,12 @@ class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=Lenn
         r"second.",
         r"The potential $\tmp{u}^{-2 \param{p}} - \tmp{u}^{-\param{p}}$ has its minimum, $-\frac{1}{4}$, at $\tmp{u} = "
         r"2^{1/\param{p}}$.",
-        r"Ridders' method squares function values, so $\param{b}^{-\param{p}}$ has a lower limit that keeps the square "
-        r"of a value next to the upper bound from underflowing to 0.",
     )
     param_conditions = (
         r"$\param{p}$ is an integer of at least 1",
         r"$0 < \param{a} < \param{b}$",
-        r"$\param{b}^{-\param{p}} \ge 10^{-150}$",
+        r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be that small at the upper bound, and some solvers "
+        "square the function's values",
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
     )
     effect_of_c = ScalesX()

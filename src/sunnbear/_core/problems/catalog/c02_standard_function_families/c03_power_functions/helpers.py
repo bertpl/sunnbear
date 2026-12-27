@@ -4,8 +4,8 @@ Every formula of the category sweeps its power ``p`` on a logarithmic scale (`po
 of `LOG10_POWER_STEP` by default; a recipe that needs more or fewer values of ``p`` sets its own step, such as
 `FINE_LOG10_POWER_STEP`.
 
-The formulas on ``[d, 1]`` share the axis of the distances ``d`` (`distance_axis`); a recipe may set a coarser step
-for it.
+The formulas on ``[d, 1]`` share the axis of the distances ``d`` (`distance_axis`); each recipe sets how close to 0 the
+interval starts, and the axis's step.
 """
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation
@@ -25,6 +25,6 @@ def power_axis(
     return ParamAxis("p", lowest_log10_power, highest_log10_power, log10_power_step, ParamNotation.POW10)
 
 
-def distance_axis(*, log10_distance_step: float = 0.5) -> ParamAxis:
-    """Return the axis of the distances ``d`` from 10^-9 to 10^-1, with ``log10(d)`` in `log10_distance_step` steps."""
-    return ParamAxis("d", -9.0, -1.0, log10_distance_step, ParamNotation.POW10)
+def distance_axis(*, lowest_log10_distance: float, log10_distance_step: float) -> ParamAxis:
+    """Return the axis of the distances ``d`` from ``10^lowest_log10_distance`` to 10^-1."""
+    return ParamAxis("d", lowest_log10_distance, -1.0, log10_distance_step, ParamNotation.POW10)

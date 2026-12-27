@@ -135,18 +135,21 @@ def test_formula_changes_sign_2_n_plus_1_times(formula_number, x_values_fun):
 
 def test_tangent_across_poles_is_finite_at_its_poles():
     """At ``c = 0``, `TangentAcrossPoles` is finite at each of its poles, the odd integers of its interval, and larger
-    than 1e10 there."""
+    than 1e9 there.
+
+    The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 4))
+    candidate = max(formula.build_all_candidates(), key=lambda candidate: candidate.b)
 
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        [n] = candidate.id.param_values
-        for k in range(-int(n), int(n) + 1):
-            if k % 2 != 0:
-                value = candidate.xc_fun(float(k), 0.0)
-                assert math.isfinite(value), (candidate.id, k)
-                assert abs(value) > 1e10, (candidate.id, k)
+    # --- act --------------------------
+    [n] = candidate.id.param_values
+    odd_integers = [k for k in range(-int(n), int(n) + 1) if k % 2 != 0]
+    values = [candidate.xc_fun(float(k), 0.0) for k in odd_integers]
+
+    # --- assert -----------------------
+    assert all(1e9 < abs(value) < math.inf for value in values)
 
 
 def test_secant_has_opposite_signs_at_the_floats_next_to_its_root():

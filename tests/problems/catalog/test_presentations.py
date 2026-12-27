@@ -40,8 +40,9 @@ _SHIPPED_FORMULAS = [
 _SHIPPED_CATEGORIES = [
     category for category in FormulaRegistry.categories() if type(category).__module__.startswith(_CATALOG_PREFIX)
 ]
-# A formula counts as piecewise constant when its first candidate takes at most this many values at
-# _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values across its interval, at c = 0.
+# A formula counts as piecewise constant when its first candidate takes at most this many values at c = 0, at
+# _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values spread evenly over its interval and as many x-values ever
+# closer to its lower bound, because a function next to a pole can change only extremely close to that bound.
 _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA = 8
 _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
 
@@ -415,7 +416,9 @@ def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_f
     for formula in _SHIPPED_FORMULAS:
         if formula.number[0] != 1:
             candidate = formula.build_all_candidates()[0]
-            x_values = np.linspace(candidate.a, candidate.b, _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA)
+            n_x_values = _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
+            shares_of_width = [*np.linspace(0.0, 1.0, n_x_values), *np.geomspace(1e-20, 1.0, n_x_values)]
+            x_values = [candidate.a + share * (candidate.b - candidate.a) for share in shares_of_width]
             n_distinct_values = len({candidate.xc_fun(float(x), 0.0) for x in x_values})
             if n_distinct_values <= _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
                 piecewise_constant_formula_numbers.add(formula.number)

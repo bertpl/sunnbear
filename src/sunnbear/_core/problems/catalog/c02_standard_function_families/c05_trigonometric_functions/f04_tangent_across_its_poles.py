@@ -52,16 +52,16 @@ class TangentAcrossPoles(Formula):
         return (-(n + 0.5), n + 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe of the integers ``n`` nearest to 2^(0.05*i), for i from 0 to 200.
+        """Return the recipe of the integers ``n`` nearest to 2^(0.1*i), for i from 0 to 200.
 
-        The recipe holds every ``n`` up to 34, then values that lie further apart as ``n`` grows.
+        The recipe holds every ``n`` up to 18, then values that lie further apart as ``n`` grows.
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("n", 0.0, 10.0, 0.05, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
+                axes=(ParamAxis("n", 0.0, 20.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
                 summary=(
-                    "From 1 to over 1000 roots, which alternate with poles. Test problems are far harder when the "
-                    "signs at the bounds force a solver toward a pole, where there is no root."
+                    "From 1 to about a million roots, which alternate with poles. Test problems are far harder when "
+                    "the signs at the bounds force a solver toward a pole, where there is no root."
                 ),
             ),
         )

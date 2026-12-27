@@ -2,10 +2,10 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamSubsetGrid
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import distance_axis, power_axis
+from .helpers import FINE_LOG10_POWER_STEP, distance_axis, power_axis
 
 
 class FarRootReciprocalPower(Formula):
@@ -46,15 +46,18 @@ class FarRootReciprocalPower(Formula):
         return (d, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that combines ``p`` from 10^-0.5 to 10 with every distance of `distance_axis`.
+        """Return the recipe of a spread subset of the pairs of ``p`` from 10^-1 to 10 and ``d`` from 10^-12 to 10^-1.
 
-        As ``p`` falls, ``(sqrt(d)/x)^p - 1`` nears ``p*log(sqrt(d)/x)``, a negative multiple of `Logarithm` on the
-        same interval, so a candidate with a smaller ``p`` would add little variety at a large ``d``. At a small ``d``,
-        the 2 functions become alike only at a much smaller ``p``.
+        As ``p`` falls, ``(sqrt(d)/x)^p - 1`` nears ``p*log(sqrt(d)/x)``, which has the same shape for every ``p``, so a
+        ``p`` below 10^-1 would add little variety, except at an extremely small ``d``.
         """
         return (
-            ParamProductGrid(
-                axes=(power_axis(-0.5, 1.0), distance_axis()),
+            ParamSubsetGrid(
+                axes=(
+                    power_axis(-1.0, 1.0, log10_power_step=FINE_LOG10_POWER_STEP),
+                    distance_axis(lowest_log10_distance=-12.0, log10_distance_step=0.25),
+                ),
+                n_tuples=300,
                 summary=(
                     "The height from which the function drops to its root ranges from modest to enormous. Test "
                     "problems get harder as the interval starts closer to the pole."
