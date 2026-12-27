@@ -137,7 +137,6 @@ class HyperbolicTangentPresentation(FormulaPresentation, formula=HyperbolicTange
             "d", latex_symbol="d", meaning=r"The height of $\tanh$ above its lower asymptote, $-1$, at the root."
         ),
     )
-    definitions = ()
     expression = r"1 + \tanh(\x - \c) - \param{d}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (

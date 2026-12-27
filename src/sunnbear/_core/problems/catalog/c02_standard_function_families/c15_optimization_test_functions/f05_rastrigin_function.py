@@ -128,8 +128,9 @@ class RastriginFunctionPresentation(FormulaPresentation, formula=RastriginFuncti
     notes = (
         r"Next to the minimum, the expression subtracts values of about the same size, so at a low level it can be "
         r"exactly 0 at several values of $\x$ around the root. So $f$ is computed as $$\tmp{u}^2 + 20 \sin^2(\pi "
-        r"\tmp{u}) - \param{d}.$$ That is a sum of 2 terms that are never negative, minus $\param{d}$, so $f$ keeps "
-        r"full precision at a low level.",
+        r"\tmp{u}) - \param{d}.$$",
+        r"The computed form is a sum of 2 terms that are never negative, minus $\param{d}$, so $f$ keeps full "
+        r"precision at a low level.",
         r"The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
         r"sign change.",
         r"The function is the same on both sides of its minimum, so the interval covers only 1 side.",

@@ -133,7 +133,6 @@ class ButterworthFilterGainPresentation(FormulaPresentation, formula=Butterworth
         ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
         ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's plateaus 1 and 0."),
     )
-    definitions = ()
     expression = r"\frac{1}{\sqrt{1 + |\x - \c|^{2 \param{n}}}} - \param{d}"
     interval = "[0, 2]"
     summary = (

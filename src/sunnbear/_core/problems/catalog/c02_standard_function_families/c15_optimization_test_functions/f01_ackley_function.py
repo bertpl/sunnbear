@@ -157,8 +157,9 @@ class AckleyFunctionPresentation(FormulaPresentation, formula=AckleyFunction):
     notes = (
         r"Next to the cusp, the expression subtracts values of about the same size, which loses precision. So $f$ is "
         r"computed as $$20 \left(1 - e^{-0.2 |\tmp{u}|}\right) + e \left(1 - e^{-2 \sin^2(\pi \tmp{u})}\right) - "
-        r"\param{d}.$$ That is a sum of 2 terms that are never negative, minus $\param{d}$. Each term $1 - e^{-t}$ is "
-        r"computed with $\operatorname{expm1}$, so that $f$ keeps full precision at a low level.",
+        r"\param{d}.$$",
+        r"The computed form is a sum of 2 terms that are never negative, minus $\param{d}$. Each factor $1 - e^{-t}$ "
+        r"is computed with $\operatorname{expm1}$, so that $f$ keeps full precision at a low level.",
         r"The function was published to test minimizers. Its lowest value is 0, at the cusp, so without a level it "
         r"would have no sign change.",
         r"The function is the same on both sides of its cusp, so the interval covers only 1 side.",

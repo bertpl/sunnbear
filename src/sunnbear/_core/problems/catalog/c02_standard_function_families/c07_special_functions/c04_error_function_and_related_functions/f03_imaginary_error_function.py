@@ -109,7 +109,6 @@ class ImaginaryErrorFunctionPresentation(FormulaPresentation, formula=ImaginaryE
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
-    definitions = ()
     expression = r"\operatorname{erfi}(\x - \c) - \operatorname{erfi}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (

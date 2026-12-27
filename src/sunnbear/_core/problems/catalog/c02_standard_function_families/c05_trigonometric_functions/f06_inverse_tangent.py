@@ -144,7 +144,6 @@ class InverseTangentPresentation(FormulaPresentation, formula=InverseTangent):
             meaning=r"The height of $\frac{2}{\pi} \arctan$ above its lower asymptote, $-1$, at the root.",
         ),
     )
-    definitions = ()
     expression = r"\frac{2}{\pi} \arctan(\x - \c) + 1 - \param{d}"
     interval = r"[-\param{b}, \param{b}]"
     summary = (

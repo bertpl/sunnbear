@@ -151,7 +151,6 @@ class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilt
         ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
         ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's maximum 1 and its tail at 0."),
     )
-    definitions = ()
     expression = r"\frac{1}{\sqrt{1 + T_{\param{n}}(\x - \c)^2}} - \param{d}"
     interval = "[0, 2]"
     summary = (
@@ -162,8 +161,8 @@ class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilt
         r"$T_{\param{n}}$ is the Chebyshev polynomial of the 1st kind. With $u = |\x - \c|$, $T_{\param{n}}(\x - "
         r"\c)^2$ is computed as $\cos(\param{n} \arccos(u))^2$ for $u \le 1$.",
         r"For $u > 1$, where $|T_{\param{n}}(\x - \c)| = \cosh(\param{n} \operatorname{arcosh}(u))$, $f$ is computed "
-        r"as $$\frac{2 v}{\sqrt{1 + 6 v^2 + v^4}} - \param{d}, \quad v = e^{-\param{n} \operatorname{arcosh}(u)},$$ "
-        r"which keeps $v$ at or below 1, so that no value overflows at a high order.",
+        r"as $$\frac{2 v}{\sqrt{1 + 6 v^2 + v^4}} - \param{d}, \quad v = e^{-\param{n} \operatorname{arcosh}(u)}.$$ "
+        r"Here, $v$ is at most 1, so no value overflows at a high order.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",
