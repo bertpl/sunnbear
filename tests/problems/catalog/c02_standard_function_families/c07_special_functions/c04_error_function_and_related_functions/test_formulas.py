@@ -1,4 +1,4 @@
-"""The formulas of the functions related to the error function agree with mpmath and keep their precision next
+"""The formulas of the error function and the functions related to it agree with mpmath, and keep their precision next
 to their root."""
 
 import mpmath
@@ -18,7 +18,10 @@ _FORMULAS = [
     pytest.param((2, 7, 4, 2), mpmath.fresnels, id="fresnel_integral_s"),
     pytest.param((2, 7, 4, 3), mpmath.erfi, id="imaginary_error_function"),
     pytest.param((2, 7, 4, 4), _mpmath_dawson_function, id="dawson_function"),
+    pytest.param((2, 7, 4, 5), mpmath.erf, id="error_function"),
 ]
+# mpmath computes the reference values with this many decimal digits, because ``1 - erf(16)`` is about 1e-113.
+_MPMATH_DIGITS = 150
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -64,7 +67,7 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c):
             a, b, r = candidate.a, candidate.b, param_values[0]
             root = r + c
             for x in (a, 0.5 * (a + root), root - 1e-6 * (b - a), root + 1e-6 * (b - a), 0.5 * (root + b), b):
-                with mpmath.workdps(60):
+                with mpmath.workdps(_MPMATH_DIGITS):
                     expected = float(mpmath_function(mpmath.mpf(x) - mpmath.mpf(c)) - mpmath_function(mpmath.mpf(r)))
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 

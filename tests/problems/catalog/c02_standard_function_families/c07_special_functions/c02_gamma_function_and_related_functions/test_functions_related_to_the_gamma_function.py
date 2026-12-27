@@ -22,6 +22,7 @@ from tests.utils.double_double.helpers import to_mpmath
 from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
     mpmath_hadamards_gamma_function,
 )
+from tests.utils.math_functions.special_functions.gamma.mpmath_polygamma_function import mpmath_polygamma_function
 
 _EXTREMUM_LOCATIONS = gamma_category.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
 _POLE_OFFSET = to_mpmath(gamma_category.extremum_locations_and_pole_offset.POLE_OFFSET)
@@ -31,6 +32,7 @@ _LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
 _BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
 _RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
 _HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
+_POLYGAMMA_FUNCTION_NUMBER = (2, 7, 2, 8)
 # Some solvers square the function's values, so ``|f|`` must be at least this value at the interval's bounds.
 _LOWEST_ABS_VALUE_AT_BOUNDS = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
@@ -77,6 +79,15 @@ def _hadamards_gamma_function_reference(x: float, c: float, r: float, _a: float,
     return mpmath_hadamards_gamma_function(y) - mpmath_hadamards_gamma_function(r)
 
 
+def _polygamma_function_reference(x: float, c: float, n: float, m: float, r: float, _d: float, _b: float) -> mpmath.mpf:
+    """Return ``psi^(n)(y) - psi^(n)(r)``, with ``y`` stretched about the pole at ``-m``, or at 0 for ``c, r < 0``."""
+    x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
+    pole = 0 if c < 0 and r < 0 else -int(m)
+    y = pole + (x - pole) * (r - pole) / (r + c - pole)
+    order = int(n)
+    return mpmath_polygamma_function(order, y - _POLE_OFFSET) - mpmath_polygamma_function(order, r - _POLE_OFFSET)
+
+
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
 @pytest.mark.parametrize(
     "formula_number, reference",
@@ -90,6 +101,7 @@ def _hadamards_gamma_function_reference(x: float, c: float, r: float, _a: float,
         pytest.param(
             _HADAMARDS_GAMMA_FUNCTION_NUMBER, _hadamards_gamma_function_reference, id="hadamards_gamma_function"
         ),
+        pytest.param(_POLYGAMMA_FUNCTION_NUMBER, _polygamma_function_reference, id="polygamma_function"),
     ],
 )
 def test_formula_agrees_with_mpmath(formula_number, reference, c):
@@ -171,6 +183,24 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-14, abs=0.0), x
 
 
+@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
+def test_polygamma_function_changes_sign_next_to_its_root(c):
+    """Every candidate of the polygamma function has opposite signs 2 ulps below and 2 ulps above its root ``r + c``.
+
+    The roots can lie so close to a pole that the distance of `test_formula_changes_sign_next_to_its_root` would reach
+    beyond it.
+    """
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_POLYGAMMA_FUNCTION_NUMBER)
+
+    # --- act / assert -----------------
+    for candidate in formula.build_all_candidates():
+        root = candidate.id.param_values[2] + c
+        distance = 2.0 * math.ulp(root)
+        value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
+        assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
+
+
 # ==================================================================================================
 #  Size of the values
 # ==================================================================================================
@@ -196,6 +226,24 @@ def test_formula_is_finite_at_its_poles(formula_number):
                 for offset in offsets:
                     value = candidate.xc_fun(pole + c + offset, c)
                     assert abs(value) <= 2.0**121, (candidate.id, pole, c, offset)
+
+
+def test_polygamma_function_is_finite_at_its_poles():
+    """At and next to the first and the last pole in its interval, also where ``c`` moves the pole, the polygamma
+    function is finite, for the first, middle and last tuple of each recipe whose interval holds poles."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number(_POLYGAMMA_FUNCTION_NUMBER)
+    offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-60, 2.0**-52, 2.0**-40))]
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        _, m, r, _, b = candidate.id.param_values
+        if m > 0.0 and b > 0.0:
+            for pole in (1.0 - m, 0.0):
+                for c in (0.0, 2.0**-60, -(2.0**-60), 0.1, -0.1):
+                    moved_pole = -m + (pole + m) * (r + m + c) / (r + m)
+                    for offset in offsets:
+                        assert math.isfinite(candidate.xc_fun(moved_pole + offset, c)), (candidate.id, pole, c, offset)
 
 
 def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tuple[float, float]:

@@ -83,6 +83,11 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `DirichletKernel` (2.7.1.2) keeps the tuples whose kernel lies below the level at the upper bound, where the kernel
 #   is ``1/n`` or ``-1/n``: 45 of 185 at its zeros, 129 of 130 on 1 peak, 179 of 181 across many peaks, and 86 of 150
 #   among the small waves.
+# - `FejerKernel` (2.7.1.3) keeps every tuple of 3 of its recipes: 80, 100 and 80. Of its recipe among the small waves,
+#   it keeps the 141 of 160 whose kernel lies below the level at the upper bound; for an odd ``n``, the kernel is
+#   ``1/n^2`` there.
+# - `LanczosKernel` (2.7.1.4) keeps every tuple of 4 of its recipes: 38, 90, 90 and 160. Of its recipe among the small
+#   waves, it keeps the 121 of 400 whose root lies inside the kernel and on a wave above 0.
 # - `GammaFunction` (2.7.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
 # - `DigammaFunction` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper
@@ -95,6 +100,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   whose function has opposite signs at the 2 bounds, and whose values stay within the limit of 10^150.
 # - `ReciprocalGammaFunction` (2.7.2.6) and `HadamardsGammaFunction` (2.7.2.7) keep the tuples whose function has
 #   opposite signs at the 2 bounds.
+# - `PolygammaFunction` (2.7.2.8) keeps the tuples whose interval holds the root and whose function has opposite signs
+#   at the 2 bounds: 83 of 110 next to the pole at 0, all 80 on the tail, 106 of 130, 102 of 110 and 103 of 120 across
+#   poles, and 61 of 70 between 2 poles.
 # - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its recipe right of the
 #   singularity, 21. Of its other recipes, it keeps the tuples whose interval lies on 1 side of the singularity: 49 of
 #   70 left of the singularity, 80 of 100 where Ei grows, and 72 of 85 on its tail.
@@ -102,6 +110,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   singularity, and 118 of 170 further from it.
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
+# - `ExponentialIntegralEn` (2.7.3.5) keeps the 75 of 90 tuples of order 1 whose lower bound lies below the root, and
+#   every tuple of its other recipes: 90, 100 and 120. The last 2 recipes share 2 tuples, at ``r = 8``.
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
@@ -253,6 +263,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 6, 9), 141, id="inverse_hyperbolic_tangent"),
     pytest.param((2, 7, 1, 1), 12 + 120 - 8 + 75, id="normalized_sinc_function"),
     pytest.param((2, 7, 1, 2), 45 + 129 + 179 + 86, id="dirichlet_kernel"),
+    pytest.param((2, 7, 1, 3), 80 + 100 + 141 + 80, id="fejer_kernel"),
+    pytest.param((2, 7, 1, 4), 38 + 90 + 90 + 121 + 160, id="lanczos_kernel"),
     pytest.param((2, 7, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 7, 2, 2), 150 + 102, id="stirlings_approximation"),
     pytest.param((2, 7, 2, 3), 150 + 78 + 158, id="digamma_function"),
@@ -260,14 +272,17 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 2, 5), 110 + 280, id="barnes_g_function"),
     pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma_function"),
     pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma_function"),
+    pytest.param((2, 7, 2, 8), 83 + 80 + 106 + 102 + 103 + 61, id="polygamma_function"),
     pytest.param((2, 7, 3, 1), 24 + 21 + 49 + 80 + 72, id="exponential_integral_ei"),
     pytest.param((2, 7, 3, 2), 132 + 118, id="logarithmic_integral_li"),
     pytest.param((2, 7, 3, 3), 170 + 60 + 70, id="sine_integral_si"),
     pytest.param((2, 7, 3, 4), 10 + 200, id="cosine_integral_ci"),
+    pytest.param((2, 7, 3, 5), 75 + 90 + 100 + 120 - 2, id="exponential_integral_e_n"),
     pytest.param((2, 7, 4, 1), 170 + 60 + 88, id="fresnel_integral_c"),
     pytest.param((2, 7, 4, 2), 25 + 150 + 50 + 33, id="fresnel_integral_s"),
     pytest.param((2, 7, 4, 3), 70 + 200, id="imaginary_error_function"),
     pytest.param((2, 7, 4, 4), 44 + 28 + 110, id="dawson_function"),
+    pytest.param((2, 7, 4, 5), 110 + 95 + 110, id="error_function"),
     pytest.param((2, 7, 5, 1), 24 + 68 + 112, id="airy_function_ai"),
     pytest.param((2, 7, 5, 2), 24 + 85 + 212, id="airy_function_bi"),
     pytest.param((2, 7, 5, 3), 33 + 110 + 60 + 119 + 130, id="derivative_of_the_airy_function_ai"),

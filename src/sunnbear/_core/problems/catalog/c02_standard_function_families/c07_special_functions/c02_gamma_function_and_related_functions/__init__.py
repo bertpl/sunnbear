@@ -10,6 +10,7 @@ from . import (
     f05_barnes_g_function,
     f06_reciprocal_gamma_function,
     f07_hadamards_gamma_function,
+    f08_polygamma_function,
 )
 
 
@@ -24,7 +25,9 @@ class GammaFunctionAndRelatedFunctions(FormulaCategory):
         r"shrinks toward $-\infty$ about as fast as $\Gamma$ grows toward $+\infty$. Stirling's approximation of the "
         r"factorial grows as fast as $\Gamma$, and has neither poles nor extrema. The digamma function "
         r"$\frac{\Gamma'}{\Gamma}$ and the logarithm of $|\Gamma|$ have the poles of $\Gamma$; for a large $\x$, the "
-        "first grows as slowly as a logarithm, and the second a little faster than a line. The Barnes G function, the "
-        r"reciprocal $\frac{1}{\Gamma}$ and Hadamard's gamma function have no poles: the Barnes G function and the "
-        r"reciprocal have a zero at each integer $\x \le 0$, and Hadamard's gamma function is positive everywhere."
+        "first grows as slowly as a logarithm, and the second a little faster than a line. The polygamma functions are "
+        r"the derivatives of the digamma function; they have the same poles, and go to 0 for a large $\x$. The Barnes "
+        r"G function, the reciprocal $\frac{1}{\Gamma}$ and Hadamard's gamma function have no poles: the Barnes G "
+        r"function and the reciprocal have a zero at each integer $\x \le 0$, and Hadamard's gamma function is "
+        "positive everywhere."
     )

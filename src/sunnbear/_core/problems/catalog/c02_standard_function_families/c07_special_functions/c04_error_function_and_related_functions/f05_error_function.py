@@ -1,0 +1,183 @@
+"""This formula is the error function minus its value at the root, ``erf(x - c) - erf(r)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import erf_difference, offset_from_root
+
+# `_HIGHEST_R` is the largest allowed root. ``1 - erf(r)`` is about 1e-113 there, and the function's values right of the
+# root are at most that large. Some solvers square the function's values, and the square of a far smaller value would
+# underflow.
+_HIGHEST_R = 16.0
+
+
+class ErrorFunction(Formula):
+    """`ErrorFunction` is ``erf(x - c) - erf(r)`` on the interval ``[r - d1, r + d2]``.
+
+    ``erf(x)`` is ``2/sqrt(pi)`` times the integral of ``exp(-t^2)`` over ``t`` from 0 to ``x``. It is odd, and always
+    rises, from -1 to 1. For a large ``x``, ``1 - erf(x)`` falls about as ``exp(-x^2)/(sqrt(pi)*x)``, so ``erf`` is
+    extremely flat there.
+
+    - ``r`` is the root at ``c = 0``, from 0 to 16. At ``r = 0``, there is no level, and the root is the zero of
+      ``erf``. A negative ``r`` would give the mirror images of the same test problems.
+    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
+
+    ``c`` shifts x, so the root lies at ``x = r + c``.
+
+    The formula computes ``erf(r + offset) - erf(r)`` with `erf_difference`, where ``offset = x - c - r``. Next to the
+    root, `erf_difference` sums the Taylor series of ``erf`` about ``r``, so that the difference does not cancel.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §7.2. https://dlmf.nist.gov/7.2
+    """
+
+    number = (2, 7, 4, 5)
+    name = "Error function"
+    stable_id = "w9zm5xqq"
+    param_names = ("r", "d1", "d2")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``erf(r + offset) - erf(r)`` at ``offset = x - c - r``."""
+        return erf_difference(offset_from_root(x, c, r), r)
+
+    def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1, r + d2]``."""
+        return (r - d1, r + d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: a root at the zero of erf, a root on its rise, and a root on its tail.
+
+        - The zero: ``r = 0``, ``d1`` from 1/4 to 2^20, and ``d2`` from 1/4 to 2^40.
+        - On the rise: ``r`` from 1/4 to 2, ``d1`` from 1/4 to 2^40, and ``d2`` from 2^20 to 2^40.
+        - On the tail: ``r`` from 2.5 to 16, ``d1`` from 1 to 2^40, and ``d2`` from 2^6 to 2^40.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 0.0, 0.0, 1.0),
+                    ParamAxis("d1", -2.0, 20.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -2.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=110,
+                summary=(
+                    "The root is the function's own, at 0. The interval ranges from narrow to extremely wide, and "
+                    "usually reaches much further on 1 side than on the other."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 0.25, 2.0, 0.25),
+                    ParamAxis("d1", -2.0, 40.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 20.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=95,
+                summary=(
+                    "The root lies on the rise, right of 0, and the interval is so wide that the function looks like a "
+                    "step."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 2.5, 16.0, 0.5),
+                    ParamAxis("d1", 0.0, 40.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 6.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=110,
+                summary=(
+                    "The root lies far out on the tail, where the function has nearly leveled off, and the interval is "
+                    "up to extremely wide."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return 0.0 <= r <= _HIGHEST_R and d1 > 0.0 and d2 > 0.0
+
+    test_cases = (
+        FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"r": 2.0, "d1": 1.0, "d2": 4.0}, x=2.5, c=0.5, expected=0.0),
+        FormulaTestCase.value(
+            params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=math.erf(1.0), rtol=1e-14
+        ),
+        FormulaTestCase.value(
+            params={"r": 2.0, "d1": 1.0, "d2": 4.0},
+            x=2.25,
+            c=0.0,
+            expected=math.erfc(2.0) - math.erfc(2.25),
+            rtol=1e-14,
+        ),
+        FormulaTestCase.value(
+            params={"r": 2.0, "d1": 4.0, "d2": 4.0},
+            x=-1.0,
+            c=0.0,
+            expected=-math.erf(1.0) - math.erf(2.0),
+            rtol=1e-14,
+        ),
+        # c = 0.5 shifts x, so x = 9.5 gives erf(9) - erf(8), on the tail, where both values round to 1
+        FormulaTestCase.value(
+            params={"r": 8.0, "d1": 1.0, "d2": 4.0},
+            x=9.5,
+            c=0.5,
+            expected=math.erfc(8.0) - math.erfc(9.0),
+            rtol=1e-14,
+        ),
+        FormulaTestCase.invalid(params={"r": -0.5, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"r": 16.5, "d1": 1.0, "d2": 1.0}),  # 1 - erf is too small at the root
+        FormulaTestCase.invalid(params={"r": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on a bound
+        FormulaTestCase.invalid(params={"r": 0.0, "d1": 1.0, "d2": 0.0}),
+        FormulaTestCase.interval_bounds(params={"r": 2.0, "d1": 1.0, "d2": 4.0}, expected=(1.0, 6.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class ErrorFunctionPresentation(FormulaPresentation, formula=ErrorFunction):
+    """This class declares what a reader sees of `ErrorFunction`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "r",
+            latex_symbol="r",
+            meaning=r"The location of the root at $\c = 0$. At 0, there is no level, and the root is the zero of "
+            r"$\operatorname{erf}$.",
+        ),
+        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
+        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
+    )
+    expression = r"\operatorname{erf}(\x - \c) - \operatorname{erf}(\param{r})"
+    interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
+    summary = (
+        "The error function erf minus a level, with 1 root: at its zero, or away from it. The function rises in 1 "
+        "smooth step, and is extremely flat on both sides of that step."
+    )
+    notes = (
+        r"$\operatorname{erf}$ is the error function, $$\operatorname{erf}(\x) = \frac{2}{\sqrt{\pi}} \int_0^{\x} "
+        r"e^{-t^2} \, dt.$$ It is odd, and rises from $-1$ to 1. For a large $\x$, $1 - \operatorname{erf}(\x)$ falls "
+        r"about as $\frac{e^{-\x^2}}{\sqrt{\pi} \x}$.",
+        root_moves_by_c_note(r"\param{r}"),
+        offset_from_root_note(r"\param{r}"),
+        r"Next to the root, the formula sums the Taylor series of $\operatorname{erf}$ about $\param{r}$ without its "
+        r"constant term $\operatorname{erf}(\param{r})$, so that it keeps full precision there. Elsewhere, it "
+        r"subtracts 2 values of $1 - \operatorname{erf}$, because $\operatorname{erf}$ itself rounds to 1 for a "
+        r"large $\x$.",
+    )
+    param_conditions = (
+        r"$\param{r} \ge 0$, because a negative $\param{r}$ would give the mirror images of the same test problems: "
+        r"$\operatorname{erf}$ is odd",
+        r"$\param{r} \le 16$, where $1 - \operatorname{erf}(\param{r})$ is about $10^{-113}$, because some solvers "
+        r"square the function's values, and the square of a far smaller value would underflow",
+        r"$\param{d1} > 0$ and $\param{d2} > 0$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

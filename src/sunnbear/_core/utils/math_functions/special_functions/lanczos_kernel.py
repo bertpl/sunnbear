@@ -22,6 +22,8 @@ def dd_lanczos_kernel(x: DoubleDouble, n: float) -> DoubleDouble:
     The relative error is a few times 2^-106, also next to the zeros of the kernel, except next to ``|x| = n``: there,
     it is that error divided by ``1 - |x|/n``. The difference of 2 values therefore keeps its accuracy where the 2
     nearly cancel, such as next to the flat maximum at 0.
+
+    The result is 0 also where ``|x|`` is below ``n`` and rounds to it as a float64; the kernel is below 2^-106 there.
     """
     if abs(x.hi) >= n:
         return DoubleDouble(0.0, 0.0)
