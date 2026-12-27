@@ -1,10 +1,11 @@
-"""This category holds the hyperbolic functions ``sinh``, ``cosh``, ``tanh`` and ``coth``, and inverses of the first 3.
+"""This category holds the 6 hyperbolic functions, and the inverses of ``sinh``, ``cosh`` and ``tanh``.
 
-The hyperbolic functions give 3 behaviors absent from the polynomials and the power functions:
+The hyperbolic functions give 4 behaviors absent from the polynomials and the power functions:
 
 - growth as an exponential, for ``sinh`` and ``cosh``;
 - a function that is close to a step, for ``tanh``;
-- a pole on one side of the root and an exponential approach to a limit on the other, for ``coth``.
+- a pole on one side of the root and an exponential approach to a limit on the other, for ``coth`` and ``csch``;
+- a crest whose flanks fall as an exponential toward 0, for ``sech``.
 
 Each formula is the plain function, that function minus a level, or that function divided by its value at a bound.
 Parameters set its interval.
@@ -14,10 +15,11 @@ A scale of ``x`` would add nothing: the benchmark's ``xtol`` is a fixed fraction
 
 The category has 3 kinds of formulas, which differ in how ``c`` enters:
 
-- **`HyperbolicSine`, `HyperbolicCosine` and `HyperbolicTangent` shift ``x`` by ``c``.** The function keeps its form,
-  and ``c`` changes the values at the bounds or, for ``tanh``, where the step lies.
-- **`HyperbolicCotangent` shifts ``x`` by a negative ``c``, and stretches ``x`` about 0 for a positive one.** A shift by
-  a positive ``c`` would move the pole of ``coth`` at 0 toward the interval.
+- **`HyperbolicSine`, `HyperbolicCosine`, `HyperbolicTangent` and `HyperbolicSecant` shift ``x`` by ``c``.** The
+  function keeps its form, and ``c`` changes the values at the bounds, or where the step of ``tanh`` or the crest of
+  ``sech`` lies.
+- **`HyperbolicCotangent` and `HyperbolicCosecant` shift ``x`` by a negative ``c``, and stretch ``x`` about 0 for a
+  positive one.** A shift by a positive ``c`` would move the function's pole at 0 toward the interval.
 - **`InverseHyperbolicSine`, `InverseHyperbolicCosine` and `InverseHyperbolicTangent` add ``c`` to the function
   value.** A shift of ``x`` would move the edge of ``acosh``'s domain and the poles of ``atanh`` into the interval.
 
@@ -32,6 +34,8 @@ from . import (
     f02_hyperbolic_cosine,
     f03_hyperbolic_tangent,
     f04_hyperbolic_cotangent,
+    f05_hyperbolic_secant,
+    f06_hyperbolic_cosecant,
     f07_inverse_hyperbolic_sine,
     f08_inverse_hyperbolic_cosine,
     f09_inverse_hyperbolic_tangent,
@@ -44,8 +48,9 @@ class HyperbolicFunctions(FormulaCategory):
     number = (2, 6)
     name = "Hyperbolic functions"
     description = (
-        r"The hyperbolic functions $\sinh$, $\cosh$, $\tanh$ and $\coth$, and inverses of the first 3. Most of them "
-        r"grow exponentially or logarithmically; $\tanh$ is close to a step, $\coth$ falls from a pole and flattens, "
-        r"$\operatorname{arcosh}$ starts at the edge of its domain, and $\operatorname{artanh}$ is steep next to its "
-        r"poles."
+        r"The 6 hyperbolic functions, and the inverses of $\sinh$, $\cosh$ and $\tanh$. $\sinh$ and $\cosh$ grow "
+        r"exponentially, and their inverses logarithmically. $\tanh$ is close to a step, $\coth$ and "
+        r"$\operatorname{csch}$ fall from a pole and flatten, and $\operatorname{sech}$ is a crest with nearly flat "
+        r"tails. $\operatorname{arcosh}$ starts at the edge of its domain, and $\operatorname{artanh}$ is steep next "
+        r"to its poles."
     )

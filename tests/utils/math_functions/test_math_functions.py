@@ -18,6 +18,7 @@ from sunnbear._core.utils.math_functions import (
     bessel_y0,
     bessel_y1,
     centered_uniform_noise,
+    csch,
     distributions,
     elementary_functions,
     expm1_minus_argument,
@@ -37,6 +38,7 @@ from sunnbear._core.utils.math_functions import (
     normal_mills_ratio,
     normal_noise,
     real_root,
+    sech,
     sign,
     signed_power,
     smooth_uniform_noise,
@@ -322,6 +324,31 @@ def test_argument_minus_sine_agrees_with_mpmath(x):
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=2e-15, abs=0.0)
+
+
+# _HYPERBOLIC_X_VALUES reach both signs, from close to 0 up to arguments at which cosh and sinh overflow, above about
+# 710.5. At 800, sech and csch themselves underflow to 0.
+_HYPERBOLIC_X_VALUES = [-800.0, -711.0, -40.0, -0.7, -1e-300, 1e-300, 1e-9, 0.7, 3.7, 40.0, 700.0, 711.0, 800.0]
+
+
+@pytest.mark.parametrize(
+    "function, mpmath_function, x",
+    [
+        *[(sech, mpmath.sech, x) for x in [0.0, *_HYPERBOLIC_X_VALUES]],
+        *[(csch, mpmath.csch, x) for x in _HYPERBOLIC_X_VALUES],
+    ],
+)
+def test_hyperbolic_secant_and_cosecant_agree_with_mpmath(function, mpmath_function, x):
+    """`sech` and `csch` are within 1e-14 of mpmath's value, relatively, also where ``cosh`` and ``sinh`` overflow."""
+    # --- arrange ----------------------
+    with mpmath.workdps(40):
+        expected = float(mpmath_function(mpmath.mpf(x)))
+
+    # --- act --------------------------
+    value = function(x)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-14, abs=0.0)
 
 
 # _SCALED_BESSEL_I0_X_VALUES reach both Chebyshev series, on either side of 8, from 0 up to arguments at which I0 itself

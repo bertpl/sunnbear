@@ -1,5 +1,5 @@
-"""`HyperbolicCosine`, `HyperbolicTangent` and `HyperbolicCotangent` keep full precision next to the root, where
-subtracting 2 nearly equal values would cancel their leading digits.
+"""`HyperbolicCosine`, `HyperbolicTangent`, `HyperbolicCotangent`, `HyperbolicSecant` and `HyperbolicCosecant` keep full
+precision next to the root, where subtracting 2 nearly equal values would cancel their leading digits.
 """
 
 import math
@@ -20,6 +20,8 @@ MPMATH_DIGITS = 50
     [
         pytest.param((2, 6, 2), lambda b: 0.5 * b, 1.0, id="hyperbolic_cosine"),
         pytest.param((2, 6, 4), lambda r, a, b: r, -1.0, id="hyperbolic_cotangent"),
+        pytest.param((2, 6, 5), lambda r, d1, b: r, -1.0, id="hyperbolic_secant"),
+        pytest.param((2, 6, 6), lambda r, a, b: r, -1.0, id="hyperbolic_cosecant"),
     ],
 )
 def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number, root_at_c_0_fun, sign_above_root):
@@ -79,20 +81,42 @@ def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
 
 
-@pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
-def test_hyperbolic_cotangent_agrees_with_mpmath(c):
-    """At each recipe's first, middle and last tuple, `HyperbolicCotangent` is within 1e-12 of mpmath, relatively, at
-    x-values from the bounds to a relative distance of ``10^-9`` from the root."""
+def _half_line_position(x: float, c: float, r: float) -> mpmath.mpf:
+    """Return the position ``u`` of ``x`` in mpmath for a function that is defined from 0 up to infinity."""
+    return mpmath_shifted_or_stretched_position(x, c, r, math.inf)
+
+
+@pytest.mark.parametrize("c_over_r", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize(
+    "formula_number, mpmath_function, mpmath_position",
+    [
+        pytest.param((2, 6, 4), mpmath.coth, _half_line_position, id="hyperbolic_cotangent"),
+        pytest.param((2, 6, 5), mpmath.sech, lambda x, c, r: mpmath.mpf(x) - mpmath.mpf(c), id="hyperbolic_secant"),
+        pytest.param((2, 6, 6), mpmath.csch, _half_line_position, id="hyperbolic_cosecant"),
+    ],
+)
+def test_formula_agrees_with_mpmath(formula_number, mpmath_function, mpmath_position, c_over_r):
+    """At each recipe's first, middle and last tuple, each formula is within 1e-12 of mpmath, relatively, at x-values
+    from the bounds to a relative distance of ``10^-9`` from the root."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 6, 4))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        r, a, b = candidate.id.param_values
+        r = candidate.id.param_values[0]
+        c = c_over_r * r
         root = r + c
-        for x in (a, 0.5 * (a + root), root * (1.0 - 1e-9), root * (1.0 + 1e-9), 2.0 * root, b):
+        x_values = (
+            candidate.a,
+            0.5 * (candidate.a + root),
+            root * (1.0 - 1e-9),
+            root * (1.0 + 1e-9),
+            2.0 * root,
+            candidate.b,
+        )
+        for x in x_values:
             # coth(r) - 1 is about 2*exp(-2*r), so a large r needs more than MPMATH_DIGITS digits
             with mpmath.workdps(200):
-                y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
-                expected = float(mpmath.coth(y) - mpmath.coth(mpmath.mpf(r)))
+                u = mpmath_position(x, c, r)
+                expected = float(mpmath_function(u) - mpmath_function(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)

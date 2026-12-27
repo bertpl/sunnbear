@@ -58,6 +58,12 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   ``d = 10^7``, and the parameter conditions drop the 10 tuples at ``d = 1`` or ``p = 1``.
 # - `Sine` (2.5.1) has 110 candidates from the sweep of a small ``b`` and 112 from the odd values of a large ``b``; both
 #   recipes hold ``b = 1``, which counts once. `InverseSine` (2.5.6) has 1 at ``d = 0`` and 100 from the sweep of ``d``.
+# - `LambertWFunction` (2.4.6), `Secant` (2.5.5) and `HyperbolicCosecant` (2.6.6) keep the tuples whose interval holds
+#   the root. The recipes that lose tuples to this condition are:
+#   - of the Lambert W function, the slow growth of the main branch, 77 of 130, and the fall of the 2nd branch, 119 of
+#     120;
+#   - of the secant, the root on the side of 1 valley, 67 of 110, and the higher level across poles, 73 of 130;
+#   - of the hyperbolic cosecant, the root next to the pole, 120 of 150, and the narrow intervals, 27 of 40.
 # - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 190 tuples
 #   of its recipe next to the pole, it keeps the 128 with a root above the lower bound.
 # - `NormalizedSincFunction` (2.7.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of
@@ -201,16 +207,20 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 4, 3), 279, id="lambert_w_equation"),
     pytest.param((2, 4, 4), 300, id="gompertz_function"),
     pytest.param((2, 4, 5), 130 + 30, id="binary_entropy_function"),
+    pytest.param((2, 4, 6), 110 + 77 + 71 + 50 + 119, id="lambert_w_function"),
     pytest.param((2, 5, 1), 110 + 112 - 1, id="sine"),
     pytest.param((2, 5, 2), 201, id="cosine"),
     pytest.param((2, 5, 3), 150, id="tangent_between_poles"),
     pytest.param((2, 5, 4), 132, id="tangent_across_poles"),
+    pytest.param((2, 5, 5), 130 + 67 + 150 + 120 + 73, id="secant"),
     pytest.param((2, 5, 6), 1 + 100, id="inverse_sine"),
     pytest.param((2, 5, 7), 241 + 595 - 9, id="inverse_tangent"),
     pytest.param((2, 6, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 6, 2), 151, id="hyperbolic_cosine"),
     pytest.param((2, 6, 3), 161 + 514 - 4, id="hyperbolic_tangent"),
     pytest.param((2, 6, 4), 128 + 180, id="hyperbolic_cotangent"),
+    pytest.param((2, 6, 5), 130 + 120 + 140, id="hyperbolic_secant"),
+    pytest.param((2, 6, 6), 120 + 130 + 27, id="hyperbolic_cosecant"),
     pytest.param((2, 6, 7), 161, id="inverse_hyperbolic_sine"),
     pytest.param((2, 6, 8), 150, id="inverse_hyperbolic_cosine"),
     pytest.param((2, 6, 9), 141, id="inverse_hyperbolic_tangent"),

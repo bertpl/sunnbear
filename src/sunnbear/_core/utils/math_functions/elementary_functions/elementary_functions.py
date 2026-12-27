@@ -213,6 +213,21 @@ def argument_minus_sine(x: float) -> float:
 
 
 @numba.njit
+def sech(x: float) -> float:
+    """Return the hyperbolic secant ``1/cosh(x)``, also for an ``abs(x)`` so large that ``cosh(x)`` would overflow."""
+    return 2.0 * math.exp(-abs(x)) / (1.0 + math.exp(-2.0 * abs(x)))
+
+
+@numba.njit
+def csch(x: float) -> float:
+    """Return the hyperbolic cosecant ``1/sinh(x)``, also for an ``abs(x)`` so large that ``sinh(x)`` would overflow.
+
+    `x` must not be 0, where the function has a pole.
+    """
+    return math.copysign(-2.0 * math.exp(-abs(x)) / math.expm1(-2.0 * abs(x)), x)
+
+
+@numba.njit
 def log_position_ratio(y: float, offset: float, r: float) -> float:
     """Return ``log(y/r)`` for 2 positive positions ``y`` and ``r`` on an axis, with full precision next to ``y = r``.
 
