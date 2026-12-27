@@ -7,7 +7,6 @@ import pytest
 
 from sunnbear._core.utils.math_functions import dirichlet_kernel_minus_level, fejer_kernel_minus_level
 
-# mpmath computes the reference values with this many decimal digits.
 _MPMATH_DIGITS = 80
 
 

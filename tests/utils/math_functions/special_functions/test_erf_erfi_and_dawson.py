@@ -126,6 +126,7 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
     [
         pytest.param(dawson_function_difference, dawson_function, id="dawson"),
         pytest.param(erfi_difference, erfi, id="erfi"),
+        pytest.param(erf_difference, math.erf, id="erf"),
     ],
 )
 @pytest.mark.parametrize(
@@ -137,7 +138,9 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
         (-3.0, 1.0),
         (1e-300, 1e299),
         (0.01, 28.0),
+        (0.01, -28.0),
         (-math.inf, 0.5),
+        (math.inf, 0.0),
         (math.nan, 0.5),
         (0.5, math.nan),
     ],
@@ -165,20 +168,3 @@ def test_erf_difference_keeps_its_relative_accuracy_far_from_0(offset, r):
         # --- act / assert -----------------
         error = abs(mpmath.mpf(erf_difference(offset, r)) - exact)
         assert error <= 1e-14 * abs(exact) + rounding_effect
-
-
-@pytest.mark.parametrize(
-    "offset, r, expected",
-    [
-        (0.0, 0.5, 0.0),
-        (1e-300, 1e299, 0.0),
-        (0.01, -28.0, 0.0),
-        (math.inf, 0.0, 1.0),
-        (-math.inf, 0.0, -1.0),
-        (math.nan, 0.5, math.nan),
-        (0.5, math.nan, math.nan),
-    ],
-)
-def test_erf_difference_at_special_values(offset, r, expected):
-    """`erf_difference` returns the exact value where it is 0, reaches a limit of ``erf``, or is NaN."""
-    assert erf_difference(offset, r) == pytest.approx(expected, abs=0.0, nan_ok=True)

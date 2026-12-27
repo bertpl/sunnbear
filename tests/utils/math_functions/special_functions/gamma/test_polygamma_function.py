@@ -8,7 +8,6 @@ import pytest
 from sunnbear._core.utils.double_double import DoubleDouble, two_sum
 from sunnbear._core.utils.math_functions import HIGHEST_POLYGAMMA_ORDER, dd_polygamma
 from tests.utils.double_double.helpers import to_mpmath
-from tests.utils.math_functions.special_functions.gamma.mpmath_polygamma_function import mpmath_polygamma_function
 
 # mpmath computes the reference values with this many decimal digits, because an argument at 2^-120 from a pole at -64
 # needs 38 digits to hold both the pole and that distance.
@@ -33,7 +32,7 @@ def test_dd_polygamma_agrees_with_mpmath(n):
     # --- arrange / act / assert -------
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in _random_arguments(random.Random(n)):
-            exact = mpmath_polygamma_function(n, mpmath.mpf(x.hi) + mpmath.mpf(x.lo))
+            exact = mpmath.psi(n, mpmath.mpf(x.hi) + mpmath.mpf(x.lo))
             assert abs(to_mpmath(dd_polygamma(n, x)) - exact) <= 1e-24 * abs(exact), x
 
 

@@ -1,4 +1,4 @@
-"""This formula is the Lanczos kernel minus its value at a root: a sinc function that fades out, and then stays 0."""
+"""This formula is the Lanczos kernel, a sinc function that fades out and then stays 0, minus its value at a root."""
 
 import math
 
@@ -23,8 +23,8 @@ class LanczosKernel(Formula):
 
     ``L_n(x)`` is ``sinc(x)*sinc(x/n)`` for ``|x| < n``, and 0 elsewhere, with ``sinc(x) = sin(pi*x)/(pi*x)``.
 
-    The kernel has a central hump of height 1 at 0, and is 0 at every other integer. Between those zeros, it has small
-    waves, which lie below and above 0 in turn, and get lower toward the end of the kernel at ``n``.
+    The kernel has a central hump of height 1 at 0, and is 0 at every nonzero integer. Between those zeros, it has small
+    waves, which lie below and above 0 in turn, and get smaller toward the end of the kernel at ``n``.
 
     Both factors are 0 at ``|x| = n``, so the kernel reaches 0 with a slope of 0, and then stays 0.
 
@@ -60,7 +60,10 @@ class LanczosKernel(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d: float) -> float:
         """Evaluate ``L_n(x - c) - L_n(r0)``."""
-        r0 = r if r > 0.0 else n + r
+        if r > 0.0:
+            r0 = r
+        else:
+            r0 = n + r
         kernel_at_x_minus_c = dd_lanczos_kernel(two_sum(x, -c), n)
         kernel_at_r0 = dd_lanczos_kernel(DoubleDouble(r0, 0.0), n)
         return dd_sub(kernel_at_x_minus_c, kernel_at_r0).hi
@@ -70,7 +73,7 @@ class LanczosKernel(Formula):
         return (0.0, n + d)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: the zeros, 2 on the central hump, a level among the waves, and next to the kernel's end.
+        """Return 5 recipes: 1 at the zeros, 2 on the central hump, 1 among the waves, and 1 next to the kernel's end.
 
         - The zeros: ``r = 1``, where the level is 0, and ``d = -1/2``. ``n`` is even, because the last wave before the
           end of the kernel lies below 0 only for an even ``n``.
@@ -122,8 +125,8 @@ class LanczosKernel(Formula):
                 ),
                 n_tuples=400,
                 summary=(
-                    "The level lies at the height of 1 of the small waves beside the central hump, and also crosses "
-                    "the hump and the higher waves before that one. The wider the interval, the harder the test "
+                    "The level lies at the height of one of the small waves beside the central hump, and also crosses "
+                    "the hump and the higher waves before that wave. The wider the interval, the harder the test "
                     "problems."
                 ),
             ),
@@ -143,7 +146,10 @@ class LanczosKernel(Formula):
 
     def is_param_tuple_valid(self, n: float, r: float, d: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        r0 = r if r > 0.0 else n + r
+        if r > 0.0:
+            r0 = r
+        else:
+            r0 = n + r
         if n >= 1.0 and n == math.floor(n) and 0.0 < r0 < min(n, n + d):
             return self._has_opposite_signs_at_bounds(n, r, d)
         else:
@@ -176,7 +182,7 @@ class LanczosKernel(Formula):
         FormulaTestCase.invalid(params={"n": 4.0, "r": 2.5, "d": -2.0}),  # the root beyond the interval
         FormulaTestCase.invalid(params={"n": 4.0, "r": 2.0, "d": 1.0}),  # a level of 0, and f is 0 beyond the kernel
         FormulaTestCase.invalid(params={"n": 4.0, "r": 1.5, "d": 1.0}),  # the root on a wave below 0
-        FormulaTestCase.invalid(params={"n": 4.0, "r": 2.25, "d": -1.5}),  # the kernel at the upper bound is above L(r)
+        FormulaTestCase.invalid(params={"n": 4.0, "r": 2.25, "d": -1.5}),  # f is positive at both bounds
         FormulaTestCase.interval_bounds(params={"n": 4.0, "r": 2.5, "d": 1.0}, expected=(0.0, 5.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "r": 1.0, "d": -0.5}, expected=(0.0, 1.5)),
     )

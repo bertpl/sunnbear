@@ -9,7 +9,6 @@ from sunnbear._core.utils.double_double import DoubleDouble, two_sum
 from sunnbear._core.utils.math_functions import dd_lanczos_kernel
 from tests.utils.double_double.helpers import to_mpmath
 
-# mpmath computes the reference values with this many decimal digits.
 _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 60
 
@@ -36,6 +35,6 @@ def test_dd_lanczos_kernel_agrees_with_mpmath(n):
 
 
 @pytest.mark.parametrize("x, expected", [(0.0, 1.0), (1.0, 0.0), (3.0, 0.0), (-3.0, 0.0), (3.5, 0.0), (2.0**60, 0.0)])
-def test_dd_lanczos_kernel_at_the_crest_the_zeros_and_beyond_its_end(x, expected):
+def test_dd_lanczos_kernel_at_its_maximum_at_its_zeros_and_beyond_its_end(x, expected):
     """The kernel of size 3 is 1 at 0, 0 at the other integers, and 0 from its end on."""
     assert dd_lanczos_kernel(DoubleDouble(x, 0.0), 3.0) == DoubleDouble(expected, 0.0)

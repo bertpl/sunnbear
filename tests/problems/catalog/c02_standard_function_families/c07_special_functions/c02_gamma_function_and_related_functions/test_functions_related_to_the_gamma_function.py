@@ -22,7 +22,6 @@ from tests.utils.double_double.helpers import to_mpmath
 from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
     mpmath_hadamards_gamma_function,
 )
-from tests.utils.math_functions.special_functions.gamma.mpmath_polygamma_function import mpmath_polygamma_function
 
 _EXTREMUM_LOCATIONS = gamma_category.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
 _POLE_OFFSET = to_mpmath(gamma_category.extremum_locations_and_pole_offset.POLE_OFFSET)
@@ -88,7 +87,7 @@ def _polygamma_function_reference(x: float, c: float, n: float, m: float, r: flo
         pole = -int(m)
     y = pole + (x - pole) * (r - pole) / (r + c - pole)
     order = int(n)
-    return mpmath_polygamma_function(order, y - _POLE_OFFSET) - mpmath_polygamma_function(order, r - _POLE_OFFSET)
+    return mpmath.psi(order, y - _POLE_OFFSET) - mpmath.psi(order, r - _POLE_OFFSET)
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
@@ -128,20 +127,33 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
 # ==================================================================================================
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 @pytest.mark.parametrize(
-    "formula_number, root_of",
+    "formula_number, root_of, share_of_width",
     [
-        pytest.param(_GAMMA_FUNCTION_NUMBER, lambda n, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d, id="gamma_function"),
+        pytest.param(
+            _GAMMA_FUNCTION_NUMBER,
+            lambda n, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d,
+            2.0**_LOG2_DISTANCE_FROM_ROOT,
+            id="gamma_function",
+        ),
         pytest.param(
             _LOG_GAMMA_FUNCTION_NUMBER,
             lambda n, _m, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d,
+            2.0**_LOG2_DISTANCE_FROM_ROOT,
             id="log_gamma_function",
         ),
-        pytest.param(_HADAMARDS_GAMMA_FUNCTION_NUMBER, lambda r, _a, _b: r, id="hadamards_gamma_function"),
+        pytest.param(
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER,
+            lambda r, _a, _b: r,
+            2.0**_LOG2_DISTANCE_FROM_ROOT,
+            id="hadamards_gamma_function",
+        ),
+        # a root of the polygamma function can lie so close to a pole that a share of the width would reach beyond it
+        pytest.param(_POLYGAMMA_FUNCTION_NUMBER, lambda _n, _m, r, _d, _b: r, 0.0, id="polygamma_function"),
     ],
 )
-def test_formula_changes_sign_next_to_its_root(formula_number, root_of, c):
-    """At ``2^-44`` of the interval's width on both sides of its root ``r + c``, every candidate is nonzero, with
-    opposite signs.
+def test_formula_changes_sign_next_to_its_root(formula_number, root_of, share_of_width, c):
+    """At `share_of_width` of the interval's width, and at least 2 ulps, on both sides of its root ``r + c``, every
+    candidate is nonzero, with opposite signs.
 
     Next to a root close to an extremum, or on a flat tail, a plain difference of 2 float64 values would be rounding
     noise there.
@@ -152,7 +164,7 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_of, c):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         root = root_of(*candidate.id.param_values) + c
-        distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 2.0 * math.ulp(root))
+        distance = max((candidate.b - candidate.a) * share_of_width, 2.0 * math.ulp(root))
         value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
         assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
 
@@ -184,24 +196,6 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
             with mpmath.workdps(80):
                 expected = float(reference(x, c, *candidate.id.param_values))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-14, abs=0.0), x
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
-def test_polygamma_function_changes_sign_next_to_its_root(c):
-    """Every candidate of the polygamma function has opposite signs 2 ulps below and 2 ulps above its root ``r + c``.
-
-    The roots can lie so close to a pole that the distance of `test_formula_changes_sign_next_to_its_root` would reach
-    beyond it.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_POLYGAMMA_FUNCTION_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = candidate.id.param_values[2] + c
-        distance = 2.0 * math.ulp(root)
-        value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
-        assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
 
 
 # ==================================================================================================

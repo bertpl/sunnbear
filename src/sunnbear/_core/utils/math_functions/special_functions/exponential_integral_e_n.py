@@ -18,11 +18,11 @@ positive and decreasing, and approaches 0 as ``exp(-x)/x`` for a large ``x``. Ne
 
 - where ``y`` and ``r`` are at most 1, it sums the differences of the terms of the power series;
 - where ``|y - r|`` is below ``r/8`` and at most 1, it sums the Taylor series about ``r``, whose coefficients are values
-  of ``E`` at lower orders;
+  of the exponential integrals of lower orders;
 - elsewhere, it subtracts the 2 values of ``E_n``, which differ by enough that their difference does not cancel.
 
 Sources: Boost.Math's ``expint.hpp``, for its continued fraction and for the limit of ``x`` below which the power series
-takes its place; the formulas of the NIST Digital Library of Mathematical Functions (DLMF,
+replaces that fraction; the formulas of the NIST Digital Library of Mathematical Functions (DLMF,
 https://dlmf.nist.gov/8.19).
 """
 
@@ -43,17 +43,19 @@ _MINUS_EULER_GAMMA = -0.5772156649015329
 _SERIES_TOLERANCE = 2.0**-60
 # Above `_UNDERFLOW_X`, E_n(x) underflows float64 for every order n >= 0.
 _UNDERFLOW_X = 746.0
-# `_TAYLOR_MAX_RELATIVE_OFFSET` is the largest |offset|/r for which the Taylor series about r is summed.
-_TAYLOR_MAX_RELATIVE_OFFSET = 0.125
-# `_POWER_SERIES_MAX_X` is the largest y and r for which the differences of the power series' terms are summed.
-_POWER_SERIES_MAX_X = 1.0
+# `_TAYLOR_SERIES_MAX_RELATIVE_OFFSET` is the largest |offset|/r for which the Taylor series about r is summed.
+_TAYLOR_SERIES_MAX_RELATIVE_OFFSET = 0.125
+# `_POWER_SERIES_DIFFERENCE_MAX_X` is the largest y and r for which the differences of the power series' terms are
+# summed.
+_POWER_SERIES_DIFFERENCE_MAX_X = 1.0
 
 
 @numba.njit
 def exponential_integral_e_n(n: int, x: float) -> float:
     """Return ``E_n(x)`` for ``n >= 0``, within 8 ulps; NaN for ``x < 0`` and for NaN.
 
-    The result is infinite at 0 for ``n`` 0 and 1, and 0 above about 740, where ``E_n(x)`` underflows float64.
+    For ``n = 0`` and ``n = 1``, the result is infinite at ``x = 0``. For ``x`` above about 740, the result is 0,
+    because ``E_n(x)`` underflows float64 there.
 
     The accuracy is verified for ``n`` up to 32.
     """
@@ -82,9 +84,9 @@ def exponential_integral_e_n_difference(n: int, y: float, offset: float, r: floa
     The relative error is below 1e-14, verified for ``n`` up to 32 and ``r`` up to 300. The result is infinite for
     ``n = 1`` and ``y = 0``, and NaN for a negative ``y``.
     """
-    if 0.0 <= y <= _POWER_SERIES_MAX_X and r <= _POWER_SERIES_MAX_X:
+    if 0.0 <= y <= _POWER_SERIES_DIFFERENCE_MAX_X and r <= _POWER_SERIES_DIFFERENCE_MAX_X:
         return _e_n_difference_by_power_series(n, y, offset, r)
-    elif abs(offset) < _TAYLOR_MAX_RELATIVE_OFFSET * r and abs(offset) <= 1.0:
+    elif abs(offset) < _TAYLOR_SERIES_MAX_RELATIVE_OFFSET * r and abs(offset) <= 1.0:
         return _e_n_difference_by_taylor_series(n, offset, r)
     else:
         return exponential_integral_e_n(n, y) - exponential_integral_e_n(n, r)
@@ -149,7 +151,8 @@ def _logarithmic_term_difference(
     if y == 0.0 and n == 1:
         return math.inf
     elif offset < -0.5 * r or r == 0.0:
-        # for n >= 2, x^(n - 1)*L(x) goes to 0 at x = 0
+        # where y is far below r, offset/r is close to -1, and its rounding error would make log1p inaccurate, so the 2
+        # terms are computed separately; for n >= 2, x^(n - 1)*L(x) goes to 0 at x = 0
         difference = 0.0
         if y > 0.0:
             difference += (power_difference + power_of_r) * (psi_of_n - math.log(y))
@@ -162,24 +165,26 @@ def _logarithmic_term_difference(
 
 @numba.njit
 def _e_n_difference_by_taylor_series(n: int, offset: float, r: float) -> float:
-    """Return ``E_n(r + offset) - E_n(r)`` for ``|offset| < r/8``, as the Taylor series about ``r``.
+    """Return ``E_n(r + offset) - E_n(r)`` for ``n >= 1``, as the Taylor series about ``r``.
+
+    ``|offset|`` is below `_TAYLOR_SERIES_MAX_RELATIVE_OFFSET` times ``r``, and at most 1.
 
     The kth derivative of ``E_n`` is ``(-1)^k*E_(n - k)`` (DLMF 8.19.13), and ``E_(m - 1)(r) = (exp(-r) -
     (m - 1)*E_m(r))/r`` gives the value at the next lower order (DLMF 8.19.12), also where that order is negative.
     """
     exp_of_minus_r = math.exp(-r)
     order = n - 1
-    value_of_order = exponential_integral_e_n(order, r)
+    value_at_r = exponential_integral_e_n(order, r)
     power_over_factorial = -offset  # (-offset)^k/k!
-    term = value_of_order * power_over_factorial
+    term = value_at_r * power_over_factorial
     total = term
     k = 1
     while abs(term) > _SERIES_TOLERANCE * abs(total):
-        value_of_order = (exp_of_minus_r - (order - 1) * value_of_order) / r
+        value_at_r = (exp_of_minus_r - (order - 1) * value_at_r) / r
         order -= 1
         k += 1
         power_over_factorial *= -offset / k
-        term = value_of_order * power_over_factorial
+        term = value_at_r * power_over_factorial
         total += term
     return total
 
@@ -189,12 +194,10 @@ def _e_n_by_continued_fraction(n: int, x: float) -> float:
     """Return ``E_n(x)`` for ``n >= 2`` and ``x >= 1/2``, as ``exp(-x)`` over a continued fraction (DLMF 8.19.17).
 
     The denominator is ``b_0 + a_1/(b_1 + a_2/(b_2 + ...))``, with ``a_k = -k*(n + k - 1)`` and ``b_k = n + x + 2*k``.
-    As in Boost.Math's function ``expint_as_fraction``:
-
-    - a first pass, by the modified Lentz method, finds the number of terms that the fraction needs. No denominator of
-      the method is 0, because each is at least ``n + x + k``;
-    - a second pass evaluates twice as many terms from the last one backward, which adds less rounding error.
+    The evaluation is that of Boost.Math's function ``expint_as_fraction``.
     """
+    # the modified Lentz method finds the number of terms that the fraction needs; none of its denominators is 0,
+    # because each is at least n + x + k
     c = n + x
     d = 0.0
     n_terms = 0
@@ -207,6 +210,7 @@ def _e_n_by_continued_fraction(n: int, x: float) -> float:
         c = b_k + a_k / c
         ratio = c * d
 
+    # evaluating twice as many terms, from the last one backward, adds less rounding error
     n_terms *= 2
     denominator = n + x + 2.0 * n_terms
     for k in range(n_terms, 0, -1):

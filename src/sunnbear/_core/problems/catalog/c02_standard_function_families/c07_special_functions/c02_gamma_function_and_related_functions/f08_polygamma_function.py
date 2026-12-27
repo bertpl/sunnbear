@@ -29,7 +29,8 @@ _ZETA_3 = 1.2020569031595942
 class PolygammaFunction(Formula):
     """`PolygammaFunction` is ``F(u) - F(r)`` on ``[-m + d, b]``, with ``F`` the nth derivative of the digamma function.
 
-    ``F`` has a pole at 0 and at each negative integer, and goes to 0 for a large ``u``:
+    ``u`` is x, stretched about a pole next to the interval. ``F`` has a pole at 0 and at each negative integer, and
+    goes to 0 for a large argument:
 
     - for an odd ``n``, ``F`` is positive, and goes to infinity on both sides of each pole. Between 2 neighboring poles,
       it falls to a minimum and rises again. Right of 0, it falls;
@@ -47,17 +48,17 @@ class PolygammaFunction(Formula):
 
     A tuple is valid only when the function has opposite signs at both bounds.
 
-    ``c`` moves the root at ``r`` to ``x = r + c``. ``u`` is x, stretched about the pole at ``-m``, or about the pole at
-    0 if ``c`` and ``r`` are both negative.
+    ``c`` moves the root at ``r`` to ``x = r + c``. The stretch is about the pole at ``-m``, or about the pole at 0 if
+    ``c`` and ``r`` are both negative.
 
     That pole stays in place, so no pole enters the interval. A shift of x would have 2 drawbacks:
 
     - with a lower bound extremely close to a pole, almost no range of ``c`` would keep that pole outside the interval;
-    - for an odd ``n``, a pole that enters the interval leaves the signs at the bounds as they are, although it adds
-      roots.
+    - for an odd ``n``, a pole could enter the interval unnoticed: it adds roots, but does not change the signs at the
+      bounds.
 
-    The poles lie `POLE_OFFSET` right of the integers, so that the function is finite at every x: the formula computes
-    ``F(u)`` as ``psi^(n)(u - POLE_OFFSET)``, with ``psi`` the digamma function.
+    The formula moves every pole right by `POLE_OFFSET`, so that the function is finite at every x: it computes ``F(u)``
+    as ``psi^(n)(u - POLE_OFFSET)``, with ``psi`` the digamma function.
 
     The 2 values of ``F`` are subtracted as double-doubles, because they nearly cancel next to the root.
 
@@ -263,8 +264,8 @@ class PolygammaFunction(Formula):
             expected=math.factorial(7) * 2.0**960,
             rtol=1e-15,
         ),
-        # c stretches x to a u that equals the pole's location, 2^-60 + 2^-120, to about 150 bits, so u is closer to the
-        # pole than any float64 is; the formula evaluates F at 2^-60 instead
+        # c stretches x to a u at a distance of about 2^-150 from the pole at 2^-60 + 2^-120, so u is closer to the pole
+        # than any float64 is; the formula evaluates F at 2^-60 instead
         FormulaTestCase.value(
             params={"n": 7.0, "m": 0.0, "r": 1.0, "d": 0.25, "b": 8.0},
             x=2.0**-60 + 2.0**-90,
@@ -288,7 +289,7 @@ class PolygammaFunction(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "m": 2.0, "r": -1.5, "d": 0.25, "b": -1.25}),
         # the root between the poles at -1 and 0, and the upper bound right of the pole at 0
         FormulaTestCase.invalid(params={"n": 2.0, "m": 1.0, "r": -0.5, "d": 0.25, "b": 1.0}),
-        # 2 roots between the poles at -1 and 0, and f is positive at both bounds
+        # f has 2 roots between the poles at -1 and 0, and is positive at both bounds
         FormulaTestCase.invalid(params={"n": 1.0, "m": 1.0, "r": -0.25, "d": 0.125, "b": -0.125}),
         FormulaTestCase.interval_bounds(
             params={"n": 1.0, "m": 3.0, "r": 1.0, "d": 0.25, "b": 8.0}, expected=(-2.75, 8.0)
@@ -370,9 +371,9 @@ class PolygammaFunctionPresentation(FormulaPresentation, formula=PolygammaFuncti
     expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = r"[-\param{m} + \param{d}, \param{b}]"
     summary = (
-        "A derivative of the digamma function, with a pole at 0 and at every negative integer, minus a level. Between "
-        "2 neighboring poles, it falls to a minimum and rises again for an odd order, and rises from minus infinity to "
-        "infinity for an even one. Right of 0, it levels off to an extremely flat tail."
+        "A derivative of the digamma function, with poles at 0 and at the negative integers, minus a level. For an "
+        "odd order, it has a minimum between 2 neighboring poles. For an even order, it rises there from minus "
+        "infinity to infinity. Right of 0, it levels off to an extremely flat tail."
     )
     notes = (
         r"$\psi^{(\param{n})}$ is the derivative of order $\param{n}$ of the digamma function "

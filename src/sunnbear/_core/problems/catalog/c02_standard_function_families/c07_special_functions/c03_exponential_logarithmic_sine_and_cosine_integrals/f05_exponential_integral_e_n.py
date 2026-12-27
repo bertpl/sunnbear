@@ -29,7 +29,7 @@ _HIGHEST_R = 300.0
 
 
 class ExponentialIntegralEn(Formula):
-    """`ExponentialIntegralEn` is ``E_n(u) - E_n(r)`` on ``[a, b]``.
+    """`ExponentialIntegralEn` is ``E_n(u) - E_n(r)`` on ``[a, b]``, with ``u`` equal to x, shifted or stretched.
 
     ``E_n(x)`` is the integral of ``exp(-x*t)/t^n`` over ``t`` from 1 to infinity. It is positive and always decreases.
     For a large ``x``, it falls to 0 about as ``exp(-x)/(x + n)``, so the order hardly matters there. Next to 0, the
@@ -41,7 +41,7 @@ class ExponentialIntegralEn(Formula):
 
     The parameters set the order, the root and the interval:
 
-    - ``n`` is the order, an integer from 1 to 32.
+    - ``n`` is the order, an integer from 1 to `_HIGHEST_ORDER`.
     - ``r`` is the root at ``c = 0``.
     - ``a`` is the lower bound of the interval. It can be 0 from ``n = 2`` on.
     - ``b`` is the upper bound of the interval.
@@ -128,8 +128,8 @@ class ExponentialIntegralEn(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The root lies far out on the tail, where the function is extremely small. The further out and the "
-                    "wider the interval, the harder the test problems tend to be."
+                    "The root lies far out on the tail, where the function is extremely small. The further out the "
+                    "root lies and the wider the interval, the harder the test problems tend to be."
                 ),
             ),
         )
@@ -227,7 +227,7 @@ class ExponentialIntegralEnPresentation(FormulaPresentation, formula=Exponential
         root_moves_by_c_note(r"\param{r}"),
         shifted_or_stretched_position_and_offsets_note(),
         r"Next to the root, $f$ is computed with full precision. Where $\tmp{u}$ and $\param{r}$ are at most 1, it is "
-        r"the sum of the differences between the terms of the power series of $E_{\param{n}}$ at $\tmp{u}$ and at "
+        r"the sum of the term-by-term differences of the power series of $E_{\param{n}}$ at $\tmp{u}$ and "
         r"$\param{r}$. Otherwise, it is the Taylor series of $E_{\param{n}}$ in powers of $\Delta$, without its "
         r"constant term.",
     )

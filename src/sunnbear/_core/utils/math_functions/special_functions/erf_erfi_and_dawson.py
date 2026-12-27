@@ -241,8 +241,8 @@ def _dawson_function_difference_by_taylor_series(
 def _erf_or_erfi_difference_by_taylor_series(offset: float, r: float, exponent_sign: float) -> float:
     """Return ``F(r + offset) - F(r)``, by integrating the Taylor series of the derivative of ``F``.
 
-    ``F`` is ``erfi`` for an ``exponent_sign`` ``s = 1``, and ``erf`` for ``s = -1``. Its derivative at ``r + t`` is
-    ``2/sqrt(pi)*exp(s*r^2)*g(t)``, with ``g(t) = exp(s*(2*r*t + t^2))``.
+    With ``s`` the `exponent_sign`, ``F`` is ``erfi`` for ``s = 1``, and ``erf`` for ``s = -1``. Its derivative at
+    ``r + t`` is ``2/sqrt(pi)*exp(s*r^2)*g(t)``, with ``g(t) = exp(s*(2*r*t + t^2))``.
 
     The terms ``b_k`` of the Taylor series of ``g`` at ``t = offset`` start with ``b_0 = 1``, and ``g' = 2*s*(r + t)*g``
     gives the recurrence ``b_(k+1) = 2*s*(r*offset*b_k + offset^2*b_(k-1))/(k + 1)``.

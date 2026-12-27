@@ -29,14 +29,17 @@ def test_formula_agrees_with_mpmath(c):
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         a, b = candidate.a, candidate.b
         n, r, _ = candidate.id.param_values
-        r0 = r if r > 0.0 else n + r
+        if r > 0.0:
+            r0 = r
+        else:
+            r0 = n + r
         root = r0 + c
         for x in (a, 0.5 * r0 + c, root - 1e-9 * r0, root + 1e-9 * r0, 0.5 * (r0 + n) + c, n + c, b):
             with mpmath.workdps(60):
                 expected = float(
                     _mpmath_lanczos_kernel(mpmath.mpf(x) - mpmath.mpf(c), n) - _mpmath_lanczos_kernel(mpmath.mpf(r0), n)
                 )
-            # 1e-30 is the error of the double-doubles
+            # the error of the double-doubles is 1e-30
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=1e-30), (candidate.id, x)
 
 
@@ -49,7 +52,10 @@ def test_formula_changes_sign_next_to_its_root(c):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         n, r, _ = candidate.id.param_values
-        root = (r if r > 0.0 else n + r) + c
+        if r > 0.0:
+            root = r + c
+        else:
+            root = n + r + c
         distance = 2.0 * math.ulp(root)
         value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
         assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id

@@ -9,8 +9,8 @@
   its zeros;
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
-- `dirichlet_and_fejer_kernels`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, and the Fejér kernel,
-  its square, for every ``n``, each minus a level;
+- `dirichlet_and_fejer_kernels`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, and the square of
+  that quotient, the Fejér kernel, for every ``n``, each minus a level;
 - `dirichlet_eta`: the difference of 2 values of the Dirichlet eta function;
 - `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
   kind;

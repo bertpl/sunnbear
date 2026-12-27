@@ -29,10 +29,10 @@ class FejerKernel(Formula):
     Between 2 peaks, it has ``n - 1`` evenly spaced zeros, and ``n - 2`` small waves between those zeros. It is never
     negative, so it touches 0 at each zero without crossing it.
 
-    - ``n`` is an integer from 2 to 2^24. The larger it is, the narrower the peaks, and the more waves lie between them.
-      At ``n = 1``, the kernel would be the constant 1.
+    - ``n`` is an integer from 2 to `_HIGHEST_N`. The larger it is, the narrower the peaks, and the more waves lie
+      between them. At ``n = 1``, the kernel would be the constant 1.
     - ``m`` sets the length of the interval, which starts on the top of a peak, and holds ``m`` further peaks. ``m``
-      is an integer from 0 to 2^24. The interval ends halfway between the last peak and the next one.
+      is an integer from 0 to `_HIGHEST_M`. The interval ends halfway between the last peak and the next one.
     - ``d`` is the level, above 0 and below 1.
 
     At the upper bound, ``F_n`` is 0 for an even ``n``, and ``1/n^2`` for an odd ``n``. A tuple is valid only when this
@@ -87,7 +87,7 @@ class FejerKernel(Formula):
                 n_tuples=80,
                 summary=(
                     "The interval holds 1 peak, and the level crosses its flank. A low level also crosses small waves "
-                    "beside it, if there are any that high."
+                    "beside the peak, if there are any that high."
                 ),
             ),
             ParamSubsetGrid(

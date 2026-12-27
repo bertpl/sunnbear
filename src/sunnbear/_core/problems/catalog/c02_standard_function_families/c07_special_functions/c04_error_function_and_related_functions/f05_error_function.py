@@ -27,14 +27,14 @@ class ErrorFunction(Formula):
     rises, from -1 to 1. For a large ``x``, ``1 - erf(x)`` falls about as ``exp(-x^2)/(sqrt(pi)*x)``, so ``erf`` is
     extremely flat there.
 
-    - ``r`` is the root at ``c = 0``, from 0 to 16. At ``r = 0``, there is no level, and the root is the zero of
-      ``erf``. A negative ``r`` would give the mirror images of the same test problems.
+    - ``r`` is the root at ``c = 0``, from 0 to `_HIGHEST_R`. At ``r = 0``, the level ``erf(r)`` is 0, and the root is
+      the zero of ``erf``. A negative ``r`` would give the mirror images of the same test problems.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``erf(r + offset) - erf(r)`` with `erf_difference`, where ``offset = x - c - r``. Next to the
-    root, `erf_difference` sums the Taylor series of ``erf`` about ``r``, so that the difference does not cancel.
+    The formula computes ``erf(r + offset) - erf(r)`` with `erf_difference`, where ``offset = x - c - r``, so that the
+    difference does not cancel next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §7.2. https://dlmf.nist.gov/7.2
@@ -159,8 +159,8 @@ class ErrorFunctionPresentation(FormulaPresentation, formula=ErrorFunction):
     expression = r"\operatorname{erf}(\x - \c) - \operatorname{erf}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (
-        "The error function erf minus a level, with 1 root: at its zero, or away from it. The function rises in 1 "
-        "smooth step, and is extremely flat on both sides of that step."
+        "The error function erf minus a level, with 1 root, which is the zero of erf itself if the level is 0. The "
+        "function rises in 1 smooth step, and is extremely flat on both sides of that step."
     )
     notes = (
         r"$\operatorname{erf}$ is the error function, $$\operatorname{erf}(\x) = \frac{2}{\sqrt{\pi}} \int_0^{\x} "

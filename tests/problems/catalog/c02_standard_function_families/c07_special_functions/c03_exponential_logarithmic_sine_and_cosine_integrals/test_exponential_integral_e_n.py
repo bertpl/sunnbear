@@ -27,11 +27,7 @@ def test_formula_agrees_with_mpmath(c_over_r):
         for x in (a, 0.5 * (a + root), root * (1.0 - 1e-9), root * (1.0 + 1e-9), 0.5 * (root + b), b):
             with mpmath.workdps(100):
                 y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
-                if y == 0:
-                    value_at_y = mpmath.mpf(1) / (n - 1)
-                else:
-                    value_at_y = mpmath.expint(int(n), y)
-                expected = float(value_at_y - mpmath.expint(int(n), mpmath.mpf(r)))
+                expected = float(mpmath.expint(int(n), y) - mpmath.expint(int(n), mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 

@@ -6,6 +6,8 @@ The nth derivative ``psi^(n)`` has a pole at 0 and at every negative integer:
 - for an even ``n``, it changes sign at each pole, and is negative right of 0.
 
 For a large ``x``, it goes to 0 about as ``(n - 1)!/x^n`` in magnitude.
+
+Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/5.15).
 """
 
 import math
@@ -40,8 +42,9 @@ _ASYMPTOTIC_MIN_Y = 20.0
 def _asymptotic_series(n: int) -> PowerSeries:
     """Return the terms with a Bernoulli number in the asymptotic series of ``psi^(n)(y)``, in powers of ``1/y^2``.
 
-    Divided by ``(-1)^(n + 1)*n!/y^n``, the terms are ``(2*k + n - 1)!/((2*k)!*n!)*B_2k/y^(2*k)``, for k = 1 to 15, and
-    the series is their sum times ``y^2``. From ``y = 20`` on, the first term left out, for k = 16, is below 2e-26.
+    Divided by ``(-1)^(n + 1)*n!/y^n``, the terms are ``(2*k + n - 1)!/((2*k)!*n!)*B_2k/y^(2*k)``, for k = 1 to 15. The
+    function returns their sum times ``y^2``, so that the returned power series starts at its constant term. From
+    ``y = 20`` on, the first term left out, for k = 16, is below 2e-26.
     """
     return PowerSeries.from_fractions(
         [
@@ -53,7 +56,7 @@ def _asymptotic_series(n: int) -> PowerSeries:
     )
 
 
-_ASYMPTOTIC_SERIES = tuple(_asymptotic_series(n) for n in range(1, HIGHEST_POLYGAMMA_ORDER + 1))
+_ASYMPTOTIC_SERIES_PER_ORDER = tuple(_asymptotic_series(n) for n in range(1, HIGHEST_POLYGAMMA_ORDER + 1))
 
 
 # ==================================================================================================
@@ -85,7 +88,7 @@ def dd_polygamma(n: int, x: DoubleDouble) -> DoubleDouble:
     # --- the asymptotic series ------------------
     inverse = dd_div(_ONE, y)
     inverse_squared = dd_mul(inverse, inverse)
-    s = dd_mul(evaluate_power_series(_ASYMPTOTIC_SERIES[n - 1], inverse_squared), inverse_squared)
+    s = dd_mul(evaluate_power_series(_ASYMPTOTIC_SERIES_PER_ORDER[n - 1], inverse_squared), inverse_squared)
     leading_terms = dd_add(dd_div(_ONE, DoubleDouble(1.0 * n, 0.0)), dd_mul_float(inverse, 0.5))
     total = dd_add(total, dd_mul(dd_add(leading_terms, s), _reciprocal_of_power(y, n)))
 
