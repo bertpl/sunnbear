@@ -18,10 +18,6 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `HIGHEST_ABS_FUNCTION_VALUE`.
 _LOWEST_A = -170.0
 
-# f is computed with the factor ``exp(-r)``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is the largest ``abs(g)`` allowed
-# for a factor ``exp(g)``, so it is the highest value of ``r``.
-_HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
 
 class MorsePotential(Formula):
     """`MorsePotential` is ``F(x - c) - F(r)`` on ``[a, b]``, with ``F(x) = (1 - exp(-x))^2 - 1``.
@@ -41,7 +37,7 @@ class MorsePotential(Formula):
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    With ``offset = x - c - r``, the formula computes the difference as::
+    With ``offset = x - c - r``, the formula computes ``F(x - c) - F(r)`` as::
 
         exp(-r)*expm1(-offset)*(expm1(-(x - c)) + expm1(-r))
 
@@ -148,7 +144,9 @@ class MorsePotential(Formula):
 
     def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (_LOWEST_A <= a < r < b and r <= _HIGHEST_R):
+        # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
+        # ``g = -r``.
+        if not (_LOWEST_A <= a < r < b and r <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES):
             return False
         else:
             return self._has_opposite_signs_at_bounds(r, a, b)
@@ -203,8 +201,8 @@ class MorsePotentialPresentation(FormulaPresentation, formula=MorsePotential):
     notes = (
         r"The energy of 2 atoms at the distance $R$ is usually written as $$D \left(1 - e^{-\alpha (R - "
         r"R_0)}\right)^2 - D.$$ Here, the energy's minimum is called the well: $D$ is the well's depth; $\alpha$ sets "
-        r"the well's width; and $R_0$ is the equilibrium distance, at which the energy is lowest. So $\fn{F}(\x)$ is "
-        r"this energy divided by $D$, at $\x = \alpha (R - R_0)$.",
+        r"the well's width; and $R_0$ is the equilibrium distance, at which the energy is lowest.",
+        r"$\fn{F}(\x)$ is the energy divided by $D$, at $\x = \alpha (R - R_0)$.",
         root_moves_by_c_note(r"\param{r}"),
         r"$\fn{F}$ has its minimum, $-1$, at 0. For $\param{r} > -\ln(2)$, the curve has a 2nd point with the root's "
         r"value, at $-\ln(2 - e^{-\param{r}})$ for $\c = 0$, on the other side of the minimum.",

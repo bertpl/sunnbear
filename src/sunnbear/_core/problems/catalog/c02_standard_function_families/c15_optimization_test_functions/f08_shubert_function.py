@@ -16,8 +16,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DD_PI, DoubleDouble
 from sunnbear._core.utils.math_functions import argument_minus_sine, nearest_multiple_index_and_offset, offset_from_root
 
-# ``F`` has 1 lowest minimum in each period of 2*pi. `_X_OF_LOWEST_MINIMUM` is the x-value of the one closest to 0,
-# rounded to the nearest float.
+# The Shubert function has 1 lowest minimum in each period of 2*pi. `_X_OF_LOWEST_MINIMUM` is the x-value of the one
+# closest to 0, rounded to the nearest float.
 _X_OF_LOWEST_MINIMUM = -1.425128428319761
 
 # `_DD_TWO_PI` is 2*pi as a double-double, so that subtracting many periods from an offset keeps the offset's digits.
@@ -64,12 +64,13 @@ class ShubertFunction(Formula):
         subtracting ``y0`` from ``F(x - c)`` would cancel most digits.
         """
         offset = offset_from_root(x, c, _X_OF_LOWEST_MINIMUM)
-        # F has the period 2*pi, so the offset is taken from the nearest lowest minimum. The loop below adds the 5 terms
-        # i*sin(phase)*angle, whose sum is 0 but whose rounding errors grow with the offset.
+        # F has the period 2*pi, so the offset can be measured from the lowest minimum that is nearest to x. This keeps
+        # the offset small, because the rounding errors of the sum below grow with the offset.
         offset = nearest_multiple_index_and_offset(offset, _DD_TWO_PI)[1].hi
-        # Between the minimum and x, the i-th cosine changes by -2*cos(phase)*sin(angle/2)^2 - sin(phase)*sin(angle).
-        # Next to the minimum, the 5 terms i*sin(phase)*sin(angle) would cancel. The slope of F is 0 at the minimum, so
-        # the sum of i*sin(phase)*angle is 0, and angle - sin(angle) can replace -sin(angle).
+        # Between the minimum and x, the i-th cosine changes by -2*cos(phase)*sin(angle/2)^2 - sin(phase)*sin(angle),
+        # with the loop's `phase` and `angle`. Next to the minimum, the 5 terms i*sin(phase)*sin(angle) would cancel.
+        # The slope of F is 0 at the minimum, so the sum of i*sin(phase)*angle is 0, and angle - sin(angle) can replace
+        # -sin(angle).
         height = 0.0
         for i in range(1, 6):
             phase = (i + 1) * _X_OF_LOWEST_MINIMUM + i

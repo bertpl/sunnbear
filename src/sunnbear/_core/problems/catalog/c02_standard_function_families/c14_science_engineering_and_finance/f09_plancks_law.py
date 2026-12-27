@@ -26,11 +26,6 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # 1 unit in the last place.
 _X_OF_MAXIMUM = 2.821439372122079
 
-# Right of a root on the tail, ``abs(f)`` is at most ``F(r)``, which falls as ``exp(-d)``.
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is the largest ``abs(g)`` allowed for a factor ``exp(g)``, so it is the highest
-# value of ``d``.
-_HIGHEST_D = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
 
 class PlancksLaw(Formula):
     """`PlancksLaw` is ``F(u) - F(m + d)`` on ``[m*(1 - d1), m + d2]``, with ``m`` the x-value of the maximum of ``F``.
@@ -39,9 +34,9 @@ class PlancksLaw(Formula):
     sends out, with ``u`` the frequency relative to the body's temperature. ``F`` rises from 0 as ``u^2``, has its
     maximum at ``m = 2.8214...``, and then falls about as fast as ``exp(-u)``.
 
-    - ``d`` is the distance from the maximum to the root, at ``c = 0``. The root lies right of the maximum for a
-      positive ``d``, and left of it for a negative one. ``d`` is at most 300, because some solvers square the
-      function's values: at ``d = 300``, ``F`` is already about 10^-124 at the root.
+    - ``d`` is the distance from the maximum to the root, at ``c = 0``: positive for a root right of the maximum, and
+      negative for one left of it. ``d`` is at most 300, because some solvers square the function's values: at
+      ``d = 300``, ``F`` is about 10^-124 at the root.
     - ``d1`` is the distance from the maximum to the lower bound, as a multiple of ``m``. It is at most 1, where the
       lower bound is the frequency 0. For a negative ``d1``, the interval starts right of the maximum.
     - ``d2`` is the distance from the maximum to the upper bound.
@@ -65,7 +60,10 @@ class PlancksLaw(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(u) - F(r)`` with ``r = m + d``, next to the root as ``F(r)*expm1(log(F(u)/F(r)))``."""
+        """Evaluate ``F(u) - F(r)`` with ``r = m + d``.
+
+        Next to the root, the difference is computed as ``F(r)*expm1(log(F(u)/F(r)))``.
+        """
         r = _X_OF_MAXIMUM + d
         u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         planck_value_at_root = _planck_function(r)
@@ -147,7 +145,15 @@ class PlancksLaw(Formula):
 
     def is_param_tuple_valid(self, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if d1 <= 1.0 and _X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d and d < d2 and d <= _HIGHEST_D:
+        # The limit of ``d`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` with
+        # ``g = -d``: right of a root at the distance ``d`` beyond the maximum, ``abs(f)`` is at most ``F(r)``, which
+        # falls about as fast as ``exp(-d)``.
+        if (
+            d1 <= 1.0
+            and _X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d
+            and d < d2
+            and d <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+        ):
             return self._has_opposite_signs_at_bounds(d, d1, d2)
         else:
             return False
@@ -221,8 +227,8 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
             latex_symbol="d_1",
             meaning=(
                 r"The distance from the maximum to the lower bound, as a multiple of $\tmp{m}$, the maximum's distance "
-                r"to 0. At 0, the interval starts at the maximum, and at 1, at the frequency 0, where $\fn{F}$ is 0. "
-                "Below 0, the interval starts right of the maximum."
+                r"to 0. For $\param{d1} = 0$, the interval starts at the maximum. For $\param{d1} = 1$, it starts at "
+                r"the frequency 0, where $\fn{F}$ is 0. For a negative $\param{d1}$, it starts right of the maximum."
             ),
         ),
         ParamPresentation(
@@ -249,12 +255,12 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
     notes = (
         r"Planck's law gives the spectrum of the light that a hot body sends out, such as the sun. $\x$ is the "
         r"frequency $\nu$ relative to the temperature $T$: $$\x = \frac{h \nu}{k T},$$ with $h$ Planck's constant and "
-        r"$k$ Boltzmann's constant. The formula leaves out the law's usual factor, which is constant at a fixed "
-        r"temperature.",
+        r"$k$ Boltzmann's constant.",
+        "The formula leaves out the law's usual factor, which is constant at a fixed temperature.",
         r"$\fn{F}$ has its maximum at $\tmp{m}$, the positive solution of $\tmp{m} = 3 (1 - e^{-\tmp{m}})$.",
         root_moves_by_c_note(r"\tmp{r}"),
         r"A frequency can't be below 0, so the formula takes $\x \ge 0$ as the domain of $\fn{F}$. Left of 0, $\fn{F}$ "
-        "would rise again.",
+        "would be positive again.",
         shifts_or_stretches_x_note(),
         shifted_or_stretched_position_and_offsets_note(root_latex=r"\tmp{r}"),
         r"Next to the root, $f$ is computed as $$\fn{F}(\tmp{r}) \left(e^{D} - 1\right),$$ with $$D = 3 \ln\left(1 + "

@@ -69,12 +69,15 @@ class RachfordRiceEquation(Formula):
 
         - Similar components: ``K1`` from 1.05 to 2, and ``K2`` from 0.5 to 0.95.
         - Unlike components: ``K1`` from 2 to 2^20, and ``K2`` from 2^-20 to 1/2.
-        - Little evaporates: ``r`` from 2^-20 to 2^-5, with ``K1`` from 2^10 to 2^40. This goes beyond real mixtures, so
-          that the pole left of the interval can lie closer to 0 than the root.
+        - Little evaporates: ``r`` from 2^-20 to 2^-5, with ``K1`` from 2^10 to 2^40. These values of
+          ``K1`` go beyond those of real mixtures, so that the pole left of the interval can lie closer to 0 than the
+          root.
 
-        In the first 2 recipes, ``r`` goes from 0.05 to 0.95. The last recipe has no counterpart with a root close to
-        the upper bound, because that counterpart would give the mirror images of the last recipe's test problems:
-        replacing ``x``, ``r``, ``K1`` and ``K2`` by ``1 - x``, ``1 - r``, ``1/K2`` and ``1/K1`` negates f.
+        For similar and for unlike components, ``r`` goes from 0.05 to 0.95.
+
+        The recipe in which little evaporates has no counterpart with a root close to the upper bound, because that
+        counterpart would give the mirror images of this recipe's test problems: replacing ``x``, ``r``, ``K1`` and
+        ``K2`` by ``1 - x``, ``1 - r``, ``1/K2`` and ``1/K1`` negates f.
         """
         root_axis = ParamAxis("r", 0.05, 0.95, 0.05)
         return (

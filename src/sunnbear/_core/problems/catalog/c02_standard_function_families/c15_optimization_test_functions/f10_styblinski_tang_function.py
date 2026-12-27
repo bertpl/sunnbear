@@ -12,8 +12,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
 
-# These are the x-values of the lowest minimum and of the local maximum of ``F``, each rounded to the nearest float.
-# Both are roots of 4*x^3 - 32*x + 5.
+# These are the x-values of the lowest minimum and of the local maximum of the Styblinski-Tang function, each rounded to
+# the nearest float. Both are roots of 4*x^3 - 32*x + 5.
 _X_OF_LOWEST_MINIMUM = -2.903534027771177
 _X_OF_LOCAL_MAXIMUM = 0.1567312567803401
 
@@ -52,17 +52,17 @@ class StyblinskiTangFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, b: float) -> float:
-        """Evaluate ``v^2*(3*m^2 - 8 + 2*m*v + v^2/2) - d``, with ``v`` the offset of x from ``m + c``.
+        """Evaluate ``offset^2*(3*m^2 - 8 + 2*m*offset + offset^2/2) - d``, with ``offset = x - c - m``.
 
-        The terms of ``F(m + v) - F(m)`` are all at least quadratic in ``v``, because ``m`` is a stationary point of
-        ``F``. Subtracting the level from ``F(x - c)`` would cancel most digits next to a root close to ``m``.
+        The terms of ``F(m + offset) - F(m)`` are all at least quadratic in ``offset``, because ``m`` is a stationary
+        point of ``F``. Subtracting the level from ``F(x - c)`` would cancel most digits next to a root close to ``m``.
         """
         if n == 1.0:
             m = _X_OF_LOWEST_MINIMUM
         else:
             m = _X_OF_LOCAL_MAXIMUM
-        v = offset_from_root(x, c, m)
-        return v * v * (3.0 * m * m - 8.0 + v * (2.0 * m + 0.5 * v)) - d
+        offset = offset_from_root(x, c, m)
+        return offset * offset * (3.0 * m * m - 8.0 + offset * (2.0 * m + 0.5 * offset)) - d
 
     def interval_bounds(self, n: float, d: float, b: float) -> tuple[float, float]:
         """Return the interval ``[m1, b]``, which starts at the lowest minimum."""
@@ -191,8 +191,8 @@ class StyblinskiTangFunctionPresentation(FormulaPresentation, formula=Styblinski
             "d",
             latex_symbol="d",
             meaning=(
-                r"The distance of the level above the point that $\param{n}$ picks. Below 0, the level lies below that "
-                "point."
+                r"The distance of the level above $\fn{F}(\tmp{m}_{\param{n}})$. Below 0, the level lies below that "
+                "value."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -220,7 +220,7 @@ class StyblinskiTangFunctionPresentation(FormulaPresentation, formula=Styblinski
         r"is linear in $\Delta$, because the slope of $\fn{F}$ is 0 at $\tmp{m}_{\param{n}}$.",
         r"The computed form keeps full precision at a level extremely close to $\fn{F}(\tmp{m}_{\param{n}})$. There, "
         r"subtracting the level from $\fn{F}(\x - \c)$ would cancel most digits.",
-        offset_from_root_note(r"\tmp{m}_{\param{n}}", root_name="this minimum or maximum"),
+        offset_from_root_note(r"\tmp{m}_{\param{n}}", root_name=r"the point $\tmp{m}_{\param{n}}$"),
         r"The function was published to test minimizers. At $\c = 0$, the interval starts at the lowest minimum, so "
         r"$f$ is negative at the lower bound.",
     )

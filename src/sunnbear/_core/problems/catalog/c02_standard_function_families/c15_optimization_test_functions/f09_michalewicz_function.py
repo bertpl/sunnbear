@@ -15,8 +15,9 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
 
-# `_X_OF_VALLEY_CENTER` is pi/sqrt(2), about 2.2214: the center of the function's first valley, where x^2/pi is pi/2.
-_X_OF_VALLEY_CENTER = math.pi / math.sqrt(2.0)
+# `_X_OF_FIRST_VALLEY_CENTER` is pi/sqrt(2), about 2.2214: the center of the function's first valley, where x^2/pi is
+# pi/2.
+_X_OF_FIRST_VALLEY_CENTER = math.pi / math.sqrt(2.0)
 
 
 class MichalewiczFunction(Formula):
@@ -62,10 +63,10 @@ class MichalewiczFunction(Formula):
         distance between the base and 1. That distance is ``cos(u^2/pi)^2``, which the offset of x from the center gives
         with full precision.
         """
-        offset_from_valley_center = offset_from_root(x, c, _X_OF_VALLEY_CENTER)
-        u = _X_OF_VALLEY_CENTER + offset_from_valley_center
+        offset_from_first_valley_center = offset_from_root(x, c, _X_OF_FIRST_VALLEY_CENTER)
+        u = _X_OF_FIRST_VALLEY_CENTER + offset_from_first_valley_center
         # v^2/pi is pi/2, so u^2/pi - pi/2 is (u - v)*(u + v)/pi, and the square of its sine is cos(u^2/pi)^2
-        squared_cosine = math.sin(offset_from_valley_center * (u + _X_OF_VALLEY_CENTER) / math.pi) ** 2
+        squared_cosine = math.sin(offset_from_first_valley_center * (u + _X_OF_FIRST_VALLEY_CENTER) / math.pi) ** 2
         if squared_cosine < 0.5:
             power = math.exp(m * math.log1p(-squared_cosine))
         else:
@@ -75,7 +76,7 @@ class MichalewiczFunction(Formula):
 
     def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[v - d1, v + d2]``."""
-        return (_X_OF_VALLEY_CENTER - d1, _X_OF_VALLEY_CENTER + d2)
+        return (_X_OF_FIRST_VALLEY_CENTER - d1, _X_OF_FIRST_VALLEY_CENTER + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 2 on the left side of the first valley, 1 on its right side, and 1 across many valleys.
@@ -86,7 +87,7 @@ class MichalewiczFunction(Formula):
         - Right of the valley: ``m`` from 1 to 2^40, ``d`` from 2^-100 to 1/4, and ``d2`` from 0.3 to 0.9.
         - Many valleys: ``m`` from 1 to 2^14, ``d`` from 2^-20 to 1/2, and ``d2`` from 2 to 2^20.
 
-        In the first 3 recipes, the interval holds 1 root, on the side of the first valley.
+        In every recipe except the one across many valleys, the interval holds 1 root, on the side of the first valley.
 
         ``m`` goes far beyond its usual value of 10, because a narrower valley gives harder test problems. ``d`` stops
         at 2^-100, because a level even closer to the flat part hardly makes the test problems harder.
@@ -148,7 +149,7 @@ class MichalewiczFunction(Formula):
 
     def is_param_tuple_valid(self, m: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if m >= 1.0 and m == math.floor(m) and d > 0.0 and 0.0 <= d1 <= _X_OF_VALLEY_CENTER and d2 >= 0.0:
+        if m >= 1.0 and m == math.floor(m) and d > 0.0 and 0.0 <= d1 <= _X_OF_FIRST_VALLEY_CENTER and d2 >= 0.0:
             return self._has_opposite_signs_at_bounds(m, d, d1, d2)
         else:
             return False

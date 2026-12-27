@@ -26,8 +26,8 @@ intervals of these 4 formulas start at 0, because the x-values left of 0 would a
 The Levy function is symmetric about its minimum at 1, so the interval of `LevyFunction` starts at 1.
 
 The intervals of `ShubertFunction` and `StyblinskiTangFunction` start at the function's lowest minimum, and those of
-`MichalewiczFunction` hold the center of its first valley. The levels in the recipes lie above the function's value at
-that point, so f is negative there at ``c = 0``.
+`MichalewiczFunction` hold the center of its first valley. At ``c = 0``, f is negative at these points, because the
+levels in the recipes lie above the function's values there.
 
 **How c enters.** The formulas shift ``x`` by ``c``, except `SchwefelFunction`, which scales ``x`` for the reason in its
 docstring.
@@ -43,7 +43,7 @@ The usual expression of the Levy function is already a sum of terms that are nev
 each term from the offset of x from the minimum, because rounding ``1 + (x - 1)/4`` would lose digits of that offset.
 
 `ShubertFunction` and `StyblinskiTangFunction` compute the function's height above a minimum, or its depth below a
-maximum, from the offset of x from that point, so f loses no precision at a level close to that point's value either.
+maximum, from the offset of x from that point. So f keeps its precision at a level close to the function's value there.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

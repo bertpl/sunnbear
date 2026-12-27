@@ -56,10 +56,10 @@ def _mpmath_shubert_function(x: mpmath.mpf) -> mpmath.mpf:
 
 def _mpmath_shubert_height(x: mpmath.mpf) -> mpmath.mpf:
     """Return the height of the Shubert function above its lowest value."""
-    return _mpmath_shubert_function(x) - _mpmath_shubert_function(_mpmath_shubert_lowest_minimum_x())
+    return _mpmath_shubert_function(x) - _mpmath_shubert_function(_mpmath_shubert_x_of_lowest_minimum())
 
 
-def _mpmath_shubert_lowest_minimum_x() -> mpmath.mpf:
+def _mpmath_shubert_x_of_lowest_minimum() -> mpmath.mpf:
     """Return the x-value of the Shubert function's lowest minimum that is closest to 0."""
     return mpmath.findroot(
         lambda x: mpmath.fsum(i * (i + 1) * mpmath.sin((i + 1) * x + i) for i in range(1, 6)), -1.4251
@@ -87,9 +87,9 @@ def _mpmath_styblinski_tang_stationary_x(stationary_x_estimate: float) -> mpmath
 # ``c = 0``, to which the test adds c. The level 2^-60 is so low that f is close to the function itself, so the relative
 # tolerance checks the function's own precision next to its minimum.
 #
-# The formulas of Shubert's function and of Styblinski and Tang's measure their level from a minimum or a maximum, so
-# their function is the height above that point. Their x-values stay at least 1e-3 away from it, because the float of
-# its location is only accurate to about 1e-16.
+# The Shubert and Styblinski-Tang formulas measure their level from a minimum or a maximum, so their entries hold the
+# function's height above that point. Their x-values stay at least 1e-3 away from that point, because the float of its
+# location is only accurate to about 1e-16.
 _MPMATH_COMPARISON_CASES = [
     pytest.param(
         (2, 15, 1), _mpmath_ackley_function, (2.0**-60, 64.0), (1e-9, 1e-3, 0.3, 0.5, 7.7, 63.9), id="ackley_low_level"
@@ -190,8 +190,8 @@ def test_michalewicz_formula_agrees_with_the_function_minus_a_level_below_0(m, c
 # Each entry holds:
 #
 # - a formula's number;
-# - its function's height above the function's lowest value, which for most of the functions is the function as usually
-#   written, because that lowest value is 0;
+# - the height of its function above the function's lowest value. For most of the functions, the lowest value is 0, so
+#   this height is the function as usually written;
 # - the formula's parameters for a low level ``d``;
 # - an estimate of the formula's lowest root on the interval, as a function of ``d``, which follows from the function's
 #   slope or curvature at its minimum.
@@ -218,7 +218,7 @@ _FUNCTIONS_AT_A_LOW_LEVEL = [
         (2, 15, 8),
         _mpmath_shubert_height,
         lambda d: (0.0, d, 0.5),
-        lambda d: _mpmath_shubert_lowest_minimum_x() + mpmath.sqrt(d / 160),
+        lambda d: _mpmath_shubert_x_of_lowest_minimum() + mpmath.sqrt(d / 160),
         id="shubert",
     ),
     pytest.param(
@@ -232,11 +232,11 @@ _FUNCTIONS_AT_A_LOW_LEVEL = [
 
 
 @pytest.mark.parametrize(
-    "formula_number, mpmath_height_fun, param_values_fun, estimate_root", _FUNCTIONS_AT_A_LOW_LEVEL
+    "formula_number, mpmath_height_fun, param_values_fun, root_estimate_fun", _FUNCTIONS_AT_A_LOW_LEVEL
 )
 @pytest.mark.parametrize("d", [2.0**-40, 2.0**-20, 2.0**-10])
 def test_formula_changes_sign_next_to_its_root_at_a_low_level(
-    formula_number, mpmath_height_fun, param_values_fun, estimate_root, d
+    formula_number, mpmath_height_fun, param_values_fun, root_estimate_fun, d
 ):
     """The formula is negative at a relative distance of 1e-14 below its lowest root, and positive at the same distance
     above it.
@@ -248,7 +248,7 @@ def test_formula_changes_sign_next_to_its_root_at_a_low_level(
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate(param_values_fun(d))
     with mpmath.workdps(_MPMATH_DIGITS):
-        root = float(mpmath.findroot(lambda x: mpmath_height_fun(x) - d, estimate_root(mpmath.mpf(d))))
+        root = float(mpmath.findroot(lambda x: mpmath_height_fun(x) - d, root_estimate_fun(mpmath.mpf(d))))
     distance = 1e-14 * abs(root)
 
     # --- act / assert -----------------
@@ -332,8 +332,8 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
 
 @pytest.mark.parametrize("d, n_roots_per_period", [(4.3, 2), (4.4, 4), (10.4, 12), (15.6, 12)])
 def test_shubert_level_has_the_number_of_roots_per_period_that_its_docstring_states(d, n_roots_per_period):
-    """At ``c = 0``, the Shubert function crosses the level at `d` above its lowest value `n_roots_per_period` times in
-    each period."""
+    """At ``c = 0``, the Shubert function crosses a level `n_roots_per_period` times in each period if that level lies
+    `d` above the function's lowest value."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((2, 15, 8)).build_candidate((3.0, d, 0.5))
     n_steps_per_period = 1000

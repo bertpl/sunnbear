@@ -89,19 +89,19 @@ def _tan_x_equals_x_root(a, *_):
         return mpmath.besseljzero(mpmath.mpf(3) / 2, 1)
 
 
-def _planck_maximum_x():
+def _planck_x_of_maximum():
     """Return the x-value of the maximum of Planck's law, from the principal branch of the Lambert W function."""
     return 3 + mpmath.lambertw(-3 * mpmath.exp(-3)).real
 
 
 def _planck_value_and_level(x, d, *_):
     """Return Planck's law at the frequency ``x`` and at the distance ``d`` from its maximum."""
-    return tuple(u**3 / mpmath.expm1(u) if u != 0 else mpmath.mpf(0) for u in (x, _planck_maximum_x() + d))
+    return tuple(u**3 / mpmath.expm1(u) if u != 0 else mpmath.mpf(0) for u in (x, _planck_x_of_maximum() + d))
 
 
 def _morse_value_and_level(x, r, *_):
-    """Return the energy at the distances ``x`` and ``r``, with the square written out, because far out on the tail the
-    square minus 1 would be 0 in `_MPMATH_DIGITS` digits."""
+    """Return the energy at the distances ``x`` and ``r`` as ``exp(-2*u) - 2*exp(-u)``, because far out on the tail
+    ``(1 - exp(-u))^2 - 1`` would be 0 in `_MPMATH_DIGITS` digits."""
     return tuple(mpmath.exp(-2 * u) - 2 * mpmath.exp(-u) for u in (x, r))
 
 
@@ -114,29 +114,13 @@ def _rachford_rice_value_and_level(x, r, k_1, k_2):
 # ==================================================================================================
 #  How c acts, in mpmath
 # ==================================================================================================
-# Each function returns the x and the parameters at which the formula's equation at ``c = 0`` gives ``f(x, c)``.
-def _x_and_params_at_c_0_if_c_shifts_x(x, c, *params):
-    """Return the x and the parameters for a formula in which ``c`` shifts x."""
-    return x - c, params
-
-
-def _x_and_params_at_c_0_if_c_scales_x(x, c, *params):
-    """Return the x and the parameters for a formula in which ``c`` scales x by ``exp(c)``."""
-    return x * mpmath.exp(-c), params
-
-
 def _x_and_params_at_c_0_if_c_shifts_or_stretches_x(x, c, d, *params):
     """Return the x and the parameters for Planck's law, in which a positive ``c`` stretches x about 0."""
     if c > 0:
-        root = _planck_maximum_x() + d
+        root = _planck_x_of_maximum() + d
         return x * root / (root + c), (d, *params)
     else:
         return x - c, (d, *params)
-
-
-def _x_and_params_at_c_0_if_c_only_moves_root(x, c, r, *params):
-    """Return the x and the parameters for a formula in which ``c`` adds to the parameter ``r``."""
-    return x, (r + c, *params)
 
 
 # ==================================================================================================
@@ -154,15 +138,17 @@ _FORMULAS = [
     pytest.param((2, 14, 6), _kepler_value_and_level, lambda q, r, d1, d2: r, id="kepler"),
     pytest.param((2, 14, 7), _colebrook_value_and_level, _colebrook_root, id="colebrook"),
     pytest.param((2, 14, 8), _tan_x_equals_x_value_and_level, _tan_x_equals_x_root, id="tan_x_equals_x"),
-    pytest.param((2, 14, 9), _planck_value_and_level, lambda d, d1, d2: _planck_maximum_x() + d, id="planck"),
+    pytest.param((2, 14, 9), _planck_value_and_level, lambda d, d1, d2: _planck_x_of_maximum() + d, id="planck"),
     pytest.param((2, 14, 10), _morse_value_and_level, lambda r, a, b: r, id="morse"),
     pytest.param((2, 14, 11), _rachford_rice_value_and_level, lambda r, k_1, k_2: r, id="rachford_rice"),
 ]
-# In the formulas that are not listed here, ``c`` shifts x.
+# Each function takes an x, a ``c`` and the parameters, and returns a new x and new parameters. With those, the
+# formula's equation at ``c = 0`` gives the value of f at the original x and ``c``. In the formulas that are not listed
+# here, ``c`` shifts x.
 _X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER = {
-    (2, 14, 5): _x_and_params_at_c_0_if_c_scales_x,
+    (2, 14, 5): lambda x, c, *params: (x * mpmath.exp(-c), params),  # c scales x by exp(c)
     (2, 14, 9): _x_and_params_at_c_0_if_c_shifts_or_stretches_x,
-    (2, 14, 11): _x_and_params_at_c_0_if_c_only_moves_root,
+    (2, 14, 11): lambda x, c, r, *params: (x, (r + c, *params)),  # c adds to the parameter r
 }
 _MPMATH_DIGITS = 60
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
@@ -220,7 +206,7 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
     formula = FormulaRegistry.formula_from_number(formula_number)
     c = sign_of_c * _ABS_C_BY_FORMULA_NUMBER.get(formula_number, _ABS_C)
     x_and_params_at_c_0_fun = _X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER.get(
-        formula_number, _x_and_params_at_c_0_if_c_shifts_x
+        formula_number, lambda x, c, *params: (x - c, params)
     )
 
     # --- act / assert -----------------
