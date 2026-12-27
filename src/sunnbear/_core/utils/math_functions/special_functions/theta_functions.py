@@ -22,9 +22,9 @@ absolute value ``s``, the module then computes the function in 1 of 2 ways:
 - **Next to a root,** each term of the 2 series is a difference between ``s`` and ``r``, and the function writes it as a
   product with the factor ``s - r``.
 - **Next to a crest or a lowest point,** the slope of ``theta_3`` nears 0, although the slopes of the single Gaussian
-  functions do not. So the function measures ``x`` and ``r`` from the crest, or both from the lowest point if both lie
-  closer to it, and adds the 2 Gaussian functions whose peaks lie at the same distance on either side of that center
-  before it computes the difference.
+  functions do not. So the function measures ``x`` and ``r`` from a center: the crest, or the lowest point if both lie
+  closer to it. Before it computes the difference, it adds the 2 Gaussian functions whose peaks lie at the same distance
+  on either side of the center.
 
 Source: the formulas of the NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/20).
 """
@@ -100,31 +100,35 @@ def jacobi_theta_3_difference(x: float, offset: float, r: float, q1: float) -> f
     # --- distance of x from its nearest crest ---
     n_periods, offset_from_crest = nearest_multiple_index_and_offset(x, DD_PI)
     if offset_from_crest.hi < 0.0:
-        crest_distance = DoubleDouble(-offset_from_crest.hi, -offset_from_crest.lo)
+        distance_from_crest = DoubleDouble(-offset_from_crest.hi, -offset_from_crest.lo)
     else:
-        crest_distance = offset_from_crest
+        distance_from_crest = offset_from_crest
     if n_periods == 0.0 and x > 0.0:
-        crest_distance_minus_r = offset
+        distance_from_crest_minus_r = offset
     else:
-        crest_distance_minus_r = dd_sub_float(crest_distance, r).hi
+        distance_from_crest_minus_r = dd_sub_float(distance_from_crest, r).hi
     # --- distances of x and r from a center -----
     # the centers are the nearest crests, or the nearest lowest points if both x and r lie closer to a lowest point
-    is_center_a_crest = min(crest_distance.hi, r) <= 0.5 * _DD_HALF_PI.hi
+    is_center_a_crest = min(distance_from_crest.hi, r) <= 0.5 * _DD_HALF_PI.hi
     if is_center_a_crest:
-        distance = crest_distance.hi
+        distance_of_x = distance_from_crest.hi
         distance_of_r = r
-        difference = crest_distance_minus_r
+        distance_of_x_minus_distance_of_r = distance_from_crest_minus_r
     else:
-        distance = dd_sub(_DD_HALF_PI, crest_distance).hi
+        distance_of_x = dd_sub(_DD_HALF_PI, distance_from_crest).hi
         distance_of_r = dd_sub_float(_DD_HALF_PI, r).hi
-        difference = -crest_distance_minus_r
+        distance_of_x_minus_distance_of_r = -distance_from_crest_minus_r
     # --- series ---------------------------------
     q = 1.0 - q1
     if q <= _HIGHEST_Q_OF_FOURIER_SERIES:
-        return _theta_3_difference_by_fourier_series(distance_of_r, difference, is_center_a_crest, q)
+        return _theta_3_difference_by_fourier_series(
+            distance_of_r, distance_of_x_minus_distance_of_r, is_center_a_crest, q
+        )
     else:
         minus_log_q = -math.log1p(-q1)
-        return _theta_3_difference_by_gaussian_sum(distance, distance_of_r, difference, is_center_a_crest, minus_log_q)
+        return _theta_3_difference_by_gaussian_sum(
+            distance_of_x, distance_of_r, distance_of_x_minus_distance_of_r, is_center_a_crest, minus_log_q
+        )
 
 
 # ==================================================================================================
@@ -164,53 +168,62 @@ def _theta_1_by_gaussian_sum(s: float, q: float) -> float:
 
 @numba.njit
 def _theta_3_difference_by_fourier_series(
-    distance_of_r: float, difference: float, is_center_a_crest: bool, q: float
+    distance_of_r: float, distance_of_x_minus_distance_of_r: float, is_center_a_crest: bool, q: float
 ) -> float:
     """Return ``theta_3(x, q) - theta_3(r, q)`` for ``q <= _HIGHEST_Q_OF_FOURIER_SERIES``, from DLMF 20.2.3.
 
     A center is a crest or a lowest point of ``theta_3``. ``distance_of_r`` is the distance of ``r`` from its center,
-    and ``difference`` is the distance of ``x`` from its own center of the same kind, minus ``distance_of_r``.
+    and ``distance_of_x`` is that of ``x`` from its own center, which is of the same kind.
 
     The difference of 2 cosines is a product of 2 sines, so for a crest as the center, the result is the sum over
-    ``k >= 1`` of ``-4*q^(k^2)*sin(k*(distance + distance_of_r))*sin(k*difference)``. For a lowest point, ``-q`` takes
-    the place of ``q``, because a shift of x by ``pi/2`` changes the sign of ``cos(2*k*x)`` for each odd ``k``.
+    ``k >= 1`` of ``-4*q^(k^2)*sin(k*(distance_of_x + distance_of_r))*sin(k*(distance_of_x - distance_of_r))``. For a
+    lowest point, ``-q`` takes the place of ``q``, because a shift of x by ``pi/2`` changes the sign of ``cos(2*k*x)``
+    for each odd ``k``.
     """
-    # this form of distance + distance_of_r keeps its relative accuracy where x and r are both close to the center
-    sum_of_distances = 2.0 * distance_of_r + difference
+    # this form of distance_of_x + distance_of_r keeps its relative accuracy where x and r are both close to the center
+    sum_of_distances = 2.0 * distance_of_r + distance_of_x_minus_distance_of_r
     if is_center_a_crest:
         signed_q = q
     else:
         signed_q = -q
     total = 0.0
     for k in range(_N_TERMS_OF_FOURIER_SERIES, 0, -1):
-        total -= 4.0 * signed_q ** (k * k) * math.sin(k * sum_of_distances) * math.sin(k * difference)
+        amplitude = 4.0 * signed_q ** (k * k)
+        total -= amplitude * math.sin(k * sum_of_distances) * math.sin(k * distance_of_x_minus_distance_of_r)
     return total
 
 
 @numba.njit
 def _theta_3_difference_by_gaussian_sum(
-    distance: float, distance_of_r: float, difference: float, is_center_a_crest: bool, minus_log_q: float
+    distance_of_x: float,
+    distance_of_r: float,
+    distance_of_x_minus_distance_of_r: float,
+    is_center_a_crest: bool,
+    minus_log_q: float,
 ) -> float:
     """Return ``theta_3(x, q) - theta_3(r, q)`` for ``q > _HIGHEST_Q_OF_FOURIER_SERIES``, as a sum of Gaussians.
 
     With ``L = -log(q)``, ``theta_3(x, q)`` is ``sqrt(pi/L)`` times the sum over all integers ``k`` of
     ``exp(-(x - k*pi)^2/L)``.
 
-    ``distance`` and ``distance_of_r`` are the distances of ``x`` and ``r`` from their centers, 2 crests or 2 lowest
-    points, and ``difference`` is ``distance - distance_of_r``. Around a center, the peaks come in pairs, 1 on either
-    side at the same distance ``p``. A pair adds ``A(d) = exp(-(p - d)^2/L) + exp(-(p + d)^2/L)`` to the sum at the
-    distance ``d`` from the center.
+    ``distance_of_x`` and ``distance_of_r`` are the distances of ``x`` and ``r`` from their centers, 2 crests or 2
+    lowest points.
+
+    Around a center, the peaks come in pairs, 1 on either side at the same distance ``p``. A pair adds
+    ``A(d) = exp(-(p - d)^2/L) + exp(-(p + d)^2/L)`` to the sum at the distance ``d`` from the center.
 
     The function sums ``A(higher) - A(lower)`` over the pairs, where ``lower`` and ``higher`` are the 2 distances in
     ascending order. As ``A(d) = 2*exp(-(p^2 + d^2)/L)*cosh(2*p*d/L)``, this difference is a rise, from the change in
-    ``cosh``, minus a fall, from the change in ``exp(-d^2/L)``. The function computes each as a product that nears 0
-    with ``higher - lower``. The fall is below 0.8 times the rise, so subtracting it loses little precision.
+    ``cosh``, minus a fall, from the change in ``exp(-d^2/L)``.
+
+    The function computes each as a product that nears 0 with ``higher - lower``. The fall is below 0.8 times the rise,
+    so subtracting it loses little precision.
     """
-    lower = min(distance, distance_of_r)
-    higher = max(distance, distance_of_r)
-    higher_minus_lower = abs(difference)
+    lower = min(distance_of_x, distance_of_r)
+    higher = max(distance_of_x, distance_of_r)
+    higher_minus_lower = abs(distance_of_x_minus_distance_of_r)
     # this form of lower + higher keeps its relative accuracy where x and r are both close to the center
-    sum_of_distances = 2.0 * distance_of_r + difference
+    sum_of_distances = 2.0 * distance_of_r + distance_of_x_minus_distance_of_r
     # this is exp(-higher^2/L)/exp(-lower^2/L) - 1, which is negative
     relative_change = math.expm1(-sum_of_distances * higher_minus_lower / minus_log_q)
     if is_center_a_crest:
@@ -235,4 +248,5 @@ def _theta_3_difference_by_gaussian_sum(
         total += term
         p += math.pi
     # pi/L would overflow for the smallest q1, so the function takes 2 square roots
-    return math.copysign(1.0, difference) * math.sqrt(math.pi) / math.sqrt(minus_log_q) * total
+    sign = math.copysign(1.0, distance_of_x_minus_distance_of_r)
+    return sign * math.sqrt(math.pi) / math.sqrt(minus_log_q) * total

@@ -14,10 +14,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_cn, jacobi_quarter_period
 
-from .helpers import HIGHEST_N_PERIODS, LOWEST_M1
-
-# This is K(1/2), the quarter period for m1 = 1/2.
-_QUARTER_PERIOD_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
+from .helpers import HIGHEST_N_PERIODS, LOWEST_M1, QUARTER_PERIOD_AT_ONE_HALF
 
 
 class JacobiEllipticFunctionCn(Formula):
@@ -61,7 +58,7 @@ class JacobiEllipticFunctionCn(Formula):
         return ((1.0 - d1) * quarter_period, (4.0 * n + 1.0 + d2) * quarter_period)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 1 root and many roots, each for waves up to a row of pulses and for pulses far apart.
+        """Return 4 recipes: 1 root or many roots, each with 2 ranges of ``m1``.
 
         - 1 root: ``n = 0``.
         - Many roots: ``n`` from 1 to 2^30.
@@ -135,7 +132,7 @@ class JacobiEllipticFunctionCn(Formula):
         # cn(K) = 0; no float64 lies on the root
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
-            x=_QUARTER_PERIOD_AT_ONE_HALF,
+            x=QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=0.0,
             atol=1e-15,
@@ -143,7 +140,7 @@ class JacobiEllipticFunctionCn(Formula):
         # cn(K/2) = sqrt(k1/(1 + k1)), with k1 = sqrt(m1)
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
-            x=0.5 * _QUARTER_PERIOD_AT_ONE_HALF,
+            x=0.5 * QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=math.sqrt(math.sqrt(0.5) / (1.0 + math.sqrt(0.5))),
             rtol=1e-14,
@@ -159,7 +156,7 @@ class JacobiEllipticFunctionCn(Formula):
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 2.0}),
         FormulaTestCase.interval_bounds(
             params={"m1": 0.5, "n": 2.0, "d1": 1.5, "d2": 0.5},
-            expected=(-0.5 * _QUARTER_PERIOD_AT_ONE_HALF, 9.5 * _QUARTER_PERIOD_AT_ONE_HALF),
+            expected=(-0.5 * QUARTER_PERIOD_AT_ONE_HALF, 9.5 * QUARTER_PERIOD_AT_ONE_HALF),
         ),
     )
 
@@ -175,7 +172,7 @@ class JacobiEllipticFunctionCnPresentation(FormulaPresentation, formula=JacobiEl
             "m1",
             latex_symbol="m_1",
             meaning="The complementary parameter $1 - m$, where $m$ is the usual parameter of the function. The closer "
-            "$1 - m$ is to 0, the narrower the pulses beside the stretches between them.",
+            "$1 - m$ is to 0, the narrower the pulses compared to the stretches between them.",
         ),
         ParamPresentation(
             "n",

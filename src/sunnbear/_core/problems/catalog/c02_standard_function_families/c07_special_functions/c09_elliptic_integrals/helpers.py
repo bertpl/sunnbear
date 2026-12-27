@@ -1,13 +1,19 @@
-"""This module holds what the formulas of the complete elliptic integrals share: how ``c`` moves their root.
+"""This module holds what the formulas of the complete elliptic integrals share: how ``c`` moves their root, and E(1/2).
 
 The functions depend on the parameter ``m``, whose domain ends at 1. ``u`` is the value of ``m`` at which the formula
 evaluates the function for a given ``x`` and ``c``, and the root at ``c = 0`` is ``1 - d``.
 """
 
+import math
+
 import numba
 
 from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import offset_from_root
+
+# This is E(1/2), the value of the complete elliptic integral of the 2nd kind at m = 1/2. The formulas' test cases use
+# it.
+E_AT_ONE_HALF = math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / (8.0 * math.sqrt(math.pi))
 
 # This is the LaTeX of u. The function `complementary_parameter_and_offset` computes its complement, 1 - u.
 POSITION_IN_DOMAIN_UP_TO_1_LATEX = (

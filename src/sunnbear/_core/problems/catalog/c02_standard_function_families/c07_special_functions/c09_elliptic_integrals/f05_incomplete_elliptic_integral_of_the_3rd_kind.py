@@ -22,9 +22,10 @@ from sunnbear._core.utils.math_functions import (
 _LOWEST_M1 = 1e-100
 _LOWEST_N1 = 1e-100
 _HIGHEST_N1 = 1e100
-# That function also returns NaN for a root, or an offset from the root, above 2^50 in magnitude. `d1`, `d2` and
-# `abs(d)` are at most `_HIGHEST_DISTANCE`, which keeps the root below 2^50. It also keeps the offset at or below 2^50
-# for every `c` that leaves the root in the interval, because the offset is then at most `d1 + d2`.
+# `incomplete_elliptic_integral_third_kind_difference` also returns NaN for a root, or an offset from the root, above
+# 2^50 in magnitude. `d1`, `d2` and `abs(d)` are at most `_HIGHEST_DISTANCE`, which keeps the root below 2^50. It also
+# keeps the offset at or below 2^50 for every `c` that leaves the root in the interval, because the offset is then at
+# most `d1 + d2`.
 _HIGHEST_DISTANCE = 2.0**49
 
 
@@ -91,8 +92,8 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         - Many steps: ``k = 1`` and ``d = 0``, with ``n1`` from 10^-12 to 10^12, and ``d2`` from 2^4 to 2^30, so that
           the interval ranges from 5 to about 3*10^8 periods.
 
-        In the first 4 recipes, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges
-        from part of a period to 5 periods.
+        In every recipe except the one with many steps, both bounds lie at a distance of 1/8 to 8 from the root, so that
+        the interval ranges from part of a period to 5 periods.
         """
         return (
             ParamSubsetGrid(

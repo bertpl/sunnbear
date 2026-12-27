@@ -37,7 +37,8 @@ def test_quarter_period_is_nan_outside_its_range(m1):
 # ==================================================================================================
 #  sn and cn
 # ==================================================================================================
-# cn falls to 2^-500 between its crests at m1 = 2^-1000, and the rounding of x costs it more digits there than sn.
+# cn falls to 2^-500 between its crests at m1 = 2^-1000, and there the rounding of x costs cn more digits than it costs
+# sn.
 @pytest.mark.parametrize("function, mpmath_name, tolerance", [(jacobi_sn, "sn", 1e-13), (jacobi_cn, "cn", 2e-13)])
 @pytest.mark.parametrize("m1", _M1_VALUES)
 @pytest.mark.parametrize("n_quarter_periods", [0, 1, 2, 3, -1, -6, 2**31])

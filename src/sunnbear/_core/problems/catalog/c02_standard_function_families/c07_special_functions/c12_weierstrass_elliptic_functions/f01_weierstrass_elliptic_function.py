@@ -33,23 +33,27 @@ from .helpers import (
     argument_moved_off_poles_note,
 )
 
-# At its lowest points, the function lies at least this far below 0. Some solvers square a function value, and the
+# At its lowest points, the formula lies at least this far below 0. Some solvers square a function value, and the
 # square of a smaller value could underflow.
-_LOWEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
+_SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
 # This is p(1), the value at the lowest point, for `Q1_OF_SQUARE_LATTICE`.
-_LOWEST_VALUE_AT_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
+_LOWEST_VALUE_OF_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
 
 
 class WeierstrassEllipticFunction(Formula):
     """`WeierstrassEllipticFunction` is ``p(u) - p(r)`` on ``[d1, 2*n + d2]``, with ``p`` the Weierstrass function.
 
     ``p(x)`` is ``1/x^2`` plus the sum of ``1/(x - w)^2 - 1/w^2`` over the points ``w`` of a lattice, except 0; the
-    module `helpers` describes the lattice. ``p`` has the period 2 and a double pole at each even number, where it rises
-    to infinity on both sides. Between 2 poles it is a valley, whose lowest point is the odd number.
+    module `helpers` describes the lattice.
+
+    ``p`` has the period 2 and a double pole at each even number, where it rises to infinity on both sides. Between 2
+    poles it is a valley, whose lowest point is the odd number.
 
     - ``q1`` is the distance of the nome to 1, between 0 and 1. For a ``q1`` close to 1, the function is close to a
-      squared cosecant. As ``q1`` nears 0, the poles get narrow, and the valleys between them wide and flat.
-    - ``n`` is the number of poles in the interval, an integer from 0 to 2^36. The interval holds ``2*n + 1`` roots.
+      squared cosecant. As ``q1`` nears 0, the poles get narrow, which means that the function falls close to its lowest
+      value at a short distance from them, and the valleys between them get wide and flat.
+    - ``n`` is the number of poles in the interval, an integer from 0 to 2^36. A tuple is valid only if the function is
+      negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the pole at 0 and the lowest point at 1. For ``d > 0``, the root lies at a
       distance ``d`` right of the pole: ``r = d``. For ``d < 0``, it lies at a distance ``-d`` left of the lowest point:
       ``r = 1 + d``.
@@ -104,9 +108,9 @@ class WeierstrassEllipticFunction(Formula):
           which is not valid.
         - Across poles: ``n`` from 1 to 2^20, with ``q1`` from 2^-20 to 1/4 and ``d`` from 2^-20 to 1.
 
-        ``d1`` goes down to 2^-30, and to 2^-20 in the last 2 recipes. Many tuples are not valid, because the lower
-        bound does not lie left of the root, or because a tiny ``q1`` makes the valley so flat that the function hardly
-        falls below 0.
+        ``d1`` goes down to 2^-30, and to 2^-20 in the recipes next to the lowest point and across poles. Many tuples
+        are not valid, because the lower bound does not lie left of the root, or because a tiny ``q1`` makes the valley
+        so flat that the formula hardly falls below 0.
         """
         return (
             ParamSubsetGrid(
@@ -190,10 +194,10 @@ class WeierstrassEllipticFunction(Formula):
         else:
             params = (q1, n, d, d1, d2)
             _, upper_bound = self.interval_bounds(*params)
-            # the lowest point at 1 stands for all, because the function has the period 2
+            # checking the lowest point at 1 is enough, because the function has the period 2
             value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
             value_at_upper_bound = self.parametrized_fun(upper_bound, 0.0, *params)
-            return value_at_upper_bound < 0.0 and value_at_lowest_point <= -_LOWEST_DEPTH
+            return value_at_upper_bound < 0.0 and value_at_lowest_point <= -_SMALLEST_DEPTH
 
     test_cases = (
         FormulaTestCase.value(
@@ -214,7 +218,7 @@ class WeierstrassEllipticFunction(Formula):
             params={"q1": Q1_OF_SQUARE_LATTICE, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0},
             x=1.0,
             c=0.0,
-            expected=-math.sqrt(2.0) * _LOWEST_VALUE_AT_SQUARE_LATTICE,
+            expected=-math.sqrt(2.0) * _LOWEST_VALUE_OF_SQUARE_LATTICE,
             rtol=1e-14,
         ),
         # c = 1/2 stretches x by the factor 1/2, so x = 2 is u = 1
@@ -222,7 +226,7 @@ class WeierstrassEllipticFunction(Formula):
             params={"q1": Q1_OF_SQUARE_LATTICE, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0},
             x=2.0,
             c=0.5,
-            expected=-math.sqrt(2.0) * _LOWEST_VALUE_AT_SQUARE_LATTICE,
+            expected=-math.sqrt(2.0) * _LOWEST_VALUE_OF_SQUARE_LATTICE,
             rtol=1e-14,
         ),
         # with a pole in the interval, c = 1/2 shifts x, so x = 3.5 is u = 3, a lowest point
@@ -230,7 +234,7 @@ class WeierstrassEllipticFunction(Formula):
             params={"q1": Q1_OF_SQUARE_LATTICE, "n": 1.0, "d": 0.5, "d1": 0.125, "d2": 1.0},
             x=3.5,
             c=0.5,
-            expected=-math.sqrt(2.0) * _LOWEST_VALUE_AT_SQUARE_LATTICE,
+            expected=-math.sqrt(2.0) * _LOWEST_VALUE_OF_SQUARE_LATTICE,
             rtol=1e-14,
         ),
         # at the poles at 2 and 0, the function is evaluated 2^-60 right of the pole, where it is close to 1/(2^-60)^2
@@ -311,7 +315,9 @@ class WeierstrassEllipticFunctionPresentation(FormulaPresentation, formula=Weier
             r"below 0, $-\param{d}$ is the distance from the root to the lowest point at 1.",
         ),
         ParamPresentation(
-            "d1", latex_symbol="d_1", meaning="The lower bound of the interval, its distance to the pole at 0."
+            "d1",
+            latex_symbol="d_1",
+            meaning="The lower bound of the interval, which is also its distance to the pole at 0.",
         ),
         ParamPresentation(
             "d2",

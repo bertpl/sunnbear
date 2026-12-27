@@ -22,7 +22,10 @@ def _cn_root(param_values: tuple[float, ...], i_root: int) -> mpmath.mpf:
 def _dn_root(param_values: tuple[float, ...], i_root: int) -> mpmath.mpf:
     """Return the root of dn minus its level with index ``i_root`` at ``c = 0``: right or left of a crest."""
     m1, _, d, _ = param_values
-    r = mpmath.mpf(d if d > 0.0 else jacobi_quarter_period(m1) + d)
+    if d > 0.0:
+        r = mpmath.mpf(d)
+    else:
+        r = mpmath.mpf(jacobi_quarter_period(m1) + d)
     if i_root % 2 == 0:
         return i_root * _quarter_period(m1) + r
     else:

@@ -19,6 +19,7 @@ from sunnbear._core.utils.math_functions import complete_elliptic_integral_third
 
 from .helpers import (
     COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
+    E_AT_ONE_HALF,
     POSITION_IN_DOMAIN_UP_TO_1_LATEX,
     complementary_parameter_and_offset,
 )
@@ -30,12 +31,13 @@ _HIGHEST_N1 = 1e100
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
 _LOWEST_D2 = 2.0**-53
-# The function of `_LOWEST_N1` also returns NaN for a `1 - u` outside that range. For every `c` that leaves the root in
-# the interval, `1 - u` lies between `d*d2/(1 - a)` and `1 - a + d`, so this limit keeps it between 10^-92 and 10^61.
+# `complete_elliptic_integral_third_kind_difference` also returns NaN for a `1 - u` outside the range from `_LOWEST_N1`
+# to `_HIGHEST_N1`. For every `c` that leaves the root in the interval, `1 - u` lies between `d*d2/(1 - a)` and
+# `1 - a + d`, so this limit keeps it between 10^-92 and 10^61.
 _LOWEST_A = -1e60
 # For n = m, Pi is E(m)/(1 - m), with E the complete elliptic integral of the 2nd kind (DLMF 19.6.2). This is
 # E(1/2)/(1/2), the value of Pi at the root for n1 = d = 1/2.
-_PI_AT_ONE_HALF = 2.0 * (math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / (8.0 * math.sqrt(math.pi)))
+_COMPLETE_INTEGRAL_AT_ONE_HALF = 2.0 * E_AT_ONE_HALF
 
 
 class CompleteEllipticIntegralOfTheThirdKind(Formula):
@@ -54,7 +56,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
     - ``n1`` is the distance from ``n`` to 1, where the function is infinite. The formula takes ``n1``, not ``n``,
       because an ``n`` extremely close to 1 would be rounded.
     - ``d`` is the distance from the root to the singularity at ``m = 1``, at ``c = 0``. For ``d > 1``, the root is
-      negative. The formula takes ``d``, not the root, for the same reason.
+      negative. The formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
     - ``d2`` is the distance from the upper bound to the singularity.
     - ``a`` is the lower bound of the interval.
 
@@ -150,7 +152,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
             params={"n1": 0.5, "d": 0.5, "d2": 0.125, "a": -2.0},
             x=0.0,
             c=0.0,
-            expected=math.pi / math.sqrt(2.0) - _PI_AT_ONE_HALF,
+            expected=math.pi / math.sqrt(2.0) - _COMPLETE_INTEGRAL_AT_ONE_HALF,
             rtol=1e-14,
         ),
         # c = 1/4 shifts x, so x = 1/4 is u = 0
@@ -158,7 +160,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
             params={"n1": 0.5, "d": 0.5, "d2": 0.125, "a": -2.0},
             x=0.25,
             c=0.25,
-            expected=math.pi / math.sqrt(2.0) - _PI_AT_ONE_HALF,
+            expected=math.pi / math.sqrt(2.0) - _COMPLETE_INTEGRAL_AT_ONE_HALF,
             rtol=1e-14,
         ),
         # c = -1/2 stretches x about 1 by the factor 1/2, so x = -1 is u = 0
@@ -166,7 +168,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
             params={"n1": 0.5, "d": 0.5, "d2": 0.125, "a": -2.0},
             x=-1.0,
             c=-0.5,
-            expected=math.pi / math.sqrt(2.0) - _PI_AT_ONE_HALF,
+            expected=math.pi / math.sqrt(2.0) - _COMPLETE_INTEGRAL_AT_ONE_HALF,
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"n1": 1e-101, "d": 0.5, "d2": 0.125, "a": 0.0}),

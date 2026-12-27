@@ -20,9 +20,9 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_N_PERIODS` keeps x below 1e12, up to which `jacobi_theta_3_difference` is verified.
 _HIGHEST_N_PERIODS = 2.0**36
-# At its lowest points, the function lies at least this far below 0. Some solvers square a function value, and the
+# At its lowest points, the formula lies at least this far below 0. Some solvers square a function value, and the
 # square of a smaller value could underflow.
-_LOWEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
+_SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
 
 
 class JacobiThetaFunction3(Formula):
@@ -36,8 +36,8 @@ class JacobiThetaFunction3(Formula):
       as a float64 cannot come closer to 1 than about 1e-16. For a ``q1`` close to 1, the function is close to a cosine.
       As ``q1`` nears 0, it becomes a row of narrow peaks, whose width is about ``sqrt(q1)``, with extremely flat
       stretches between them.
-    - ``n`` is the number of periods in the interval beyond the first one, an integer from 0 to 2^36. The interval holds
-      ``2*n + 1`` roots.
+    - ``n`` is the number of periods in the interval beyond the first one, an integer from 0 to 2^36. A tuple is valid
+      only if the function is negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the crest at 0 and the lowest point at ``pi/2``. For ``d > 0``, the root lies
       at a distance ``d`` right of the crest: ``r = d``. For ``d < 0``, it lies at a distance ``-d`` left of the lowest
       point: ``r = pi/2 + d``.
@@ -73,18 +73,18 @@ class JacobiThetaFunction3(Formula):
         return (0.0, (n + d2) * math.pi)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: 1 peak that is wide, narrow or extremely narrow, a root in a flat stretch, and many peaks.
+        """Return 5 recipes: 3 with a peak of a different width, 1 with a root in a flat stretch, and 1 with many peaks.
 
         - Wide peaks: ``q1`` from 0.2 to 0.9, with ``d`` from 2^-20 to 1/2.
         - Narrow peaks: ``q1`` from 2^-20 to 1/8, with ``d`` from 2^-10 to 1.
         - Extremely narrow peaks: ``q1`` from 2^-40 to 2^-20, with ``d`` from 2^-20 to 2^-5.
         - Next to the lowest point: ``q1`` up to 0.1, with ``d`` from -1/8 to -2^-20. The sweep over ``q1`` starts at 0,
           which is not valid.
-        - Many narrow peaks: ``n`` from 1 to 2^30, with ``q1`` from 2^-30 to 1/8, because narrower peaks far from 0 are
-          hardly wider than the spacing of the floats, and ``d`` from 2^-15 to 1.
+        - Many narrow peaks: ``n`` from 1 to 2^30, with ``q1`` from 2^-30 to 1/8 and ``d`` from 2^-15 to 1. ``q1`` goes
+          no lower, because narrower peaks far from 0 are hardly wider than the spacing of the floats.
 
         In the recipes of narrow peaks, a large ``d`` is not valid for a small ``q1``, because the root would lie so far
-        down the side of a peak that the function hardly falls below 0.
+        down the side of a peak that the formula hardly falls below 0.
         """
         return (
             ParamSubsetGrid(
@@ -96,8 +96,8 @@ class JacobiThetaFunction3(Formula):
                 ),
                 n_tuples=45,
                 summary=(
-                    "The peaks are wide, nearly those of a cosine for the smallest nomes, and the root lies between a "
-                    "crest and its flank."
+                    "The peaks are wide, nearly those of a cosine for the smallest nomes, and the root lies close to a "
+                    "crest or on its flank."
                 ),
             ),
             ParamSubsetGrid(
@@ -162,10 +162,10 @@ class JacobiThetaFunction3(Formula):
         else:
             params = (q1, n, d, d2)
             _, upper_bound = self.interval_bounds(*params)
-            # the first lowest point stands for all, because the function has the period pi
+            # checking the first lowest point is enough, because the function has the period pi
             value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)
             value_at_upper_bound = self.parametrized_fun(upper_bound, 0.0, *params)
-            return value_at_upper_bound < 0.0 and value_at_lowest_point <= -_LOWEST_DEPTH
+            return value_at_upper_bound < 0.0 and value_at_lowest_point <= -_SMALLEST_DEPTH
 
     test_cases = (
         FormulaTestCase.value(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.5}, x=0.5, c=0.0, expected=0.0),

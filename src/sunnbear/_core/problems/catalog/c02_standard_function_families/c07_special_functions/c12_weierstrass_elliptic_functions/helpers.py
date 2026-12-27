@@ -1,9 +1,10 @@
 r"""This module holds what the formulas of the Weierstrass functions share: their lattice, their poles and their limits.
 
-The functions belong to a lattice, the set of all sums of whole multiples of 2 periods. 1 period is 2, along the real
-axis. The other, along the imaginary axis, is ``-2*i*ln(q)/pi``, with ``q`` the nome, a number between 0 and 1. The
-points of the lattice are the poles of the functions ``p`` and ``zeta``, and the zeros of ``sigma``. On the real axis,
-they are the even numbers.
+The functions belong to a lattice, the set of all sums of whole multiples of 2 periods. One period is 2, along the real
+axis. The other, along the imaginary axis, is ``-2*i*ln(q)/pi``, with ``q`` the nome, a number between 0 and 1.
+
+The points of the lattice are the poles of the functions ``p`` and ``zeta``, and the zeros of ``sigma``. On the real
+axis, they are the even numbers.
 
 The formulas take ``q1 = 1 - q`` as a parameter, not ``q``, because ``q`` as a float64 cannot come closer to 1 than
 about 1e-16.
@@ -31,7 +32,7 @@ _LOWEST_DISTANCE_FROM_POLE = 2.0**-60
 # ==================================================================================================
 @numba.njit
 def argument_moved_off_poles(u: float) -> DoubleDouble:
-    """Return ``u``, or the number 2^-60 right of the nearest even number where ``u`` lies closer than that to it.
+    """Return ``u``, or the nearest even number plus 2^-60 if ``u`` lies closer than 2^-60 to that even number.
 
     The functions ``p`` and ``zeta`` have their poles at the even numbers, so they are finite at the result. No float64
     lies 2^-60 right of an even number other than 0, so the result is a double-double.
@@ -62,8 +63,8 @@ Q1_MEANING = (
 )
 LATTICE_NOTE = (
     r"The numbers $\tmp{\omega}_{j, k}$, for all integers $j$ and $k$ and with $i$ the imaginary unit, form a lattice "
-    r"in the complex plane. Its 2 periods are 2 and the imaginary number $\tmp{\omega}_{0, 1}$, which gets shorter as "
-    r"the nome $q = 1 - \param{q1}$ nears 1."
+    r"in the complex plane. Its 2 periods are 2 and the imaginary number $\tmp{\omega}_{0, 1}$, whose absolute value "
+    r"falls as the nome $q = 1 - \param{q1}$ nears 1."
 )
 
 

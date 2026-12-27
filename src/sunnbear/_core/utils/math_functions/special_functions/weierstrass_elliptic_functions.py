@@ -1,8 +1,11 @@
 """This module holds the Weierstrass functions ``p``, ``zeta`` and ``sigma`` of a rectangular lattice, on the real axis.
 
 A lattice is the set of all sums of whole multiples of 2 periods. Here the periods are 2, along the real axis, and
-``2*omega_3``, along the imaginary axis, so the lattice points on the real axis are the even numbers. The nome
-``q = exp(i*pi*omega_3)``, between 0 and 1, gives the other half-period: ``omega_3 = i*(-ln(q))/pi``. On the real axis:
+``2*omega_3``, along the imaginary axis, so the lattice points on the real axis are the even numbers.
+
+The nome ``q = exp(i*pi*omega_3)``, between 0 and 1, gives the other half-period: ``omega_3 = i*(-ln(q))/pi``.
+
+On the real axis:
 
 - ``p`` has a pole of 2nd order at each even number, and repeats with period 2. Between 2 poles, it falls to its lowest
   value at the odd number, and rises again as the mirror image of its fall.
@@ -103,21 +106,21 @@ def weierstrass_p_difference(x: DoubleDouble, offset: float, r: float, q1: float
         theta_at_r, _ = _theta_1_and_derivative(r, q)
         theta_at_s_plus_r, _ = _theta_1_and_derivative(s_plus_r, q)
         theta_at_s_minus_r, _ = _theta_1_and_derivative(s_minus_r, q)
-        theta_slope_at_0, _ = _first_and_third_derivative_at_0(q)
-        factor = 0.5 * math.pi * theta_slope_at_0
+        theta_first_derivative_at_0, _ = _theta_1_first_and_third_derivative_at_0(q)
+        factor = 0.5 * math.pi * theta_first_derivative_at_0
     else:
         rate = _hyperbolic_rate(q1)
         theta_at_s, _ = _scaled_hyperbolic_theta_1_and_derivative(s.hi, rate)
         theta_at_r, _ = _scaled_hyperbolic_theta_1_and_derivative(r, rate)
         theta_at_s_plus_r, _ = _scaled_hyperbolic_theta_1_and_derivative(s_plus_r, rate)
         theta_at_s_minus_r, _ = _scaled_hyperbolic_theta_1_and_derivative(s_minus_r, rate)
-        theta_slope_at_0, _ = _first_and_third_derivative_at_0(math.exp(-2.0 * rate))
-        # the exponential is what remains of the factors that the 4 scaled values leave out
-        factor = rate * theta_slope_at_0 * math.exp(-rate * min(s.hi, r))
+        theta_first_derivative_at_0, _ = _theta_1_first_and_third_derivative_at_0(math.exp(-2.0 * rate))
+        # the exponential comes from the factors that the 4 scaled values leave out
+        factor = rate * theta_first_derivative_at_0 * math.exp(-rate * min(s.hi, r))
     # in this order, no intermediate result overflows unless the final one does, and a factor of 0 is never multiplied
     # by an infinite one
-    ratios = -(theta_at_s_minus_r / theta_at_s) * (theta_at_s_plus_r / theta_at_r)
-    return ratios * factor / theta_at_r * factor / theta_at_s
+    product_of_ratios = -(theta_at_s_minus_r / theta_at_s) * (theta_at_s_plus_r / theta_at_r)
+    return product_of_ratios * factor / theta_at_r * factor / theta_at_s
 
 
 @numba.njit
@@ -137,15 +140,17 @@ def weierstrass_zeta(x: DoubleDouble, q1: float) -> float:
     elif q1 >= _LOWEST_Q1_OF_FOURIER_SERIES:
         q = 1.0 - q1
         theta, theta_derivative = _theta_1_and_derivative(s.hi, q)
-        first_derivative_at_0, third_derivative_at_0 = _first_and_third_derivative_at_0(q)
-        eta_1 = -(math.pi**2) / 12.0 * third_derivative_at_0 / first_derivative_at_0
+        theta_first_derivative_at_0, theta_third_derivative_at_0 = _theta_1_first_and_third_derivative_at_0(q)
+        eta_1 = -(math.pi**2) / 12.0 * theta_third_derivative_at_0 / theta_first_derivative_at_0
         return eta_1 * x.hi + 0.5 * math.pi * theta_derivative / theta
     else:
         # with the periods swapped, zeta minus its linear term rises by 2*rate over each period (DLMF 23.2.14)
         rate = _hyperbolic_rate(q1)
         theta, theta_derivative = _scaled_hyperbolic_theta_1_and_derivative(s.hi, rate)
-        first_derivative_at_0, third_derivative_at_0 = _first_and_third_derivative_at_0(math.exp(-2.0 * rate))
-        linear_term = rate * x.hi / 3.0 * third_derivative_at_0 / first_derivative_at_0
+        theta_first_derivative_at_0, theta_third_derivative_at_0 = _theta_1_first_and_third_derivative_at_0(
+            math.exp(-2.0 * rate)
+        )
+        linear_term = rate * x.hi / 3.0 * theta_third_derivative_at_0 / theta_first_derivative_at_0
         return rate * (theta_derivative / theta + 2.0 * n_periods + linear_term)
 
 
@@ -170,17 +175,19 @@ def weierstrass_sigma(x: DoubleDouble, q1: float) -> float:
     if q1 >= _LOWEST_Q1_OF_FOURIER_SERIES:
         q = 1.0 - q1
         theta, _ = _theta_1_and_derivative(s.hi, q)
-        first_derivative_at_0, third_derivative_at_0 = _first_and_third_derivative_at_0(q)
-        quotient = theta / (0.5 * math.pi * first_derivative_at_0)
-        exponent = -(math.pi**2) / 24.0 * third_derivative_at_0 / first_derivative_at_0 * x.hi * x.hi
+        theta_first_derivative_at_0, theta_third_derivative_at_0 = _theta_1_first_and_third_derivative_at_0(q)
+        quotient = theta / (0.5 * math.pi * theta_first_derivative_at_0)
+        exponent = -(math.pi**2) / 24.0 * theta_third_derivative_at_0 / theta_first_derivative_at_0 * x.hi * x.hi
     else:
         rate = _hyperbolic_rate(q1)
         theta, _ = _scaled_hyperbolic_theta_1_and_derivative(s.hi, rate)
-        first_derivative_at_0, third_derivative_at_0 = _first_and_third_derivative_at_0(math.exp(-2.0 * rate))
-        quotient = theta / (rate * first_derivative_at_0)
+        theta_first_derivative_at_0, theta_third_derivative_at_0 = _theta_1_first_and_third_derivative_at_0(
+            math.exp(-2.0 * rate)
+        )
+        quotient = theta / (rate * theta_first_derivative_at_0)
         # rate*|s| is the exponent that the scaled value leaves out; the shift by n_periods periods adds the 2nd term
         shift_term = 2.0 * n_periods * (n_periods + s.hi)
-        quadratic_term = rate * x.hi * x.hi / 6.0 * third_derivative_at_0 / first_derivative_at_0
+        quadratic_term = rate * x.hi * x.hi / 6.0 * theta_third_derivative_at_0 / theta_first_derivative_at_0
         exponent = rate * (abs(s.hi) + shift_term + quadratic_term)
 
     # --- the sign alternates between periods ----
@@ -257,7 +264,7 @@ def _scaled_hyperbolic_theta_1_and_derivative(s: float, rate: float) -> tuple[fl
 
 
 @numba.njit
-def _first_and_third_derivative_at_0(q: float) -> tuple[float, float]:
+def _theta_1_first_and_third_derivative_at_0(q: float) -> tuple[float, float]:
     """Return ``theta_1'(0)`` and ``theta_1'''(0)``, both divided by ``2*q^(1/4)``.
 
     The nome `q` must be at most ``exp(-pi)``.

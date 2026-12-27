@@ -13,7 +13,7 @@ from .mpmath_weierstrass_elliptic_functions import (
     mpmath_weierstrass_p_difference,
     mpmath_weierstrass_sigma,
     mpmath_weierstrass_zeta,
-    rate_and_n_columns,
+    rate_and_n_columns_per_side,
 )
 
 _MPMATH_DIGITS = 60
@@ -42,7 +42,7 @@ def test_references_agree_with_theta_functions(q1, x):
         slope_at_0 = mpmath.jtheta(1, 0, q, 1)
         eta_1 = -(mpmath.pi**2) / 12 * mpmath.jtheta(1, 0, q, 3) / slope_at_0
 
-        # --- act --------------------------
+        # --- act ----------------------
         p_difference = (mpmath.pi / 2) ** 2 * (
             (theta_1st / theta) ** 2 - theta_2nd / theta - (theta_r_1st / theta_r) ** 2 + theta_r_2nd / theta_r
         )
@@ -121,7 +121,7 @@ def test_zeta_agrees_with_mpmath(q1, n_periods):
     """`weierstrass_zeta` has an error of at most 3e-15 times the sum of the sizes of its terms."""
     # --- arrange / act / assert -------
     with mpmath.workdps(_MPMATH_DIGITS):
-        rate, _ = rate_and_n_columns(q1)
+        rate, _ = rate_and_n_columns_per_side(q1)
         for s in _OFFSETS_FROM_EVEN_NUMBER:
             x = two_sum(2.0 * n_periods, s)
             exact_x = mpmath.mpf(x.hi) + mpmath.mpf(x.lo)

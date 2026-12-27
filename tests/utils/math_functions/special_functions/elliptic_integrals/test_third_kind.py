@@ -16,8 +16,9 @@ _MPMATH_DIGITS = 80
 _MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES = 260
 _N_RANDOM_ARGUMENTS = 25
 
-# Each entry draws an angle phi: on a step for m1 or n1 close to 0, next to it, on a step for a large n1, next to it, at
-# a border between 2 segments of the integration range, or anywhere on a few periods.
+# Each entry draws an angle phi for 1 kind of location. The steps lie at the odd multiples of pi/2 for m1 or n1 close to
+# 0, and at the multiples of pi for a large n1. The odd multiples of pi/4 are the borders between the segments of the
+# integration range.
 _PHI_DRAWS = {
     "at pi/2": lambda rng: 0.5 * math.pi,
     "next to pi/2": lambda rng: 0.5 * math.pi + rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(-30.0, 0.0),
@@ -108,13 +109,13 @@ def test_incomplete_integral_difference_at_special_values(offset, phi, m1, n1, e
 #  Complete integral
 # ==================================================================================================
 @pytest.mark.parametrize("log2_relative_offset_low, log2_relative_offset_high", [(-50.0, -20.0), (-20.0, 1.0)])
-@pytest.mark.parametrize("n1_equals_m1_at_root", [False, True])
+@pytest.mark.parametrize("is_n1_equal_to_m1_at_root", [False, True])
 def test_complete_integral_difference_keeps_its_relative_accuracy(
-    n1_equals_m1_at_root, log2_relative_offset_low, log2_relative_offset_high
+    is_n1_equal_to_m1_at_root, log2_relative_offset_low, log2_relative_offset_high
 ):
     """The difference is within 1e-14 of mpmath's, relatively, for ``|offset/m1_at_root|`` from 2^-50 to 2."""
     # --- arrange ----------------------
-    rng = random.Random(f"{n1_equals_m1_at_root} {log2_relative_offset_low}")
+    rng = random.Random(f"{is_n1_equal_to_m1_at_root} {log2_relative_offset_low}")
 
     # --- act / assert -----------------
     for _ in range(_N_RANDOM_ARGUMENTS):
@@ -124,7 +125,7 @@ def test_complete_integral_difference_keeps_its_relative_accuracy(
         if relative_offset < 0.9:
             relative_offset *= rng.choice([-1.0, 1.0])
         # where n1, m1 and m1_at_root are nearly equal, the error of the trapezoidal rule is largest
-        if n1_equals_m1_at_root:
+        if is_n1_equal_to_m1_at_root:
             n1 = m1_at_root
         else:
             n1 = 2.0 ** rng.uniform(-60.0, 60.0)

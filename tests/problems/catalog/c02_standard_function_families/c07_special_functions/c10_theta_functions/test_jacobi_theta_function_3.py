@@ -7,6 +7,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.utils.math_functions.special_functions.mpmath_theta_functions import mpmath_jacobi_theta_3_by_gaussian_sum
 
 _FORMULA_NUMBER = (2, 7, 10, 2)
 
@@ -17,18 +18,6 @@ def _first_root(d: float) -> float:
         return d
     else:
         return 0.5 * math.pi + d
-
-
-def _mpmath_theta_3(x: float, q1: float) -> mpmath.mpf:
-    """Return ``theta_3(x, 1 - q1)`` as the sum of Gaussian functions of Jacobi's imaginary transformation.
-
-    mpmath's own ``jtheta`` takes too long for a ``q1`` close to 0. The equation is DLMF 20.7.32.
-    """
-    minus_log_q = -mpmath.log1p(-mpmath.mpf(q1))
-    nearest_peak = int(mpmath.nint(x / mpmath.pi))
-    peaks = range(nearest_peak - 6, nearest_peak + 7)
-    total = mpmath.fsum(mpmath.exp(-((x - k * mpmath.pi) ** 2) / minus_log_q) for k in peaks)
-    return mpmath.sqrt(mpmath.pi / minus_log_q) * total
 
 
 def test_formula_agrees_with_mpmath():
@@ -45,7 +34,8 @@ def test_formula_agrees_with_mpmath():
         x_values += [n * math.pi + 0.5 * r, candidate.b]
         for x in x_values:
             with mpmath.workdps(80):
-                expected = float(_mpmath_theta_3(mpmath.mpf(x), q1) - _mpmath_theta_3(mpmath.mpf(r), q1))
+                value_at_r = mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(r), q1)
+                expected = float(mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(x), q1) - value_at_r)
             assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
@@ -71,10 +61,10 @@ def test_formula_changes_sign_at_its_first_middle_and_last_roots(c):
         for i_crest, side in ((0.0, 1.0), (middle_crest, middle_side), (n, 1.0)):
             with mpmath.workdps(40):
                 root = i_crest * mpmath.pi + side * mpmath.mpf(r) + mpmath.mpf(c)
-                four_floats = 4.0 * math.ulp(float(root))
-                x_values_toward_crest = [float(root - side * distance) for distance in (four_floats, 0.5 * r)]
+                four_ulps = 4.0 * math.ulp(float(root))
+                x_values_toward_crest = [float(root - side * distance) for distance in (four_ulps, 0.5 * r)]
                 x_values_toward_lowest_point = [
-                    float(root + side * distance) for distance in (four_floats, 0.5 * (0.5 * math.pi - r))
+                    float(root + side * distance) for distance in (four_ulps, 0.5 * (0.5 * math.pi - r))
                 ]
             for x in x_values_toward_crest:
                 assert candidate.xc_fun(x, c) > 0.0, (candidate.id, i_crest, x)

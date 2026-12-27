@@ -2,8 +2,9 @@
 
 With the parameters ``m`` and ``n``, the angle ``phi``, and ``m1 = 1 - m`` and ``n1 = 1 - n``, the incomplete integral
 ``Pi(n; phi | m)`` is the integral of ``1/((1 - n*sin(t)^2)*sqrt(1 - m*sin(t)^2))`` over ``t`` from 0 to ``phi`` (DLMF
-19.2.7, which writes ``alpha^2`` for ``n`` and ``k^2`` for ``m``). The complete integral ``Pi(n | m)`` is its value at
-``phi = pi/2`` (DLMF 19.2.8).
+19.2.7, which writes ``alpha^2`` for ``n`` and ``k^2`` for ``m``).
+
+The complete integral ``Pi(n | m)`` is its value at ``phi = pi/2`` (DLMF 19.2.8).
 
 For ``m1 > 0`` and ``n1 > 0``, the integrand is positive and finite, so ``Pi(n; phi | m)`` always rises, by the same
 amount over each period ``pi`` of the integrand. It can have 2 kinds of steep steps:
@@ -53,8 +54,8 @@ from sunnbear._core.utils.math_functions.special_functions.nearest_multiple impo
 
 # The functions' accuracy is verified for m1 and n1 in this range. Within it, no product of the quadratures overflows or
 # underflows.
-_LOWEST_PARAMETER = 1e-100
-_HIGHEST_PARAMETER = 1e100
+_LOWEST_M1_OR_N1 = 1e-100
+_HIGHEST_M1_OR_N1 = 1e100
 # Up to this |phi| and |offset|, float64 holds the index of the multiple of pi/2 nearest to an angle exactly.
 _HIGHEST_ABS_ANGLE = 2.0**50
 _DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
@@ -63,7 +64,8 @@ _DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
 # of its segments, of about 1e-16, don't matter.
 _HIGHEST_ABS_T_OF_1_SEGMENT = 0.375 * math.pi
 # The singularities of the integrand lie at least pi/2 from each panel. For a panel of this width, the error of
-# Gauss-Legendre quadrature with N nodes then falls as 4.4^(-2*N), and 14 nodes leave a relative error below 1e-16.
+# Gauss-Legendre quadrature with N nodes then falls as 4.4^(-2*N), and `_GAUSS_LEGENDRE_N_NODES` nodes leave a relative
+# error below 1e-16.
 _GAUSS_LEGENDRE_HIGHEST_PANEL_WIDTH = 1.5
 _GAUSS_LEGENDRE_N_NODES = 14
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(_GAUSS_LEGENDRE_N_NODES)
@@ -71,9 +73,11 @@ _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss
 # axis. It is largest where n1, m1 and m1_at_root are equal, so that their singularities coincide. This step leaves a
 # relative error below 1e-16 there.
 _TRAPEZOIDAL_STEP = 0.22
-# The sum runs from this far below the lowest of the values of v at which the integrand's slope changes, to this far
-# above the highest. Below that range, the integrand falls as exp(3*v), so the terms left out are below 1e-16 times the
-# sum. Above it, the integrand falls as exp(-v), and a geometric series gives the sum of the terms left out.
+# The sum covers the values of v at which the integrand changes from one exponential growth rate to another, extended by
+# this margin on both sides.
+#
+# Below that range, the integrand falls as exp(3*v), so the terms left out are below 1e-16 times the sum. Above it, the
+# integrand falls as exp(-v), and a geometric series gives the sum of the terms left out.
 _TRAPEZOIDAL_MARGIN = 13.0
 
 
@@ -81,10 +85,11 @@ _TRAPEZOIDAL_MARGIN = 13.0
 def incomplete_elliptic_integral_third_kind_difference(offset: float, phi: float, m1: float, n1: float) -> float:
     """Return ``Pi(n; phi + offset | m) - Pi(n; phi | m)`` for ``m = 1 - m1`` and ``n = 1 - n1``.
 
-    The result has a relative accuracy of 1e-14, also next to ``offset = 0`` and on a steep step. The function reduces
-    ``phi`` and ``phi + offset`` to their offsets from a multiple of ``pi/2`` with an absolute error of about 1e-32
-    times the angle, so that accuracy holds as long as this error is small compared to the width of a step, which is
-    about the smallest of ``sqrt(m1)``, ``sqrt(n1)`` and ``1/sqrt(n1)``.
+    The result has a relative accuracy of 1e-14, also next to ``offset = 0`` and on a steep step.
+
+    The function reduces ``phi`` and ``phi + offset`` to their offsets from a multiple of ``pi/2`` with an absolute
+    error of about 1e-32 times the angle, so that accuracy holds as long as this error is small compared to the width of
+    a step, which is about the smallest of ``sqrt(m1)``, ``sqrt(n1)`` and ``1/sqrt(n1)``.
 
     The result is NaN for ``m1`` outside ``[1e-100, 1]``, for ``n1`` outside ``[1e-100, 1e100]``, where ``|offset|`` or
     ``|phi|`` is above ``2^50``, and where an argument is NaN.
@@ -92,8 +97,8 @@ def incomplete_elliptic_integral_third_kind_difference(offset: float, phi: float
     if not (
         abs(offset) <= _HIGHEST_ABS_ANGLE
         and abs(phi) <= _HIGHEST_ABS_ANGLE
-        and _LOWEST_PARAMETER <= m1 <= 1.0
-        and _LOWEST_PARAMETER <= n1 <= _HIGHEST_PARAMETER
+        and _LOWEST_M1_OR_N1 <= m1 <= 1.0
+        and _LOWEST_M1_OR_N1 <= n1 <= _HIGHEST_M1_OR_N1
     ):
         return math.nan
     # t_start and t_end are phi and phi + offset, measured from multiple i of pi/2
@@ -112,15 +117,17 @@ def incomplete_elliptic_integral_third_kind_difference(offset: float, phi: float
             i, t_start.hi, t_border, t_border - t_start.hi, m1, n1
         ) + _integral_around_multiple_of_half_pi(i + n_multiples, -t_border, t_end.hi, t_end.hi + t_border, m1, n1)
         # --- whole segments between them --------
-        # the integral over a whole segment depends only on whether its multiple is even or odd, and the 2 kinds take
-        # turns, so the first 2 whole segments, j = 1 and j = 2, stand for all; the 2 halves of a segment have the same
-        # integral
+        # the integral over a whole segment depends only on whether its multiple is even or odd, and the 2 kinds
+        # alternate, so the loop integrates only the first whole segment of each kind, j = 1 and j = 2; the 2 halves of
+        # a segment have the same integral
         n_whole_segments = abs(n_multiples) - 1.0
         for j in range(1, 3):
             n_segments_of_kind = (n_whole_segments + 2 - j) // 2
             if n_segments_of_kind > 0.0:
-                half_segment = _integral_around_multiple_of_half_pi(i + j * direction, 0.0, t_border, t_border, m1, n1)
-                difference += n_segments_of_kind * 2.0 * half_segment
+                integral_over_half_segment = _integral_around_multiple_of_half_pi(
+                    i + j * direction, 0.0, t_border, t_border, m1, n1
+                )
+                difference += n_segments_of_kind * 2.0 * integral_over_half_segment
         return difference
 
 
@@ -140,13 +147,14 @@ def complete_elliptic_integral_third_kind_difference(m1: float, offset: float, m
     or NaN.
     """
     if not (
-        _LOWEST_PARAMETER <= m1 <= _HIGHEST_PARAMETER
-        and _LOWEST_PARAMETER <= m1_at_root <= _HIGHEST_PARAMETER
-        and _LOWEST_PARAMETER <= n1 <= _HIGHEST_PARAMETER
+        _LOWEST_M1_OR_N1 <= m1 <= _HIGHEST_M1_OR_N1
+        and _LOWEST_M1_OR_N1 <= m1_at_root <= _HIGHEST_M1_OR_N1
+        and _LOWEST_M1_OR_N1 <= n1 <= _HIGHEST_M1_OR_N1
         and math.isfinite(offset)
     ):
         return math.nan
-    # the integrand's slope changes where s = 1/T^2 = exp(-2*v) equals 1, m1, m1_at_root or n1
+    # the integrand changes from one exponential growth rate to another where s = 1/T^2 = exp(-2*v) equals 1, m1,
+    # m1_at_root or n1
     lowest, highest = min(1.0, m1, m1_at_root, n1), max(1.0, m1, m1_at_root, n1)
     range_of_v = 2.0 * _TRAPEZOIDAL_MARGIN + 0.5 * math.log(highest / lowest)
     n_steps = math.ceil(range_of_v / _TRAPEZOIDAL_STEP)
@@ -186,23 +194,24 @@ def _integral_around_multiple_of_half_pi(
     if i % 2.0 == 0.0:
         factor = 1.0
     else:
-        # cos(t)^2 and sin(t)^2 trade places, so the integrand is that around 0 for 1/m1 and 1/n1, times a factor
+        # cos(t)^2 and sin(t)^2 are swapped here, so the integrand equals a factor times the integrand around 0 with
+        # 1/m1 and 1/n1 in place of m1 and n1
         factor = 1.0 / (n1 * math.sqrt(m1))
         m1, n1 = 1.0 / m1, 1.0 / n1
     if (t_start < 0.0) == (t_end < 0.0):
         t_near, t_far = min(abs(t_start), abs(t_end)), max(abs(t_start), abs(t_end))
-        integral = _integral_away_from_0(t_near, t_far, abs(length), m1, n1)
+        integral = _integral_over_nonnegative_angles(t_near, t_far, abs(length), m1, n1)
     else:
         # the integrand is even in t
-        integral = _integral_away_from_0(0.0, abs(t_start), abs(t_start), m1, n1)
-        integral += _integral_away_from_0(0.0, abs(t_end), abs(t_end), m1, n1)
+        integral = _integral_over_nonnegative_angles(0.0, abs(t_start), abs(t_start), m1, n1)
+        integral += _integral_over_nonnegative_angles(0.0, abs(t_end), abs(t_end), m1, n1)
     return math.copysign(factor * integral, length)
 
 
 # With this error model, numba leaves out the check of each divisor for 0, which would keep LLVM from evaluating 2 nodes
 # at once. No divisor of this function is 0.
 @numba.njit(error_model="numpy")
-def _integral_away_from_0(t_near: float, t_far: float, length: float, m1: float, n1: float) -> float:
+def _integral_over_nonnegative_angles(t_near: float, t_far: float, length: float, m1: float, n1: float) -> float:
     """Return the integral of the integrand of ``Pi`` over angles from ``t_near`` to ``t_far``.
 
     The integrand is ``1/((cos(t)^2 + n1*sin(t)^2)*sqrt(cos(t)^2 + m1*sin(t)^2))``, and ``m1`` can be above 1. The
@@ -219,13 +228,16 @@ def _integral_away_from_0(t_near: float, t_far: float, length: float, m1: float,
     cos_near, cos_far = math.cos(t_near), math.cos(t_far)
     sinh_near, sinh_far = math.sin(t_near) / (scale * cos_near), math.sin(t_far) / (scale * cos_far)
     cosh_near, cosh_far = math.sqrt(1.0 + sinh_near * sinh_near), math.sqrt(1.0 + sinh_far * sinh_far)
-    # v_far - v_near is the asinh of sinh_far*cosh_near - sinh_near*cosh_far, which equals this quotient of sums; the
-    # difference sinh_far - sinh_near follows from length without cancellation
+    # v_far - v_near is the asinh of sinh_far*cosh_near - sinh_near*cosh_far. That difference would cancel, so it is
+    # computed as sinh_far - sinh_near times a quotient of sums; sinh_far - sinh_near follows from length without
+    # cancellation
     sinh_difference = math.sin(length) / (scale * cos_near * cos_far)
     range_of_v = math.asinh(sinh_difference * ((sinh_far + sinh_near) / (sinh_far * cosh_near + sinh_near * cosh_far)))
     # --- quadrature -----------------------------
     n_panels = max(1, math.ceil(range_of_v / _GAUSS_LEGENDRE_HIGHEST_PANEL_WIDTH))
     half_width = 0.5 * range_of_v / n_panels
+    # the nodes lie at the same offsets from the start of every panel, so the exponentials of these offsets are computed
+    # only once
     exp_node_offsets = np.empty(_GAUSS_LEGENDRE_N_NODES)
     for k in range(_GAUSS_LEGENDRE_N_NODES):
         exp_node_offsets[k] = math.exp(half_width * (1.0 + _GAUSS_LEGENDRE_NODES[k]))
@@ -242,8 +254,8 @@ def _integral_away_from_0(t_near: float, t_far: float, length: float, m1: float,
             tangent = 0.5 * scale * (exp_v - exp_minus_v)
             tangent_squared = tangent * tangent
             two_cosh_v = exp_v + exp_minus_v
-            root = math.sqrt((1.0 + tangent_squared) / (1.0 + m1 * tangent_squared))
-            sum_over_panel += _GAUSS_LEGENDRE_WEIGHTS[k] * two_cosh_v * root / (1.0 + n1 * tangent_squared)
+            square_root = math.sqrt((1.0 + tangent_squared) / (1.0 + m1 * tangent_squared))
+            sum_over_panel += _GAUSS_LEGENDRE_WEIGHTS[k] * two_cosh_v * square_root / (1.0 + n1 * tangent_squared)
         total += sum_over_panel
         exp_v_of_panel *= factor_per_panel
     return 0.5 * scale * half_width * total

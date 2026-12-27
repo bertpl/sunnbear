@@ -35,8 +35,8 @@ def _first_root(d: float) -> float:
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-def _moved_off_poles(u: mpmath.mpf) -> mpmath.mpf:
-    """Return ``u``, or the number 2^-60 right of the nearest even number where ``u`` lies closer than that to it."""
+def _argument_moved_off_poles(u: mpmath.mpf) -> mpmath.mpf:
+    """Return ``u``, or the nearest even number plus 2^-60 if ``u`` lies closer than 2^-60 to that even number."""
     nearest_pole = 2 * mpmath.nint(u / 2)
     if abs(u - nearest_pole) < 2.0**-60:
         return nearest_pole + 2.0**-60
@@ -51,12 +51,12 @@ def _elliptic_function_reference(x: float, c: float, q1: float, n: float, d: flo
         u = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
     else:
         u = mpmath.mpf(x) - c
-    return mpmath_weierstrass_p_difference(_moved_off_poles(u), r, q1)
+    return mpmath_weierstrass_p_difference(_argument_moved_off_poles(u), r, q1)
 
 
 def _zeta_function_reference(x: float, c: float, _n1: float, _n2: float, q1: float, *_: float) -> mpmath.mpf:
     """Return ``zeta(x - c)``."""
-    return mpmath_weierstrass_zeta(_moved_off_poles(mpmath.mpf(x) - c), q1)
+    return mpmath_weierstrass_zeta(_argument_moved_off_poles(mpmath.mpf(x) - c), q1)
 
 
 def _sigma_function_reference(x: float, c: float, _n1: float, _n2: float, q1: float, *_: float) -> mpmath.mpf:

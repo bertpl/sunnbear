@@ -7,6 +7,8 @@ import pytest
 
 from sunnbear._core.utils.math_functions import jacobi_theta_1, jacobi_theta_3_difference
 
+from .mpmath_theta_functions import mpmath_jacobi_theta_3_by_gaussian_sum
+
 
 def _n_digits_of_cancellation(q1: float) -> float:
     """Return how many digits mpmath's series of a theta function can lose at the nome ``q = 1 - q1``."""
@@ -22,8 +24,8 @@ def _mpmath_jacobi_theta_1(x: float, q: float) -> mpmath.mpf:
 def _mpmath_jacobi_theta_3_difference(x: mpmath.mpf, r: float, q1: float) -> mpmath.mpf:
     """Return ``theta_3(x, q) - theta_3(r, q)`` for ``q = 1 - q1``, with enough digits for an x next to a root.
 
-    For a small ``q1``, mpmath's series takes too long, so the function then sums the Gaussian functions of Jacobi's
-    imaginary transformation (DLMF 20.7.32).
+    For a small ``q1``, mpmath's series takes too long, so the function then uses
+    `mpmath_jacobi_theta_3_by_gaussian_sum`.
     """
     if q1 >= 0.1:
         with mpmath.workdps(int(80 + _n_digits_of_cancellation(q1))):
@@ -31,13 +33,8 @@ def _mpmath_jacobi_theta_3_difference(x: mpmath.mpf, r: float, q1: float) -> mpm
             return mpmath.jtheta(3, x, q) - mpmath.jtheta(3, mpmath.mpf(r), q)
     else:
         with mpmath.workdps(80):
-            minus_log_q = -mpmath.log1p(-mpmath.mpf(q1))
-            nearest_peak = int(mpmath.nint(x / mpmath.pi))
-            total = mpmath.mpf(0)
-            for i in range(-6, 7):
-                total += mpmath.exp(-((x - (nearest_peak + i) * mpmath.pi) ** 2) / minus_log_q)
-                total -= mpmath.exp(-((r - i * mpmath.pi) ** 2) / minus_log_q)
-            return mpmath.sqrt(mpmath.pi / minus_log_q) * total
+            value_at_r = mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(r), q1)
+            return mpmath_jacobi_theta_3_by_gaussian_sum(x, q1) - value_at_r
 
 
 # ==================================================================================================
@@ -75,9 +72,11 @@ def test_jacobi_theta_1_is_nan_outside_its_range(x, q):
 # ==================================================================================================
 _HALF_PI = 0.5 * math.pi
 # The values of q1 lie on both sides of 1 - exp(-pi) = 0.9568, where the function switches from a Fourier series to a
-# sum of Gaussian functions. The values of r lie next to a crest, next to a lowest point, and on both sides of pi/4,
-# where the function switches from distances from a crest to distances from a lowest point. For a small q1, r is given
-# in widths of a peak, because theta_3(r) underflows far from a crest.
+# sum of Gaussian functions.
+#
+# The values of r lie next to a crest, next to a lowest point, and on both sides of pi/4, where the function switches
+# from distances from a crest to distances from a lowest point. For a small q1, r is given in widths of a peak, because
+# theta_3(r) underflows far from a crest.
 _Q1_AND_R = [
     (q1, r)
     for q1 in (0.995, 0.9569, 0.9567, 0.5, 0.1, 0.01)

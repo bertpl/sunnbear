@@ -20,7 +20,7 @@ class EllipticIntegrals(FormulaCategory):
     description = (
         r"The incomplete and the complete elliptic integrals of the 1st, the 2nd and the 3rd kind. As their parameter "
         r"$m$ approaches 1, the incomplete integrals get ever steeper steps (1st and 3rd kind) or ever flatter parts "
-        r"(2nd kind). The integrals of the 3rd kind have a further parameter $n$, which makes the steps steeper still "
-        r"as it approaches 1. As a function of $m$, the complete integral rises to infinity (1st and 3rd kind) or "
-        r"falls to 1 (2nd kind) at $m = 1$."
+        r"(2nd kind). The integrals of the 3rd kind have a further parameter $n$, which makes the steps of the "
+        r"incomplete integral steeper still as it approaches 1. As a function of $m$, the complete integral rises to "
+        r"infinity (1st and 3rd kind) or falls to 1 (2nd kind) at $m = 1$."
     )

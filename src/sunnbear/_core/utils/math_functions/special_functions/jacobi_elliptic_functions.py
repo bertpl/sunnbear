@@ -1,4 +1,4 @@
-"""This module holds the Jacobi elliptic functions ``sn`` and ``cn``, the difference of 2 values of ``dn``, and ``K``.
+"""This module holds Jacobi's ``sn`` and ``cn``, their quarter period ``K``, and the difference of 2 values of ``dn``.
 
 ``sn``, ``cn`` and ``dn`` are periodic functions whose form depends on a parameter ``m`` from 0 to 1. At ``m = 0``, they
 are a sine, a cosine and the constant 1. As ``m`` nears 1, they change as follows:
@@ -11,10 +11,12 @@ The functions take the complementary parameter ``m1 = 1 - m``, not ``m``: ``m`` 
 than about 1e-16.
 
 ``K`` is the complete elliptic integral of the 1st kind, and the quarter period of ``sn`` and ``cn``; the period of
-``dn`` is ``2*K``. At the even multiples of ``K``, ``sn`` is 0, ``cn`` is 1 or -1, and ``dn`` has its crests. At the odd
-multiples, ``sn`` is 1 or -1, ``cn`` is 0, and ``dn`` has its lowest points.
+``dn`` is ``2*K``. The multiples of ``K`` are the zeros and the extrema of the functions:
 
-All 3 functions are computed as quotients of theta functions:
+- at the even multiples, ``sn`` is 0, ``cn`` is 1 or -1, and ``dn`` has its crests;
+- at the odd multiples, ``sn`` is 1 or -1, ``cn`` is 0, and ``dn`` has its lowest points.
+
+All 3 functions are computed as quotients of theta functions, except ``sn`` for a tiny ``m1``:
 
 - ``K'`` is the quarter period of the ``sn`` whose parameter ``m`` equals ``m1``, so for ``m1 <= 1/2``, ``K' <= K``.
 - Jacobi's imaginary transformation (DLMF 22.6(iv)) writes ``sn``, ``cn`` and ``dn`` with theta functions of the nome
@@ -27,9 +29,11 @@ All 3 functions are computed as quotients of theta functions:
 
 For ``m1 < _LOWEST_M1_OF_THETA_FUNCTIONS``, `jacobi_sn` needs no theta functions: between 2 neighboring crests, ``sn``
 equals ``tanh`` of the offset from the zero between them, to float64 accuracy (DLMF 22.10.7), with a sign that
-alternates from one zero to the next. ``cn`` and ``dn`` are close to ``1/cosh`` around their crests, but halfway to the
-next multiple of ``K``, they differ from it by about ``sqrt(m1)/4``, relatively (DLMF 22.10.8 and 22.10.9). They are
-therefore computed from the theta functions for every ``m1``.
+alternates from one zero to the next.
+
+``cn`` and ``dn`` are close to ``1/cosh`` around their crests, but halfway to the next multiple of ``K``, they differ
+from it by about ``sqrt(m1)/4``, relatively (DLMF 22.10.8 and 22.10.9). They are therefore computed from the theta
+functions for every ``m1``.
 
 The addition theorem of ``dn`` (DLMF 22.8.3) writes the difference of 2 of its values as a product, so the difference
 doesn't cancel either.
@@ -100,8 +104,9 @@ def jacobi_cn(x: float, m1: float) -> float:
 
     The zeros are the odd multiples of ``K``. The offset of ``x`` from the nearest multiple of ``K`` is computed in
     double-double arithmetic, with an absolute error of about ``1e-32*x``, so that ``cn`` keeps its relative accuracy
-    next to a zero many periods away from 0. For ``m1`` below about 2^-960, the offset's error is larger, up to about
-    ``1e-25*x`` at 2^-1000.
+    next to a zero many periods away from 0.
+
+    For ``m1`` below about 2^-960, the offset's error is larger, up to about ``1e-25*x`` at 2^-1000.
 
     The result is NaN for ``m1`` outside ``(0, 1/2]``, for ``|x|`` above 2^50, and for NaN.
     """
@@ -116,8 +121,10 @@ def jacobi_dn_difference(x: float, offset: float, r: float, m1: float) -> float:
     """Return ``dn(x) - dn(r)`` for ``offset = x - r`` and the parameter ``m = 1 - m1``, with ``0 < m1 <= 1/2``.
 
     The difference is 0 where ``x - r`` or ``x + r`` is an even multiple of ``K``. It keeps its relative accuracy next
-    to all of these zeros, because it is computed as a product. The place of a zero has an absolute error of about
-    ``1e-32*(|x| + |r|)``, and a larger one for ``m1`` below about 2^-960, as in `jacobi_cn`.
+    to all of these zeros, because it is computed as a product.
+
+    The place of a zero has an absolute error of about ``1e-32*(|x| + |r|)``. For ``m1`` below about 2^-960, that error
+    is larger, up to about ``1e-25*(|x| + |r|)`` at 2^-1000.
 
     For ``0 < x <= K``, the function uses the given ``offset``, because the caller may know it more precisely than ``x``
     and ``r`` give it. Elsewhere, it takes the exact ``x - r``, which need not be a float64.
@@ -134,9 +141,9 @@ def jacobi_dn_difference(x: float, offset: float, r: float, m1: float) -> float:
         v = DoubleDouble(0.5 * offset, 0.0)
         u = two_sum(r, v.hi)
     else:
-        difference, total = two_sum(x, -r), two_sum(x, r)
-        v = DoubleDouble(0.5 * difference.hi, 0.5 * difference.lo)
-        u = DoubleDouble(0.5 * total.hi, 0.5 * total.lo)
+        x_minus_r, x_plus_r = two_sum(x, -r), two_sum(x, r)
+        v = DoubleDouble(0.5 * x_minus_r.hi, 0.5 * x_minus_r.lo)
+        u = DoubleDouble(0.5 * x_plus_r.hi, 0.5 * x_plus_r.lo)
     sn_u, cn_u, _ = _sn_cn_dn(u, m1, quarter_period, complementary_quarter_period)
     sn_v, cn_v, dn_v = _sn_cn_dn(v, m1, quarter_period, complementary_quarter_period)
     # this denominator equals the theorem's 1 - m*sn(u)^2*sn(v)^2, which cancels where both values of sn are close to 1

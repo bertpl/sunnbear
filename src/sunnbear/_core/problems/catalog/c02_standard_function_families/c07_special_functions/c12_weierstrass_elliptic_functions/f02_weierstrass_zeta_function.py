@@ -33,7 +33,7 @@ class WeierstrassZetaFunction(Formula):
     lattice that the module `helpers` describes. It has a simple pole at each even number, and between 2 poles it falls
     from infinity to minus infinity, through 1 root. ``zeta(x) - 1/x`` nears 0 as x nears 0.
 
-    From one period of length 2 to the next, the function rises by ``2*zeta(1)``, which is negative for ``q1`` below
+    From one period of length 2 to the next, the function changes by ``2*zeta(1)``, which is negative for ``q1`` below
     about 0.81. So the further a period lies from 0, the closer its root lies to 1 of its 2 poles.
 
     - ``n1`` is the number of poles in the interval, which holds ``n1 + 1`` roots.

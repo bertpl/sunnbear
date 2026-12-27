@@ -24,7 +24,8 @@ _FORMULAS = [
 ]
 # Each entry is a value of c as a fraction of d, the distance from the root to 1: c is 0, shifts x, or stretches it.
 _FRACTIONS_OF_D = [0.0, 0.25, -0.25]
-# mpmath computes the integral of the 3rd kind slowly, so 1 test evaluates only every 5th candidate of its formula.
+# mpmath computes the integral of the 3rd kind slowly, so 1 test evaluates only 1 in this many candidates of its
+# formula.
 _CANDIDATE_STEP_THIRD_KIND = 5
 
 

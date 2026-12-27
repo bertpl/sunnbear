@@ -14,8 +14,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_quarter_period, jacobi_sn
 
-# This is K(1/2), the quarter period for m1 = 1/2.
-_QUARTER_PERIOD_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
+from .helpers import QUARTER_PERIOD_AT_ONE_HALF
 
 
 class JacobiEllipticFunctionSn(Formula):
@@ -125,7 +124,7 @@ class JacobiEllipticFunctionSn(Formula):
         # sn(K) = 1, on a crest
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
-            x=_QUARTER_PERIOD_AT_ONE_HALF,
+            x=QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=1.0,
             rtol=1e-15,
@@ -133,7 +132,7 @@ class JacobiEllipticFunctionSn(Formula):
         # sn(K/2) = 1/sqrt(1 + sqrt(m1))
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
-            x=0.5 * _QUARTER_PERIOD_AT_ONE_HALF,
+            x=0.5 * QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=1.0 / math.sqrt(1.0 + math.sqrt(0.5)),
             rtol=1e-14,
@@ -148,7 +147,7 @@ class JacobiEllipticFunctionSn(Formula):
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 2.0}),
         FormulaTestCase.interval_bounds(
             params={"m1": 0.5, "n": 2.0, "d1": 1.0, "d2": 0.5},
-            expected=(-_QUARTER_PERIOD_AT_ONE_HALF, 8.5 * _QUARTER_PERIOD_AT_ONE_HALF),
+            expected=(-QUARTER_PERIOD_AT_ONE_HALF, 8.5 * QUARTER_PERIOD_AT_ONE_HALF),
         ),
     )
 

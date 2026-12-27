@@ -38,18 +38,19 @@ class WeierstrassSigmaFunction(Formula):
 
     ``sigma`` has no poles, and its zeros on the real axis are the even numbers. Between them lie waves, alternately up
     and down, whose height follows the factor ``exp(zeta(1)*x^2/2)``: ``sigma`` equals this factor times a function that
-    only changes its sign from one period of length 2 to the next.
+    repeats from one period of length 2 to the next with the opposite sign.
 
-    - ``n1`` is half the number of further roots in the interval, which holds ``2*n1 + 1`` roots.
-    - ``n2`` is the number of roots between 0 and the first root of the interval, 0 included. Further from 0,
-      neighboring waves differ more in height.
+    - ``n1`` is half the number of roots in the interval besides the first one, so the interval holds ``2*n1 + 1``
+      roots.
+    - ``n2`` is the number of the roots 0, 2, 4, ... that lie left of the interval's first root, ``2*n2``. Further from
+      0, neighboring waves differ more in height.
     - ``q1`` is the distance of the nome to 1, between 0 and 1. The waves grow with the distance from 0 for a ``q1``
       above about 0.81, where ``zeta(1)`` is positive, and shrink below it.
     - ``d1`` is the distance from the first root to the lower bound, and ``d2`` is the distance from the last root to
       the upper bound. Both are below 2, so that no further root lies in the interval.
 
-    A tuple is valid only when the exponent ``zeta(1)*x^2/2`` stays between -300 and 300 on the interval, and the
-    interval ends at most 2^36 periods from 0.
+    A tuple is valid only when the exponent ``zeta(1)*x^2/2`` stays between -300 and 300 on the interval, so that a
+    solver can divide 2 function values without overflow, and the interval ends at most 2^36 periods from 0.
 
     ``c`` shifts x, so every root moves by ``c``. The formula passes ``x - c`` to `weierstrass_sigma` without rounding
     it, so that the function keeps its relative accuracy next to every root.
@@ -82,8 +83,8 @@ class WeierstrassSigmaFunction(Formula):
         - A root further out: ``n1 = 0``, with ``n2`` from 1 to 12 and ``q1`` from 0.4 to 0.95.
         - Several roots: ``n1`` from 1 to 6, with ``n2`` from 0 to 8 and ``q1`` from 0.5 to 0.95.
 
-        In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4. In the last 3 recipes, many tuples are not valid, because
-        the height of the waves spans too many orders of magnitude.
+        In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4. In every recipe except the one with wide waves around the
+        root at 0, many tuples are not valid, because the height of the waves spans too many orders of magnitude.
         """
         return (
             ParamSubsetGrid(
@@ -239,7 +240,7 @@ class WeierstrassSigmaFunctionPresentation(FormulaPresentation, formula=Weierstr
     summary = (
         r"The Weierstrass sigma function, whose logarithmic derivative is the Weierstrass zeta function $\fn{\zeta}$. "
         "It has no poles, and its roots lie at equal distances. Between them lie waves, alternately up and down, which "
-        "grow or shrink with the distance from 0 like a bell curve or its reciprocal."
+        "shrink with the distance from 0 like a bell curve, or grow like its reciprocal."
     )
     notes = (
         LATTICE_NOTE,
@@ -247,8 +248,8 @@ class WeierstrassSigmaFunctionPresentation(FormulaPresentation, formula=Weierstr
         r"$\fn{\zeta}(\x) - \frac{1}{\x}$ nears 0 and $\frac{\fn{\sigma}(\x)}{\x}$ nears 1 as $\x$ nears 0, which "
         r"fixes both constants of integration.",
         r"The height of the waves follows the factor $e^{\fn{\zeta}(1) \x^2 / 2}$, because $\fn{\sigma}$ is this "
-        r"factor times a function that only changes its sign from one period to the next. $\fn{\zeta}(1)$ is positive "
-        r"for a $\param{q1}$ above about 0.81, and negative below it.",
+        r"factor times a function that repeats from one period to the next with the opposite sign. $\fn{\zeta}(1)$ is "
+        r"positive for a $\param{q1}$ above about 0.81, and negative below it.",
         every_root_moves_by_c_note(),
         r"The formula computes $\x - \c$ without rounding it, so that $f$ keeps full precision next to every root.",
     )

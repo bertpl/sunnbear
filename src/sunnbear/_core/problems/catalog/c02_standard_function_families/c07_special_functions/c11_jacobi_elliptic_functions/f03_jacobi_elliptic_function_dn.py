@@ -2,8 +2,6 @@
 
 import math
 
-import numba
-
 from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
@@ -16,10 +14,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_dn_difference, jacobi_quarter_period, offset_from_root
 
-from .helpers import HIGHEST_N_PERIODS, LOWEST_M1
-
-# This is K(1/2), half the period of dn for m1 = 1/2.
-_HALF_PERIOD_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
+from .helpers import HIGHEST_N_PERIODS, LOWEST_M1, QUARTER_PERIOD_AT_ONE_HALF
 
 
 class JacobiEllipticFunctionDn(Formula):
@@ -61,7 +56,10 @@ class JacobiEllipticFunctionDn(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d2: float) -> float:
         """Evaluate ``dn(x - c) - dn(r)``."""
-        r = _first_root(m1, d)
+        if d > 0.0:
+            r = d
+        else:
+            r = jacobi_quarter_period(m1) + d
         return jacobi_dn_difference(x - c, offset_from_root(x, c, r), r, m1)
 
     def interval_bounds(self, m1: float, n: float, d: float, d2: float) -> tuple[float, float]:
@@ -130,8 +128,8 @@ class JacobiEllipticFunctionDn(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The interval holds many pulses, and the level cuts all but the first of them twice, from close to "
-                    "their crests to far down their tails."
+                    "The interval holds many pulses, and each of them except the first crosses the level twice. The "
+                    "roots lie from close to the crests to far down the tails."
                 ),
             ),
         )
@@ -139,7 +137,7 @@ class JacobiEllipticFunctionDn(Formula):
     def is_param_tuple_valid(self, m1: float, n: float, d: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
         is_n_valid = 0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)
-        is_first_root_valid = 0.0 < _first_root(m1, d) < jacobi_quarter_period(m1)
+        is_first_root_valid = 0.0 < abs(d) < jacobi_quarter_period(m1)
         if not (LOWEST_M1 <= m1 <= 0.5 and is_n_valid and 0.0 < d2 < 1.0 and is_first_root_valid):
             return False
         else:
@@ -153,15 +151,15 @@ class JacobiEllipticFunctionDn(Formula):
         FormulaTestCase.value(params={"m1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.5}, x=0.75, c=0.25, expected=0.0),
         # dn(0) = 1, dn(K/2) = m1^(1/4) and dn(K) = m1^(1/2)
         FormulaTestCase.value(
-            params={"m1": 0.5, "n": 0.0, "d": 0.5 * _HALF_PERIOD_AT_ONE_HALF, "d2": 0.5},
+            params={"m1": 0.5, "n": 0.0, "d": 0.5 * QUARTER_PERIOD_AT_ONE_HALF, "d2": 0.5},
             x=0.0,
             c=0.0,
             expected=1.0 - 0.5**0.25,
             rtol=1e-14,
         ),
         FormulaTestCase.value(
-            params={"m1": 0.5, "n": 0.0, "d": -0.5 * _HALF_PERIOD_AT_ONE_HALF, "d2": 0.5},
-            x=_HALF_PERIOD_AT_ONE_HALF,
+            params={"m1": 0.5, "n": 0.0, "d": -0.5 * QUARTER_PERIOD_AT_ONE_HALF, "d2": 0.5},
+            x=QUARTER_PERIOD_AT_ONE_HALF,
             c=0.0,
             expected=0.5**0.5 - 0.5**0.25,
             rtol=1e-14,
@@ -180,24 +178,9 @@ class JacobiEllipticFunctionDn(Formula):
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 1.0, "d2": 0.125}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 1.0, "d2": 0.875}),
         FormulaTestCase.interval_bounds(
-            params={"m1": 0.5, "n": 2.0, "d": 0.5, "d2": 0.25}, expected=(0.0, 4.5 * _HALF_PERIOD_AT_ONE_HALF)
+            params={"m1": 0.5, "n": 2.0, "d": 0.5, "d2": 0.25}, expected=(0.0, 4.5 * QUARTER_PERIOD_AT_ONE_HALF)
         ),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-@numba.njit
-def _first_root(m1: float, d: float) -> float:
-    """Return the first root ``r`` at ``c = 0``: ``d`` for ``d > 0``, and ``K + d`` otherwise.
-
-    The function is not a method of the formula, because numba cannot compile methods.
-    """
-    if d > 0.0:
-        return d
-    else:
-        return jacobi_quarter_period(m1) + d
 
 
 # ==================================================================================================

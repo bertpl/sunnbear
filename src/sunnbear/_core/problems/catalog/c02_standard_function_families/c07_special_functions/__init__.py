@@ -17,9 +17,8 @@ The most common form is ``F(x - c) - F(r)``, with ``F`` the special function at 
 - the interval holds, ends at or lies next to a zero, an extremum, a steep step or a flat point of ``F``, lies next to a
   singularity such as a pole, or lies where ``F`` approaches a limit or grows exponentially; the formula's parameters
   place the interval there;
-- ``c`` shifts x, so the root lies at ``x = r + c``; in the formulas of the 3rd Jacobi theta function, the Jacobi
-  elliptic function dn and the Weierstrass elliptic function, which are periodic, the interval can hold further
-  roots, where ``F`` has the value ``F(r)`` again;
+- ``c`` shifts x, so the root lies at ``x = r + c``; if ``F`` is periodic, the interval can hold further roots, where
+  ``F`` has the value ``F(r)`` again;
 - the formula computes ``offset = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps
   ``offset`` nonzero on every float of x next to the root, and computes ``F(r + offset) - F(r)``; where the root is a
   zero of ``F`` that a table holds as a float64, ``F(r)`` is 0, and the formula computes ``F(r + offset)`` alone, as the
