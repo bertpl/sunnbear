@@ -3,6 +3,7 @@ their roots."""
 
 import itertools
 import math
+from collections.abc import Callable
 
 import mpmath
 import pytest
@@ -124,14 +125,17 @@ def test_rational_chebyshev_function_changes_sign_n_times():
 
 
 # ==================================================================================================
-#  Serpentine curve
+#  Serpentine curve and Runge's function
 # ==================================================================================================
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
-def test_serpentine_curve_changes_sign_next_to_its_root(c):
-    """On each side of its root, at a distance of ``2^-44`` times the interval's width, every candidate of
-    `SerpentineCurve` is nonzero, with the same sign as at the bound on that side."""
+@pytest.mark.parametrize(
+    "formula_number", [pytest.param((2, 2, 3), id="serpentine_curve"), pytest.param((2, 2, 4), id="runges_function")]
+)
+def test_curve_minus_its_value_at_the_root_changes_sign_next_to_the_root(formula_number, c):
+    """On each side of its root, at a distance of ``2^-44`` times the interval's width, every candidate is nonzero, with
+    the same sign as at the bound on that side."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 2, 3))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
@@ -144,11 +148,20 @@ def test_serpentine_curve_changes_sign_next_to_its_root(c):
 
 
 @pytest.mark.parametrize("c", [0.0, 0.01])
-def test_serpentine_curve_agrees_with_mpmath(c):
-    """`SerpentineCurve` is within a relative 1e-13 of the difference of 2 values of the curve in mpmath, also at
-    ``10^-9`` from the root."""
+@pytest.mark.parametrize(
+    "formula_number, curve",
+    [
+        pytest.param((2, 2, 3), lambda x: x / (1 + x**2), id="serpentine_curve"),
+        pytest.param((2, 2, 4), lambda x: 1 / (1 + 25 * x**2), id="runges_function"),
+    ],
+)
+def test_curve_minus_its_value_at_the_root_agrees_with_mpmath(
+    formula_number, curve: Callable[[mpmath.mpf], mpmath.mpf], c
+):
+    """The formula is within a relative 1e-13 of the difference of 2 values of the curve in mpmath, also at ``10^-9``
+    from the root."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 2, 3))
+    formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
@@ -156,8 +169,7 @@ def test_serpentine_curve_agrees_with_mpmath(c):
         root = r + c
         for x in (a, 0.5 * (a + root), root - 1e-9, root + 1e-9, 0.5 * (root + b), b):
             with mpmath.workdps(MPMATH_DIGITS):
-                t, r_exact = mpmath.mpf(x) - mpmath.mpf(c), mpmath.mpf(r)
-                expected = float(t / (1 + t**2) - r_exact / (1 + r_exact**2))
+                expected = float(curve(mpmath.mpf(x) - mpmath.mpf(c)) - curve(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=0.0), (candidate.id, x)
 
 
@@ -176,3 +188,23 @@ def test_serpentine_curve_param_conditions_leave_1_root_in_the_interval():
         signs_right = {math.copysign(1.0, f(r + share * d2, 0.0)) for share in shares}
         has_sign_change_only_at_root = len(signs_left) == len(signs_right) == 1 and signs_left != signs_right
         assert formula.is_param_tuple_valid(r, d1, d2) == has_sign_change_only_at_root, (r, d1, d2)
+
+
+# ==================================================================================================
+#  Hyperbola
+# ==================================================================================================
+@pytest.mark.parametrize("c", [0.0, 0.01, -0.5])
+def test_hyperbola_agrees_with_mpmath(c):
+    """`Hyperbola` is within a few ulps of its expression in mpmath, at both bounds, next to the root and next to the
+    pole."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 2, 5))
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        d, b = candidate.id.param_values
+        for x in (-1.0, -1.0 + 2.0**-40, 0.5 * (c - 1.0), c - 1e-9, c, c + 1e-9, 0.5 * b, b):
+            with mpmath.workdps(MPMATH_DIGITS):
+                w = 1 / (1 + mpmath.mpf(d))
+                expected = float((mpmath.mpf(x) - mpmath.mpf(c)) / (1 + w * mpmath.mpf(x)))
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-15, abs=0.0), (candidate.id, x)

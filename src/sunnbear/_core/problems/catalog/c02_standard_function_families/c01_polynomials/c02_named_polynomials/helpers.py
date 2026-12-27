@@ -41,17 +41,19 @@ GEGENBAUER_JACOBI_DEGREE_AXIS = ParamAxis(
 # absolute value between 2 neighboring roots, at ``c = 0``.
 #
 # A formula whose values grow quickly as the degree rises sweeps every degree from 1 up to the highest degree whose
-# range of values is at most ``10^VALUE_RANGE_EXPONENT_LIMIT``, so that the category's ranges of values stay modest;
-# formulas of other categories cover extreme ranges of values. `SecondWilkinsonPolynomial` is the exception.
+# range of values is at most ``10^VALUE_RANGE_EXPONENT_LIMIT``, so that its ranges of values stay modest; other formulas
+# cover extreme ranges of values.
+#
+# The docstring of this package names the formulas whose recipes go beyond that limit.
 #
 # A shift by ``c`` changes the values at the bounds, so at the ends of the calibrated range of ``c`` the range of values
 # can exceed the limit.
 VALUE_RANGE_EXPONENT_LIMIT = 20
 
 
-# Degree 1 gives a straight line for every formula of the category. Candidate validation rejects straight lines, for the
-# reason that `check4_linearity` gives, so `is_valid_degree` rejects degree 1, which the recipes still generate, and
-# each formula's presentation says why.
+# Degree 1 gives a straight line for every formula of the category whose ``n`` is the degree. Candidate validation
+# rejects straight lines, for the reason that `check4_linearity` gives, so `is_valid_degree` rejects degree 1, which
+# some recipes still generate, and the presentation of each of these formulas says why.
 DEGREE_1_NOTE = r"Degree $\param{n} = 1$ is left out, because the function is then a straight line."
 
 

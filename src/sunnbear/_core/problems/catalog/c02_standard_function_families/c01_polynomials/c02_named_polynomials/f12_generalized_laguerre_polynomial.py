@@ -1,0 +1,181 @@
+"""This formula is the generalized Laguerre polynomial with ``x`` shifted by ``c``, divided by its value at 0."""
+
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamRounding,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import offset_from_root
+
+from .helpers import is_valid_degree
+
+
+class GeneralizedLaguerrePolynomial(Formula):
+    """`GeneralizedLaguerrePolynomial` is ``L_n^(alpha)(x - c)/L_n^(alpha)(0)`` on ``[0, reach*(4*n + 2*alpha + 2)]``.
+
+    ``L_n^(alpha)`` is the generalized Laguerre polynomial, which is also called the associated Laguerre polynomial. Its
+    ``n`` roots are positive and lie below ``4*n + 2*alpha + 2``. The last of the waves between them is the highest one,
+    and beyond the last root the function grows like ``x^n``.
+
+    - ``n`` is the degree, an odd integer of at least 3. It is also the number of roots.
+    - ``alpha`` is the polynomial's 2nd parameter, above -1. The larger it is, the further right the roots lie, and the
+      lower the waves between them. At ``alpha = -1``, the lowest root would lie at 0.
+    - ``reach`` is the upper bound, as a multiple of ``4*n + 2*alpha + 2``. It is at least 1, so that the interval holds
+      every root.
+
+    For an odd ``n``, the function is 1 at the lower bound and negative at the upper bound. For an even ``n``, the
+    function has the same sign at both bounds, so an even ``n`` is not valid.
+
+    The polynomial is divided by its value at 0, which is the binomial coefficient of ``n + alpha`` over ``n``. For a
+    large ``alpha``, this value can exceed 10^150, which is too large for a solver that squares f.
+
+    ``c`` shifts x, so every root moves by ``c``.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §18.3, for the definition. https://dlmf.nist.gov/18.3
+        - NIST Digital Library of Mathematical Functions, §18.6(i), for the value at 0. https://dlmf.nist.gov/18.6
+        - NIST Digital Library of Mathematical Functions, §18.9(i), for the recurrence. https://dlmf.nist.gov/18.9
+        - NIST Digital Library of Mathematical Functions, §18.16(iv), for the zeros. https://dlmf.nist.gov/18.16
+    """
+
+    number = (2, 1, 2, 12)
+    name = "Generalized Laguerre polynomial"
+    stable_id = "r5dweoce"
+    param_names = ("n", "alpha", "reach")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, n: float, alpha: float, reach: float) -> float:
+        """Evaluate ``R_n(u)`` at ``u = x - c``, with ``R_k(u) = L_k^(alpha)(u)/L_k^(alpha)(0)``.
+
+        The recurrence is ``(k + 1 + alpha)*R_(k+1)(u) = (2*k + 1 + alpha - u)*R_k(u) - k*R_(k-1)(u)``, which follows
+        from the recurrence of ``L_k^(alpha)`` and its value at 0. It takes ``n`` steps.
+        """
+        # For a large alpha, the roots lie close to alpha, where u - alpha is much smaller than u. The recurrence needs
+        # only u - alpha, which is computed with full precision.
+        u_minus_alpha = offset_from_root(x, c, alpha)
+        r_previous = 0.0
+        r = 1.0
+        for k in range(int(n)):
+            r_previous, r = r, ((2 * k + 1 - u_minus_alpha) * r - k * r_previous) / (k + 1 + alpha)
+        return r
+
+    def interval_bounds(self, n: float, alpha: float, reach: float) -> tuple[float, float]:
+        """Return the interval ``[0, reach*(4*n + 2*alpha + 2)]``."""
+        return (0.0, reach * (4.0 * n + 2.0 * alpha + 2.0))
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 3 recipes: a small ``alpha``, a large ``alpha``, and intervals that reach far beyond the roots.
+
+        - A small ``alpha``: ``n`` from 3 to 45 and ``alpha`` from -0.9 to 5, at ``reach = 1``.
+        - A large ``alpha``: the same degrees, with ``alpha`` from 2^4 to 2^20, at ``reach = 1``.
+        - Far beyond the roots: ``n`` from 3 to 17, ``alpha`` from -0.9 to 10 and ``reach`` from 2 to 2^20.
+        """
+        n_up_to_45_axis = ParamAxis("n", 1.5, 5.5, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
+        unit_reach_axis = ParamAxis("reach", 1.0, 1.0, 1.0)
+        return (
+            ParamSubsetGrid(
+                axes=(n_up_to_45_axis, ParamAxis("alpha", -0.9, 5.0, 0.1), unit_reach_axis),
+                n_tuples=100,
+                summary=(
+                    "The lowest roots lie close to 0, and the roots lie further apart to the right. Test problems with "
+                    "more roots are harder."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(n_up_to_45_axis, ParamAxis("alpha", 4.0, 20.0, 0.25, ParamNotation.POW2), unit_reach_axis),
+                n_tuples=120,
+                summary=(
+                    "The roots lie away from 0, up to extremely far from it. Far from 0, they lie close together "
+                    "compared with the width of the interval. The further out the roots, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 1.5, 4.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
+                    ParamAxis("alpha", -0.9, 10.0, 0.1),
+                    ParamAxis("reach", 1.0, 20.0, 0.25, ParamNotation.POW2),
+                ),
+                n_tuples=150,
+                summary=(
+                    r"The interval reaches beyond all roots, up to extremely far, where the function grows like a "
+                    r"power of $\x$. The further it reaches, the harder the test problems."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, n: float, alpha: float, reach: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        return is_valid_degree(n) and n % 2.0 == 1.0 and alpha > -1.0 and reach >= 1.0
+
+    test_cases = (
+        # L_3^(1)(u) = 4 - 6*u + 2*u^2 - u^3/6, and its value at 0 is 4
+        FormulaTestCase.value(params={"n": 3.0, "alpha": 1.0, "reach": 1.0}, x=0.0, c=0.0, expected=1.0),
+        FormulaTestCase.value(params={"n": 3.0, "alpha": 1.0, "reach": 1.0}, x=2.0, c=0.0, expected=-1.0 / 3.0),
+        FormulaTestCase.value(params={"n": 3.0, "alpha": 1.0, "reach": 1.0}, x=6.0, c=0.0, expected=1.0),
+        FormulaTestCase.value(params={"n": 3.0, "alpha": 1.0, "reach": 1.0}, x=16.0, c=0.0, expected=-197.0 / 3.0),
+        # c shifts x to u = 2
+        FormulaTestCase.value(params={"n": 3.0, "alpha": 1.0, "reach": 1.0}, x=2.5, c=0.5, expected=-1.0 / 3.0),
+        FormulaTestCase.invalid(params={"n": 3.5, "alpha": 1.0, "reach": 1.0}),  # degree that is not an integer
+        FormulaTestCase.invalid(params={"n": 4.0, "alpha": 1.0, "reach": 1.0}),  # even degree
+        FormulaTestCase.invalid(params={"n": 1.0, "alpha": 1.0, "reach": 1.0}),  # degree 1, a straight line
+        FormulaTestCase.invalid(params={"n": 3.0, "alpha": -1.0, "reach": 1.0}),  # the lowest root at 0
+        FormulaTestCase.invalid(params={"n": 3.0, "alpha": 1.0, "reach": 0.5}),
+        FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": 1.0, "reach": 2.0}, expected=(0.0, 32.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class GeneralizedLaguerrePolynomialPresentation(FormulaPresentation, formula=GeneralizedLaguerrePolynomial):
+    """This class declares what a reader sees of `GeneralizedLaguerrePolynomial`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "n", latex_symbol="n", meaning="The degree, an odd number, which is also the number of roots."
+        ),
+        ParamPresentation(
+            "alpha",
+            latex_symbol=r"\alpha",
+            meaning=(
+                "The polynomial's 2nd parameter. The larger it is, the further right the roots lie, and the lower the "
+                "waves between them."
+            ),
+        ),
+        ParamPresentation(
+            "reach",
+            latex_symbol="R",
+            meaning=(
+                r"The upper bound of the interval, as a multiple of $4 \param{n} + 2 \param{alpha} + 2$. Every root "
+                "lies below that value."
+            ),
+        ),
+    )
+    expression = r"\frac{L_{\param{n}}^{(\param{alpha})}(\x - \c)}{L_{\param{n}}^{(\param{alpha})}(0)}"
+    interval = r"[0, \param{reach} (4 \param{n} + 2 \param{alpha} + 2)]"
+    summary = (
+        "The generalized Laguerre polynomial, which describes the radial part of the hydrogen atom's orbitals. Its "
+        r"roots lie on waves of different heights, and beyond the last root the function grows like a power of $\x$."
+    )
+    notes = (
+        r"The function is divided by $L_{\param{n}}^{(\param{alpha})}(0) = \binom{\param{n} + \param{alpha}}"
+        r"{\param{n}}$. For a large $\param{alpha}$, this value can exceed $10^{150}$, which is too large for a solver "
+        "that squares the function's values.",
+        every_root_moves_by_c_note(),
+        r"$f$ is computed from $\x - \c - \param{alpha}$, the offset of $\x$ from $\param{alpha} + \c$. That offset is "
+        r"computed from the exact sum of $\param{alpha}$ and $\c$. For a large $\param{alpha}$, the offset is much "
+        r"smaller than $\x$ next to the roots, so $f$ keeps its precision there.",
+    )
+    param_conditions = (
+        r"$\param{n}$ is an odd integer of at least 3: for an even $\param{n}$, $f$ has the same sign at both bounds, "
+        r"and for $\param{n} = 1$ it is a straight line",
+        r"$\param{alpha} > -1$, so that every root lies above 0",
+        r"$\param{reach} \ge 1$, so that the interval holds every root",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -1,6 +1,4 @@
-"""The named polynomial formulas agree with mpmath, and the interval of a polynomial of even degree
-leaves out exactly its lowest zero.
-"""
+"""The named polynomial formulas agree with mpmath, and their intervals hold the documented zeros."""
 
 import itertools
 import math
@@ -24,6 +22,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomi
     helpers as named_polynomial_helpers,
 )
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
 # The reference functions compute with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -86,6 +85,39 @@ def _bernoulli(x: float, c: float, n: float, a: float, b: float) -> float:
     """Return mpmath's ``B_n(x - c)``."""
     with mpmath.workdps(MPMATH_DIGITS):
         return float(mpmath.bernpoly(int(n), mpmath.mpf(x) - mpmath.mpf(c)))
+
+
+def _associated_legendre(x: float, c: float, n: float, m: float, d1: float, d2: float) -> float:
+    """Return ``N*P_l^m((x - c)/(1 + abs(c)))``, as mpmath's Gegenbauer polynomial times a power and a constant.
+
+    The ``m``-th derivative of ``P_l`` is ``1*3*5*...*(2*m - 1)`` times the Gegenbauer polynomial of degree
+    ``n = l - m`` with the parameter ``m + 1/2``.
+
+    The function is odd for an odd ``n``, so the Gegenbauer polynomial is computed at ``abs(u)``. For a negative ``u``
+    and a high degree, the terms of its series would cancel too strongly.
+    """
+    order, degree = int(m), int(m + n)
+    with mpmath.workdps(MPMATH_DIGITS):
+        u = (mpmath.mpf(x) - mpmath.mpf(c)) / (1 + abs(mpmath.mpf(c)))
+        factorial_ratio = mpmath.factorial(degree - order) / mpmath.factorial(degree + order)
+        factor = mpmath.sqrt((2 * degree + 1) * factorial_ratio / 2) * mpmath.fac2(2 * order - 1)
+        gegenbauer = mpmath.gegenbauer(int(n), order + mpmath.mpf(0.5), abs(u), zeroprec=ZEROPREC_BITS)
+        return float(mpmath.sign(u) * factor * (1 - u**2) ** (mpmath.mpf(order) / 2) * gegenbauer)
+
+
+def _generalized_laguerre(x: float, c: float, n: float, alpha: float, reach: float) -> float:
+    """Return mpmath's ``L_n^(alpha)(x - c)``, divided by its value at 0, the binomial coefficient of ``n + alpha`` over
+    ``n``."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        value_at_argument = mpmath.laguerre(int(n), alpha, mpmath.mpf(x) - mpmath.mpf(c), zeroprec=ZEROPREC_BITS)
+        return float(value_at_argument / mpmath.binomial(mpmath.mpf(n) + mpmath.mpf(alpha), int(n)))
+
+
+def _euler(x: float, c: float, n: float, a: float, b: float) -> float:
+    """Return mpmath's ``E_n(x - c)``, times ``pi^(n + 1)/(4*n!)``."""
+    with mpmath.workdps(MPMATH_DIGITS):
+        factor = mpmath.pi ** (int(n) + 1) / (4 * mpmath.factorial(int(n)))
+        return float(mpmath.eulerpoly(int(n), mpmath.mpf(x) - mpmath.mpf(c)) * factor)
 
 
 def _wilkinson(x: float, c: float, n: float) -> float:
@@ -154,11 +186,17 @@ NAMED_POLYNOMIAL_FORMULAS = [
     pytest.param((2, 1, 2, 8), _bernoulli, _bernoulli_amplitude, id="bernoulli"),
     pytest.param((2, 1, 2, 9), _wilkinson, lambda *params: 0.0, id="wilkinson"),
     pytest.param((2, 1, 2, 10), _second_wilkinson, lambda *params: 0.0, id="second_wilkinson"),
+    pytest.param((2, 1, 2, 11), _associated_legendre, lambda *params: 1.0, id="associated_legendre"),
+    pytest.param((2, 1, 2, 12), _generalized_laguerre, lambda *params: 1.0, id="generalized_laguerre"),
+    pytest.param((2, 1, 2, 13), _euler, lambda *params: 1.0, id="euler"),
 ]
+
+# The interval of these formulas does not follow the rule that an even degree leaves out the lowest zero.
+FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES = {(2, 1, 2, 8), (2, 1, 2, 11), (2, 1, 2, 12), (2, 1, 2, 13)}
 
 # `test_every_formula_agrees_with_its_reference` compares a formula with its reference at those of these degrees
 # that the formula sweeps.
-COMPARED_DEGREES = (1.0, 2.0, 3.0, 8.0, 20.0, 21.0, 23.0, 31.0, 40.0, 45.0, 49.0, 51.0, 63.0, 129.0, 1000.0)
+COMPARED_DEGREES = (1.0, 2.0, 3.0, 8.0, 9.0, 20.0, 21.0, 23.0, 31.0, 40.0, 45.0, 49.0, 51.0, 63.0, 129.0, 1000.0)
 
 # `test_the_lower_bound_of_an_even_degree_lies_between_the_2_lowest_zeros` checks the interval rule at these Jacobi
 # parameters: just above the excluded lower limit of ``alpha`` and ``beta``, at their upper limit, and at the upper
@@ -179,8 +217,15 @@ def test_the_parametrization_names_every_named_polynomial_formula():
     assert {param.values[0] for param in NAMED_POLYNOMIAL_FORMULAS} == formula_numbers_in_category
 
 
-@pytest.mark.parametrize("formula_number, reference_fun, abs_tolerance_scale_fun", NAMED_POLYNOMIAL_FORMULAS)
-def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number, reference_fun, abs_tolerance_scale_fun):
+@pytest.mark.parametrize(
+    "formula_number",
+    [
+        pytest.param(param.values[0], id=param.id)
+        for param in NAMED_POLYNOMIAL_FORMULAS
+        if param.values[0] not in FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES
+    ],
+)
+def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number):
     """From the lower bound of the next odd degree's interval to an even degree's lower bound, the sign changes once."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -190,6 +235,7 @@ def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number, refere
     n_steps = 25
 
     # --- act / assert -----------------
+    assert even_degree_candidates
     for candidate in even_degree_candidates:
         # The interval of the next odd degree holds every zero of that degree, and its lower bound lies below every
         # zero of this even degree too.
@@ -304,6 +350,70 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
 
     # --- assert -----------------------
     assert ratio_at_degree <= limit < ratio_at_next_degree
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_size(c):
+    """At each recipe's first, middle and last tuple, the formula agrees with mpmath across the interval, relative to
+    the size of each value."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 1, 2, 11))
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        for share in (0.0, 0.03, 0.37, 0.77, 1.0):
+            x = candidate.a + share * (candidate.b - candidate.a)
+            expected = _associated_legendre(x, c, *candidate.id.param_values)
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize("n, m", [(1.0, 1.0), (1.0, 20.0), (1025.0, 1.0), (1025.0, 20.0)])
+def test_the_associated_legendre_polynomial_agrees_with_mpmath_next_to_both_ends_of_the_domain(n, m, c):
+    """Down to a distance of 2^-50 from -1 and from 1, the formula agrees with mpmath relative to its small value."""
+    # --- arrange ----------------------
+    params = (n, m, 0.5, 0.5)
+    f = FormulaRegistry.formula_from_number((2, 1, 2, 11)).bind_xc_fun(params)
+
+    # --- act / assert -----------------
+    for distance in (2.0**-50, 2.0**-40, 2.0**-20):
+        for x in (-1.0 + distance, 1.0 - distance):
+            expected = _associated_legendre(x, c, *params)
+            assert f(x, c) == pytest.approx(expected, rel=1e-10, abs=0.0), x
+
+
+@pytest.mark.parametrize("n", [3, 45])
+@pytest.mark.parametrize("alpha", [-0.9, 0.2, 5.0, 2.0**10, 2.0**20])
+def test_the_interval_of_the_generalized_laguerre_polynomial_holds_every_zero(alpha, n):
+    """At ``reach = 1`` and the limits of the recipes' degrees, every zero that scipy gives lies between the bounds."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 1, 2, 12))
+    zeros = special.roots_genlaguerre(n, alpha)[0]
+
+    # --- act --------------------------
+    a, b = formula.interval_bounds(float(n), alpha, 1.0)
+
+    # --- assert -----------------------
+    assert len(zeros) == n
+    assert a < min(zeros)
+    assert max(zeros) < b
+
+
+@pytest.mark.parametrize("c", [0.0, 0.4, -0.3])
+@pytest.mark.parametrize("n", [3.0, 45.0])
+@pytest.mark.parametrize("alpha", [2.0**4, 2.0**12, 2.0**20])
+def test_the_generalized_laguerre_polynomial_agrees_with_mpmath_on_its_low_waves(alpha, n, c):
+    """At a large ``alpha``, where the waves can be lower than 10^-100, the formula agrees with mpmath relative to its
+    own size at x-values between the lowest and the highest zero."""
+    # --- arrange ----------------------
+    f = FormulaRegistry.formula_from_number((2, 1, 2, 12)).bind_xc_fun((n, alpha, 1.0))
+
+    # --- act / assert -----------------
+    # the zeros lie within a few times sqrt(alpha) of alpha
+    for i in range(-3, 13):
+        x = alpha + i * math.sqrt(alpha)
+        expected = _generalized_laguerre(x, c, n, alpha, 1.0)
+        assert f(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), x
 
 
 def test_every_real_zero_of_a_bernoulli_candidate_lies_well_inside_its_interval():

@@ -17,8 +17,9 @@ can round differently from ``x - s_x*c``, as happens where a formula keeps full 
 So, at each x-value, the check:
 
 - evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
-- accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance,
-  `_RTOL` times the range of ``f(x, c)`` over the interval;
+- accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance, which
+  is the larger of `_RTOL` times the range of ``f(x, c)`` over the interval and `_MIN_TOLERANCE_ULPS` ulps of the
+  largest ``|f(x, c)|`` over the interval;
 - otherwise skips the x-value where the right side at ``x - s_x*c`` is non-finite but a neighbor's value is finite, or
   where the 3 values of the right side differ by more than the tolerance: a step or a pole of the function then lies
   within `_X_NEIGHBOR_ULPS` ulps of ``x - s_x*c``, so the left side and the right side can lie on opposite sides of the
@@ -45,9 +46,13 @@ _N_X_VALUES = 101
 # _C_FRACTIONS are the distances by which the check's values of c move the curve, as fractions of the interval's width
 # along x or of f's range along y; no 2 of them are in a ratio of small whole numbers.
 _C_FRACTIONS = (-0.53, -0.23, 0.19, 0.61)
-# _RTOL is the largest difference between the 2 sides, relative to the range of f(x, c) over the interval, that still
-# counts as agreement; the plots on sunnbear's website need about 1e-3.
+# _RTOL is the tolerance for the difference between the 2 sides, relative to the range of f(x, c) over the interval,
+# unless _MIN_TOLERANCE_ULPS gives a larger tolerance; the plots on sunnbear's website need about 1e-3.
 _RTOL = 1e-6
+# _MIN_TOLERANCE_ULPS is the smallest tolerance, in float64 units of the largest |f(x, c)| over the interval. Where c
+# moves a narrow bell out of a wide interval, f is constant there up to rounding error, so _RTOL times its range is
+# smaller than the rounding error of the 2 sides.
+_MIN_TOLERANCE_ULPS = 4
 # _X_NEIGHBOR_ULPS is the distance in float64 units, around the shifted x-value, over which the right side's range is
 # taken.
 _X_NEIGHBOR_ULPS = 64
@@ -109,9 +114,9 @@ def _follows_curve_shifts_at_c(
     if len(finite_left) == 0:
         return None
     else:
-        # the ulp of the largest |f| keeps the tolerance above 0 where f is constant over the interval
         f_range = float(np.max(finite_left) - np.min(finite_left))
-        tolerance = _RTOL * max(f_range, math.ulp(float(np.max(np.abs(finite_left)))))
+        ulp_of_largest_abs_f = math.ulp(float(np.max(np.abs(finite_left))))
+        tolerance = max(_RTOL * f_range, _MIN_TOLERANCE_ULPS * ulp_of_largest_abs_f)
         n_accepted_x_values = 0
         for x, left_value in zip(x_values, left, strict=True):
             shifted_x = x - shifts.x_shift_per_unit_of_c * c
