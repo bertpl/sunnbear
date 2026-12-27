@@ -36,7 +36,7 @@ class HurwitzZetaFunction(Formula):
     """`HurwitzZetaFunction` is ``zeta(u, q) - zeta(1 + d, q)`` on the interval ``[1 + d1, 1 + d2]``.
 
     For ``x > 1``, ``zeta(x, q)`` is the sum of the terms ``(k + q)^-x`` over ``k = 0, 1, 2, ...``. It continues
-    analytically to ``x < 1``. At ``q = 1``, it is the Riemann zeta function.
+    analytically to ``x < 1``.
 
     The function has a pole at 1, and its shape depends on the side of the pole and on ``q``:
 
@@ -262,8 +262,8 @@ class HurwitzZetaFunctionPresentation(FormulaPresentation, formula=HurwitzZetaFu
             "q",
             latex_symbol="q",
             meaning=(
-                "The shift of the terms of the sum. At 1, the function is the Riemann zeta function. Below 1, it grows "
-                "exponentially to the right; above 1, it falls to 0."
+                "The shift of the terms of the sum. Below 1, the function grows exponentially to the right; above 1, "
+                "it falls to 0."
             ),
         ),
         ParamPresentation(
