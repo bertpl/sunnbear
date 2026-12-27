@@ -1,5 +1,4 @@
-"""The formulas of the Airy functions agree with mpmath, keep their precision next to their root, and evaluate
-no x left of the range in which the Airy functions are computed."""
+"""The formulas of the Airy functions agree with mpmath, and keep their precision next to their root."""
 
 import mpmath
 import pytest
@@ -8,8 +7,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
     airy_function_zeros,
 )
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.utils.math_functions import LOWEST_AIRY_X
-from tests.problems.helpers.c_range import c_range_or_rejection_reason
 
 # Each entry holds the number of a formula ``F(x - c) - F(r)``, its table of zeros, and ``F`` as computed with mpmath.
 _FORMULAS = [
@@ -113,23 +110,3 @@ def test_param_conditions_leave_1_root_in_the_interval(formula_number, zeros, mp
         signs_right = {f(r + d2 * i / n, 0.0) > 0.0 for i in range(1, n + 1)}
         assert len(signs_left) == len(signs_right) == 1, (m, d, d1, d2)
         assert signs_left != signs_right, (m, d, d1, d2)
-
-
-# The calibration of the c-ranges takes over 10 minutes without JIT.
-@pytest.mark.only_with_numba_jit
-@pytest.mark.parametrize("formula_number, zeros, mpmath_function", _FORMULAS)
-def test_c_ranges_stay_right_of_the_lowest_airy_x(formula_number, zeros, mpmath_function):
-    """Every c-range that candidate validation accepts keeps ``x - c`` more than 1 above `LOWEST_AIRY_X`, below which
-    the Airy functions are NaN."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act --------------------------
-    lowest_xs = {}
-    for candidate in formula.build_all_candidates():
-        c_range = c_range_or_rejection_reason(candidate)
-        assert not isinstance(c_range, str), (candidate.id, c_range)
-        lowest_xs[candidate.id] = candidate.a - c_range.c_max
-
-    # --- assert -----------------------
-    assert min(lowest_xs.values()) > LOWEST_AIRY_X + 1.0

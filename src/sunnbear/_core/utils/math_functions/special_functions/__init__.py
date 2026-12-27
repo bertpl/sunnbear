@@ -1,7 +1,8 @@
 """This package holds special functions, 1 module per kind of function.
 
-- `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their values at ``r + offset`` without rounding the sum to a
-  float64, and the difference of 2 values of each;
+- `airy_functions`: the Airy functions ``Ai`` and ``Bi``, their derivatives, and the Scorer functions ``Gi`` and ``Hi``;
+  also the difference of 2 values of each, the zeros of ``Ai`` and ``Bi``, the extrema of ``Gi``, and ``Ai`` and ``Bi``
+  at ``r + offset`` without rounding the sum to a float64;
 - `bessel`: the Bessel functions of orders 0 and 1;
 - `bessel_real_order`: the Bessel functions of the 1st and 2nd kind of real order; for the 1st kind, also its value at
   ``r + offset`` without rounding the sum to a float64, and the difference of 2 of its values; for the 2nd kind, also
@@ -42,14 +43,21 @@ These modules serve the modules above:
 """
 
 from .airy_functions import (
-    HIGHEST_R_OF_AIRY_DIFFERENCE,
-    LOWEST_AIRY_X,
-    airy_ai,
+    airy_ai_and_derivative,
+    airy_ai_derivative_difference,
     airy_ai_difference,
     airy_ai_of_sum,
-    airy_bi,
+    airy_ai_zero,
+    airy_bi_and_derivative,
+    airy_bi_derivative_difference,
     airy_bi_difference,
     airy_bi_of_sum,
+    airy_bi_zero,
+    scorer_gi_and_derivative,
+    scorer_gi_difference,
+    scorer_gi_extremum_left_of_maximum,
+    scorer_hi_and_derivative,
+    scorer_hi_difference,
 )
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum, bessel_yv, bessel_yv_zero
@@ -90,14 +98,16 @@ from .theta_functions import jacobi_theta_1
 from .zeta import riemann_zeta, riemann_zeta_difference
 
 __all__ = [
-    "HIGHEST_R_OF_AIRY_DIFFERENCE",
-    "LOWEST_AIRY_X",
-    "airy_ai",
+    "airy_ai_and_derivative",
+    "airy_ai_derivative_difference",
     "airy_ai_difference",
     "airy_ai_of_sum",
-    "airy_bi",
+    "airy_ai_zero",
+    "airy_bi_and_derivative",
+    "airy_bi_derivative_difference",
     "airy_bi_difference",
     "airy_bi_of_sum",
+    "airy_bi_zero",
     "bessel_i0_scaled",
     "bessel_iv",
     "bessel_iv_difference",
@@ -149,6 +159,11 @@ __all__ = [
     "regularized_incomplete_gamma_complement",
     "riemann_zeta",
     "riemann_zeta_difference",
+    "scorer_gi_and_derivative",
+    "scorer_gi_difference",
+    "scorer_gi_extremum_left_of_maximum",
+    "scorer_hi_and_derivative",
+    "scorer_hi_difference",
     "sinc",
     "sinc_difference",
     "sine_integral_minus_half_pi",

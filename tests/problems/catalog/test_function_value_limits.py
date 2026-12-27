@@ -22,6 +22,11 @@ _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 7, 3, 1), id="exponential_integral_ei"),
     pytest.param((2, 7, 4, 3), id="imaginary_error_function"),
     pytest.param((2, 7, 5, 2), id="airy_function_bi"),
+    pytest.param(
+        (2, 7, 5, 4),
+        id="derivative_of_the_airy_function_bi",
+        marks=pytest.mark.only_with_numba_jit,  # without JIT, the calibration of its c-ranges is slow
+    ),
     pytest.param((2, 7, 6, 2), id="bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 6, 3), id="modified_bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 4), id="modified_bessel_function_of_the_2nd_kind"),
