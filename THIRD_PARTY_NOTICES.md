@@ -112,7 +112,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     - `second_kind.py`: Temme's series in its function `_bessel_kv_and_kv_of_next_order_by_temme_series`, and the continued fraction of Steed's method in its function `_bessel_kv_scaled_and_kv_scaled_of_next_order_by_steed_method`;
   - `special_functions/gamma/gamma_and_digamma.py`: the correction of a rounded order in `reciprocal_gamma_of_sum`;
   - `special_functions/elliptic_integrals.py`: Carlson's integrals in its functions `_carlson_rf` and `_carlson_rd`;
-  - `special_functions/airy_functions.py`: Steed's continued fraction in its function `_steed_continued_fraction_minus_1`.
+  - `special_functions/airy_functions/large_arguments.py`: Steed's continued fraction in its function `_steed_continued_fraction_minus_1`.
 - **Sources:**
   - https://github.com/scipy/xsf, at commit `022708892681a253b8d80c5f6eb457425a7eee0e`, its folder `include/xsf/cephes/`:
     - `lanczos.h`, which SciPy's developers formed from `lanczos.hpp` of Boost.Math, and which keeps that file's notice: "(C) Copyright John Maddock 2006.";

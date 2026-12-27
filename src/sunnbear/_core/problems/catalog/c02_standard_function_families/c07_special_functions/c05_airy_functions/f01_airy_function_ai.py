@@ -12,15 +12,20 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_R_OF_AIRY_DIFFERENCE,
-    LOWEST_AIRY_X,
     airy_ai,
     airy_ai_difference,
     airy_ai_of_sum,
     offset_from_root,
 )
 
-from .airy_function_zeros import AIRY_AI_ZEROS, airy_zero, is_only_zero_in_interval, is_valid_airy_zero_index
+from .airy_function_zeros import (
+    AIRY_AI_ZEROS,
+    HIGHEST_ROOT,
+    LOWEST_BOUND,
+    airy_zero,
+    is_only_zero_in_interval,
+    is_valid_airy_zero_index,
+)
 
 # `_X_OF_LAST_MAXIMUM` is the location of the last maximum of Ai, the first zero of Ai', which mpmath computed.
 _X_OF_LAST_MAXIMUM = -1.018792971647471
@@ -38,8 +43,7 @@ class AiryFunctionAi(Formula):
       otherwise a crossing of the level ``Ai(r)`` where ``Ai`` decays.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    A tuple is valid only when the interval holds 1 root at ``c = 0``, and lies above -11.5, the left limit of the
-    functions that compute ``Ai``:
+    A tuple is valid only when the interval lies above -11.5, and holds 1 root at ``c = 0``:
 
     - at ``d = 0``, the interval lies between the zeros next to ``a_m``; for ``m = 1``, there is no zero right of it;
     - otherwise, ``m = 1``, and the root lies right of the last maximum. ``Ai`` crosses the level also left of that
@@ -135,11 +139,11 @@ class AiryFunctionAi(Formula):
             return False
         r = airy_zero(AIRY_AI_ZEROS, m) + d
         lower, upper = self.interval_bounds(m, d, d1, d2)
-        if lower < LOWEST_AIRY_X:
+        if lower < LOWEST_BOUND:
             return False
         elif d == 0.0:
             return is_only_zero_in_interval(AIRY_AI_ZEROS, m, lower, upper)
-        elif m != 1.0 or not (_X_OF_LAST_MAXIMUM < r <= HIGHEST_R_OF_AIRY_DIFFERENCE) or lower <= AIRY_AI_ZEROS[0]:
+        elif m != 1.0 or not (_X_OF_LAST_MAXIMUM < r <= HIGHEST_ROOT) or lower <= AIRY_AI_ZEROS[0]:
             return False
         else:
             # Ai is positive right of its first zero, and has 1 maximum there

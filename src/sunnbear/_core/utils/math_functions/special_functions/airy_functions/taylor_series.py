@@ -1,0 +1,63 @@
+"""This module holds the difference of 2 values of an Airy or Scorer function, as a Taylor series about 1 of them.
+
+The series serves ``Ai``, ``Bi``, ``Gi`` and ``Hi``, because each solves ``y'' = x*y + constant``. That equation gives
+every coefficient from the function's value and derivative at the point of expansion.
+"""
+
+import numba
+
+# The series stops once its last `_N_SMALL_TERMS` terms are each below `_TOLERANCE` times the sum: each term depends on
+# the 3 before it, so fewer small terms do not show that the sum has converged.
+_N_SMALL_TERMS = 3
+_TOLERANCE = 2.0**-60
+
+
+@numba.njit
+def is_within_taylor_series_range(offset: float, r: float) -> bool:
+    """Return whether `differences_by_taylor_series` applies; False where ``r`` or ``offset`` is NaN.
+
+    The exponent or phase of the Airy functions is about ``2/3*|x|^(3/2)``. The condition ``offset^2*(1 + |r|) <= 1``
+    keeps the change of that exponent or phase from ``r`` to ``r + offset`` below about 1. That keeps the terms of the
+    series small, so that summing them loses little accuracy.
+    """
+    return offset * offset * (1.0 + abs(r)) <= 1.0
+
+
+@numba.njit
+def differences_by_taylor_series(
+    offset: float, r: float, y_at_r: float, derivative_at_r: float, constant: float
+) -> tuple[float, float]:
+    """Return ``y(r + offset) - y(r)`` and ``y'(r + offset) - y'(r)`` for a solution ``y`` of ``y'' = x*y + constant``.
+
+    The Taylor coefficients of ``y`` about ``r`` start with ``a_0 = y(r)`` and ``a_1 = y'(r)``. The differential
+    equation then gives ``(k - 1)*k*a_k = r*a_(k-2) + a_(k-3)``, with ``a_(-1)`` equal to ``constant``.
+
+    Args:
+        offset: The offset from ``r``, for which `is_within_taylor_series_range` holds.
+        r: The point of expansion of the series.
+        y_at_r: ``y(r)``.
+        derivative_at_r: ``y'(r)``.
+        constant: The constant term of the differential equation: 0 for ``Ai`` and ``Bi``, ``-1/pi`` for ``Gi``, and
+            ``1/pi`` for ``Hi``.
+    """
+    a_minus_1, a_0, a_1 = constant, y_at_r, derivative_at_r
+    difference = a_1 * offset
+    derivative_difference = 0.0
+    power = 1.0  # offset^(k - 1)
+    n_small_terms = 0
+    k = 1
+    while n_small_terms < _N_SMALL_TERMS:
+        k += 1
+        power *= offset
+        # compute a_k from a_(k-2) and a_(k-3)
+        a_2 = (r * a_0 + a_minus_1) / ((k - 1) * k)
+        a_minus_1, a_0, a_1 = a_0, a_1, a_2
+        term, derivative_term = a_2 * power * offset, k * a_2 * power
+        difference += term
+        derivative_difference += derivative_term
+        # the comparisons are False for NaN, so that a NaN ends the loop
+        if abs(term) > _TOLERANCE * abs(difference) or abs(derivative_term) > _TOLERANCE * abs(derivative_difference):
+            n_small_terms = 0
+        else:
+            n_small_terms += 1
+    return difference, derivative_difference

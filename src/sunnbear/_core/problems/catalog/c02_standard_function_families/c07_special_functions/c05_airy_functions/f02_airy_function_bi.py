@@ -12,15 +12,20 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_R_OF_AIRY_DIFFERENCE,
-    LOWEST_AIRY_X,
     airy_bi,
     airy_bi_difference,
     airy_bi_of_sum,
     offset_from_root,
 )
 
-from .airy_function_zeros import AIRY_BI_ZEROS, airy_zero, is_only_zero_in_interval, is_valid_airy_zero_index
+from .airy_function_zeros import (
+    AIRY_BI_ZEROS,
+    HIGHEST_ROOT,
+    LOWEST_BOUND,
+    airy_zero,
+    is_only_zero_in_interval,
+    is_valid_airy_zero_index,
+)
 
 # `_VALUE_AT_LAST_MAXIMUM` is the value of Bi at its last maximum, at x = -4.0732, which mpmath computed. The maxima
 # further left are lower.
@@ -38,8 +43,7 @@ class AiryFunctionBi(Formula):
       otherwise a crossing of the level ``Bi(r)`` where ``Bi`` grows.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    A tuple is valid only when the interval holds 1 root at ``c = 0``, and lies above -11.5, the left limit of the
-    functions that compute ``Bi``:
+    A tuple is valid only when the interval lies above -11.5, and holds 1 root at ``c = 0``:
 
     - at ``d = 0``, the interval lies between the zeros next to ``b_m``; for ``m = 1``, there is no zero right of it;
     - otherwise, ``m = 1``, and the level ``Bi(r)`` lies above the last maximum, so that no maximum on the left reaches
@@ -135,11 +139,11 @@ class AiryFunctionBi(Formula):
             return False
         r = airy_zero(AIRY_BI_ZEROS, m) + d
         lower, upper = self.interval_bounds(m, d, d1, d2)
-        if lower < LOWEST_AIRY_X:
+        if lower < LOWEST_BOUND:
             return False
         elif d == 0.0:
             return is_only_zero_in_interval(AIRY_BI_ZEROS, m, lower, upper)
-        elif m != 1.0 or r > HIGHEST_R_OF_AIRY_DIFFERENCE:
+        elif m != 1.0 or r > HIGHEST_ROOT:
             return False
         else:
             return airy_bi(r) > _VALUE_AT_LAST_MAXIMUM
