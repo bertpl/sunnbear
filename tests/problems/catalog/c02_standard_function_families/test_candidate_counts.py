@@ -11,7 +11,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - A formula with a subset grid has the candidates of its sweeps and the valid tuples of its subset; a tuple that a
 #   sweep holds too counts once:
 #   - `Exponential` (2.4.1): 151 from the sweep of ``b`` at ``a = -b``, and 300 from the subset, 5 of them on the sweep;
-#   - `LambertWEquation` (2.4.3): the 279 tuples of its subset that put the root inside the interval;
+#   - `LambertWEquation` (2.4.3): 279 and 81 from its 2 subsets, the tuples that put the root inside the interval; the
+#     subsets share no tuple;
 #   - `GompertzFunction` (2.4.4): the 300 tuples of its subset;
 #   - `InverseTangent` (2.5.7): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
 #   - `HyperbolicTangent` (2.6.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
@@ -50,9 +51,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `SerpentineCurve` (2.2.3) keeps every tuple of its 3 recipes: 180, 140 and 120.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 209 whose
 #   interval starts near it: the pairs among its 41 powers and 9 distances that put a root inside the interval.
-# - `NearPolePower` (2.3.4) sweeps 33 powers at each of 17 distances from the pole to the lower bound, of which 67
-#   pairs have no root inside the interval.
-# - `FarRootReciprocalPower` (2.3.6) sweeps 16 powers at each of the 17 distances.
+# - `NearPolePower` (2.3.4) keeps the 489 of the 540 tuples of its subset that put the root inside the interval.
+# - `FarRootReciprocalPower` (2.3.6) keeps all 300 tuples of its subset.
 # - `FarEdgePower` (2.3.7) has 101 tuples in which the square root is nearly a line, 71 in which it ranges from curved
 #   to nearly a line, and a subset of 150 tuples of other powers. The 2 recipes of the square root share the tuple at
 #   ``d = 10^7``, and the parameter conditions drop the 10 tuples at ``d = 1`` or ``p = 1``.
@@ -66,8 +66,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #     higher level, 73 of 130;
 #   - of the hyperbolic cosecant, the recipe with the root next to the pole, 120 of 150, and the one with narrow
 #     intervals, 27 of 40.
-# - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 190 tuples
-#   of its recipe next to the pole, it keeps the 128 with a root above the lower bound.
+# - `HyperbolicCotangent` (2.6.4) keeps every tuple of its recipe where the function is nearly level. Of the 200 tuples
+#   of its recipe next to the pole, it keeps the 158 with a root above the lower bound.
 # - `NormalizedSincFunction` (2.7.1.1) has 12 candidates at its zeros, 120 from the level crossings on both sides of
 #   the zeros, and 75 next to the maximum; 8 of the 120 lie at ``d = 0``, the same tuples as 8 of the zeros, so they
 #   count once.
@@ -162,7 +162,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   - `AnnuityValueAgainstTheInterestRate` (2.14.2): 398 of 400, those with the root inside the interval;
 #   - `BlackScholesPriceAgainstTheVolatility` (2.14.3): 383 of 400, those with the root inside the interval and an
 #     option price at the root that is not too low;
-#   - `LennardJonesAndMiePotentials` (2.14.5): 136 of 150 at the zero, 114 of 150 on the wall and 100 of 120 on the
+#   - `LennardJonesAndMiePotentials` (2.14.5): 138 of 160 at the zero, 123 of 170 on the wall and 109 of 152 on the
 #     tail, those with the root inside the interval and a power that is not too high for the upper bound.
 # - `AckleyFunction` (2.15.1) keeps only the tuples whose function lies above the level at the upper bound: 149 of the
 #   150 tuples of its recipe "On the rising waves", and 241 of the 524 tuples of its recipe "On the flat end", where the
@@ -200,27 +200,27 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 3, 1), 241, id="signed_power_1"),
     pytest.param((2, 3, 2), 241, id="signed_power_2"),
     pytest.param((2, 3, 3), 161 + 209, id="near_edge_power"),
-    pytest.param((2, 3, 4), 33 * 17 - 67, id="near_pole_power"),
+    pytest.param((2, 3, 4), 489, id="near_pole_power"),
     pytest.param((2, 3, 5), 121, id="signed_reciprocal_power"),
-    pytest.param((2, 3, 6), 16 * 17, id="far_root_reciprocal_power"),
+    pytest.param((2, 3, 6), 300, id="far_root_reciprocal_power"),
     pytest.param((2, 3, 7), 101 + 71 + 150 - 1 - 10, id="far_edge_power"),
     pytest.param((2, 4, 1), 151 + 300 - 5, id="exponential"),
     pytest.param((2, 4, 2), 150, id="logarithm"),
-    pytest.param((2, 4, 3), 279, id="lambert_w_equation"),
+    pytest.param((2, 4, 3), 279 + 81, id="lambert_w_equation"),
     pytest.param((2, 4, 4), 300, id="gompertz_function"),
     pytest.param((2, 4, 5), 130 + 30, id="binary_entropy_function"),
     pytest.param((2, 4, 6), 110 + 77 + 71 + 50 + 119, id="lambert_w_function"),
     pytest.param((2, 5, 1), 110 + 112 - 1, id="sine"),
     pytest.param((2, 5, 2), 201, id="cosine"),
     pytest.param((2, 5, 3), 150, id="tangent_between_poles"),
-    pytest.param((2, 5, 4), 132, id="tangent_across_poles"),
+    pytest.param((2, 5, 4), 176, id="tangent_across_poles"),
     pytest.param((2, 5, 5), 130 + 67 + 150 + 120 + 73, id="secant"),
     pytest.param((2, 5, 6), 1 + 100, id="inverse_sine"),
     pytest.param((2, 5, 7), 241 + 595 - 9, id="inverse_tangent"),
     pytest.param((2, 6, 1), 151, id="hyperbolic_sine"),
     pytest.param((2, 6, 2), 151, id="hyperbolic_cosine"),
     pytest.param((2, 6, 3), 161 + 514 - 4, id="hyperbolic_tangent"),
-    pytest.param((2, 6, 4), 128 + 180, id="hyperbolic_cotangent"),
+    pytest.param((2, 6, 4), 158 + 190, id="hyperbolic_cotangent"),
     pytest.param((2, 6, 5), 130 + 120 + 140, id="hyperbolic_secant"),
     pytest.param((2, 6, 6), 120 + 130 + 27, id="hyperbolic_cosecant"),
     pytest.param((2, 6, 7), 161, id="inverse_hyperbolic_sine"),
@@ -313,7 +313,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 10, 3), 120 + 90 + 130 - 1, id="gumbel_quantile_function"),
     pytest.param((2, 11, 1), 375 + 116 + 84, id="gaussian_error_linear_unit"),
     pytest.param((2, 11, 2), 250 + 142 + 100, id="swish"),
-    pytest.param((2, 11, 3), 250 + 150 + 63, id="softplus"),
+    pytest.param((2, 11, 3), 250 + 150 + 70, id="softplus"),
     pytest.param((2, 11, 4), 438 + 150 + 100, id="exponential_linear_unit"),
     pytest.param((2, 11, 5), 325 + 141 + 100, id="mish"),
     pytest.param((2, 11, 6), 88 + 88 + 63, id="softsign"),
@@ -338,7 +338,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
     pytest.param((2, 14, 4), 24 + 150 + 120 + 100, id="reduced_van_der_waals_isotherm"),
-    pytest.param((2, 14, 5), 136 + 114 + 100, id="lennard_jones_and_mie_potentials"),
+    pytest.param((2, 14, 5), 138 + 123 + 109, id="lennard_jones_and_mie_potentials"),
     pytest.param((2, 14, 6), 15 + 130 + 80 + 120, id="keplers_equation"),
     pytest.param((2, 14, 7), 65 + 260, id="colebrook_equation"),
     pytest.param((2, 14, 8), 9 + 150 + 190, id="tan_x_equals_x_without_its_poles"),

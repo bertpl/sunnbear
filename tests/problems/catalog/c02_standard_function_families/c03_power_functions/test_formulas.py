@@ -8,6 +8,7 @@
   its root.
 """
 
+import itertools
 import math
 
 import mpmath
@@ -43,29 +44,20 @@ def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
 
 
 def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_distance():
-    """At the powers and the distances common to the sweeps of both formulas, leaving out ``d = 0``, both formulas
-    accept the same pairs ``(p, d)``."""
+    """At powers from 10^-3 to 10^6 and distances from 10^-12 to 10^-1, both formulas accept the same pairs
+    ``(p, d)``."""
     # --- arrange ----------------------
     near_edge_formula = FormulaRegistry.formula_from_number((2, 3, 3))
     near_pole_formula = FormulaRegistry.formula_from_number((2, 3, 4))
-    near_edge_candidates = near_edge_formula.build_all_candidates()
-    near_pole_candidates = near_pole_formula.build_all_candidates()
+    pairs = list(itertools.product(np.logspace(-3, 6, 37).tolist(), np.logspace(-12, -1, 23).tolist()))
 
     # --- act --------------------------
-    near_edge_pairs = {candidate.id.param_values for candidate in near_edge_candidates if candidate.a > 0.0}
-    near_pole_pairs = {candidate.id.param_values for candidate in near_pole_candidates}
-    common_powers = {p for p, d in near_edge_pairs} & {p for p, d in near_pole_pairs}
-    common_distances = {d for p, d in near_edge_pairs} & {d for p, d in near_pole_pairs}
-    near_edge_pairs_at_common_values = {
-        (p, d) for p, d in near_edge_pairs if p in common_powers and d in common_distances
-    }
-    near_pole_pairs_at_common_values = {
-        (p, d) for p, d in near_pole_pairs if p in common_powers and d in common_distances
-    }
+    pairs_accepted_by_near_edge_formula = {pair for pair in pairs if near_edge_formula.is_param_tuple_valid(*pair)}
+    pairs_accepted_by_near_pole_formula = {pair for pair in pairs if near_pole_formula.is_param_tuple_valid(*pair)}
 
     # --- assert -----------------------
-    assert len(near_edge_pairs_at_common_values) == 45
-    assert near_edge_pairs_at_common_values == near_pole_pairs_at_common_values
+    assert 0 < len(pairs_accepted_by_near_edge_formula) < len(pairs)
+    assert pairs_accepted_by_near_edge_formula == pairs_accepted_by_near_pole_formula
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])

@@ -40,10 +40,13 @@ _SHIPPED_FORMULAS = [
 _SHIPPED_CATEGORIES = [
     category for category in FormulaRegistry.categories() if type(category).__module__.startswith(_CATALOG_PREFIX)
 ]
-# A formula counts as piecewise constant when its first candidate takes at most this many values at
-# _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values across its interval, at c = 0.
+# A formula counts as piecewise constant when its first candidate takes at most this many values at c = 0.
+#
+# The values are counted at _N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values spread evenly over the
+# interval, and at as many x-values that lie ever closer to its lower bound, because on an interval that starts next to
+# a pole, a function may be nearly constant everywhere except extremely close to that bound.
 _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA = 8
-_N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
+_N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
 
 
 def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestProblem, ...]:
@@ -415,9 +418,17 @@ def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_f
     for formula in _SHIPPED_FORMULAS:
         if formula.number[0] != 1:
             candidate = formula.build_all_candidates()[0]
-            x_values = np.linspace(candidate.a, candidate.b, _N_X_VALUES_TO_DETECT_PIECEWISE_CONSTANT_FORMULA)
-            n_distinct_values = len({candidate.xc_fun(float(x), 0.0) for x in x_values})
-            if n_distinct_values <= _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
+            n_x_values_per_grid = _N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
+            evenly_spread_x_values = np.linspace(candidate.a, candidate.b, n_x_values_per_grid)
+            relative_distances_to_lower_bound = np.geomspace(1e-20, 1.0, n_x_values_per_grid, endpoint=False)
+            x_values_near_lower_bound = candidate.a + relative_distances_to_lower_bound * (candidate.b - candidate.a)
+            x_values = [*evenly_spread_x_values, *x_values_near_lower_bound]
+            distinct_values = set()
+            for x in x_values:
+                distinct_values.add(candidate.xc_fun(float(x), 0.0))
+                if len(distinct_values) > _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
+                    break
+            else:
                 piecewise_constant_formula_numbers.add(formula.number)
 
     # --- assert -----------------------

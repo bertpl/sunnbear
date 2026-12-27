@@ -1,9 +1,16 @@
 """This formula is a reciprocal power on an interval that starts near its pole, ``(d/x)^p - 0.5 + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
-from .helpers import distance_axis, power_axis
+from .helpers import power_axis
 
 
 class NearPolePower(Formula):
@@ -41,14 +48,17 @@ class NearPolePower(Formula):
         return (d, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that combines ``p`` from 10^-2 to 10^6 with every distance of `distance_axis`.
+        """Return the recipe of a spread subset of the pairs of ``p`` from 10^-2 to 10^6 and ``d`` from 10^-12 to 10^-1.
 
-        ``log10(p)`` runs in steps of 0.25, coarser than `LOG10_POWER_STEP`, because the benchmark suites pick this
-        formula's candidates far less often than a random draw within each difficulty bin would.
+        `is_param_tuple_valid` drops the pairs of a low ``p`` and a large ``d``, whose root lies outside the interval.
         """
         return (
-            ParamProductGrid(
-                axes=(power_axis(-2.0, 6.0, log10_power_step=0.25), distance_axis()),
+            ParamSubsetGrid(
+                axes=(
+                    power_axis(-2.0, 6.0),
+                    ParamAxis("d", -12.0, -1.0, 0.25, ParamNotation.POW10),
+                ),
+                n_tuples=540,
                 summary=(
                     "From functions that fall gradually to ones that drop almost at once next to the lower bound. Test "
                     "problems get harder as the interval starts closer to the pole."

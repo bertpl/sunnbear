@@ -2,11 +2,16 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus_difference
-
-from .helpers import EASIER_FURTHER_OUT_REMARK, HARDER_WHEN_WIDER_REMARK, activation_recipes
 
 
 class Softplus(Formula):
@@ -44,18 +49,42 @@ class Softplus(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the 3 recipes of `activation_recipes`.
+        """Return 3 recipes: the root on the line, in the exponential left tail, and at the bend between them.
 
-        The recipes with the root left of the origin and at it hold fewer tuples, because the benchmark suites pick
+        - On the line: ``x0`` from -10^2 to -10^-1.
+        - In the exponential left tail: ``x0`` from 10^-1 to 10^2.
+        - At the bend: ``x0 = 0``.
+
+        In each recipe, ``a`` runs from -10^-1 down to -10^12, and ``b`` from 10^-1 to 10^2. ``a`` reaches much further
+        out than ``b``, because extending the interval into the left tail makes the test problems harder. For the same
+        reason, ``a`` reaches further out here than in `activation_recipes`, the recipes that other activation functions
+        share.
+
+        The recipes with the root in the left tail and at the bend hold fewer tuples, because the benchmark suites pick
         those candidates far less often than a random draw within each difficulty bin would.
         """
-        return activation_recipes(
-            n_tuples_left_of_origin=150,
-            n_tuples_at_origin=63,
-            remarks=(
-                EASIER_FURTHER_OUT_REMARK,
-                HARDER_WHEN_WIDER_REMARK,
-                HARDER_WHEN_WIDER_REMARK,
+        a_axis = ParamAxis("a", -1.0, 12.0, 0.25, ParamNotation.NEG_POW10)
+        b_axis = ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10)
+        return (
+            ParamSubsetGrid(
+                axes=(ParamAxis("x0", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10), a_axis, b_axis),
+                n_tuples=250,
+                summary="The root lies on the line right of the bend, from close to the bend to far from it.",
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("x0", -1.0, 2.0, 0.05, ParamNotation.POW10), a_axis, b_axis),
+                n_tuples=150,
+                summary=(
+                    "The root lies on the flat side left of the bend, from close to the bend to where the function is "
+                    "extremely small."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(ParamAxis("x0", 0.0, 0.0, 1.0), a_axis, b_axis),
+                n_tuples=70,
+                summary=(
+                    "The root lies at the bend, where the flat side and the line meet. Wider intervals are harder."
+                ),
             ),
         )
 

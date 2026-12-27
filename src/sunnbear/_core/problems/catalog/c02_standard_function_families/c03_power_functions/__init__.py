@@ -25,7 +25,7 @@ The category's formulas come in these kinds:
   distance ``d`` right of the root.
 
 Every formula sweeps its power ``p`` on a logarithmic scale in at least 1 of its recipes. `helpers` holds the
-shared axes of the recipes.
+shared axis of the recipes.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

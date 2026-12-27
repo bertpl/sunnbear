@@ -46,6 +46,14 @@ A function with a great many waves on its interval needs a small step in x besid
 - the step in c must be larger, because a step in c as small as the one in x would move the waves so little that the
   resulting difference would be lost in rounding.
 
+A function whose ``c`` stretches x strongly, for example because the root lies extremely close to an end of the domain,
+needs a small step in c beside a large step in x:
+
+- the step in c must be small compared with the root's distance to that end, because a larger step changes the stretch
+  too much for a difference to estimate the derivative;
+- the step in x must be larger, because over a step in x as small as the one in c, the function would change so little
+  that the resulting difference would be lost in rounding.
+
 A pair decides nothing in 2 cases, and where no pair decides, the check returns None:
 
 - too few x-values give a difference well above float64 rounding error, as for a flat function or one whose values are
@@ -70,20 +78,27 @@ _X_STEP_FRACTION = 1e-6
 # below _RESIDUAL_RTOL also where c moves x only by c/n^2 at a degree n above 1000, and small enough that the
 # differences' truncation error does too.
 _C_STEP = 1e-4
-# _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value in the difference,
-# that a difference must reach to count: a rounding error of 1 unit is a larger fraction of a smaller difference than
-# _RESIDUAL_RTOL allows, so it alone could make the fit fail.
-# For a way that shifts x, a pair decides only if its step in c is also at least _MIN_SIGNIFICANT_ULPS times the float64
-# spacing at the interval's bound with the larger absolute value.
-_MIN_SIGNIFICANT_ULPS = 1e4
 # _RESIDUAL_RTOL is the largest residual of the fit at an x-value, relative to the difference in c there, that still
 # counts as a fit.
 _RESIDUAL_RTOL = 1e-4
+# _MIN_SIGNIFICANT_ULPS is the smallest difference, in float64 units of the largest function value in the difference,
+# that a difference must reach to count.
+# A residual contains the rounding errors of the function values in 2 differences. Each difference multiplies its
+# function values by fixed factors, whose absolute values add up to 8 in a 1-sided difference in c, and to 2 in the
+# difference in x.
+# So with an error of 1 unit in each value, the rounding errors add up to at most _RESIDUAL_RTOL times any difference
+# that counts.
+# For a way that shifts x, a pair decides only if its step in c is also at least _MIN_SIGNIFICANT_ULPS times the float64
+# spacing at the interval's bound with the larger absolute value.
+_MIN_SIGNIFICANT_ULPS = (8 + 2) / _RESIDUAL_RTOL
 # _MIN_X_VALUES is the smallest number of x-values with significant differences that the check needs to decide.
 _MIN_X_VALUES = 4
 # Each entry of _STEP_SCALE_PAIRS holds the factors of _X_STEP_FRACTION and of _C_STEP for 1 pass of the check. The
 # module docstring explains why a pair's 2 factors can differ.
-_STEP_SCALE_PAIRS = ((1.0, 1.0), (1e-2, 1e-2), (1e-4, 1e-4), (1e-3, 1.0))
+# The factor for x in (10.0, 1e-2) is 10, not 1, because with 1 the 2 steps would be equal on an interval of width 1.
+# For a function whose c shifts x by c, the differences in x and in c would then be equal up to their sign, so the check
+# would accept the shift even where the steps are too large to estimate the function's derivatives.
+_STEP_SCALE_PAIRS = ((1.0, 1.0), (1e-2, 1e-2), (1e-4, 1e-4), (1e-3, 1.0), (10.0, 1e-2))
 
 
 def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC) -> bool | None:

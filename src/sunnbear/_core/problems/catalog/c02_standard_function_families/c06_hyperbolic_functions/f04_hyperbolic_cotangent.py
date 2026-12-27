@@ -74,19 +74,19 @@ class HyperbolicCotangent(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: a root next to the pole, and a root where the function has nearly leveled off.
 
-        - Next to the pole: ``r`` from 2^-15 to 1, ``a`` from 2^-20 to 1/4 and ``b`` from 2 to 2^20.
+        - Next to the pole: ``r`` from 2^-15 to 1, ``a`` from 2^-30 to 1/4 and ``b`` from 2 to 2^40.
           `is_param_tuple_valid` drops the tuples whose root does not lie above ``a``.
-        - Nearly level: ``r`` from 2 to 2^7, ``a`` from 2^-10 to 1 and ``b`` from 2^8 to 2^30. The next power of 2
+        - Nearly level: ``r`` from 2 to 2^7, ``a`` from 2^-30 to 1 and ``b`` from 2^8 to 2^40. The next power of 2
           for ``r`` would exceed its limit, `_HIGHEST_R`.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("r", -15.0, 0.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("a", -20.0, -2.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 1.0, 20.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("a", -30.0, -2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 1.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=190,
+                n_tuples=200,
                 summary=(
                     "The root lies close to the pole at 0, and the function is nearly flat right of it. Wider "
                     "intervals are harder."
@@ -95,10 +95,10 @@ class HyperbolicCotangent(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("r", 1.0, 7.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("a", -10.0, 0.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 8.0, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("a", -30.0, 0.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 8.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=180,
+                n_tuples=190,
                 summary=(
                     "The root lies where the function has nearly leveled off, up to where only an extremely small "
                     "slope is left. The further out the root and the wider the interval, the harder the test problems."
