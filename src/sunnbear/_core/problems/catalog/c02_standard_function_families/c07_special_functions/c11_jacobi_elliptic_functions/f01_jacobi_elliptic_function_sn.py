@@ -12,7 +12,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import jacobi_sn, jacobi_sn_quarter_period
+from sunnbear._core.utils.math_functions import jacobi_quarter_period, jacobi_sn
 
 # This is K(1/2), the quarter period for m1 = 1/2.
 _QUARTER_PERIOD_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
@@ -54,7 +54,7 @@ class JacobiEllipticFunctionSn(Formula):
 
     def interval_bounds(self, m1: float, n: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[-d1*K, (4*n + d2)*K]``."""
-        quarter_period = jacobi_sn_quarter_period(m1)
+        quarter_period = jacobi_quarter_period(m1)
         return (-d1 * quarter_period, (4.0 * n + d2) * quarter_period)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
