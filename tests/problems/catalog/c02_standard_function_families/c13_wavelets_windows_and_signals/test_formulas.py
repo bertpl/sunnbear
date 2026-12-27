@@ -9,6 +9,7 @@ from fractions import Fraction
 
 import mpmath
 import pytest
+from scipy.optimize import bisect
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
@@ -16,7 +17,8 @@ from tests.problems.helpers.presentations import presentation_of_shipped_formula
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
 
-# The published coefficients w0, w1, ... of each window of `CosineSumWindow`, as exact fractions.
+# `COSINE_SUM_COEFFICIENTS` holds the published coefficients w0, w1, ... of each window of `CosineSumWindow`, as exact
+# fractions.
 COSINE_SUM_COEFFICIENTS = {
     window: tuple(Fraction(coefficient) for coefficient in coefficients)
     for window, coefficients in {
@@ -247,8 +249,8 @@ def test_ricker_wavelet_changes_sign_next_to_its_root():
 # ==================================================================================================
 @pytest.mark.parametrize("window", COSINE_SUM_COEFFICIENTS)
 def test_cosine_sum_window_has_the_height_of_its_published_coefficients_at_its_center_and_its_end(window):
-    """The coefficients of a window add up to 1 within the accuracy of their decimals. At the window's end, f at the
-    level 0 is the alternating sum of the coefficients, computed exactly and then rounded once."""
+    """At the level 0, f is the sum of the window's published coefficients at its center, and exactly their alternating
+    sum, rounded once, at its end. The coefficients add up to 1 within the accuracy of their decimals."""
     # --- arrange ----------------------
     parametrized_fun = FormulaRegistry.formula_from_number((2, 13, 7)).parametrized_fun
     coefficients = COSINE_SUM_COEFFICIENTS[window]
@@ -269,6 +271,11 @@ def test_cosine_sum_window_shows_its_published_coefficients():
     formula = FormulaRegistry.formula_from_number((2, 13, 7))
     table = next(note for note in presentation_of_shipped_formula(formula).rendered_notes if "{array}" in note)
     rows = table.split(r"\hline")[1].split(r"\end{array}")[0].split(r"\\")
+    expected_values_per_window = {}
+    for window, published_coefficients in COSINE_SUM_COEFFICIENTS.items():
+        coefficients = [*published_coefficients, *[Fraction(0)] * (5 - len(published_coefficients))]
+        value_at_end = sum(coefficients[0::2]) - sum(coefficients[1::2])
+        expected_values_per_window[window] = [*coefficients, value_at_end]
 
     # --- act --------------------------
     shown_values_per_window = {}
@@ -277,11 +284,6 @@ def test_cosine_sum_window_shows_its_published_coefficients():
         shown_values_per_window[int(window)] = [Fraction(shown_value.strip()) for shown_value in shown_values]
 
     # --- assert -----------------------
-    expected_values_per_window = {}
-    for window, published_coefficients in COSINE_SUM_COEFFICIENTS.items():
-        coefficients = [*published_coefficients, *[Fraction(0)] * (5 - len(published_coefficients))]
-        value_at_end = sum(coefficients[0::2]) - sum(coefficients[1::2])
-        expected_values_per_window[window] = [*coefficients, value_at_end]
     assert shown_values_per_window == expected_values_per_window
 
 
@@ -334,16 +336,9 @@ def test_window_changes_sign_next_to_its_exact_root(formula_number, mpmath_funct
     candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate((first_param_value, d, 2.0))
 
     # --- act --------------------------
-    # bisection down to 2 adjacent floats: f is positive at x_below_root, and not at x_above_root
-    x_below_root, x_above_root = 0.0, window_end
-    while math.nextafter(x_below_root, math.inf) < x_above_root:
-        x_middle = 0.5 * (x_below_root + x_above_root)
-        if candidate.xc_fun(x_middle, 0.0) > 0.0:
-            x_below_root = x_middle
-        else:
-            x_above_root = x_middle
+    root = bisect(candidate.xc_fun, 0.0, window_end, args=(0.0,), xtol=2.0**-60)
 
     # --- assert -----------------------
     with mpmath.workdps(MPMATH_DIGITS):
-        assert mpmath_function(mpmath.mpf(x_below_root * (1.0 - 1e-13)), mpmath.mpf(first_param_value)) > d
-        assert mpmath_function(mpmath.mpf(x_above_root * (1.0 + 1e-13)), mpmath.mpf(first_param_value)) < d
+        assert mpmath_function(mpmath.mpf(root * (1.0 - 1e-13)), mpmath.mpf(first_param_value)) > d
+        assert mpmath_function(mpmath.mpf(root * (1.0 + 1e-13)), mpmath.mpf(first_param_value)) < d

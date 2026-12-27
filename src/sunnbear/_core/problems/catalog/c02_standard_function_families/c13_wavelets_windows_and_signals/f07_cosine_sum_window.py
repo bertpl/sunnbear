@@ -31,7 +31,7 @@ _VALUE_AT_ENDS_PER_WINDOW = (0.0, 0.0, 0.0, 6e-5, 3.628e-4, 128.0 / 18608.0, 0.0
 
 
 class CosineSumWindow(Formula):
-    """`CosineSumWindow` is ``W(x - c) - d`` on ``[0, b]``, with 1 of 8 named windows ``W`` of width 1.
+    """`CosineSumWindow` is ``W(x - c) - d`` on ``[0, b]``, with 1 of several named windows ``W`` of width 1.
 
     With ``u = x - c``, the window is ``w0 + w1*cos(2*pi*u) + w2*cos(4*pi*u) + w3*cos(6*pi*u) + w4*cos(8*pi*u)`` for
     ``abs(u) <= 1/2``, and exactly 0 beyond. It is even, and falls on both sides from its height of 1 at ``u = 0``. The
@@ -44,15 +44,17 @@ class CosineSumWindow(Formula):
         from a height between 0.00006 and 0.08.
       - 8 (flat top) falls below 0 well before its end, and ends slightly below 0.
 
-    - ``d`` is the level, between 0 and 1. If it lies below the height at which the window ends, f changes sign in the
-      jump and is never exactly 0 there.
-    - ``b`` is the upper bound of the interval, at least 1/2, where the window ends. The interval starts at 0, so it
-      leaves out the mirror image of the root. At ``b = 1/2``, a tuple is valid only when ``d`` lies above the height at
-      which the window ends, because f must have opposite signs at the bounds.
+    - ``d`` is the level, between 0 and 1. If it lies below the window's height at its end, f changes sign in the jump
+      and is never exactly 0 there.
+    - ``b`` is the upper bound of the interval. It is at least 1/2, so that the interval reaches the end of the window.
+      The interval starts at 0, so it leaves out the mirror image of the root.
+
+    At ``b = 1/2``, a tuple is valid only when ``d`` lies above the window's height at its end, because f must have
+    opposite signs at the bounds.
 
     ``c`` shifts x, so the root at ``c = 0`` moves by ``c``.
 
-    Windows 3 and 5 both come from Nuttall's article, and SciPy and MATLAB call window 5 the Nuttall window.
+    SciPy and MATLAB call window 5, not window 3, the Nuttall window.
 
     References:
         - Harris, F. J. (1978). On the use of windows for harmonic analysis with the discrete Fourier transform.

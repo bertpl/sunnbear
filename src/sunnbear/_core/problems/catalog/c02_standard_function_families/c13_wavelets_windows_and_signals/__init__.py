@@ -16,11 +16,11 @@ The upper bound ``b`` sets that width. On a wide interval, the window or the wav
 and the wave of `DampedOscillation` has many periods, so a wider interval gives harder test problems, up to a width of
 about 2^28 to 2^34.
 
-The exception is a sign change in the jump at the end of a window: there, how low the level lies matters more than the
-width.
-
 On an even wider interval, the test problems become easier again, because ``xtol`` is then no longer small beside the
 window, the wavelet or a period of the wave. So no recipe goes beyond 2^30.
+
+Where the function changes sign in the jump at the end of a window, the difficulty of a test problem depends more on how
+low the level lies than on the interval's width.
 """
 
 from sunnbear._core.problems.core import FormulaCategory

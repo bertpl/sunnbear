@@ -28,9 +28,11 @@ class KaiserWindow(Formula):
       ``exp(-beta*u^2/2)``.
     - ``d`` is the level, between 0 and 1. If it lies below ``1/I0(beta)``, f changes sign in the jump and is never
       exactly 0 there.
-    - ``b`` is the upper bound of the interval, at least 1, where the window ends. The interval starts at 0, so it
-      leaves out the mirror image of the root. At ``b = 1``, a tuple is valid only when ``d`` lies above ``1/I0(beta)``,
-      because f must have opposite signs at the bounds.
+    - ``b`` is the upper bound of the interval. It is at least 1, so that the interval reaches the end of the window.
+      The interval starts at 0, so it leaves out the mirror image of the root.
+
+    At ``b = 1``, a tuple is valid only when ``d`` lies above ``1/I0(beta)``, because f must have opposite signs at the
+    bounds.
 
     ``c`` shifts x, so the root at ``c = 0`` moves by ``c``.
 
@@ -53,8 +55,9 @@ class KaiserWindow(Formula):
             return -d
         else:
             # I0 itself overflows for a beta above about 714, so W is computed from exp(-z)*I0(z), which stays finite.
-            # W is then the ratio of 2 such values times exp(-beta*(1 - s)), with s = sqrt(1 - u^2). The code computes
-            # 1 - s as u^2/(1 + s), which does not cancel next to the center of the window.
+            # W is then the ratio of 2 such values times exp(-beta*(1 - s)), with s = sqrt(1 - u^2).
+            #
+            # The code computes 1 - s as u^2/(1 + s), which does not cancel next to the center of the window.
             s = math.sqrt((1.0 - abs_u) * (1.0 + abs_u))
             exponential_factor = math.exp(-beta * abs_u * abs_u / (1.0 + s))
             return exponential_factor * bessel_i0_scaled(beta * s) / bessel_i0_scaled(beta) - d
@@ -104,8 +107,8 @@ class KaiserWindow(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The window ends with a clear jump, and nearly always the level cuts that jump. The lower the "
-                    "level, the harder the test problems."
+                    "The window ends with a clear jump, and the level nearly always lies below the height of that "
+                    "jump. The lower the level, the harder the test problems."
                 ),
             ),
         )
@@ -156,8 +159,8 @@ class KaiserWindowPresentation(FormulaPresentation, formula=KaiserWindow):
             "beta",
             latex_symbol=r"\beta",
             meaning=(
-                "The shape. Close to 0, the window is nearly a rectangle. The larger it is, the narrower the hump and "
-                "the lower the jump at its ends."
+                "The shape. For a value close to 0, the window is nearly a rectangle. The larger the value, the "
+                "narrower the hump and the lower the jump at its ends."
             ),
         ),
         ParamPresentation("d", latex_symbol="d", meaning="The level."),

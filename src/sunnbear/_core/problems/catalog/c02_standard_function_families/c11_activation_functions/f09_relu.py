@@ -40,7 +40,7 @@ class ReLU(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float) -> float:
-        """Evaluate ``-d`` up to the bend, and the offset of x from the root beyond it."""
+        """Evaluate ``-d`` up to the bend and, beyond the bend, the offset of x from the root."""
         if x <= c:
             return -d
         else:
@@ -91,7 +91,7 @@ class ReLU(Formula):
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=0.25, c=0.0, expected=0.0),  # the root
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=1.0, c=0.0, expected=0.75),
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=0.5, c=0.5, expected=-0.25),  # c moves the bend
-        FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=0.75, c=0.5, expected=0.0),  # and the root
+        FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=0.75, c=0.5, expected=0.0),  # c moves the root
         FormulaTestCase.invalid(params={"d": 0.0, "d1": 2.0}),  # f would be 0 on the whole flat part
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 2.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"d": 0.25, "d1": 0.0}),

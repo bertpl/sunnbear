@@ -26,16 +26,18 @@ class SawtoothWaveFourierPartialSum(Formula):
     integer.
 
     ``S`` has a climb in place of each jump. The center of the climb lies at the integer, where the slope of ``S`` is
-    ``4*n``. With many terms, ``S`` overshoots the wave by about 9 % of the jump on both sides of a climb, and has
-    ripples along the falling lines (the Gibbs phenomenon).
+    ``4*n``.
+
+    With many terms, ``S`` overshoots the wave by about 9 % of the jump on both sides of a climb, and has ripples along
+    the falling lines (the Gibbs phenomenon).
 
     - ``n`` is the number of terms, an integer of at least 1. Each evaluation computes that many sines.
     - ``m`` is the number of climbs after the one at 0, an integer of at least 0.
     - ``d`` is the level, at least 0. ``S`` is odd, so a negative level would give the same curves, turned by 180
       degrees.
     - ``d2`` is the distance from -1/2 to the lower bound, and from the upper bound to ``m + 1/2``. It lies between 0
-      and 1, and below 1/2 for ``m = 0``. Above 1/2, the interval starts after the climb at 0 and ends before the one at
-      ``m``.
+      and 1, and below 1/2 for ``m = 0``. If ``d2`` is above 1/2, the interval starts after the climb at 0 and ends
+      before the one at ``m``.
 
     At ``d = 0``, the roots are the multiples of 1/2: the center of each climb, and the half-integer on each falling
     line.
@@ -43,11 +45,11 @@ class SawtoothWaveFourierPartialSum(Formula):
     At a half-integer, the slope of ``S`` is -4 for an odd ``n``. For an even ``n``, the first 2 derivatives of ``S``
     are 0 there, so the root is a triple root.
 
-    A level above 0 crosses each climb and each falling line of the interval at least once, and can cross the ripples
-    more often.
+    A level above 0 crosses each climb and each falling line of the interval at least once, and can cross a falling line
+    with ripples several times.
 
-    A tuple is valid only when the function has opposite signs at both bounds. ``S`` is odd and has period 1, so this
-    holds exactly when ``d < S(abs(1/2 - d2))``.
+    A tuple is valid only when the function has opposite signs at both bounds. ``S`` is odd and has period 1, so the
+    signs are opposite exactly when ``d < S(abs(1/2 - d2))``.
 
     ``c`` shifts x, so every root moves by ``c``.
     """
@@ -211,6 +213,76 @@ class SawtoothWaveFourierPartialSum(Formula):
 
 
 # ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class SawtoothWaveFourierPartialSumPresentation(FormulaPresentation, formula=SawtoothWaveFourierPartialSum):
+    """This class declares what a reader sees of `SawtoothWaveFourierPartialSum`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "n", latex_symbol="n", meaning="The number of terms. The larger it is, the steeper the climbs."
+        ),
+        ParamPresentation(
+            "m",
+            latex_symbol="m",
+            meaning=(
+                r"The number of climbs after the one at 0, so the climbs lie at $0, 1, \ldots, \param{m}$ for "
+                r"$\c = 0$."
+            ),
+        ),
+        ParamPresentation(
+            "d", latex_symbol="d", meaning="The level. The sawtooth wave itself falls from 1 to $-1$ between 2 climbs."
+        ),
+        ParamPresentation(
+            "d2",
+            latex_symbol="d_2",
+            meaning=(
+                r"The distance from $-\frac{1}{2}$ to the lower bound, and from the upper bound to $\param{m} + "
+                r"\frac{1}{2}$. If $\param{d2}$ is above $\frac{1}{2}$, the interval starts after the climb at 0 and "
+                r"ends before the one at $\param{m}$."
+            ),
+        ),
+    )
+    definitions = ((r"\fn{S}(\x)", r"\frac{2}{\pi} \sum_{k=1}^{\param{n}} \frac{\sin(2 \pi k \x)}{k}"),)
+    expression = r"\fn{S}(\x - \c) - \param{d}"
+    interval = r"\left[-\frac{1}{2} + \param{d2}, \param{m} + \frac{1}{2} - \param{d2}\right]"
+    summary = (
+        "A Fourier partial sum of the sawtooth wave, minus a level. With many terms, the function falls along slanted "
+        "lines with ripples, and climbs steeply between them. The level crosses every climb and every falling line in "
+        "the interval."
+    )
+    notes = (
+        r"The sawtooth wave falls from 1 to $-1$ along the line $1 - 2 \x$ between 0 and 1, jumps back up at 1, and "
+        r"repeats with period 1. The factors $\frac{2}{\pi}$ and $2 \pi$ give the wave its height of 1 and its "
+        r"period of 1.",
+        r"$\fn{S}$ has a climb in place of each jump, with slope $4 \param{n}$ at its center.",
+        r"With many terms, $\fn{S}$ overshoots the wave by about 9 % of the jump on both sides of a climb, and has "
+        r"ripples along the falling lines. The overshoot and the ripples are called the Gibbs phenomenon.",
+        r"At $\param{d} = 0$, the function has a root at the center of each climb, and another root halfway between "
+        r"each climb and the next.",
+        r"At $\param{d} = 0$, the slope halfway between 2 climbs is $-4$ for an odd $\param{n}$. For an even "
+        r"$\param{n}$, the first 2 derivatives are 0 there, so that the root is a triple root, where the function is "
+        r"flat.",
+        r"The formula computes the sines from the distance of $\x - \c$ to the nearest multiple of $\frac{1}{2}$, so "
+        r"that the sines keep full precision next to the roots at $\param{d} = 0$.",
+        r"Next to a triple root, the formula also leaves out the linear part of each sine. These parts add up to 0 "
+        r"there, but their rounding errors would be larger than the function itself.",
+        r"The recipes stop at about $2^{12}$ terms, because each evaluation computes 1 sine per term.",
+        every_root_moves_by_c_note(),
+    )
+    param_conditions = (
+        r"$\param{n}$ is an integer of at least 1",
+        r"$\param{m}$ is an integer of at least 0",
+        r"$0 < \param{d2} < 1$, because $\fn{S}$ is 0 at both bounds for $\param{d2} = 0$ and $\param{d2} = 1$, and a "
+        r"larger $\param{d2}$ gives the interval of a smaller $\param{m}$, moved by whole periods",
+        r"for $\param{m} = 0$, $\param{d2} < \frac{1}{2}$, so that the lower bound lies below the upper bound",
+        r"$0 \le \param{d} < \fn{S}\left(\left|\frac{1}{2} - \param{d2}\right|\right)$, so that $f$ has opposite signs "
+        r"at both bounds for $\c = 0$; a negative level would give the same curves, turned by 180 degrees",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
+
+
+# ==================================================================================================
 #  Helpers
 # ==================================================================================================
 # These functions stand outside the formula's class, because numba compiles no methods.
@@ -224,7 +296,8 @@ def _fourier_partial_sum(x: float, c: float, n: int) -> float:
     nearest_zero = 0.5 * math.floor(2.0 * (x - c) + 0.5)
     angle = 2.0 * math.pi * offset_from_root(x, c, nearest_zero)
     if nearest_zero == math.floor(nearest_zero):
-        # Next to an integer, all sines have the same sign, so the sum does not cancel.
+        # Next to an integer, all sines have the same sign, so the sum does not cancel. Further from the integer, the
+        # sum is about as large as its first term, so it loses little precision.
         total = _sum_of_sines(angle, n, sign_ratio=1.0)
     elif abs(n * angle) > 3.0:
         # At the offset v from a half-integer, the k-th sine is (-1)^k*sin(2*pi*k*v). This far from the half-integer,
@@ -264,73 +337,3 @@ def _sum_of_alternating_sines_at_small_angle(angle: float, n: int) -> float:
         # the linear parts of an odd number of terms add up to -angle
         total -= angle
     return total
-
-
-# ==================================================================================================
-#  Presentation
-# ==================================================================================================
-class SawtoothWaveFourierPartialSumPresentation(FormulaPresentation, formula=SawtoothWaveFourierPartialSum):
-    """This class declares what a reader sees of `SawtoothWaveFourierPartialSum`."""
-
-    param_presentations = (
-        ParamPresentation(
-            "n", latex_symbol="n", meaning="The number of terms. The larger it is, the steeper the climbs."
-        ),
-        ParamPresentation(
-            "m",
-            latex_symbol="m",
-            meaning=(
-                r"The number of climbs after the one at 0, so the climbs lie at $0, 1, \ldots, \param{m}$ for "
-                r"$\c = 0$."
-            ),
-        ),
-        ParamPresentation(
-            "d", latex_symbol="d", meaning="The level. The sawtooth wave itself falls from 1 to $-1$ between 2 climbs."
-        ),
-        ParamPresentation(
-            "d2",
-            latex_symbol="d_2",
-            meaning=(
-                r"The distance from $-\frac{1}{2}$ to the lower bound, and from the upper bound to $\param{m} + "
-                r"\frac{1}{2}$. Above $\frac{1}{2}$, the interval starts after the climb at 0 and ends before the one "
-                r"at $\param{m}$."
-            ),
-        ),
-    )
-    definitions = ((r"\fn{S}(\x)", r"\frac{2}{\pi} \sum_{k=1}^{\param{n}} \frac{\sin(2 \pi k \x)}{k}"),)
-    expression = r"\fn{S}(\x - \c) - \param{d}"
-    interval = r"\left[-\frac{1}{2} + \param{d2}, \param{m} + \frac{1}{2} - \param{d2}\right]"
-    summary = (
-        "A Fourier partial sum of the sawtooth wave, minus a level. With many terms, the function falls along slanted "
-        "lines with ripples, and climbs steeply between them. The level crosses every climb and every falling line in "
-        "the interval."
-    )
-    notes = (
-        r"The sawtooth wave falls from 1 to $-1$ along the line $1 - 2 \x$ between 0 and 1, jumps back up at 1, and "
-        r"repeats this with period 1. The factors $\frac{2}{\pi}$ and $2 \pi$ give the wave its height of 1 and its "
-        r"period of 1.",
-        r"$\fn{S}$ has a climb in place of each jump, with slope $4 \param{n}$ at its center. With many terms, "
-        r"$\fn{S}$ overshoots the wave by about 9 % of the jump on both sides of a climb, and has ripples along the "
-        r"falling lines. The overshoot and the ripples are called the Gibbs phenomenon.",
-        r"At $\param{d} = 0$, the function has a root at the center of each climb, and another root halfway between "
-        r"each climb and the next.",
-        r"At $\param{d} = 0$, the slope halfway between 2 climbs is $-4$ for an odd $\param{n}$. For an even "
-        r"$\param{n}$, the first 2 derivatives are 0 there, so that the root is a triple root, where the function is "
-        r"flat.",
-        r"The formula computes the sines from the distance of $\x - \c$ to the nearest multiple of $\frac{1}{2}$, so "
-        r"that the sines keep full precision next to the roots at $\param{d} = 0$.",
-        r"Next to a triple root, the formula also leaves out the linear part of each sine. These parts add up to 0 "
-        r"there, but their rounding errors would be larger than the function itself.",
-        r"The recipes stop at about $2^{12}$ terms, because each evaluation computes 1 sine per term.",
-        every_root_moves_by_c_note(),
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$\param{m}$ is an integer of at least 0",
-        r"$0 < \param{d2} < 1$, because $\fn{S}$ is 0 at both bounds for $\param{d2} = 0$ and $\param{d2} = 1$, and a "
-        r"larger $\param{d2}$ gives the interval of a smaller $\param{m}$, moved by whole periods",
-        r"for $\param{m} = 0$, $\param{d2} < \frac{1}{2}$, so that the lower bound lies below the upper bound",
-        r"$0 \le \param{d} < \fn{S}\left(\left|\frac{1}{2} - \param{d2}\right|\right)$, so that $f$ has opposite signs "
-        r"at both bounds for $\c = 0$; a negative level would give the same curves, turned by 180 degrees",
-    )
-    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

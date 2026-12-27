@@ -29,8 +29,8 @@ class LogisticSigmoid(Formula):
       further out the root lies on the flat left tail.
 
       - ``r`` is at most 0, because a positive ``r`` would give the same curves, turned by 180 degrees.
-      - ``r`` is at least -300, because some solvers square f, which is about ``-exp(r)`` far left of a root on the
-        tail.
+      - ``r`` is at least -300, because some solvers square f: far left of a root on the tail, f is about ``-exp(r)``,
+        and for a much lower ``r``, the square of that value would underflow to 0.
 
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound, both above 0.
 
@@ -59,8 +59,8 @@ class LogisticSigmoid(Formula):
         """Return 3 recipes: 1 with the root at the center of the rise, and 2 with the root on the left tail.
 
         - The center: ``r = 0``, with ``d1`` from 2^-2 to 2^10 and ``d2`` from 2^11 to 2^40.
-        - The left tail, next to the lower bound: ``r`` from -2 to -2^8, with ``d1`` from 2^-2 to 2^4 and ``d2`` from
-          2^10 to 2^40.
+        - The left tail, with the root close to the lower bound: ``r`` from -2 to -2^8, with ``d1`` from 2^-2 to 2^4 and
+          ``d2`` from 2^10 to 2^40.
         - The left tail, with a wide interval left of the root: ``r`` from -2 to -2^8, with ``d1`` from 2^10 to 2^40 and
           ``d2`` from 2^-2 to 2^40.
         """

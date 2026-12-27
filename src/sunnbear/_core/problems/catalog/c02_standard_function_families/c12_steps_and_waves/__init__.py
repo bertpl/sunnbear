@@ -1,4 +1,4 @@
-"""This category holds steps and waves: functions with jumps, waves with kinks, and smooth approximations of a step.
+"""This category holds steps and waves: functions with jumps, waves with kinks, and smooth approximations of jumps.
 
 The steps and waves give behaviors absent from the other families:
 
@@ -48,13 +48,13 @@ from . import (
 
 
 class StepsAndWaves(FormulaCategory):
-    """`StepsAndWaves` is the category of steps, waves with jumps or kinks, and smooth approximations of a step."""
+    """`StepsAndWaves` is the category of steps, waves with jumps or kinks, and smooth approximations of jumps."""
 
     number = (2, 12)
     name = "Steps and waves"
     description = (
         "Functions with jumps, such as the Heaviside step, the floor function and the sawtooth and pulse waves; the "
-        "triangle wave and the rectified sine wave, which have kinks; and smooth approximations of a step: the "
+        "triangle wave and the rectified sine wave, which have kinks; and smooth approximations of jumps: the "
         "Fourier partial sums of the square wave and the sawtooth wave, the gains of the Butterworth and Chebyshev "
         "filters, and the smoothstep. At a jump, the function changes sign without a root; a smooth step can be "
         "steeper than float64 resolves, with ripples, an overshoot or exactly constant plateaus beside it."

@@ -98,8 +98,8 @@ def _x_values_between_sign_changes_of_the_fourier_partial_sum_of_the_sawtooth_wa
     """Return the bounds of the sawtooth wave's Fourier partial sum and, between them, the extrema at the 2 ends of each
     climb, at ``c = 0``."""
     n = candidate.id.param_values[0]
-    extrema = [k + side / (2.0 * n + 2.0) for k in range(m + 1) for side in (-1.0, 1.0)]
-    return [candidate.a, *(x for x in extrema if candidate.a < x < candidate.b), candidate.b]
+    climb_ends = [k + side / (2.0 * n + 2.0) for k in range(m + 1) for side in (-1.0, 1.0)]
+    return [candidate.a, *(x for x in climb_ends if candidate.a < x < candidate.b), candidate.b]
 
 
 # Each entry holds:
@@ -143,9 +143,11 @@ SIGN_CHANGES = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, wave_param_name, n_sign_changes, x_values_between_sign_changes", SIGN_CHANGES)
+@pytest.mark.parametrize(
+    "formula_number, wave_count_param_name, n_sign_changes, x_values_between_sign_changes", SIGN_CHANGES
+)
 def test_waves_change_sign_as_often_as_their_docstrings_say(
-    formula_number, wave_param_name, n_sign_changes, x_values_between_sign_changes
+    formula_number, wave_count_param_name, n_sign_changes, x_values_between_sign_changes
 ):
     """At ``c = 0``, each wave changes sign as often as its docstring says:
 
@@ -154,23 +156,24 @@ def test_waves_change_sign_as_often_as_their_docstrings_say(
     - `RectifiedSineWave` changes sign at its roots: ``2*n + 1`` times in the half-wave form, and ``4*n + 3`` times in
       the full-wave form;
     - `SawtoothWaveFourierPartialSum` changes sign on each climb and each falling line of its interval: ``2*m + 1``
-      times if the interval holds the climbs at 0 and at ``m``, and otherwise ``2*m - 1`` times. The ripples of the
-      partial sum can add further sign changes, which the test does not count.
+      times if the interval holds the climbs at 0 and at ``m``, and otherwise ``2*m - 1`` times.
+
+    The ripples of `SawtoothWaveFourierPartialSum` can add further sign changes, which the test does not count.
 
     The test covers the candidates with ``n``, or ``m`` for `SawtoothWaveFourierPartialSum`, up to 64, which keeps it
     fast.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    i_wave_param = formula.param_names.index(wave_param_name)
+    i_wave_count_param = formula.param_names.index(wave_count_param_name)
     candidates = [
-        candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[i_wave_param] <= 64
+        candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[i_wave_count_param] <= 64
     ]
 
     # --- act / assert -----------------
     for candidate in candidates:
-        wave_param_value = int(candidate.id.param_values[i_wave_param])
-        x_values = x_values_between_sign_changes(candidate, wave_param_value)
+        wave_count_param_value = int(candidate.id.param_values[i_wave_count_param])
+        x_values = x_values_between_sign_changes(candidate, wave_count_param_value)
         signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values]
         n_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
         assert n_changes == n_sign_changes(*candidate.id.param_values), candidate.id
@@ -261,12 +264,13 @@ def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_first_root_
 # Each entry holds:
 #
 # - a formula's number;
-# - the values of its parameters after ``n``, in which the level is 0;
-# - its partial sum computed by mpmath, as a function of an `mpmath.mpf` value ``x`` and the number of terms ``n``;
+# - the values of the parameters that follow ``n``, with the level at 0;
+# - the formula's partial sum computed by mpmath, as a function of an `mpmath.mpf` value ``x`` and the number of terms
+#   ``n``;
 # - x-values.
 #
 # The sawtooth wave's x-values lie around integers and around a half-integer. Around a half-integer, the formula
-# computes the sum in 1 of 2 ways, and the test's values of ``n`` use both ways at an even and at an odd ``n``.
+# computes the sum in 1 of 2 ways, and the test covers both ways for an even and for an odd ``n``.
 MPMATH_FOURIER_PARTIAL_SUMS = [
     pytest.param(
         (2, 12, 7),

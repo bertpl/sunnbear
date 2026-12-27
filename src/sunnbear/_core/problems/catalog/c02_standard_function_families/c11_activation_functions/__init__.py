@@ -21,7 +21,7 @@ The other formulas have other parameters:
 
 - `LeakyReLU` is 2 straight lines that always meet at the root, on the fixed interval ``[-1, 1]``.
 - `LogisticSigmoid` is ``A(x - c) - A(r)``: ``r`` is the root at ``c = 0``, and the bounds are given by their distances
-  from it. `LogisticSigmoid` computes the difference without cancellation too.
+  from it.
 - `ReLU` is ``A(x - c) - d``: the level ``d`` puts the root on the rising line right of the bend, because ReLU itself is
   exactly 0 everywhere left of the bend.
 

@@ -410,7 +410,7 @@ def test_every_rough_formula_is_shipped():
     assert {formula.number for formula in _ROUGH_FORMULAS} == ROUGH_FORMULA_NUMBERS
 
 
-def test_the_piecewise_constant_formulas_are_those_that_take_few_values_on_a_narrow_interval():
+def test_the_piecewise_constant_formulas_are_those_that_take_few_values_on_their_narrowest_interval():
     """`PIECEWISE_CONSTANT_FORMULA_NUMBERS` holds exactly the formulas outside category 1 whose candidate with the
     narrowest interval takes at most `_MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA` values at c = 0, so that
     `test_formula_applies_c_as_declared` skips no other formula.
