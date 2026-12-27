@@ -1,4 +1,4 @@
-"""This module holds the difference of 2 values of each incomplete and complete elliptic integral.
+"""This module holds the difference of 2 values of each elliptic integral of the 1st and 2nd kind.
 
 With the parameter ``m``, the angle ``phi`` and the complementary parameter ``m1 = 1 - m`` (DLMF 19.2.4 and 19.2.5):
 

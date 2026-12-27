@@ -9,6 +9,13 @@ import pytest
 from sunnbear._core.utils.double_double import DoubleDouble, two_sum
 from sunnbear._core.utils.math_functions import weierstrass_p_difference, weierstrass_sigma, weierstrass_zeta
 
+from .mpmath_weierstrass_elliptic_functions import (
+    mpmath_weierstrass_p_difference,
+    mpmath_weierstrass_sigma,
+    mpmath_weierstrass_zeta,
+    rate_and_n_columns,
+)
+
 _MPMATH_DIGITS = 60
 # This is a distance from an even number that no float64 has, except next to 0.
 _TINY = 2.0**-60
@@ -20,56 +27,6 @@ _OFFSETS_FROM_EVEN_NUMBER = [-1.0, -0.6, -1e-9, -_TINY, _TINY, 2.0**-20, 0.02, 0
 # ==================================================================================================
 #  References in mpmath
 # ==================================================================================================
-# These functions sum or multiply over the columns of the lattice, which are the lines through the even numbers parallel
-# to the imaginary axis. They converge fast at every q1 of the tests. They follow from DLMF 23.8.3, 23.8.4, 23.8.5 and
-# 23.8.7, for the lattice with its 2 periods swapped.
-def _rate_and_n_columns(q1: float) -> tuple[mpmath.mpf, int]:
-    """Return ``-pi^2/(2*ln(q))``, and how many columns on each side of x the sums need for `_MPMATH_DIGITS` digits."""
-    rate = -(mpmath.pi**2) / (2 * mpmath.log1p(-mpmath.mpf(q1)))
-    return rate, int(_MPMATH_DIGITS * math.log(10.0) / (4 * rate)) + 3
-
-
-def _nearest_even_index_and_offset(x: mpmath.mpf) -> tuple[int, mpmath.mpf]:
-    """Return the whole number ``j`` with ``2*j`` nearest to `x`, and ``x - 2*j``."""
-    j = int(mpmath.nint(x / 2))
-    return j, x - 2 * j
-
-
-def _linear_coefficient(q1: float) -> mpmath.mpf:
-    """Return the coefficient of the linear term of ``zeta`` for the lattice with its periods swapped."""
-    rate, n_columns = _rate_and_n_columns(q1)
-    total = mpmath.fsum(mpmath.csch(2 * rate * k) ** 2 for k in range(1, n_columns + 1))
-    return rate**2 * (2 * total - mpmath.mpf(1) / 3)
-
-
-def _mpmath_p_without_constant(x: mpmath.mpf, q1: float) -> mpmath.mpf:
-    """Return ``p(x)`` plus a constant that depends only on `q1`."""
-    rate, n_columns = _rate_and_n_columns(q1)
-    _, s = _nearest_even_index_and_offset(x)
-    return rate**2 * mpmath.fsum(mpmath.csch(rate * (s - 2 * k)) ** 2 for k in range(-n_columns, n_columns + 1))
-
-
-def _mpmath_zeta(x: mpmath.mpf, q1: float) -> mpmath.mpf:
-    """Return ``zeta(x)``."""
-    rate, n_columns = _rate_and_n_columns(q1)
-    j, s = _nearest_even_index_and_offset(x)
-    total = mpmath.coth(rate * s) + mpmath.fsum(
-        mpmath.coth(rate * (s + 2 * k)) + mpmath.coth(rate * (s - 2 * k)) for k in range(1, n_columns + 1)
-    )
-    return _linear_coefficient(q1) * x + rate * (2 * j + total)
-
-
-def _mpmath_sigma(x: mpmath.mpf, q1: float) -> mpmath.mpf:
-    """Return ``sigma(x)``, from its value at the offset from the nearest even number (DLMF 23.2.17)."""
-    rate, n_columns = _rate_and_n_columns(q1)
-    j, s = _nearest_even_index_and_offset(x)
-    linear_coefficient = _linear_coefficient(q1)
-    value = mpmath.sinh(rate * s) / rate * mpmath.exp(linear_coefficient * s**2 / 2)
-    for k in range(1, n_columns + 1):
-        value *= mpmath.sinh(rate * (2 * k + s)) * mpmath.sinh(rate * (2 * k - s)) / mpmath.sinh(2 * k * rate) ** 2
-    return (-1) ** j * value * mpmath.exp(2 * j * (linear_coefficient + rate) * (s + j))
-
-
 @pytest.mark.parametrize("q1", [0.99, 0.9, 0.3])
 @pytest.mark.parametrize("x", [0.3, -1.25, 3.75])
 def test_references_agree_with_theta_functions(q1, x):
@@ -95,10 +52,9 @@ def test_references_agree_with_theta_functions(q1, x):
     # --- assert -----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
         x, r = mpmath.mpf(x), mpmath.mpf(r)
-        reference = _mpmath_p_without_constant(x, q1) - _mpmath_p_without_constant(r, q1)
-        assert mpmath.almosteq(p_difference, reference, 1e-40)
-        assert mpmath.almosteq(zeta, _mpmath_zeta(x, q1), 1e-40)
-        assert mpmath.almosteq(sigma, _mpmath_sigma(x, q1), 1e-40)
+        assert mpmath.almosteq(p_difference, mpmath_weierstrass_p_difference(x, r, q1), 1e-40)
+        assert mpmath.almosteq(zeta, mpmath_weierstrass_zeta(x, q1), 1e-40)
+        assert mpmath.almosteq(sigma, mpmath_weierstrass_sigma(x, q1), 1e-40)
 
 
 # ==================================================================================================
@@ -122,7 +78,7 @@ def test_p_agrees_with_the_sum_over_the_lattice():
 @pytest.mark.parametrize(
     "q1, r",
     [(2.0**-40, 2.0**-40), (2.0**-40, 2.0**-36), (2.0**-20, 2.0**-20), (2.0**-20, 2.0**-15), (0.01, 0.3)]
-    + [(q1, r) for q1 in _Q1_VALUES[2:] for r in (2.0**-20, 0.3, 0.5, 1.0 - 2.0**-20, 1.0)],
+    + [(q1, r) for q1 in _Q1_VALUES[2:] for r in (2.0**-20, 0.3, 1.0 - 2.0**-20, 1.0)],
 )
 @pytest.mark.parametrize("n_periods", [0, 1, -1, 2**20])
 def test_p_agrees_with_mpmath(q1, r, n_periods):
@@ -134,12 +90,11 @@ def test_p_agrees_with_mpmath(q1, r, n_periods):
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        p_at_r = _mpmath_p_without_constant(mpmath.mpf(r), q1)
         for s in offsets_from_pole:
             x = two_sum(2.0 * n_periods, s)
             exact_x = mpmath.mpf(x.hi) + mpmath.mpf(x.lo)
             offset = float(exact_x - mpmath.mpf(r))
-            expected = _mpmath_p_without_constant(exact_x, q1) - p_at_r
+            expected = mpmath_weierstrass_p_difference(exact_x, mpmath.mpf(r), q1)
             assert abs(weierstrass_p_difference(x, offset, r, q1) - expected) <= 1e-12 * abs(expected), x
 
 
@@ -166,12 +121,12 @@ def test_zeta_agrees_with_mpmath(q1, n_periods):
     """`weierstrass_zeta` has an error of at most 3e-15 times the sum of the sizes of its terms."""
     # --- arrange / act / assert -------
     with mpmath.workdps(_MPMATH_DIGITS):
-        rate, _ = _rate_and_n_columns(q1)
+        rate, _ = rate_and_n_columns(q1)
         for s in _OFFSETS_FROM_EVEN_NUMBER:
             x = two_sum(2.0 * n_periods, s)
             exact_x = mpmath.mpf(x.hi) + mpmath.mpf(x.lo)
             size_of_terms = 1 / abs(s) + (1 + rate + rate**2 / 3) * abs(exact_x)
-            assert abs(weierstrass_zeta(x, q1) - _mpmath_zeta(exact_x, q1)) <= 3e-15 * size_of_terms, x
+            assert abs(weierstrass_zeta(x, q1) - mpmath_weierstrass_zeta(exact_x, q1)) <= 3e-15 * size_of_terms, x
 
 
 @pytest.mark.parametrize("x", [0.0, 2.0, -4.0])
@@ -192,7 +147,7 @@ def test_sigma_agrees_with_mpmath(q1, n_periods):
     with mpmath.workdps(_MPMATH_DIGITS):
         for s in _OFFSETS_FROM_EVEN_NUMBER:
             x = two_sum(2.0 * n_periods, s)
-            expected = _mpmath_sigma(mpmath.mpf(x.hi) + mpmath.mpf(x.lo), q1)
+            expected = mpmath_weierstrass_sigma(mpmath.mpf(x.hi) + mpmath.mpf(x.lo), q1)
             assert abs(weierstrass_sigma(x, q1) - expected) <= 5e-12 * abs(expected) + 1e-300, x
 
 

@@ -100,7 +100,8 @@ def test_cn_is_nan_for_an_x_above_its_limit(x):
 @pytest.mark.parametrize("distance", [2.0**-20, 1.0])
 @pytest.mark.parametrize("is_r_near_crest", [True, False])
 def test_dn_difference_agrees_with_mpmath(m1, distance, is_r_near_crest):
-    """`jacobi_dn_difference` has a relative error of at most 2e-13, also next to its zeros."""
+    """`jacobi_dn_difference` has a relative error of at most 2e-13, also next to its zeros and where ``x - r`` is no
+    float64."""
     # --- arrange ----------------------
     if is_r_near_crest:
         r = distance
@@ -113,34 +114,40 @@ def test_dn_difference_agrees_with_mpmath(m1, distance, is_r_near_crest):
         m = 1 - mpmath.mpf(m1)
         quarter_period = mpmath.ellipk(m)
         dn_r = mpmath.ellipfun("dn", r, m=m)
-        # the difference is 0 where r + offset is 2*n*K + r or 2*n*K - r
-        zeros = [-2 * mpmath.mpf(r), 2 * quarter_period - 2 * mpmath.mpf(r), 2 * quarter_period, 2**31 * quarter_period]
+        # next to the zero at r, the test gives an offset that r + offset as a float64 does not hold
         offsets = [math.ulp(r), -3 * math.ulp(r), 1e-9 * r, -1e-9 * r]
-        offsets += [float(zero * (1 + relative_shift)) for zero in zeros for relative_shift in (-1e-9, 1e-9)]
-        offsets += [float(factor * quarter_period) for factor in (-0.6, 0.3, 1.0, 1.7, 2**31 + 0.8)]
-        for offset in offsets:
-            expected = mpmath.ellipfun("dn", mpmath.mpf(r) + offset, m=m) - dn_r
-            assert abs(jacobi_dn_difference(offset, r, m1) - expected) <= 2e-13 * abs(expected), offset
+        points = [(r + offset, offset, mpmath.mpf(r) + offset) for offset in offsets]
+        # the other zeros are 2*j*K + r and 2*j*K - r
+        zeros = [2 * j * quarter_period + sign * r for j, sign in ((0, -1), (1, -1), (1, 1), (2**30, -1), (2**30, 1))]
+        x_values = [float(zero) + n_ulps * math.ulp(float(zero)) for zero in zeros for n_ulps in (-3, 3)]
+        x_values += [float(factor * quarter_period) for factor in (-0.6, 0.0, 0.3, 1.0, 1.7, 2**31 + 0.8)]
+        points += [(x, x - r, x) for x in x_values]
+        for x, offset, exact_x in points:
+            expected = mpmath.ellipfun("dn", exact_x, m=m) - dn_r
+            assert abs(jacobi_dn_difference(x, offset, r, m1) - expected) <= 2e-13 * abs(expected), (x, offset)
 
 
 @pytest.mark.parametrize("m1", _M1_VALUES)
-def test_dn_difference_is_0_at_offset_0(m1):
-    """`jacobi_dn_difference` is exactly 0 at ``offset = 0``."""
-    assert jacobi_dn_difference(0.0, 0.75, m1) == 0.0
+@pytest.mark.parametrize("x, offset", [(0.75, 0.0), (-0.75, -1.5)])
+def test_dn_difference_is_0_at_r_and_at_minus_r(m1, x, offset):
+    """`jacobi_dn_difference` is exactly 0 at its zeros ``r`` and ``-r``."""
+    assert jacobi_dn_difference(x, offset, 0.75, m1) == 0.0
 
 
 @pytest.mark.parametrize(
-    "offset, r, m1",
+    "x, offset, r, m1",
     [
-        (1.0, 0.5, 0.0),
-        (1.0, 0.5, 0.75),
-        (1.0, 0.5, math.nan),
-        (2.0**51, 0.5, 0.5),
-        (1.0, -(2.0**51), 0.5),
-        (math.nan, 0.5, 0.5),
-        (1.0, math.nan, 0.5),
+        (1.5, 1.0, 0.5, 0.0),
+        (1.5, 1.0, 0.5, 0.75),
+        (1.5, 1.0, 0.5, math.nan),
+        (2.0**51, 1.0, 0.5, 0.5),
+        (1.5, 2.0**51, 0.5, 0.5),
+        (1.5, 1.0, -(2.0**51), 0.5),
+        (math.nan, 1.0, 0.5, 0.5),
+        (1.5, math.nan, 0.5, 0.5),
+        (1.5, 1.0, math.nan, 0.5),
     ],
 )
-def test_dn_difference_is_nan_outside_its_range(offset, r, m1):
-    """`jacobi_dn_difference` is NaN for ``m1`` outside ``(0, 1/2]``, for a huge ``offset`` or ``r``, and for NaN."""
-    assert math.isnan(jacobi_dn_difference(offset, r, m1))
+def test_dn_difference_is_nan_outside_its_range(x, offset, r, m1):
+    """`jacobi_dn_difference` is NaN for ``m1`` outside ``(0, 1/2]``, where another argument is huge, and for NaN."""
+    assert math.isnan(jacobi_dn_difference(x, offset, r, m1))

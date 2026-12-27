@@ -7,19 +7,27 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-# Each entry holds the number of a formula ``F(x - c) - F(r)``, and ``F`` as computed with mpmath.
+
+def _incomplete_integral_third_kind(x: mpmath.mpf, params: dict[str, float]) -> mpmath.mpf:
+    """Return the incomplete elliptic integral of the 3rd kind as mpmath computes it."""
+    return mpmath.ellippi(1 - mpmath.mpf(params["n1"]), x, 1 - mpmath.mpf(params["m1"]))
+
+
+# Each entry holds the number of a formula ``F(x - c) - F(r)``, the parameter that picks the reference point of its
+# root, and ``F(x)`` for the formula's parameters as computed with mpmath.
 _FORMULAS = [
-    pytest.param((2, 7, 9, 1), mpmath.ellipf, id="1st-kind"),
-    pytest.param((2, 7, 9, 2), mpmath.ellipe, id="2nd-kind"),
+    pytest.param((2, 7, 9, 1), "n", lambda x, params: mpmath.ellipf(x, 1 - mpmath.mpf(params["m1"])), id="1st-kind"),
+    pytest.param((2, 7, 9, 2), "n", lambda x, params: mpmath.ellipe(x, 1 - mpmath.mpf(params["m1"])), id="2nd-kind"),
+    pytest.param((2, 7, 9, 5), "k", _incomplete_integral_third_kind, id="3rd-kind"),
 ]
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
-@pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
+@pytest.mark.parametrize("formula_number, name_of_reference_point, mpmath_function", _FORMULAS)
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
-def test_formula_changes_sign_next_to_its_root(formula_number, mpmath_function, c):
+def test_formula_changes_sign_next_to_its_root(formula_number, name_of_reference_point, mpmath_function, c):
     """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
     at the bound on that side.
 
@@ -32,15 +40,15 @@ def test_formula_changes_sign_next_to_its_root(formula_number, mpmath_function, 
 
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
-        _, n, d, _, _ = candidate.id.param_values
-        root = 0.5 * math.pi * n + d + c
+        params = dict(zip(formula.param_names, candidate.id.param_values, strict=True))
+        root = 0.5 * math.pi * params[name_of_reference_point] + params["d"] + c
         distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
         assert candidate.xc_fun(root - distance, c) < 0.0, candidate.id
         assert candidate.xc_fun(root + distance, c) > 0.0, candidate.id
 
 
-@pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
-def test_formula_agrees_with_mpmath(formula_number, mpmath_function):
+@pytest.mark.parametrize("formula_number, name_of_reference_point, mpmath_function", _FORMULAS)
+def test_formula_agrees_with_mpmath(formula_number, name_of_reference_point, mpmath_function):
     """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
     from the bounds to ``10^-6`` of the interval's width from the root."""
     # --- arrange ----------------------
@@ -50,11 +58,10 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function):
     for recipe in formula.recipes():
         tuples = list(recipe.tuples())
         for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
-            m1, n, d, _, _ = param_values
+            params = dict(zip(formula.param_names, param_values, strict=True))
             candidate = formula.build_candidate(param_values)
-            a, b, r = candidate.a, candidate.b, 0.5 * math.pi * n + d
+            a, b, r = candidate.a, candidate.b, 0.5 * math.pi * params[name_of_reference_point] + params["d"]
             for x in (a, 0.5 * (a + r), r - 1e-6 * (b - a), r + 1e-6 * (b - a), 0.5 * (r + b), b):
                 with mpmath.workdps(80):
-                    m = 1 - mpmath.mpf(m1)
-                    expected = float(mpmath_function(mpmath.mpf(x), m) - mpmath_function(mpmath.mpf(r), m))
+                    expected = float(mpmath_function(mpmath.mpf(x), params) - mpmath_function(mpmath.mpf(r), params))
                 assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)

@@ -112,25 +112,33 @@ def jacobi_cn(x: float, m1: float) -> float:
 
 
 @numba.njit
-def jacobi_dn_difference(offset: float, r: float, m1: float) -> float:
-    """Return ``dn(r + offset) - dn(r)`` for the parameter ``m = 1 - m1``, with ``0 < m1 <= 1/2``.
+def jacobi_dn_difference(x: float, offset: float, r: float, m1: float) -> float:
+    """Return ``dn(x) - dn(r)`` for ``offset = x - r`` and the parameter ``m = 1 - m1``, with ``0 < m1 <= 1/2``.
 
-    The difference is 0 where ``offset`` or ``2*r + offset`` is an even multiple of ``K``. It keeps its relative
-    accuracy next to all of these zeros, because it is computed as a product, and ``r + offset`` is never rounded to a
-    float64. The place of a zero has an absolute error of about ``1e-32*(|r| + |offset|)``, and a larger one for ``m1``
-    below about 2^-960, as in `jacobi_cn`.
+    The difference is 0 where ``x - r`` or ``x + r`` is an even multiple of ``K``. It keeps its relative accuracy next
+    to all of these zeros, because it is computed as a product. The place of a zero has an absolute error of about
+    ``1e-32*(|x| + |r|)``, and a larger one for ``m1`` below about 2^-960, as in `jacobi_cn`.
 
-    The result is NaN for ``m1`` outside ``(0, 1/2]``, for ``|offset|`` or ``|r|`` above 2^50, and for NaN.
+    For ``0 < x <= K``, the function uses the given ``offset``, because the caller may know it more precisely than ``x``
+    and ``r`` give it. Elsewhere, it takes the exact ``x - r``, which need not be a float64.
+
+    The result is NaN for ``m1`` outside ``(0, 1/2]``, for ``|x|``, ``|offset|`` or ``|r|`` above 2^50, and for NaN.
     """
-    if not (0.0 < m1 <= _HIGHEST_M1 and abs(offset) <= _HIGHEST_ABS_X and abs(r) <= _HIGHEST_ABS_X):
+    are_locations_valid = abs(x) <= _HIGHEST_ABS_X and abs(offset) <= _HIGHEST_ABS_X and abs(r) <= _HIGHEST_ABS_X
+    if not (0.0 < m1 <= _HIGHEST_M1 and are_locations_valid):
         return math.nan
     quarter_period = _quarter_period(m1)
     complementary_quarter_period = _quarter_period(1.0 - m1).hi
-    # the addition theorem at u + v and u - v, with u the midpoint of r and r + offset, and v half the offset
-    v = 0.5 * offset
-    u = two_sum(r, v)
+    # the addition theorem at x = u + v and r = u - v, with u the midpoint of x and r, and v half their difference
+    if 0.0 < x <= quarter_period.hi:
+        v = DoubleDouble(0.5 * offset, 0.0)
+        u = two_sum(r, v.hi)
+    else:
+        difference, total = two_sum(x, -r), two_sum(x, r)
+        v = DoubleDouble(0.5 * difference.hi, 0.5 * difference.lo)
+        u = DoubleDouble(0.5 * total.hi, 0.5 * total.lo)
     sn_u, cn_u, _ = _sn_cn_dn(u, m1, quarter_period, complementary_quarter_period)
-    sn_v, cn_v, dn_v = _sn_cn_dn(DoubleDouble(v, 0.0), m1, quarter_period, complementary_quarter_period)
+    sn_v, cn_v, dn_v = _sn_cn_dn(v, m1, quarter_period, complementary_quarter_period)
     # this denominator equals the theorem's 1 - m*sn(u)^2*sn(v)^2, which cancels where both values of sn are close to 1
     denominator = cn_u * cn_u + (sn_u * dn_v) * (sn_u * dn_v)
     # the division comes before the product of 2 values of cn, which could underflow
