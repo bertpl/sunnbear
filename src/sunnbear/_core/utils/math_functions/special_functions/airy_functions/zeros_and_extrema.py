@@ -1,6 +1,7 @@
-"""This module finds the zeros of ``Ai`` and ``Bi``, and the extrema of ``Gi``.
+"""This module finds the zeros of ``Ai``, ``Bi`` and their derivatives, and the extrema of ``Gi``.
 
-The zeros of ``Ai`` and ``Bi`` are also the extrema of their derivatives, because ``y'' = x*y`` is 0 there.
+The zeros of the derivatives are the extrema of ``Ai`` and ``Bi``. The zeros of ``Ai`` and ``Bi`` are also the extrema
+of the derivatives, because ``y'' = x*y`` is 0 there.
 
 Each function starts Newton's method at the leading terms of an asymptotic expansion. These terms lie within a few
 percent of the exact zero or extremum, even for the first one.
@@ -42,6 +43,30 @@ def airy_bi_zero(m: float) -> float:
 
 
 @numba.njit
+def airy_ai_derivative_zero(m: float) -> float:
+    """Return the `m`-th zero of ``Ai'``, counted from the right, for an integer ``m >= 1``.
+
+    It is the `m`-th extremum of ``Ai``, and the first one is the maximum right of all zeros of ``Ai``. The result is
+    NaN for a zero below -1e10.
+    """
+    # DLMF 9.9.8
+    x = _approximate_airy_derivative_zero(0.375 * math.pi * (4.0 * m - 3.0))
+    return _zero_by_newtons_method(_first_and_second_derivative_of_ai, x)
+
+
+@numba.njit
+def airy_bi_derivative_zero(m: float) -> float:
+    """Return the `m`-th zero of ``Bi'``, counted from the right, for an integer ``m >= 1``.
+
+    It is the `m`-th extremum of ``Bi``, and the first one is the minimum between the first 2 zeros of ``Bi``. The
+    result is NaN for a zero below -1e10.
+    """
+    # DLMF 9.9.12
+    x = _approximate_airy_derivative_zero(0.375 * math.pi * (4.0 * m - 1.0))
+    return _zero_by_newtons_method(_first_and_second_derivative_of_bi, x)
+
+
+@numba.njit
 def scorer_gi_extremum_left_of_maximum(m: float) -> float:
     """Return the `m`-th extremum of ``Gi`` left of its highest point, counted from the right, for ``m >= 1``.
 
@@ -51,8 +76,7 @@ def scorer_gi_extremum_left_of_maximum(m: float) -> float:
     of ``Bi'``.
     """
     # DLMF 9.9.12
-    t = 0.375 * math.pi * (4.0 * m - 1.0)
-    x = -math.pow(t, 2.0 / 3.0) * (1.0 - 7.0 / 48.0 / (t * t))
+    x = _approximate_airy_derivative_zero(0.375 * math.pi * (4.0 * m - 1.0))
     return _zero_by_newtons_method(_first_and_second_derivative_of_gi, x)
 
 
@@ -63,6 +87,26 @@ def scorer_gi_extremum_left_of_maximum(m: float) -> float:
 def _approximate_airy_zero(t: float) -> float:
     """Return ``-t^(2/3)*(1 + 5/(48*t^2))``, the first 2 terms of the expansion of a zero in ``t`` (DLMF 9.9.18)."""
     return -math.pow(t, 2.0 / 3.0) * (1.0 + 5.0 / 48.0 / (t * t))
+
+
+@numba.njit
+def _approximate_airy_derivative_zero(t: float) -> float:
+    """Return ``-t^(2/3)*(1 - 7/(48*t^2))``, the first 2 terms of the expansion of a zero in ``t`` (DLMF 9.9.19)."""
+    return -math.pow(t, 2.0 / 3.0) * (1.0 - 7.0 / 48.0 / (t * t))
+
+
+@numba.njit
+def _first_and_second_derivative_of_ai(x: float) -> tuple[float, float]:
+    """Return ``Ai'(x)`` and ``Ai''(x) = x*Ai(x)`` (DLMF 9.2.1)."""
+    ai, ai_derivative = airy_ai_and_derivative(x)
+    return ai_derivative, x * ai
+
+
+@numba.njit
+def _first_and_second_derivative_of_bi(x: float) -> tuple[float, float]:
+    """Return ``Bi'(x)`` and ``Bi''(x) = x*Bi(x)`` (DLMF 9.2.1)."""
+    bi, bi_derivative = airy_bi_and_derivative(x)
+    return bi_derivative, x * bi
 
 
 @numba.njit

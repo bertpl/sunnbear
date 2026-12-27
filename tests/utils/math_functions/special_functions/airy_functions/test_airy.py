@@ -8,11 +8,9 @@ from sunnbear._core.utils.math_functions import (
     airy_ai_and_derivative,
     airy_ai_derivative_difference,
     airy_ai_difference,
-    airy_ai_of_sum,
     airy_bi_and_derivative,
     airy_bi_derivative_difference,
     airy_bi_difference,
-    airy_bi_of_sum,
 )
 
 from .random_arguments import random_arguments
@@ -125,44 +123,18 @@ def test_derivative_difference_keeps_its_relative_accuracy_next_to_an_extremum(r
 
 
 @pytest.mark.parametrize(
-    "function_of_sum, mpmath_function, mpmath_zero",
+    "function_and_derivative, function_difference, derivative_difference",
     [
-        pytest.param(airy_ai_of_sum, mpmath.airyai, mpmath.airyaizero, id="ai"),
-        pytest.param(airy_bi_of_sum, mpmath.airybi, mpmath.airybizero, id="bi"),
-    ],
-)
-@pytest.mark.parametrize("m", [1, 3, 6])
-def test_function_of_sum_keeps_its_relative_accuracy_next_to_a_zero(function_of_sum, mpmath_function, mpmath_zero, m):
-    """With ``r`` the float64 nearest to a zero, ``F(r + offset)`` is within 1e-11 of mpmath's, relatively, for
-    ``|offset|`` from 2^-44 to 1."""
-    # --- arrange ----------------------
-    r = float(mpmath_zero(m))
-    offsets = [sign * 2.0**-k for k in range(45) for sign in (-1.0, 1.0)]
-
-    # --- act / assert -----------------
-    with mpmath.workdps(_MPMATH_DIGITS):
-        for offset in offsets:
-            exact = mpmath_function(mpmath.mpf(r) + mpmath.mpf(offset))
-            assert abs(mpmath.mpf(function_of_sum(offset, r)) - exact) <= 1e-11 * abs(exact), offset
-
-
-@pytest.mark.parametrize(
-    "function_and_derivative, function_difference, derivative_difference, function_of_sum",
-    [
-        pytest.param(
-            airy_ai_and_derivative, airy_ai_difference, airy_ai_derivative_difference, airy_ai_of_sum, id="ai"
-        ),
-        pytest.param(
-            airy_bi_and_derivative, airy_bi_difference, airy_bi_derivative_difference, airy_bi_of_sum, id="bi"
-        ),
+        pytest.param(airy_ai_and_derivative, airy_ai_difference, airy_ai_derivative_difference, id="ai"),
+        pytest.param(airy_bi_and_derivative, airy_bi_difference, airy_bi_derivative_difference, id="bi"),
     ],
 )
 @pytest.mark.parametrize("offset, r", [(0.0, 1.0), (0.25, 1.0), (3.0, -5.0), (20.0, 4.0), (-3.0, 2.0), (-40.0, 20.0)])
-def test_differences_and_function_of_sum_agree_with_the_values(
-    function_and_derivative, function_difference, derivative_difference, function_of_sum, offset, r
+def test_differences_agree_with_the_values(
+    function_and_derivative, function_difference, derivative_difference, offset, r
 ):
-    """``F(r + offset) - F(r)``, ``F'(r + offset) - F'(r)`` and ``F(r + offset)`` agree with the values of ``F`` and
-    ``F'``, inside and outside the Taylor series' range."""
+    """``F(r + offset) - F(r)`` and ``F'(r + offset) - F'(r)`` agree with the values of ``F`` and ``F'``, inside and
+    outside the Taylor series' range."""
     # --- arrange ----------------------
     value_at_r, derivative_at_r = function_and_derivative(r)
     value, derivative = function_and_derivative(r + offset)
@@ -172,25 +144,13 @@ def test_differences_and_function_of_sum_agree_with_the_values(
     assert derivative_difference(r + offset, offset, r) == pytest.approx(
         derivative - derivative_at_r, rel=1e-13, abs=1e-15
     )
-    assert function_of_sum(offset, r) == pytest.approx(value, rel=1e-13, abs=0.0)
-
-
-_OFFSETS_AND_RS_WITH_NAN_RESULT = [(math.nan, 1.0), (0.5, math.nan), (-1.1e10, 1.0), (1e-6, -1.1e10)]
 
 
 @pytest.mark.parametrize(
     "function_difference",
     [airy_ai_difference, airy_ai_derivative_difference, airy_bi_difference, airy_bi_derivative_difference],
 )
-@pytest.mark.parametrize("offset, r", _OFFSETS_AND_RS_WITH_NAN_RESULT)
+@pytest.mark.parametrize("offset, r", [(math.nan, 1.0), (0.5, math.nan), (-1.1e10, 1.0), (1e-6, -1.1e10)])
 def test_difference_is_nan_for_nan_and_left_of_its_range(function_difference, offset, r):
     """Each difference is NaN where ``r`` or ``offset`` is NaN, and where ``r`` or ``r + offset`` lies below -1e10."""
     assert math.isnan(function_difference(r + offset, offset, r))
-
-
-@pytest.mark.parametrize("function_of_sum", [airy_ai_of_sum, airy_bi_of_sum])
-@pytest.mark.parametrize("offset, r", _OFFSETS_AND_RS_WITH_NAN_RESULT)
-def test_function_of_sum_is_nan_for_nan_and_left_of_its_range(function_of_sum, offset, r):
-    """Each function of a sum is NaN where ``r`` or ``offset`` is NaN, and where ``r`` or ``r + offset`` lies below
-    -1e10."""
-    assert math.isnan(function_of_sum(offset, r))

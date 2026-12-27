@@ -12,10 +12,9 @@ The Airy functions ``Ai`` and ``Bi`` are the 2 standard solutions of ``y'' = x*y
 
 The package's public functions come from these modules:
 
-- `airy`: ``Ai`` and ``Bi`` with their derivatives; the difference of 2 values of each of these 4 functions; and ``Ai``
-  and ``Bi`` at ``r + offset`` without rounding the sum to a float64;
+- `airy`: ``Ai`` and ``Bi`` with their derivatives, and the difference of 2 values of each of these 4 functions;
 - `scorer`: ``Gi`` and ``Hi`` with their derivatives, and the difference of 2 values of ``Gi`` and of ``Hi``;
-- `zeros_and_extrema`: the zeros of ``Ai`` and ``Bi``, and the extrema of ``Gi``.
+- `zeros_and_extrema`: the zeros of ``Ai``, ``Bi`` and their derivatives, and the extrema of ``Gi``.
 
 These modules serve the modules above, each with 1 way to compute the functions:
 
@@ -23,8 +22,7 @@ These modules serve the modules above, each with 1 way to compute the functions:
 - `airy_large_arguments`: the asymptotic expansions of the Airy functions, and for ``Ai`` at a large positive ``x``,
   Steed's continued fraction for the modified Bessel function ``K``, which gives ``Ai``;
 - `scorer_tail`: the asymptotic series of ``Gi`` for a large ``x``, and of ``Hi`` for a large ``-x``;
-- `taylor_series`: the difference of 2 values, and the value at ``r + offset``, each as a Taylor series next to the
-  point of expansion.
+- `taylor_series`: the difference of 2 values as a Taylor series, next to the point of expansion.
 
 A public function for the difference ``F(x) - F(r)`` takes both ``x`` and ``offset = x - r``:
 
@@ -50,25 +48,29 @@ from .airy import (
     airy_ai_and_derivative,
     airy_ai_derivative_difference,
     airy_ai_difference,
-    airy_ai_of_sum,
     airy_bi_and_derivative,
     airy_bi_derivative_difference,
     airy_bi_difference,
-    airy_bi_of_sum,
 )
 from .scorer import scorer_gi_and_derivative, scorer_gi_difference, scorer_hi_and_derivative, scorer_hi_difference
-from .zeros_and_extrema import airy_ai_zero, airy_bi_zero, scorer_gi_extremum_left_of_maximum
+from .zeros_and_extrema import (
+    airy_ai_derivative_zero,
+    airy_ai_zero,
+    airy_bi_derivative_zero,
+    airy_bi_zero,
+    scorer_gi_extremum_left_of_maximum,
+)
 
 __all__ = [
     "airy_ai_and_derivative",
     "airy_ai_derivative_difference",
+    "airy_ai_derivative_zero",
     "airy_ai_difference",
-    "airy_ai_of_sum",
     "airy_ai_zero",
     "airy_bi_and_derivative",
     "airy_bi_derivative_difference",
+    "airy_bi_derivative_zero",
     "airy_bi_difference",
-    "airy_bi_of_sum",
     "airy_bi_zero",
     "scorer_gi_and_derivative",
     "scorer_gi_difference",

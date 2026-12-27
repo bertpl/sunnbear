@@ -112,6 +112,14 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
 # - `ExponentialIntegralEn` (2.7.3.5) keeps the 75 of 90 tuples of order 1 whose lower bound lies below the root, and
 #   every tuple of its other recipes: 90, 100 and 120. The last 2 recipes share 2 tuples, at ``r = 8``.
+# - `AiryFunctionAi` (2.7.5.1) and `AiryFunctionBi` (2.7.5.2) keep every tuple without a level. Of the tuples with a
+#   level, they keep those whose root lies inside the interval; for Ai, the value at the lower bound must also lie above
+#   the level:
+#   - every tuple next to the last crest of Ai, 55;
+#   - 99 of 100 on the tail of Ai;
+#   - 78 of 80 across the waves of Ai;
+#   - 96 of 180 on the growth of Bi, without waves below the level;
+#   - 98 of 180 on the growth of Bi, with waves below the level.
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
@@ -134,9 +142,13 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   the upper bound: 91 of 100, 61 of 120 and 136 of 240.
 # - `WeierstrassSigmaFunction` (2.7.12.3) keeps the tuples whose waves don't differ too much in height for a solver to
 #   divide 2 function values: 40 of 40, 114 of 200, 85 of 130 and 90 of 170.
-# - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
-#   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
-#   it, and 45 on the approach of zeta to its limit 1.
+# - `RiemannZetaFunction` (2.7.13.1) keeps these tuples of its 5 recipes:
+#   - with a root between 2 waves, the 108 of 126 whose function values stay within `HIGHEST_ABS_FUNCTION_VALUE`;
+#   - across the waves, the 92 of 240 whose function has opposite signs at the 2 bounds (1 of these 92 tuples also
+#     belongs to the recipe with a root between 2 waves);
+#   - left of the pole, the 62 of 90 whose interval holds the root;
+#   - right of the pole and next to it, the 70 of 100 whose interval holds the root;
+#   - on the flat tail, every tuple, 100.
 # - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
 #   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function value at the upper bound
 #   is neither too small nor too large to be squared:
@@ -303,8 +315,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 4, 3), 70 + 200, id="imaginary_error_function"),
     pytest.param((2, 7, 4, 4), 44 + 28 + 110, id="dawson_function"),
     pytest.param((2, 7, 4, 5), 110 + 95 + 110, id="error_function"),
-    pytest.param((2, 7, 5, 1), 24 + 68 + 112, id="airy_function_ai"),
-    pytest.param((2, 7, 5, 2), 24 + 85 + 212, id="airy_function_bi"),
+    pytest.param((2, 7, 5, 1), 33 + 70 + 55 + 99 + 78, id="airy_function_ai"),
+    pytest.param((2, 7, 5, 2), 33 + 70 + 96 + 98, id="airy_function_bi"),
     pytest.param((2, 7, 5, 3), 33 + 110 + 60 + 119 + 130, id="derivative_of_the_airy_function_ai"),
     pytest.param((2, 7, 5, 4), 33 + 90 + 70 + 81 + 108, id="derivative_of_the_airy_function_bi"),
     pytest.param((2, 7, 5, 5), 41 + 110 + 60 + 82 + 87, id="scorer_function_gi"),
@@ -333,7 +345,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 12, 1), 63 + 49 + 132 + 84 + 113, id="weierstrass_elliptic_function"),
     pytest.param((2, 7, 12, 2), 91 + 61 + 136, id="weierstrass_zeta_function"),
     pytest.param((2, 7, 12, 3), 40 + 114 + 85 + 90, id="weierstrass_sigma_function"),
-    pytest.param((2, 7, 13, 1), 108 + 60 + 20 + 45 + 25 + 45, id="riemann_zeta_function"),
+    pytest.param((2, 7, 13, 1), 108 + 92 + 62 + 70 + 100 - 1, id="riemann_zeta_function"),
     pytest.param((2, 7, 13, 2), 200 + 170, id="polylogarithm"),
     pytest.param((2, 7, 13, 3), 170 + 170, id="clausen_function"),
     pytest.param((2, 7, 13, 4), 57 + 117 + 89 + 72 + 86, id="hurwitz_zeta_function"),

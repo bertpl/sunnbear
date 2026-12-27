@@ -1,6 +1,6 @@
-"""This formula is the Airy function Ai with its root at a zero, or Ai minus its value at the root."""
+"""This formula is the Airy function Ai, or Ai minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -8,185 +8,184 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamRounding,
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     airy_ai_and_derivative,
+    airy_ai_derivative_zero,
     airy_ai_difference,
-    airy_ai_of_sum,
     offset_from_root,
 )
 
-from .airy_function_zeros import AIRY_AI_ZEROS, airy_zero, is_only_zero_in_interval, is_valid_airy_zero_index
-from .parameter_limits import HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS, LOWEST_BOUND_OF_AI_AND_BI_FORMULAS
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
 
-# `_X_OF_LAST_MAXIMUM` is the location of the last maximum of Ai, the first zero of Ai', which mpmath computed.
-_X_OF_LAST_MAXIMUM = -1.018792971647471
+# `_X_OF_MAXIMUM` is the location of the last crest of Ai, which is its highest point and the rightmost zero of Ai'.
+# mpmath computed it. It is a constant because each evaluation of the formula with a level uses it, and
+# `airy_ai_derivative_zero` would run Newton's method each time.
+_X_OF_MAXIMUM = -1.018792971647471
 
 
 class AiryFunctionAi(Formula):
-    """`AiryFunctionAi` is ``Ai(x - c) - Ai(r)``, or ``Ai(x - c)`` for a zero ``r``, on ``[r - d1, r + d2]``.
+    """`AiryFunctionAi` is ``Ai(x - c) - Ai(r)`` with ``r = xi_0 + d``, or ``Ai(x - c)`` for ``d = 0``.
 
-    ``Ai`` is a solution of ``y'' = x*y``. For ``x < 0`` it oscillates, with zeros that get closer together further
-    left. From its last maximum, 0.5357 at ``x = -1.0188``, it decays toward 0, for ``x > 0`` faster than an
-    exponential.
+    ``Ai`` solves ``y'' = x*y``. For ``x < 0``, it has waves that get lower and closer together to the left, with its
+    rightmost root at ``x = -2.3381``. Its last crest, the rightmost one, is 0.5357 high, at ``xi_0 = -1.0188``. Right
+    of that crest, ``Ai`` falls to 0, and for ``x > 0`` it falls faster than an exponential.
 
-    - ``m`` picks the zero ``a_m`` of ``Ai``, counted from the right.
-    - ``d`` is the root's offset from the zero, at ``c = 0``: ``r = a_m + d``. At ``d = 0`` the root is the zero, and
-      otherwise a crossing of the level ``Ai(r)`` where ``Ai`` decays.
-    - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
+    - ``n`` is the number of roots of ``Ai`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
+      trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``. Each
+      ``xi_n`` is a zero of ``Ai'``.
+    - ``d`` is the distance from the last crest to the rightmost root at ``c = 0``. This distance sets the level
+      ``Ai(r)``. For ``d = 0``, the formula subtracts no level.
+    - ``b`` is the upper bound.
 
-    A tuple is valid only when the interval lies above `LOWEST_BOUND_OF_AI_AND_BI_FORMULAS`, and holds 1 root at
-    ``c = 0``:
+    A tuple is valid only when the function has opposite signs at both bounds:
 
-    - at ``d = 0``, the interval lies between the zeros next to ``a_m``; for ``m = 1``, there is no zero right of it;
-    - otherwise, ``m = 1``, and the root lies right of the last maximum and is at most
-      `HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS`. ``Ai`` crosses the level also left of that maximum, and the lower bound lies
-      between that crossing and the root.
+    - for ``d = 0``, ``n`` is odd, and ``b`` lies right of the last crest, which itself lies right of every root: ``Ai``
+      is then negative at the lower bound and positive at the upper bound;
+    - for ``d > 0``, ``r`` lies below ``b``, so that ``Ai`` is below the level at the upper bound. At the lower bound,
+      ``Ai`` must be above the level, so ``n`` is even, and for ``n > 0``, the crest at ``xi_n`` lies above the level.
 
-    ``c`` shifts x, so the root lies at ``x = r + c``.
+    ``d`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. For ``d = 0``, ``b`` has the same maximum. Some solvers square
+    the function's values, and further right, ``Ai`` is so small that the squares would soon underflow.
 
-    The formula computes ``Ai(r + offset) - Ai(r)`` with `airy_ai_difference`, where ``offset = x - c - r``; next to the
-    root, `airy_ai_difference` sums the Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
+    For ``d > 0``, ``b`` needs no such limit, because the function approaches ``-Ai(r)`` on the right.
 
-    At ``d = 0``, the formula computes ``Ai(r + offset)`` with `airy_ai_of_sum`, and subtracts nothing. ``Ai(r)`` would
-    be 0 at the exact zero, but ``r`` is the zero rounded to a float64, so ``Ai(r)`` is about 1e-16. Subtracting it
-    would add an error that is far larger than ``Ai`` on its tail.
+    ``c`` shifts x, so every root moves by ``c``.
+
+    For ``d > 0``, the formula computes the difference with `airy_ai_difference`. Next to ``r``, that function sums the
+    Taylor series of ``Ai`` about ``r``, so that the difference does not cancel.
 
     References:
-        - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros.
-          https://dlmf.nist.gov/9.2
+        - NIST Digital Library of Mathematical Functions, §9.2 for the definition, and §9.9 for the zeros of ``Ai`` and
+          ``Ai'``. https://dlmf.nist.gov/9.2
     """
 
     number = (2, 7, 5, 1)
     name = "Airy function Ai"
     stable_id = "ivvlqp9o"
-    param_names = ("m", "d", "d1", "d2")
+    param_names = ("n", "d", "b")
 
     @staticmethod
-    def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``Ai(r + offset)`` at ``d = 0``, else ``Ai(r + offset) - Ai(r)``, with ``offset = x - c - r``."""
-        r = airy_zero(AIRY_AI_ZEROS, m) + d
+    def parametrized_fun(x: float, c: float, n: float, d: float, b: float) -> float:
+        """Evaluate ``Ai(x - c)`` for ``d = 0``, else ``Ai(x - c) - Ai(r)`` with ``r = xi_0 + d``."""
         if d == 0.0:
-            return airy_ai_of_sum(offset_from_root(x, c, r), r)
+            return airy_ai_and_derivative(x - c)[0]
         else:
+            r = _X_OF_MAXIMUM + d
             return airy_ai_difference(x - c, offset_from_root(x, c, r), r)
 
-    def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
-        """Return the interval ``[r - d1, r + d2]``, with ``r = a_m + d``."""
-        r = airy_zero(AIRY_AI_ZEROS, m) + d
-        return (r - d1, r + d2)
+    def interval_bounds(self, n: float, d: float, b: float) -> tuple[float, float]:
+        """Return the interval ``[xi_n, b]``."""
+        return (airy_ai_derivative_zero(n + 1.0), b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: the first zeros, the first zero with a far upper bound, and level crossings.
+        """Return 5 recipes: the first root, many roots, and a level at the crest, on the tail, and across the waves.
 
-        - The first 6 zeros: ``d = 0``, with both bounds at 0.3 or 0.9 from the root, so that the interval holds up to 1
-          extremum on each side of the root.
-        - The first zero and the flat tail: ``m = 1`` and ``d = 0``, with the lower bound up to 1.6 from the root, just
-          right of the second zero, and the upper bound up to 64 from the root, where ``Ai`` is about 1e-141.
-        - Level crossings on the flat tail: ``m = 1``, with ``d`` from 3 to 10, so that the root lies between 0.66 and
-          7.66. The lower bound lies up to 2.5 from the root, right of the crossing on the other side of the maximum,
-          and the upper bound up to 32 from the root.
+        - The first root: ``n = 1`` and ``d = 0``, with ``b`` from 1/4 to 64.
+        - Many roots: ``d = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
+        - A level next to the last crest: ``n = 0``, with ``d`` from 2^-20 to 1/2, and ``b`` from 1 to 2^20.
+        - A level on the tail: ``n = 0``, with ``d`` from 1/2 to 64, and ``b`` from 16 to 2^40.
+        - A level across the waves and the tail: ``n`` from 2 to 2^20 and ``d`` from 2 to 64, with ``b`` from 128 to
+          2^40.
         """
+        no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
+        no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)
+        b_up_to_64_axis = ParamAxis("b", -2.0, 6.0, 0.25, ParamNotation.POW2)
         return (
             ParamProductGrid(
-                axes=(
-                    ParamAxis("m", 1.0, 6.0, 1.0),
-                    ParamAxis("d", 0.0, 0.0, 1.0),
-                    ParamAxis("d1", 0.3, 0.9, 0.6),
-                    ParamAxis("d2", 0.3, 0.9, 0.6),
-                ),
+                axes=(ParamAxis("n", 1.0, 1.0, 1.0), no_level_axis, b_up_to_64_axis),
                 summary=(
-                    "The root is one of the first zeros. Further left, the zeros look more and more like those of a "
-                    "sine, so the recipe stops at the 6th."
-                ),
-            ),
-            ParamProductGrid(
-                axes=(
-                    ParamAxis("m", 1.0, 1.0, 1.0),
-                    ParamAxis("d", 0.0, 0.0, 1.0),
-                    ParamAxis("d1", 0.4, 1.6, 0.4),
-                    ParamAxis("d2", -2.0, 6.0, 0.5, ParamNotation.POW2),
-                ),
-                summary=(
-                    "The root is the first zero. Test problems get harder as the interval reaches further into the "
-                    "flat tail on the right."
+                    "The interval holds only the first root. Test problems get harder as the interval reaches further "
+                    "into the extremely flat tail."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m", 1.0, 1.0, 1.0),
-                    ParamAxis("d", 3.0, 10.0, 0.5),
-                    ParamAxis("d1", 0.5, 2.5, 0.5),
-                    ParamAxis("d2", -1.0, 5.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("n", 1.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
+                    no_level_axis,
+                    b_up_to_64_axis,
                 ),
-                n_tuples=112,
+                n_tuples=70,
                 summary=(
-                    "The root lies on the tail, where the function decays faster than an exponential. Test problems "
-                    "get harder as the interval reaches further right."
+                    "The interval holds many roots, on waves that get lower and closer together to the left, and may "
+                    "reach far into the extremely flat tail."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    no_waves_axis,
+                    ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 0.0, 20.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=55,
+                summary="The level lies just below the last crest, so the root lies next to a smooth maximum.",
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    no_waves_axis,
+                    ParamAxis("d", -1.0, 6.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("b", 4.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=100,
+                summary=(
+                    "The root lies on the tail, which falls faster than an exponential. The further out, the harder "
+                    "the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("n", 1.0, 20.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d", 1.0, 6.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("b", 7.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=80,
+                summary=(
+                    "The level lies above 0, so both the waves and the tail cross it. The closer the level is to 0, "
+                    "the harder the test problems."
                 ),
             ),
         )
 
-    def is_param_tuple_valid(self, m: float, d: float, d1: float, d2: float) -> bool:
+    def is_param_tuple_valid(self, n: float, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (is_valid_airy_zero_index(m) and d1 > 0.0 and d2 > 0.0):
-            return False
-        r = airy_zero(AIRY_AI_ZEROS, m) + d
-        lower, upper = self.interval_bounds(m, d, d1, d2)
-        if lower < LOWEST_BOUND_OF_AI_AND_BI_FORMULAS:
+        if not is_valid_n_roots(n):
             return False
         elif d == 0.0:
-            return is_only_zero_in_interval(AIRY_AI_ZEROS, m, lower, upper)
-        elif m != 1.0 or not _X_OF_LAST_MAXIMUM < r <= HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS or lower <= AIRY_AI_ZEROS[0]:
-            return False
+            return n % 2.0 == 1.0 and _X_OF_MAXIMUM < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
+        elif 0.0 < d <= HIGHEST_X_WITH_SQUARABLE_VALUES and _X_OF_MAXIMUM + d < b:
+            return self._has_opposite_signs_at_bounds(n, d, b)
         else:
-            # Ai is positive right of its first zero, and has 1 maximum there
-            return airy_ai_and_derivative(lower)[0] > airy_ai_and_derivative(r)[0]
+            return False
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
+        FormulaTestCase.value(params={"n": 1.0, "d": 0.0, "b": 4.0}, x=0.0, c=0.0, expected=0.3550280538878172),
+        FormulaTestCase.value(params={"n": 1.0, "d": 0.0, "b": 4.0}, x=1.5, c=0.5, expected=0.13529241631288141),
+        FormulaTestCase.value(params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_MAXIMUM + 2.0, c=0.0, expected=0.0),
+        # Ai(xi_0 + 4) - Ai(xi_0 + 2)
         FormulaTestCase.value(
-            params={"m": 1.0, "d": 4.0, "d1": 1.0, "d2": 4.0}, x=AIRY_AI_ZEROS[0] + 4.0, c=0.0, expected=0.0
+            params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_MAXIMUM + 4.0, c=0.0, expected=-0.1314886423318743
         ),
-        # Ai(a_1 + 1)
+        # Ai(xi_0 + 1) - Ai(xi_0 + 2)
         FormulaTestCase.value(
-            params={"m": 1.0, "d": 0.0, "d1": 1.0, "d2": 4.0},
-            x=AIRY_AI_ZEROS[0] + 1.0,
-            c=0.0,
-            expected=0.5052317484966368,
+            params={"n": 0.0, "d": 2.0, "b": 4.0}, x=_X_OF_MAXIMUM + 1.0, c=0.0, expected=0.22158445808412394
         ),
-        # Ai(a_2 + 0.5)
-        FormulaTestCase.value(
-            params={"m": 2.0, "d": 0.0, "d1": 1.0, "d2": 1.0},
-            x=AIRY_AI_ZEROS[1] + 0.5,
-            c=0.0,
-            expected=-0.3403517013727959,
-        ),
-        # Ai(a_1 + 6) - Ai(a_1 + 4)
-        FormulaTestCase.value(
-            params={"m": 1.0, "d": 4.0, "d1": 1.0, "d2": 4.0},
-            x=AIRY_AI_ZEROS[0] + 6.0,
-            c=0.0,
-            expected=-0.05545863600162828,
-        ),
-        FormulaTestCase.invalid(params={"m": 0.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),  # not an integer from 1 to 6
-        FormulaTestCase.invalid(params={"m": 7.0, "d": 0.0, "d1": 0.5, "d2": 0.5}),
-        FormulaTestCase.invalid(params={"m": 1.5, "d": 0.0, "d1": 0.5, "d2": 0.5}),
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 0.0, "d2": 0.5}),  # the root on a bound
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 0.5, "d2": 0.0}),
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 0.0, "d1": 2.5, "d2": 0.5}),  # the next zero inside
-        FormulaTestCase.invalid(params={"m": 2.0, "d": 0.0, "d1": 0.5, "d2": 2.5}),
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 0.5, "d1": 0.25, "d2": 1.0}),  # left of the last maximum
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 2.0, "d1": 1.75, "d2": 1.0}),  # Ai crosses the level twice
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 4.0, "d1": 5.0, "d2": 1.0}),  # the first zero inside
-        FormulaTestCase.invalid(params={"m": 2.0, "d": 4.0, "d1": 1.0, "d2": 1.0}),
-        FormulaTestCase.invalid(params={"m": 1.0, "d": 11.0, "d1": 1.0, "d2": 1.0}),  # the root above 8
-        FormulaTestCase.interval_bounds(
-            params={"m": 2.0, "d": 0.0, "d1": 0.5, "d2": 1.0},
-            expected=(AIRY_AI_ZEROS[1] - 0.5, AIRY_AI_ZEROS[1] + 1.0),
-        ),
+        FormulaTestCase.invalid(params={"n": -1.0, "d": 0.0, "b": 4.0}),
+        FormulaTestCase.invalid(params={"n": 1.5, "d": 0.0, "b": 4.0}),
+        FormulaTestCase.invalid(params={"n": 2.0**31 + 1.0, "d": 0.0, "b": 4.0}),
+        FormulaTestCase.invalid(params={"n": 2.0, "d": 0.0, "b": 4.0}),  # f is positive at both bounds
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 0.0, "b": -1.5}),  # the upper bound is left of the last crest
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 0.0, "b": 65.0}),  # f is too small at the upper bound
+        FormulaTestCase.invalid(params={"n": 0.0, "d": -1.0, "b": 4.0}),
+        FormulaTestCase.invalid(params={"n": 0.0, "d": 6.0, "b": 4.0}),  # the root right of the upper bound
+        FormulaTestCase.invalid(params={"n": 0.0, "d": 65.0, "b": 128.0}),  # the level is too close to 0
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0, "b": 4.0}),  # f is negative at both bounds
+        FormulaTestCase.invalid(params={"n": 1024.0, "d": 2.0, "b": 4.0}),  # the crest lies below the level
+        FormulaTestCase.interval_bounds(params={"n": 0.0, "d": 2.0, "b": 4.0}, expected=(_X_OF_MAXIMUM, 4.0)),
+        FormulaTestCase.interval_bounds(params={"n": 1.0, "d": 0.0, "b": 4.0}, expected=(-3.2481975821798366, 4.0)),
     )
 
 
@@ -198,44 +197,56 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
 
     param_presentations = (
         ParamPresentation(
-            "m",
-            latex_symbol="m",
-            meaning=r"The index of the zero $a_{\param{m}}$ of $\operatorname{Ai}$, counted from the right.",
+            "n",
+            latex_symbol="n",
+            meaning=(
+                r"The number of roots of $\operatorname{Ai}$ in the interval. If $\param{n} = 0$, the interval starts "
+                r"at the last crest of the function."
+            ),
         ),
         ParamPresentation(
-            "d", latex_symbol="d", meaning=r"The root's offset from the zero $a_{\param{m}}$, at $\c = 0$."
+            "d",
+            latex_symbol="d",
+            meaning=(
+                r"The distance of the rightmost root to the last crest, at $\c = 0$, which sets the level. If "
+                r"$\param{d} = 0$, there is no level, and the roots are those of $\operatorname{Ai}$."
+            ),
         ),
-        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
-        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
+        ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
-    definitions = ((r"\tmp{r}", r"a_{\param{m}} + \param{d}"),)
+    definitions = ((r"\tmp{r}", r"\xi_0 + \param{d}"),)
     expression = (
         r"\begin{cases} \operatorname{Ai}(\x - \c) & \text{if } \param{d} = 0 \\ "
         r"\operatorname{Ai}(\x - \c) - \operatorname{Ai}(\tmp{r}) & \text{otherwise} \end{cases}"
     )
-    interval = r"[a_{\param{m}} + \param{d} - \param{d1}, a_{\param{m}} + \param{d} + \param{d2}]"
+    interval = r"[\xi_{\param{n}}, \param{b}]"
     summary = (
-        "The Airy function Ai, with 1 root: one of its first zeros, or a crossing of a level on its tail, which decays "
-        "faster than an exponential."
+        "The Airy function Ai, with or without a level. It describes, for example, the light next to a rainbow. To the "
+        "left, its waves get slowly lower, and lie closer and closer together. To the right of its last crest, it "
+        "falls to 0 faster than an exponential. The interval holds from 1 to very many roots."
     )
     notes = (
-        r"$\operatorname{Ai}$ is a solution of $y'' = \x y$. It oscillates for $\x < 0$, and its zeros are $a_1 = "
-        r"-2.3381$, $a_2 = -4.0879$, $a_3 = -5.5206$ and so on, to the left. Its last maximum, 0.5357, lies at $\x = "
-        r"-1.0188$.",
-        root_moves_by_c_note(r"\tmp{r}"),
-        offset_from_root_note(r"\tmp{r}"),
-        r"Next to the root, the formula sums the Taylor series of $\operatorname{Ai}$ about $\tmp{r}$, so that it "
-        r"keeps full precision there. At $\param{d} = 0$, it subtracts no level, because $\operatorname{Ai}(\tmp{r})$ "
-        r"differs from 0 only through the rounding of the zero to a float.",
+        r"$\operatorname{Ai}$ is a solution of $y'' = \x y$. Its roots are $-2.3381$, $-4.0879$, $-5.5206$ and so on, "
+        r"to the left.",
+        r"$\xi_{\param{n}}$ is the crest or trough just left of the $\param{n}$-th root of $\operatorname{Ai}$, "
+        r"counted from the right: $\xi_1 = -3.2482$, $\xi_2 = -4.8201$, $\xi_3 = -6.1633$ and so on. $\xi_0 = "
+        r"-1.0188$ is the last crest, where $\operatorname{Ai}$ is 0.5357.",
+        every_root_moves_by_c_note(),
+        offset_from_root_note(r"\tmp{r}", root_name="the rightmost root"),
+        r"For $\param{d} > 0$, the formula sums the Taylor series of $\operatorname{Ai}$ about $\tmp{r}$ next to the "
+        r"rightmost root, so that it keeps full precision there.",
     )
     param_conditions = (
-        r"$\param{m}$ is an integer from 1 to 6",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"the interval lies above $-11.5$",
-        r"for $\param{d} = 0$, the interval holds no other zero of $\operatorname{Ai}$",
-        r"for $\param{d} \ne 0$, $\param{m} = 1$, and the root lies between the last maximum of $\operatorname{Ai}$ "
-        r"and 8",
-        r"for $\param{d} \ne 0$, the lower bound lies right of $a_1$, and $\operatorname{Ai}$ is above the level "
-        r"$\operatorname{Ai}(a_1 + \param{d})$ at the lower bound, so that the interval holds 1 root",
+        VALID_N_ROOTS_CONDITION,
+        r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > \xi_0$, so that $f$ has opposite signs at both "
+        r"bounds",
+        r"for $\param{d} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
+        r"$6 \cdot 10^{-150}$ at 64, and further right these squares would soon underflow",
+        r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
+        r"inside the interval",
+        r"for $\param{d} > 0$, $\operatorname{Ai}$ is above the level at the lower bound, so that $f$ has opposite "
+        r"signs at both bounds; $\param{n}$ is then even",
+        r"$\param{d} \le 64$, because $f$ approaches $-\operatorname{Ai}(\tmp{r})$ on the right, and for a larger "
+        r"$\param{d}$ the square of this value, which some solvers compute, would soon underflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

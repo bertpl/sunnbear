@@ -11,7 +11,7 @@ Each subcategory corresponds to 1 chapter of the DLMF, and the subcategories are
 exception is the subcategory of the sinc function and its related kernels: it comes first, because the DLMF has no
 chapter on them.
 
-The most common form is ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
+The basic form is ``F(x - c) - F(r)``, with ``F`` the special function at its usual scale:
 
 - ``r`` is the location of the root at ``c = 0``, and ``F(r)`` the level of the root;
 - the interval holds, ends at or lies next to a zero, an extremum, a steep step or a flat point of ``F``, lies next to a
@@ -20,18 +20,17 @@ The most common form is ``F(x - c) - F(r)``, with ``F`` the special function at 
 - ``c`` shifts x, so the root lies at ``x = r + c``; if ``F`` is periodic, the interval can hold further roots, where
   ``F`` has the value ``F(r)`` again;
 - the formula computes ``offset = x - c - r``, the offset of x from the root, with `offset_from_root`, which keeps
-  ``offset`` nonzero on every float of x next to the root, and computes ``F(r + offset) - F(r)``; where the root is a
-  zero of ``F`` that a table holds as a float64, ``F(r)`` is 0, and the formula computes ``F(r + offset)`` alone, as the
-  formula's docstring says.
+  ``offset`` nonzero on every float of x next to the root, and computes ``F(r + offset) - F(r)``; the formula of the
+  Lanczos kernel computes ``x - c`` as a double-double instead;
+- where the root is a zero of ``F`` that a table holds as a float64, ``F(r)`` is 0, and the formula computes
+  ``F(r + offset)`` alone, as the formula's docstring says.
 
 Next to the root, ``F(r + offset) - F(r)`` keeps its relative accuracy in 2 ways:
 
-- where the value of ``F`` is a sum whose terms cancel, the module of ``F`` in
-  `sunnbear._core.utils.math_functions.special_functions` computes ``F`` with double-double arithmetic;
-- where ``F(r)`` is close to an extremum or a limit of ``F``, and for the elliptic integrals, ``li``, the modified
-  Bessel functions, the 3rd Jacobi theta function, the Jacobi elliptic function dn and the Weierstrass elliptic
-  function, the formula subtracts the 2 values of ``F`` in a form that does not cancel; each formula's docstring gives
-  that form, or names the function that computes the difference.
+- some formulas compute the 2 values of ``F`` as double-doubles, and subtract them before the result is rounded to a
+  float64, so that enough digits remain although the values nearly cancel;
+- elsewhere, the formula subtracts the 2 values of ``F`` in a form that does not cancel, such as a Taylor series about
+  ``r``; each formula's docstring gives that form, or names the function that computes the difference.
 
 The formula of the exponential integral ``Ei`` scales x by ``exp(-c)`` instead, about the singularity of ``Ei`` at 0.
 ``Ei`` goes to minus infinity on both sides of 0, so a shift of x could move the singularity into the interval while the
@@ -60,9 +59,9 @@ These formulas shift x, and their level is not set by a root ``r``:
 - the formula of the sine integral ``Si`` subtracts a level that is set by its distance above ``pi/2``, the limit of
   ``Si``, because the interval can hold many roots.
 
-The formulas of the derivatives of the Airy functions and of the Scorer function Gi shift x too. Some of their recipes
-subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. In both cases, the interval can hold
-many roots.
+The formulas of the Airy functions, their derivatives and the Scorer function Gi shift x too. Some of their recipes
+subtract no level, and the others subtract ``F(r)`` at the rightmost root ``r``. The interval can hold many roots,
+except in the recipes of Bi with a level, where it holds 1 root.
 
 Other formulas shift x, or stretch it about a point that stays in place:
 
@@ -76,8 +75,9 @@ Other formulas shift x, or stretch it about a point that stays in place:
   interval, so that the function does not overflow there;
 - the formula of the logarithmic integral ``li`` stretches x about the singularity of ``li`` at 1, so that the
   singularity never moves into the interval;
-- the formula of the Hurwitz zeta function stretches x about its pole at 1, so that the pole never moves into the
-  interval;
+- the formulas of the Riemann and Hurwitz zeta functions stretch x about the pole at 1, so that the pole never moves
+  into the interval. Where the interval holds zeros of the Riemann zeta function, the formula of that function only
+  shifts x, and subtracts no level;
 - the formulas of the complete elliptic integrals and the polylogarithm stretch x about the end of the domain at 1, so
   that this end never moves into the interval;
 - the formula of the Weierstrass elliptic function stretches x about its pole at 0 where the interval holds no pole, so

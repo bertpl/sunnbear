@@ -13,13 +13,9 @@ VALID_N_ROOTS_CONDITION = (
     r"$\param{n}$ is an integer from 0 to $2^{31}$, so that the interval lies far right of $-10^{10}$: further left, "
     r"neighboring floats lie too far apart to resolve the waves"
 )
-# At `HIGHEST_X_WITH_SQUARABLE_VALUES`, Ai' is about -5e-149, and Bi' and Hi are about 3e148 and 3e147. Some solvers
-# square the function's values, and further right, the squares would soon underflow or overflow.
+# At `HIGHEST_X_WITH_SQUARABLE_VALUES`, Ai is about 6e-150, Ai' about -5e-149, Bi and Hi about 3e147, and Bi' about
+# 3e148. Some solvers square the function's values, and further right, the squares would soon underflow or overflow.
 HIGHEST_X_WITH_SQUARABLE_VALUES = 64.0
-# The parameter conditions of the formulas of Ai and Bi keep the interval above `LOWEST_BOUND_OF_AI_AND_BI_FORMULAS`,
-# and the root at or below `HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS`; both limits lie a little beyond the recipes' values.
-LOWEST_BOUND_OF_AI_AND_BI_FORMULAS = -11.5
-HIGHEST_ROOT_OF_AI_AND_BI_FORMULAS = 8.0
 
 
 def is_valid_n_roots(n: float) -> bool:

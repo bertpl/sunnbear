@@ -24,12 +24,9 @@ _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 7, 2, 7), id="hadamards_gamma_function"),
     pytest.param((2, 7, 3, 1), id="exponential_integral_ei"),
     pytest.param((2, 7, 4, 3), id="imaginary_error_function"),
-    pytest.param((2, 7, 5, 2), id="airy_function_bi"),
-    pytest.param(
-        (2, 7, 5, 4),
-        id="derivative_of_the_airy_function_bi",
-        marks=pytest.mark.only_with_numba_jit,  # without JIT, the calibration of its c-ranges is slow
-    ),
+    # without JIT, the calibration of the c-ranges of Bi and Bi' is slow
+    pytest.param((2, 7, 5, 2), id="airy_function_bi", marks=pytest.mark.only_with_numba_jit),
+    pytest.param((2, 7, 5, 4), id="derivative_of_the_airy_function_bi", marks=pytest.mark.only_with_numba_jit),
     pytest.param((2, 7, 6, 2), id="bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 6, 3), id="modified_bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 4), id="modified_bessel_function_of_the_2nd_kind"),
@@ -83,7 +80,7 @@ def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_
 @pytest.mark.parametrize(
     "formula_number, last_valid_params, first_invalid_params",
     [
-        pytest.param((2, 7, 13, 1), (-152.0, 1.5, 1.5), (-154.0, 1.5, 1.5), id="riemann_zeta_function"),
+        pytest.param((2, 7, 13, 1), (-152.0, 0.0, -1.5, 1.5), (-154.0, 0.0, -1.5, 1.5), id="riemann_zeta_function"),
         pytest.param((3, 1, 4, 2), (100.0, 376.0), (100.0, 377.0), id="sawtooth_power"),
     ],
 )
