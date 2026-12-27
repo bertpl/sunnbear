@@ -10,6 +10,7 @@
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dawson_and_erfi`: the Dawson function and the imaginary error function, and the difference of 2 values of each;
+- `dirichlet_eta`: the difference of 2 values of the Dirichlet eta function;
 - `dirichlet_kernel`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, minus a level;
 - `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
   kind;
@@ -23,6 +24,8 @@
   - functions of a double-double that return a double-double, with the prefix ``dd_``: ``Gamma``, ``ln|Gamma|``,
     ``1/Gamma``, the digamma function, the Barnes G function and Hadamard's gamma function;
   - the Bernoulli numbers;
+- `hardy_z`: the Hardy Z function, minus a level;
+- `hurwitz_zeta`: the difference of 2 values of the Hurwitz zeta function;
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `jacobi_elliptic_functions`: the Jacobi elliptic function ``sn``, and its quarter period;
@@ -39,6 +42,7 @@ These modules serve the modules above, and `nearest_multiple` also serves formul
 
 - `nearest_multiple`: the index n of the multiple n*spacing nearest to x, and the offset x - n*spacing;
 - `polynomials`: the evaluation of a polynomial;
+- `reciprocal_power_difference`: the difference of 2 powers of a base, for the sums of the zeta functions;
 - `exponential_integral_taylor_coefficients`: tables of Taylor coefficients of ``Ei`` and ``E1``;
 - `sine_and_cosine_integral_taylor_segments`: the Taylor series of the sine and cosine integrals next to their zeros and
   where the terms of other formulas cancel.
@@ -66,6 +70,7 @@ from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum
 from .clausen_function import clausen_function
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
 from .dawson_and_erfi import dawson_function, dawson_function_difference, erfi, erfi_difference
+from .dirichlet_eta import dirichlet_eta_difference
 from .dirichlet_kernel import dirichlet_kernel_minus_level
 from .elliptic_integrals import (
     complete_elliptic_integral_first_kind_difference,
@@ -90,6 +95,8 @@ from .gamma import (
     gamma_function,
     gamma_function_difference,
 )
+from .hardy_z import hardy_z_minus_level
+from .hurwitz_zeta import hurwitz_zeta_difference
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
 from .jacobi_elliptic_functions import jacobi_sn, jacobi_sn_quarter_period
@@ -141,6 +148,7 @@ __all__ = [
     "dd_hadamards_gamma_function",
     "dd_log_abs_gamma",
     "dd_reciprocal_gamma",
+    "dirichlet_eta_difference",
     "dirichlet_kernel_minus_level",
     "erfi",
     "erfi_difference",
@@ -152,6 +160,8 @@ __all__ = [
     "fresnel_integral_s_difference",
     "gamma_function",
     "gamma_function_difference",
+    "hardy_z_minus_level",
+    "hurwitz_zeta_difference",
     "incomplete_elliptic_integral_first_kind_difference",
     "incomplete_elliptic_integral_second_kind_difference",
     "jacobi_sn",
