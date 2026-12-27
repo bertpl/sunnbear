@@ -22,7 +22,8 @@ class SearchTimeEstimator:
 
     The constants of each suite size are measured, not derived from the size of the search's pool, because a search's
     setup and its time per iteration change with how max-div stores the pool's distances: a full matrix while it fits
-    in memory, distances computed on demand beyond that.
+    in memory, distances computed on demand beyond that. The exception is the time per iteration of the search for
+    the largest suite, which a selector class may set by hand for a larger pool.
 
     The constants hold only:
 
@@ -31,7 +32,7 @@ class SearchTimeEstimator:
     - with the max-div version of their measurement;
     - for the pool of their measurement. For every search but the largest, that pool is the members of the next
       larger suite, so its size is fixed; the pool of the search that selects the largest suite is the series'
-      candidates, whose number grows with the catalog, so that search's constants need remeasuring as the catalog
+      candidates, whose number grows with the catalog, so that search's constants need new values as the catalog
       grows.
 
     No other code reads the constants: the estimator computes every search time and iteration count of suite selection.
