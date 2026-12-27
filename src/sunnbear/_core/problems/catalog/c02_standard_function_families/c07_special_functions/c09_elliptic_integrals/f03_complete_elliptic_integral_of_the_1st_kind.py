@@ -75,11 +75,13 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
         return (a, 1.0 - d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: roots next to the singularity, and negative roots on the slow rise.
+        """Return 3 recipes: roots next to the singularity on a short and a long interval, and roots on the slow rise.
 
-        - Next to the singularity: ``d`` from 2^-20 to 1/2, with ``d2`` from 2^-50 to 1/4. The lower bound, from 0 to
-          1/2, hardly changes the difficulty.
-        - On the slow rise: ``d`` from 2 to 2^20 and ``d2`` from 2^-20 to 1, with ``a`` from -4 down to -2^40. The
+        - Next to the singularity, on a short interval: ``d`` from 2^-20 to 1/2, with ``d2`` from 2^-50 to 1/4. The
+          lower bound, from 0 to 1/2, hardly changes the difficulty.
+        - Next to the singularity, on a long interval: the same ranges of ``d`` and ``d2``, with ``a`` from -4 down to
+          -2^40.
+        - On the slow rise: ``d`` from 2 to 2^30 and ``d2`` from 2^-20 to 1, with ``a`` from -4 down to -2^60. The
           difficulty depends mostly on how far ``a`` lies to the left.
         """
         return (
@@ -97,14 +99,26 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d", 1.0, 20.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("d2", -20.0, 0.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -50.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2),
                 ),
-                n_tuples=190,
+                n_tuples=130,
                 summary=(
-                    "The root is negative, on the slow rise toward 0, and the interval reaches far to the left. The "
-                    "further it reaches, the harder the test problems."
+                    "The root lies close to the singularity at 1, and the interval reaches far to the left, over the "
+                    "slow rise. The further it reaches, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("d", 1.0, 30.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d2", -20.0, 0.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("a", 2.0, 60.0, 0.5, ParamNotation.NEG_POW2),
+                ),
+                n_tuples=230,
+                summary=(
+                    "The root is negative, on the slow rise toward 0, and the interval reaches extremely far to the "
+                    "left. The further it reaches, the harder the test problems."
                 ),
             ),
         )

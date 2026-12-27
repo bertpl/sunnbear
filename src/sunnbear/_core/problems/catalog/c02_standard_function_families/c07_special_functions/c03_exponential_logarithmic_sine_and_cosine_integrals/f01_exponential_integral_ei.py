@@ -9,6 +9,7 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import dd_sub_float, two_product
@@ -84,12 +85,16 @@ class ExponentialIntegralEi(Formula):
           close to the distances from the root to the bounds. The lower bound runs from 0.35 down to 0.05, next to the
           singularity, and the upper bound up to 32.4, where ``Ei`` is about 3.8e12; the empirical difficulty index
           (EDI) rises with ``d2``. The other recipes have ``w = 1``.
-        - Next to the singularity: ``r = 0.1`` and ``r = -0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the
-          bound toward the singularity from 0.09 down to 0.01 from it.
+        - Right of the singularity: ``r = 0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the lower bound from
+          0.09 down to 0.01.
+        - Left of the singularity: ``r`` from -1/8 to -2^-15, where ``Ei`` is also close to ``gamma + ln|x|``, with
+          ``d1`` from 1/8 to 8 and ``d2`` from 2^-20 to 1/16.
         - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``; the EDI rises with
           ``d2``.
-        - On the tail: ``r`` at -1, -8 and -64, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises
-          with ``d1``.
+        - On the tail: ``r`` from -1 to -2^8, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises with
+          ``d1``.
+
+        `is_param_tuple_valid` drops the tuples whose interval would reach the singularity.
         """
         return (
             ParamProductGrid(
@@ -100,7 +105,7 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("d2", -2.0, 5.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    r"The root is the zero of $\operatorname{Ei}$. Test problems get harder as the interval reaches "
+                    r"The root is that of $\operatorname{Ei}$ itself. Test problems get harder as the interval reaches "
                     "further into the exponential growth on its right."
                 ),
             ),
@@ -116,16 +121,17 @@ class ExponentialIntegralEi(Formula):
                     "toward that bound, the function falls ever more steeply."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
-                    ParamAxis("r", -0.1, -0.1, 1.0),
-                    ParamAxis("d1", -3.0, 3.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", 0.01, 0.09, 0.04),
+                    ParamAxis("r", -15.0, -3.0, 0.5, ParamNotation.NEG_POW2),
+                    ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -20.0, -4.0, 0.5, ParamNotation.POW2),
                 ),
+                n_tuples=70,
                 summary=(
-                    "The root lies just left of the singularity at 0, with the upper bound even closer. From the root "
-                    "toward that bound, the function falls ever more steeply."
+                    "The root lies just left of the singularity at 0, up to extremely close to it, with the upper "
+                    "bound even closer. From the root toward that bound, the function falls ever more steeply."
                 ),
             ),
             ParamProductGrid(
@@ -140,16 +146,18 @@ class ExponentialIntegralEi(Formula):
                     "exponentially. Test problems get harder as the interval extends further beyond the root."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
-                    ParamAxis("r", 0.0, 6.0, 3.0, ParamNotation.NEG_POW2),
-                    ParamAxis("d1", -2.0, 6.0, 2.0, ParamNotation.POW2),
+                    ParamAxis("r", 0.0, 8.0, 1.0, ParamNotation.NEG_POW2),
+                    ParamAxis("d1", -2.0, 6.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -2.0, 2.0, 1.0, ParamNotation.POW2),
                 ),
+                n_tuples=85,
                 summary=(
                     r"The root lies further left of the singularity, where $\operatorname{Ei}$ levels off toward its "
-                    "limit 0. Test problems get harder as the interval reaches further left."
+                    r"limit 0, up to where $\operatorname{Ei}$ is extremely small. Test problems get harder as the "
+                    "interval reaches further left."
                 ),
             ),
         )
@@ -259,7 +267,8 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
     param_conditions = (
         r"$\param{w}$ is 0 or 1",
         r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"the interval lies on 1 side of the singularity at 0, and starts at $-700$ or higher",
+        r"the interval lies on 1 side of the singularity at 0, and starts at $-700$ or higher, because further left, "
+        r"the values of $\operatorname{Ei}$ come close to underflowing to 0",
         r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval",
     )
     effect_of_c = ScalesX()

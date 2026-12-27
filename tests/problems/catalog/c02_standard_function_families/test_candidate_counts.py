@@ -69,7 +69,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `GammaFunction` (2.7.2.1) keeps the tuples of its 4 recipes whose ``|d|`` lies below the width, and whose interval
 #   holds no pole: 106, 40, 100 and 60.
 # - `DigammaFunction` (2.7.2.3) keeps the tuples whose function is negative at the lower bound and positive at the upper
-#   bound: every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 143 of the 213 across
+#   bound: every tuple of its recipe at the positive root, 78 of the 80 between 2 poles, and 158 of the 160 across
 #   poles.
 # - `LogGammaFunction` (2.7.2.4) keeps the tuples whose ``|d|`` lies below the width, whose interval holds exactly ``m``
 #   poles, and whose level lies above the function's value at the bound that is an extremum: 144 of 160, 40 of 44, 68 of
@@ -78,9 +78,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   whose function has opposite signs at the 2 bounds, and whose values stay within the limit of 10^150.
 # - `ReciprocalGammaFunction` (2.7.2.6) and `HadamardsGammaFunction` (2.7.2.7) keep the tuples whose function has
 #   opposite signs at the 2 bounds.
-# - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its 2 recipes next to the
-#   singularity, 21 each; of its recipes where Ei grows and on its tail, the tuples whose interval lies on 1 side of the
-#   singularity: 80 of 100 and 60 of 75.
+# - `ExponentialIntegralEi` (2.7.3.1) keeps every tuple of its recipe at the zero, 24, and of its recipe right of the
+#   singularity, 21. Of its other recipes, it keeps the tuples whose interval lies on 1 side of the singularity: 49 of
+#   70 left of the singularity, 80 of 100 where Ei grows, and 72 of 85 on its tail.
 # - `LogarithmicIntegralLi` (2.7.3.2) keeps the tuples whose interval holds the root: 132 of 190 next to the
 #   singularity, and 118 of 170 further from it.
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
@@ -88,11 +88,12 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `BesselFunctionOfTheFirstKind` (2.7.6.1) keeps every tuple of its subset at the zeros, 130; of its recipe at the
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
-# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps 311 of the 400 tuples of its subset next to the pole, and
-#   235 of the 270 of its subset on the decay: those with the root inside the interval, and with a level that is not too
-#   low for a solver to square.
+# - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps the tuples with the root inside the interval, and with a
+#   level that is not too low for a solver to square: 177 of 260 next to the pole at a low order, 124 of 230 next to it
+#   at a high order, and 239 of 270 on the decay.
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.9.3) and `CompleteEllipticIntegralOfTheSecondKind` (2.7.9.4) keep the
-#   tuples whose interval holds the root: the 1st keeps 155 of 190 and 147 of 190, the 2nd 57 of 58 and 110 of 175.
+#   tuples whose interval holds the root: the 1st keeps 155 of 190, 106 of 130 and 180 of 230, the 2nd 57 of 58 and
+#   110 of 175.
 # - `RiemannZetaFunction` (2.7.13.1) keeps the 108 of the 126 tuples at the trivial zeros whose values stay within
 #   `HIGHEST_ABS_FUNCTION_VALUE`, and every tuple of its other recipes: 60 and 20 left of the pole, 45 and 25 right of
 #   it, and 45 on the approach of zeta to its limit 1.
@@ -217,12 +218,12 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 1, 2), 45 + 129 + 179 + 86, id="dirichlet_kernel"),
     pytest.param((2, 7, 2, 1), 106 + 40 + 100 + 60, id="gamma_function"),
     pytest.param((2, 7, 2, 2), 150 + 102, id="stirlings_approximation"),
-    pytest.param((2, 7, 2, 3), 150 + 78 + 143, id="digamma_function"),
+    pytest.param((2, 7, 2, 3), 150 + 78 + 158, id="digamma_function"),
     pytest.param((2, 7, 2, 4), 144 + 40 + 68 + 41 + 152, id="log_gamma_function"),
     pytest.param((2, 7, 2, 5), 110 + 280, id="barnes_g_function"),
     pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma_function"),
     pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma_function"),
-    pytest.param((2, 7, 3, 1), 24 + 2 * 21 + 80 + 60, id="exponential_integral_ei"),
+    pytest.param((2, 7, 3, 1), 24 + 21 + 49 + 80 + 72, id="exponential_integral_ei"),
     pytest.param((2, 7, 3, 2), 132 + 118, id="logarithmic_integral_li"),
     pytest.param((2, 7, 3, 3), 170 + 60 + 70, id="sine_integral_si"),
     pytest.param((2, 7, 3, 4), 10 + 200, id="cosine_integral_ci"),
@@ -235,10 +236,10 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 6, 1), 130 + 190 + 96, id="bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 2), 150 + 190, id="bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 6, 3), 207 + 198, id="modified_bessel_function_of_the_1st_kind"),
-    pytest.param((2, 7, 6, 4), 311 + 235, id="modified_bessel_function_of_the_2nd_kind"),
-    pytest.param((2, 7, 9, 1), 150 + 60 + 250, id="incomplete_elliptic_integral_of_the_1st_kind"),
-    pytest.param((2, 7, 9, 2), 188 + 40 + 138, id="incomplete_elliptic_integral_of_the_2nd_kind"),
-    pytest.param((2, 7, 9, 3), 155 + 147, id="complete_elliptic_integral_of_the_1st_kind"),
+    pytest.param((2, 7, 6, 4), 177 + 124 + 239, id="modified_bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 7, 9, 1), 150 + 60 + 250 + 70, id="incomplete_elliptic_integral_of_the_1st_kind"),
+    pytest.param((2, 7, 9, 2), 188 + 40 + 138 + 70, id="incomplete_elliptic_integral_of_the_2nd_kind"),
+    pytest.param((2, 7, 9, 3), 155 + 106 + 180, id="complete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 9, 4), 57 + 110, id="complete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 10, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function"),
     pytest.param((2, 7, 11, 1), 90 + 70 + 90 + 90, id="jacobi_elliptic_function_sn"),
