@@ -8,23 +8,21 @@ import math
 
 import numba
 
-from .large_arguments import (
+from .airy_large_arguments import (
     airy_ai_and_derivative_on_tail,
     airy_bi_and_derivative_on_growth,
     airy_functions_and_derivatives_on_waves,
 )
 from .maclaurin_series import airy_functions_and_derivatives_by_maclaurin_series
-from .taylor_series import (
-    differences_by_taylor_series,
-    differences_by_taylor_series_or_subtraction,
-    is_within_taylor_series_range,
-)
+from .taylor_series import differences_by_taylor_series_or_subtraction, value_of_sum_by_taylor_series_or_directly
 
-# Every function of this package that evaluates Ai or Bi, or one of their derivatives, left of `LOWEST_AIRY_X` returns
-# NaN. At this x, the phase of the waves changes by about 0.2 between 2 neighboring floats, and further left by more, so
-# the floats no longer resolve the waves.
+# A public function of this package returns NaN where it would evaluate Ai, Bi or one of their derivatives left of
+# `LOWEST_AIRY_X`. At this x, the phase of the waves changes by about 0.2 between 2 neighboring floats, and further
+# left by more, so the floats no longer resolve the waves.
 LOWEST_AIRY_X = -1e10
-# The Maclaurin series gives the values between these limits; beyond them, `large_arguments` does.
+# The Maclaurin series gives the values between these limits; beyond them, `airy_large_arguments` does. The limit of Ai
+# is the largest x at which that series is accurate enough. Beyond the other 2 limits, ``2/3*|x|^(3/2)`` is above 22,
+# as the asymptotic series of `airy_large_arguments` require.
 _MACLAURIN_MIN_X = -11.5
 _MACLAURIN_MAX_X_OF_AI = 8.0
 _MACLAURIN_MAX_X_OF_BI = 10.5
@@ -78,7 +76,7 @@ def airy_ai_difference(x: float, offset: float, r: float) -> float:
 
     The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10.
     """
-    return differences_by_taylor_series_or_subtraction(airy_ai_and_derivative, x, offset, r, constant=0.0)[0]
+    return differences_by_taylor_series_or_subtraction(airy_ai_and_derivative, x, offset, r, ode_constant=0.0)[0]
 
 
 @numba.njit
@@ -90,7 +88,7 @@ def airy_ai_derivative_difference(x: float, offset: float, r: float) -> float:
 
     The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10.
     """
-    return differences_by_taylor_series_or_subtraction(airy_ai_and_derivative, x, offset, r, constant=0.0)[1]
+    return differences_by_taylor_series_or_subtraction(airy_ai_and_derivative, x, offset, r, ode_constant=0.0)[1]
 
 
 @numba.njit
@@ -100,9 +98,10 @@ def airy_bi_difference(x: float, offset: float, r: float) -> float:
     ``offset`` is ``x - r``, computed more accurately than from the rounded ``x`` and ``r``, such as with
     `offset_from_root`: next to ``r``, the result depends on ``x`` only through ``offset``.
 
-    The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10.
+    The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10. It is infinite or NaN where ``x`` or
+    ``r`` lies above about 104.4, because ``Bi`` overflows float64 there.
     """
-    return differences_by_taylor_series_or_subtraction(airy_bi_and_derivative, x, offset, r, constant=0.0)[0]
+    return differences_by_taylor_series_or_subtraction(airy_bi_and_derivative, x, offset, r, ode_constant=0.0)[0]
 
 
 @numba.njit
@@ -112,38 +111,31 @@ def airy_bi_derivative_difference(x: float, offset: float, r: float) -> float:
     ``offset`` is ``x - r``, computed more accurately than from the rounded ``x`` and ``r``, such as with
     `offset_from_root`: next to ``r``, the result depends on ``x`` only through ``offset``.
 
-    The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10.
+    The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10. It is infinite or NaN where ``x`` or
+    ``r`` lies above about 104.4, because ``Bi'`` overflows float64 there.
     """
-    return differences_by_taylor_series_or_subtraction(airy_bi_and_derivative, x, offset, r, constant=0.0)[1]
+    return differences_by_taylor_series_or_subtraction(airy_bi_and_derivative, x, offset, r, ode_constant=0.0)[1]
 
 
 @numba.njit
 def airy_ai_of_sum(offset: float, r: float) -> float:
-    """Return ``Ai(r + offset)``, without rounding ``r + offset`` to a float64 next to ``r``.
+    """Return ``Ai(r + offset)``; next to ``r``, the sum ``r + offset`` is not rounded to a float64.
 
     With ``r`` the float64 nearest to a zero of ``Ai``, the result keeps its relative accuracy also where ``r + offset``
     lies closer to the zero than the spacing of the floats there.
 
     The result is NaN where ``r + offset`` lies below -1e10, and where ``offset`` or ``r`` is NaN.
     """
-    if is_within_taylor_series_range(offset, r):
-        ai_at_r, derivative_at_r = airy_ai_and_derivative(r)
-        return ai_at_r + differences_by_taylor_series(offset, r, ai_at_r, derivative_at_r, constant=0.0)[0]
-    else:
-        return airy_ai_and_derivative(r + offset)[0]
+    return value_of_sum_by_taylor_series_or_directly(airy_ai_and_derivative, offset, r, ode_constant=0.0)
 
 
 @numba.njit
 def airy_bi_of_sum(offset: float, r: float) -> float:
-    """Return ``Bi(r + offset)``, without rounding ``r + offset`` to a float64 next to ``r``.
+    """Return ``Bi(r + offset)``; next to ``r``, the sum ``r + offset`` is not rounded to a float64.
 
     With ``r`` the float64 nearest to a zero of ``Bi``, the result keeps its relative accuracy also where ``r + offset``
     lies closer to the zero than the spacing of the floats there.
 
     The result is NaN where ``r + offset`` lies below -1e10, and where ``offset`` or ``r`` is NaN.
     """
-    if is_within_taylor_series_range(offset, r):
-        bi_at_r, derivative_at_r = airy_bi_and_derivative(r)
-        return bi_at_r + differences_by_taylor_series(offset, r, bi_at_r, derivative_at_r, constant=0.0)[0]
-    else:
-        return airy_bi_and_derivative(r + offset)[0]
+    return value_of_sum_by_taylor_series_or_directly(airy_bi_and_derivative, offset, r, ode_constant=0.0)

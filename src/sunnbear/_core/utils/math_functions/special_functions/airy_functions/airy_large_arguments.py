@@ -1,6 +1,6 @@
 """This module computes the Airy functions and their derivatives for a large ``|x|``.
 
-It has 1 function for the waves, 1 for the decay and 1 for the growth. With ``zeta = 2/3*|x|^(3/2)``:
+It has 1 function for the waves, 1 for the tail and 1 for the growth. With ``zeta = 2/3*|x|^(3/2)``:
 
 - `airy_functions_and_derivatives_on_waves`: all 4 functions on the negative side, as an amplitude times the sine or
   cosine of a phase close to ``zeta``;
@@ -45,7 +45,7 @@ def airy_functions_and_derivatives_on_waves(x: float) -> tuple[float, float, flo
     """
     zeta = _exponent_zeta(-x)
     # these sums multiply the sine and the cosine of zeta - pi/4 in DLMF 9.7.9 to 9.7.12
-    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, sign=-1.0)
+    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, sign_of_x=-1.0)
     # the phases are double-doubles, because rounding a large phase to a float64 would move the zeros of the waves
     quarter_pi = dd_mul_float(DD_PI, 0.25)
     theta = dd_add_float(dd_add(zeta, quarter_pi), -math.atan2(u_odd, u_even))
@@ -85,7 +85,7 @@ def airy_bi_and_derivative_on_growth(x: float) -> tuple[float, float]:
     if x > _BI_MAX_EVALUATED_X:
         return math.inf, math.inf
     zeta = _exponent_zeta(x)
-    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, sign=1.0)
+    u_even, u_odd, v_even, v_odd = _asymptotic_series(zeta.hi, sign_of_x=1.0)
     fourth_root = math.sqrt(math.sqrt(x))
     # exp(zeta) is applied as 2 factors, because it overflows before Bi does; 1 + zeta.lo corrects for the low part of
     # zeta
@@ -109,7 +109,7 @@ def _exponent_zeta(abs_x: float) -> DoubleDouble:
 
 
 @numba.njit
-def _asymptotic_series(zeta: float, sign: float) -> tuple[float, float, float, float]:
+def _asymptotic_series(zeta: float, sign_of_x: float) -> tuple[float, float, float, float]:
     """Return the sums of the asymptotic series of the Airy functions and their derivatives, for ``zeta > 22``.
 
     The series of the functions have the terms ``u_k/zeta^k`` and those of the derivatives ``v_k/zeta^k``, with
@@ -118,7 +118,8 @@ def _asymptotic_series(zeta: float, sign: float) -> tuple[float, float, float, f
 
     Args:
         zeta: The exponent or phase ``2/3*|x|^(3/2)``.
-        sign: The sign of each term relative to that of the term with ``k - 2``: 1 for the growth, and -1 for the waves.
+        sign_of_x: 1 for the growth, at ``x > 0``, and -1 for the waves, at ``x < 0``. It is also the sign of each term
+            relative to that of the term with ``k - 2``.
 
     Returns:
         The sums over the even and the odd ``k`` of the terms with ``u_k``, and then of those with ``v_k``.
@@ -130,7 +131,7 @@ def _asymptotic_series(zeta: float, sign: float) -> tuple[float, float, float, f
         k += 1
         u_term *= (6.0 * k - 5.0) * (6.0 * k - 1.0) / (72.0 * k * zeta)
         if k % 2 == 0:
-            u_term *= sign
+            u_term *= sign_of_x
         v_term = -(6.0 * k + 1.0) / (6.0 * k - 1.0) * u_term
         if k % 2 == 0:
             u_even += u_term

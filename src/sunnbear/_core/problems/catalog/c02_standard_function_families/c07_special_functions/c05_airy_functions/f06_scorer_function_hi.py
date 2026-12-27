@@ -62,7 +62,7 @@ class ScorerFunctionHi(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: a root on the slow rise and on the growth, each in an interval without and with the other.
+        """Return 4 recipes: 2 with a root on the slow rise, and 2 with a root on the growth.
 
         - On the slow rise: ``r`` from -2^30 to -2 and ``a`` from -2^40 to -4, with ``b`` from 0 to 3.
         - On the slow rise, with an interval that reaches far to the right, where ``Hi`` grows: the same ``r`` and
@@ -165,13 +165,13 @@ class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi
         r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift could evaluate "
         r"$\fn{\mathrm{Hi}}$ so far right of that bound that $\fn{\mathrm{Hi}}$ overflows.",
         offset_from_root_note(r"\param{r}"),
-        r"The formula computes the difference next to the root as a series in $\Delta$, or term by term from a series "
-        r"in $\frac{1}{\x}$ for a root far to the left, so that it keeps full precision there.",
+        r"The formula computes the difference next to the root as a series in $\Delta$. For a root far to the left, it "
+        r"subtracts 2 series in $\frac{1}{\x}$ term by term instead. Both ways keep full precision there.",
     )
     param_conditions = (
         r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ "
-        r"at 64 and even larger further right",
+        r"at 64, and further right these squares would soon overflow",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

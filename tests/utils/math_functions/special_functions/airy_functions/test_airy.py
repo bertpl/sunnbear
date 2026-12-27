@@ -18,8 +18,8 @@ from sunnbear._core.utils.math_functions import (
 from .random_arguments import random_arguments
 
 _MPMATH_DIGITS = 60
-# The difference of an Airy function's values at r + offset and r, with |offset| down to 2^-50, cancels about 15 digits
-# of these 2 values, so the differences need more digits.
+# The difference of an Airy function's values at r + offset and r cancels many digits of these 2 values, about 15 for an
+# |offset| of 2^-50 and up to about 24 next to an extremum, so the differences need more digits.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 150
 # The functions call `math.exp`, `math.sin` and `math.cos`, whose errors differ between platforms, so the bound is twice
@@ -49,9 +49,9 @@ def test_airy_function_and_derivative_agree_with_mpmath(function, mpmath_functio
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in random_arguments(x_low, x_high, _N_RANDOM_ARGUMENTS):
-            for derivative, value in enumerate(function(x)):
-                exact = mpmath_function(x, derivative=derivative)
-                assert abs(mpmath.mpf(value) - exact) <= _AIRY_ULPS * math.ulp(float(exact)), (x, derivative)
+            for derivative_order, value in enumerate(function(x)):
+                exact = mpmath_function(x, derivative=derivative_order)
+                assert abs(mpmath.mpf(value) - exact) <= _AIRY_ULPS * math.ulp(float(exact)), (x, derivative_order)
 
 
 @pytest.mark.parametrize(

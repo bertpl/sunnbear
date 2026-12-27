@@ -2,8 +2,8 @@
 
 The zeros of ``Ai`` and ``Bi`` are also the extrema of their derivatives, because ``y'' = x*y`` is 0 there.
 
-Each function starts at the leading terms of an asymptotic expansion of the zero, which are within a few percent of it
-also for the first zeros, and refines the start with Newton's method.
+Each function starts Newton's method at the leading terms of an asymptotic expansion. These terms lie within a few
+percent of the exact zero or extremum, even for the first one.
 """
 
 import math
@@ -21,7 +21,10 @@ _RELATIVE_STEP_TOLERANCE = 1e-12
 
 @numba.njit
 def airy_ai_zero(m: float) -> float:
-    """Return the `m`-th zero of ``Ai``, counted from the right, for an integer ``m >= 1``; NaN below -1e10."""
+    """Return the `m`-th zero of ``Ai``, counted from the right, for an integer ``m >= 1``.
+
+    The result is NaN for a zero below -1e10.
+    """
     # DLMF 9.9.6
     x = _approximate_airy_zero(0.375 * math.pi * (4.0 * m - 1.0))
     return _zero_by_newtons_method(airy_ai_and_derivative, x)
@@ -29,7 +32,10 @@ def airy_ai_zero(m: float) -> float:
 
 @numba.njit
 def airy_bi_zero(m: float) -> float:
-    """Return the `m`-th zero of ``Bi``, counted from the right, for an integer ``m >= 1``; NaN below -1e10."""
+    """Return the `m`-th zero of ``Bi``, counted from the right, for an integer ``m >= 1``.
+
+    The result is NaN for a zero below -1e10.
+    """
     # DLMF 9.9.10
     x = _approximate_airy_zero(0.375 * math.pi * (4.0 * m - 3.0))
     return _zero_by_newtons_method(airy_bi_and_derivative, x)

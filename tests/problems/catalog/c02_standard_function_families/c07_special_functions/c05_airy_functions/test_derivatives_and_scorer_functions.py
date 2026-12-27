@@ -1,7 +1,5 @@
 """The formulas of Ai', Bi', Gi and Hi agree with mpmath, keep their precision next to a root, and change sign on every
 interval that their parameter conditions accept.
-
-`test_formulas.py` holds the tests of the formulas of Ai and Bi.
 """
 
 import functools
@@ -18,24 +16,24 @@ _BI_DERIVATIVE_NUMBER = (2, 7, 5, 4)
 _GI_NUMBER = (2, 7, 5, 5)
 _HI_NUMBER = (2, 7, 5, 6)
 _X_OF_MAXIMUM_OF_GI = 0.609075417073051
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
+# Bisection narrows the interval to 2^-40 of its width in 40 evaluations. The test next to a root evaluates the formula
+# closer to the root than that, at 2^-44 of the interval's width.
 _LOG2_DISTANCE_FROM_ROOT = -44
 
 
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-def _reference(mpmath_function, root_of, x, *param_values):
-    """Return ``F(x)``, minus ``F(r)`` if `root_of` gives a root ``r`` that sets a level."""
-    r = root_of(*param_values)
+def _reference_value(mpmath_function, level_setting_root_of, x, *param_values):
+    """Return ``F(x)``, minus ``F(r)`` if `level_setting_root_of` gives a root ``r`` that sets a level."""
+    r = level_setting_root_of(*param_values)
     if r is None:
         return mpmath_function(mpmath.mpf(x))
     else:
         return mpmath_function(mpmath.mpf(x)) - mpmath_function(mpmath.mpf(r))
 
 
-def _root_of_derivative_or_none(_n, r, _b):
+def _level_setting_root_of_derivative_formula_or_none(_n, r, _b):
     """Return the root ``r`` that sets the level of the formulas of Ai' and Bi', or None without a level."""
     if r == 0.0:
         return None
@@ -43,7 +41,7 @@ def _root_of_derivative_or_none(_n, r, _b):
         return r
 
 
-def _root_of_gi_or_none(_n, d, _b):
+def _level_setting_root_of_gi_formula_or_none(_n, d, _b):
     """Return the root that sets the level of the formula of Gi, or None without a level."""
     if d == 0.0:
         return None
@@ -56,16 +54,28 @@ def _root_of_gi_or_none(_n, d, _b):
     [
         pytest.param(
             _AI_DERIVATIVE_NUMBER,
-            functools.partial(_reference, functools.partial(mpmath.airyai, derivative=1), _root_of_derivative_or_none),
+            functools.partial(
+                _reference_value,
+                functools.partial(mpmath.airyai, derivative=1),
+                _level_setting_root_of_derivative_formula_or_none,
+            ),
             id="ai_derivative",
         ),
         pytest.param(
             _BI_DERIVATIVE_NUMBER,
-            functools.partial(_reference, functools.partial(mpmath.airybi, derivative=1), _root_of_derivative_or_none),
+            functools.partial(
+                _reference_value,
+                functools.partial(mpmath.airybi, derivative=1),
+                _level_setting_root_of_derivative_formula_or_none,
+            ),
             id="bi_derivative",
         ),
-        pytest.param(_GI_NUMBER, functools.partial(_reference, mpmath.scorergi, _root_of_gi_or_none), id="gi"),
-        pytest.param(_HI_NUMBER, functools.partial(_reference, mpmath.scorerhi, lambda r, _a, _b: r), id="hi"),
+        pytest.param(
+            _GI_NUMBER,
+            functools.partial(_reference_value, mpmath.scorergi, _level_setting_root_of_gi_formula_or_none),
+            id="gi",
+        ),
+        pytest.param(_HI_NUMBER, functools.partial(_reference_value, mpmath.scorerhi, lambda r, _a, _b: r), id="hi"),
     ],
 )
 def test_formula_agrees_with_mpmath(formula_number, reference):
@@ -107,9 +117,9 @@ def test_scorer_hi_stretches_x_about_the_upper_bound_for_a_negative_c(param_valu
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-def _rightmost_root(root_of, root_without_level, *param_values):
-    """Return the root that sets the level, or `root_without_level` if `root_of` gives None."""
-    root = root_of(*param_values)
+def _rightmost_root(level_setting_root_of, root_without_level, *param_values):
+    """Return the root that sets the level, or `root_without_level` if `level_setting_root_of` gives None."""
+    root = level_setting_root_of(*param_values)
     if root is None:
         return root_without_level
     else:
@@ -123,21 +133,25 @@ def _rightmost_root(root_of, root_without_level, *param_values):
         # without a level, the rightmost root is that of the function, which mpmath computed
         pytest.param(
             _AI_DERIVATIVE_NUMBER,
-            functools.partial(_rightmost_root, _root_of_derivative_or_none, -1.018792971647471),
+            functools.partial(_rightmost_root, _level_setting_root_of_derivative_formula_or_none, -1.018792971647471),
             id="ai_derivative",
         ),
         pytest.param(
             _BI_DERIVATIVE_NUMBER,
-            functools.partial(_rightmost_root, _root_of_derivative_or_none, -2.294439682614123),
+            functools.partial(_rightmost_root, _level_setting_root_of_derivative_formula_or_none, -2.294439682614123),
             id="bi_derivative",
         ),
-        pytest.param(_GI_NUMBER, functools.partial(_rightmost_root, _root_of_gi_or_none, -0.7376403323201061), id="gi"),
+        pytest.param(
+            _GI_NUMBER,
+            functools.partial(_rightmost_root, _level_setting_root_of_gi_formula_or_none, -0.7376403323201061),
+            id="gi",
+        ),
         pytest.param(_HI_NUMBER, lambda r, _a, _b: r, id="hi"),
     ],
 )
 def test_formula_changes_sign_next_to_its_rightmost_root(formula_number, rightmost_root_of, c):
-    """At ``2^-44`` of the interval's width on both sides of its rightmost root, every candidate is nonzero, with
-    opposite signs.
+    """At `_LOG2_DISTANCE_FROM_ROOT`'s share of the interval's width on both sides of its rightmost root, or at 4 ulps
+    if that is more, every candidate is nonzero, with opposite signs.
 
     Next to a root close to an extremum, or on a flat tail, a plain difference of 2 float64 values would be rounding
     noise there.
@@ -177,11 +191,11 @@ def test_param_conditions_give_opposite_signs_at_both_bounds(formula_number, r_o
     ]
 
     # --- act --------------------------
-    accepted = [t for t in grid if formula.is_param_tuple_valid(*t)]
+    accepted_on_grid = [t for t in grid if formula.is_param_tuple_valid(*t)]
 
     # --- assert -----------------------
-    assert 0 < len(accepted) < len(grid)
-    for param_values in accepted:
+    assert 0 < len(accepted_on_grid) < len(grid)
+    for param_values in accepted_on_grid:
         a, b = formula.interval_bounds(*param_values)
         f = formula.bind_xc_fun(param_values)
         assert f(a, 0.0) * f(b, 0.0) < 0.0, param_values

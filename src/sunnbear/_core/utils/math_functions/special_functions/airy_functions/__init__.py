@@ -20,11 +20,13 @@ The package's public functions come from these modules:
 These modules serve the modules above, each with 1 way to compute the functions:
 
 - `maclaurin_series`: the Maclaurin series in double-double arithmetic, for a moderate ``|x|``;
-- `large_arguments`: the asymptotic expansions of the Airy functions, and the modified Bessel function ``K`` for ``Ai``;
+- `airy_large_arguments`: the asymptotic expansions of the Airy functions, and for ``Ai`` at a large positive ``x``,
+  Steed's continued fraction for the modified Bessel function ``K``, which gives ``Ai``;
 - `scorer_tail`: the asymptotic series of ``Gi`` for a large ``x``, and of ``Hi`` for a large ``-x``;
-- `taylor_series`: the difference of 2 values, as a Taylor series where the 2 values lie close together.
+- `taylor_series`: the difference of 2 values, and the value at ``r + offset``, each as a Taylor series next to the
+  point of expansion.
 
-A function for the difference ``F(x) - F(r)`` takes both ``x`` and ``offset = x - r``:
+A public function for the difference ``F(x) - F(r)`` takes both ``x`` and ``offset = x - r``:
 
 - next to ``r``, it uses only ``offset``, which the caller computes, such as with `offset_from_root`, without the error
   of subtracting 2 rounded values;
@@ -36,8 +38,9 @@ The functions reach this accuracy:
 - ``Ai``, ``Bi`` and their derivatives are within 6 ulps;
 - ``Gi`` and ``Hi`` are within 15 ulps, except next to a zero of ``Gi`` left of -14.5, where the error stays below 1e-15
   times the height of the waves;
-- the derivatives of ``Gi`` and ``Hi`` are within 12 ulps for ``x`` below -20, from -8 to 8 and above 20, except next to
-  a zero of ``Gi'`` on the waves; around ``|x| = 14.5``, their relative error reaches 2e-13.
+- the derivatives of ``Gi`` and ``Hi`` are within 12 ulps for ``|x|`` up to 8 and above 20, except next to a zero of
+  ``Gi'`` on the waves; for ``|x|`` from 8 to 20, their relative error can be larger, up to 2e-13 around
+  ``|x| = 14.5``.
 
 Sources: the function ``CF2_ik`` of Boost.Math's ``bessel_ik.hpp``, for Steed's continued fraction; the formulas of the
 NIST Digital Library of Mathematical Functions (DLMF, https://dlmf.nist.gov/9).

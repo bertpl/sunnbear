@@ -3,7 +3,7 @@
 The terms cancel for ``x < 0``, and for ``Ai`` and ``Gi`` also for ``x > 0``. The cancellation grows with ``|x|``, and
 leaves enough of the 32 digits of a double-double for a float64 result:
 
-- for ``Ai``, from -14.5 to 8: for ``x > 0``, the terms grow as fast as ``Ai`` decays, and both cost digits;
+- for ``Ai``, from -14.5 to 8, because for ``x > 0`` the terms grow while ``Ai`` decays, so that more digits cancel;
 - for the other functions, from -14.5 to 14.5.
 """
 
@@ -25,7 +25,8 @@ from sunnbear._core.utils.double_double import (
 _AI_AT_0 = DoubleDouble(0.3550280538878172, 2.05233632436212e-17)
 _MINUS_AI_DERIVATIVE_AT_0 = DoubleDouble(0.2588194037928068, -2.522243111610832e-17)
 _SQRT_3 = DoubleDouble(1.7320508075688772, 1.0035084221806903e-16)
-# The series stop once their terms are below this fraction of the largest term, the accuracy of a double-double.
+# The series stop once their terms are below this fraction of the largest term, which is less than the relative
+# rounding error of a double-double.
 _TOLERANCE = 1e-34
 
 

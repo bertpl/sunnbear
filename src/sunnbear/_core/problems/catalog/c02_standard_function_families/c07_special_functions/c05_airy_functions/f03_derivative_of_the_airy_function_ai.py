@@ -26,12 +26,14 @@ class DerivativeOfTheAiryFunctionAi(Formula):
     """`DerivativeOfTheAiryFunctionAi` is ``Ai'(x - c) - Ai'(r)``, or ``Ai'(x - c)`` for ``r = 0``, on ``[xi_n, b]``.
 
     For ``x < 0``, ``Ai'`` has waves that get slowly higher and closer together to the left, with its first root at
-    ``x = -1.0188``. For ``x > 0``, it approaches 0 from below, faster than a decaying exponential. Its lowest point
-    right of the waves is -0.2588, at ``x = 0``.
+    ``x = -1.0188``. For ``x > 0``, ``Ai'`` approaches 0 from below, faster than a decaying exponential. Its lowest
+    point right of the waves is -0.2588, at ``x = 0``.
 
-    - ``n`` is the number of roots of ``Ai'`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
-      trough just left of the ``n``-th of them, counted from the right. ``xi_n`` is the ``n``-th zero of ``Ai``,
-      because ``Ai'' = x*Ai``. For ``n = 0``, the lower bound is ``xi_0 = 0``.
+    - ``n`` is the number of roots of ``Ai'`` in the interval:
+
+      - for ``n > 0``, the lower bound ``xi_n`` is the crest or trough just left of the ``n``-th root, counted from the
+        right. ``xi_n`` is the ``n``-th zero of ``Ai``, because ``Ai'' = x*Ai``;
+      - for ``n = 0``, the lower bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Ai'(r)``. For ``r = 0``, the
       formula subtracts no level.
     - ``b`` is the upper bound.
@@ -192,8 +194,8 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
             "n",
             latex_symbol="n",
             meaning=(
-                r"How many of the function's own roots the interval holds. If $\param{n} = 0$, the "
-                r"interval starts at the function's lowest point right of its waves, at $\x = 0$."
+                r"The number of roots of $\operatorname{Ai'}$ in the interval. If $\param{n} = 0$, the interval starts "
+                r"at the function's lowest point right of its waves, at $\x = 0$."
             ),
         ),
         ParamPresentation(
@@ -201,7 +203,7 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
             latex_symbol="r",
             meaning=(
                 r"The location of the rightmost root at $\c = 0$, which sets the level. If $\param{r} = 0$, there is "
-                r"no level, and the roots are the function's own."
+                r"no level, and the roots are those of $\operatorname{Ai'}$."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -231,10 +233,11 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
         VALID_N_ROOTS_CONDITION,
         r"for $\param{r} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds",
         r"for $\param{r} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
-        r"$-5 \cdot 10^{-149}$ at 64 and even smaller further right",
+        r"$-5 \cdot 10^{-149}$ at 64, and further right these squares would soon underflow",
         r"for $\param{r} \ne 0$, $\param{n}$ is even and $0 < \param{r} < \param{b}$, so that $f$ has opposite signs "
         r"at both bounds",
         r"for $\param{r} \ne 0$, $\param{r} \le 64$, because $f$ approaches $-\operatorname{Ai'}(\param{r})$ on the "
-        r"right, and some solvers square this value",
+        r"right, and for a larger $\param{r}$ the square of this value, which some solvers compute, would soon "
+        r"underflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

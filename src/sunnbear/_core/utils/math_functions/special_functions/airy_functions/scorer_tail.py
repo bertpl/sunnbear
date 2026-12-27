@@ -12,14 +12,14 @@ import numba
 # `scorer_functions_and_derivatives_by_maclaurin_series` is accurate up to this |x|, and the series of this module is
 # accurate from this |x| on.
 SCORER_TAIL_MIN_ABS_X = 14.5
-# The largest |offset|/|r| of `scorer_tail_difference`. Beyond it, T(r + offset) and T(r) differ by about 10% or more,
-# so subtracting them costs at most about 1 digit.
+# `gi_or_minus_hi_tail_difference` applies only below this |offset|/|r|. Beyond it, T(r + offset) and T(r) differ by
+# about 10% or more, so subtracting them costs at most about 1 digit.
 _MAX_RELATIVE_OFFSET = 0.1
 _TOLERANCE = 2.0**-60
 
 
 @numba.njit
-def scorer_tail_and_derivative(x: float) -> tuple[float, float]:
+def gi_or_minus_hi_tail_and_derivative(x: float) -> tuple[float, float]:
     """Return ``T(x)`` and ``T'(x)`` for ``|x| >= 14.5``.
 
     ``T`` is ``Gi`` for ``x > 0`` and ``-Hi`` for ``x < 0``.
@@ -40,14 +40,14 @@ def scorer_tail_and_derivative(x: float) -> tuple[float, float]:
 
 
 @numba.njit
-def is_within_scorer_tail_difference_range(offset: float, r: float) -> bool:
-    """Return whether `scorer_tail_difference` applies; False where ``r`` or ``offset`` is NaN."""
+def is_within_gi_or_minus_hi_tail_difference_range(offset: float, r: float) -> bool:
+    """Return whether `gi_or_minus_hi_tail_difference` applies; False where ``r`` or ``offset`` is NaN."""
     return abs(r) > SCORER_TAIL_MIN_ABS_X and abs(offset) < _MAX_RELATIVE_OFFSET * abs(r)
 
 
 @numba.njit
-def scorer_tail_difference(offset: float, r: float) -> float:
-    """Return ``T(r + offset) - T(r)``, where `is_within_scorer_tail_difference_range` holds.
+def gi_or_minus_hi_tail_difference(offset: float, r: float) -> float:
+    """Return ``T(r + offset) - T(r)``, where `is_within_gi_or_minus_hi_tail_difference_range` holds.
 
     ``T`` is ``Gi`` for ``r > 0`` and ``-Hi`` for ``r < 0``.
 

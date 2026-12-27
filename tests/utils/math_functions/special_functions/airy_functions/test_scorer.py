@@ -13,8 +13,8 @@ from sunnbear._core.utils.math_functions import (
 from .random_arguments import random_arguments
 
 _MPMATH_DIGITS = 60
-# The difference of 2 values cancels up to about 25 digits: 15 for the smallest offset, and 10 for a large r, where the
-# functions are nearly flat.
+# The difference of 2 values cancels up to about 27 digits: 21 for the smallest offset, and 6 more next to the maximum
+# of Gi, where the function is nearly flat.
 _MPMATH_DIGITS_FOR_DIFFERENCES = 100
 _N_RANDOM_ARGUMENTS = 100
 _X_OF_MAXIMUM_OF_GI = 0.609075417073051
@@ -23,7 +23,8 @@ _X_OF_MAXIMUM_OF_GI = 0.609075417073051
 @pytest.mark.parametrize(
     "function, mpmath_function, x_low, x_high, value_ulps, derivative_ulps",
     [
-        # next to a zero of Gi or Gi', the error in ulps is larger, because it is relative to the height of the waves
+        # next to a zero of Gi or Gi', the error in ulps is larger, because the error stays proportional to the height
+        # of the waves while the value approaches 0
         pytest.param(scorer_gi_and_derivative, mpmath.scorergi, -1e6, -14.5, 40, 40, id="gi-waves"),
         pytest.param(scorer_gi_and_derivative, mpmath.scorergi, -14.5, 8.0, 8, 8, id="gi-maclaurin-series"),
         # toward 14.5, the terms of the Maclaurin series cancel more and more
@@ -118,7 +119,7 @@ def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_func
     ],
 )
 def test_difference_agrees_with_the_values(function_and_derivative, function_difference, offset, r):
-    """Where the 2 values lie far apart, the difference agrees with that of the values."""
+    """The difference agrees with that of the values where the 2 values lie far apart, and also on the waves of Gi."""
     # --- arrange ----------------------
     expected = function_and_derivative(r + offset)[0] - function_and_derivative(r)[0]
 

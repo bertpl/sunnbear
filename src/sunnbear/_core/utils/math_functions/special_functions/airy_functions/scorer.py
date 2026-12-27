@@ -8,9 +8,9 @@ from .airy import airy_bi_and_derivative
 from .maclaurin_series import scorer_functions_and_derivatives_by_maclaurin_series
 from .scorer_tail import (
     SCORER_TAIL_MIN_ABS_X,
-    is_within_scorer_tail_difference_range,
-    scorer_tail_and_derivative,
-    scorer_tail_difference,
+    gi_or_minus_hi_tail_and_derivative,
+    gi_or_minus_hi_tail_difference,
+    is_within_gi_or_minus_hi_tail_difference_range,
 )
 from .taylor_series import differences_by_taylor_series_or_subtraction
 
@@ -22,7 +22,7 @@ def scorer_gi_and_derivative(x: float) -> tuple[float, float]:
         gi, gi_derivative, _, _ = scorer_functions_and_derivatives_by_maclaurin_series(x)
         return gi, gi_derivative
     else:
-        tail, tail_derivative = scorer_tail_and_derivative(x)
+        tail, tail_derivative = gi_or_minus_hi_tail_and_derivative(x)
         if x < 0.0:
             # Gi = Bi - Hi (DLMF 9.12.11), and the tail is -Hi
             bi, bi_derivative = airy_bi_and_derivative(x)
@@ -41,7 +41,7 @@ def scorer_hi_and_derivative(x: float) -> tuple[float, float]:
         _, _, hi, hi_derivative = scorer_functions_and_derivatives_by_maclaurin_series(x)
         return hi, hi_derivative
     else:
-        tail, tail_derivative = scorer_tail_and_derivative(x)
+        tail, tail_derivative = gi_or_minus_hi_tail_and_derivative(x)
         if x < 0.0:
             return -tail, -tail_derivative
         else:
@@ -59,11 +59,11 @@ def scorer_gi_difference(x: float, offset: float, r: float) -> float:
 
     The result is NaN where ``x`` or ``r`` is NaN or lies below -1e10.
     """
-    if r > 0.0 and is_within_scorer_tail_difference_range(offset, r):
-        return scorer_tail_difference(offset, r)
+    if r > 0.0 and is_within_gi_or_minus_hi_tail_difference_range(offset, r):
+        return gi_or_minus_hi_tail_difference(offset, r)
     else:
         return differences_by_taylor_series_or_subtraction(
-            scorer_gi_and_derivative, x, offset, r, constant=-1.0 / math.pi
+            scorer_gi_and_derivative, x, offset, r, ode_constant=-1.0 / math.pi
         )[0]
 
 
@@ -74,11 +74,12 @@ def scorer_hi_difference(x: float, offset: float, r: float) -> float:
     ``offset`` is ``x - r``, computed more accurately than from the rounded ``x`` and ``r``, such as with
     `offset_from_root`: next to ``r``, the result depends on ``x`` only through ``offset``.
 
-    The result is NaN where ``x`` or ``r`` is NaN.
+    The result is NaN where ``x`` or ``r`` is NaN. It is infinite or NaN where ``x`` or ``r`` lies above about 104.4,
+    because ``Hi`` overflows float64 there.
     """
-    if r < 0.0 and is_within_scorer_tail_difference_range(offset, r):
-        return -scorer_tail_difference(offset, r)
+    if r < 0.0 and is_within_gi_or_minus_hi_tail_difference_range(offset, r):
+        return -gi_or_minus_hi_tail_difference(offset, r)
     else:
         return differences_by_taylor_series_or_subtraction(
-            scorer_hi_and_derivative, x, offset, r, constant=1.0 / math.pi
+            scorer_hi_and_derivative, x, offset, r, ode_constant=1.0 / math.pi
         )[0]

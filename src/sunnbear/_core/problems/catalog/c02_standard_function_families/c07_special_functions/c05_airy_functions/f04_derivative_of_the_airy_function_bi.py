@@ -29,17 +29,21 @@ class DerivativeOfTheAiryFunctionBi(Formula):
     ``x = -2.2944``. Its rightmost trough is 0.4483, at ``x = 0``, and right of it, ``Bi'`` grows faster than an
     exponential.
 
-    - ``n`` is the number of roots of ``Bi'`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
-      trough just left of the ``n``-th of them, counted from the right. ``xi_n`` is the ``(n + 1)``-th zero of ``Bi``,
-      because ``Bi'' = x*Bi``, and the first zero of ``Bi`` lies right of all roots of ``Bi'``. For ``n = 0``, the lower
-      bound is ``xi_0 = 0``.
+    - ``n`` is the number of roots of ``Bi'`` in the interval:
+
+      - for ``n > 0``, the lower bound ``xi_n`` is the crest or trough just left of the ``n``-th root, counted from the
+        right. ``xi_n`` is the ``(n + 1)``-th zero of ``Bi``, because ``Bi'' = x*Bi``, and the first zero of ``Bi`` lies
+        right of all roots of ``Bi'``;
+      - for ``n = 0``, the lower bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Bi'(r)``. For ``r = 0``, the
       formula subtracts no level.
     - ``b`` is the upper bound.
 
-    A tuple is valid only when the function has opposite signs at both bounds. ``Bi'`` is positive at the upper bound,
-    and above the level there for ``r < b``. So ``n`` is odd, which makes the lower bound a trough below 0, or ``n`` is
-    0 and ``r > 0``.
+    A tuple is valid only when the function has opposite signs at both bounds. For ``r < b``, the function is positive
+    at the upper bound. It is negative at the lower bound in 2 cases:
+
+    - ``n`` is odd: the lower bound is a trough where ``Bi'`` is below 0;
+    - ``n = 0`` and ``r > 0``: the lower bound is the trough at 0, where ``Bi'`` is below the level.
 
     ``b`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. Some solvers square the function's values, and further right
     these values are so large that the squares would overflow.
@@ -184,8 +188,8 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
             "n",
             latex_symbol="n",
             meaning=(
-                r"How many of the function's own roots the interval holds. If $\param{n} = 0$, the "
-                r"interval starts at the trough at $\x = 0$, where the function is 0.45."
+                r"The number of roots of $\operatorname{Bi'}$ in the interval. If $\param{n} = 0$, the interval starts "
+                r"at the trough at $\x = 0$, where the function is 0.45."
             ),
         ),
         ParamPresentation(
@@ -193,7 +197,7 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
             latex_symbol="r",
             meaning=(
                 r"The location of the rightmost root at $\c = 0$, which sets the level. If $\param{r} = 0$, there is "
-                r"no level, and the roots are the function's own."
+                r"no level, and the roots are those of $\operatorname{Bi'}$."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -225,6 +229,6 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
         r"$\param{n}$ is odd, or $\param{n} = 0$ and $\param{r} > 0$, so that $f$ is negative at the lower bound",
         r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound",
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "
-        r"64 and even larger further right",
+        r"64, and further right these squares would soon overflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

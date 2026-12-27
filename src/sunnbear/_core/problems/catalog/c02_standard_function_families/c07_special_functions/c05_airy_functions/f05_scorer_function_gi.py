@@ -33,7 +33,7 @@ class ScorerFunctionGi(Formula):
     slowly, like ``1/(pi*x)``.
 
     - ``n`` is the number of roots of ``Gi`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
-      trough just left of the ``n``-th of them, counted from the right. For ``n = 0``, the lower bound is ``xi_0``.
+      trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``.
     - ``d`` is the distance from the highest point to the rightmost root at ``c = 0``. This distance sets the level
       ``Gi(r)``. For ``d = 0``, the formula subtracts no level.
     - ``b`` is the upper bound.
@@ -97,7 +97,7 @@ class ScorerFunctionGi(Formula):
                 ),
                 summary=(
                     "The interval holds only the first root. Test problems get harder as the interval reaches further "
-                    "into the tail, which falls only as slowly as 1/x."
+                    "into the tail, which falls as slowly as 1/x."
                 ),
             ),
             ParamSubsetGrid(
@@ -131,7 +131,7 @@ class ScorerFunctionGi(Formula):
                     ParamAxis("b", 4.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=120,
-                summary="The root lies on the tail, which falls only as slowly as 1/x. Wider intervals are harder.",
+                summary="The root lies on the tail, which falls as slowly as 1/x. Wider intervals are harder.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -193,8 +193,8 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
             "n",
             latex_symbol="n",
             meaning=(
-                r"How many of the function's own roots the interval holds. If $\param{n} = 0$, the "
-                r"interval starts at the highest point of the function."
+                r"The number of roots of $\fn{\mathrm{Gi}}$ in the interval. If $\param{n} = 0$, the interval starts "
+                r"at the highest point of the function."
             ),
         ),
         ParamPresentation(
@@ -202,7 +202,7 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
             latex_symbol="d",
             meaning=(
                 r"The distance of the rightmost root to the highest point, at $\c = 0$, which sets the level. If "
-                r"$\param{d} = 0$, there is no level, and the roots are the function's own."
+                r"$\param{d} = 0$, there is no level, and the roots are those of $\fn{\mathrm{Gi}}$."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
@@ -221,7 +221,7 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
     interval = r"[\xi_{\param{n}}, \param{b}]"
     summary = (
         "The Scorer function Gi, with or without a level. To the left, its waves get ever lower, and lie closer and "
-        "closer together. To the right, it falls only as slowly as 1/x. The interval holds from 1 to very many roots."
+        "closer together. To the right, it falls as slowly as 1/x. The interval holds from 1 to very many roots."
     )
     notes = (
         r"$\fn{\mathrm{Gi}}$ is a solution of $y'' = \x y - \frac{1}{\pi}$.",
@@ -231,15 +231,15 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
         every_root_moves_by_c_note(),
         offset_from_root_note(r"\tmp{r}", root_name="the rightmost root"),
         r"For $\param{d} > 0$, the formula computes the difference next to the rightmost root as a series in "
-        r"$\Delta$, or term by term from a series in $\frac{1}{\x}$ for a large $\tmp{r}$, so that it keeps full "
-        r"precision there.",
+        r"$\Delta$. For a large $\tmp{r}$, it subtracts 2 series in $\frac{1}{\x}$ term by term instead. Both ways "
+        r"keep full precision there.",
     )
     param_conditions = (
         VALID_N_ROOTS_CONDITION,
         r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds",
-        r"for $\param{d} \ne 0$, $\param{d} > 0$ and $\xi_0 + \param{d} < \param{b}$, so that the root lies inside "
-        r"the interval",
-        r"for $\param{d} \ne 0$, $\fn{\mathrm{Gi}}$ is above the level at the lower bound, so that $f$ has opposite "
+        r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
+        r"inside the interval",
+        r"for $\param{d} > 0$, $\fn{\mathrm{Gi}}$ is above the level at the lower bound, so that $f$ has opposite "
         r"signs at both bounds; $\param{n}$ is then even",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
