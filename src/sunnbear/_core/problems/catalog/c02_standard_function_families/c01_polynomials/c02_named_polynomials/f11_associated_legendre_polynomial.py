@@ -18,17 +18,17 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 # On the interval, f has the factor ``(1 - u^2)^(m/2)``, which at ``c = 0`` is at least ``min(d1, d2)^(m/2)``. Some
-# solvers square the function's values, so the decimal logarithm of that power is at least minus half of
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
+# solvers square the function's values, so a tuple is valid only if the decimal logarithm of ``min(d1, d2)^(m/2)`` is at
+# least minus half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
 _LOWEST_LOG10_OF_FACTOR = -0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class AssociatedLegendrePolynomial(Formula):
     """`AssociatedLegendrePolynomial` is ``N*P_l^m(u)`` at ``u = (x - c)/(1 + abs(c))``, on ``[-1 + d1, 1 - d2]``.
 
-    ``P_l^m(u)`` is ``(-1)^m*(1 - u^2)^(m/2)`` times the ``m``-th derivative of the Legendre polynomial ``P_l(u)``. Its
-    domain is ``[-1, 1]``, where it has ``l - m`` roots between the 2 ends and is 0 at both ends. For an odd ``m``, it
-    is not a polynomial in the strict sense, because of the square root.
+    ``P_l^m(u)``, of degree ``l`` and order ``m``, is ``(-1)^m*(1 - u^2)^(m/2)`` times the ``m``-th derivative of the
+    Legendre polynomial ``P_l(u)``. Its domain is ``[-1, 1]``, where it has ``l - m`` roots between the 2 ends and is 0
+    at both ends. For an odd ``m``, it is not a polynomial in the strict sense, because of the square root.
 
     ``N = (-1)^m*sqrt((2*l + 1)*(l - m)!/(2*(l + m)!))`` scales the function so that the area under its square, over the
     whole domain, is 1. It also removes the sign ``(-1)^m``. Without ``N``, the values would overflow for a high order.
@@ -63,12 +63,9 @@ class AssociatedLegendrePolynomial(Formula):
     def parametrized_fun(x: float, c: float, n: float, m: float, d1: float, d2: float) -> float:
         """Evaluate ``N*P_l^m(u)`` with a recurrence over the degree, which takes ``n`` steps from ``m`` to ``l``.
 
-        ``F_k(u)`` is ``N*P_k^m(u)`` with the ``N`` of degree ``k``. The recurrence of ``P_k^m`` gives
-        ``F_k(u) = v_k*(u*F_(k-1)(u) - F_(k-2)(u)/v_(k-1))``, with ``v_k = sqrt((4*k^2 - 1)/(k^2 - m^2))``. It starts
-        from ``F_(m-1)(u) = 0`` and ``F_m(u)``. No step overflows, as a recurrence of ``P_k^m`` itself would for a high
-        order.
+        No step overflows, while a recurrence of ``P_k^m`` itself would overflow for a high order.
         """
-        # --- u and 1 - u^2 --------------------------
+        # --- u and 1 - u^2 ----------------------
         # 1 - u^2 is the product of 1 + u and 1 - u. Next to an end of the domain, 1 of these 2 factors is small, and
         # is computed there from the exact difference between x and that end.
         stretch_factor = 1.0 / (1.0 + abs(c))
@@ -79,24 +76,28 @@ class AssociatedLegendrePolynomial(Formula):
         else:
             one_plus_u = (1.0 + x - 2.0 * c) * stretch_factor
             one_minus_u = (1.0 - x) * stretch_factor
-        one_minus_u_squared = one_plus_u * one_minus_u
+        one_minus_square_of_u = one_plus_u * one_minus_u
 
-        # --- F_m(u) ---------------------------------
+        # --- F_m(u) -----------------------------
+        # F_k(u) is N*P_k^m(u) with the N of degree k. The recurrence below starts from F_(m-1)(u) = 0 and F_m(u).
+        #
         # F_m(u) is F_m(0)*(1 - u^2)^(m/2), and the square of F_m(0) is (m + 1/2) times the product over i = 1..m of
         # (2*i - 1)/(2*i)
         square_of_f_m_at_0 = m + 0.5
         for i in range(1, int(m) + 1):
             square_of_f_m_at_0 *= (2 * i - 1) / (2 * i)
-        previous_value = 0.0
-        value = math.sqrt(square_of_f_m_at_0) * one_minus_u_squared ** (0.5 * m)
+        value_previous = 0.0
+        value = math.sqrt(square_of_f_m_at_0) * one_minus_square_of_u ** (0.5 * m)
 
-        # --- recurrence from F_m(u) to F_l(u) -------
+        # --- recurrence from F_m(u) to F_l(u) ---
+        # F_k(u) = v_k*(u*F_(k-1)(u) - F_(k-2)(u)/v_(k-1)), with v_k = sqrt((4*k^2 - 1)/(k^2 - m^2)), which follows from
+        # the recurrence of P_k^m
         for i in range(1, int(n) + 1):
             k = m + i
             v = math.sqrt((2.0 * k - 1.0) * (2.0 * k + 1.0) / ((k - m) * (k + m)))
             # at the first step, where v_(k-1) is infinite, its reciprocal is computed as exactly 0
             reciprocal_of_previous_v = math.sqrt((k - 1.0 - m) * (k - 1.0 + m) / ((2.0 * k - 3.0) * (2.0 * k - 1.0)))
-            previous_value, value = value, v * (u * value - reciprocal_of_previous_v * previous_value)
+            value_previous, value = value, v * (u * value - reciprocal_of_previous_v * value_previous)
         return value
 
     def interval_bounds(self, n: float, m: float, d1: float, d2: float) -> tuple[float, float]:
@@ -149,9 +150,9 @@ class AssociatedLegendrePolynomial(Formula):
                 ),
                 n_tuples=300,
                 summary=(
-                    "The high order squeezes the waves toward the middle, up to so strongly that the rest of the "
-                    "interval is nearly flat. The closer the bounds to the ends of the domain, the harder the test "
-                    "problems."
+                    "The high order squeezes the waves toward the middle, in some test problems so strongly that the "
+                    "rest of the interval is nearly flat. The closer the bounds to the ends of the domain, the harder "
+                    "the test problems."
                 ),
             ),
         )
@@ -261,9 +262,9 @@ class AssociatedLegendrePolynomialPresentation(FormulaPresentation, formula=Asso
         r"It also removes the sign $(-1)^{\param{m}}$. Without $\tmp{N}$, the values would overflow for a high order.",
         r"The middle root lies at $\x = \c$, and any other roots lie symmetrically around it.",
         shifts_or_stretches_x_note(),
-        r"That end is -1 for $\c > 0$ and 1 for $\c < 0$, so $\x$ is stretched for every $\c$ except 0. A shift could "
-        r"move an end of the domain into the interval, and beyond the domain the function takes the square root of a "
-        r"negative number for an odd $\param{m}$.",
+        r"$\x$ is stretched about -1 for $\c > 0$ and about 1 for $\c < 0$, so it is stretched for every $\c$ except "
+        r"0. A shift could move an end of the domain into the interval, and beyond the domain the function takes the "
+        r"square root of a negative number for an odd $\param{m}$.",
         r"$1 - \tmp{u}^2$ is computed as the product of $1 + \tmp{u}$ and $1 - \tmp{u}$. Next to an end of the "
         r"domain, where $f$ is close to 0, 1 of these 2 factors is small, and it is computed from the exact distance "
         r"of $\x$ to that end. The product therefore keeps full precision there.",

@@ -1,4 +1,4 @@
-"""The named polynomial formulas agree with mpmath, and their intervals hold the zeros that their docstrings say."""
+"""The named polynomial formulas agree with mpmath, and their intervals hold the documented zeros."""
 
 import itertools
 import math
@@ -22,6 +22,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomi
     helpers as named_polynomial_helpers,
 )
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
 # The reference functions compute with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -91,14 +92,17 @@ def _associated_legendre(x: float, c: float, n: float, m: float, d1: float, d2: 
 
     The ``m``-th derivative of ``P_l`` is ``1*3*5*...*(2*m - 1)`` times the Gegenbauer polynomial of degree
     ``n = l - m`` with the parameter ``m + 1/2``.
+
+    The function is odd for an odd ``n``, so the Gegenbauer polynomial is computed at ``abs(u)``. For a negative ``u``
+    and a high degree, the terms of its series would cancel too strongly.
     """
     order, degree = int(m), int(m + n)
     with mpmath.workdps(MPMATH_DIGITS):
         u = (mpmath.mpf(x) - mpmath.mpf(c)) / (1 + abs(mpmath.mpf(c)))
         factorial_ratio = mpmath.factorial(degree - order) / mpmath.factorial(degree + order)
-        norm = mpmath.sqrt((2 * degree + 1) * factorial_ratio / 2) * mpmath.fac2(2 * order - 1)
-        gegenbauer = mpmath.gegenbauer(int(n), order + mpmath.mpf(0.5), u, zeroprec=ZEROPREC_BITS)
-        return float(norm * (1 - u**2) ** (mpmath.mpf(order) / 2) * gegenbauer)
+        factor = mpmath.sqrt((2 * degree + 1) * factorial_ratio / 2) * mpmath.fac2(2 * order - 1)
+        gegenbauer = mpmath.gegenbauer(int(n), order + mpmath.mpf(0.5), abs(u), zeroprec=ZEROPREC_BITS)
+        return float(mpmath.sign(u) * factor * (1 - u**2) ** (mpmath.mpf(order) / 2) * gegenbauer)
 
 
 def _generalized_laguerre(x: float, c: float, n: float, alpha: float, reach: float) -> float:
@@ -187,8 +191,8 @@ NAMED_POLYNOMIAL_FORMULAS = [
     pytest.param((2, 1, 2, 13), _euler, lambda *params: 1.0, id="euler"),
 ]
 
-# The interval of these formulas follows from other parameters than the degree, not from whether the degree is even.
-FORMULAS_WITH_INTERVAL_FROM_OTHER_PARAMS = {(2, 1, 2, 8), (2, 1, 2, 11), (2, 1, 2, 12), (2, 1, 2, 13)}
+# The interval of these formulas does not follow the rule that an even degree leaves out the lowest zero.
+FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES = {(2, 1, 2, 8), (2, 1, 2, 11), (2, 1, 2, 12), (2, 1, 2, 13)}
 
 # `test_every_formula_agrees_with_its_reference` compares a formula with its reference at those of these degrees
 # that the formula sweeps.
@@ -218,7 +222,7 @@ def test_the_parametrization_names_every_named_polynomial_formula():
     [
         pytest.param(param.values[0], id=param.id)
         for param in NAMED_POLYNOMIAL_FORMULAS
-        if param.values[0] not in FORMULAS_WITH_INTERVAL_FROM_OTHER_PARAMS
+        if param.values[0] not in FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES
     ],
 )
 def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number):
@@ -346,6 +350,36 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
 
     # --- assert -----------------------
     assert ratio_at_degree <= limit < ratio_at_next_degree
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_size(c):
+    """At each recipe's first, middle and last tuple, the formula agrees with mpmath across the interval, relative to
+    the size of each value."""
+    # --- arrange ----------------------
+    formula = FormulaRegistry.formula_from_number((2, 1, 2, 11))
+
+    # --- act / assert -----------------
+    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+        for share in (0.0, 0.03, 0.37, 0.77, 1.0):
+            x = candidate.a + share * (candidate.b - candidate.a)
+            expected = _associated_legendre(x, c, *candidate.id.param_values)
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
+
+
+@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
+@pytest.mark.parametrize("n, m", [(1.0, 1.0), (1.0, 20.0), (1025.0, 1.0), (1025.0, 20.0)])
+def test_the_associated_legendre_polynomial_agrees_with_mpmath_next_to_both_ends_of_the_domain(n, m, c):
+    """Down to a distance of 2^-50 from -1 and from 1, the formula agrees with mpmath relative to its small value."""
+    # --- arrange ----------------------
+    params = (n, m, 0.5, 0.5)
+    f = FormulaRegistry.formula_from_number((2, 1, 2, 11)).bind_xc_fun(params)
+
+    # --- act / assert -----------------
+    for distance in (2.0**-50, 2.0**-40, 2.0**-20):
+        for x in (-1.0 + distance, 1.0 - distance):
+            expected = _associated_legendre(x, c, *params)
+            assert f(x, c) == pytest.approx(expected, rel=1e-10, abs=0.0), x
 
 
 @pytest.mark.parametrize("n", [3, 45])

@@ -17,9 +17,9 @@ can round differently from ``x - s_x*c``, as happens where a formula keeps full 
 So, at each x-value, the check:
 
 - evaluates the right side at ``x - s_x*c`` and at the x-values `_X_NEIGHBOR_ULPS` ulps below and above it;
-- accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance,
-  `_RTOL` times the range of ``f(x, c)`` over the interval, or `_MIN_TOLERANCE_ULPS` ulps of the largest ``|f(x, c)|``
-  there if those are larger;
+- accepts the x-value where the left side differs from the right side at ``x - s_x*c`` by at most the tolerance, which
+  is the larger of `_RTOL` times the range of ``f(x, c)`` over the interval and `_MIN_TOLERANCE_ULPS` ulps of the
+  largest ``|f(x, c)|`` over the interval;
 - otherwise skips the x-value where the right side at ``x - s_x*c`` is non-finite but a neighbor's value is finite, or
   where the 3 values of the right side differ by more than the tolerance: a step or a pole of the function then lies
   within `_X_NEIGHBOR_ULPS` ulps of ``x - s_x*c``, so the left side and the right side can lie on opposite sides of the

@@ -22,7 +22,7 @@ def _mpmath_scaled_euler_polynomial(u: mpmath.mpf, n: int) -> mpmath.mpf:
 
 @pytest.mark.parametrize("n", [0, 1, 2, 3, 5, 8, 21, 50, 101, 256, 513])
 def test_scaled_euler_polynomial_agrees_with_mpmath(n):
-    """The error stays within the documented bound, with a margin, from the middle to far beyond the outermost root."""
+    """The error is at most 1.5 times the documented bound, from the middle to far beyond the outermost root."""
     # --- arrange ----------------------
     abs_offset_of_outermost_root = 0.12 * n
     abs_offset_where_far_region_starts = (1.2 * n + 5.0) / math.pi

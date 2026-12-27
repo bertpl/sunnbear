@@ -6,21 +6,23 @@ The module computes ``F_n(u) = E_n(u)*pi^(n+1)/(4*n!)``. On ``[0, 1]``, its Four
     odd n:   F_n(u) = (-1)^((n+1)/2) * (cos(pi*u) + cos(3*pi*u)/3^(n+1) + cos(5*pi*u)/5^(n+1) + ...)
 
 The leading term has the amplitude 1, so ``F_n`` has waves of a height of about 1 for every degree. The waves continue
-outside ``[0, 1]``, the further the higher the degree. Beyond them, ``|F_n(u)|`` grows as ``|u|^n``.
+outside ``[0, 1]``, and reach further at a higher degree. Beyond them, ``|F_n(u)|`` grows as ``|u|^n``.
 
 A sum of powers of ``u`` does not give these waves at a high degree, because its large terms cancel. The module
-therefore splits the u-axis into 3 regions. It needs only those for ``u >= 1/2``, because
-``F_n(1 - u) = (-1)^n*F_n(u)``.
+therefore splits the u-axis into 3 regions. The regions below describe ``u >= 1/2`` and the whole middle; the symmetry
+``F_n(1 - u) = (-1)^n*F_n(u)`` gives the values further left.
 
-- **The middle, ``0 <= u <= 1``.** The Taylor series about a root holds here: the root 1/2 for an odd ``n``, and the
-  root 0 for an even ``n``. The derivative of ``F_n`` is ``pi*F_(n-1)``, so the coefficients of the series are values of
-  ``F_(n-j)`` at the root. There, the Fourier series above are, up to their signs, 1 of these 2 sums, the Dirichlet beta
-  and lambda functions::
+- **The middle, ``0 <= u <= 1``.** The module sums the Taylor series about a root here: the root 1/2 for an odd ``n``,
+  and the root 0 for an even ``n``.
+
+  The derivative of ``F_n`` is ``pi*F_(n-1)``, so the coefficients of the series are values of ``F_(n-j)`` at the root.
+  By the Fourier series above, those of a degree ``n - j >= 1`` are 0 or, up to their signs, values of the Dirichlet
+  beta function at the root 1/2, and of the Dirichlet lambda function at the root 0::
 
       beta(s) = 1 - 1/3^s + 1/5^s - ...
       lambda(s) = 1 + 1/3^s + 1/5^s + ...
 
-  With each sum over the odd ``j`` up to ``n``, the 2 Taylor series are::
+  With each sum over the odd ``j`` up to ``n``, and ``t = u - 1/2``, the 2 Taylor series are::
 
       odd n:   F_n(1/2 + t) = (-1)^((n-1)/2) * sum of (-1)^((j-1)/2)*beta(n-j+1)*(pi*t)^j/j!
       even n:  F_n(u) = (-1)^(n/2) * sum of (-1)^((j-1)/2)*lambda(n-j+1)*(pi*u)^j/j!  +  (pi/4)*(pi*u)^n/n!
@@ -29,7 +31,7 @@ therefore splits the u-axis into 3 regions. It needs only those for ``u >= 1/2``
 
       F_n(u + 1) = (pi/2)*(pi*u)^n/n! - F_n(u)
 
-- **Far outside, where ``pi*t > 1.2*n + 5`` with ``t = u - 1/2``.** The number of steps grows with ``u``, so the module
+- **Far outside, where ``pi*t > 1.2*n + 5``.** The number of steps grows with ``u``, so the module
   sums the powers of ``t`` here, from the highest one down. With ``j = n, n - 2, n - 4, ...``::
 
       F_n(1/2 + t) = sum of (-1)^((n-j)/2)*beta(n-j+1)*(pi*t)^j/j!
@@ -49,8 +51,8 @@ import math
 import numba
 
 # These tuples hold the Dirichlet beta function at s = 1, 3, 5, ..., 33, and the Dirichlet lambda function at
-# s = 2, 4, 6, ..., 32. So beta(s) has the index (s - 1)/2, and lambda(s) the index s/2 - 1. At every higher s of the
-# same kind, the value rounds to 1.0 in float64.
+# s = 2, 4, 6, ..., 32. So beta(s) has the index (s - 1)/2, and lambda(s) the index s/2 - 1. At every higher odd s,
+# beta(s) rounds to 1.0 in float64, and at every higher even s, lambda(s) does.
 _DIRICHLET_BETA_AT_ODD_S = (
     0.7853981633974483,
     0.9689461462593694,
@@ -104,6 +106,9 @@ def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> floa
     The accuracy is verified for ``n`` up to 513 and ``|u - 1/2|`` up to 2^30. In that range, a result too large for a
     float64 is infinite, with the right sign.
 
+    The cost can grow as ``n^2``: the function takes up to about ``0.4*n`` steps of 1 along u, and each step takes ``n``
+    multiplications.
+
     Args:
         u: The argument of the polynomial.
         offset_from_middle: ``u - 1/2``. It is a separate argument, because the root 1/2 of an odd ``n`` needs it with
@@ -117,14 +122,14 @@ def scaled_euler_polynomial(u: float, offset_from_middle: float, n: int) -> floa
     else:
         sign = 1.0
     if math.pi * t > 1.2 * n + 5.0:
-        return sign * _sum_from_highest_power(math.pi * t, n)
+        return sign * _taylor_series_about_middle(math.pi * t, n)
     elif n % 2 == 0 and abs(u) <= 0.5:
         # next to the root at 0, only u itself has full precision
         value_at_abs_u = _taylor_series_about_root(math.pi * abs(u), n)
         if u >= 0.0:
             return value_at_abs_u
         else:
-            # for an even n, F_n(u + 1) equals F_n(-u), so 1 step of 1 leads from the value at -u to the one at u
+            # for an even n, F_n(-u) equals F_n(u + 1), so subtracting it from F_n(u) + F_n(u + 1) gives F_n(u)
             return _sum_of_values_1_apart(u, n) - value_at_abs_u
     else:
         # the steps start in the middle, at an offset from 1/2 that lies between -1/2 and 1/2
@@ -170,7 +175,7 @@ def _taylor_series_about_root(y: float, n: int) -> float:
 
 
 @numba.njit
-def _sum_from_highest_power(y: float, n: int) -> float:
+def _taylor_series_about_middle(y: float, n: int) -> float:
     """Return ``F_n(1/2 + y/pi)`` for ``y > 1.2*n + 5``, from its Taylor series about 1/2."""
     # The coefficient of y^j/j! is F_(n-j) at 1/2. Its degree n - j is even, so its Fourier series gives it the sign
     # (-1)^((n-j)/2): the signs alternate, starting with a plus at j = n.

@@ -41,7 +41,7 @@ class Hyperbola(Formula):
         """Evaluate the function as ``(x - c)*(1 + d)/((x + 1) + d)``.
 
         ``x + 1`` is exact next to the lower bound, so the distance to the pole keeps full precision for a tiny ``d``,
-        where ``1 + w*x`` would cancel.
+        where ``1 + w*x`` would lose digits to cancellation.
         """
         return (x - c) * (1.0 + d) / ((x + 1.0) + d)
 
@@ -52,13 +52,12 @@ class Hyperbola(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes, from a function that is almost a line to one with its pole next to the interval.
 
-        - Extremely close to a line: ``d`` from 2^25 to 2^35, and ``b`` from 2^-10 to 2^4. Validation rejects most test
-          problems with a larger ``d`` as straight lines.
-        - Very close to a line: ``d`` from 2^24 to 2^25 in fine steps, and ``b`` from 2^-10 to 2^-2. The difficulty
-          falls to that of a line while ``d`` grows from about 2^23 to 2^26 times the width of the interval, and this
-          recipe covers the middle of that range.
+        - Extremely close to a line: ``d`` from 2^25 to 2^35, and ``b`` from 2^-10 to 2^4.
+        - Very close to a line: ``d`` from 2^24 to 2^25 in fine steps, and ``b`` from 2^-10 to 2^-2.
         - A gentle curve: ``d`` from 1 to 2^24, and ``b`` from 2^-10 to 2^4.
         - Next to the pole, or nearly flat: ``d`` from 2^-40 to 1, and ``b`` from 1 to 2^40.
+
+        The presentation's `notes` say why ``d`` has an upper limit, and why 1 recipe takes fine steps of ``d``.
         """
         return (
             ParamSubsetGrid(
@@ -158,8 +157,9 @@ class HyperbolaPresentation(FormulaPresentation, formula=Hyperbola):
         r"$f$ is computed as $$\frac{(\x - \c) (1 + \param{d})}{(\x + 1) + \param{d}},$$ which keeps full precision "
         r"next to the pole, also for a tiny $\param{d}$.",
         r"The recipes stop at $\param{d} = 2^{35}$, because most test problems beyond it are left out as straight "
-        r"lines. The difficulty falls to that of a line while $\param{d}$ grows from about $2^{23}$ to $2^{26}$ times "
-        r"the width of the interval, so 1 recipe covers the middle of that narrow range in fine steps.",
+        r"lines. As $\param{d}$ grows from about $2^{23}$ to $2^{26}$ times the width of the interval, the test "
+        r"problems become as easy as those of a straight line, so 1 recipe covers the middle of that narrow range in "
+        r"fine steps.",
     )
     param_conditions = (
         r"$\param{d} > 0$, so that the pole lies left of the interval",

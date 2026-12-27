@@ -42,9 +42,9 @@ class RungesFunction(Formula):
     def parametrized_fun(x: float, c: float, r: float, d1: float, b: float) -> float:
         """Evaluate ``F(u) - F(r)`` at ``u = x - c`` as 1 fraction, ``-25*offset*(u + r)/((1 + 25*r^2)*(1 + 25*u^2))``.
 
-        ``offset`` is the offset of ``x`` from the root. The fraction has it as a factor, so it keeps its precision next
-        to the root, where the difference of the 2 values would lose digits to cancellation. `cauchy_density_difference`
-        computes the fraction, because ``F(u)`` is ``1/(1 + y^2)`` at ``y = 5*u``.
+        ``offset`` is the offset of ``x`` from the root. The fraction has ``offset`` as a factor, so the fraction keeps
+        its precision next to the root, where the difference of the 2 values would lose digits to cancellation.
+        `cauchy_density_difference` computes the fraction, because ``F(u)`` is ``1/(1 + y^2)`` at ``y = 5*u``.
         """
         return cauchy_density_difference(5.0 * offset_from_root(x, c, r), 5.0 * r)
 

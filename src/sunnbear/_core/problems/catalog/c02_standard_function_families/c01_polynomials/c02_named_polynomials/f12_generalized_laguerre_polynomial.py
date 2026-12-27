@@ -19,10 +19,9 @@ from .helpers import is_valid_degree
 class GeneralizedLaguerrePolynomial(Formula):
     """`GeneralizedLaguerrePolynomial` is ``L_n^(alpha)(x - c)/L_n^(alpha)(0)`` on ``[0, reach*(4*n + 2*alpha + 2)]``.
 
-    ``L_n^(alpha)`` is the generalized Laguerre polynomial, which is also called the associated Laguerre polynomial. It
-    describes the radial part of the hydrogen atom's orbitals. Its ``n`` roots are positive and lie below
-    ``4*n + 2*alpha + 2``. The last of the waves between them is the highest one, and beyond the last root the function
-    grows like ``x^n``.
+    ``L_n^(alpha)`` is the generalized Laguerre polynomial, which is also called the associated Laguerre polynomial. Its
+    ``n`` roots are positive and lie below ``4*n + 2*alpha + 2``. The last of the waves between them is the highest one,
+    and beyond the last root the function grows like ``x^n``.
 
     - ``n`` is the degree, an odd integer of at least 3. It is also the number of roots.
     - ``alpha`` is the polynomial's 2nd parameter, above -1. The larger it is, the further right the roots lie, and the
@@ -78,10 +77,10 @@ class GeneralizedLaguerrePolynomial(Formula):
         - Far beyond the roots: ``n`` from 3 to 17, ``alpha`` from -0.9 to 10 and ``reach`` from 2 to 2^20.
         """
         n_up_to_45_axis = ParamAxis("n", 1.5, 5.5, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
-        reach_1_axis = ParamAxis("reach", 1.0, 1.0, 1.0)
+        unit_reach_axis = ParamAxis("reach", 1.0, 1.0, 1.0)
         return (
             ParamSubsetGrid(
-                axes=(n_up_to_45_axis, ParamAxis("alpha", -0.9, 5.0, 0.1), reach_1_axis),
+                axes=(n_up_to_45_axis, ParamAxis("alpha", -0.9, 5.0, 0.1), unit_reach_axis),
                 n_tuples=100,
                 summary=(
                     "The lowest roots lie close to 0, and the roots lie further apart to the right. Test problems with "
@@ -89,11 +88,11 @@ class GeneralizedLaguerrePolynomial(Formula):
                 ),
             ),
             ParamSubsetGrid(
-                axes=(n_up_to_45_axis, ParamAxis("alpha", 4.0, 20.0, 0.25, ParamNotation.POW2), reach_1_axis),
+                axes=(n_up_to_45_axis, ParamAxis("alpha", 4.0, 20.0, 0.25, ParamNotation.POW2), unit_reach_axis),
                 n_tuples=120,
                 summary=(
-                    "The roots lie away from 0, up to extremely far. There, they lie close together compared with the "
-                    "width of the interval. The further out the roots, the harder the test problems."
+                    "The roots lie away from 0, up to extremely far from it. Far from 0, they lie close together "
+                    "compared with the width of the interval. The further out the roots, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -169,9 +168,9 @@ class GeneralizedLaguerrePolynomialPresentation(FormulaPresentation, formula=Gen
         r"{\param{n}}$. For a large $\param{alpha}$, this value can exceed $10^{150}$, which is too large for a solver "
         "that squares the function's values.",
         every_root_moves_by_c_note(),
-        r"$f$ is computed from $\x - \c - \param{alpha}$, the offset from $\param{alpha} + \c$, which uses the exact "
-        r"sum of $\param{alpha}$ and $\c$. For a large $\param{alpha}$, this offset is much smaller than $\x$ next to "
-        r"the roots, so $f$ keeps its precision there.",
+        r"$f$ is computed from $\x - \c - \param{alpha}$, the offset of $\x$ from $\param{alpha} + \c$. That offset is "
+        r"computed from the exact sum of $\param{alpha}$ and $\c$. For a large $\param{alpha}$, the offset is much "
+        r"smaller than $\x$ next to the roots, so $f$ keeps its precision there.",
     )
     param_conditions = (
         r"$\param{n}$ is an odd integer of at least 3: for an even $\param{n}$, $f$ has the same sign at both bounds, "

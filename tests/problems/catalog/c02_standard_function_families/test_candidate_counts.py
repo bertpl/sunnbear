@@ -45,19 +45,15 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `Quintic` (2.1.1.6) has 1 candidate per tuple of its subset grid, so its count is the recipe's `n_tuples`.
 # - A named polynomial (2.1.2) leaves out the parameter tuples with degree 1 that its recipes generate: 1 per formula,
 #   except `GegenbauerPolynomial` (2.1.2.4) and `JacobiPolynomial` (2.1.2.5), whose subset grids hold 4 of them each,
-#   and the formulas from 2.1.2.11 on, whose recipes generate none.
-# - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose interval holds an
-#   odd number of roots:
-#   - `AssociatedLegendrePolynomial`: all 130 with 1 root, 158 of the 170 with many roots, and 166 of the 300 at high
-#     orders;
-#   - `EulerPolynomial`: 236 of the 500 on the waves, 101 of the 150 at high degrees, and 125 of the 250 that reach far
-#     beyond the roots.
+#   and the formulas whose recipes generate no tuple with degree 1.
+# - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose function has
+#   opposite signs at the 2 bounds. The terms of each sum are the tuples that the recipes keep, in their order.
 # - `SecularEquation` (2.2.1) keeps 126, 98 and 208 tuples of its 3 recipes, whose function has opposite signs at the 2
 #   bounds.
 # - `RationalChebyshevFunction` (2.2.2) keeps the 151 and 147 tuples whose interval holds every root.
 # - `SerpentineCurve` (2.2.3) keeps every tuple of its 3 recipes: 180, 140 and 120.
-# - `Hyperbola` (2.2.5) keeps every tuple of its 4 recipes. The 2nd recipe, very close to a line, shares 1 tuple with
-#   the 1st recipe, at ``d = 2^25``, and 1 with the 3rd, at ``d = 2^24``.
+# - `Hyperbola` (2.2.5) keeps every tuple of its 4 recipes. The recipe very close to a line shares 1 tuple with the
+#   recipe extremely close to a line, at ``d = 2^25``, and 1 with the recipe of a gentle curve, at ``d = 2^24``.
 # - `NearEdgePower` (2.3.3) has 161 candidates whose interval starts at the edge of the power's domain, and 209 whose
 #   interval starts near it: the pairs among its 41 powers and 9 distances that put a root inside the interval.
 # - `NearPolePower` (2.3.4) keeps the 489 of the 540 tuples of its subset that put the root inside the interval.

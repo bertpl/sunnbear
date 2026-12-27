@@ -21,22 +21,22 @@ from .helpers import is_valid_degree
 class EulerPolynomial(Formula):
     """`EulerPolynomial` is ``E_n(x - c)*pi^(n+1)/(4*n!)`` on ``[a, b]``, with ``E_n`` the Euler polynomial.
 
-    In the middle, around ``u = 1/2``, ``E_n(u)`` is close to a sine wave with the amplitude ``4*n!/pi^(n+1)``. The
-    formula divides by that amplitude, so its waves are about 1 high for every degree. Beyond the outermost roots, the
-    function grows as ``|u|^n``.
+    In the middle, around ``u = 1/2`` with ``u = x - c``, ``E_n(u)`` is close to a sine wave with the amplitude
+    ``4*n!/pi^(n+1)``. The formula divides by that amplitude, so its waves are about 1 high for every degree. Beyond the
+    outermost roots, the function grows as ``|u|^n``.
 
     ``E_n(1 - u) = (-1)^n*E_n(u)``, so the roots lie symmetrically around 1/2:
 
-    - for an odd ``n``, 1/2 is a root, and the other roots lie close to half numbers, such as 3/2;
+    - for an odd ``n``, 1/2 is a root, and the other roots lie close to half-integers, such as 3/2;
     - for an even ``n``, 0 and 1 are roots, and the other roots lie close to whole numbers.
 
     Except for the outermost ones, the roots come extremely close to these numbers as the degree rises.
 
     Every root is a simple root, except the 2 outermost roots of ``E_5``, ``(1 - sqrt(5))/2`` and ``(1 + sqrt(5))/2``,
-    which are double roots.
+    which are double roots. The function touches 0 there without changing its sign.
 
-    - ``n`` is the degree, an integer of at least 2. The function has about 1 more root per 4 degrees. The tests of
-      `scaled_euler_polynomial` check its accuracy up to degree 513.
+    - ``n`` is the degree, an integer of at least 2. The function has about 1 more root per 4 degrees. The docstring of
+      `scaled_euler_polynomial` gives the highest degree at which its accuracy is verified.
     - ``a`` and ``b`` are the bounds of the interval, with ``a <= 1/2 < b``. A tuple is valid only when the function has
       opposite signs there.
 
@@ -70,14 +70,14 @@ class EulerPolynomial(Formula):
 
         - The waves: ``n`` from 4 to 128, ``a`` from -15.5 to 0.5 and ``b`` from 0.5 to 16.5.
         - High degrees: the odd ``n`` from 129 to 513, with ``a`` from -60 to 0 and ``b`` from 1 to 61. The bounds are
-          whole numbers, because the roots of an odd degree lie next to half numbers.
+          whole numbers, because the roots of an odd degree lie next to half-integers.
         - Far beyond the roots: ``n`` from 2 to 23, ``a`` from -1.5 to 0.5 and ``b`` from 2^3 to 2^20.
 
         A bound extremely close to a root gives a test problem that validation rejects. In the 2 recipes with both odd
-        and even degrees, the bounds around the middle therefore take steps of 0.2, so that 4 of 5 of them lie at
-        neither a whole nor a half number.
+        and even degrees, the bounds around the middle therefore take steps of 0.2, so that 4 of 5 of them are neither
+        integers nor half-integers.
 
-        `is_param_tuple_valid` drops the tuples whose interval holds an even number of roots, about half of them.
+        `is_param_tuple_valid` drops the tuples whose function has the same sign at both bounds.
         """
         return (
             ParamSubsetGrid(
@@ -172,10 +172,12 @@ class EulerPolynomialPresentation(FormulaPresentation, formula=EulerPolynomial):
         r"The constant factor is 1 divided by the amplitude of the leading term of the Fourier series of "
         r"$E_{\param{n}}(\x)$ on $[0, 1]$, so that the waves are about 1 high for every degree.",
         every_root_moves_by_c_note(),
-        r"$E_{\param{n}}$ is symmetric about $\x = 1/2$ for an even $\param{n}$, and antisymmetric for an odd "
-        r"$\param{n}$. For an even $\param{n}$, 0 and 1 are roots, and the other roots lie close to whole numbers. For "
-        r"an odd $\param{n}$, $1/2$ is a root, and the other roots lie close to half numbers, such as $3/2$. Except "
-        r"for the outermost ones, the roots come extremely close to these numbers as the degree rises.",
+        r"For an even $\param{n}$, $E_{\param{n}}$ is symmetric about $\x = 1/2$. Its roots include 0 and 1, and the "
+        r"other roots lie close to whole numbers.",
+        r"For an odd $\param{n}$, $E_{\param{n}}$ is antisymmetric about $\x = 1/2$. Its roots include $1/2$, and the "
+        r"other roots lie close to half-integers, such as $3/2$.",
+        r"Except for the outermost ones, the roots come extremely close to these whole numbers or half-integers as the "
+        r"degree rises.",
         r"Every root is a simple root, except the 2 outermost roots of $E_5$, $(1 \pm \sqrt{5})/2$. At these double "
         r"roots, the function touches 0 without changing its sign.",
         r"The powers of $\x$ in $E_{\param{n}}(\x)$ cancel each other at a high degree. The function is therefore "
