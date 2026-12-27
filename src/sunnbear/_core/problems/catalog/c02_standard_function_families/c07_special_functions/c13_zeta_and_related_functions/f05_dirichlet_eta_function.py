@@ -1,0 +1,225 @@
+"""This formula is the Dirichlet eta function minus its value at a root, ``eta(x - c) - eta(r)``."""
+
+import math
+
+from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamSubsetGrid,
+)
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import dirichlet_eta_difference, offset_from_root
+
+# With the lower bound at or above `_LOWEST_BOUND`, ``|f|`` stays below 10^139 for every ``c``, so below
+# `HIGHEST_ABS_FUNCTION_VALUE`. The c-range ends where f changes its sign at the lower bound. That far left, every wave
+# of ``eta`` crosses the level ``eta(r)`` right next to the 2 even integers at its ends, so ``c`` hardly moves ``x - c``
+# below `_LOWEST_BOUND`.
+_LOWEST_BOUND = -120.0
+# At the upper bound, f nears ``1 - eta(r)``, which is about ``2^-r``. Some solvers square the function's values, and
+# the square of ``2^-_HIGHEST_R``, which is about 10^-271, still fits in float64.
+_HIGHEST_R = 450.0
+# `dirichlet_eta_difference` keeps its accuracy next to a root r above `_LOWEST_R_BETWEEN_EVEN_INTEGERS`, and next to
+# every negative even integer.
+_LOWEST_R_BETWEEN_EVEN_INTEGERS = -4.0
+
+
+class DirichletEtaFunction(Formula):
+    """`DirichletEtaFunction` is ``eta(x - c) - eta(r)`` on the interval ``[r - d1, r + d2]``.
+
+    ``eta(x) = 1 - 2^-x + 3^-x - 4^-x + ... = (1 - 2^(1 - x))*zeta(x)``, continued to the whole real line:
+
+    - from its root at -2 on, it rises through 1/2 at 0 and ``ln(2)`` at 1 toward its limit 1, which it approaches as
+      ``1 - 2^-x``;
+    - left of -2, it has a root at every even integer, and between each 2 of them a wave whose height grows faster than
+      any exponential toward minus infinity. Its first wave, between -4 and -2, is only about 1/8 deep.
+
+    - ``r`` is a root at ``c = 0``: a negative even integer, where ``eta(r)`` is 0, or any other x above -4, where the
+      root is a crossing of the level ``eta(r)``.
+    - ``d1`` and ``d2`` are the distances from that root to the lower and the upper bound.
+
+    A tuple is valid only when the function has opposite signs at both bounds. The interval holds more than 1 root if
+    it reaches over waves that cross the level.
+
+    ``c`` shifts x, so every root moves by ``c``.
+
+    The formula computes ``eta(r + offset) - eta(r)`` with `dirichlet_eta_difference`, where ``offset = x - c - r``. It
+    does not cancel next to the root at ``r + c``, also on the near-flat approach of ``eta`` to its limit 1.
+
+    References:
+        - NIST Digital Library of Mathematical Functions, §25.2, whose formula 25.2.3 gives ``zeta(x)`` as
+          ``eta(x)/(1 - 2^(1 - x))``. https://dlmf.nist.gov/25.2
+    """
+
+    number = (2, 7, 13, 5)
+    name = "Dirichlet eta function"
+    stable_id = "uxfilfzo"
+    param_names = ("r", "d1", "d2")
+
+    @staticmethod
+    def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
+        """Evaluate ``eta(r + offset) - eta(r)`` with `dirichlet_eta_difference`, at ``offset = x - c - r``."""
+        return dirichlet_eta_difference(offset_from_root(x, c, r), r)
+
+    def interval_bounds(self, r: float, d1: float, d2: float) -> tuple[float, float]:
+        """Return the interval ``[r - d1, r + d2]``."""
+        return (r - d1, r + d2)
+
+    def recipes(self) -> tuple[ParamRecipe, ...]:
+        """Return 4 recipes: the roots of ``eta``, a level near the limit 1 without and with waves, and one below 0.
+
+        - The roots of ``eta``: ``r = -2``, with ``d1`` from 0.5 to 118 and ``d2`` from 1 to 2^40.
+        - Near the limit 1, without waves: ``r`` from 1 to 256, with ``d1`` from 0.1 to 2 and ``d2`` from 4 to 2^40. The
+          lower bound is at least -1.
+        - Near the limit 1, with waves: ``r`` from 1 to 35, with ``d1`` from 4 to 150 and ``d2`` from 32 to 2^40.
+        - Below 0: ``r`` from -3.9 to -2.1, with ``d1`` from 0.25 to 12 and ``d2`` from 1/4 to 2^30.
+
+        In the invalid tuples, the function has the same sign at both bounds, or the lower bound is below
+        `_LOWEST_BOUND` or a root of ``eta``.
+        """
+        return (
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", -2.0, -2.0, 1.0),
+                    ParamAxis("d1", 0.5, 118.0, 0.5),
+                    ParamAxis("d2", 0.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=270,
+                summary=(
+                    "The level is 0, so the roots lie at the negative even integers, on waves that grow extremely fast "
+                    "to the left. More waves and wider intervals are harder."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 0.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d1", 0.1, 2.0, 0.1),
+                    ParamAxis("d2", 2.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=90,
+                summary=(
+                    "The root lies on the rise toward the limit 1, up to where the function is nearly flat, and the "
+                    "interval holds no waves. Wider intervals are harder."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", 1.0, 35.0, 1.0),
+                    ParamAxis("d1", 4.0, 150.0, 0.5),
+                    ParamAxis("d2", 5.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=320,
+                summary=(
+                    "The rightmost root lies on the rise toward the limit 1, and most intervals also hold waves that "
+                    "grow extremely fast to the left."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("r", -3.9, -2.1, 0.05),
+                    ParamAxis("d1", 0.25, 12.0, 0.25),
+                    ParamAxis("d2", -2.0, 30.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=150,
+                summary=(
+                    "The level lies below 0, in the shallow valley between $-4$ and $-2$, up to very close to its "
+                    "bottom."
+                ),
+            ),
+        )
+
+    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
+        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+        lower, _ = self.interval_bounds(r, d1, d2)
+        is_r_valid = r <= _HIGHEST_R and (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0)
+        is_lower_bound_valid = lower >= _LOWEST_BOUND and not (lower < 0.0 and lower % 2.0 == 0.0)
+        if d1 > 0.0 and d2 > 0.0 and is_r_valid and is_lower_bound_valid:
+            return self._has_opposite_signs_at_bounds(r, d1, d2)
+        else:
+            return False
+
+    test_cases = (
+        FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=-2.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=-1.75, c=0.25, expected=0.0),
+        # eta(-3) = -1/8, eta(0) = 1/2 and eta(1) = ln(2)
+        FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=-3.0, c=0.0, expected=-1.0 / 8.0),
+        FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=0.5, c=0.5, expected=0.5),
+        FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=math.log(2.0)),
+        # eta(4) - eta(2) = 7*pi^4/720 - pi^2/12
+        FormulaTestCase.value(
+            params={"r": 2.0, "d1": 1.0, "d2": 8.0},
+            x=4.0,
+            c=0.0,
+            expected=7.0 * math.pi**4 / 720.0 - math.pi**2 / 12.0,
+        ),
+        # far right of the root, f is 1 - eta(40) = 2^-40 - 3^-40 + 4^-40 - ...
+        FormulaTestCase.value(
+            params={"r": 40.0, "d1": 1.0, "d2": 1e6},
+            x=1e6,
+            c=0.0,
+            expected=2.0**-40 - 3.0**-40 + 4.0**-40,
+            rtol=1e-14,
+            atol=0.0,
+        ),
+        FormulaTestCase.invalid(params={"r": -2.0, "d1": 0.0, "d2": 4.0}),  # the root on the lower bound
+        FormulaTestCase.invalid(params={"r": -2.0, "d1": 1.0, "d2": 0.0}),  # the root on the upper bound
+        FormulaTestCase.invalid(params={"r": -4.5, "d1": 1.0, "d2": 1.0}),  # below -4, and not an even integer
+        FormulaTestCase.invalid(params={"r": 451.0, "d1": 1.0, "d2": 4.0}),  # f gets too small right of the root
+        FormulaTestCase.invalid(params={"r": -2.0, "d1": 121.0, "d2": 4.0}),  # f gets too large on the left
+        FormulaTestCase.invalid(params={"r": 1.0, "d1": 5.0, "d2": 4.0}),  # the root of eta at -4 on the lower bound
+        FormulaTestCase.invalid(params={"r": -2.0, "d1": 3.0, "d2": 4.0}),  # 2 roots, and f is positive at both bounds
+        FormulaTestCase.interval_bounds(params={"r": -4.0, "d1": 0.5, "d2": 8.0}, expected=(-4.5, 4.0)),
+    )
+
+
+# ==================================================================================================
+#  Presentation
+# ==================================================================================================
+class DirichletEtaFunctionPresentation(FormulaPresentation, formula=DirichletEtaFunction):
+    """This class declares what a reader sees of `DirichletEtaFunction`."""
+
+    param_presentations = (
+        ParamPresentation(
+            "r",
+            latex_symbol="r",
+            meaning=(
+                r"The location of a root at $\c = 0$. If $\param{r}$ is a negative even integer, the level "
+                r"$\eta(\param{r})$ is 0."
+            ),
+        ),
+        ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from that root to the lower bound."),
+        ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from that root to the upper bound."),
+    )
+    expression = r"\eta(\x - \c) - \eta(\param{r})"
+    interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
+    summary = (
+        "The Dirichlet eta function minus a level. It rises toward its limit 1 on the right, where it gets nearly "
+        "flat. To the left, it swings around 0 in waves that grow faster than any exponential, with a zero at every "
+        "negative even integer. The interval holds from 1 to many roots."
+    )
+    notes = (
+        r"$\eta(\x) = 1 - \frac{1}{2^{\x}} + \frac{1}{3^{\x}} - \frac{1}{4^{\x}} + \dots$ for $\x > 0$, and "
+        r"$\eta(\x) = \left(1 - 2^{1 - \x}\right) \zeta(\x)$ on the whole real line, where $\zeta$ is the Riemann zeta "
+        r"function. At $\x = 1$, the pole of $\zeta$, $\eta$ is $\ln(2)$.",
+        every_root_moves_by_c_note(),
+        offset_from_root_note(r"\param{r}", root_name=r"the root at $\param{r} + \c$"),
+        r"Next to that root, the formula subtracts the 2 values of $\eta$ term by term in an alternating sum, each "
+        r"term in a form proportional to $\Delta$, so that the difference does not cancel, also where both values "
+        r"lie close to the limit 1. If $\param{r}$ is a negative even integer, the subtraction drops out, "
+        r"because $\eta(\param{r}) = 0$.",
+    )
+    param_conditions = (
+        r"$\param{d1} > 0$ and $\param{d2} > 0$",
+        r"$\param{r} > -4$, or $\param{r}$ is a negative even integer, because next to any other root, the terms of "
+        "the alternating sum would nearly cancel",
+        r"$\param{r} \le 450$, because some solvers square the function's values, and $f$ is at most about "
+        r"$2^{-\param{r}}$ right of the root",
+        r"$\param{r} - \param{d1} \ge -120$, so that $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some "
+        "solvers square the function's values",
+        r"$\param{r} - \param{d1}$ is not a negative even integer, so that the lower bound is not a zero of $\eta$",
+        r"$f$ has opposite signs at both bounds, for $\c = 0$",
+    )
+    effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

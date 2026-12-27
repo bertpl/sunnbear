@@ -32,6 +32,7 @@ _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 7, 6, 2), id="bessel_function_of_the_2nd_kind"),
     pytest.param((2, 7, 6, 3), id="modified_bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 4), id="modified_bessel_function_of_the_2nd_kind"),
+    pytest.param((2, 7, 13, 4), id="hurwitz_zeta_function"),
     pytest.param((2, 14, 1), id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 5), id="lennard_jones_and_mie_potentials"),
