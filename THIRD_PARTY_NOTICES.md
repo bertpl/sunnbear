@@ -103,7 +103,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   - `distributions/owens_t_function.py`: the function `owens_t`, ported from SciPy's translation of Boost.Math's code for Owen's T function;
   - `special_functions/zeta.py`: in `riemann_zeta`, its rational approximations in `_zeta_by_boost_approximations`, and the arrangement of the reflection formula in `_zeta_by_reflection`;
   - `special_functions/exponential_integral.py`: the rational approximations of `exponential_integral_ei` and `exponential_integral_e1`;
-  - `special_functions/exponential_integral_en.py`: the continued fraction in its function `_en_by_continued_fraction`, and the limit of `x` in `exponential_integral_en` below which it sums the power series instead;
+  - `special_functions/exponential_integral_e_n.py`: the continued fraction in its function `_e_n_by_continued_fraction`, and the limit of `x` below which `exponential_integral_e_n` sums the power series;
   - the package `special_functions/bessel_real_order/`:
     - `hankel_expansion.py`: Hankel's expansion in its function `_hankel_series_rest`;
     - `miller_recurrence.py`: Miller's recurrence;

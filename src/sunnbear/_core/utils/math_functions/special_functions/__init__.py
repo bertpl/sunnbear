@@ -9,16 +9,16 @@
   its zeros;
 - `clausen_function`: the Clausen function of real order;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
-- `dawson_erf_and_erfi`: the Dawson function, the imaginary error function, and the difference of 2 values of each and
-  of the error function;
 - `dirichlet_and_fejer_kernels`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, and the Fejér kernel,
   its square, for every ``n``, each minus a level;
 - `dirichlet_eta`: the difference of 2 values of the Dirichlet eta function;
 - `elliptic_integrals`: the difference of 2 values of each incomplete and complete elliptic integral of the 1st and 2nd
   kind;
+- `erf_erfi_and_dawson`: the Dawson function ``D`` and the imaginary error function ``erfi``, and the difference of 2
+  values of ``D``, of ``erfi`` and of the error function ``erf``;
 - `euler_polynomial`: the Euler polynomial, divided by the height of its waves;
-- `exponential_integral`: the exponential integral ``Ei``, the difference of 2 of its values, and ``E1``;
-- `exponential_integral_en`: the exponential integral ``E_n`` of a whole order ``n``, and the difference of 2 of its
+- `exponential_integral`: the exponential integrals ``Ei`` and ``E1``, and the difference of 2 values of ``Ei``;
+- `exponential_integral_e_n`: the exponential integral ``E_n`` of an integer order ``n``, and the difference of 2 of its
   values;
 - `fresnel_integrals`: the Fresnel integrals ``C`` and ``S``, and the difference of 2 values of each;
 - `gamma`:
@@ -74,13 +74,6 @@ from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum, bessel_yv, bessel_yv_zero
 from .clausen_function import clausen_function
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
-from .dawson_erf_and_erfi import (
-    dawson_function,
-    dawson_function_difference,
-    erf_difference,
-    erfi,
-    erfi_difference,
-)
 from .dirichlet_and_fejer_kernels import dirichlet_kernel_minus_level, fejer_kernel_minus_level
 from .dirichlet_eta import dirichlet_eta_difference
 from .elliptic_integrals import (
@@ -89,9 +82,16 @@ from .elliptic_integrals import (
     incomplete_elliptic_integral_first_kind_difference,
     incomplete_elliptic_integral_second_kind_difference,
 )
+from .erf_erfi_and_dawson import (
+    dawson_function,
+    dawson_function_difference,
+    erf_difference,
+    erfi,
+    erfi_difference,
+)
 from .euler_polynomial import scaled_euler_polynomial
 from .exponential_integral import exponential_integral_ei, exponential_integral_ei_difference
-from .exponential_integral_en import exponential_integral_en, exponential_integral_en_difference
+from .exponential_integral_e_n import exponential_integral_e_n, exponential_integral_e_n_difference
 from .fresnel_integrals import (
     fresnel_integral_c,
     fresnel_integral_c_difference,
@@ -171,10 +171,10 @@ __all__ = [
     "erf_difference",
     "erfi",
     "erfi_difference",
+    "exponential_integral_e_n",
+    "exponential_integral_e_n_difference",
     "exponential_integral_ei",
     "exponential_integral_ei_difference",
-    "exponential_integral_en",
-    "exponential_integral_en_difference",
     "fejer_kernel_minus_level",
     "fresnel_integral_c",
     "fresnel_integral_c_difference",

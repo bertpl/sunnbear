@@ -82,7 +82,10 @@ def _hadamards_gamma_function_reference(x: float, c: float, r: float, _a: float,
 def _polygamma_function_reference(x: float, c: float, n: float, m: float, r: float, _d: float, _b: float) -> mpmath.mpf:
     """Return ``psi^(n)(y) - psi^(n)(r)``, with ``y`` stretched about the pole at ``-m``, or at 0 for ``c, r < 0``."""
     x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
-    pole = 0 if c < 0 and r < 0 else -int(m)
+    if c < 0 and r < 0:
+        pole = 0
+    else:
+        pole = -int(m)
     y = pole + (x - pole) * (r - pole) / (r + c - pole)
     order = int(n)
     return mpmath_polygamma_function(order, y - _POLE_OFFSET) - mpmath_polygamma_function(order, r - _POLE_OFFSET)
@@ -229,8 +232,7 @@ def test_formula_is_finite_at_its_poles(formula_number):
 
 
 def test_polygamma_function_is_finite_at_its_poles():
-    """At and next to the first and the last pole in its interval, also where ``c`` moves the pole, the polygamma
-    function is finite, for the first, middle and last tuple of each recipe whose interval holds poles."""
+    """The polygamma function is finite at and next to the poles in its interval, also where ``c`` moves them."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_POLYGAMMA_FUNCTION_NUMBER)
     offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-60, 2.0**-52, 2.0**-40))]

@@ -1,4 +1,4 @@
-"""This module holds the exponential integral ``Ei``, the difference of 2 of its values, and ``E1``.
+"""This module holds the exponential integrals ``Ei`` and ``E1``, and the difference of 2 values of ``Ei``.
 
 ``Ei(x)`` is minus the principal value of the integral of ``exp(-t)/t`` over ``t`` from ``-x`` to infinity (DLMF
 6.2.5). On the real line, ``Ei``:
@@ -7,6 +7,8 @@
 - has its only zero at 0.3725;
 - grows as ``exp(x)/x`` for a large ``x``;
 - approaches 0 from below as ``-exp(x)/|x|`` toward minus infinity.
+
+``E1(z)`` is the integral of ``exp(-t)/t`` over ``t`` from ``z`` to infinity, for ``z > 0`` (DLMF 6.2.1).
 
 `exponential_integral_ei` is within 4 ulps, also next to its zero. It computes ``Ei(x)`` in 1 of these ways,
 depending on the range of ``x``:

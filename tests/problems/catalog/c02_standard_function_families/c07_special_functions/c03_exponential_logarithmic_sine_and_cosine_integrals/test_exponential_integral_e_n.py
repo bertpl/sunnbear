@@ -14,8 +14,7 @@ _FORMULA_NUMBER = (2, 7, 3, 5)
 
 @pytest.mark.parametrize("c_over_r", [0.0, 0.25, -0.25])
 def test_formula_agrees_with_mpmath(c_over_r):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
-    from the bounds to a relative distance of ``10^-9`` from the root."""
+    """The formula agrees with mpmath from the bounds of the interval to close to the root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 
@@ -38,8 +37,7 @@ def test_formula_agrees_with_mpmath(c_over_r):
 
 @pytest.mark.parametrize("c_over_r", [0.0, 0.25, -0.25])
 def test_formula_changes_sign_next_to_its_root(c_over_r):
-    """Every candidate is positive 2 ulps below its root and negative 2 ulps above it, also where ``c`` moves the
-    root."""
+    """Every candidate is positive 2 ulps below its root and negative 2 ulps above it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 

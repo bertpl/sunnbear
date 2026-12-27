@@ -20,8 +20,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_POLYGAMMA_ORDER, dd_poly
 
 from .extremum_locations_and_pole_offset import POLE_OFFSET
 
-# `_HIGHEST_M` limits the number of steps of the recurrence in `dd_polygamma`, which takes 1 step per integer from x up
-# to 20.
+# `_HIGHEST_M` limits the number of steps of the recurrence in `dd_polygamma`: each further pole adds 1 step.
 _HIGHEST_M = 64
 # `_ZETA_3` is the value of the Riemann zeta function at 3, which gives psi'' in closed form in the test cases.
 _ZETA_3 = 1.2020569031595942
@@ -49,8 +48,9 @@ class PolygammaFunction(Formula):
     A tuple is valid only when the function has opposite signs at both bounds.
 
     ``c`` moves the root at ``r`` to ``x = r + c``. ``u`` is x, stretched about the pole at ``-m``, or about the pole at
-    0 if ``c`` and ``r`` are both negative. That pole stays in place, so no pole enters the interval. A shift of x would
-    have 2 drawbacks:
+    0 if ``c`` and ``r`` are both negative.
+
+    That pole stays in place, so no pole enters the interval. A shift of x would have 2 drawbacks:
 
     - with a lower bound extremely close to a pole, almost no range of ``c`` would keep that pole outside the interval;
     - for an odd ``n``, a pole that enters the interval leaves the signs at the bounds as they are, although it adds
@@ -72,10 +72,10 @@ class PolygammaFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, r: float, d: float, b: float) -> float:
-        """Evaluate ``F(u) - F(r)``, or return NaN where ``c`` moves the root to the pole at ``-m`` or left of it."""
+        """Evaluate ``F(u) - F(r)``; NaN where ``c`` moves a positive root to the pole at ``-m`` or left of it."""
         u = _stretched_x(x, c, m, r)
-        # The pole that lies at 0 without `POLE_OFFSET` lies 2^-120 right of the float64 2^-60. The lo part of a u whose
-        # hi part is 2^-60 could place u on that pole, or so close to it that F overflows, so that lo part is left out.
+        # Where the hi part of u is the float64 2^-60, its lo part is left out, because it could place u on a pole, or
+        # so close to one that F overflows: `POLE_OFFSET` moves the pole at 0 to 2^-60 + 2^-120.
         #
         # - Every other u lies at least 2^-120 from each pole, and F is finite there for each order n.
         # - f has no root at 2^-60: F is so large there that no r of a valid tuple has the same value of F.
@@ -96,7 +96,8 @@ class PolygammaFunction(Formula):
         - Right of 0, next to the pole: ``r`` from 2^-15 to 1/2, with ``b`` from 1 to 2^40.
         - Right of 0, on the tail: ``r`` from 1 to 2^20, with ``b`` from 2^21 to 2^40.
         - Across poles, for an even ``n``: ``m`` at the powers of 2 from 1 to 64, with ``r`` from 1/8 to 2^10.
-        - Across poles, for an odd ``n``, with the level above the minima between the poles: ``r`` from 2^-5 to 1/4.
+        - Across poles, for an odd ``n``, with the level ``F(r)`` above the minima between the poles: ``r`` from 2^-5
+          to 1/4.
         - Across poles, for an odd ``n``, with the level below those minima: ``r`` from 1 to 2^10.
         - Between 2 poles, for an even ``n``: ``m = 1``, with ``r`` from -0.95 to -0.05. The recipe is small, because
           its test problems are far easier than those of the other recipes.
@@ -129,10 +130,7 @@ class PolygammaFunction(Formula):
                     ParamAxis("b", 21.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=80,
-                summary=(
-                    "The root lies right of 0, up to far out on the flat tail of the function, and the interval is "
-                    "extremely wide."
-                ),
+                summary="The root lies right of 0, up to far out on the tail, and the interval is extremely wide.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -158,7 +156,7 @@ class PolygammaFunction(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The order is odd, and the level cuts the bowls that the function forms between its poles, so the "
+                    "The order is odd, and the level lies above the minima of the function between its poles, so the "
                     "interval holds from 3 to many roots. Wider intervals are harder."
                 ),
             ),
@@ -172,8 +170,8 @@ class PolygammaFunction(Formula):
                 ),
                 n_tuples=120,
                 summary=(
-                    "The order is odd, and the level lies below the bowls that the function forms between its poles, "
-                    "so the only root lies right of them. Wider intervals are harder."
+                    "The order is odd, and the level lies below the minima of the function between its poles, so the "
+                    "only root lies right of the poles. Wider intervals are harder."
                 ),
             ),
             ParamSubsetGrid(
@@ -186,8 +184,8 @@ class PolygammaFunction(Formula):
                 ),
                 n_tuples=70,
                 summary=(
-                    "The order is even, and the interval lies between 2 neighboring poles. The function rises from "
-                    "minus infinity at the left pole to infinity at the right one."
+                    "The order is even, and the interval lies between 2 neighboring poles, so the function rises from "
+                    "far below 0 to far above it."
                 ),
             ),
         )
@@ -265,8 +263,8 @@ class PolygammaFunction(Formula):
             expected=math.factorial(7) * 2.0**960,
             rtol=1e-15,
         ),
-        # c stretches x such that u = 2^-60 + 2^-120 to about 150 bits, which is closer to the pole than any float64 is;
-        # the formula evaluates F at 2^-60 instead
+        # c stretches x to a u that equals the pole's location, 2^-60 + 2^-120, to about 150 bits, so u is closer to the
+        # pole than any float64 is; the formula evaluates F at 2^-60 instead
         FormulaTestCase.value(
             params={"n": 7.0, "m": 0.0, "r": 1.0, "d": 0.25, "b": 8.0},
             x=2.0**-60 + 2.0**-90,
@@ -372,9 +370,9 @@ class PolygammaFunctionPresentation(FormulaPresentation, formula=PolygammaFuncti
     expression = r"\fn{F}(\tmp{u}) - \fn{F}(\param{r})"
     interval = r"[-\param{m} + \param{d}, \param{b}]"
     summary = (
-        "A derivative of the digamma function, minus a level. It has a pole at 0 and at every negative integer. For an "
-        "odd order, it forms a bowl between every 2 neighboring poles; for an even order, it rises there from minus "
-        "infinity to infinity. Right of its last pole, it levels off to an extremely flat tail."
+        "A derivative of the digamma function, with a pole at 0 and at every negative integer, minus a level. Between "
+        "2 neighboring poles, it falls to a minimum and rises again for an odd order, and rises from minus infinity to "
+        "infinity for an even one. Right of 0, it levels off to an extremely flat tail."
     )
     notes = (
         r"$\psi^{(\param{n})}$ is the derivative of order $\param{n}$ of the digamma function "
@@ -382,9 +380,10 @@ class PolygammaFunctionPresentation(FormulaPresentation, formula=PolygammaFuncti
         r"even order, $f$ also changes sign at every pole, where it has no root.",
         root_moves_by_c_note(r"\param{r}"),
         r"$\c$ stretches $\x$ about a pole next to the interval. That pole stays in place, and no pole enters the "
-        r"interval. With a shift, a lower bound extremely close to a pole would leave almost no range of $\c$. For an "
-        r"odd order, a pole could also enter the interval unnoticed: $f$ goes to infinity on both sides of a pole, so "
-        r"the pole would add roots without changing the signs at the bounds.",
+        r"interval. If $\c$ shifted $\x$, a lower bound extremely close to a pole would leave almost no range of "
+        r"$\c$.",
+        r"A shift of $\x$ could also let a pole enter the interval unnoticed for an odd order: $f$ goes to infinity "
+        r"on both sides of a pole, so the pole would add roots without changing the signs at the bounds.",
         r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$. "
         r"$\tmp{\delta}$ has 2 terms, because $2^{-60}$ alone would move the pole at 0 to a float.",
         r"The 2 values of $\fn{F}$ nearly cancel next to the root. They are computed and subtracted with about 80 "

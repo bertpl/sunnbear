@@ -1,9 +1,10 @@
 """This module holds the normalized sinc function ``sin(pi*x)/(pi*x)``, and the difference of 2 of its values.
 
 `dd_sinc` computes ``sinc`` as a double-double, dividing ``sin(pi*x)`` by ``pi*x``; `dd_sin_pi` computes
-``sin(pi*x)`` and reduces ``x`` modulo 1 without rounding. So ``sinc`` keeps its relative accuracy next to each of its
-zeros at the nonzero integers, and the difference keeps its relative accuracy where the 2 values of ``sinc`` nearly
-cancel, as next to the flat maximum at 0.
+``sin(pi*x)`` and reduces ``x`` modulo 1 without rounding.
+
+So ``sinc`` keeps its relative accuracy next to each of its zeros at the nonzero integers, and the difference keeps its
+relative accuracy where the 2 values of ``sinc`` nearly cancel, as next to the flat maximum at 0.
 
 Source: the sine's definition, DLMF 4.14 (NIST Digital Library of Mathematical Functions,
 https://dlmf.nist.gov/4.14), and the double-double arithmetic of `sunnbear._core.utils.double_double`.

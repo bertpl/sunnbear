@@ -19,9 +19,9 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import exponential_integral_en_difference
+from sunnbear._core.utils.math_functions import exponential_integral_e_n_difference
 
-# `_HIGHEST_ORDER` is the largest order for which `exponential_integral_en_difference` is verified.
+# `_HIGHEST_ORDER` is the largest order for which `exponential_integral_e_n_difference` is verified.
 _HIGHEST_ORDER = 32.0
 # `_HIGHEST_R` is the largest allowed root. ``E_n(r)``, the level that the formula subtracts, is about 1e-133 there.
 # Some solvers square the function's values, and the square of a far smaller value would underflow.
@@ -50,7 +50,7 @@ class ExponentialIntegralEn(Formula):
     that the end of the domain at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes
     ``u``.
 
-    `exponential_integral_en_difference` computes the difference, with full precision next to the root.
+    `exponential_integral_e_n_difference` computes the difference, with full precision next to the root.
 
     References:
         - NIST Digital Library of Mathematical Functions, §8.19. https://dlmf.nist.gov/8.19
@@ -65,7 +65,7 @@ class ExponentialIntegralEn(Formula):
     def parametrized_fun(x: float, c: float, n: float, r: float, a: float, b: float) -> float:
         """Evaluate ``E_n(u) - E_n(r)``."""
         u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        return exponential_integral_en_difference(int(n), u, offset, r)
+        return exponential_integral_e_n_difference(int(n), u, offset, r)
 
     def interval_bounds(self, n: float, r: float, a: float, b: float) -> tuple[float, float]:
         """Return the interval ``[a, b]``."""
@@ -136,8 +136,8 @@ class ExponentialIntegralEn(Formula):
 
     def is_param_tuple_valid(self, n: float, r: float, a: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 1.0 <= n <= _HIGHEST_ORDER and n == math.floor(n)
-        if not (is_n_valid and 0.0 <= a < r < b and r <= _HIGHEST_R):
+        is_order_valid = 1.0 <= n <= _HIGHEST_ORDER and n == math.floor(n)
+        if not (is_order_valid and 0.0 <= a < r < b and r <= _HIGHEST_R):
             return False
         else:
             return n > 1.0 or a > 0.0
@@ -226,10 +226,10 @@ class ExponentialIntegralEnPresentation(FormulaPresentation, formula=Exponential
         shifts_or_stretches_x_note(),
         root_moves_by_c_note(r"\param{r}"),
         shifted_or_stretched_position_and_offsets_note(),
-        r"Next to the root, $f$ is computed in 1 of 2 ways, which both keep full precision there. Where $\tmp{u}$ and "
-        r"$\param{r}$ are at most 1, the power series of $E_{\param{n}}$ about 0 at these 2 values are subtracted term "
-        r"by term. Otherwise, $f$ is the Taylor series of $E_{\param{n}}$ in powers of $\Delta$, without its constant "
-        r"term.",
+        r"Next to the root, $f$ is computed with full precision. Where $\tmp{u}$ and $\param{r}$ are at most 1, it is "
+        r"the sum of the differences between the terms of the power series of $E_{\param{n}}$ at $\tmp{u}$ and at "
+        r"$\param{r}$. Otherwise, it is the Taylor series of $E_{\param{n}}$ in powers of $\Delta$, without its "
+        r"constant term.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer from 1 to 32, the highest order for which the computation of $E_{\param{n}}$ is "

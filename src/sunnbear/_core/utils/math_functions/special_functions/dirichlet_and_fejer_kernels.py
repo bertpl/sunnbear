@@ -5,8 +5,6 @@
 - The Fejér kernel is ``D_n(x)^2``, for every ``n``. It has the same peaks and the same zeros, but it is never negative,
   so it touches 0 at each zero without crossing it.
 
-Both kernels are scaled to peaks of height 1.
-
 The offset of ``x`` from the nearest peak is computed as a double-double, and the kernel is computed from that offset,
 also as a double-double. So the kernel keeps its accuracy next to every peak, where both sines are close to 0, and next
 to every zero.
@@ -53,18 +51,20 @@ def dirichlet_kernel_minus_level(x: float, n: float, level: float) -> float:
     The function does not check ``n``. For an even ``n``, the result has the wrong sign next to every 2nd multiple of
     ``2*pi``, because the kernel is -1 there, not 1.
     """
-    return dd_sub_float(_dirichlet_kernel_double_double(x, n), level).hi
+    return dd_sub_float(_dd_dirichlet_kernel(x, n), level).hi
 
 
 @numba.njit
 def fejer_kernel_minus_level(x: float, n: float, level: float) -> float:
     """Return ``D_n(x)^2 - level``, with ``D_n(x) = sin(n*x/2)/(n*sin(x/2))``, for an integer ``n`` above 0.
 
-    The absolute error has the bound of `dirichlet_kernel_minus_level`, verified for the same ``n`` and ``|x|``. Unlike
-    that function, `fejer_kernel_minus_level` also holds for an even ``n``, because the square is 1 at every multiple of
-    ``2*pi``.
+    The absolute error is at most 1 ulp of the result plus about ``1e-31*(1 + n*|x|)``, verified for ``n`` up to 2^24
+    and ``|x|`` up to 2^28.
+
+    Unlike `dirichlet_kernel_minus_level`, this function also holds for an even ``n``, because the square removes the
+    minus sign that ``D_n`` then has next to every 2nd multiple of ``2*pi``.
     """
-    dirichlet_kernel = _dirichlet_kernel_double_double(x, n)
+    dirichlet_kernel = _dd_dirichlet_kernel(x, n)
     return dd_sub_float(dd_mul(dirichlet_kernel, dirichlet_kernel), level).hi
 
 
@@ -72,7 +72,7 @@ def fejer_kernel_minus_level(x: float, n: float, level: float) -> float:
 #  Helpers
 # ==================================================================================================
 @numba.njit
-def _dirichlet_kernel_double_double(x: float, n: float) -> DoubleDouble:
+def _dd_dirichlet_kernel(x: float, n: float) -> DoubleDouble:
     """Return ``D_n(x)`` as a double-double, from the offset of ``x`` from the nearest peak.
 
     For an even ``n``, the result has the wrong sign next to every 2nd multiple of ``2*pi``.

@@ -16,8 +16,7 @@ _N_RANDOM_ARGUMENTS = 60
 
 @pytest.mark.parametrize("n", [1.0, 2.0, 5.0, 64.0, 2.0**20])
 def test_dd_lanczos_kernel_agrees_with_mpmath(n):
-    """The kernel is within a relative error of ``1e-30/(1 - |x|/n)`` of ``sinc(x)*sinc(x/n)``, at random ``x`` and next
-    to the integers, which are its zeros and its end."""
+    """The kernel agrees with mpmath at random ``x``, and next to its zeros and its end."""
     # --- arrange ----------------------
     rng = random.Random(n)
     arguments = []

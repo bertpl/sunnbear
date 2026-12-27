@@ -1,4 +1,5 @@
-"""This module computes in mpmath, for tests, the polygamma function, much faster than mpmath's `psi` next to a pole."""
+"""This module computes the polygamma function in mpmath for the tests, much faster than mpmath's `psi` does next to a
+pole."""
 
 import mpmath
 

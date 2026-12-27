@@ -70,7 +70,7 @@ class ErrorFunction(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The root is the function's own, at 0. The interval ranges from narrow to extremely wide, and "
+                    "The root is the zero of erf itself, at 0. The interval ranges from narrow to extremely wide, and "
                     "usually reaches much further on 1 side than on the other."
                 ),
             ),
@@ -94,8 +94,8 @@ class ErrorFunction(Formula):
                 ),
                 n_tuples=110,
                 summary=(
-                    "The root lies far out on the tail, where the function has nearly leveled off, and the interval is "
-                    "up to extremely wide."
+                    "The root lies far out on the tail, where the function has nearly leveled off, and the interval "
+                    "can be extremely wide."
                 ),
             ),
         )
@@ -150,8 +150,8 @@ class ErrorFunctionPresentation(FormulaPresentation, formula=ErrorFunction):
         ParamPresentation(
             "r",
             latex_symbol="r",
-            meaning=r"The location of the root at $\c = 0$. At 0, there is no level, and the root is the zero of "
-            r"$\operatorname{erf}$.",
+            meaning=r"The location of the root at $\c = 0$. If $\param{r} = 0$, there is no level, and the root is the "
+            r"zero of $\operatorname{erf}$.",
         ),
         ParamPresentation("d1", latex_symbol="d_1", meaning="The distance from the root to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),

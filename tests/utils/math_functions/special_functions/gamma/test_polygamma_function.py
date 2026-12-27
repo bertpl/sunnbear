@@ -11,7 +11,7 @@ from tests.utils.double_double.helpers import to_mpmath
 from tests.utils.math_functions.special_functions.gamma.mpmath_polygamma_function import mpmath_polygamma_function
 
 # mpmath computes the reference values with this many decimal digits, because an argument at 2^-120 from a pole at -64
-# needs 38 digits for the pole and that distance alone.
+# needs 38 digits to hold both the pole and that distance.
 _MPMATH_DIGITS = 80
 _N_RANDOM_ARGUMENTS = 25
 
@@ -29,8 +29,7 @@ def _random_arguments(rng: random.Random) -> list[DoubleDouble]:
 
 @pytest.mark.parametrize("n", range(1, HIGHEST_POLYGAMMA_ORDER + 1))
 def test_dd_polygamma_agrees_with_mpmath(n):
-    """The function is within a relative error of 1e-24 of mpmath, at random arguments, none of which lies so close to a
-    zero that the terms of the function cancel."""
+    """The function agrees with mpmath at random arguments, none of which lies close to a zero."""
     # --- arrange / act / assert -------
     with mpmath.workdps(_MPMATH_DIGITS):
         for x in _random_arguments(random.Random(n)):
@@ -40,8 +39,7 @@ def test_dd_polygamma_agrees_with_mpmath(n):
 
 @pytest.mark.parametrize("n", range(1, HIGHEST_POLYGAMMA_ORDER + 1))
 def test_dd_polygamma_is_finite_at_a_distance_of_2_pow_minus_120_from_a_pole(n):
-    """At a distance of ``delta = 2^-120`` from the pole at 0, the function is ``(-1)^(n + 1)*n!/delta^(n + 1)`` to
-    float64 precision."""
+    """At a distance ``delta = 2^-120`` from the pole at 0, the function is ``(-1)^(n + 1)*n!/delta^(n + 1)``."""
     # --- arrange ----------------------
     expected = (-1.0) ** (n + 1) * float(mpmath.factorial(n)) * 2.0 ** (120 * (n + 1))
 

@@ -4,8 +4,10 @@ It also holds the difference of 2 values of the error function, whose values `ma
 
 The Dawson function ``D(x)`` is ``exp(-x^2)`` times the integral of ``exp(t^2)`` over ``t`` from 0 to ``x`` (DLMF
 7.2.5), and the imaginary error function ``erfi(x)`` is ``2/sqrt(pi)`` times that integral, so that
-``erfi(x) = 2/sqrt(pi)*exp(x^2)*D(x)``. The error function ``erf(x)`` is ``2/sqrt(pi)`` times the integral of
-``exp(-t^2)`` over ``t`` from 0 to ``x`` (DLMF 7.2.1). All 3 are odd. For ``x > 0``:
+``erfi(x) = 2/sqrt(pi)*exp(x^2)*D(x)``.
+
+The error function ``erf(x)`` is ``2/sqrt(pi)`` times the integral of ``exp(-t^2)`` over ``t`` from 0 to ``x`` (DLMF
+7.2.1). All 3 functions are odd. For ``x > 0``:
 
 - ``D`` rises from 0 to its maximum, 0.5410 at 0.9241, and then decays about as ``1/(2*x)``;
 - ``erfi`` grows, about as ``exp(x^2)/(sqrt(pi)*x)`` for a large ``x``;
@@ -76,13 +78,13 @@ DAWSON_FUNCTION_DERIVATIVES = (
 )
 _ASYMPTOTIC_SERIES_MIN_X = 7.0
 _TWO_OVER_SQRT_PI = 1.1283791670955126
-# Beyond this |x|, no function calls `_times_exp_of_signed_square`, which can return NaN or an infinity of the wrong
-# sign for a far larger |x|:
+# Beyond this |x|, no function calls `_times_exp_of_plus_or_minus_square`, which can return NaN or an infinity of the
+# wrong sign for a far larger |x|:
 #
 # - `erfi` returns ±infinity. erfi overflows float64 above about 26.71, so between 26.71 and this limit, the computed
 #   value itself overflows to infinity.
 # - `erf_difference` subtracts 2 values of `math.erfc`, which are 0 where 1 - |erf| underflows float64.
-_MAX_EVALUATED_ABS_X = 27.0
+_EXP_OF_SQUARE_MAX_ABS_X = 27.0
 
 # The Taylor series about r is summed for |offset| up to this value. Without this limit, the other condition of
 # `_is_within_taylor_series_range` would let |offset| reach 1 at r = 0, where the series needs more terms.
@@ -122,10 +124,10 @@ def erfi(x: float) -> float:
 
     Where ``|x|`` is above about 26.71, ``erfi`` overflows float64, and the result is ±infinity.
     """
-    if abs(x) > _MAX_EVALUATED_ABS_X:
+    if abs(x) > _EXP_OF_SQUARE_MAX_ABS_X:
         return math.copysign(math.inf, x)
     else:
-        return _times_exp_of_signed_square(_TWO_OVER_SQRT_PI * dawson_function(x), x, 1.0)
+        return _times_exp_of_plus_or_minus_square(_TWO_OVER_SQRT_PI * dawson_function(x), x, exponent_sign=1.0)
 
 
 @numba.njit
@@ -135,21 +137,23 @@ def erfi_difference(offset: float, r: float) -> float:
     Where 1 or both of the 2 values overflow float64, the result can be finite, infinite or NaN. It is NaN where ``r``
     or ``offset`` is NaN.
     """
-    if _is_within_taylor_series_range(offset, r) and abs(r) <= _MAX_EVALUATED_ABS_X:
-        return _erf_or_erfi_difference_by_taylor_series(offset, r, 1.0)
+    if _is_within_taylor_series_range(offset, r) and abs(r) <= _EXP_OF_SQUARE_MAX_ABS_X:
+        return _erf_or_erfi_difference_by_taylor_series(offset, r, exponent_sign=1.0)
     else:
         return erfi(r + offset) - erfi(r)
 
 
 @numba.njit
 def erf_difference(offset: float, r: float) -> float:
-    """Return ``erf(r + offset) - erf(r)`` without cancellation next to ``offset = 0``; NaN where 1 of the 2 is NaN.
+    """Return ``erf(r + offset) - erf(r)`` without cancellation next to ``offset = 0``.
 
     The difference keeps its relative accuracy also far from 0, where ``erf`` is close to 1 or -1. Beyond ``|r|`` of
     about 26, ``1 - |erf(r)|`` underflows float64, and so does the difference next to ``offset = 0``.
+
+    The result is NaN where ``r`` or ``r + offset`` is NaN.
     """
-    if _is_within_taylor_series_range(offset, r) and abs(r) <= _MAX_EVALUATED_ABS_X:
-        return _erf_or_erfi_difference_by_taylor_series(offset, r, -1.0)
+    if _is_within_taylor_series_range(offset, r) and abs(r) <= _EXP_OF_SQUARE_MAX_ABS_X:
+        return _erf_or_erfi_difference_by_taylor_series(offset, r, exponent_sign=-1.0)
     elif r >= 0.0:
         return math.erfc(r) - math.erfc(r + offset)
     else:
@@ -164,7 +168,7 @@ def _is_within_taylor_series_range(offset: float, r: float) -> bool:
     """Return whether the Taylor series about ``r`` gives the difference at `offset`; False where either is NaN.
 
     Within this range, ``x^2`` changes by at most 2 between ``r`` and ``r + offset``, which keeps the terms of the
-    series of ``D`` and of ``erfi`` small, so that summing them loses little accuracy.
+    series of ``D``, ``erf`` and ``erfi`` small, so that summing them loses little accuracy.
     """
     return abs(offset) <= _SERIES_MAX_OFFSET and abs(offset) * (1.0 + abs(r)) <= 1.0
 
@@ -234,15 +238,16 @@ def _dawson_function_difference_by_taylor_series(
 
 
 @numba.njit
-def _erf_or_erfi_difference_by_taylor_series(offset: float, r: float, sign: float) -> float:
+def _erf_or_erfi_difference_by_taylor_series(offset: float, r: float, exponent_sign: float) -> float:
     """Return ``F(r + offset) - F(r)``, by integrating the Taylor series of the derivative of ``F``.
 
-    ``F`` is ``erfi`` for ``sign = 1`` and ``erf`` for ``sign = -1``. Its derivative at ``r + t`` is
-    ``2/sqrt(pi)*exp(sign*r^2)*g(t)``, with ``g(t) = exp(sign*(2*r*t + t^2))``.
+    ``F`` is ``erfi`` for an ``exponent_sign`` ``s = 1``, and ``erf`` for ``s = -1``. Its derivative at ``r + t`` is
+    ``2/sqrt(pi)*exp(s*r^2)*g(t)``, with ``g(t) = exp(s*(2*r*t + t^2))``.
 
-    The terms ``b_k`` of the Taylor series of ``g`` at ``t = offset`` start with ``b_0 = 1``, and
-    ``g' = 2*sign*(r + t)*g`` gives the recurrence ``b_(k+1) = 2*sign*(r*offset*b_k + offset^2*b_(k-1))/(k + 1)``. The
-    integral of ``g`` from 0 to ``offset`` is ``offset*(sum over k >= 0 of b_k/(k + 1))``.
+    The terms ``b_k`` of the Taylor series of ``g`` at ``t = offset`` start with ``b_0 = 1``, and ``g' = 2*s*(r + t)*g``
+    gives the recurrence ``b_(k+1) = 2*s*(r*offset*b_k + offset^2*b_(k-1))/(k + 1)``.
+
+    The integral of ``g`` from 0 to ``offset`` is ``offset*(sum over k >= 0 of b_k/(k + 1))``.
 
     The loop does not end for NaN, so the caller rules NaN out first.
     """
@@ -256,26 +261,28 @@ def _erf_or_erfi_difference_by_taylor_series(offset: float, r: float, sign: floa
     while n_small_terms < _SERIES_N_SMALL_TERMS:
         k += 1
         # compute b_k from b_(k-1) and b_(k-2)
-        b_previous, b = b, 2.0 * sign * (r_times_offset * b + offset_squared * b_previous) / k
+        b_previous, b = b, 2.0 * exponent_sign * (r_times_offset * b + offset_squared * b_previous) / k
         term = b / (k + 1)
         total += term
         if abs(term) <= _SERIES_TOLERANCE * abs(total):
             n_small_terms += 1
         else:
             n_small_terms = 0
-    return _times_exp_of_signed_square(_TWO_OVER_SQRT_PI * offset * total, r, sign)
+    return _times_exp_of_plus_or_minus_square(_TWO_OVER_SQRT_PI * offset * total, r, exponent_sign)
 
 
 @numba.njit
-def _times_exp_of_signed_square(factor: float, x: float, sign: float) -> float:
-    """Return ``factor*exp(sign*x^2)`` for ``sign`` 1 or -1 and ``|x|`` up to 27, without rounding ``x^2``.
+def _times_exp_of_plus_or_minus_square(factor: float, x: float, exponent_sign: float) -> float:
+    """Return ``factor*exp(s*x^2)`` for an ``exponent_sign`` ``s`` of 1 or -1, without rounding ``x^2``.
+
+    The function holds for ``|x|`` up to `_EXP_OF_SQUARE_MAX_ABS_X`.
 
     Near ``x = 26``, rounding ``x^2`` would by itself move ``exp(x^2)`` by up to several hundred ulps.
 
-    With ``x^2 = hi + lo`` exactly, ``exp(sign*x^2)`` is ``exp(sign*hi)*(1 + sign*lo)`` to float64 accuracy. The
-    function multiplies by ``exp(sign*hi/2)`` twice, so that the result is finite wherever ``factor*exp(sign*x^2)`` is,
-    also where ``exp(x^2)`` overflows.
+    With ``x^2 = hi + lo`` exactly, ``exp(s*x^2)`` is ``exp(s*hi)*(1 + s*lo)`` to float64 accuracy. The function
+    multiplies by ``exp(s*hi/2)`` twice, so that the result is finite wherever ``factor*exp(s*x^2)`` is, also where
+    ``exp(x^2)`` overflows.
     """
     x_squared = two_product(x, x)
-    exp_of_half_square = math.exp(0.5 * sign * x_squared.hi)
-    return factor * exp_of_half_square * (1.0 + sign * x_squared.lo) * exp_of_half_square
+    exp_of_half_exponent = math.exp(0.5 * exponent_sign * x_squared.hi)
+    return factor * exp_of_half_exponent * (1.0 + exponent_sign * x_squared.lo) * exp_of_half_exponent

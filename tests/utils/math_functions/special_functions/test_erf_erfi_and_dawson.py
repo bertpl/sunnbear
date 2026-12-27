@@ -11,7 +11,7 @@ from sunnbear._core.utils.math_functions import (
     erfi,
     erfi_difference,
 )
-from sunnbear._core.utils.math_functions.special_functions import dawson_erf_and_erfi
+from sunnbear._core.utils.math_functions.special_functions import erf_erfi_and_dawson
 
 _MPMATH_DIGITS = 60
 # A difference with |offset| down to 2^-50 cancels about 15 digits of the 2 values, and up to 20 on the decay of the
@@ -34,13 +34,13 @@ def test_tables_hold_the_values_and_derivatives_of_mpmath():
     """The 2 tables hold the float64 values of the Dawson function and its derivative at the multiples of 1/2."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS):
-        xs = [mpmath.mpf(i) / 2 for i in range(len(dawson_erf_and_erfi.DAWSON_FUNCTION_VALUES))]
+        xs = [mpmath.mpf(i) / 2 for i in range(len(erf_erfi_and_dawson.DAWSON_FUNCTION_VALUES))]
         expected_values = [float(_mpmath_dawson_function(x)) for x in xs]
         expected_derivatives = [float(1 - 2 * x * _mpmath_dawson_function(x)) for x in xs]
 
     # --- assert -----------------------
-    assert list(dawson_erf_and_erfi.DAWSON_FUNCTION_VALUES) == expected_values
-    assert list(dawson_erf_and_erfi.DAWSON_FUNCTION_DERIVATIVES) == expected_derivatives
+    assert list(erf_erfi_and_dawson.DAWSON_FUNCTION_VALUES) == expected_values
+    assert list(erf_erfi_and_dawson.DAWSON_FUNCTION_DERIVATIVES) == expected_derivatives
 
 
 @pytest.mark.parametrize(
@@ -153,12 +153,11 @@ def test_difference_at_special_values(function_difference, function, offset, r):
 @pytest.mark.parametrize("r", [0.0, 0.5, 3.0, 16.0, 25.0, -0.5, -3.0, -16.0])
 @pytest.mark.parametrize("offset", [-40.0, -3.0, -0.75, -1e-3, 1e-12, 0.05, 0.6, 4.0, 2.0**40])
 def test_erf_difference_keeps_its_relative_accuracy_far_from_0(offset, r):
-    """`erf_difference` is within 1e-14 of mpmath, relatively, plus the effect of rounding ``r + offset`` to float64,
-    also where ``erf(r)`` rounds to 1 or -1."""
+    """`erf_difference` agrees with mpmath, also where ``erf(r)`` rounds to 1 or -1."""
     # --- arrange ----------------------
     with mpmath.workdps(_MPMATH_DIGITS_FOR_DIFFERENCES):
         x = mpmath.mpf(r) + mpmath.mpf(offset)
-        # erf is odd, so the difference of its values at r and x is that of 1 - erf at |r| and at x*sign(r)
+        # erf is odd, so erf(x) - erf(r) is sign*((1 - erf(sign*r)) - (1 - erf(sign*x)))
         sign = -1 if r < 0.0 else 1
         exact = sign * (mpmath.erfc(sign * mpmath.mpf(r)) - mpmath.erfc(sign * x))
         rounding_effect = mpmath.exp(-x * x) * math.ulp(r + offset)
@@ -181,6 +180,5 @@ def test_erf_difference_keeps_its_relative_accuracy_far_from_0(offset, r):
     ],
 )
 def test_erf_difference_at_special_values(offset, r, expected):
-    """`erf_difference` is 0 at ``offset = 0`` and where ``1 - |erf|`` underflows, reaches the limits ±1, and is NaN for
-    NaN."""
+    """`erf_difference` returns the exact value where it is 0, reaches a limit of ``erf``, or is NaN."""
     assert erf_difference(offset, r) == pytest.approx(expected, abs=0.0, nan_ok=True)

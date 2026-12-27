@@ -2,8 +2,6 @@
 
 import math
 
-import numba
-
 from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
@@ -26,8 +24,9 @@ class LanczosKernel(Formula):
     ``L_n(x)`` is ``sinc(x)*sinc(x/n)`` for ``|x| < n``, and 0 elsewhere, with ``sinc(x) = sin(pi*x)/(pi*x)``.
 
     The kernel has a central hump of height 1 at 0, and is 0 at every other integer. Between those zeros, it has small
-    waves, which lie below and above 0 in turn, and get lower toward the end of the kernel at ``n``. Both factors are 0
-    there, so the kernel reaches 0 with a slope of 0, and then stays 0.
+    waves, which lie below and above 0 in turn, and get lower toward the end of the kernel at ``n``.
+
+    Both factors are 0 at ``|x| = n``, so the kernel reaches 0 with a slope of 0, and then stays 0.
 
     - ``n`` is the size of the kernel, an integer of at least 1.
     - ``r`` sets the root ``r0`` at ``c = 0``: ``r0 = r`` for a positive ``r``, and ``r0 = n + r`` for a negative one,
@@ -38,9 +37,9 @@ class LanczosKernel(Formula):
     A tuple is valid only when the root lies inside the kernel and inside the interval, and the function has opposite
     signs at both bounds.
 
-    Beyond the kernel, the function is minus the level ``L_n(r0)``. An interval that reaches there therefore needs a
-    level above 0, so the root lies on the central hump, or on a wave above 0: between an even integer and the next odd
-    one.
+    Beyond the kernel, ``L_n`` is 0, so the function is ``-L_n(r0)``. An interval that reaches beyond the kernel
+    therefore needs a level ``L_n(r0)`` above 0, so the root lies on the central hump, or on a wave above 0: between an
+    even integer and the next odd one.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -61,9 +60,10 @@ class LanczosKernel(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d: float) -> float:
         """Evaluate ``L_n(x - c) - L_n(r0)``."""
-        kernel_at_x = dd_lanczos_kernel(two_sum(x, -c), n)
-        kernel_at_root = dd_lanczos_kernel(DoubleDouble(_root_location(n, r), 0.0), n)
-        return dd_sub(kernel_at_x, kernel_at_root).hi
+        r0 = r if r > 0.0 else n + r
+        kernel_at_x_minus_c = dd_lanczos_kernel(two_sum(x, -c), n)
+        kernel_at_r0 = dd_lanczos_kernel(DoubleDouble(r0, 0.0), n)
+        return dd_sub(kernel_at_x_minus_c, kernel_at_r0).hi
 
     def interval_bounds(self, n: float, r: float, d: float) -> tuple[float, float]:
         """Return the interval ``[0, n + d]``."""
@@ -78,8 +78,8 @@ class LanczosKernel(Formula):
           easier in a wider interval, where the root lies almost at the lower bound.
         - On the central hump: ``r`` from 0.3 to 0.95, with ``d`` up to 2^40.
         - A level among the small waves: ``r`` from 2 to 100, with ``n`` up to 2^20 and ``d`` up to 2^40. Many tuples
-          are invalid, because the root lies on a wave below 0, at an integer or outside the kernel. ``r`` stops at 100,
-          because the difficulty hardly rises for a root further out.
+          are invalid: their root lies on a wave below 0, at an integer or outside the kernel. ``r`` stops at 100,
+          because the difficulty hardly rises further.
         - Next to the end of the kernel: ``r`` from -2^-2 to -2^-30, with ``d`` up to 2^30. ``n`` is odd, because the
           last wave before the end of the kernel lies above 0 only for an odd ``n``.
         """
@@ -110,8 +110,8 @@ class LanczosKernel(Formula):
                 axes=(n_up_to_2_pow_5_axis, ParamAxis("r", 0.3, 0.95, 0.05), d_up_to_2_pow_40_axis),
                 n_tuples=90,
                 summary=(
-                    "The root lies on the flank of the central hump, and the interval can reach extremely far into the "
-                    "part where the kernel is 0. The wider the interval, the harder the test problems tend to be."
+                    "The root lies on the central hump, and the interval can reach extremely far into the part where "
+                    "the kernel is 0. The wider the interval, the harder the test problems tend to be."
                 ),
             ),
             ParamSubsetGrid(
@@ -143,7 +143,8 @@ class LanczosKernel(Formula):
 
     def is_param_tuple_valid(self, n: float, r: float, d: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n) and 0.0 < _root_location(n, r) < min(n, n + d):
+        r0 = r if r > 0.0 else n + r
+        if n >= 1.0 and n == math.floor(n) and 0.0 < r0 < min(n, n + d):
             return self._has_opposite_signs_at_bounds(n, r, d)
         else:
             return False
@@ -179,19 +180,6 @@ class LanczosKernel(Formula):
         FormulaTestCase.interval_bounds(params={"n": 4.0, "r": 2.5, "d": 1.0}, expected=(0.0, 5.0)),
         FormulaTestCase.interval_bounds(params={"n": 2.0, "r": 1.0, "d": -0.5}, expected=(0.0, 1.5)),
     )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-# This function stands outside the formula's class, because numba compiles no methods.
-@numba.njit
-def _root_location(n: float, r: float) -> float:
-    """Return the root ``r0`` at ``c = 0``: ``r`` if it is positive, and ``n + r`` otherwise."""
-    if r > 0.0:
-        return r
-    else:
-        return n + r
 
 
 # ==================================================================================================
@@ -260,7 +248,7 @@ class LanczosKernelPresentation(FormulaPresentation, formula=LanczosKernel):
         r"$0 < \tmp{r_0} < \min(\param{n}, \param{n} + \param{d})$, so that the root lies inside the kernel and inside "
         r"the interval",
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$; if the interval reaches "
-        r"beyond the kernel, where $\fn{L}$ is 0, the level $\fn{L}(\tmp{r_0})$ is therefore above 0, and $f$ is 0 "
-        r"nowhere beyond the kernel",
+        r"beyond the kernel, where $\fn{L}$ is 0, this requires a level $\fn{L}(\tmp{r_0})$ above 0, so $f$ has no "
+        r"root beyond the kernel",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
