@@ -227,9 +227,9 @@ class CosineSumWindowPresentation(FormulaPresentation, formula=CosineSumWindow):
     notes = (
         (
             r"These are the 8 windows, with their coefficients and their value at both ends: "
-            r"$$\begin{array}{c|l|lllll|l} "
+            r"$$\footnotesize \begin{array}{c|l|lllll|l} "
             r"\param{window} & \text{window} & w_{\param{window},0} & w_{\param{window},1} & w_{\param{window},2} "
-            r"& w_{\param{window},3} & w_{\param{window},4} & \fn{W}\left(\frac{1}{2}\right) \\ \hline "
+            r"& w_{\param{window},3} & w_{\param{window},4} & \fn{W}(1/2) \\ \hline "
             r"1 & \text{Hann} & 0.5 & 0.5 & 0 & 0 & 0 & 0 \\ "
             r"2 & \text{Blackman} & 0.42 & 0.5 & 0.08 & 0 & 0 & 0 \\ "
             r"3 & \text{Nuttall (with a continuous 1st derivative)} & 0.355768 & 0.487396 & 0.144232 & 0.012604 & 0 "
