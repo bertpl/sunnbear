@@ -58,8 +58,8 @@ class Secant(Formula):
         distance_from_root_to_pole = 0.5 * math.pi - r
 
         # --- position of x and check of c -------
-        # f is NaN for a c that moves a root or a pole across a bound, because the interval then holds a different
-        # number of them.
+        # f is NaN for a c that moves the root next to the upper bound past that bound, or a pole past the lower bound,
+        # because the interval then holds a different number of roots or poles.
         #
         # With 1 root or pole more or less, f has the same sign at both bounds, which ends the c-range. In some test
         # problems, the range of c with equal signs is extremely narrow, so the search for the c-range could step over
