@@ -32,9 +32,9 @@ class ShubertFunction(Formula):
     ``m = -1.4251...``. The highest value of ``F`` lies 27.38 above ``y0``.
 
     - ``n`` is the number of whole periods in the interval, an integer of at least 0.
-    - ``d`` is the distance of the level above ``y0``. Up to about ``d = 4.35``, the level only cuts the deepest valley
-      of each period. From about ``d = 10.3`` to ``d = 15.7``, it cuts all 6 valleys, and f has 12 roots per
-      period.
+    - ``d`` is the distance of the level above ``y0``. Up to about ``d = 4.35``, the level only crosses the deepest
+      valley of each period. From about ``d = 10.3`` to ``d = 15.7``, it crosses all 6 valleys, and f has 12
+      roots per period.
     - ``d2``, above 0 and below ``2*pi``, is the interval's length beyond the last whole period.
 
     A tuple is valid only when f is positive at the upper bound, at ``c = 0``.
@@ -117,7 +117,7 @@ class ShubertFunction(Formula):
                 n_tuples=60,
                 summary=(
                     "The interval holds from 1 to extremely many periods, and the level lies close to the function's "
-                    "lowest value, so the level only cuts the bottom of each period's deepest valley."
+                    "lowest value, so the level only crosses the deepest valley of each period, near its bottom."
                 ),
             ),
             ParamSubsetGrid(
@@ -223,7 +223,7 @@ class ShubertFunctionPresentation(FormulaPresentation, formula=ShubertFunction):
     interval = r"[\tmp{m}, \tmp{m} + 2 \pi \param{n} + \param{d2}]"
     summary = (
         "The Shubert function minus a level: a sum of 5 cosines with 6 valleys of different depths in each period. A "
-        "low level only cuts the deepest valley of each period, and a level halfway up cuts all of them."
+        "low level only crosses the deepest valley of each period, and a level halfway up crosses all of them."
     )
     notes = (
         r"$\fn{F}$ has the period $2 \pi$. Its lowest value is $\tmp{y_0}$, and $\tmp{m}$ is the location of the "

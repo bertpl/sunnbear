@@ -97,8 +97,8 @@ class RachfordRiceEquation(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The components differ, up to extremely, so the poles lie closer to the 2 bounds, up to extremely "
-                    "close."
+                    "The 2 components differ in how easily they evaporate. The more they differ, the closer the poles "
+                    "lie to the 2 bounds, in some test problems extremely close."
                 ),
             ),
             ParamSubsetGrid(

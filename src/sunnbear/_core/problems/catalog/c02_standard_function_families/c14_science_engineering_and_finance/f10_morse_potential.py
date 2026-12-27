@@ -112,8 +112,8 @@ class MorsePotential(Formula):
                 ),
                 n_tuples=90,
                 summary=(
-                    "The root lies left of the minimum and close to it, and the interval reaches up to extremely far "
-                    "up the steep side."
+                    "The root lies left of the minimum and close to it. The interval starts on the steep side, in some "
+                    "test problems extremely far up."
                 ),
             ),
             ParamSubsetGrid(

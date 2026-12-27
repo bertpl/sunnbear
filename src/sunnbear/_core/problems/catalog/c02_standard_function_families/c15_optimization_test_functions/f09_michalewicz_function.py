@@ -102,8 +102,8 @@ class MichalewiczFunction(Formula):
                 ),
                 n_tuples=90,
                 summary=(
-                    "The interval ends at the bottom of the valley, and the level lies clearly below the flat part, "
-                    "from a wide valley to a very narrow one."
+                    "The interval ends at the bottom of the valley, and the level lies clearly below the flat part. "
+                    "The valley ranges from wide to very narrow."
                 ),
             ),
             ParamSubsetGrid(
