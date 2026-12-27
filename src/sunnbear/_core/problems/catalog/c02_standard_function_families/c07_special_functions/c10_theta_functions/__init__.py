@@ -2,7 +2,7 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import f01_jacobi_theta_function, f02_jacobi_theta_function_3
+from . import f01_jacobi_theta_function_1, f02_jacobi_theta_function_3
 
 
 class ThetaFunctions(FormulaCategory):
