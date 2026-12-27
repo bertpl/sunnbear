@@ -31,6 +31,15 @@ from .beta_distribution import (
     beta_log_density_ratio,
     beta_log_normalized_density,
 )
+from .burr_xii_distribution import (
+    burr_xii_cdf,
+    burr_xii_cdf_complement,
+    burr_xii_cdf_difference,
+    burr_xii_log_density,
+    burr_xii_log_density_derivative,
+    burr_xii_log_density_ratio,
+    burr_xii_log_normalized_density,
+)
 from .cauchy_distribution import (
     cauchy_cdf_difference,
     cauchy_density_difference,
@@ -88,6 +97,14 @@ from .gamma_distribution import (
     gamma_log_density_derivative,
     gamma_log_density_ratio,
     gamma_log_normalized_density,
+)
+from .generalized_extreme_value_distribution import (
+    generalized_extreme_value_cdf_difference,
+    generalized_extreme_value_log_density,
+    generalized_extreme_value_log_density_derivative,
+    generalized_extreme_value_log_density_ratio,
+    generalized_extreme_value_quantile,
+    generalized_extreme_value_quantile_of_complement,
 )
 from .generalized_normal_distribution import (
     generalized_normal_cdf_difference,
@@ -164,6 +181,7 @@ from .logistic_distribution import (
     logistic_log_density,
     logistic_log_density_derivative,
     logistic_log_density_ratio,
+    logit,
     softplus,
     softplus_difference,
 )
@@ -250,6 +268,13 @@ __all__ = [
     "beta_log_density_derivative",
     "beta_log_density_ratio",
     "beta_log_normalized_density",
+    "burr_xii_cdf",
+    "burr_xii_cdf_complement",
+    "burr_xii_cdf_difference",
+    "burr_xii_log_density",
+    "burr_xii_log_density_derivative",
+    "burr_xii_log_density_ratio",
+    "burr_xii_log_normalized_density",
     "cauchy_cdf_difference",
     "cauchy_density_difference",
     "cauchy_log_density",
@@ -296,6 +321,12 @@ __all__ = [
     "gamma_log_density_derivative",
     "gamma_log_density_ratio",
     "gamma_log_normalized_density",
+    "generalized_extreme_value_cdf_difference",
+    "generalized_extreme_value_log_density",
+    "generalized_extreme_value_log_density_derivative",
+    "generalized_extreme_value_log_density_ratio",
+    "generalized_extreme_value_quantile",
+    "generalized_extreme_value_quantile_of_complement",
     "generalized_normal_cdf_difference",
     "generalized_normal_log_density",
     "generalized_normal_log_density_derivative",
@@ -354,6 +385,7 @@ __all__ = [
     "logistic_log_density",
     "logistic_log_density_derivative",
     "logistic_log_density_ratio",
+    "logit",
     "logit_normal_cdf_difference",
     "logit_normal_log_density",
     "logit_normal_log_density_derivative",

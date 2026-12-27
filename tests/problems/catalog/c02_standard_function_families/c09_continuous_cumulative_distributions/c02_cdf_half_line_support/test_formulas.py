@@ -22,6 +22,7 @@ _DISTRIBUTIONS = {
     (2, 9, 2, 7): "inverse_gamma",
     (2, 9, 2, 8): "log_logistic",
     (2, 9, 2, 9): "chi",
+    (2, 9, 2, 10): "burr_xii",
 }
 
 

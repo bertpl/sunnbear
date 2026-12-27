@@ -40,11 +40,24 @@ def _mpmath_gumbel_quantile(p: mpmath.mpf) -> mpmath.mpf:
     return -mpmath.log(-mpmath.log(p))
 
 
+def _mpmath_logit(p: mpmath.mpf) -> mpmath.mpf:
+    """Return the logit of the probability `p`."""
+    return mpmath.log(p / (1 - p))
+
+
+def _mpmath_generalized_extreme_value_quantile(p: mpmath.mpf, xi: float) -> mpmath.mpf:
+    """Return the quantile of the generalized extreme value distribution at the probability `p`, for ``xi != 0``."""
+    minus_log_p = mpmath.inf if p == 0 else -mpmath.log(p)
+    return (minus_log_p ** (-mpmath.mpf(xi)) - 1) / mpmath.mpf(xi)
+
+
 # _MPMATH_QUANTILE_FUNCTIONS maps each formula number to the formula's quantile function in mpmath.
 _MPMATH_QUANTILE_FUNCTIONS = {
     (2, 10, 1): _mpmath_tukey_lambda_quantile,
     (2, 10, 2): _mpmath_normal_quantile,
     (2, 10, 3): _mpmath_gumbel_quantile,
+    (2, 10, 4): _mpmath_logit,
+    (2, 10, 5): _mpmath_generalized_extreme_value_quantile,
 }
 
 
@@ -69,11 +82,15 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_quantile, c):
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b, shape_params = candidate.a, candidate.b, candidate.id.param_values[:-2]
+        a, b = candidate.a, candidate.b
+        *shape_params, d1, d2 = candidate.id.param_values
         tolerance = 1e-14 * candidate.xc_fun(b, 0.0)
         for x in (a, 0.75 * a + 0.25 * b, 0.5 * (a + b), 0.25 * a + 0.75 * b, b):
             with mpmath.workdps(_MPMATH_DIGITS):
-                value_at_a, value_at_b, value_at_x = (mpmath_quantile(mpmath.mpf(p), *shape_params) for p in (a, b, x))
+                # 1 - d2 is exact here, while the upper bound b is its rounded value
+                value_at_a, value_at_b, value_at_x = (
+                    mpmath_quantile(p, *shape_params) for p in (mpmath.mpf(d1), 1 - mpmath.mpf(d2), mpmath.mpf(x))
+                )
                 expected = float(value_at_x - (value_at_a + value_at_b) / 2 + c)
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.0, abs=tolerance), (candidate.id, x)
 
@@ -103,6 +120,8 @@ def test_param_conditions_accept_only_finite_values_of_opposite_sign_at_the_boun
     distances = [0.0, 2.0**-60, 2.0**-53, 2.0**-20, 0.25, 0.5, 0.75]
     if "lambda_" in formula.param_names:
         shape_param_tuples = [(lambda_,) for lambda_ in (-3.0, -0.1, 0.0, 0.1, 1.0, 1.5, 2.0, 100.0)]
+    elif "xi" in formula.param_names:
+        shape_param_tuples = [(xi,) for xi in (-3.0, -0.1, 0.0, 0.1, 3.0)]
     else:
         shape_param_tuples = [()]
     grid = [

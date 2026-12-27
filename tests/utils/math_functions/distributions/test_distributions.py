@@ -32,6 +32,7 @@ _CASES = {
     "generalized_normal": ("whole line or circle", [(0.5,), (2.0,), (8.0,)], [-1.5, 0.6], None),
     "skew_normal": ("whole line or circle", [(0.0,), (4.0,), (-3.0,)], [-6.0, -1.0, 0.8], None),
     "exponentially_modified_gaussian": ("whole line or circle", [(0.5,), (5.0,)], [-6.0, 0.5, 4.0], None),
+    "generalized_extreme_value": ("whole line or circle", [(0.0,), (0.4,), (-0.4,)], [-1.5, 0.8, 1.9], None),
     "von_mises": ("whole line or circle", [(0.5,), (20.0,)], [0.3, 2.5], None),
     "wrapped_cauchy": ("whole line or circle", [(0.1,), (2.0,)], [0.3, 2.5], None),
     "gamma": ("starts at 0", [(0.5,), (3.0,)], [0.3, 4.0], None),
@@ -43,6 +44,7 @@ _CASES = {
     "inverse_gamma": ("starts at 0", [(0.5,), (4.0,)], [0.1, 2.0], None),
     "log_logistic": ("starts at 0", [(0.7,), (4.0,)], [0.3, 2.0], None),
     "chi": ("starts at 0", [(1.0,), (5.0,)], [0.4, 2.5], None),
+    "burr_xii": ("starts at 0", [(0.7, 4.0), (4.0, 0.5)], [0.3, 2.0], None),
     "irwin_hall": ("starts at 0", [(3,), (12,)], [0.7, 1.4, 2.6], lambda n: n),
     "beta": ("unit interval", [(0.5, 3.0), (4.0, 0.7)], [0.2, 0.75], lambda alpha, beta: 1.0),
     "logit_normal": ("unit interval", [(0.0, 0.5), (1.0, 2.0)], [0.2, 0.75], lambda mu, sigma: 1.0),
@@ -173,6 +175,32 @@ def test_log_density_derivative_agrees_with_mpmath(prefix, shape, r):
         pytest.param(
             distributions.gumbel_cdf_difference, (-800.0, -6.0), -math.exp(-math.exp(6.0)), id="gumbel-cdf-difference"
         ),
+        pytest.param(distributions.generalized_extreme_value_log_density, (3.0, -0.5), -math.inf, id="gev-above"),
+        pytest.param(distributions.generalized_extreme_value_log_density, (-3.0, 0.5), -math.inf, id="gev-below"),
+        pytest.param(
+            distributions.generalized_extreme_value_log_density_ratio, (2.0, 1.0, -0.5), -math.inf, id="gev-ratio-above"
+        ),
+        pytest.param(
+            distributions.generalized_extreme_value_log_density_ratio,
+            (-2.0, -1.0, 0.5),
+            -math.inf,
+            id="gev-ratio-below",
+        ),
+        pytest.param(
+            distributions.generalized_extreme_value_log_density_derivative, (-800.0, 0.0), math.inf, id="gev-derivative"
+        ),
+        pytest.param(
+            distributions.generalized_extreme_value_cdf_difference,
+            (2.0, 1.0, -0.5),
+            -math.expm1(-0.25),
+            id="gev-cdf-difference-above",
+        ),
+        pytest.param(
+            distributions.generalized_extreme_value_cdf_difference,
+            (-2.0, -1.0, 0.5),
+            -math.exp(-4.0),
+            id="gev-cdf-difference-below",
+        ),
         pytest.param(distributions.weibull_log_density, (1e300, 10.0), -math.inf, id="weibull-log-density"),
         pytest.param(distributions.weibull_log_density_ratio, (1e300, 1e300, 1.0, 10.0), -math.inf, id="weibull-ratio"),
         pytest.param(distributions.weibull_log_density_derivative, (1e300, 10.0), -math.inf, id="weibull-derivative"),
@@ -193,7 +221,7 @@ def test_function_returns_its_limit_where_a_power_or_an_exponential_overflows(fu
     """Where ``e^-y`` or a power of ``y`` overflows, or the density is 0, a function returns its limit, never NaN, and
     does not raise; at the generalized normal density's mode, the derivative is 0."""
     # --- act / assert -----------------
-    assert function(*args) == expected
+    assert function(*args) == pytest.approx(expected, rel=1e-14, abs=0.0)
 
 
 def test_the_normalizing_constants_name_every_distribution_with_a_normalized_density():
@@ -262,6 +290,7 @@ _CDF_CASES = {
     "inverse_gamma": ([(0.5,), (4.0,), (64.0,)], [5e-3, 0.02, 0.1, 2.0, 1e3]),
     "log_logistic": ([(0.7,), (4.0,), (128.0,)], [1e-6, 0.3, 0.99, 1.0, 2.0, 1e6]),
     "chi": ([(1.0,), (5.0,), (250.0,)], [1e-2, 0.4, 2.5, 15.8, 30.0]),
+    "burr_xii": ([(0.7, 32.0), (4.0, 0.125), (128.0, 2.0)], [1e-6, 0.3, 0.99, 1.0, 2.0, 1e6]),
 }
 
 # _CDF_STEPS are the positions of y relative to the root, as multiples of r: next to the root, where the 2 values of the

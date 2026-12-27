@@ -1,11 +1,12 @@
-"""This module holds the functions of the logistic distribution: its log-density, the logistic function and softplus.
+"""This module holds the logistic distribution's log-density functions, the logistic function, the logit and softplus.
 
 The log-density functions use ``p(y) = e^-y/(1 + e^-y)^2 = sech(y/2)^2/4``, the logistic density, which needs no
 normalizing constant. The logistic function ``1/(1 + e^-y)`` is the distribution's CDF, and softplus,
-``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of the CDF and of softplus.
+``log(1 + e^y)``, its integral; the module also holds the difference of 2 values of the CDF and of softplus. The logit,
+``log(p/(1 - p))``, is the inverse of the CDF.
 
-Each function here except the 2 differences is computed from ``exp`` of an argument of at most 0, so it does not
-overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of
+Each function of ``y`` here except the 2 differences is computed from ``exp`` of an argument of at most 0, so it does
+not overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of
 magnitude at most 1, and `softplus_difference` overflows where ``expm1(dy)`` does.
 """
 
@@ -64,6 +65,12 @@ def logistic(y: float) -> float:
     else:
         exp_y = math.exp(y)
         return exp_y / (1.0 + exp_y)
+
+
+@numba.njit
+def logit(p: float) -> float:
+    """Return the logit ``log(p/(1 - p))``, the inverse of the logistic function, for ``0 < p < 1``."""
+    return math.log(p) - math.log(1.0 - p)
 
 
 @numba.njit

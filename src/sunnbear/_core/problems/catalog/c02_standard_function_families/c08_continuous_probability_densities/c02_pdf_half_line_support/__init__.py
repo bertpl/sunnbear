@@ -20,6 +20,7 @@ from . import (
     f07_inverse_gamma_density,
     f08_log_logistic_density,
     f09_chi_density,
+    f10_burr_xii_density,
 )
 
 

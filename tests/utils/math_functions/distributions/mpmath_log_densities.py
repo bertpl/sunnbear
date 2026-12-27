@@ -22,6 +22,17 @@ def _irwin_hall_log_density(y, n):
         return mpmath.log(total / mpmath.factorial(n - 1))
 
 
+def _generalized_extreme_value_log_density(y, xi):
+    """Return ``log p(y)`` of the generalized extreme value density, or minus infinity outside its support."""
+    if xi == 0:
+        return -y - mpmath.exp(-y)
+    elif 1 + xi * y <= 0:
+        return mpmath.mpf("-inf")
+    else:
+        t = (1 + xi * y) ** (-1 / mpmath.mpf(xi))
+        return (xi + 1) * mpmath.log(t) - t
+
+
 MPMATH_LOG_DENSITIES = {
     "normal": lambda y: -y * y / 2,
     "students_t": lambda y, nu: -(nu + 1) / 2 * mpmath.log(1 + y * y / nu),
@@ -34,6 +45,7 @@ MPMATH_LOG_DENSITIES = {
     "exponentially_modified_gaussian": lambda y, lambda_: (
         lambda_ * lambda_ / 2 - lambda_ * y + mpmath.log(mpmath.ncdf(y - lambda_))
     ),
+    "generalized_extreme_value": _generalized_extreme_value_log_density,
     "gamma": lambda y, k: (k - 1) * mpmath.log(y) - y,
     "chi_squared": lambda y, nu: (nu / 2 - 1) * mpmath.log(y) - y / 2,
     "log_normal": lambda y, sigma: -(mpmath.log(y) ** 2) / (2 * sigma**2) - mpmath.log(y),
@@ -45,6 +57,7 @@ MPMATH_LOG_DENSITIES = {
     "inverse_gamma": lambda y, alpha: -(alpha + 1) * mpmath.log(y) - 1 / y,
     "log_logistic": lambda y, beta: (beta - 1) * mpmath.log(y) - 2 * mpmath.log(1 + y**beta),
     "chi": lambda y, k: (k - 1) * mpmath.log(y) - y * y / 2,
+    "burr_xii": lambda y, beta, k: (beta - 1) * mpmath.log(y) - (k + 1) * mpmath.log(1 + y**beta),
     "beta": lambda y, alpha, beta: (alpha - 1) * mpmath.log(y) + (beta - 1) * mpmath.log(1 - y),
     "von_mises": lambda y, kappa: kappa * (mpmath.cos(y) - 1),
     "logit_normal": lambda y, mu, sigma: (
@@ -71,6 +84,7 @@ MPMATH_LOG_NORMALIZING_CONSTANTS = {
     "inverse_gamma": lambda alpha: -mpmath.loggamma(alpha),
     "log_logistic": mpmath.log,
     "chi": lambda k: -(k / 2 - 1) * mpmath.log(2) - mpmath.loggamma(k / 2),
+    "burr_xii": lambda beta, k: mpmath.log(beta * k),
     "beta": lambda alpha, beta: -mpmath.log(mpmath.beta(alpha, beta)),
     "von_mises": lambda kappa: kappa - mpmath.log(2 * mpmath.pi * mpmath.besseli(0, kappa)),
     "logit_normal": lambda mu, sigma: -mpmath.log(sigma * mpmath.sqrt(2 * mpmath.pi)),
