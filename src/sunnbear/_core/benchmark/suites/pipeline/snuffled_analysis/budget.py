@@ -28,7 +28,8 @@ class SnuffledAnalysisBudget(Enum):
     The sample counts of the `CHARACTERIZATION_` members bring the mean of each snuffled property over the Monte Carlo
     tuples as close as possible to the mean that many more samples would give, within the fidelity's run time:
 
-    - `n_fun_samples` grows with the fidelity, because most of the error in those means comes from too few samples;
+    - `n_fun_samples` grows with the fidelity, because most of the error in those means comes from too few samples
+      of f;
     - `n_roots` is low at every fidelity, because it hardly changes the means.
 
     The build details of the benchmark suites refer to a member by its name, so a member's sample counts must never
@@ -61,9 +62,9 @@ class SnuffledAnalysisBudget(Enum):
     ) -> Snuffler:
         """Return the analysis of `problem` at this budget, at tuple index `mc_sample_idx` of `mc_solve_settings`.
 
-        The analysis covers f at the tuple's ``c`` over the problem's interval. snuffled's root properties describe f
-        around each root, from a distance of `dx` outward. The `dx` parameter is set to the tuple's `xtol`, because
-        snuffled is designed to receive the solver's tolerance as `dx`.
+        The analysis covers f at the tuple's ``c`` over the problem's interval. snuffled's `dx` parameter is the
+        distance from a root beyond which snuffled's root properties describe f. The parameter is set to the tuple's
+        `xtol`, because snuffled is designed to receive the solver's tolerance as `dx`.
 
         The analysis's seed derives from `PIPELINE_ROOT_SEED`, the problem's id and `mc_sample_idx`, so the
         analysis is the same in every worker process and whatever order the analyses run in.
