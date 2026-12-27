@@ -35,8 +35,9 @@ class SnuffledAnalysisBudget(Enum):
     change: other counts need a new member.
 
     Attributes:
-        n_fun_samples: The number of x-values at which snuffled samples f across the interval. For its properties,
-            snuffled also samples f at extra x-values, around each root and in random parts of the interval:
+        n_fun_samples: The number of x-values at which snuffled samples f across the interval. When snuffled computes
+            its properties, and not only its diagnostics, it also samples f at extra x-values, around each root and in
+            random parts of the interval:
 
             - the number of samples around each root can increase with `n_fun_samples`, and can decrease as the number
               of analyzed roots increases;
@@ -60,9 +61,9 @@ class SnuffledAnalysisBudget(Enum):
     ) -> Snuffler:
         """Return the analysis of `problem` at this budget, at tuple index `mc_sample_idx` of `mc_solve_settings`.
 
-        The analysis covers f at the tuple's ``c`` over the problem's interval. snuffled's `dx` parameter, the smallest
-        distance from a root at which snuffled's properties describe f, is set to the tuple's `xtol`, because snuffled
-        is designed to receive the solver's tolerance as `dx`.
+        The analysis covers f at the tuple's ``c`` over the problem's interval. snuffled's root properties describe f
+        around each root, from a distance of `dx` outward. The `dx` parameter is set to the tuple's `xtol`, because
+        snuffled is designed to receive the solver's tolerance as `dx`.
 
         The analysis's seed derives from `PIPELINE_ROOT_SEED`, the problem's id and `mc_sample_idx`, so the
         analysis is the same in every worker process and whatever order the analyses run in.
