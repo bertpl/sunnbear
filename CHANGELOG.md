@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add `CandidateValidationSettings.max_abs_function_value`, the largest magnitude of a valid test problem's function values
 - Add modified versions of 7 published test problems
+- Add 3 citations of earlier methods to the modAB solvers
 
 ### Changed
 
