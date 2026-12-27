@@ -68,11 +68,11 @@ class DigammaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the positive root, an interval between 2 poles, and an interval across poles.
 
-        - The positive root: ``n1 = n2 = 0``, with ``d1`` from 2^-20 to 1 and ``d2`` from 2 to 2^30.
+        - The positive root: ``n1 = n2 = 0``, with ``d1`` from 2^-20 to 1 and ``d2`` from 2 to 2^40.
         - Between 2 poles: ``n1 = 0``, with ``n2`` from 1 to 50, ``d1`` from 2^-20 to 1/4 and ``d2`` from 0.7 to 0.95.
           The recipe is small, because ``n2``, ``d1`` and ``d2`` hardly change the difficulty.
-        - Across poles: ``n2 = 0``, with ``n1`` at the powers of 2 from 1 to 64, ``d1`` from 0.05 to 0.45 and ``d2``
-          from 2 to 2^30.
+        - Across poles: ``n2 = 0``, with ``n1`` at the powers of 2 from 1 to 64, ``d1`` from 2^-20 to 1/4 and ``d2``
+          from 2 to 2^30. A larger ``d1`` can lie right of the 1st root, where the function is positive.
         """
         return (
             ParamSubsetGrid(
@@ -80,7 +80,7 @@ class DigammaFunction(Formula):
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -20.0, 0.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d2", 1.0, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 1.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=150,
                 summary=(
@@ -106,12 +106,12 @@ class DigammaFunction(Formula):
                 axes=(
                     ParamAxis("n1", 0.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
-                    ParamAxis("d1", 0.05, 0.45, 0.05),
+                    ParamAxis("d1", -20.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 1.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=213,
+                n_tuples=160,
                 summary=(
-                    "The interval holds 1 or more poles and ends where the function grows slowly. At a pole, the "
+                    "The interval holds 1 or more poles, and ends where the function grows slowly. At a pole, the "
                     "function jumps from far above 0 to far below it, so a solver can also end there."
                 ),
             ),
@@ -222,7 +222,8 @@ class DigammaFunctionPresentation(FormulaPresentation, formula=DigammaFunction):
         every_root_moves_by_c_note(),
     )
     param_conditions = (
-        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} < 100$",
+        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} < 100$, because the "
+        r"computation of $\psi$ is verified only right of $\x = -100$",
         r"$\param{d1} > 0$, and $\param{d1} < 1$ if a pole lies in or right of the interval",
         r"$\param{d2} > 0$, and $\param{d2} < 1$ if a pole lies right of the interval",
         r"$f$ is negative at the lower bound and positive at the upper bound, for $\c = 0$",

@@ -70,27 +70,44 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 2 recipes: roots next to the pole, and roots on the exponential decay.
+        """Return 3 recipes: roots next to the pole, at a low and at a high order, and roots on the exponential decay.
 
-        - Next to the pole: ``r`` from 2^-10 to 1, ``a`` from 2^-20 to 1/2, and ``b`` from 2 to 2^20. Candidate
-          validation rejects the tuples in which ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
-        - On the decay: ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^30.
+        - Next to the pole, a low order: ``nu`` from 0 to 20, ``r`` from 2^-20 to 1, ``a`` from 2^-30 to 1/2, and ``b``
+          from 2 to 2^40. ``a`` goes no lower, because validation then finds a c-range only for the lowest orders: a
+          negative ``c`` shifts x, and next to the pole even a tiny shift changes the value at the lower bound by a
+          large factor.
+        - Next to the pole, a high order: ``nu`` from 21 to 50, ``r`` from 2^-10 to 1, ``a`` from 2^-10 to 1/2, and
+          ``b`` from 2 to 2^40. ``a`` starts higher than at a low order, because candidate validation rejects the tuples
+          in which ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
+        - On the decay: ``nu`` from 0 to 50, ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^40.
 
-        In both, ``nu`` runs from 0 to 50. It goes no higher, because the difficulty hardly rises beyond an order of
-        about 40.
+        ``nu`` goes no higher than 50, because the difficulty hardly rises beyond an order of about 40.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("nu", 0.0, 50.0, 1.0),
-                    ParamAxis("r", -10.0, 0.0, 0.1, ParamNotation.POW2),
-                    ParamAxis("a", -20.0, -1.0, 0.1, ParamNotation.POW2),
-                    ParamAxis("b", 1.0, 20.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("nu", 0.0, 20.0, 0.5),
+                    ParamAxis("r", -20.0, 0.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("a", -30.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 1.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=400,
+                n_tuples=260,
                 summary=(
-                    "The root lies close to the pole at 0, and the function is nearly flat right of it. The wider the "
-                    "interval, the harder the test problems."
+                    "The order is at most 20. The root lies close to the pole at 0, up to extremely close, and the "
+                    "function is nearly flat right of it. The wider the interval, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("nu", 21.0, 50.0, 1.0),
+                    ParamAxis("r", -10.0, 0.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("a", -10.0, -1.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("b", 1.0, 40.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=230,
+                summary=(
+                    "The order is higher, so the pole at 0 is steeper, and the root lies close to it. The function is "
+                    "nearly flat right of the root. The wider the interval, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -98,7 +115,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                     ParamAxis("nu", 0.0, 50.0, 1.0),
                     ParamAxis("r", 1.0, 8.0, 0.1, ParamNotation.POW2),
                     ParamAxis("a", -4.0, 4.0, 0.1, ParamNotation.POW2),
-                    ParamAxis("b", 5.0, 30.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("b", 5.0, 40.0, 0.25, ParamNotation.POW2),
                 ),
                 n_tuples=270,
                 summary=(
@@ -194,7 +211,7 @@ class ModifiedBesselFunctionOfTheSecondKindPresentation(
         r"of about 40.",
     )
     param_conditions = (
-        r"$0 \le \param{nu} \le 100$",
+        r"$0 \le \param{nu} \le 100$, because the computation of $K_{\param{nu}}$ is verified only up to order 100",
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it",
         r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )

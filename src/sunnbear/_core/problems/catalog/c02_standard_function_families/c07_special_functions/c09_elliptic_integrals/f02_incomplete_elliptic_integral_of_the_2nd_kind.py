@@ -65,16 +65,19 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: on a flat point, halfway between 2 flat points, and next to a flat point.
+        """Return 4 recipes: on a flat point, halfway between 2, next to a flat point, and across many flat points.
 
         - On a flat point: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The
           function gets flatter there, and the test problems harder, as ``m1`` falls.
         - Halfway between 2 flat points: ``n = 0`` and ``d = 0``, with the same values of ``m1``, and few test problems,
           because all of them are easy.
         - Next to a flat point: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
+        - Across many flat points: ``n = 1`` and ``d = 0``, with the same values of ``m1`` as next to a flat point, and
+          with ``d2`` from 16 to 2^30. The test problems get easier as ``d2`` grows, because the function then resembles
+          a line.
 
-        In each recipe, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part
-        of a period to 5 periods.
+        In the first 3 recipes, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges
+        from part of a period to 5 periods.
         """
         return (
             ParamSubsetGrid(
@@ -114,6 +117,20 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
                 summary=(
                     "The root lies right of a flat point, from next to it to the steep stretch beyond. The closer to "
                     "the flat point, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("m1", -24.0, -2.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("n", 1.0, 1.0, 1.0),
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                    ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 4.0, 30.0, 1.0, ParamNotation.POW2),
+                ),
+                n_tuples=70,
+                summary=(
+                    "The interval holds from a few to extremely many flat points, and the root lies on one of the "
+                    "first."
                 ),
             ),
         )

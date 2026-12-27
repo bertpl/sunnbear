@@ -66,15 +66,17 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: on a steep step, halfway between 2 steps, and next to a steep step.
+        """Return 4 recipes: on a steep step, halfway between 2 steps, next to a steep step, and across many steps.
 
         - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The step
           gets steeper, and the test problems harder, as ``m1`` falls.
         - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
         - Next to a step: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
+        - Across many steps: ``n = 1`` and ``d = 0``, with the same values of ``m1`` as next to a step, and with ``d2``
+          from 16 to 2^30. The test problems get easier as ``d2`` grows, because the staircase then resembles a line.
 
-        In each recipe, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part
-        of a period to 5 periods.
+        In the first 3 recipes, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges
+        from part of a period to 5 periods.
         """
         return (
             ParamSubsetGrid(
@@ -117,6 +119,20 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
                 summary=(
                     "The root lies right of a step, from next to it to the flat stretch beyond. The closer to the "
                     "step, the harder the test problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    ParamAxis("m1", -24.0, -2.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("n", 1.0, 1.0, 1.0),
+                    ParamAxis("d", 0.0, 0.0, 1.0),
+                    ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 4.0, 30.0, 1.0, ParamNotation.POW2),
+                ),
+                n_tuples=70,
+                summary=(
+                    "The interval holds from a few to extremely many steps, and the root lies in the middle of one of "
+                    "the first."
                 ),
             ),
         )
