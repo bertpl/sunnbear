@@ -25,6 +25,7 @@
 - `incomplete_beta`: ``log B(a, b)`` and the regularized incomplete beta function;
 - `incomplete_gamma`: the regularized incomplete gamma function;
 - `jacobi_elliptic_functions`: the Jacobi elliptic function ``sn``, and its quarter period;
+- `lambert_w`: the 2 real branches of the Lambert W function, minus a level;
 - `modified_bessel_real_order`: the modified Bessel functions of the 1st and 2nd kind of real order, and the difference
   of 2 values of each;
 - `polylogarithm`: the polylogarithm of real order, for ``x <= 1``;
@@ -90,6 +91,7 @@ from .gamma import (
 from .incomplete_beta import log_beta, regularized_incomplete_beta, regularized_incomplete_beta_complement
 from .incomplete_gamma import regularized_incomplete_gamma, regularized_incomplete_gamma_complement
 from .jacobi_elliptic_functions import jacobi_sn, jacobi_sn_quarter_period
+from .lambert_w import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
 from .modified_bessel_real_order import bessel_iv, bessel_iv_difference, bessel_kv, bessel_kv_difference
 from .polylogarithm import polylogarithm
 from .sinc import sinc, sinc_difference
@@ -98,6 +100,7 @@ from .theta_functions import jacobi_theta_1
 from .zeta import riemann_zeta, riemann_zeta_difference
 
 __all__ = [
+    "LOWEST_X_OF_LAMBERT_W",
     "airy_ai_and_derivative",
     "airy_ai_derivative_difference",
     "airy_ai_difference",
@@ -151,6 +154,7 @@ __all__ = [
     "jacobi_sn",
     "jacobi_sn_quarter_period",
     "jacobi_theta_1",
+    "lambert_w_minus_level",
     "log_beta",
     "polylogarithm",
     "regularized_incomplete_beta",

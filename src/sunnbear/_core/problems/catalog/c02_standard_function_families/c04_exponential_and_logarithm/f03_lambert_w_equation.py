@@ -22,7 +22,7 @@ class LambertWEquation(Formula):
     The formula's parameter ``d`` sets the root ``r = d - 1``, not the level, because computing ``r`` from a level
     would need an implementation of ``W``.
 
-    ``u*exp(u)`` has its minimum ``-1/e`` at ``u = -1``, where the principal branch of ``W`` starts, so on ``[-1, b]``
+    ``u*exp(u)`` has its minimum ``-1/e`` at ``u = -1``, where the main branch of ``W`` starts, so on ``[-1, b]``
     the function increases and has 1 root.
 
     - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root when ``c = 0``, any value above 0. For a small

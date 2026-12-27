@@ -168,8 +168,8 @@ def test_ricker_wavelet_changes_sign_next_to_its_root():
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         d, _, _ = candidate.id.param_values
-        # The root follows from the Lambert W function: from its principal branch for a root before the bottom of the
-        # dip, and from its other real branch for a root after it.
+        # The root follows from the Lambert W function: from its main branch for a root before the bottom of the
+        # dip, and from its 2nd branch for a root after it.
         if d >= 0.0:
             branch, sign_below_root = 0, 1.0
         else:
