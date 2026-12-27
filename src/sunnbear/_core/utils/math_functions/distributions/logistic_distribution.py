@@ -8,8 +8,9 @@ module also holds the difference of 2 values of the CDF and of softplus. The log
 of the CDF.
 
 Each function of ``y`` here except the 2 differences is computed from ``exp`` of an argument of at most 0, so it does
-not overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of
-magnitude at most 1, and `softplus_difference` with an argument of at most `_HIGHEST_DY_OF_LOG1P_FORM`.
+not overflow for any finite argument. `logistic_cdf_difference` also calls ``expm1``, with an argument of magnitude at
+most 1. `softplus_difference` calls ``expm1`` with an argument of at most `_HIGHEST_DY_OF_LOG1P_FORM`, so that call does
+not overflow either.
 """
 
 import math
@@ -33,9 +34,10 @@ _HIGHEST_ABS_DELTA_OF_SINH_FORM = 1.0
 # dy = 709.78.
 _HIGHEST_DY_OF_LOG1P_FORM = 700.0
 
-# Below this y, `softplus_difference` uses that form only up to dy = 1, because logistic(y) loses digits below
-# y = -708.4, and is 0 below y = -745.1.
-_LOWEST_Y_OF_LOG1P_FORM = -700.0
+# Below this y, `softplus_difference` uses the form log1p(logistic(y)*expm1(dy)) only up to dy = 1, because logistic(y)
+# loses digits below y = -708.4, and is 0 below y = -745.1. Up to dy = 1, subtracting the 2 values of softplus would
+# cancel their leading digits, and the difference is below 1e-303 there.
+_LOWEST_Y_OF_LOG1P_FORM_FOR_DY_ABOVE_1 = -700.0
 
 
 @numba.njit
@@ -110,14 +112,17 @@ def softplus_difference(y: float, dy: float) -> float:
     """Return ``softplus(y + dy) - softplus(y)``, with full precision next to ``dy = 0``, for any finite arguments.
 
     The difference equals ``log1p(logistic(y)*expm1(dy))``, which keeps full precision next to ``dy = 0``;
-    subtracting the 2 values of softplus would cancel their leading digits there. Where the argument of ``log1p`` lies
-    below -1/2, it nears -1 and ``log1p`` would lose precision; there the 2 values differ by more than ``log(2)``, and
-    the function subtracts them directly. This loses about ``log2(y/|dy|)`` bits where ``y`` is larger than ``|dy|``.
+    subtracting the 2 values of softplus would cancel their leading digits there.
+
+    Where the argument of ``log1p`` lies below -1/2, it nears -1 and ``log1p`` would lose precision; there the 2 values
+    differ by more than ``log(2)``, and the function subtracts them directly. The subtraction loses about
+    ``log2(y/|dy|)`` bits where ``y`` is larger than ``|dy|``.
     """
     if y >= 0.0 and dy > _HIGHEST_DY_OF_LOG1P_FORM:
-        # softplus(t) is t + softplus(-t), so dy enters exactly, and a large y costs no digits
+        # softplus(t) is t + softplus(-t), so the difference is dy plus the difference of 2 values of at most log(2),
+        # and no digits are lost where y is large
         return dy + (softplus(-(y + dy)) - softplus(-y))
-    elif dy > _HIGHEST_DY_OF_LOG1P_FORM or (y < _LOWEST_Y_OF_LOG1P_FORM and dy > 1.0):
+    elif dy > _HIGHEST_DY_OF_LOG1P_FORM or (y < _LOWEST_Y_OF_LOG1P_FORM_FOR_DY_ABOVE_1 and dy > 1.0):
         # softplus(y) is below 1/2 of softplus(y + dy), so the subtraction loses at most 1 bit
         return softplus(y + dy) - softplus(y)
     else:

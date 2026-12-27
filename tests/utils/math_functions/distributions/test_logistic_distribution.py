@@ -18,14 +18,14 @@ def test_logit_agrees_with_mpmath(p):
 @pytest.mark.parametrize(
     "y, dy",
     [
-        # on both sides of dy = 700, and where expm1(dy) overflows
+        # these cases lie on both sides of dy = 700, and where expm1(dy) overflows
         *[(y, dy) for y in [-1000.0, -720.0, -100.0, -0.3, 0.0, 0.3, 100.0, 1e6] for dy in [699.9, 700.1, 710.0, 1e6]],
-        # on both sides of y = -700, and where logistic(y) underflows
+        # these cases lie on both sides of y = -700, and where logistic(y) underflows
         *[(y, dy) for y in [-699.9, -700.1, -745.5, -1000.0] for dy in [0.9, 1.1, 300.0, 699.0]],
     ],
 )
-def test_softplus_difference_keeps_its_precision_for_arguments_of_large_magnitude(y, dy):
-    """`softplus_difference` is within a relative 1e-13 of mpmath's value, or within 1e-300 where that is smaller."""
+def test_softplus_difference_keeps_its_relative_accuracy_for_arguments_of_large_magnitude(y, dy):
+    """`softplus_difference` agrees with mpmath within a relative 1e-13, or within 1e-300 if that is larger."""
     # --- arrange ----------------------
     with mpmath.workdps(60):
         logistic_y = 1 / (1 + mpmath.exp(-mpmath.mpf(y)))

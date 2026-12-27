@@ -88,8 +88,9 @@ def _power_log1p_difference(y: float, offset: float, r: float, beta: float) -> f
     Both terms are values of softplus, and `softplus_difference` computes their difference with full precision next to
     ``y = r``.
 
-    Where ``beta*log(y/r)`` is above 1, the 2 values of softplus are subtracted directly. This loses about
-    ``log2(beta*log(r))`` bits where ``beta*log(r)`` is large, and at most 2 bits elsewhere.
+    Where ``beta*log(y/r)`` is above 1, the 2 values of softplus are subtracted directly, because for ``r < 1`` the sum
+    ``beta*log(r) + beta*log(y/r)`` can cancel leading digits, which ``beta*log(y)`` does not. The subtraction loses
+    about ``log2(beta*log(r))`` bits where ``beta*log(r)`` is large, and at most 2 bits elsewhere.
     """
     log_power_ratio = beta * log_position_ratio(y, offset, r)
     if log_power_ratio <= 1.0:
