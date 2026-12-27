@@ -159,12 +159,11 @@ class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilt
         "root lies in the step or its tail, or, at a level within the ripples, many roots lie among the ripples."
     )
     notes = (
-        r"$T_{\param{n}}$ is the Chebyshev polynomial of the 1st kind. With $u = |\x - \c|$, its square is computed as "
-        r"$\cos(\param{n} \arccos(u))^2$ for $u \le 1$.",
+        r"$T_{\param{n}}$ is the Chebyshev polynomial of the 1st kind. With $u = |\x - \c|$, $T_{\param{n}}(\x - "
+        r"\c)^2$ is computed as $\cos(\param{n} \arccos(u))^2$ for $u \le 1$.",
         r"For $u > 1$, where $|T_{\param{n}}(\x - \c)| = \cosh(\param{n} \operatorname{arcosh}(u))$, $f$ is computed "
-        r"as $$\frac{2 e^{-t}}{\sqrt{1 + 6 e^{-2 t} + e^{-4 t}}} - \param{d}, \quad t = \param{n} "
-        r"\operatorname{arcosh}(u),$$ which keeps every exponential at or below 1, so that no value overflows at a "
-        r"high order.",
+        r"as $$\frac{2 v}{\sqrt{1 + 6 v^2 + v^4}} - \param{d}, \quad v = e^{-\param{n} \operatorname{arcosh}(u)},$$ "
+        r"which keeps $v$ at or below 1, so that no value overflows at a high order.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",

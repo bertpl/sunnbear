@@ -143,8 +143,8 @@ class RationalChebyshevFunctionPresentation(FormulaPresentation, formula=Rationa
         r"odd $\param{n}$ that the formula accepts, and takes the same time to compute at every $\param{n}$.",
         r"For $\tmp{u} > 1$, $f$ is computed as $$\cos\left(2 \param{n} "
         r"\arctan\left(\frac{1}{\sqrt{\tmp{u}}}\right)\right).$$ For a large $\tmp{u}$, "
-        r"$\arctan\left(\sqrt{\tmp{u}}\right)$ rounds to the same value on a band of $\x$, so the 1st form would make "
-        r"$f$ constant on a band around its last root.",
+        r"$\arctan\left(\sqrt{\tmp{u}}\right)$ rounds to the same value on a band of $\x$, so the formula for $\tmp{u} "
+        r"\le 1$ would make $f$ constant on a band around its last root.",
         r"The roots lie at $\tmp{u} = \tan\left(\frac{(2k - 1) \pi}{4 \param{n}}\right)^2$ for $k = 1, 2, \ldots, "
         r"\param{n}$.",
         r"$\c$ scales $\x$, so that the interval can start at 0, the lower end of the function's domain, for every "
