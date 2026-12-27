@@ -66,25 +66,21 @@ def _mpmath_shubert_lowest_minimum_x() -> mpmath.mpf:
     )
 
 
-def _mpmath_michalewicz_function(x: mpmath.mpf, m: int) -> mpmath.mpf:
-    """Return the Michalewicz function in 1 dimension, as usually written."""
-    return -mpmath.sin(x) * mpmath.sin(x**2 / mpmath.pi) ** (2 * m)
-
-
 def _mpmath_styblinski_tang_function(x: mpmath.mpf) -> mpmath.mpf:
     """Return the Styblinski-Tang function in 1 dimension, as usually written."""
     return (x**4 - 16 * x**2 + 5 * x) / 2
 
 
-def _mpmath_styblinski_tang_height(x: mpmath.mpf, estimate: float) -> mpmath.mpf:
-    """Return the height of the Styblinski-Tang function above its value at its stationary point next to `estimate`."""
-    stationary_x = _mpmath_styblinski_tang_stationary_x(estimate)
+def _mpmath_styblinski_tang_height(x: mpmath.mpf, stationary_x_estimate: float) -> mpmath.mpf:
+    """Return the height of the Styblinski-Tang function above its value at its stationary point next to
+    `stationary_x_estimate`."""
+    stationary_x = _mpmath_styblinski_tang_stationary_x(stationary_x_estimate)
     return _mpmath_styblinski_tang_function(x) - _mpmath_styblinski_tang_function(stationary_x)
 
 
-def _mpmath_styblinski_tang_stationary_x(estimate: float) -> mpmath.mpf:
-    """Return the x-value next to `estimate` where the slope of the Styblinski-Tang function is 0."""
-    return mpmath.findroot(lambda x: 4 * x**3 - 32 * x + 5, estimate)
+def _mpmath_styblinski_tang_stationary_x(stationary_x_estimate: float) -> mpmath.mpf:
+    """Return the x-value next to `stationary_x_estimate` where the slope of the Styblinski-Tang function is 0."""
+    return mpmath.findroot(lambda x: 4 * x**3 - 32 * x + 5, stationary_x_estimate)
 
 
 # Each entry holds a formula's number, its function as usually written, a parameter tuple, and x-values at
@@ -116,14 +112,14 @@ _MPMATH_COMPARISON_CASES = [
     ),
     pytest.param(
         (2, 15, 10),
-        partial(_mpmath_styblinski_tang_height, estimate=-2.9),
+        partial(_mpmath_styblinski_tang_height, stationary_x_estimate=-2.9),
         (1.0, 2.0**-60, 64.0),
         (-2.902, -1.0, 2.0, 64.0),
         id="styblinski_tang_above_the_lowest_minimum",
     ),
     pytest.param(
         (2, 15, 10),
-        partial(_mpmath_styblinski_tang_height, estimate=0.16),
+        partial(_mpmath_styblinski_tang_height, stationary_x_estimate=0.16),
         (2.0, 2.0**-60, 64.0),
         (-2.9, 0.155, 0.158, 64.0),
         id="styblinski_tang_above_the_local_maximum",
@@ -174,11 +170,17 @@ def test_michalewicz_formula_agrees_with_the_function_minus_a_level_below_0(m, c
     candidate = FormulaRegistry.formula_from_number((2, 15, 9)).build_candidate((float(m), d, 2.2, 0.0))
 
     # --- act / assert -----------------
-    # the x-values are at the start of the interval, on both sides of the change of method at pi/2, in the 1st valley,
-    # on the hill at 3.85 and in the valley at 6.66
+    # These are the x-values at c = 0:
+    # - the start of the interval;
+    # - 1.5 and 1.6, on both sides of pi/2, where the formula switches to another computation of the power;
+    # - 2.0, 2.2 and 2.3, in the 1st valley;
+    # - 3.8, on the hill at 3.85;
+    # - 6.6, in the valley at 6.66.
     for x in (x_at_c_0 + c for x_at_c_0 in (candidate.a, 1.5, 1.6, 2.0, 2.2, 2.3, 3.8, 6.6)):
         with mpmath.workdps(_MPMATH_DIGITS):
-            expected = float(_mpmath_michalewicz_function(mpmath.mpf(x) - mpmath.mpf(c), m) + mpmath.mpf(d))
+            u = mpmath.mpf(x) - mpmath.mpf(c)
+            # this is F as usually written, plus d
+            expected = float(-mpmath.sin(u) * mpmath.sin(u**2 / mpmath.pi) ** (2 * m) + mpmath.mpf(d))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
 
 
@@ -188,8 +190,8 @@ def test_michalewicz_formula_agrees_with_the_function_minus_a_level_below_0(m, c
 # Each entry holds:
 #
 # - a formula's number;
-# - its function's height above its lowest value, which for most of the functions is the function as usually written,
-#   because its lowest value is 0;
+# - its function's height above the function's lowest value, which for most of the functions is the function as usually
+#   written, because that lowest value is 0;
 # - the formula's parameters for a low level ``d``;
 # - an estimate of the formula's lowest root on the interval, as a function of ``d``, which follows from the function's
 #   slope or curvature at its minimum.
@@ -221,7 +223,7 @@ _FUNCTIONS_AT_A_LOW_LEVEL = [
     ),
     pytest.param(
         (2, 15, 10),
-        partial(_mpmath_styblinski_tang_height, estimate=-2.9),
+        partial(_mpmath_styblinski_tang_height, stationary_x_estimate=-2.9),
         lambda d: (1.0, d, 64.0),
         lambda d: _mpmath_styblinski_tang_stationary_x(-2.9) + mpmath.sqrt(d / 17),
         id="styblinski_tang",
@@ -229,10 +231,12 @@ _FUNCTIONS_AT_A_LOW_LEVEL = [
 ]
 
 
-@pytest.mark.parametrize("formula_number, mpmath_height, param_values_fun, estimate_root", _FUNCTIONS_AT_A_LOW_LEVEL)
+@pytest.mark.parametrize(
+    "formula_number, mpmath_height_fun, param_values_fun, estimate_root", _FUNCTIONS_AT_A_LOW_LEVEL
+)
 @pytest.mark.parametrize("d", [2.0**-40, 2.0**-20, 2.0**-10])
 def test_formula_changes_sign_next_to_its_root_at_a_low_level(
-    formula_number, mpmath_height, param_values_fun, estimate_root, d
+    formula_number, mpmath_height_fun, param_values_fun, estimate_root, d
 ):
     """The formula is negative at a relative distance of 1e-14 below its lowest root, and positive at the same distance
     above it.
@@ -244,7 +248,7 @@ def test_formula_changes_sign_next_to_its_root_at_a_low_level(
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number(formula_number).build_candidate(param_values_fun(d))
     with mpmath.workdps(_MPMATH_DIGITS):
-        root = float(mpmath.findroot(lambda x: mpmath_height(x) - d, estimate_root(mpmath.mpf(d))))
+        root = float(mpmath.findroot(lambda x: mpmath_height_fun(x) - d, estimate_root(mpmath.mpf(d))))
     distance = 1e-14 * abs(root)
 
     # --- act / assert -----------------
@@ -302,8 +306,8 @@ _ROOT_COUNTS = [
     pytest.param((2, 15, 9), 0, 1, id="michalewicz_deep_level"),
     pytest.param((2, 15, 9), 1, 1, id="michalewicz_next_to_the_flat_part"),
     pytest.param((2, 15, 9), 2, 1, id="michalewicz_right_of_the_valley"),
-    pytest.param((2, 15, 10), 0, 1, id="styblinski_tang_next_to_the_minimum"),
-    pytest.param((2, 15, 10), 1, 1, id="styblinski_tang_above_the_maximum"),
+    pytest.param((2, 15, 10), 0, 1, id="styblinski_tang_next_to_the_lowest_minimum"),
+    pytest.param((2, 15, 10), 1, 1, id="styblinski_tang_above_the_local_maximum"),
 ]
 
 
@@ -316,7 +320,7 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
 
     # --- act / assert -----------------
     for candidate in (formula.build_candidate(param_values) for param_values in valid_param_tuples):
-        # beyond x = 8, the functions of the test problems with a wider interval lie above these recipes' levels
+        # where the interval reaches beyond x = 8, the function lies above these recipes' levels there
         x_end = min(candidate.b, 8.0)
         n_steps = math.ceil(400 * (x_end - candidate.a))
         # the x-values lie halfway between the multiples of the step, so that none is a root at a round x-value
@@ -328,7 +332,7 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
 
 @pytest.mark.parametrize("d, n_roots_per_period", [(4.3, 2), (4.4, 4), (10.4, 12), (15.6, 12)])
 def test_shubert_level_has_the_number_of_roots_per_period_that_its_docstring_states(d, n_roots_per_period):
-    """At ``c = 0`` and `d` above its lowest value, the Shubert function crosses the level `n_roots_per_period` times in
+    """At ``c = 0``, the Shubert function crosses the level at `d` above its lowest value `n_roots_per_period` times in
     each period."""
     # --- arrange ----------------------
     candidate = FormulaRegistry.formula_from_number((2, 15, 8)).build_candidate((3.0, d, 0.5))

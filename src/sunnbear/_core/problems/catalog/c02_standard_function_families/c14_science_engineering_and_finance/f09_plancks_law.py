@@ -5,6 +5,7 @@ import math
 import numba
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    position_on_half_line_latex,
     shifted_or_stretched_position_and_offsets,
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
@@ -21,13 +22,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# `_MAXIMUM_X` is the x-value of the maximum of ``F``, the positive solution of ``x = 3*(1 - exp(-x))``, accurate to
+# `_X_OF_MAXIMUM` is the x-value of the maximum of ``F``, the positive solution of ``x = 3*(1 - exp(-x))``, accurate to
 # 1 unit in the last place.
-_MAXIMUM_X = 2.821439372122079
+_X_OF_MAXIMUM = 2.821439372122079
 
 # Right of a root on the tail, ``abs(f)`` is at most ``F(r)``, which falls as ``exp(-d)``.
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so it is
-# the highest value of ``d``.
+# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is the largest ``abs(g)`` allowed for a factor ``exp(g)``, so it is the highest
+# value of ``d``.
 _HIGHEST_D = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
@@ -39,8 +40,8 @@ class PlancksLaw(Formula):
     maximum at ``m = 2.8214...``, and then falls about as fast as ``exp(-u)``.
 
     - ``d`` is the distance from the maximum to the root, at ``c = 0``. The root lies right of the maximum for a
-      positive ``d``, and left of it for a negative one. ``d`` is at most 300, where ``F`` is about 10^-124 at the root,
-      because some solvers square the function's values.
+      positive ``d``, and left of it for a negative one. ``d`` is at most 300, because some solvers square the
+      function's values: at ``d = 300``, ``F`` is already about 10^-124 at the root.
     - ``d1`` is the distance from the maximum to the lower bound, as a multiple of ``m``. It is at most 1, where the
       lower bound is the frequency 0. For a negative ``d1``, the interval starts right of the maximum.
     - ``d2`` is the distance from the maximum to the upper bound.
@@ -49,7 +50,8 @@ class PlancksLaw(Formula):
     when the function has opposite signs at the 2 bounds, so that the interval holds 1 of these points, the root.
 
     ``c`` moves the root to ``x = m + d + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``,
-    because a shift would reach negative frequencies; `shifted_or_stretched_position_and_offsets` computes ``u``.
+    because a shift by a positive ``c`` would reach negative frequencies; `shifted_or_stretched_position_and_offsets`
+    computes ``u``.
 
     References:
         - Planck, M. (1901). Ueber das Gesetz der Energieverteilung im Normalspectrum. Annalen der Physik, 309(3),
@@ -64,22 +66,22 @@ class PlancksLaw(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``F(u) - F(r)`` with ``r = m + d``, next to the root as ``F(r)*expm1(log(F(u)/F(r)))``."""
-        r = _MAXIMUM_X + d
+        r = _X_OF_MAXIMUM + d
         u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
-        value_at_root = _planck_function(r)
+        planck_value_at_root = _planck_function(r)
         if abs(offset) > 1.0 or abs(offset) > 0.5 * r:
-            # Further from the root, the 2 values differ enough to subtract them. The other form fails there: both of
-            # its logarithms are infinite at u = 0, and expm1(offset) overflows on a wide interval.
-            return _planck_function(u) - value_at_root
+            # Further from the root, ``F(u)`` and ``F(r)`` differ enough to subtract them. The form in the `else` branch
+            # fails there: both of its logarithms are infinite at u = 0, and expm1(offset) overflows on a wide interval.
+            return _planck_function(u) - planck_value_at_root
         else:
             # Next to the root, subtracting the 2 values would cancel their leading digits. Both logarithms are computed
             # from the offset and are 0 at the root, so f changes sign exactly there.
             log_ratio = 3.0 * math.log1p(offset / r) - math.log1p(math.expm1(offset) / -math.expm1(-r))
-            return value_at_root * math.expm1(log_ratio)
+            return planck_value_at_root * math.expm1(log_ratio)
 
     def interval_bounds(self, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[m*(1 - d1), m + d2]``."""
-        return (_MAXIMUM_X * (1.0 - d1), _MAXIMUM_X + d2)
+        return (_X_OF_MAXIMUM * (1.0 - d1), _X_OF_MAXIMUM + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: a root on each side of the maximum and close to it, on the tail, and on the rise.
@@ -145,44 +147,44 @@ class PlancksLaw(Formula):
 
     def is_param_tuple_valid(self, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if d1 <= 1.0 and _MAXIMUM_X * (1.0 - d1) < _MAXIMUM_X + d and d < d2 and d <= _HIGHEST_D:
+        if d1 <= 1.0 and _X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d and d < d2 and d <= _HIGHEST_D:
             return self._has_opposite_signs_at_bounds(d, d1, d2)
         else:
             return False
 
-    # d = 1 - _MAXIMUM_X puts the root at exactly 1, and d = 4 - _MAXIMUM_X at exactly 4
+    # d = 1 - _X_OF_MAXIMUM puts the root at exactly 1, and d = 4 - _X_OF_MAXIMUM at exactly 4
     test_cases = (
-        FormulaTestCase.value(params={"d": 1.0 - _MAXIMUM_X, "d1": 1.0, "d2": 0.0}, x=1.0, c=0.0, expected=0.0),
-        FormulaTestCase.value(params={"d": 1.0 - _MAXIMUM_X, "d1": 1.0, "d2": 0.0}, x=1.25, c=0.25, expected=0.0),
-        FormulaTestCase.value(params={"d": 1.0 - _MAXIMUM_X, "d1": 1.0, "d2": 0.0}, x=0.75, c=-0.25, expected=0.0),
+        FormulaTestCase.value(params={"d": 1.0 - _X_OF_MAXIMUM, "d1": 1.0, "d2": 0.0}, x=1.0, c=0.0, expected=0.0),
+        FormulaTestCase.value(params={"d": 1.0 - _X_OF_MAXIMUM, "d1": 1.0, "d2": 0.0}, x=1.25, c=0.25, expected=0.0),
+        FormulaTestCase.value(params={"d": 1.0 - _X_OF_MAXIMUM, "d1": 1.0, "d2": 0.0}, x=0.75, c=-0.25, expected=0.0),
         # F is 0 at the frequency 0
         FormulaTestCase.value(
-            params={"d": 1.0 - _MAXIMUM_X, "d1": 1.0, "d2": 0.0}, x=0.0, c=0.0, expected=-1.0 / math.expm1(1.0)
+            params={"d": 1.0 - _X_OF_MAXIMUM, "d1": 1.0, "d2": 0.0}, x=0.0, c=0.0, expected=-1.0 / math.expm1(1.0)
         ),
         # next to the root
         FormulaTestCase.value(
-            params={"d": 1.0 - _MAXIMUM_X, "d1": 1.0, "d2": 0.0},
+            params={"d": 1.0 - _X_OF_MAXIMUM, "d1": 1.0, "d2": 0.0},
             x=1.25,
             c=0.0,
             expected=1.25**3 / math.expm1(1.25) - 1.0 / math.expm1(1.0),
         ),
         # c = 1/4 stretches x about 0 by the factor 4/5, so x = 2.5 gives u = 2
         FormulaTestCase.value(
-            params={"d": 1.0 - _MAXIMUM_X, "d1": 1.0, "d2": 0.0},
+            params={"d": 1.0 - _X_OF_MAXIMUM, "d1": 1.0, "d2": 0.0},
             x=2.5,
             c=0.25,
             expected=8.0 / math.expm1(2.0) - 1.0 / math.expm1(1.0),
         ),
         # right of the maximum; a negative c shifts x, so x = 7.75 gives u = 8
         FormulaTestCase.value(
-            params={"d": 4.0 - _MAXIMUM_X, "d1": 0.0, "d2": 16.0},
+            params={"d": 4.0 - _X_OF_MAXIMUM, "d1": 0.0, "d2": 16.0},
             x=7.75,
             c=-0.25,
             expected=512.0 / math.expm1(8.0) - 64.0 / math.expm1(4.0),
         ),
         # so far out on the tail that F is 0 in float64
         FormulaTestCase.value(
-            params={"d": 4.0 - _MAXIMUM_X, "d1": 0.0, "d2": 2.0**20},
+            params={"d": 4.0 - _X_OF_MAXIMUM, "d1": 0.0, "d2": 2.0**20},
             x=2.0**20,
             c=0.0,
             expected=-64.0 / math.expm1(4.0),
@@ -192,9 +194,9 @@ class PlancksLaw(Formula):
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 0.0, "d2": 1.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"d": 301.0, "d1": 0.0, "d2": 1024.0}),  # f is too small right of the root
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 1.0, "d2": 2.0}),  # the 2nd root, left of the maximum, inside
-        FormulaTestCase.invalid(params={"d": -1.0, "d1": 1.0, "d2": 4.0}),  # the 2nd root, right of it, inside
+        FormulaTestCase.invalid(params={"d": -1.0, "d1": 1.0, "d2": 4.0}),  # the 2nd root, right of the maximum, inside
         FormulaTestCase.interval_bounds(
-            params={"d": -1.0, "d1": 0.5, "d2": 0.5}, expected=(0.5 * _MAXIMUM_X, _MAXIMUM_X + 0.5)
+            params={"d": -1.0, "d1": 0.5, "d2": 0.5}, expected=(0.5 * _X_OF_MAXIMUM, _X_OF_MAXIMUM + 0.5)
         ),
     )
 
@@ -211,7 +213,7 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
             latex_symbol="d",
             meaning=(
                 r"The distance from the maximum to the root, at $\c = 0$. Above 0, the root lies right of the maximum, "
-                "on the fall. Below 0, it lies left of it, on the rise."
+                "on the fall. Below 0, the root lies left of the maximum, on the rise."
             ),
         ),
         ParamPresentation(
@@ -220,7 +222,7 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
             meaning=(
                 r"The distance from the maximum to the lower bound, as a multiple of $\tmp{m}$, the maximum's distance "
                 r"to 0. At 0, the interval starts at the maximum, and at 1, at the frequency 0, where $\fn{F}$ is 0. "
-                "Below 0, it starts right of the maximum."
+                "Below 0, the interval starts right of the maximum."
             ),
         ),
         ParamPresentation(
@@ -236,11 +238,7 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
         (r"\fn{F}(\x)", r"\frac{\x^3}{e^{\x} - 1}"),
         (r"\tmp{m}", r"2.8214\ldots"),
         (r"\tmp{r}", r"\tmp{m} + \param{d}"),
-        (
-            r"\tmp{u}",
-            r"\begin{cases} \frac{\tmp{r}}{\tmp{r} + \c} \x & \text{for}\: \c > 0 \\ \x - \c & \text{for}\: \c \le 0 "
-            r"\end{cases}",
-        ),
+        (r"\tmp{u}", position_on_half_line_latex(r"\tmp{r}")),
     )
     expression = r"\fn{F}(\tmp{u}) - \fn{F}(\tmp{r})"
     interval = r"[\tmp{m} (1 - \param{d1}), \tmp{m} + \param{d2}]"

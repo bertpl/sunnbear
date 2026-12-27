@@ -18,8 +18,8 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `HIGHEST_ABS_FUNCTION_VALUE`.
 _LOWEST_A = -170.0
 
-# f is computed with the factor ``exp(g)`` with ``g = -r``, to which the limit of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
-# applies.
+# f is computed with the factor ``exp(-r)``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is the largest ``abs(g)`` allowed
+# for a factor ``exp(g)``, so it is the highest value of ``r``.
 _HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
@@ -29,8 +29,8 @@ class MorsePotential(Formula):
     ``F`` is the energy of 2 atoms at a distance from each other, divided by the depth of the energy's minimum. ``x``
     grows linearly with that distance, and is 0 at the distance at which the energy is lowest.
 
-    Left of its minimum, -1 at 0, ``F`` is extremely steep: it grows like ``exp(-2*x)``. Right of the minimum, it rises
-    toward 0 along a flat tail, as ``-2*exp(-x)``.
+    ``F`` has its minimum, -1, at 0. Left of the minimum, ``F`` is extremely steep: it grows like ``exp(-2*x)``. Right
+    of the minimum, it rises toward 0 along a flat tail, as ``-2*exp(-x)``.
 
     - ``r`` is the root at ``c = 0``, at most 300. Below 0, the root lies on the steep side, and above 0, on the side
       with the flat tail.
@@ -129,7 +129,7 @@ class MorsePotential(Formula):
                 n_tuples=90,
                 summary=(
                     "The root lies on the steep side, and the interval ends at the minimum or shortly after it. The "
-                    "further it reaches up the steep side, the harder the test problems."
+                    "further the interval reaches up the steep side, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -202,9 +202,9 @@ class MorsePotentialPresentation(FormulaPresentation, formula=MorsePotential):
     )
     notes = (
         r"The energy of 2 atoms at the distance $R$ is usually written as $$D \left(1 - e^{-\alpha (R - "
-        r"R_0)}\right)^2 - D.$$ Here, $D$ is the depth of the energy's minimum, called the well; $\alpha$ sets the "
-        r"well's width; and $R_0$ is the equilibrium distance, at which the energy is lowest. So $\fn{F}(\x)$ is this "
-        r"energy divided by $D$, at $\x = \alpha (R - R_0)$.",
+        r"R_0)}\right)^2 - D.$$ Here, the energy's minimum is called the well: $D$ is the well's depth; $\alpha$ sets "
+        r"the well's width; and $R_0$ is the equilibrium distance, at which the energy is lowest. So $\fn{F}(\x)$ is "
+        r"this energy divided by $D$, at $\x = \alpha (R - R_0)$.",
         root_moves_by_c_note(r"\param{r}"),
         r"$\fn{F}$ has its minimum, $-1$, at 0. For $\param{r} > -\ln(2)$, the curve has a 2nd point with the root's "
         r"value, at $-\ln(2 - e^{-\param{r}})$ for $\c = 0$, on the other side of the minimum.",

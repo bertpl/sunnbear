@@ -115,17 +115,17 @@ def _rachford_rice_value_and_level(x, r, k_1, k_2):
 #  How c acts, in mpmath
 # ==================================================================================================
 # Each function returns the x and the parameters at which the formula's equation at ``c = 0`` gives ``f(x, c)``.
-def _shift_x(x, c, *params):
+def _x_and_params_at_c_0_if_c_shifts_x(x, c, *params):
     """Return the x and the parameters for a formula in which ``c`` shifts x."""
     return x - c, params
 
 
-def _scale_x(x, c, *params):
+def _x_and_params_at_c_0_if_c_scales_x(x, c, *params):
     """Return the x and the parameters for a formula in which ``c`` scales x by ``exp(c)``."""
     return x * mpmath.exp(-c), params
 
 
-def _shift_or_stretch_frequency(x, c, d, *params):
+def _x_and_params_at_c_0_if_c_shifts_or_stretches_x(x, c, d, *params):
     """Return the x and the parameters for Planck's law, in which a positive ``c`` stretches x about 0."""
     if c > 0:
         root = _planck_maximum_x() + d
@@ -134,11 +134,14 @@ def _shift_or_stretch_frequency(x, c, d, *params):
         return x - c, (d, *params)
 
 
-def _move_root_only(x, c, r, *params):
+def _x_and_params_at_c_0_if_c_only_moves_root(x, c, r, *params):
     """Return the x and the parameters for a formula in which ``c`` adds to the parameter ``r``."""
     return x, (r + c, *params)
 
 
+# ==================================================================================================
+#  Tests and their parametrization
+# ==================================================================================================
 # Each entry holds a formula's number and 2 functions. The 1st returns the value of the formula's function and the level
 # that the formula subtracts from it at ``c = 0``, for an x and the parameters. The 2nd returns the root at ``c = 0``
 # for the parameters.
@@ -157,9 +160,9 @@ _FORMULAS = [
 ]
 # In the formulas that are not listed here, ``c`` shifts x.
 _X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER = {
-    (2, 14, 5): _scale_x,
-    (2, 14, 9): _shift_or_stretch_frequency,
-    (2, 14, 11): _move_root_only,
+    (2, 14, 5): _x_and_params_at_c_0_if_c_scales_x,
+    (2, 14, 9): _x_and_params_at_c_0_if_c_shifts_or_stretches_x,
+    (2, 14, 11): _x_and_params_at_c_0_if_c_only_moves_root,
 }
 _MPMATH_DIGITS = 60
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the test evaluates the formula at 1/16 of that
@@ -216,7 +219,9 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     c = sign_of_c * _ABS_C_BY_FORMULA_NUMBER.get(formula_number, _ABS_C)
-    x_and_params_at_c_0_fun = _X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER.get(formula_number, _shift_x)
+    x_and_params_at_c_0_fun = _X_AND_PARAMS_AT_C_0_FUN_BY_FORMULA_NUMBER.get(
+        formula_number, _x_and_params_at_c_0_if_c_shifts_x
+    )
 
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):

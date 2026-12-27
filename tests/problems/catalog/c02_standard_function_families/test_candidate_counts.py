@@ -353,8 +353,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 15, 5), 150 + 82 + 150, id="rastrigin_function"),
     pytest.param((2, 15, 6), 20 + 150 + 96, id="forrester_function"),
     pytest.param((2, 15, 7), 130 + 54 + 128, id="levy_function"),
-    # the recipe of a few periods shares 2 tuples with the recipe of low levels, at n = 1, and 2 with the one of many
-    # periods, at n = 32, all at d = 1
+    # at d = 1, the recipe of a few periods shares 2 tuples with a recipe of low levels, at n = 1, and 2 tuples with the
+    # recipe of many periods, at n = 32
     pytest.param((2, 15, 8), 60 + 60 + 73 + 95 - 2 - 2, id="shubert_function"),
     pytest.param((2, 15, 9), 89 + 138 + 107 + 138, id="michalewicz_function"),
     pytest.param((2, 15, 10), 80 + 120 + 80 + 65 + 80, id="styblinski_tang_function"),

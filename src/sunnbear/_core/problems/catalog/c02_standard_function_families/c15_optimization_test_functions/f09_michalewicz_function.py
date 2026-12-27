@@ -15,16 +15,17 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
 
-# `_VALLEY_CENTER_X` is pi/sqrt(2), about 2.2214: the center of the function's first valley, where x^2/pi is pi/2.
-_VALLEY_CENTER_X = math.pi / math.sqrt(2.0)
+# `_X_OF_VALLEY_CENTER` is pi/sqrt(2), about 2.2214: the center of the function's first valley, where x^2/pi is pi/2.
+_X_OF_VALLEY_CENTER = math.pi / math.sqrt(2.0)
 
 
 class MichalewiczFunction(Formula):
     """`MichalewiczFunction` is ``F(x - c) + d`` on ``[v - d1, v + d2]``, with the Michalewicz function ``F``.
 
-    ``F(u) = -sin(u)*sin(u^2/pi)^(2*m)`` is the function in 1 dimension. The power is 1 where ``u^2/pi`` is an odd
-    multiple of ``pi/2``, and falls toward 0 on both sides of such a point, faster for a larger ``m``. So ``F`` is
-    nearly flat, except for a valley or a hill around each of these points:
+    ``F(u) = -sin(u)*sin(u^2/pi)^(2*m)`` is the function in 1 dimension.
+
+    The power is 1 where ``u^2/pi`` is an odd multiple of ``pi/2``, and falls toward 0 on both sides of such a point,
+    faster for a larger ``m``. So ``F`` is nearly flat, except for a valley or a hill around each of these points:
 
     - ``v = pi/sqrt(2)``, about 2.2214, is the center of the first valley, the only one between 0 and ``pi``. ``F(v)``
       is about -0.7957.
@@ -53,16 +54,18 @@ class MichalewiczFunction(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(x - c) + d``, with the power taken from ``cos(u^2/pi)^2`` where that square is small.
+        """Evaluate ``F(x - c) + d``, and compute the power from ``cos(u^2/pi)^2`` where that square is small.
 
-        The power multiplies the relative rounding error of its base ``sin(u^2/pi)^2`` by ``m``. Next to the center of
-        a valley, the base is close to 1, and a rounding error in it would be large beside its distance to 1. That
-        distance is ``cos(u^2/pi)^2``, which the offset of x from the center gives with full precision.
+        The power multiplies the relative rounding error of its base ``sin(u^2/pi)^2`` by ``m``.
+
+        Next to the center of a valley, the base is close to 1, and its rounding error would be large compared with the
+        distance between the base and 1. That distance is ``cos(u^2/pi)^2``, which the offset of x from the center gives
+        with full precision.
         """
-        offset_from_valley_center = offset_from_root(x, c, _VALLEY_CENTER_X)
-        u = _VALLEY_CENTER_X + offset_from_valley_center
+        offset_from_valley_center = offset_from_root(x, c, _X_OF_VALLEY_CENTER)
+        u = _X_OF_VALLEY_CENTER + offset_from_valley_center
         # v^2/pi is pi/2, so u^2/pi - pi/2 is (u - v)*(u + v)/pi, and the square of its sine is cos(u^2/pi)^2
-        squared_cosine = math.sin(offset_from_valley_center * (u + _VALLEY_CENTER_X) / math.pi) ** 2
+        squared_cosine = math.sin(offset_from_valley_center * (u + _X_OF_VALLEY_CENTER) / math.pi) ** 2
         if squared_cosine < 0.5:
             power = math.exp(m * math.log1p(-squared_cosine))
         else:
@@ -72,7 +75,7 @@ class MichalewiczFunction(Formula):
 
     def interval_bounds(self, m: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[v - d1, v + d2]``."""
-        return (_VALLEY_CENTER_X - d1, _VALLEY_CENTER_X + d2)
+        return (_X_OF_VALLEY_CENTER - d1, _X_OF_VALLEY_CENTER + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 2 on the left side of the first valley, 1 on its right side, and 1 across many valleys.
@@ -83,8 +86,10 @@ class MichalewiczFunction(Formula):
         - Right of the valley: ``m`` from 1 to 2^40, ``d`` from 2^-100 to 1/4, and ``d2`` from 0.3 to 0.9.
         - Many valleys: ``m`` from 1 to 2^14, ``d`` from 2^-20 to 1/2, and ``d2`` from 2 to 2^20.
 
+        In the first 3 recipes, the interval holds 1 root, on the side of the first valley.
+
         ``m`` goes far beyond its usual value of 10, because a narrower valley gives harder test problems. ``d`` stops
-        at 2^-100, because a level even closer to the flat part hardly makes them harder.
+        at 2^-100, because a level even closer to the flat part hardly makes the test problems harder.
         """
         return (
             ParamSubsetGrid(
@@ -143,7 +148,7 @@ class MichalewiczFunction(Formula):
 
     def is_param_tuple_valid(self, m: float, d: float, d1: float, d2: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if m >= 1.0 and m == math.floor(m) and d > 0.0 and 0.0 <= d1 <= _VALLEY_CENTER_X and d2 >= 0.0:
+        if m >= 1.0 and m == math.floor(m) and d > 0.0 and 0.0 <= d1 <= _X_OF_VALLEY_CENTER and d2 >= 0.0:
             return self._has_opposite_signs_at_bounds(m, d, d1, d2)
         else:
             return False
@@ -254,12 +259,13 @@ class MichalewiczFunctionPresentation(FormulaPresentation, formula=MichalewiczFu
         r"For a large $\param{m}$, $\fn{F}$ is so close to 0 between the valleys and hills that $f$ is exactly "
         r"$\param{d}$ there in float64.",
         r"$\fn{F}$ raises a sine to the power $2 \param{m}$, which multiplies the relative rounding error of that sine "
-        r"by $2 \param{m}$. For a large $\param{m}$, this would leave few correct digits next to the center of a "
-        r"valley, where the sine is close to 1 or -1. So the power is computed there as $$(1 - s)^{\param{m}} = "
+        r"by $2 \param{m}$. For a large $\param{m}$, this error would leave few correct digits next to the center of a "
+        r"valley, where the sine is close to 1 or -1.",
+        offset_from_root_note(r"\tmp{v}", root_name="the center of the first valley"),
+        r"Next to the center of a valley or a hill, the power is computed as $$(1 - s)^{\param{m}} = "
         r"e^{\param{m} \ln(1 - s)}$$ with $$s = \cos^2\left(\frac{(\x - \c)^2}{\pi}\right) = \sin^2\left(\frac{\Delta "
         r"(2 \tmp{v} + \Delta)}{\pi}\right).$$ Further from the center, where $s \ge \frac{1}{2}$, the power is "
         r"computed directly from the sine.",
-        offset_from_root_note(r"\tmp{v}", root_name="the center of the first valley"),
     )
     param_conditions = (
         r"$\param{m}$ is an integer of at least 1",

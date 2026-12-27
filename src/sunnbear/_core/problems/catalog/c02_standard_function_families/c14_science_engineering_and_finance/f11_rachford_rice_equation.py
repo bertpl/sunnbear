@@ -22,9 +22,9 @@ class RachfordRiceEquation(Formula):
         z*(K1 - 1)/(1 + x*(K1 - 1)) + (1 - z)*(K2 - 1)/(1 + x*(K2 - 1))
 
     - ``r`` is the root at ``c = 0``, between 0 and 1. The share ``z`` follows from it.
-    - ``K1`` is the constant of the 1st component, above 1: its share in the vapor divided by its share in the liquid.
+    - ``K1``, above 1, is the constant of the 1st component: its share in the vapor divided by its share in the liquid.
       The larger ``K1``, the closer the pole at ``-1/(K1 - 1)`` lies to the lower bound.
-    - ``K2`` is the constant of the 2nd component, between 0 and 1. The smaller ``K2``, the closer the pole at
+    - ``K2``, between 0 and 1, is the constant of the 2nd component. The smaller ``K2``, the closer the pole at
       ``1/(1 - K2)`` lies to the upper bound.
 
     Between its 2 poles, f always decreases, so it has exactly 1 root.
@@ -69,11 +69,12 @@ class RachfordRiceEquation(Formula):
 
         - Similar components: ``K1`` from 1.05 to 2, and ``K2`` from 0.5 to 0.95.
         - Unlike components: ``K1`` from 2 to 2^20, and ``K2`` from 2^-20 to 1/2.
-        - Little evaporates: ``r`` from 2^-20 to 2^-5, with ``K1`` from 2^10 to 2^40, which goes beyond real mixtures.
+        - Little evaporates: ``r`` from 2^-20 to 2^-5, with ``K1`` from 2^10 to 2^40. This goes beyond real mixtures, so
+          that the pole left of the interval can lie closer to 0 than the root.
 
         In the first 2 recipes, ``r`` goes from 0.05 to 0.95. The last recipe has no counterpart with a root close to
-        the upper bound, because that would give its mirror images: replacing ``x``, ``r``, ``K1`` and ``K2`` by
-        ``1 - x``, ``1 - r``, ``1/K2`` and ``1/K1`` negates f.
+        the upper bound, because that counterpart would give the mirror images of the last recipe's test problems:
+        replacing ``x``, ``r``, ``K1`` and ``K2`` by ``1 - x``, ``1 - r``, ``1/K2`` and ``1/K1`` negates f.
         """
         root_axis = ParamAxis("r", 0.05, 0.95, 0.05)
         return (
@@ -147,23 +148,23 @@ class RachfordRiceEquationPresentation(FormulaPresentation, formula=RachfordRice
             latex_symbol="r",
             meaning=(
                 r"The location of the root at $\c = 0$: the share of the mixture that evaporates. The share $\tmp{z}$ "
-                r"of the 1st component follows from it."
+                r"of the 1st component follows from $\param{r}$."
             ),
         ),
         ParamPresentation(
             "K1",
             latex_symbol="K_1",
             meaning=(
-                r"The constant of the 1st component, which evaporates more easily than the 2nd. The pole left of the "
-                r"interval lies at $-\frac{1}{\param{K1} - 1}$."
+                r"The 1st component's share in the vapor divided by its share in the liquid. This component evaporates "
+                r"more easily than the 2nd. The pole left of the interval lies at $-\frac{1}{\param{K1} - 1}$."
             ),
         ),
         ParamPresentation(
             "K2",
             latex_symbol="K_2",
             meaning=(
-                r"The constant of the 2nd component. The pole right of the interval lies at "
-                r"$\frac{1}{1 - \param{K2}}$."
+                r"The 2nd component's share in the vapor divided by its share in the liquid. The pole right of the "
+                r"interval lies at $\frac{1}{1 - \param{K2}}$."
             ),
         ),
     )
@@ -183,10 +184,11 @@ class RachfordRiceEquationPresentation(FormulaPresentation, formula=RachfordRice
         "falls, and has a pole on each side of the interval."
     )
     notes = (
-        r"Chemical engineers solve this equation for the share $\x$ of a mixture that evaporates. It is usually "
-        r"written as $$\sum_i \frac{z_i (K_i - 1)}{1 + \x (K_i - 1)} = 0,$$ where $z_i$ is the share of component $i$ "
-        r"in the mixture, and the constant $K_i$ is the component's share in the vapor divided by its share in the "
-        r"liquid. This mixture has 2 components, with the shares $\tmp{z}$ and $1 - \tmp{z}$.",
+        r"Chemical engineers solve this equation for the share $\x$ of a mixture that evaporates. The equation is "
+        r"usually written as $$\sum_i \frac{z_i (K_i - 1)}{1 + \x (K_i - 1)} = 0,$$ where $z_i$ is the share of "
+        r"component $i$ in the mixture, and the constant $K_i$ is the component's share in the vapor divided by its "
+        r"share in the liquid.",
+        r"The mixture of this formula has 2 components, with the shares $\tmp{z}$ and $1 - \tmp{z}$.",
         r"The root lies at $\x = \param{r} + \c$. $\c$ changes the shares of the 2 components in the mixture, so each "
         r"$\c$ gives another curve, and both poles stay where they are, outside the interval. If $\c$ shifted the "
         r"curve instead, a pole just outside the interval would move into it.",

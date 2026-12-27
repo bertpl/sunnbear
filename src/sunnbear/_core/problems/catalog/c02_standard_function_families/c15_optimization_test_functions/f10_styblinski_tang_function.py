@@ -14,8 +14,8 @@ from sunnbear._core.utils.math_functions import offset_from_root
 
 # These are the x-values of the lowest minimum and of the local maximum of ``F``, each rounded to the nearest float.
 # Both are roots of 4*x^3 - 32*x + 5.
-_LOWEST_MINIMUM_X = -2.903534027771177
-_LOCAL_MAXIMUM_X = 0.1567312567803401
+_X_OF_LOWEST_MINIMUM = -2.903534027771177
+_X_OF_LOCAL_MAXIMUM = 0.1567312567803401
 
 
 class StyblinskiTangFunction(Formula):
@@ -29,7 +29,8 @@ class StyblinskiTangFunction(Formula):
 
     The parameters set the level and the interval:
 
-    - ``n`` picks the point ``m`` from which the level is measured: ``m1`` for 1, and ``m2`` for 2.
+    - ``n`` picks the point ``m`` from which the level is measured: ``m1`` at ``n = 1``, and ``m2`` at
+      ``n = 2``.
     - ``d`` is the distance of the level above ``F(m)``. Below 0, the level lies below ``F(m)``.
     - ``b`` is the upper bound of the interval.
 
@@ -57,28 +58,30 @@ class StyblinskiTangFunction(Formula):
         ``F``. Subtracting the level from ``F(x - c)`` would cancel most digits next to a root close to ``m``.
         """
         if n == 1.0:
-            m = _LOWEST_MINIMUM_X
+            m = _X_OF_LOWEST_MINIMUM
         else:
-            m = _LOCAL_MAXIMUM_X
+            m = _X_OF_LOCAL_MAXIMUM
         v = offset_from_root(x, c, m)
         return v * v * (3.0 * m * m - 8.0 + v * (2.0 * m + 0.5 * v)) - d
 
     def interval_bounds(self, n: float, d: float, b: float) -> tuple[float, float]:
         """Return the interval ``[m1, b]``, which starts at the lowest minimum."""
-        return (_LOWEST_MINIMUM_X, b)
+        return (_X_OF_LOWEST_MINIMUM, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 1 next to the lowest minimum, 2 next to the local maximum, and 2 with levels at any height.
 
-        - Next to the lowest minimum: ``d`` from 2^-20 to 1/4 above it, and ``b`` from 2^2 to 2^25.
-        - Just above the local maximum: ``d`` from 2^-20 to 1, and ``b`` from 2^2 to 2^30.
-        - Just below the local maximum: ``d`` from -1 to -2^-20, and ``b`` from 2^2 to 2^30.
+        - Next to the lowest minimum: ``d`` from 2^-20 to 1/4 above it, with 1 root, and ``b`` from 2^2 to 2^25.
+        - Just above the local maximum: ``d`` from 2^-20 to 1, with 1 root, and ``b`` from 2^2 to 2^30.
+        - Just below the local maximum: ``d`` from -1 to -2^-20, with 3 roots, and ``b`` from 2^2 to 2^30.
         - Narrow intervals: ``d`` from 1 to 60 above the lowest minimum, and ``b`` from 3 to 10.
         - Wide intervals: ``d`` from 1 to 2^10 above the lowest minimum, and ``b`` from 2^4 to 2^30.
 
         Next to the lowest minimum, the difficulty peaks at ``b`` of about 2^22, so ``b`` stops at 2^25. In the 3
-        recipes in which ``b`` stops at 2^30, it peaks at about that value. In a wider interval, the solver's tolerance,
-        a fixed fraction of the interval's width, is no longer small beside the valleys.
+        recipes in which ``b`` stops at 2^30, the difficulty peaks at about that value.
+
+        Beyond the peak, the test problems get easier, because the solver's tolerance, a fixed fraction of the
+        interval's width, is no longer small compared with the width of the valleys.
         """
         return (
             ParamSubsetGrid(
@@ -146,14 +149,14 @@ class StyblinskiTangFunction(Formula):
 
     def is_param_tuple_valid(self, n: float, d: float, b: float) -> bool:
         """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n in (1.0, 2.0) and b > _LOWEST_MINIMUM_X:
+        if n in (1.0, 2.0) and b > _X_OF_LOWEST_MINIMUM:
             return self._has_opposite_signs_at_bounds(n, d, b)
         else:
             return False
 
     test_cases = (
-        FormulaTestCase.value(params={"n": 1.0, "d": 0.25, "b": 4.0}, x=_LOWEST_MINIMUM_X, c=0.0, expected=-0.25),
-        FormulaTestCase.value(params={"n": 2.0, "d": 0.5, "b": 4.0}, x=_LOCAL_MAXIMUM_X, c=0.0, expected=-0.5),
+        FormulaTestCase.value(params={"n": 1.0, "d": 0.25, "b": 4.0}, x=_X_OF_LOWEST_MINIMUM, c=0.0, expected=-0.25),
+        FormulaTestCase.value(params={"n": 2.0, "d": 0.5, "b": 4.0}, x=_X_OF_LOCAL_MAXIMUM, c=0.0, expected=-0.5),
         # F(4) is 10, F(1) is -5 and F(0) is 0; F(m1) is -39.16616570377142, and F(m2) is 0.19561235905535807
         FormulaTestCase.value(params={"n": 1.0, "d": 0.25, "b": 4.0}, x=4.0, c=0.0, expected=48.91616570377142),
         FormulaTestCase.value(params={"n": 1.0, "d": 0.25, "b": 4.0}, x=1.0, c=0.0, expected=33.91616570377142),
@@ -165,7 +168,7 @@ class StyblinskiTangFunction(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.25, "b": -4.0}),  # left of m1, although f(-4) is above 0
         FormulaTestCase.invalid(params={"n": 1.0, "d": -0.25, "b": 4.0}),  # the level lies below the lowest minimum
         FormulaTestCase.invalid(params={"n": 2.0, "d": 10.0, "b": 4.0}),  # F(4) - F(m2) is 9.8
-        FormulaTestCase.interval_bounds(params={"n": 2.0, "d": 0.5, "b": 4.0}, expected=(_LOWEST_MINIMUM_X, 4.0)),
+        FormulaTestCase.interval_bounds(params={"n": 2.0, "d": 0.5, "b": 4.0}, expected=(_X_OF_LOWEST_MINIMUM, 4.0)),
     )
 
 
@@ -188,7 +191,8 @@ class StyblinskiTangFunctionPresentation(FormulaPresentation, formula=Styblinski
             "d",
             latex_symbol="d",
             meaning=(
-                r"The distance of the level above the point that $\param{n}$ picks. Below 0, the level lies below it."
+                r"The distance of the level above the point that $\param{n}$ picks. Below 0, the level lies below that "
+                "point."
             ),
         ),
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),

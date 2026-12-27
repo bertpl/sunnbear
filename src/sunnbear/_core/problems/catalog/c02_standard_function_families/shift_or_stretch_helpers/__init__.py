@@ -14,13 +14,18 @@ The package holds:
 - the presentation notes on how ``c`` moves the function, and on how the map is computed.
 """
 
-from .position_latex import HALF_LINE_POSITION_LATEX, position_in_two_ended_domain_latex
+from .position_latex import (
+    HALF_LINE_POSITION_LATEX,
+    position_in_two_ended_domain_latex,
+    position_on_half_line_latex,
+)
 from .shifted_or_stretched_position_and_offsets import shifted_or_stretched_position_and_offsets
 from .shifts_or_stretches_x_notes import shifted_or_stretched_position_and_offsets_note, shifts_or_stretches_x_note
 
 __all__ = [
     "HALF_LINE_POSITION_LATEX",
     "position_in_two_ended_domain_latex",
+    "position_on_half_line_latex",
     "shifted_or_stretched_position_and_offsets",
     "shifted_or_stretched_position_and_offsets_note",
     "shifts_or_stretches_x_note",

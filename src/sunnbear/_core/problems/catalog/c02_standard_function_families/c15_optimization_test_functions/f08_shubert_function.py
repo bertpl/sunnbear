@@ -13,19 +13,15 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import argument_minus_sine, offset_from_root
+from sunnbear._core.utils.double_double import DD_PI, DoubleDouble
+from sunnbear._core.utils.math_functions import argument_minus_sine, nearest_multiple_index_and_offset, offset_from_root
 
-# `_LOWEST_MINIMUM_X` is the x-value of the lowest minimum of ``F`` that is closest to 0, rounded to the nearest float.
-# ``F`` has the same minimum again at every multiple of 2*pi from there.
-_LOWEST_MINIMUM_X = -1.425128428319761
+# ``F`` has 1 lowest minimum in each period of 2*pi. `_X_OF_LOWEST_MINIMUM` is the x-value of the one closest to 0,
+# rounded to the nearest float.
+_X_OF_LOWEST_MINIMUM = -1.425128428319761
 
-# These 2 constants split 2*pi, so that a multiple of 2*pi is subtracted from an offset in 2 steps, which keep the
-# offset's digits:
-# - `_TWO_PI_HIGH` is 201/32, which has only 8 bits, so its product with a number of periods below 2^45 is exact;
-# - `_TWO_PI_LOW` is the rest of 2*pi, accurate to 1 unit in the last place. Its product is rounded, but is about 3000
-#   times smaller.
-_TWO_PI_HIGH = 6.28125
-_TWO_PI_LOW = 0.0019353071795864769
+# `_DD_TWO_PI` is 2*pi as a double-double, so that subtracting many periods from an offset keeps the offset's digits.
+_DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
 
 
 class ShubertFunction(Formula):
@@ -37,8 +33,9 @@ class ShubertFunction(Formula):
 
     - ``n`` is the number of whole periods in the interval, an integer of at least 0.
     - ``d`` is the distance of the level above ``y0``. Up to about ``d = 4.35``, the level only cuts the deepest valley
-      of each period. From about ``d = 10.3`` to ``d = 15.7``, it cuts all 6 valleys, and has 12 roots per period.
-    - ``d2`` is the distance that the interval reaches beyond the last whole period, above 0 and below ``2*pi``.
+      of each period. From about ``d = 10.3`` to ``d = 15.7``, it cuts all 6 valleys, and f has 12 roots per
+      period.
+    - ``d2``, above 0 and below ``2*pi``, is the interval's length beyond the last whole period.
 
     A tuple is valid only when f is positive at the upper bound, at ``c = 0``.
 
@@ -66,17 +63,16 @@ class ShubertFunction(Formula):
         The height is a sum over the 5 cosines, computed from the offset of x from a lowest minimum. At a low level,
         subtracting ``y0`` from ``F(x - c)`` would cancel most digits.
         """
-        offset = offset_from_root(x, c, _LOWEST_MINIMUM_X)
-        # F has the period 2*pi, so the offset is taken from the nearest lowest minimum. The loop below adds 5 terms
-        # that grow with the offset and whose sum is 0, so their rounding errors would grow with it as well.
-        n_periods = round(offset / (2.0 * math.pi))
-        offset = (offset - n_periods * _TWO_PI_HIGH) - n_periods * _TWO_PI_LOW
+        offset = offset_from_root(x, c, _X_OF_LOWEST_MINIMUM)
+        # F has the period 2*pi, so the offset is taken from the nearest lowest minimum. The loop below adds the 5 terms
+        # i*sin(phase)*angle, whose sum is 0 but whose rounding errors grow with the offset.
+        offset = nearest_multiple_index_and_offset(offset, _DD_TWO_PI)[1].hi
         # Between the minimum and x, the i-th cosine changes by -2*cos(phase)*sin(angle/2)^2 - sin(phase)*sin(angle).
         # Next to the minimum, the 5 terms i*sin(phase)*sin(angle) would cancel. The slope of F is 0 at the minimum, so
         # the sum of i*sin(phase)*angle is 0, and angle - sin(angle) can replace -sin(angle).
         height = 0.0
         for i in range(1, 6):
-            phase = (i + 1) * _LOWEST_MINIMUM_X + i
+            phase = (i + 1) * _X_OF_LOWEST_MINIMUM + i
             angle = (i + 1) * offset
             cosine_part = 2.0 * i * (math.cos(phase) * math.sin(0.5 * angle) ** 2)
             sine_part = i * math.sin(phase) * argument_minus_sine(angle)
@@ -85,18 +81,19 @@ class ShubertFunction(Formula):
 
     def interval_bounds(self, n: float, d: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[m, m + 2*pi*n + d2]``, which starts at a lowest minimum."""
-        return (_LOWEST_MINIMUM_X, _LOWEST_MINIMUM_X + 2.0 * math.pi * n + d2)
+        return (_X_OF_LOWEST_MINIMUM, _X_OF_LOWEST_MINIMUM + 2.0 * math.pi * n + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 2 with a level next to the lowest value, and 2 with a level at any height.
 
         ``d2`` runs from 0.25 to 6 in each of them.
 
-        - Next to the lowest value, less than 1 period: ``n = 0``, and ``d`` from 2^-20 to 1.
+        - Next to the lowest value, less than 1 period: ``n = 0``, and ``d`` from 2^-20 to 1, where the level has 1
+          root.
         - Next to the lowest value, many periods: ``n`` from 1 to 2^20, and ``d`` from 2^-20 to 1.
         - Any level, a few periods: ``n`` from 1 to 2^5, and ``d`` from 1 to 27.
         - Any level, many periods: ``n`` from 2^5 to 2^30, and ``d`` from 1 to 27. The test problems get harder up to
-          about 2^26 periods, and no harder beyond 2^30, so ``n`` stops there.
+          about 2^26 periods, and some get easier beyond 2^30, so ``n`` stops at 2^30.
         """
         low_level_axis = ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.POW2)
         any_level_axis = ParamAxis("d", 1.0, 27.0, 0.5)
@@ -119,7 +116,7 @@ class ShubertFunction(Formula):
                 n_tuples=60,
                 summary=(
                     "The interval holds from 1 to extremely many periods, and the level lies close to the function's "
-                    "lowest value, so it only cuts the bottom of each period's deepest valley."
+                    "lowest value, so the level only cuts the bottom of each period's deepest valley."
                 ),
             ),
             ParamSubsetGrid(
@@ -157,12 +154,12 @@ class ShubertFunction(Formula):
 
     test_cases = (
         FormulaTestCase.value(
-            params={"n": 0.0, "d": 2.0, "d2": 0.5}, x=_LOWEST_MINIMUM_X, c=0.0, expected=-2.0
+            params={"n": 0.0, "d": 2.0, "d2": 0.5}, x=_X_OF_LOWEST_MINIMUM, c=0.0, expected=-2.0
         ),  # the lowest minimum
         # a lowest minimum 2^20 periods further
         FormulaTestCase.value(
             params={"n": 0.0, "d": 2.0, "d2": 0.5},
-            x=_LOWEST_MINIMUM_X + 2.0**21 * math.pi,
+            x=_X_OF_LOWEST_MINIMUM + 2.0**21 * math.pi,
             c=0.0,
             expected=-2.0,
         ),
@@ -178,7 +175,7 @@ class ShubertFunction(Formula):
         # next to the lowest minimum, F - y0 is about 160.6*offset^2; mpmath computed the value
         FormulaTestCase.value(
             params={"n": 0.0, "d": 2.0**-40, "d2": 0.5},
-            x=_LOWEST_MINIMUM_X + 2.0**-20,
+            x=_X_OF_LOWEST_MINIMUM + 2.0**-20,
             c=0.0,
             expected=1.4519917633524259e-10,
             atol=0.0,
@@ -191,7 +188,7 @@ class ShubertFunction(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "d": 5.0, "d2": 1.25}),  # the upper bound in a valley below the level
         FormulaTestCase.interval_bounds(
             params={"n": 2.0, "d": 2.0, "d2": 0.5},
-            expected=(_LOWEST_MINIMUM_X, _LOWEST_MINIMUM_X + 4.0 * math.pi + 0.5),
+            expected=(_X_OF_LOWEST_MINIMUM, _X_OF_LOWEST_MINIMUM + 4.0 * math.pi + 0.5),
         ),
     )
 
@@ -209,7 +206,7 @@ class ShubertFunctionPresentation(FormulaPresentation, formula=ShubertFunction):
             latex_symbol="d",
             meaning=(
                 "The distance of the level above the function's lowest value. The function's highest value lies 27.38 "
-                "above it."
+                "above its lowest value."
             ),
         ),
         ParamPresentation(
@@ -236,12 +233,12 @@ class ShubertFunctionPresentation(FormulaPresentation, formula=ShubertFunction):
         r"$\Delta_i = (i + 1) \Delta$, where $\Delta$ is the offset from the lowest minimum. The sum is the function's "
         r"height above $\tmp{y_0}$. At a low level, subtracting $\tmp{y_0}$ from $\fn{F}(\x - \c)$ would cancel most "
         r"digits.",
-        r"The terms $i \sin(\phi_i) \Delta_i$ add up to 0, because the slope of $\fn{F}$ is 0 at $\tmp{m}$. They turn "
-        r"$-\sin(\Delta_i)$ into $\Delta_i - \sin(\Delta_i)$, which is computed without cancellation. Without them, "
-        r"the 5 sines would cancel next to the minimum.",
+        r"The terms $i \sin(\phi_i) \Delta_i$ add up to 0, because the slope of $\fn{F}$ is 0 at $\tmp{m}$, so adding "
+        r"these terms doesn't change the sum. With them, $-\sin(\Delta_i)$ becomes $\Delta_i - \sin(\Delta_i)$, which "
+        r"is computed without cancellation. Without the added terms, the 5 sines would cancel next to the minimum.",
         offset_from_root_note(r"\tmp{m}", root_name="the lowest minimum"),
-        r"The nearest multiple of $2 \pi$ is then subtracted from $\Delta$, in 2 steps that keep its digits, because "
-        r"the rounding errors of the terms $i \sin(\phi_i) \Delta_i$ grow with $\Delta$.",
+        r"The nearest multiple of $2 \pi$ is then subtracted from $\Delta$, because the rounding errors of the terms "
+        r"$i \sin(\phi_i) \Delta_i$ grow with $\Delta$. This subtraction is computed with about 32 digits.",
         r"The function is used to test minimizers. At $\c = 0$, the interval starts at a lowest minimum, so $f$ is "
         r"$-\param{d}$ at the lower bound.",
     )
