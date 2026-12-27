@@ -5,7 +5,15 @@ from fractions import Fraction
 import mpmath
 import pytest
 
-from sunnbear._core.utils.double_double import DoubleDouble, dd_exp, dd_log, dd_sin_pi, dd_sqrt
+from sunnbear._core.utils.double_double import (
+    DoubleDouble,
+    dd_exp,
+    dd_log,
+    dd_power,
+    dd_sin_pi,
+    dd_sqrt,
+    dd_times_exp,
+)
 
 from .helpers import MPMATH_DIGITS, error_in_106_bit_ulps, random_double_double, to_mpmath
 
@@ -29,27 +37,55 @@ def _random_positive_double_double(
         return x
 
 
-# Each entry draws random arguments from 1 range of a function, where the function keeps a relative error of a few times
-# 2^-106; the ranges stay above about 2^-969, where values lose digits in their lo parts.
+def _random_base_and_exponent(rng: random.Random, *, lowest_log: float, highest_log: float) -> list[DoubleDouble]:
+    """Return a random base above 0, and an exponent for which ``exponent*ln(base)`` lies in the given range."""
+    base = _random_positive_double_double(rng, smallest_exponent=-900, largest_exponent=900)
+    exponent = rng.uniform(lowest_log, highest_log) / math.log(base.hi)
+    return [base, DoubleDouble.from_fraction(Fraction(exponent) * (1 + Fraction(rng.uniform(-1.0, 1.0)) * 2**-53))]
+
+
+def _random_factor_and_exponent(rng: random.Random) -> list[DoubleDouble]:
+    """Return a random factor and an exponent from -1340 to 1340, for which ``factor*e^exponent`` does not overflow."""
+    log_of_factor, log_of_product = rng.uniform(-665.0, 675.0), rng.uniform(-665.0, 675.0)
+    factor = Fraction(rng.choice([-1.0, 1.0]) * math.exp(log_of_factor))
+    exponent = Fraction(log_of_product - log_of_factor)
+    return [
+        DoubleDouble.from_fraction(value * (1 + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -53))
+        for value in (factor, exponent)
+    ]
+
+
+def _mpmath_times_exp(factor: mpmath.mpf, exponent: mpmath.mpf) -> mpmath.mpf:
+    """Return ``factor*e^exponent`` as mpmath computes it."""
+    return factor * mpmath.exp(exponent)
+
+
+# Each entry draws the random arguments of 1 call from 1 range of a function, where the function keeps its documented
+# relative error; the ranges stay above about 2^-969, where values lose digits in their lo parts.
 _RANDOM_ARGUMENT_DRAWS = {
-    "sqrt over the whole range": lambda rng: _random_positive_double_double(
-        rng, smallest_exponent=-960, largest_exponent=1000
-    ),
-    "exp over its normal range": lambda rng: DoubleDouble.from_fraction(
-        Fraction(rng.uniform(-670.0, 709.78)) + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -60
-    ),
-    "exp next to 0": lambda rng: random_double_double(rng, smallest_exponent=-60, largest_exponent=-1),
-    "log over the whole range": lambda rng: _random_positive_double_double(
-        rng, smallest_exponent=-1000, largest_exponent=1000
-    ),
-    "log next to 1": lambda rng: _random_double_double_near(rng, Fraction(1), closest_distance_bits=100),
-    "sin_pi up to 2^40": lambda rng: random_double_double(rng, smallest_exponent=-20, largest_exponent=40),
-    "sin_pi next to integers": lambda rng: _random_double_double_near(
-        rng, Fraction(rng.randint(-1000, 1000)), closest_distance_bits=60
-    ),
-    "sin_pi next to half-integers": lambda rng: _random_double_double_near(
-        rng, Fraction(1, 2) + rng.randint(-1000, 1000), closest_distance_bits=60
-    ),
+    "sqrt over the whole range": lambda rng: [
+        _random_positive_double_double(rng, smallest_exponent=-960, largest_exponent=1000)
+    ],
+    "exp over its normal range": lambda rng: [
+        DoubleDouble.from_fraction(
+            Fraction(rng.uniform(-670.0, 709.78)) + Fraction(rng.uniform(-1.0, 1.0)) * Fraction(2) ** -60
+        )
+    ],
+    "exp next to 0": lambda rng: [random_double_double(rng, smallest_exponent=-60, largest_exponent=-1)],
+    "log over the whole range": lambda rng: [
+        _random_positive_double_double(rng, smallest_exponent=-1000, largest_exponent=1000)
+    ],
+    "log next to 1": lambda rng: [_random_double_double_near(rng, Fraction(1), closest_distance_bits=100)],
+    "power with a result from 1/e to e": lambda rng: _random_base_and_exponent(rng, lowest_log=-1.0, highest_log=1.0),
+    "power over its normal range": lambda rng: _random_base_and_exponent(rng, lowest_log=-670.0, highest_log=709.0),
+    "times_exp over its normal range": _random_factor_and_exponent,
+    "sin_pi up to 2^40": lambda rng: [random_double_double(rng, smallest_exponent=-20, largest_exponent=40)],
+    "sin_pi next to integers": lambda rng: [
+        _random_double_double_near(rng, Fraction(rng.randint(-1000, 1000)), closest_distance_bits=60)
+    ],
+    "sin_pi next to half-integers": lambda rng: [
+        _random_double_double_near(rng, Fraction(1, 2) + rng.randint(-1000, 1000), closest_distance_bits=60)
+    ],
 }
 
 
@@ -61,6 +97,9 @@ _RANDOM_ARGUMENT_DRAWS = {
         (dd_exp, mpmath.exp, "exp next to 0", 3.0),
         (dd_log, mpmath.log, "log over the whole range", 4.0),
         (dd_log, mpmath.log, "log next to 1", 6.0),
+        (dd_power, mpmath.power, "power with a result from 1/e to e", 6.0),
+        (dd_power, mpmath.power, "power over its normal range", 6.0 * 709.0),
+        (dd_times_exp, _mpmath_times_exp, "times_exp over its normal range", 6.0),
         (dd_sin_pi, mpmath.sinpi, "sin_pi up to 2^40", 5.0),
         (dd_sin_pi, mpmath.sinpi, "sin_pi next to integers", 5.0),
         (dd_sin_pi, mpmath.sinpi, "sin_pi next to half-integers", 5.0),
@@ -71,12 +110,12 @@ def test_function_agrees_with_mpmath(function, mpmath_function, draw_name, large
     rng = random.Random(draw_name)
     for _ in range(_N_RANDOM_ARGUMENTS):
         # --- arrange ------------------
-        x = _RANDOM_ARGUMENT_DRAWS[draw_name](rng)
+        arguments = _RANDOM_ARGUMENT_DRAWS[draw_name](rng)
         with mpmath.workdps(MPMATH_DIGITS):
-            exact = mpmath_function(to_mpmath(x))
+            exact = mpmath_function(*[to_mpmath(x) for x in arguments])
 
         # --- act ----------------------
-        result = function(x)
+        result = function(*arguments)
 
         # --- assert -------------------
         assert error_in_106_bit_ulps(result, exact) <= largest_106_bit_ulps
@@ -183,3 +222,31 @@ def test_function_at_the_edges_of_its_domain(function, x, expected):
         assert math.isnan(result.lo)
     else:
         assert result == DoubleDouble(expected, 0.0)
+
+
+@pytest.mark.parametrize(
+    "function, base_or_factor, exponent, expected",
+    [
+        (dd_power, 7.0, 0.0, 1.0),
+        (dd_power, 1.0, 1e300, 1.0),
+        (dd_power, 2.0, 1023.0, 2.0**1023),
+        (dd_power, 2.0, 1025.0, math.inf),
+        (dd_power, 2.0, -1080.0, 0.0),
+        (dd_times_exp, 0.0, 1419.0, 0.0),
+        (dd_times_exp, 7.0, 0.0, 7.0),
+        (dd_times_exp, 1e-305, 1410.0, 2.265789101951438e307),
+        (dd_times_exp, 1e300, -1400.0, 9.72132215475666e-309),
+        (dd_times_exp, 1.0, 710.0, math.inf),
+        (dd_times_exp, 1e300, -1500.0, 0.0),
+    ],
+)
+def test_power_and_times_exp_at_special_values(function, base_or_factor, exponent, expected):
+    """Each function returns its exact limits, and a result that is not finite where the exact one overflows."""
+    # --- act --------------------------
+    result = function(DoubleDouble(base_or_factor, 0.0), DoubleDouble(exponent, 0.0)).hi
+
+    # --- assert -----------------------
+    if math.isinf(expected):
+        assert not math.isfinite(result)
+    else:
+        assert result == pytest.approx(expected, rel=2.0**-51, abs=0.0)

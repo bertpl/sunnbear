@@ -26,7 +26,7 @@ give its operations the `fastmath` setting of the caller.
 from .arithmetic import dd_add, dd_add_float, dd_div, dd_div_float, dd_mul, dd_mul_float, dd_sub, dd_sub_float
 from .complex_double_double import ComplexDoubleDouble, cdd_mul, cdd_reciprocal
 from .double_double import DD_PI, DoubleDouble
-from .elementary_functions import dd_exp, dd_log, dd_sin_pi, dd_sqrt
+from .elementary_functions import dd_exp, dd_log, dd_power, dd_sin_pi, dd_sqrt, dd_times_exp
 from .error_free_transformations import fast_two_sum, two_product, two_sum
 from .power_series import PowerSeries, evaluate_power_series
 
@@ -45,10 +45,12 @@ __all__ = [
     "dd_log",
     "dd_mul",
     "dd_mul_float",
+    "dd_power",
     "dd_sin_pi",
     "dd_sqrt",
     "dd_sub",
     "dd_sub_float",
+    "dd_times_exp",
     "evaluate_power_series",
     "fast_two_sum",
     "two_product",

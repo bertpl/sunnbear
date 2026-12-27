@@ -8,6 +8,8 @@
   ``r + offset`` without rounding the sum to a float64, and the difference of 2 of its values; for the 2nd kind, also
   its zeros;
 - `clausen_function`: the Clausen function of real order;
+- `confluent_hypergeometric`: functions of a double-double that return a double-double, with the prefix ``dd_``:
+  Kummer's function ``M``, Tricomi's function ``U``, and the Whittaker functions of the 1st and 2nd kind;
 - `daubechies_d4`: the Daubechies D4 scaling function and the Daubechies D4 wavelet;
 - `dirichlet_and_fejer_kernels`: the Dirichlet kernel ``sin(n*x/2)/(n*sin(x/2))`` of an odd ``n``, and the square of
   that quotient, the Fejér kernel, for every ``n``, each minus a level;
@@ -38,6 +40,8 @@
 - `lanczos_kernel`: the Lanczos kernel ``sinc(x)*sinc(x/n)``;
 - `modified_bessel_real_order`: the modified Bessel functions of the 1st and 2nd kind of real order, and the difference
   of 2 values of each;
+- `parabolic_cylinder_functions`: the parabolic cylinder functions ``D`` and ``V``, as functions of a double-double that
+  return a double-double, with the prefix ``dd_``;
 - `polylogarithm`: the polylogarithm of real order, for ``x <= 1``;
 - `sinc`: the normalized sinc function, and the difference of 2 of its values;
 - `sine_and_cosine_integrals`: the sine integral minus its limit pi/2, and the cosine integral;
@@ -76,6 +80,7 @@ from .airy_functions import (
 from .bessel import bessel_i0_scaled, bessel_j0, bessel_j1, bessel_y0, bessel_y1
 from .bessel_real_order import bessel_jv, bessel_jv_difference, bessel_jv_of_sum, bessel_yv, bessel_yv_zero
 from .clausen_function import clausen_function
+from .confluent_hypergeometric import dd_kummer_m, dd_tricomi_u, dd_whittaker_m, dd_whittaker_w
 from .daubechies_d4 import daubechies_d4_scaling_function, daubechies_d4_wavelet
 from .dirichlet_and_fejer_kernels import dirichlet_kernel_minus_level, fejer_kernel_minus_level
 from .dirichlet_eta import dirichlet_eta_difference
@@ -123,6 +128,7 @@ from .lambert_w import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
 from .lanczos_kernel import dd_lanczos_kernel
 from .modified_bessel_real_order import bessel_iv, bessel_iv_difference, bessel_kv, bessel_kv_difference
 from .nearest_multiple import nearest_multiple_index_and_offset
+from .parabolic_cylinder_functions import dd_parabolic_cylinder_d, dd_parabolic_cylinder_v
 from .polylogarithm import polylogarithm
 from .sinc import sinc, sinc_difference
 from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
@@ -169,10 +175,16 @@ __all__ = [
     "dd_barnes_g_function",
     "dd_digamma",
     "dd_hadamards_gamma_function",
+    "dd_kummer_m",
     "dd_lanczos_kernel",
     "dd_log_abs_gamma",
+    "dd_parabolic_cylinder_d",
+    "dd_parabolic_cylinder_v",
     "dd_polygamma",
     "dd_reciprocal_gamma",
+    "dd_tricomi_u",
+    "dd_whittaker_m",
+    "dd_whittaker_w",
     "dirichlet_eta_difference",
     "dirichlet_kernel_minus_level",
     "erf_difference",

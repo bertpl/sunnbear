@@ -1,7 +1,7 @@
-"""This module holds the square root, the exponential, the natural logarithm and ``sin(pi*x)`` of a double-double.
+"""This module holds the elementary functions of double-doubles: square root, exponential, logarithm, power and sine.
 
-Each function takes a normalized double-double and returns one, with a relative error of a few times 2^-106 over its
-whole domain.
+Each function takes normalized double-doubles and returns one, with a relative error of a few times 2^-106 over its
+whole domain, except where its docstring says otherwise.
 
 Where a value comes close to the subnormal range, below about 2^-969, its ``lo`` part loses digits.
 
@@ -142,6 +142,29 @@ def dd_log(x: DoubleDouble) -> DoubleDouble:
         return DoubleDouble(math.inf, 0.0)
     else:
         return DoubleDouble(math.nan, math.nan)
+
+
+@numba.njit
+def dd_power(base: DoubleDouble, exponent: DoubleDouble) -> DoubleDouble:
+    """Return ``base^exponent`` for a finite `base` above 0, as ``exp(exponent*ln(base))``.
+
+    The absolute error of ``exponent*ln(base)`` is the relative error of the result, which therefore grows with
+    ``L = |exponent*ln(base)|``: for ``L`` above 1, it is up to about ``6*L`` times 2^-106, which is 2^-94 where the
+    result comes close to the largest float64.
+    """
+    return dd_exp(dd_mul(exponent, dd_log(base)))
+
+
+@numba.njit
+def dd_times_exp(factor: DoubleDouble, exponent: DoubleDouble) -> DoubleDouble:
+    """Return ``factor*e^exponent``, also where ``e^exponent`` alone overflows or underflows but the product does not.
+
+    The function multiplies twice by the exponential of half the exponent, so `exponent` can be any value up to 1419.
+    The result is infinite or NaN where the product overflows. For an `exponent` below about -1343, that exponential is
+    below 2^-969, so the result loses digits in its ``lo`` part, whatever its size.
+    """
+    exp_of_half_exponent = dd_exp(DoubleDouble(0.5 * exponent.hi, 0.5 * exponent.lo))
+    return dd_mul(dd_mul(factor, exp_of_half_exponent), exp_of_half_exponent)
 
 
 @numba.njit
