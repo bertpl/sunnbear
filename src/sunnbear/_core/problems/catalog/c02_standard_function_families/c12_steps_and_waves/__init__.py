@@ -37,9 +37,9 @@ from . import (
     f05_triangle_wave,
     f06_rectified_sine_wave,
     f07_fourier_partial_sum_of_the_square_wave,
-    f08_butterworth_filter_gain,
-    f09_chebyshev_filter_gain,
-    f10_smoothstep,
+    f09_butterworth_filter_gain,
+    f10_chebyshev_filter_gain,
+    f11_smoothstep,
 )
 
 

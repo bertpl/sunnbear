@@ -1,4 +1,4 @@
-"""This formula is the incomplete elliptic integral of the 1st kind minus its value at the root."""
+"""This formula is the incomplete elliptic integral of the 2nd kind minus its value at the root."""
 
 import math
 
@@ -13,52 +13,51 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    incomplete_elliptic_integral_first_kind_difference,
+    incomplete_elliptic_integral_second_kind_difference,
     offset_from_root,
 )
 
 
-class IncompleteEllipticIntegralOfTheFirstKind(Formula):
-    """`IncompleteEllipticIntegralOfTheFirstKind` is ``F(x - c) - F(r)`` on the interval ``[r - d1, r + d2]``.
+class IncompleteEllipticIntegralOfTheSecondKind(Formula):
+    """`IncompleteEllipticIntegralOfTheSecondKind` is ``E(x - c) - E(r)`` on the interval ``[r - d1, r + d2]``.
 
-    ``F(x)`` is the integral of ``1/sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter
-    ``m = 1 - m1``.
+    ``E(x)`` is the integral of ``sqrt(1 - m*sin(t)^2)`` over ``t`` from 0 to ``x``, with the parameter ``m = 1 - m1``.
 
-    ``F`` always rises, by the same amount over each period ``pi`` of its integrand. For ``m1`` close to 0, ``F`` is a
-    staircase: it has a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest
-    halfway between 2 steps, where its slope is 1.
+    ``E`` always rises, by the same amount over each period ``pi`` of its integrand. ``E`` has a flat point at each odd
+    multiple of ``pi/2``, where its slope is ``sqrt(m1)``, and is steepest halfway between 2 flat points, where its
+    slope is 1.
 
     - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
       closer to 1 than about 1e-16.
-    - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
-      ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + offset) - F(r)`` stays the same
+    - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 flat points, and ``n = 1``
+      picks ``pi/2``, which is a flat point. These 2 points are enough, because ``E(r + offset) - E(r)`` stays the same
       when ``r`` moves by ``pi``.
     - ``d`` is the root's offset from that point, at ``c = 0``: ``r = n*pi/2 + d``.
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
-    Every interval holds 1 root, because ``F`` always rises.
+    Every interval holds 1 root, because ``E`` always rises.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
-    The formula computes ``F(r + offset) - F(r)`` with `incomplete_elliptic_integral_first_kind_difference`, where
-    ``offset = x - c - r``. The addition theorem of ``F`` gives that difference as 1 value of ``F``, so that nothing
-    cancels next to the root.
+    The formula computes ``E(r + offset) - E(r)`` with `incomplete_elliptic_integral_second_kind_difference`, where
+    ``offset = x - c - r``. Next to the root, that function sums the Taylor series of ``E`` about ``r``, so that the
+    difference does not cancel.
 
     References:
-        - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.4 for the definition, where the
+        - NIST Digital Library of Mathematical Functions, §19.2(ii), equation 19.2.5 for the definition, where the
           modulus ``k`` is ``sqrt(m)``. https://dlmf.nist.gov/19.2
     """
 
-    number = (2, 7, 7, 1)
-    name = "Incomplete elliptic integral of the 1st kind"
-    stable_id = "mpotkq7h"
+    number = (2, 7, 9, 2)
+    name = "Incomplete elliptic integral of the 2nd kind"
+    stable_id = "vwz9ps9w"
     param_names = ("m1", "n", "d", "d1", "d2")
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
-        """Evaluate ``F(r + offset) - F(r)`` at ``r = n*pi/2 + d`` and ``offset = x - c - r``."""
+        """Evaluate ``E(r + offset) - E(r)`` at ``r = n*pi/2 + d`` and ``offset = x - c - r``."""
         r = 0.5 * math.pi * n + d
-        return incomplete_elliptic_integral_first_kind_difference(offset_from_root(x, c, r), r, m1)
+        return incomplete_elliptic_integral_second_kind_difference(offset_from_root(x, c, r), r, m1)
 
     def interval_bounds(self, m1: float, n: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[r - d1, r + d2]``, with ``r = n*pi/2 + d``."""
@@ -66,12 +65,13 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: on a steep step, halfway between 2 steps, and next to a steep step.
+        """Return 3 recipes: on a flat point, halfway between 2 flat points, and next to a flat point.
 
-        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The step
-          gets steeper, and the test problems harder, as ``m1`` falls.
-        - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
-        - Next to a step: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
+        - On a flat point: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The
+          function gets flatter there, and the test problems harder, as ``m1`` falls.
+        - Halfway between 2 flat points: ``n = 0`` and ``d = 0``, with the same values of ``m1``, and few test problems,
+          because all of them are easy.
+        - Next to a flat point: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
 
         In each recipe, both bounds lie at a distance of 1/8 to 8 from the root, so that the interval ranges from part
         of a period to 5 periods.
@@ -85,10 +85,10 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -3.0, 3.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=188,
                 summary=(
-                    "The root lies in the middle of a step. The closer m is to 1, the steeper the step, and the "
-                    "harder the test problems."
+                    "The root lies where the function is flattest. The closer m is to 1, the flatter the function is "
+                    "there, and the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -99,11 +99,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -3.0, 3.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=60,
-                summary=(
-                    "The root lies halfway between 2 steps, where the function is flattest. Test problems get harder "
-                    "the wider the interval is."
-                ),
+                n_tuples=40,
+                summary="The root lies halfway between 2 flat points, where the function is steepest.",
             ),
             ParamSubsetGrid(
                 axes=(
@@ -113,10 +110,10 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
                     ParamAxis("d1", -3.0, 3.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -3.0, 3.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=250,
+                n_tuples=138,
                 summary=(
-                    "The root lies right of a step, from next to it to the flat stretch beyond. The closer to the "
-                    "step, the harder the test problems."
+                    "The root lies right of a flat point, from next to it to the steep stretch beyond. The closer to "
+                    "the flat point, the harder the test problems."
                 ),
             ),
         )
@@ -133,20 +130,20 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
         FormulaTestCase.value(
             params={"m1": 0.25, "n": 0.0, "d": 0.5, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.5, expected=0.0
         ),
-        # F(1)
+        # E(1)
         FormulaTestCase.value(
-            params={"m1": 0.25, "n": 0.0, "d": 0.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=1.1424687973492962
+            params={"m1": 0.25, "n": 0.0, "d": 0.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=0.886625123536707
         ),
-        # F(3.5) - F(0.5), across a steep step
+        # E(3.5) - E(0.5), across a flat point
         FormulaTestCase.value(
-            params={"m1": 0.25, "n": 0.0, "d": 0.5, "d1": 1.0, "d2": 4.0}, x=3.5, c=0.0, expected=4.1611262112976375
+            params={"m1": 0.25, "n": 0.0, "d": 0.5, "d1": 1.0, "d2": 4.0}, x=3.5, c=0.0, expected=2.290108239374679
         ),
-        # F(pi/2 - 0.875) - F(pi/2 + 0.125)
+        # E(pi/2 - 0.875) - E(pi/2 + 0.125)
         FormulaTestCase.value(
             params={"m1": 0.0625, "n": 1.0, "d": 0.125, "d1": 1.0, "d2": 4.0},
             x=0.5 * math.pi - 0.875,
             c=0.0,
-            expected=-2.5287037721133316,
+            expected=-0.4600405186060592,
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"m1": 0.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
@@ -164,17 +161,17 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
 # ==================================================================================================
 #  Presentation
 # ==================================================================================================
-class IncompleteEllipticIntegralOfTheFirstKindPresentation(
-    FormulaPresentation, formula=IncompleteEllipticIntegralOfTheFirstKind
+class IncompleteEllipticIntegralOfTheSecondKindPresentation(
+    FormulaPresentation, formula=IncompleteEllipticIntegralOfTheSecondKind
 ):
-    """This class declares what a reader sees of `IncompleteEllipticIntegralOfTheFirstKind`."""
+    """This class declares what a reader sees of `IncompleteEllipticIntegralOfTheSecondKind`."""
 
     param_presentations = (
         ParamPresentation(
             "m1",
             latex_symbol="m_1",
             meaning="The complementary parameter $1 - m$, where $m$ is the usual parameter of the integral. "
-            "The closer $1 - m$ is to 0, the steeper the steps.",
+            "The closer $1 - m$ is to 0, the flatter the flat points.",
         ),
         ParamPresentation(
             "n",
@@ -191,26 +188,26 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         ParamPresentation("d2", latex_symbol="d_2", meaning="The distance from the root to the upper bound."),
     )
     definitions = (
-        (r"\fn{F}(\x)", r"\int_0^{\x} \frac{1}{\sqrt{\cos^2(t) + \param{m1} \sin^2(t)}} \, dt"),
+        (r"\fn{E}(\x)", r"\int_0^{\x} \sqrt{\cos^2(t) + \param{m1} \sin^2(t)} \, dt"),
         (r"\tmp{r}", r"\frac{\param{n} \pi}{2} + \param{d}"),
     )
-    expression = r"\fn{F}(\x - \c) - \fn{F}(\tmp{r})"
+    expression = r"\fn{E}(\x - \c) - \fn{E}(\tmp{r})"
     interval = (
         r"\left[\frac{\param{n} \pi}{2} + \param{d} - \param{d1}, "
         r"\frac{\param{n} \pi}{2} + \param{d} + \param{d2}\right]"
     )
     summary = (
-        "The incomplete elliptic integral of the 1st kind minus a level, with 1 root: on a steep step of the "
-        "staircase that this function forms, next to a step, or halfway between 2 steps."
+        "The incomplete elliptic integral of the 2nd kind minus a level, with 1 root: at a point where this "
+        "function is nearly flat, next to such a point, or halfway between 2 of them."
     )
     notes = (
-        r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, whose "
-        r"integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd multiple "
-        r"of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
+        r"$\fn{E}$ is the incomplete elliptic integral of the 2nd kind with the parameter $m = 1 - \param{m1}$, whose "
+        r"integrand is usually written as $\sqrt{1 - m \sin^2(t)}$. $\fn{E}$ has a flat point at each odd multiple of "
+        r"$\frac{\pi}{2}$, where its slope is $\sqrt{\param{m1}}$.",
         root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
-        r"The addition theorem of $\fn{F}$ gives the difference of the 2 values of $\fn{F}$ as 1 value of $\fn{F}$. "
-        r"The formula computes that value, so that $f$ keeps full precision next to the root.",
+        r"Next to the root, the formula sums the Taylor series of $\fn{E}$ about $\tmp{r}$ without its constant term "
+        r"$\fn{E}(\tmp{r})$, so that it keeps full precision there.",
     )
     param_conditions = (
         r"$0 < \param{m1} < 1$",

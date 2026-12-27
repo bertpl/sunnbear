@@ -43,7 +43,7 @@ class JacobiThetaFunction(Formula):
         - NIST Digital Library of Mathematical Functions, §20.2. https://dlmf.nist.gov/20.2
     """
 
-    number = (2, 7, 8, 1)
+    number = (2, 7, 10, 1)
     name = "Jacobi theta function"
     stable_id = "ljkw7174"
     param_names = ("q", "n", "d1", "d2")

@@ -55,7 +55,7 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
           modulus ``k`` is ``sqrt(m)``. https://dlmf.nist.gov/19.2
     """
 
-    number = (2, 7, 7, 4)
+    number = (2, 7, 9, 4)
     name = "Complete elliptic integral of the 2nd kind"
     stable_id = "q8zpco6l"
     param_names = ("d", "a")

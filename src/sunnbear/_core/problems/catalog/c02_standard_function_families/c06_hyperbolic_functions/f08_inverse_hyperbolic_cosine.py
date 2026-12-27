@@ -31,7 +31,7 @@ class InverseHyperbolicCosine(Formula):
         - NIST Digital Library of Mathematical Functions, §4.37, for the definition. https://dlmf.nist.gov/4.37
     """
 
-    number = (2, 6, 6)
+    number = (2, 6, 8)
     name = "Inverse hyperbolic cosine"
     stable_id = "hzysu2h8"
     param_names = ("b",)

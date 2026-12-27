@@ -12,7 +12,7 @@ from . import f01_riemann_zeta_function, f02_polylogarithm, f03_clausen_function
 class ZetaAndRelatedFunctions(FormulaCategory):
     """`ZetaAndRelatedFunctions` is the category of the Riemann zeta function and functions related to it."""
 
-    number = (2, 7, 10)
+    number = (2, 7, 13)
     name = "Zeta and related functions"
     description = (
         r"On the real line, the Riemann zeta function $\zeta$ falls from infinity at its pole $\x = 1$ toward its "

@@ -70,7 +70,7 @@ def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_
 @pytest.mark.parametrize(
     "formula_number, last_valid_params, first_invalid_params",
     [
-        pytest.param((2, 7, 10, 1), (-152.0, 1.5, 1.5), (-154.0, 1.5, 1.5), id="riemann_zeta_function"),
+        pytest.param((2, 7, 13, 1), (-152.0, 1.5, 1.5), (-154.0, 1.5, 1.5), id="riemann_zeta_function"),
         pytest.param((3, 1, 4, 2), (100.0, 376.0), (100.0, 377.0), id="sawtooth_power"),
     ],
 )

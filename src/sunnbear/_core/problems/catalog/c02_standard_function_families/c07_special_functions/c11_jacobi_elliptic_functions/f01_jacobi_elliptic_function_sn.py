@@ -42,7 +42,7 @@ class JacobiEllipticFunctionSn(Formula):
           where the modulus ``k`` is ``sqrt(m)``. https://dlmf.nist.gov/22
     """
 
-    number = (2, 7, 9, 1)
+    number = (2, 7, 11, 1)
     name = "Jacobi elliptic function sn"
     stable_id = "u6ztjppw"
     param_names = ("m1", "n", "d1", "d2")

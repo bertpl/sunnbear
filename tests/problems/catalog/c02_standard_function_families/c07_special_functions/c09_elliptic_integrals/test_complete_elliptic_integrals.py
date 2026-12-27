@@ -11,8 +11,8 @@ from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_
 
 # Each entry holds the number of a formula ``F(y) - F(1 - d)``, and ``F`` as computed with mpmath.
 _FORMULAS = [
-    pytest.param((2, 7, 7, 3), mpmath.ellipk, id="1st-kind"),
-    pytest.param((2, 7, 7, 4), mpmath.ellipe, id="2nd-kind"),
+    pytest.param((2, 7, 9, 3), mpmath.ellipk, id="1st-kind"),
+    pytest.param((2, 7, 9, 4), mpmath.ellipe, id="2nd-kind"),
 ]
 # Each entry is a value of c as a fraction of d, the distance from the root to 1: c is 0, shifts x, or stretches it.
 _FRACTIONS_OF_D = [0.0, 0.25, -0.25]

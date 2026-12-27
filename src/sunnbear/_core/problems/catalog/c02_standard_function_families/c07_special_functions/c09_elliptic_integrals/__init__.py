@@ -13,7 +13,7 @@ from . import (
 class EllipticIntegrals(FormulaCategory):
     """`EllipticIntegrals` is the category of the elliptic integrals."""
 
-    number = (2, 7, 7)
+    number = (2, 7, 9)
     name = "Elliptic integrals"
     description = (
         r"The incomplete and the complete elliptic integrals of the 1st and the 2nd kind. As their parameter $m$ "
