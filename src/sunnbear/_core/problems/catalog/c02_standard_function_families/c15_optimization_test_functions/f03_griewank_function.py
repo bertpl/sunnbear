@@ -118,21 +118,21 @@ class GriewankFunctionPresentation(FormulaPresentation, formula=GriewankFunction
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
     definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = r"\frac{\tmp{u}^2}{4000} + 2 \sin^2\left(\frac{\tmp{u}}{2}\right) - \param{d}"
+    expression = r"\frac{\tmp{u}^2}{4000} - \cos(\tmp{u}) + 1 - \param{d}"
     interval = r"[0, \param{b}]"
     summary = (
         "The Griewank function minus a level: regular waves on a parabola so wide that many waves can cross the same "
         "level before the parabola itself rises above that level."
     )
     notes = (
-        r"The expression equals the function as it is usually written, minus the level: "
-        r"$$\frac{\tmp{u}^2}{4000} - \cos(\tmp{u}) + 1 - \param{d}.$$ Next to its minimum, that form subtracts values "
-        r"of about the same size, so at a low level it can be exactly 0 at several values of $\x$ around the root.",
-        r"The expression is a sum of 2 terms that are never negative, minus $\param{d}$, so it keeps full precision at "
-        "a low level.",
-        "The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
-        "sign change.",
-        "The function is the same on both sides of its minimum, so the interval covers only 1 side.",
+        r"Next to the minimum, the expression subtracts values of about the same size, so at a low level it can be "
+        r"exactly 0 at several values of $\x$ around the root. So $f$ is computed as $$\frac{\tmp{u}^2}{4000} + 2 "
+        r"\sin^2\left(\frac{\tmp{u}}{2}\right) - \param{d}.$$",
+        r"The computed form is a sum of 2 terms that are never negative, minus $\param{d}$, so $f$ keeps full "
+        r"precision at a low level.",
+        r"The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
+        r"sign change.",
+        r"The function is the same on both sides of its minimum, so the interval covers only 1 side.",
     )
     param_conditions = (
         r"$\param{d} > 0$",

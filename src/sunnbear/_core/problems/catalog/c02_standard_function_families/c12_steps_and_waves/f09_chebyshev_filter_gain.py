@@ -151,28 +151,18 @@ class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilt
         ParamPresentation("n", latex_symbol="n", meaning="The order of the filter."),
         ParamPresentation("d", latex_symbol="d", meaning="The level, between the gain's maximum 1 and its tail at 0."),
     )
-    definitions = ((r"\tmp{u}", r"|\x - \c|"),)
-    expression = (
-        r"\begin{cases} "
-        r"\frac{1}{\sqrt{1 + \cos(\param{n} \arccos(\tmp{u}))^2}} - \param{d} & \text{if } \tmp{u} \le 1 \\ "
-        r"\frac{2 e^{-\param{n} \operatorname{arcosh}(\tmp{u})}}"
-        r"{\sqrt{1 + 6 e^{-2 \param{n} \operatorname{arcosh}(\tmp{u})} "
-        r"+ e^{-4 \param{n} \operatorname{arcosh}(\tmp{u})}}}"
-        r" - \param{d} & \text{otherwise} "
-        r"\end{cases}"
-    )
+    expression = r"\frac{1}{\sqrt{1 + T_{\param{n}}(\x - \c)^2}} - \param{d}"
     interval = "[0, 2]"
     summary = (
         "The gain of the Chebyshev filter, which ripples with equal heights and then falls in a steep step; the "
         "root lies in the step or its tail, or, at a level within the ripples, many roots lie among the ripples."
     )
     notes = (
-        (
-            r"Both cases equal $$\frac{1}{\sqrt{1 + T_{\param{n}}(\tmp{u})^2}} - \param{d},$$ with the Chebyshev "
-            r"polynomial of the 1st kind $T_{\param{n}}$, which is "
-            r"$\cosh(\param{n} \operatorname{arcosh}(\tmp{u}))$ for $\tmp{u} > 1$; the second case keeps every "
-            r"exponential at or below 1, so that no value overflows at a high order."
-        ),
+        r"$T_{\param{n}}$ is the Chebyshev polynomial of the 1st kind. With $u = |\x - \c|$, $T_{\param{n}}(\x - "
+        r"\c)^2$ is computed as $\cos(\param{n} \arccos(u))^2$ for $u \le 1$.",
+        r"For $u > 1$, where $|T_{\param{n}}(\x - \c)| = \cosh(\param{n} \operatorname{arcosh}(u))$, $f$ is computed "
+        r"as $$\frac{2 v}{\sqrt{1 + 6 v^2 + v^4}} - \param{d}, \quad v = e^{-\param{n} \operatorname{arcosh}(u)}.$$ "
+        r"Here, $v$ is at most 1, so no value overflows at a high order.",
     )
     param_conditions = (
         r"$\param{n}$ is an integer of at least 1",

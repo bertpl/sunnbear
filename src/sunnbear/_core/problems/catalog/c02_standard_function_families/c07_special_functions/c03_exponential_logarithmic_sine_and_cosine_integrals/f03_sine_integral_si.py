@@ -148,7 +148,6 @@ class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
             r"large $\x$.",
         ),
     )
-    definitions = ()
     expression = r"\operatorname{Si}(\x - \c) - \left(\frac{\pi}{2} + \param{d}\right)"
     interval = r"[0, (2 \param{n} - 1) \pi]"
     summary = (

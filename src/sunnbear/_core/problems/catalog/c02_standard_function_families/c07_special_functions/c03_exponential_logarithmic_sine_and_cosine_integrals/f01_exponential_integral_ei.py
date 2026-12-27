@@ -235,7 +235,6 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
         ParamPresentation("d1", latex_symbol="d_1", meaning=r"The distance from $\param{r}$ to the lower bound."),
         ParamPresentation("d2", latex_symbol="d_2", meaning=r"The distance from $\param{r}$ to the upper bound."),
     )
-    definitions = ()
     expression = r"\operatorname{Ei}(\x e^{-\c}) - \param{w} \cdot \operatorname{Ei}(\param{r})"
     interval = r"[\param{r} - \param{d1}, \param{r} + \param{d2}]"
     summary = (

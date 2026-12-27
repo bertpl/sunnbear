@@ -57,8 +57,9 @@ class FormulaPresentation:
         param_presentations: What a reader sees of each parameter (`ParamPresentation`), 1 per parameter of the
             formula, in the
             order of `Formula.param_names`. Empty for a formula without parameters.
-        expression: The right side of ``f(x, c) = …``, as the formula's code computes it, including the conditions
-            under which the code returns a fixed value. It may span several lines, such as a ``cases`` environment.
+        expression: The right side of ``f(x, c) = …``, in a form equal to the one that the formula's code computes,
+            including the conditions under which the code returns a fixed value. It may span several lines, such as a
+            ``cases`` environment.
         interval: The interval that `Formula.interval_bounds` returns, in LaTeX, such as
             ``r"[-\param{b}, \param{b}]"``.
         summary: Briefly, what the formula is, or what makes it an interesting test problem, such as "Oscillatory
@@ -93,9 +94,9 @@ class FormulaPresentation:
             (`definitions_in_display_order`). Each is a pair of its left side and its right side, such as
             ``(r"\tmp{u}", r"\x - \c")`` or ``(r"\fn{g}(\x)", r"\sinh \x")``. A left side defines exactly 1 name, with
             1 ``\tmp{…}`` or ``\fn{…}`` marker. Empty by default.
-        notes: Paragraphs for a reader, such as a note that gives the original expression as display math when the
-            formula's code computes an equivalent form of it. The note of a shared function is not repeated here,
-            because `rendered_notes` adds it. Empty by default.
+        notes: Paragraphs for a reader, such as a note that gives an equivalent form of the expression as display math:
+            the form that the formula's code computes, or the original expression of a published function. The note of a
+            shared function is not repeated here, because `rendered_notes` adds it. Empty by default.
         param_conditions: The conditions on the formula's parameters that `Formula.is_param_tuple_valid` checks, 1
             text per independent condition, such as "$\param{p}$ is an even integer of at least 2". A condition that
             joins several parameters is 1 text, and a text writes each constant of the formula's code as its numeric

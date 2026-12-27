@@ -148,21 +148,21 @@ class AckleyFunctionPresentation(FormulaPresentation, formula=AckleyFunction):
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
     definitions = ((r"\tmp{u}", r"\x - \c"),)
-    expression = r"20 \left(1 - e^{-0.2 |\tmp{u}|}\right) + e \left(1 - e^{-2 \sin^2(\pi \tmp{u})}\right) - \param{d}"
+    expression = r"-20 e^{-0.2 |\tmp{u}|} - e^{\cos(2 \pi \tmp{u})} + 20 + e - \param{d}"
     interval = r"[0, \param{b}]"
     summary = (
         "The Ackley function minus a level: regular waves on a trend that rises from a sharp cusp and then flattens "
         "out. A low level has 1 root, and a level above the flat end has roots in every wave far enough from the cusp."
     )
     notes = (
-        r"The expression equals the function as it is usually written, minus the level: "
-        r"$$-20 e^{-0.2 |\tmp{u}|} - e^{\cos(2 \pi \tmp{u})} + 20 + e - \param{d}.$$ Next to the cusp, that form "
-        "subtracts values of about the same size, which loses precision.",
-        r"The expression is a sum of 2 terms that are never negative, minus $\param{d}$. Each term $1 - e^{-t}$ is "
-        r"computed with $\operatorname{expm1}$, so that it keeps full precision at a low level.",
-        "The function was published to test minimizers. Its lowest value is 0, at the cusp, so without a level it "
-        "would have no sign change.",
-        "The function is the same on both sides of its cusp, so the interval covers only 1 side.",
+        r"Next to the cusp, the expression subtracts values of about the same size, which loses precision. So $f$ is "
+        r"computed as $$20 \left(1 - e^{-0.2 |\tmp{u}|}\right) + e \left(1 - e^{-2 \sin^2(\pi \tmp{u})}\right) - "
+        r"\param{d}.$$",
+        r"The computed form is a sum of 2 terms that are never negative, minus $\param{d}$. Each factor $1 - e^{-t}$ "
+        r"is computed with $\operatorname{expm1}$, so that $f$ keeps full precision at a low level.",
+        r"The function was published to test minimizers. Its lowest value is 0, at the cusp, so without a level it "
+        r"would have no sign change.",
+        r"The function is the same on both sides of its cusp, so the interval covers only 1 side.",
     )
     param_conditions = (
         r"$\param{d} > 0$",

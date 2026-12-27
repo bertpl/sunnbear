@@ -90,7 +90,6 @@ class HyperbolicCosinePresentation(FormulaPresentation, formula=HyperbolicCosine
     """This class declares what a reader sees of `HyperbolicCosine`."""
 
     param_presentations = (ParamPresentation("b", latex_symbol="b"),)
-    definitions = ()
     expression = r"\cosh(\x - \c) - \cosh\left(\frac{\param{b}}{2}\right)"
     interval = r"[0, \param{b}]"
     summary = (

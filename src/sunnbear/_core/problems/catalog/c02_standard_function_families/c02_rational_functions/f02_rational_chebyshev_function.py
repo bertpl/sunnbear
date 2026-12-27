@@ -131,23 +131,22 @@ class RationalChebyshevFunctionPresentation(FormulaPresentation, formula=Rationa
         ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
     )
     definitions = ((r"\tmp{u}", r"\frac{\x}{1 + \c}"),)
-    expression = r"-\cos\left(2 \param{n} \arctan\left(\sqrt{\tmp{u}}\right)\right)"
+    expression = r"T_{\param{n}}\left(\frac{\tmp{u} - 1}{\tmp{u} + 1}\right)"
     interval = r"[0, \param{b}]"
     summary = (
         "A Chebyshev polynomial stretched over all positive numbers. Its waves have equal height, its roots spread "
         "over more decades at a higher degree, and beyond the last root the function rises slowly toward 1."
     )
     notes = (
-        r"For the odd $\param{n}$ that the formula accepts, the expression equals "
-        r"$$T_{\param{n}}\left(\frac{\tmp{u} - 1}{\tmp{u} + 1}\right),$$ with the Chebyshev polynomial of the 1st "
-        r"kind $T_{\param{n}}$. The cosine takes the same time to compute at every $\param{n}$.",
-        r"For $\tmp{u} > 1$, the formula computes the expression as "
-        r"$$\cos\left(2 \param{n} \arctan\left(\frac{1}{\sqrt{\tmp{u}}}\right)\right),$$ which equals it for an "
-        r"odd $\param{n}$. For a large $\tmp{u}$, $\arctan\left(\sqrt{\tmp{u}}\right)$ rounds to the same value on a "
-        r"band of $\x$, so computing the expression as written would make $f$ constant on a band around its "
-        "last root.",
-        r"The roots lie at $\tmp{u} = \tan\left(\frac{(2k - 1) \pi}{4 \param{n}}\right)^2$ for "
-        r"$k = 1, 2, \ldots, \param{n}$.",
+        r"$T_{\param{n}}$ is the Chebyshev polynomial of the 1st kind. For $\tmp{u} \le 1$, $f$ is computed as "
+        r"$$-\cos\left(2 \param{n} \arctan\left(\sqrt{\tmp{u}}\right)\right),$$ which equals the expression for the "
+        r"odd $\param{n}$ that the formula accepts, and takes the same time to compute at every $\param{n}$.",
+        r"For $\tmp{u} > 1$, $f$ is computed as $$\cos\left(2 \param{n} "
+        r"\arctan\left(\frac{1}{\sqrt{\tmp{u}}}\right)\right).$$ For a large $\tmp{u}$, "
+        r"$\arctan\left(\sqrt{\tmp{u}}\right)$ rounds to the same value on a band of $\x$, so the computation for "
+        r"$\tmp{u} \le 1$ would make $f$ constant on a band around its last root.",
+        r"The roots lie at $\tmp{u} = \tan\left(\frac{(2k - 1) \pi}{4 \param{n}}\right)^2$ for $k = 1, 2, \ldots, "
+        r"\param{n}$.",
         r"$\c$ scales $\x$, so that the interval can start at 0, the lower end of the function's domain, for every "
         r"$\c$.",
     )
