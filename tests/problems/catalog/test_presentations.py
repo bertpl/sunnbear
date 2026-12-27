@@ -423,8 +423,12 @@ def test_the_piecewise_constant_formulas_are_those_whose_first_candidate_takes_f
             relative_distances_to_lower_bound = np.geomspace(1e-20, 1.0, n_x_values_per_grid, endpoint=False)
             x_values_near_lower_bound = candidate.a + relative_distances_to_lower_bound * (candidate.b - candidate.a)
             x_values = [*evenly_spread_x_values, *x_values_near_lower_bound]
-            n_distinct_values = len({candidate.xc_fun(float(x), 0.0) for x in x_values})
-            if n_distinct_values <= _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
+            distinct_values = set()
+            for x in x_values:
+                distinct_values.add(candidate.xc_fun(float(x), 0.0))
+                if len(distinct_values) > _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
+                    break
+            else:
                 piecewise_constant_formula_numbers.add(formula.number)
 
     # --- assert -----------------------
