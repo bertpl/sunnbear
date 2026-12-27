@@ -49,7 +49,8 @@ class LanczosKernel(Formula):
 
     References:
         - Duchon, C. E. (1979). Lanczos filtering in one and two dimensions. Journal of Applied Meteorology 18(8),
-          1016-1022. https://doi.org/10.1175/1520-0450(1979)018%3C1016:LFIOAT%3E2.0.CO;2
+          1016-1022, for low-pass filters whose weights have the form of this kernel.
+          https://doi.org/10.1175/1520-0450(1979)018%3C1016:LFIOAT%3E2.0.CO;2
     """
 
     number = (2, 7, 1, 4)

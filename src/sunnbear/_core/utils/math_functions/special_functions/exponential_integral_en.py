@@ -21,12 +21,14 @@ positive and decreasing, and approaches 0 as ``exp(-x)/x`` for a large ``x``. Ne
   of ``E`` at lower orders;
 - elsewhere, the 2 values of ``E_n`` differ by enough that their difference does not cancel.
 
-Sources: Boost.Math's ``expint.hpp``, its continued fraction; the formulas of the NIST Digital Library of Mathematical
-Functions (DLMF, https://dlmf.nist.gov/8.19).
+Sources: Boost.Math's ``expint.hpp``, for its continued fraction and for the limit of ``x`` below which the power series
+takes its place; the formulas of the NIST Digital Library of Mathematical Functions (DLMF,
+https://dlmf.nist.gov/8.19).
 """
 
-# `_en_by_continued_fraction` is ported from C++ code under the Boost Software License 1.0, (C) Copyright John Maddock
-# 2007 and Matt Borland 2024; THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
+# `_en_by_continued_fraction`, and the condition on x in `exponential_integral_en` that picks it, are ported from C++
+# code under the Boost Software License 1.0, (C) Copyright John Maddock 2007 and Matt Borland 2024;
+# THIRD_PARTY_NOTICES.md holds that code's copyright and license notice.
 
 import math
 
