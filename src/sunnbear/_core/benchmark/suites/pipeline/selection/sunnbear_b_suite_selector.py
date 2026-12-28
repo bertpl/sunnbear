@@ -36,6 +36,7 @@ selected candidates, which changes with the selection; with 2 stand-ins, each st
 `stand_in_pair_distance`.
 """
 
+import math
 from collections.abc import Callable, Mapping, Sequence
 from types import MappingProxyType
 
@@ -91,15 +92,17 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # For size 1024, `sec_per_worker_iteration` is set by hand between the 1.5e-2 measured on a pool of
-                # 62,000 candidates and the 2.2e-2 that this measurement gives for 91,000 candidates, in proportion to
-                # their number. A search on the larger pool then takes longer than modeled, but loses fewer
-                # iterations.
-                1024: SearchTimeConstants(setup_sec=41.0, sec_per_worker_iteration=1.7e-2),
-                512: SearchTimeConstants(setup_sec=4.2, sec_per_worker_iteration=8.7e-4),
-                256: SearchTimeConstants(setup_sec=4.0, sec_per_worker_iteration=7.2e-4),
-                128: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.2e-4),
-                64: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=5.4e-4),
+                # The objective reads 2 distances. max-div stores both in full matrices of 4 bytes per pair while they
+                # take at most half of the machine's 64 GiB together: up to about 66,000 candidates. Up to about
+                # 93,000, it stores 1 of them.
+                1024: SearchTimeConstants(
+                    setup_sec=80.0,
+                    rate_by_max_n_candidates=MappingProxyType({66_000: 2.4e-7, 93_000: 3.8e-7, math.inf: 7.0e-7}),
+                ),
+                512: SearchTimeConstants(setup_sec=4.2, rate_by_max_n_candidates=MappingProxyType({math.inf: 8.5e-7})),
+                256: SearchTimeConstants(setup_sec=4.0, rate_by_max_n_candidates=MappingProxyType({math.inf: 1.4e-6})),
+                128: SearchTimeConstants(setup_sec=3.7, rate_by_max_n_candidates=MappingProxyType({math.inf: 2.4e-6})),
+                64: SearchTimeConstants(setup_sec=3.7, rate_by_max_n_candidates=MappingProxyType({math.inf: 4.2e-6})),
             }
         )
     )

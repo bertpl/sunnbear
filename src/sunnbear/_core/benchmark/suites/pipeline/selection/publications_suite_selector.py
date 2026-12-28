@@ -12,6 +12,7 @@ The geometric mean weighs every selected candidate's separation equally. A stati
 separations more would let the range of difficulties whose candidates lie closest together decide the selection.
 """
 
+import math
 from collections.abc import Sequence
 from types import MappingProxyType
 
@@ -47,10 +48,10 @@ class PublicationsSuiteSelector(SuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                512: SearchTimeConstants(setup_sec=3.7, sec_per_worker_iteration=6.3e-4),
-                256: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=6.4e-4),
-                128: SearchTimeConstants(setup_sec=3.5, sec_per_worker_iteration=5.6e-4),
-                64: SearchTimeConstants(setup_sec=3.6, sec_per_worker_iteration=4.6e-4),
+                512: SearchTimeConstants(setup_sec=3.7, rate_by_max_n_candidates=MappingProxyType({math.inf: 6.4e-7})),
+                256: SearchTimeConstants(setup_sec=3.5, rate_by_max_n_candidates=MappingProxyType({math.inf: 1.3e-6})),
+                128: SearchTimeConstants(setup_sec=3.5, rate_by_max_n_candidates=MappingProxyType({math.inf: 2.2e-6})),
+                64: SearchTimeConstants(setup_sec=3.6, rate_by_max_n_candidates=MappingProxyType({math.inf: 3.6e-6})),
             }
         )
     )

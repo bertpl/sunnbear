@@ -16,24 +16,15 @@ ITERATIONS_SIGNIFICANT_DIGITS = 3
 class SearchTimeEstimator:
     """A `SearchTimeEstimator` converts between the iterations per worker and the time of a selector class's searches.
 
-    The time of a search at I iterations per worker is modeled as ``setup_sec + I * sec_per_worker_iteration``, with
-    the `SearchTimeConstants` of the size of the suite that the search selects; every method raises `ValueError` for a
-    suite size without constants.
-
-    The constants of each suite size are measured, not derived from the size of the search's pool, because a search's
-    setup and its time per iteration change with how max-div stores the pool's distances: a full matrix while it fits
-    in memory, distances computed on demand beyond that. The exception is the time per iteration of the search for
-    the largest suite, which a selector class may set by hand for a larger pool.
+    The time of a search among N candidates at I iterations per worker is modeled as ``setup_sec + I * N * rate``. The
+    `SearchTimeConstants` of the size of the suite that the search selects give `setup_sec` and the rate, which depends
+    on the range of pool sizes that N lies in. Every method raises `ValueError` for a suite size without constants.
 
     The constants hold only:
 
     - for the selector class's `n_search_workers`;
     - on the maintainer's machine;
-    - with the max-div version of their measurement;
-    - for the pool of their measurement. For every search but the largest, that pool is the members of the next
-      larger suite, so its size is fixed; the pool of the search that selects the largest suite is the series'
-      candidates, whose number grows with the catalog, so that search's constants need new values as the catalog
-      grows.
+    - with the max-div version of their measurement.
 
     No other code reads the constants: the estimator computes every search time and iteration count of suite selection.
 
@@ -44,24 +35,15 @@ class SearchTimeEstimator:
 
     constants_by_suite_size: Mapping[int, "SearchTimeConstants"]
 
-    def estimate_search_sec(self, suite_size: int, *, iterations_per_worker: float) -> float:
-        """Return the estimated seconds of the search for a suite of `suite_size`, at `iterations_per_worker`."""
+    def estimate_search_sec(self, suite_size: int, *, n_candidates: int, iterations_per_worker: float) -> float:
+        """Return the estimated seconds of the search for a suite of `suite_size` among `n_candidates` candidates."""
         constants = self._get_constants(suite_size)
-        return constants.setup_sec + iterations_per_worker * constants.sec_per_worker_iteration
+        return constants.setup_sec + iterations_per_worker * constants.compute_sec_per_worker_iteration(n_candidates)
 
-    def estimate_total_search_sec(self, iterations_per_worker_by_suite_size: Mapping[int, float]) -> float:
-        """Return the estimated seconds of the searches that select the suites of each size, in all.
+    def compute_iterations_per_worker(self, suite_size: int, *, n_candidates: int, target_sec: float) -> int:
+        """Return the iterations per worker that make the search for a suite of `suite_size` take `target_sec`.
 
-        `iterations_per_worker_by_suite_size` keys each search's iterations per worker by the size of the suite that it
-        selects.
-        """
-        return sum(
-            self.estimate_search_sec(size, iterations_per_worker=iterations_per_worker)
-            for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
-        )
-
-    def compute_iterations_per_worker(self, suite_size: int, *, target_sec: float) -> int:
-        """Return the iterations per worker that make the search that selects a suite of `suite_size` take `target_sec`.
+        The search selects the suite among `n_candidates` candidates.
 
         The setup time is subtracted from `target_sec`, and the iterations per worker are computed for the time that
         remains.
@@ -77,7 +59,9 @@ class SearchTimeEstimator:
         least the time of 1 iteration.
         """
         constants = self._get_constants(suite_size)
-        exact_iterations_per_worker = (target_sec - constants.setup_sec) / constants.sec_per_worker_iteration
+        exact_iterations_per_worker = (target_sec - constants.setup_sec) / constants.compute_sec_per_worker_iteration(
+            n_candidates
+        )
         if exact_iterations_per_worker <= 1:
             return 1
         else:
@@ -104,7 +88,7 @@ class SearchTimeEstimator:
         """
         total_setup_sec = sum(self._get_constants(size).setup_sec for size in n_candidates_by_suite_size)
         total_iterations_sec_at_1_iteration_per_worker_per_candidate = sum(
-            n_candidates * self._get_constants(size).sec_per_worker_iteration
+            n_candidates * self._get_constants(size).compute_sec_per_worker_iteration(n_candidates)
             for size, n_candidates in n_candidates_by_suite_size.items()
         )
         return (target_sec - total_setup_sec) / total_iterations_sec_at_1_iteration_per_worker_per_candidate
@@ -128,16 +112,45 @@ class SearchTimeEstimator:
 # ==================================================================================================
 @dataclass(frozen=True)
 class SearchTimeConstants:
-    """`SearchTimeConstants` are the setup time and time per worker iteration of 1 search, fitted to measured times.
+    """`SearchTimeConstants` are the setup time and the rates of 1 search, fitted to measured times.
+
+    The time of 1 iteration of each worker is proportional to the number of candidates, at a rate that depends on how
+    max-div reads the distances between them. It stores the distances of an objective in full matrices while these fit
+    in half of the machine's memory, and computes the others on demand, which takes longer. So the rate rises at the
+    pool size above which 1 more matrix does not fit.
+
+    Every search but that of the largest suite selects among the members of the next larger suite, so its pool has a
+    fixed size. Such a search has 1 rate, measured at that size.
+
+    The bounds of these ranges are constants of the maintainer's machine, not read from the machine that runs the
+    search, so that the iterations of a search, and with them its suite, do not depend on the machine.
 
     Attributes:
         setup_sec: The part of the search's time that does not grow with its iterations, in seconds: mostly max-div
             starting its worker processes and building the distances of the search's pool. It is the intercept of the
             fit, not a measured time, because no search runs 0 iterations.
-        sec_per_worker_iteration: The wall-clock time of 1 iteration of each worker, in seconds. The workers run in
+        rate_by_max_n_candidates: The wall-clock seconds of 1 iteration of each worker per candidate, keyed by the
+            largest pool that the rate holds for, in ascending order; the last key is infinity. The workers run in
             parallel, so the search's time grows with the iterations per worker, not with their total over all
             workers.
     """
 
     setup_sec: float
-    sec_per_worker_iteration: float
+    rate_by_max_n_candidates: Mapping[float, float]
+
+    def __post_init__(self) -> None:
+        """Check that the rates cover every pool size.
+
+        Raises:
+            ValueError: If the keys of `rate_by_max_n_candidates` do not ascend to infinity.
+        """
+        bounds = list(self.rate_by_max_n_candidates)
+        if bounds != sorted(bounds) or not bounds or bounds[-1] != math.inf:
+            raise ValueError(f"The largest pool sizes of the rates must ascend to infinity, got {bounds}.")
+
+    def compute_sec_per_worker_iteration(self, n_candidates: int) -> float:
+        """Return the seconds of 1 iteration of each worker in a search among `n_candidates` candidates."""
+        rate = next(
+            rate for max_n_candidates, rate in self.rate_by_max_n_candidates.items() if n_candidates <= max_n_candidates
+        )
+        return n_candidates * rate
