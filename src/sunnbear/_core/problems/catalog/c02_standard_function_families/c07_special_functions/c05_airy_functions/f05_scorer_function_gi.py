@@ -1,6 +1,10 @@
 """This formula is the Scorer function Gi, or Gi minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    every_root_moves_by_c_note,
+    offset_from_root_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -21,7 +25,7 @@ from sunnbear._core.utils.math_functions import (
     scorer_gi_extremum_left_of_maximum,
 )
 
-from .parameter_limits import AiryRootCountParamConditions, is_valid_n_roots
+from .parameter_limits import LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM, AiryRootCountParamConditions, is_valid_n_roots
 
 # `_X_OF_MAXIMUM` is the location of the highest point of Gi, the rightmost zero of Gi', which mpmath computed.
 _X_OF_MAXIMUM = 0.609075417073051
@@ -36,6 +40,10 @@ class ScorerFunctionGiParamConditions(ParamConditionsEnum):
     D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL = (
         r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
         r"inside the interval"
+    )
+    AT_POSITIVE_LEVELS_ROOT_IS_AWAY_FROM_HIGHEST_POINT = (
+        r"for $\param{d} > 0$, $\param{d} \ge 2^{-20}$, so that the rightmost root lies away from the highest point, "
+        rf"{c_range_too_narrow_reason()}"
     )
     AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{d} > 0$, $\fn{\mathrm{Gi}}$ is above the level at the lower bound, so that $f$ has opposite "
@@ -53,7 +61,7 @@ class ScorerFunctionGi(Formula):
     - ``n`` is the number of roots of ``Gi`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
       trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``.
     - ``d`` is the distance from the highest point to the rightmost root at ``c = 0``. This distance sets the level
-      ``Gi(r)``. For ``d = 0``, the formula subtracts no level.
+      ``Gi(r)``. For ``d = 0``, the formula subtracts no level. A nonzero ``d`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:
@@ -100,10 +108,15 @@ class ScorerFunctionGi(Formula):
 
         - The first root: ``n = 1`` and ``d = 0``, with ``b`` from 1 to 2^40.
         - Many roots: ``d = 0``, with ``n`` from 1 to 2^30 and the same range of ``b``.
-        - A level next to the highest point: ``n = 0``, with ``d`` from 2^-20 to 1/2, and ``b`` from 2 to 2^20.
+        - A level next to the highest point: ``n = 0``, with ``d`` from 2^-20 to 1/2, and ``b`` from 2 to 2^20,
+          because an even larger ``b`` mostly gives easier test problems.
         - A level on the tail: ``n = 0``, with ``d`` from 1/2 to 2^30, and ``b`` from 16 to 2^40.
-        - A level across the waves and the tail: ``n`` from 2 to 2^20 and ``d`` from 1/4 to 2^20, with ``b`` from 32 to
+        - A level across the waves and the tail: ``n`` from 2 to 2^30 and ``d`` from 1/4 to 2^20, with ``b`` from 32 to
           2^40.
+
+        In the recipes with a level on the tail, and across the waves and the tail, ``d`` goes no higher, because the
+        test problems get easier from about 2^20 on: the distance from the lower bound to the root is then a larger
+        fraction of the interval's width.
         """
         no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)
@@ -139,8 +152,8 @@ class ScorerFunctionGi(Formula):
                 ),
                 n_tuples=60,
                 summary=(
-                    "The level lies just below the highest point, so the root lies next to a smooth maximum. The "
-                    "closer, the harder the test problems."
+                    "The level lies just below the highest point, so the root lies next to a smooth maximum. A "
+                    "closer root is mostly harder to find. Even wider intervals would mostly be easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -150,18 +163,21 @@ class ScorerFunctionGi(Formula):
                     ParamAxis("b", 4.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=120,
-                summary="The root lies on the tail, which falls as slowly as 1/x. Wider intervals are harder.",
+                summary=(
+                    "The root lies on the tail, which falls as slowly as 1/x. Wider intervals are harder, but a root "
+                    "extremely far out is easier to find."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 20.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -2.0, 20.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 5.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=120,
+                n_tuples=130,
                 summary=(
                     "Both the waves and the tail cross the level, and the lower the level, the more waves cross it. "
-                    "Wider intervals are harder."
+                    "Wider intervals are mostly harder, but a root extremely far out on the tail is easier to find."
                 ),
             ),
         )
@@ -179,6 +195,8 @@ class ScorerFunctionGi(Formula):
                 return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
+        elif d < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
+            return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_ROOT_IS_AWAY_FROM_HIGHEST_POINT)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
             return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -200,6 +218,7 @@ class ScorerFunctionGi(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.0, "b": 0.0}),  # the upper bound is not above 0
         FormulaTestCase.invalid(params={"n": 0.0, "d": -1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 0.0, "d": 4.0, "b": 4.0}),  # the root right of the upper bound
+        FormulaTestCase.invalid(params={"n": 0.0, "d": 2.0**-21, "b": 4.0}),  # too close to the highest point
         FormulaTestCase.invalid(params={"n": 1.0, "d": 1.0, "b": 4.0}),  # f is negative at both bounds
         FormulaTestCase.invalid(params={"n": 1024.0, "d": 1.0, "b": 4.0}),  # the crest lies below the level
         FormulaTestCase.interval_bounds(params={"n": 0.0, "d": 1.0, "b": 4.0}, expected=(_X_OF_MAXIMUM, 4.0)),

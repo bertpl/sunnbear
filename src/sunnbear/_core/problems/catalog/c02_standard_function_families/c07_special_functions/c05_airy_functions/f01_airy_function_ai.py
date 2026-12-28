@@ -1,6 +1,10 @@
 """This formula is the Airy function Ai, or Ai minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    every_root_moves_by_c_note,
+    offset_from_root_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -21,7 +25,12 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+from .parameter_limits import (
+    HIGHEST_X_WITH_SQUARABLE_VALUES,
+    LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
+    AiryRootCountParamConditions,
+    is_valid_n_roots,
+)
 
 # `_X_OF_MAXIMUM` is the location of the last crest of Ai, which is its highest point and the rightmost zero of Ai'.
 # mpmath computed it. It is a constant because each evaluation of the formula with a level uses it, and
@@ -44,6 +53,10 @@ class AiryFunctionAiParamConditions(ParamConditionsEnum):
         r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
         r"inside the interval"
     )
+    AT_POSITIVE_LEVELS_ROOT_IS_AWAY_FROM_CREST = (
+        r"for $\param{d} > 0$, $\param{d} \ge 2^{-20}$, so that the rightmost root lies away from the last crest, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{d} > 0$, $\operatorname{Ai}$ is above the level at the lower bound, so that $f$ has opposite "
         r"signs at both bounds; $\param{n}$ is then even"
@@ -65,7 +78,7 @@ class AiryFunctionAi(Formula):
       trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``. Each
       ``xi_n`` is a zero of ``Ai'``.
     - ``d`` is the distance from the last crest to the rightmost root at ``c = 0``. This distance sets the level
-      ``Ai(r)``. For ``d = 0``, the formula subtracts no level.
+      ``Ai(r)``. For ``d = 0``, the formula subtracts no level. A nonzero ``d`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:
@@ -114,10 +127,11 @@ class AiryFunctionAi(Formula):
 
         - The first root: ``n = 1`` and ``d = 0``, with ``b`` from 1/4 to 64.
         - Many roots: ``d = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
-        - A level next to the last crest: ``n = 0``, with ``d`` from 2^-20 to 1/2, and ``b`` from 1 to 2^20.
+        - A level next to the last crest: ``n = 0``, with ``d`` from 2^-20 to 1/2, and ``b`` from 1 to 2^20,
+          because an even larger ``b`` mostly gives easier test problems.
         - A level on the tail: ``n = 0``, with ``d`` from 1/2 to 64, and ``b`` from 16 to 2^40.
-        - A level across the waves and the tail: ``n`` from 2 to 2^20 and ``d`` from 2 to 64, with ``b`` from 128 to
-          2^40.
+        - A level across the waves and the tail: ``n`` from 2 to 2^30 and ``d`` from 1/2 to 64, with ``b`` from 128 to
+          2^40. At the smallest ``d``, the level lies above the crest at the lower bound, so these tuples are invalid.
         """
         no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)
@@ -149,7 +163,10 @@ class AiryFunctionAi(Formula):
                     ParamAxis("b", 0.0, 20.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=55,
-                summary="The level lies just below the last crest, so the root lies next to a smooth maximum.",
+                summary=(
+                    "The level lies just below the last crest, so the root lies next to a smooth maximum. Even "
+                    "wider intervals would mostly be easier."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -165,11 +182,11 @@ class AiryFunctionAi(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 20.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", 1.0, 6.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d", -1.0, 6.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 7.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=80,
+                n_tuples=120,
                 summary=(
                     "The level lies above 0, so both the waves and the tail cross it. The closer the level is to 0, "
                     "the harder the test problems."
@@ -194,6 +211,8 @@ class AiryFunctionAi(Formula):
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
         elif d > HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_TOO_LARGE)
+        elif d < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
+            return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_ROOT_IS_AWAY_FROM_CREST)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
             return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -220,6 +239,7 @@ class AiryFunctionAi(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.0, "b": 65.0}),  # f is too small at the upper bound
         FormulaTestCase.invalid(params={"n": 0.0, "d": -1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 0.0, "d": 6.0, "b": 4.0}),  # the root right of the upper bound
+        FormulaTestCase.invalid(params={"n": 0.0, "d": 2.0**-21, "b": 4.0}),  # the root is too close to the last crest
         FormulaTestCase.invalid(params={"n": 0.0, "d": 65.0, "b": 128.0}),  # the level is too close to 0
         FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0, "b": 4.0}),  # f is negative at both bounds
         FormulaTestCase.invalid(params={"n": 1024.0, "d": 2.0, "b": 4.0}),  # the crest lies below the level

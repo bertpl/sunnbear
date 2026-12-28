@@ -1,6 +1,10 @@
 """This formula is the Styblinski-Tang function in 1 dimension minus a level: 2 valleys with a hump between them."""
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    every_root_moves_by_c_note,
+    offset_from_root_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -19,11 +23,19 @@ from sunnbear._core.utils.math_functions import offset_from_root
 _X_OF_LOWEST_MINIMUM = -2.903534027771177
 _X_OF_LOCAL_MAXIMUM = 0.1567312567803401
 
+# `_LOWEST_D_ABOVE_LOWEST_MINIMUM` is the smallest distance of the level above the lowest minimum. For a lower level,
+# candidate validation finds no range of ``c`` that is wide enough.
+_LOWEST_D_ABOVE_LOWEST_MINIMUM = 2.0**-30
+
 
 class StyblinskiTangFunctionParamConditions(ParamConditionsEnum):
     """`StyblinskiTangFunctionParamConditions` holds the conditions on the parameters of `StyblinskiTangFunction`."""
 
     N_IS_1_OR_2 = r"$\param{n}$ is 1 or 2"
+    AT_N_1_LEVEL_IS_AWAY_FROM_LOWEST_MINIMUM = (
+        r"for $\param{n} = 1$, $\param{d} \ge 2^{-30}$, so that the level lies away from the lowest minimum, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM = r"$\param{b} > \tmp{m}_1$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f(\tmp{m}_1, 0)$ and $f(\param{b}, 0)$ have opposite signs"
 
@@ -41,7 +53,8 @@ class StyblinskiTangFunction(Formula):
 
     - ``n`` picks the point ``m`` from which the level is measured: ``m1`` at ``n = 1``, and ``m2`` at
       ``n = 2``.
-    - ``d`` is the distance of the level above ``F(m)``. Below 0, the level lies below ``F(m)``.
+    - ``d`` is the distance of the level above ``F(m)``, at least 2^-30 at ``n = 1``. Below 0, which only ``n = 2``
+      allows, the level lies below ``F(m)``.
     - ``b`` is the upper bound of the interval.
 
     A tuple is valid only when f has opposite signs at the 2 bounds, at ``c = 0``. The interval starts at the lowest
@@ -82,30 +95,27 @@ class StyblinskiTangFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 1 next to the lowest minimum, 2 next to the local maximum, and 2 with levels at any height.
 
-        - Next to the lowest minimum: ``d`` from 2^-20 to 1/4 above it, with 1 root, and ``b`` from 2^2 to 2^25.
+        - Next to the lowest minimum: ``d`` from 2^-30 to 1/4 above it, with 1 root, and ``b`` from 2^2 to 2^25.
         - Just above the local maximum: ``d`` from 2^-20 to 1, with 1 root, and ``b`` from 2^2 to 2^30.
         - Just below the local maximum: ``d`` from -1 to -2^-20, with 3 roots, and ``b`` from 2^2 to 2^30.
-        - Narrow intervals: ``d`` from 1 to 60 above the lowest minimum, and ``b`` from 3 to 10.
-        - Wide intervals: ``d`` from 1 to 2^10 above the lowest minimum, and ``b`` from 2^4 to 2^30.
+        - Narrow intervals: ``d`` from 0 to 100 above the lowest minimum, and ``b`` from 3 to 10.
+        - Wide intervals: ``d`` from 1 to 2^20 above the lowest minimum, and ``b`` from 2^4 to 2^30.
 
-        Next to the lowest minimum, the difficulty peaks at ``b`` of about 2^22, so ``b`` stops at 2^25. In the 3
-        recipes in which ``b`` stops at 2^30, the difficulty peaks at about that value.
-
-        Beyond the peak, the test problems get easier, because the solver's tolerance, a fixed fraction of the
-        interval's width, is no longer small compared with the width of the valleys.
+        On intervals even wider than those of the recipes, most test problems get easier, because the solver's
+        tolerance, a fixed fraction of the interval's width, is no longer small compared with the width of the valleys.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -30.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 2.0, 25.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=80,
                 summary=(
                     "The root lies close to the lowest minimum, where the function is nearly flat, and the interval "
-                    "reaches from the next valley to extremely far up the steep side. Wider intervals are mostly "
-                    "harder."
+                    "reaches from the next valley to extremely far up the steep side. Wider intervals are harder up to "
+                    "some width, beyond which they get easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -117,7 +127,8 @@ class StyblinskiTangFunction(Formula):
                 n_tuples=120,
                 summary=(
                     "The level lies above the local maximum, up to extremely close to it, so the function nearly has "
-                    "a 2nd and a 3rd root there. The wider the interval, the harder the test problems."
+                    "a 2nd and a 3rd root there. The wider the interval, the harder the test problems. "
+                    "On intervals wider than those of this recipe, the test problems get easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -129,16 +140,17 @@ class StyblinskiTangFunction(Formula):
                 n_tuples=80,
                 summary=(
                     "The level lies below the local maximum, up to extremely close to it, so 2 of the 3 roots lie "
-                    "close together there. Wider intervals are harder."
+                    "close together there. Wider intervals are harder. On intervals wider than those of this "
+                    "recipe, the test problems get easier."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("d", 1.0, 60.0, 1.0),
+                    ParamAxis("d", 0.0, 100.0, 2.0),
                     ParamAxis("b", 3.0, 10.0, 0.25),
                 ),
-                n_tuples=70,
+                n_tuples=80,
                 summary=(
                     "The interval ends a little beyond the 2 valleys, and the level varies from the lowest valley to "
                     "above the local maximum. These test problems are easy."
@@ -147,13 +159,14 @@ class StyblinskiTangFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("d", 0.0, 10.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d", 0.0, 20.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 4.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=80,
+                n_tuples=90,
                 summary=(
                     "The 2 valleys fill only a small part of the interval, and the level varies from low in the lowest "
-                    "valley to far above the local maximum. Wider intervals are harder."
+                    "valley to far above the local maximum. Wider intervals are harder. On intervals wider than "
+                    "those of this recipe, most test problems get easier."
                 ),
             ),
         )
@@ -163,6 +176,8 @@ class StyblinskiTangFunction(Formula):
         conditions = StyblinskiTangFunctionParamConditions
         if n not in (1.0, 2.0):
             return ParamTupleValidity.new_invalid(conditions.N_IS_1_OR_2)
+        elif n == 1.0 and not d >= _LOWEST_D_ABOVE_LOWEST_MINIMUM:
+            return ParamTupleValidity.new_invalid(conditions.AT_N_1_LEVEL_IS_AWAY_FROM_LOWEST_MINIMUM)
         elif not b > _X_OF_LOWEST_MINIMUM:
             return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
@@ -183,6 +198,7 @@ class StyblinskiTangFunction(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "d": 0.5, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.25, "b": -4.0}),  # left of m1, although f(-4) is above 0
         FormulaTestCase.invalid(params={"n": 1.0, "d": -0.25, "b": 4.0}),  # the level lies below the lowest minimum
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0**-31, "b": 4.0}),  # the level too close to the minimum
         FormulaTestCase.invalid(params={"n": 2.0, "d": 10.0, "b": 4.0}),  # F(4) - F(m2) is 9.8
         FormulaTestCase.interval_bounds(params={"n": 2.0, "d": 0.5, "b": 4.0}, expected=(_X_OF_LOWEST_MINIMUM, 4.0)),
     )

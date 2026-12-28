@@ -141,22 +141,22 @@ class AssociatedLegendrePolynomial(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 1 root at low orders, many roots at low orders, and high orders.
 
-        - 1 root: ``m`` from 1 to 20, and both distances from 2^-40 to 1/2.
-        - Many roots: ``n`` from 3 to 1025, ``m`` from 1 to 20, and both distances from 2^-40 to 2^-4.
-        - High orders: ``n`` from 3 to 65, ``m`` from 32 to 1024, and both distances from 0.05 to 0.95.
+        - 1 root: ``m`` from 1 to 50, and both distances from 2^-40 to 1/2.
+        - Many roots: ``n`` from 3 to 1025, ``m`` from 1 to 50, and both distances from 2^-40 to 2^-4.
+        - High orders: ``n`` from 3 to 65, ``m`` from 32 to 4096, and both distances from 0 to 1.
 
-        `check_param_tuple_validity` drops the tuples whose interval holds an even number of roots, and those whose
-        bounds lie too close to an end of the domain for their order.
+        `check_param_tuple_validity` drops the tuples with a distance of 0 or 1, those whose interval holds an even
+        number of roots, and those whose bounds lie too close to an end of the domain for their order.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("m", 1.0, 20.0, 1.0),
+                    ParamAxis("m", 1.0, 50.0, 1.0),
                     ParamAxis("d1", -40.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -40.0, -1.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=180,
                 summary=(
                     "The root lies in the middle, between 2 waves that fade to 0 at both ends of the domain. The "
                     "higher the order, the flatter these ends and the harder the test problems."
@@ -165,24 +165,25 @@ class AssociatedLegendrePolynomial(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
-                    ParamAxis("m", 1.0, 20.0, 1.0),
+                    ParamAxis("m", 1.0, 50.0, 1.0),
                     ParamAxis("d1", -40.0, -4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -40.0, -4.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=170,
+                n_tuples=230,
                 summary=(
                     "The interval holds from a few to about 1000 roots, on waves that fade to 0 at both ends of the "
-                    "domain. Test problems get harder with a higher order."
+                    "domain. Test problems get harder with a higher order. Test problems with more roots are left out, "
+                    "because each root adds to the time that a function value takes."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 6.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
-                    ParamAxis("m", 5.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("d1", 0.05, 0.95, 0.05),
-                    ParamAxis("d2", 0.05, 0.95, 0.05),
+                    ParamAxis("m", 5.0, 12.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d1", 0.0, 1.0, 0.05),
+                    ParamAxis("d2", 0.0, 1.0, 0.05),
                 ),
-                n_tuples=300,
+                n_tuples=470,
                 summary=(
                     "The high order squeezes the waves toward the middle, in some test problems so strongly that the "
                     "rest of the interval is nearly flat. The closer the bounds to the ends of the domain, the harder "

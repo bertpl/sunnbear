@@ -23,7 +23,7 @@ def _kummer_function_m_reference(
 ) -> mpmath.mpf:
     """Return ``M(alpha, beta, x - c) - d``.
 
-    An ``alpha`` of -2^-450 changes the value of ``M`` from the 136th digit on, and mpmath loses that change at 60
+    An ``alpha`` of -2^-500 changes the value of ``M`` from the 151st digit on, and mpmath loses that change at 60
     digits, so the reference takes 260.
     """
     with mpmath.workdps(260):
@@ -74,6 +74,9 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
 
     There, the difference of the function and its level is about as small as the rounding error of a float64, so a
     difference of 2 float64 values could be 0 or have the wrong sign.
+
+    ``M`` equals a level of 1 at ``x = 0``. The value at the float next to that root is subnormal, so it can be off by 1
+    unit in the last place.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -82,7 +85,7 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         for x in floats_next_to_root(candidate, candidate.a, candidate.b, c=c):
             expected = float(reference(x, c, *candidate.id.param_values))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=0.0), (candidate.id, x)
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=math.ulp(0.0)), (candidate.id, x)
 
 
 @pytest.mark.parametrize(
@@ -92,10 +95,12 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
         (-3.2, 7.0, 0, 4),
         (-24.9, 0.25, 0, 25),
         (-24.9, 10.0, 0, 25),
+        (-29.9, 20.0, 0, 30),
         (0.5, 1.0, 0, 0),
         (3.3, 3.2, 1, 0),
         (18.0, 5.0, 13, 0),
         (19.0, 0.25, 19, 0),
+        (30.0, 0.25, 30, 0),
     ],
 )
 def test_number_of_roots_of_kummer_function_m(alpha, beta, n_roots_on_left, n_roots_on_right):

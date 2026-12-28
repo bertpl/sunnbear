@@ -78,7 +78,8 @@ class Hyperbola(Formula):
                 n_tuples=80,
                 summary=(
                     "The function can hardly be told apart from a line. These test problems are among the easiest of "
-                    "the catalog."
+                    "the catalog. The intervals stay narrow to keep the test problems easy, and even narrower "
+                    "intervals would hardly make them easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -89,7 +90,8 @@ class Hyperbola(Formula):
                 n_tuples=200,
                 summary=(
                     "The function is very close to a line, and its slight curve makes the test problems only a little "
-                    "harder."
+                    "harder. The intervals stay narrow to keep the test problems easy, and even narrower intervals "
+                    "would hardly make them easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -100,7 +102,8 @@ class Hyperbola(Formula):
                 n_tuples=120,
                 summary=(
                     "The function is a gentle curve, from nearly a line to a visible bend. The stronger the bend, the "
-                    "harder the test problems."
+                    "harder the test problems. The intervals stay narrow to keep the test problems easy, and even "
+                    "narrower intervals would hardly make them easier."
                 ),
             ),
             ParamSubsetGrid(

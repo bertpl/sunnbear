@@ -1,6 +1,10 @@
 """This formula is the derivative of the Airy function Bi, or that derivative minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    every_root_moves_by_c_note,
+    offset_from_root_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -21,7 +25,12 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+from .parameter_limits import (
+    HIGHEST_X_WITH_SQUARABLE_VALUES,
+    LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
+    AiryRootCountParamConditions,
+    is_valid_n_roots,
+)
 
 
 class DerivativeOfTheAiryFunctionBiParamConditions(ParamConditionsEnum):
@@ -32,6 +41,10 @@ class DerivativeOfTheAiryFunctionBiParamConditions(ParamConditionsEnum):
     )
     R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = (
         r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
+    )
+    AT_N_0_ROOT_IS_AWAY_FROM_TROUGH = (
+        r"for $\param{n} = 0$, $\param{r} \ge 2^{-20}$, so that the root lies away from the trough where the interval "
+        rf"starts, {c_range_too_narrow_reason()}"
     )
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "
@@ -53,7 +66,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         right of all roots of ``Bi'``;
       - for ``n = 0``, the lower bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Bi'(r)``. For ``r = 0``, the
-      formula subtracts no level.
+      formula subtracts no level. For ``n = 0``, ``r`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds. For ``r < b``, the function is positive
@@ -102,8 +115,8 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         - The first root: ``n = 1`` and ``r = 0``, with ``b`` from 1/4 to 64.
         - Many roots: ``r = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
         - A level next to the trough: ``n = 0``, with ``r`` from 2^-20 to 1/2, and ``b`` from 1 to 64.
-        - A level on the growth: ``n = 0``, with ``r`` from 1 to 60, and ``b`` from 2 to 64.
-        - A level across the waves and the growth: ``n`` from 1 to 2^20 and ``r`` from 1/4 to 4, with ``b`` from 4 to
+        - A level on the growth: ``n = 0``, with ``r`` from 1 to 64, and ``b`` from 2 to 64.
+        - A level across the waves and the growth: ``n`` from 1 to 2^30 and ``r`` from 1/4 to 16, with ``b`` from 4 to
           64.
         """
         no_level_axis = ParamAxis("r", 0.0, 0.0, 1.0)
@@ -142,8 +155,8 @@ class DerivativeOfTheAiryFunctionBi(Formula):
                 ),
             ),
             ParamSubsetGrid(
-                axes=(no_waves_axis, ParamAxis("r", 1.0, 60.0, 1.0), ParamAxis("b", 2.0, 64.0, 2.0)),
-                n_tuples=150,
+                axes=(no_waves_axis, ParamAxis("r", 1.0, 64.0, 1.0), ParamAxis("b", 2.0, 64.0, 2.0)),
+                n_tuples=160,
                 summary=(
                     "The root lies on the growth, up to where the function is extremely large. The further up, the "
                     "harder the test problems."
@@ -151,11 +164,11 @@ class DerivativeOfTheAiryFunctionBi(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
-                    ParamAxis("r", 0.25, 4.0, 0.25),
+                    ParamAxis("n", 1.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
+                    ParamAxis("r", 0.25, 16.0, 0.25),
                     ParamAxis("b", 2.0, 6.0, 0.25, ParamNotation.POW2),
                 ),
-                n_tuples=110,
+                n_tuples=140,
                 summary=(
                     "The level lies on the growth, and the interval also holds from a few to very many waves on the "
                     "left. They get higher to the left, so some of them may reach the level."
@@ -172,6 +185,8 @@ class DerivativeOfTheAiryFunctionBi(Formula):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
         elif not 0.0 <= r < b:
             return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
+        elif n == 0.0 and r < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
+            return ParamTupleValidity.new_invalid(conditions.AT_N_0_ROOT_IS_AWAY_FROM_TROUGH)
         elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
@@ -194,6 +209,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "r": 0.0, "b": 0.0}),  # the upper bound is not above 0
         FormulaTestCase.invalid(params={"n": 0.0, "r": -1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 0.0, "r": 4.0, "b": 4.0}),  # the root on the upper bound
+        FormulaTestCase.invalid(params={"n": 0.0, "r": 2.0**-21, "b": 4.0}),  # the root is too close to the trough
         FormulaTestCase.invalid(params={"n": 0.0, "r": 4.0, "b": 65.0}),  # f is too large at the upper bound
         FormulaTestCase.interval_bounds(params={"n": 0.0, "r": 2.0, "b": 4.0}, expected=(0.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 0.0, "b": 4.0}, expected=(-6.169852128310251, 4.0)),

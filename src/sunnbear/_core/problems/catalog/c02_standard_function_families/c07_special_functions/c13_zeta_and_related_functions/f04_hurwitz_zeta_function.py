@@ -6,7 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -24,7 +24,11 @@ from sunnbear._core.utils.math_functions import (
     hurwitz_zeta_difference,
 )
 
-from .distance_from_pole_and_offset_from_root import distance_from_pole_and_offset_from_root
+from .distance_from_pole_and_offset_from_root import (
+    LOWEST_DISTANCE_OF_BOUND_FROM_POLE,
+    LOWEST_DISTANCE_OF_ROOT_FROM_POLE,
+    distance_from_pole_and_offset_from_root,
+)
 
 # A valid ``d1`` lies above this value, so that the interval lies above -2. Further left, `hurwitz_zeta_difference`
 # loses accuracy, because the terms of its sum cancel.
@@ -38,6 +42,13 @@ class HurwitzZetaFunctionParamConditions(ParamConditionsEnum):
     ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
         r"$\param{d1} < \param{d} < \param{d2}$, all 3 with the same sign, so that the root lies inside the interval, "
         "and the pole outside it"
+    )
+    ROOT_IS_AWAY_FROM_POLE = (
+        r"$|\param{d}| \ge 2^{-20}$, so that the root lies far enough from the pole for a bound to fit between them"
+    )
+    BOUNDS_ARE_AWAY_FROM_POLE = (
+        r"$|\param{d1}| \ge 2^{-30}$ and $|\param{d2}| \ge 2^{-30}$, so that both bounds lie away from the pole, "
+        rf"{c_range_too_narrow_reason()}"
     )
     D1_IS_NOT_TOO_LOW = r"$\param{d1} > -3$, because the sum that computes $\zeta$ loses accuracy further left"
     AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
@@ -75,6 +86,8 @@ class HurwitzZetaFunction(Formula):
     A tuple is valid only when f has opposite signs at the 2 bounds. For ``q < 1`` and ``d > 0``, f has a root on each
     side of the function's minimum, and this condition leaves 1 of them out of the interval.
 
+    The root lies at least 2^-20 from the pole, and each bound at least 2^-30.
+
     ``c`` moves the root to ``x = 1 + d + c``. ``u`` is x with ``c`` applied:
 
     - where ``c`` and ``d`` have opposite signs, x is shifted;
@@ -108,9 +121,9 @@ class HurwitzZetaFunction(Formula):
         """Return 5 recipes: 4 with the root right of the pole, and 1 with the root left of it.
 
         - Next to the pole, for ``q`` from 1 to 64: ``d`` from 2^-20 to 1/4, ``d1`` from 2^-30 to 1/16, and ``d2`` from
-          32 to 2^40. ``q`` goes no higher, because it hardly changes the difficulty of these test problems.
-        - On the flat tail, for ``q`` from 1.05 to 3: ``d`` from 1 to 2^9, ``d1`` from 2^-10 to 1, and ``d2`` from 2^9
-          to 2^40.
+          32 to 2^40.
+        - On the flat tail, for ``q`` from 1 to 10: ``d`` from 1 to 2^9, ``d1`` from 2^-10 to 1, and ``d2`` from 2^9 to
+          2^40.
         - On the growth right of the minimum, for ``q`` from 2^-20 to 2^-0.5: ``d`` from 1/4 to 64, ``d1`` from 2^-10 to
           1/2, and ``d2`` from 2 to 2^9.
         - Mostly between the pole and the minimum, for ``q`` from 2^-20 to 1/2: ``d`` from 2^-20 to 1/2, ``d1`` from
@@ -130,20 +143,20 @@ class HurwitzZetaFunction(Formula):
                 n_tuples=80,
                 summary=(
                     "The root lies next to the pole, on its right, and the interval reaches far to extremely far into "
-                    "the flat tail."
+                    "the flat tail. A larger shift hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("q", 1.05, 3.0, 0.05),
+                    ParamAxis("q", 1.0, 10.0, 0.1),
                     ParamAxis("d", 0.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", -10.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 9.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=150,
                 summary=(
-                    "The root lies on the tail, up to where the function is extremely small. The further out and the "
-                    "wider the interval, the harder the test problems."
+                    "The root lies on the tail, up to where the function has nearly leveled off. The further out and "
+                    "the wider the interval, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -204,6 +217,10 @@ class HurwitzZetaFunction(Formula):
             is_pole_outside = upper < 1.0
         if not (d1 < d < d2 and is_pole_outside):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+        elif not abs(d) >= LOWEST_DISTANCE_OF_ROOT_FROM_POLE:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_POLE)
+        elif not min(abs(d1), abs(d2)) >= LOWEST_DISTANCE_OF_BOUND_FROM_POLE:
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_AWAY_FROM_POLE)
         elif not d1 > _LOWEST_D1:
             return ParamTupleValidity.new_invalid(conditions.D1_IS_NOT_TOO_LOW)
 
@@ -260,6 +277,11 @@ class HurwitzZetaFunction(Formula):
         FormulaTestCase.invalid(params={"q": 0.5, "d": 3.0, "d1": 0.75, "d2": 3.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"q": 1.0, "d": 1.0, "d1": 0.0, "d2": 3.0}),  # the lower bound on the pole
         FormulaTestCase.invalid(params={"q": 1.0, "d": 1.0, "d1": 2.0**-60, "d2": 3.0}),  # the lower bound rounds to 1
+        # the root closer than 2^-20 to the pole, and a bound closer than 2^-30 to it
+        FormulaTestCase.invalid(params={"q": 1.0, "d": 2.0**-21, "d1": 2.0**-30, "d2": 3.0}),
+        FormulaTestCase.invalid(params={"q": 0.5, "d": -(2.0**-21), "d1": -1.0, "d2": -(2.0**-30)}),
+        FormulaTestCase.invalid(params={"q": 1.0, "d": 1.0, "d1": 2.0**-31, "d2": 3.0}),
+        FormulaTestCase.invalid(params={"q": 0.5, "d": -0.5, "d1": -1.0, "d2": -(2.0**-31)}),
         FormulaTestCase.invalid(params={"q": 0.5, "d": 1.0, "d1": 0.25, "d2": 3.0}),  # 2 roots inside the interval
         # q^-(1 + d2) is 2^660 at the upper bound for d2 = 32, and overflows float64 for d2 = 512
         FormulaTestCase.invalid(params={"q": 2.0**-20, "d": 1.0, "d1": 0.5, "d2": 32.0}),
@@ -289,8 +311,8 @@ class HurwitzZetaFunctionPresentation(FormulaPresentation, formula=HurwitzZetaFu
             "q",
             latex_symbol="q",
             meaning=(
-                "The shift of the terms of the sum. Below 1, the function grows exponentially to the right; above 1, "
-                "it falls to 0."
+                "The shift of the terms of the sum. Below 1, the function grows exponentially to the right; at 1, it "
+                "falls to 1, and above 1, to 0."
             ),
         ),
         ParamPresentation(

@@ -1,6 +1,10 @@
 """This formula is the derivative of the Airy function Ai, or that derivative minus its value at the root."""
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    every_root_moves_by_c_note,
+    offset_from_root_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -21,7 +25,12 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+from .parameter_limits import (
+    HIGHEST_X_WITH_SQUARABLE_VALUES,
+    LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
+    AiryRootCountParamConditions,
+    is_valid_n_roots,
+)
 
 
 class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
@@ -37,6 +46,10 @@ class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
     AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{r} \ne 0$, $\param{n}$ is even and $0 < \param{r} < \param{b}$, so that $f$ has opposite signs "
         r"at both bounds"
+    )
+    AT_N_0_ROOT_IS_AWAY_FROM_LOWEST_POINT = (
+        r"for $\param{n} = 0$, $\param{r} \ge 2^{-20}$, so that the root lies away from the lowest point, where the "
+        rf"interval starts, {c_range_too_narrow_reason()}"
     )
     AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"for $\param{r} \ne 0$, $\param{r} \le 64$, because $f$ approaches $-\operatorname{Ai'}(\param{r})$ on the "
@@ -58,7 +71,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         right. ``xi_n`` is the ``n``-th zero of ``Ai``, because ``Ai'' = x*Ai``;
       - for ``n = 0``, the lower bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Ai'(r)``. For ``r = 0``, the
-      formula subtracts no level.
+      formula subtracts no level. For ``n = 0``, ``r`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:
@@ -111,9 +124,9 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         - The first root: ``n = 1`` and ``r = 0``, with ``b`` from 1/4 to 64.
         - Many roots: ``r = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
         - A level next to the lowest point right of the waves: ``n = 0``, with ``r`` from 2^-20 to 1/2, and ``b`` from 1
-          to 2^20.
+          to 2^20, because an even larger ``b`` mostly gives easier test problems.
         - A level on the tail: ``n = 0``, with ``r`` from 1/2 to 64, and ``b`` from 16 to 2^40.
-        - A level across the waves and the tail: ``n`` from 2 to 2^20 and ``r`` from 1/4 to 64, with ``b`` from 128 to
+        - A level across the waves and the tail: ``n`` from 2 to 2^30 and ``r`` from 1/4 to 64, with ``b`` from 128 to
           2^40.
         """
         no_level_axis = ParamAxis("r", 0.0, 0.0, 1.0)
@@ -148,7 +161,8 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 n_tuples=60,
                 summary=(
                     "The level lies just above the lowest point right of the waves, so the root lies next to a smooth "
-                    "minimum. The closer, the harder the test problems."
+                    "minimum. A closer root is mostly harder to find. Even wider intervals would mostly be "
+                    "easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -165,7 +179,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 20.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("r", -2.0, 6.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 7.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -192,6 +206,8 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 return ParamTupleValidity.new_valid()
         elif not (n % 2.0 == 0.0 and 0.0 < r < b):
             return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
+        elif n == 0.0 and r < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
+            return ParamTupleValidity.new_invalid(conditions.AT_N_0_ROOT_IS_AWAY_FROM_LOWEST_POINT)
         elif r > HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE)
         else:
@@ -215,6 +231,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "r": 2.0, "b": 4.0}),  # f is positive at both bounds
         FormulaTestCase.invalid(params={"n": 0.0, "r": -1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 0.0, "r": 4.0, "b": 4.0}),  # the root on the upper bound
+        FormulaTestCase.invalid(params={"n": 0.0, "r": 2.0**-21, "b": 4.0}),  # the root is too close to 0
         FormulaTestCase.invalid(params={"n": 0.0, "r": 65.0, "b": 128.0}),  # the level is too close to 0
         FormulaTestCase.interval_bounds(params={"n": 0.0, "r": 2.0, "b": 4.0}, expected=(0.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 0.0, "b": 4.0}, expected=(-5.520559828095551, 4.0)),

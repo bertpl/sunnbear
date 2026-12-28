@@ -84,59 +84,59 @@ class BurrXIICDF(Formula):
         The recipes have their own ranges, because the upper bounds of `half_line_recipes` in the module `helpers` reach
         less far into the tail, which gives easier test problems.
         """
-        k_axis = ParamAxis("k", -5.0, 5.0, 0.25, ParamNotation.POW2)
+        k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("beta", -1.0, 3.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("k", -5.0, 5.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("k", -10.0, 10.0, 1.0, ParamNotation.POW2),
                     ParamAxis("r", -1.0, 1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d1", -2.0, -0.5, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -2.0, -0.5, 0.1, ParamNotation.POW10),
                 ),
-                n_tuples=60,
+                n_tuples=70,
                 summary=(
-                    "The interval is narrow, and over it the function ranges from nearly straight to clearly curved."
+                    "The interval is narrow, and over it the function ranges from nearly straight to strongly curved."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("beta", 0.0, 4.0, 0.1, ParamNotation.POW2),
-                    k_axis,
+                    ParamAxis("k", -10.0, 10.0, 0.5, ParamNotation.POW2),
                     ParamAxis("r", -4.0, 0.0, 0.1, ParamNotation.POW10),
                     d1_axis_up_to_support_end,
                     ParamAxis("d2", -2.0, 1.0, 0.1, ParamNotation.POW10),
                 ),
-                n_tuples=80,
+                n_tuples=90,
                 summary=(
                     r"The root mostly lies in the left tail, up to far out, where the function grows as a power of "
-                    r"$\x$. The higher that power, the harder the test problems."
+                    r"$\x$. There, the higher that power, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("beta", -1.0, 4.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("beta", -1.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
                     d1_axis_up_to_support_end,
                     ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10),
                 ),
-                n_tuples=170,
+                n_tuples=250,
                 summary=(
                     r"The root mostly lies in the right tail, up to far out, where the function nears 1 as a power of "
-                    r"$\x$. Wide intervals are harder."
+                    r"$\x$. Wide intervals are harder. A root still further out hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("beta", 0.0, 7.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("beta", 0.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10),
                     ParamAxis("d1", -1.0, 0.0, 0.05, ParamNotation.POW10),
                     ParamAxis("d2", 0.0, 12.0, 0.2, ParamNotation.POW10),
                 ),
-                n_tuples=110,
+                n_tuples=140,
                 summary=(
                     "The interval ranges from moderately wide to so wide that many of the functions look like a step. "
                     "Wider intervals are harder."
@@ -234,9 +234,9 @@ class BurrXIICDFPresentation(FormulaPresentation, formula=BurrXIICDF):
         r"0$: products in which no 2 nearly equal values are subtracted.",
         r"$s$ equals $\param{k} \ln(q)$ with $q = (1 + \tmp{u}^{\param{beta}}) / (1 + \param{r}^{\param{beta}})$, "
         "written in a form that keeps full precision next to the root.",
-        r"Where $\param{beta} v > 1$ or $q \le 1/2$, the logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + "
-        r"\param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most about 9 bits "
-        r"at the parameter values of the recipes.",
+        r"For $\param{r} > 1$, $\ln(q)$ is computed as $\param{beta} v$ plus the difference of $\ln(1 + "
+        r"\tmp{u}^{-\param{beta}})$ and $\ln(1 + \param{r}^{-\param{beta}})$, so that no digits are lost at a large "
+        r"$\param{beta}$.",
         CDF_SUPPORT_END_NOTE,
         r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $1 - (1 + \x)^{-\param{k}}$, the CDF of the Lomax distribution.",
     )

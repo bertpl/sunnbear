@@ -2,7 +2,11 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note, offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    every_root_moves_by_c_note,
+    offset_from_root_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -25,12 +29,19 @@ _X_OF_LOWEST_MINIMUM = -1.425128428319761
 # `_DD_TWO_PI` is 2*pi as a double-double, so that subtracting many periods from an offset keeps the offset's digits.
 _DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
 
+# `_LOWEST_D` is the smallest distance of the level above the function's lowest value. For a lower level, candidate
+# validation finds no range of ``c`` that is wide enough.
+_LOWEST_D = 2.0**-30
+
 
 class ShubertFunctionParamConditions(ParamConditionsEnum):
     """`ShubertFunctionParamConditions` holds the conditions on the parameters of `ShubertFunction`."""
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
-    D_IS_POSITIVE = r"$\param{d} > 0$"
+    LEVEL_IS_AWAY_FROM_LOWEST_VALUE = (
+        r"$\param{d} \ge 2^{-30}$, so that the level lies away from the function's lowest value, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     D2_IS_POSITIVE_AND_SHORTER_THAN_PERIOD = (
         r"$0 < \param{d2} < 2 \pi$, so that the interval reaches less than 1 period beyond the last whole one"
     )
@@ -47,9 +58,9 @@ class ShubertFunction(Formula):
     ``m = -1.4251...``. The highest value of ``F`` lies 27.38 above ``y0``.
 
     - ``n`` is the number of whole periods in the interval, an integer of at least 0.
-    - ``d`` is the distance of the level above ``y0``. Up to about ``d = 4.35``, the level only crosses the deepest
-      valley of each period. From about ``d = 10.3`` to ``d = 15.7``, it crosses all 6 valleys, and f has 12
-      roots per period.
+    - ``d`` is the distance of the level above ``y0``, at least 2^-30. Up to about ``d = 4.35``, the level only
+      crosses the deepest valley of each period. From about ``d = 10.3`` to ``d = 15.7``, it crosses all 6 valleys, and
+      f has 12 roots per period.
     - ``d2``, above 0 and below ``2*pi``, is the interval's length beyond the last whole period.
 
     A tuple is valid only when f is positive at the upper bound, at ``c = 0``.
@@ -103,22 +114,23 @@ class ShubertFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 2 with a level next to the lowest value, and 2 with a level at any height.
 
-        ``d2`` runs from 0.25 to 6 in each of them.
-
-        - Next to the lowest value, less than 1 period: ``n = 0``, and ``d`` from 2^-20 to 1, where the level has 1
+        - Next to the lowest value, less than 1 period: ``n = 0``, and ``d`` from 2^-30 to 1, where the level has 1
           root.
-        - Next to the lowest value, many periods: ``n`` from 1 to 2^20, and ``d`` from 2^-20 to 1.
-        - Any level, a few periods: ``n`` from 1 to 2^5, and ``d`` from 1 to 27.
-        - Any level, many periods: ``n`` from 2^5 to 2^30, and ``d`` from 1 to 27. The test problems get harder up to
-          about 2^26 periods, and some get easier beyond 2^30, so ``n`` stops at 2^30.
+        - Next to the lowest value, many periods: ``n`` from 1 to 2^20, and ``d`` from 2^-30 to 1.
+        - Any level, a few periods: ``n`` from 1 to 2^5, and ``d`` from 1 to 28.
+        - Any level, many periods: ``n`` from 2^5 to 2^30, and ``d`` from 1 to 28.
+
+        ``d2`` runs from 0 to 6.5 in each of them. `check_param_tuple_validity` drops the tuples in which ``d2`` is 0 or
+        longer than a period, and those whose level lies above the function's value at the upper bound, as every level
+        above the function's highest value does.
         """
-        low_level_axis = ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.POW2)
-        any_level_axis = ParamAxis("d", 1.0, 27.0, 0.5)
-        d2_axis = ParamAxis("d2", 0.25, 6.0, 0.25)
+        low_level_axis = ParamAxis("d", -30.0, 0.0, 0.5, ParamNotation.POW2)
+        any_level_axis = ParamAxis("d", 1.0, 28.0, 0.5)
+        d2_axis = ParamAxis("d2", 0.0, 6.5, 0.25)
         return (
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 0.0, 0.0, 1.0), low_level_axis, d2_axis),
-                n_tuples=60,
+                n_tuples=70,
                 summary=(
                     "The interval holds less than 1 period, and the level lies close to the function's lowest value. "
                     "The closer, the harder the test problems."
@@ -130,7 +142,7 @@ class ShubertFunction(Formula):
                     low_level_axis,
                     d2_axis,
                 ),
-                n_tuples=60,
+                n_tuples=70,
                 summary=(
                     "The interval holds from 1 to extremely many periods, and the level lies close to the function's "
                     "lowest value, so the level only crosses the deepest valley of each period, near its bottom."
@@ -142,7 +154,7 @@ class ShubertFunction(Formula):
                     any_level_axis,
                     d2_axis,
                 ),
-                n_tuples=150,
+                n_tuples=180,
                 summary=(
                     "The interval holds a few periods, and the level lies anywhere between the function's lowest and "
                     "highest value."
@@ -154,10 +166,11 @@ class ShubertFunction(Formula):
                     any_level_axis,
                     d2_axis,
                 ),
-                n_tuples=200,
+                n_tuples=240,
                 summary=(
                     "The interval holds many periods, up to extremely many, and the level lies anywhere between the "
-                    "function's lowest and highest value. Levels halfway up are the hardest."
+                    "function's lowest and highest value. Levels halfway up are the hardest. With still more periods, "
+                    "some test problems are easier."
                 ),
             ),
         )
@@ -167,8 +180,8 @@ class ShubertFunction(Formula):
         conditions = ShubertFunctionParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
-        elif not d > 0.0:
-            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
+        elif not d >= _LOWEST_D:
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_AWAY_FROM_LOWEST_VALUE)
         elif not 0.0 < d2 < 2.0 * math.pi:
             return ParamTupleValidity.new_invalid(conditions.D2_IS_POSITIVE_AND_SHORTER_THAN_PERIOD)
         elif not self._has_opposite_signs_at_bounds(n, d, d2):
@@ -198,15 +211,17 @@ class ShubertFunction(Formula):
         ),
         # next to the lowest minimum, F - y0 is about 160.6*offset^2; mpmath computed the value
         FormulaTestCase.value(
-            params={"n": 0.0, "d": 2.0**-40, "d2": 0.5},
-            x=_X_OF_LOWEST_MINIMUM + 2.0**-20,
+            params={"n": 0.0, "d": 2.0**-30, "d2": 0.5},
+            x=_X_OF_LOWEST_MINIMUM + 2.0**-18,
             c=0.0,
-            expected=1.4519917633524259e-10,
+            expected=1.4064181804935511e-09,
             atol=0.0,
         ),
         FormulaTestCase.invalid(params={"n": -1.0, "d": 2.0, "d2": 0.5}),
         FormulaTestCase.invalid(params={"n": 0.5, "d": 2.0, "d2": 0.5}),
         FormulaTestCase.invalid(params={"n": 1.0, "d": 0.0, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0**-31, "d2": 0.5}),  # the level too close to the lowest value
+        FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0, "d2": 0.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0, "d2": -0.25}),
         FormulaTestCase.invalid(params={"n": 1.0, "d": 2.0, "d2": 6.5}),  # more than 1 period
         FormulaTestCase.invalid(params={"n": 1.0, "d": 5.0, "d2": 1.25}),  # the upper bound in a valley below the level

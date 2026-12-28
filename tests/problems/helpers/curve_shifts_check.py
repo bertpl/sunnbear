@@ -49,10 +49,12 @@ _C_FRACTIONS = (-0.53, -0.23, 0.19, 0.61)
 # _RTOL is the tolerance for the difference between the 2 sides, relative to the range of f(x, c) over the interval,
 # unless _MIN_TOLERANCE_ULPS gives a larger tolerance; the plots on sunnbear's website need about 1e-3.
 _RTOL = 1e-6
-# _MIN_TOLERANCE_ULPS is the smallest tolerance, in float64 units of the largest |f(x, c)| over the interval. Where c
-# moves a narrow bell out of a wide interval, f is constant there up to rounding error, so _RTOL times its range is
-# smaller than the rounding error of the 2 sides.
-_MIN_TOLERANCE_ULPS = 4
+# _MIN_TOLERANCE_ULPS is the smallest tolerance, in float64 units of the largest |f(x, c)| over the interval.
+#
+# Where c moves a narrow bell out of a wide interval, or where f is nearly constant everywhere, _RTOL times the range of
+# f is smaller than the rounding error of the 2 sides, which can be tens of units for a function with several steps of
+# computation.
+_MIN_TOLERANCE_ULPS = 256
 # _X_NEIGHBOR_ULPS is the distance in float64 units, around the shifted x-value, over which the right side's range is
 # taken.
 _X_NEIGHBOR_ULPS = 64

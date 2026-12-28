@@ -19,7 +19,11 @@ def test_logit_agrees_with_mpmath(p):
     "y, dy",
     [
         # these cases lie on both sides of dy = 700, and where expm1(dy) overflows
-        *[(y, dy) for y in [-1000.0, -720.0, -100.0, -0.3, 0.0, 0.3, 100.0, 1e6] for dy in [699.9, 700.1, 710.0, 1e6]],
+        *[
+            (y, dy)
+            for y in [-1000.0, -720.0, -100.0, -0.3, 0.0, 0.3, 100.0, 1e6]
+            for dy in [699.9, 700.1, 710.0, 1e6, 1e12]
+        ],
         # these cases lie on both sides of y = -700, and where logistic(y) underflows
         *[(y, dy) for y in [-699.9, -700.1, -745.5, -1000.0] for dy in [0.9, 1.1, 300.0, 699.0]],
     ],

@@ -12,8 +12,12 @@ from sunnbear._core.utils.math_functions import (
 # The difference between 2 values of up to about 1e37 is as small as about 1e-16 where phi lies between 2 steps, so the
 # subtraction cancels up to about 53 digits.
 _MPMATH_DIGITS = 80
-# 1 - m1 needs 100 digits to hold an m1 of 1e-100.
-_MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES = 260
+# At the ends of the parameter ranges, 1 - m1 needs 300 digits to hold an m1 of 1e-300 in the incomplete integral, and
+# 100 digits to hold an m1 of 1e-100 in the complete integral.
+#
+# The integrals can also reach about 1e300 and 1e100 there, so the subtraction can cancel about as many digits again.
+_MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES_OF_INCOMPLETE_INTEGRAL = 700
+_MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES_OF_COMPLETE_INTEGRAL = 260
 _N_RANDOM_ARGUMENTS = 25
 
 # Each entry draws an angle phi for 1 kind of location. The steps lie at the odd multiples of pi/2 for m1 or n1 close to
@@ -72,15 +76,15 @@ def test_incomplete_integral_difference_is_accurate_many_periods_away(offset, ph
     _assert_incomplete_integral_difference_is_accurate(offset, phi, m1, n1)
 
 
-@pytest.mark.parametrize("m1", [1e-100, 1.0])
-@pytest.mark.parametrize("n1", [1e-100, 1.0, 1e100])
+@pytest.mark.parametrize("m1", [1e-300, 1.0])
+@pytest.mark.parametrize("n1", [1e-300, 1.0, 1e300])
 @pytest.mark.parametrize("phi", [0.0, 0.5 * math.pi])
 def test_incomplete_integral_difference_is_accurate_at_the_ends_of_the_parameter_ranges(phi, m1, n1):
     """The difference is within 1e-14 of mpmath's at the lowest and highest ``m1`` and ``n1``."""
     # --- arrange / act / assert -------
     for offset in (1e-3, -4.0):
         _assert_incomplete_integral_difference_is_accurate(
-            offset, phi, m1, n1, mpmath_digits=_MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES
+            offset, phi, m1, n1, mpmath_digits=_MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES_OF_INCOMPLETE_INTEGRAL
         )
 
 
@@ -143,7 +147,10 @@ def test_complete_integral_difference_keeps_its_relative_accuracy(
 
 @pytest.mark.parametrize(
     "log10_highest, mpmath_digits, n_random_arguments",
-    [(18.0, _MPMATH_DIGITS, _N_RANDOM_ARGUMENTS), (100.0, _MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES, 3)],
+    [
+        (18.0, _MPMATH_DIGITS, _N_RANDOM_ARGUMENTS),
+        (100.0, _MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES_OF_COMPLETE_INTEGRAL, 3),
+    ],
 )
 def test_complete_integral_difference_is_accurate_between_any_2_parameters(
     log10_highest, mpmath_digits, n_random_arguments

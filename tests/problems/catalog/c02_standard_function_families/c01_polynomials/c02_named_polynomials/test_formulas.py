@@ -354,13 +354,15 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_size(c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath across the interval, relative to
-    the size of each value."""
+    """At each recipe's first, middle and last tuple, and at the highest order, the formula agrees with mpmath across
+    the interval, relative to the size of each value."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 1, 2, 11))
+    candidates = first_middle_and_last_candidate_per_recipe(formula)
+    candidates += [formula.build_candidate((n, 4096.0, 0.85, 0.85)) for n in (3.0, 65.0)]
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in candidates:
         for share in (0.0, 0.03, 0.37, 0.77, 1.0):
             x = candidate.a + share * (candidate.b - candidate.a)
             expected = _associated_legendre(x, c, *candidate.id.param_values)
@@ -368,24 +370,41 @@ def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_s
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-@pytest.mark.parametrize("n, m", [(1.0, 1.0), (1.0, 20.0), (1025.0, 1.0), (1025.0, 20.0)])
-def test_the_associated_legendre_polynomial_agrees_with_mpmath_next_to_both_ends_of_the_domain(n, m, c):
-    """Down to a distance of 2^-50 from -1 and from 1, the formula agrees with mpmath relative to its small value."""
+@pytest.mark.parametrize("n", [1.0, 1025.0])
+@pytest.mark.parametrize(
+    "m, distances",
+    [
+        (1.0, (2.0**-50, 2.0**-40, 2.0**-20)),
+        (20.0, (2.0**-50, 2.0**-40, 2.0**-20)),
+        (50.0, (2.0**-19, 2.0**-10)),  # closer to an end, the bound of an interval is not valid at this order
+    ],
+)
+def test_the_associated_legendre_polynomial_agrees_with_mpmath_next_to_both_ends_of_the_domain(n, m, distances, c):
+    """Down to an extremely small distance from -1 and from 1, the formula agrees with mpmath relative to its small
+    value."""
     # --- arrange ----------------------
     params = (n, m, 0.5, 0.5)
     f = FormulaRegistry.formula_from_number((2, 1, 2, 11)).bind_xc_fun(params)
 
     # --- act / assert -----------------
-    for distance in (2.0**-50, 2.0**-40, 2.0**-20):
+    for distance in distances:
         for x in (-1.0 + distance, 1.0 - distance):
             expected = _associated_legendre(x, c, *params)
             assert f(x, c) == pytest.approx(expected, rel=1e-10, abs=0.0), x
 
 
-@pytest.mark.parametrize("n", [3, 45])
-@pytest.mark.parametrize("alpha", [-0.9, 0.2, 5.0, 2.0**10, 2.0**20])
-def test_the_interval_of_the_generalized_laguerre_polynomial_holds_every_zero(alpha, n):
-    """At ``reach = 1`` and the limits of the recipes' degrees, every zero that scipy gives lies between the bounds."""
+@pytest.mark.parametrize(
+    "n, alpha",
+    [
+        *((3, alpha) for alpha in (-0.9, 0.2, 5.0, 2.0**10, 2.0**20, 2.0**40)),
+        *((129, alpha) for alpha in (-0.9, 0.2, 5.0, 2.0**10)),
+        # at a larger alpha, the condition on the height of the waves limits the degree
+        (45, 2.0**20),
+        (27, 2.0**40),
+    ],
+)
+def test_the_interval_of_the_generalized_laguerre_polynomial_holds_every_zero(n, alpha):
+    """At ``reach = 1``, from the lowest to a high valid degree, every zero that scipy gives lies between the bounds."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 1, 2, 12))
     zeros = special.roots_genlaguerre(n, alpha)[0]
@@ -400,9 +419,15 @@ def test_the_interval_of_the_generalized_laguerre_polynomial_holds_every_zero(al
 
 
 @pytest.mark.parametrize("c", [0.0, 0.4, -0.3])
-@pytest.mark.parametrize("n", [3.0, 45.0])
-@pytest.mark.parametrize("alpha", [2.0**4, 2.0**12, 2.0**20])
-def test_the_generalized_laguerre_polynomial_agrees_with_mpmath_on_its_low_waves(alpha, n, c):
+@pytest.mark.parametrize(
+    "n, alpha",
+    [
+        *((n, alpha) for n in (3.0, 45.0) for alpha in (2.0**4, 2.0**12, 2.0**20)),
+        *((129.0, alpha) for alpha in (2.0**4, 2.0**12)),
+        *((n, 2.0**40) for n in (3.0, 27.0)),
+    ],
+)
+def test_the_generalized_laguerre_polynomial_agrees_with_mpmath_on_its_low_waves(n, alpha, c):
     """At a large ``alpha``, where the waves can be lower than 10^-100, the formula agrees with mpmath relative to its
     own size at x-values between the lowest and the highest zero."""
     # --- arrange ----------------------

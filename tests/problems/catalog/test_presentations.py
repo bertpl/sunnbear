@@ -330,22 +330,25 @@ def test_formula_applies_c_as_declared(formula):
     """Evaluated at its first, middle and last candidate, a formula applies ``c`` as its presentation's `effect_of_c`
     says.
 
-    `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere, so it
-    must judge at least 1, and each candidate that it judges must follow the declared way.
+    `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere. If it
+    judges none of the first, middle and last candidates, the test takes the formula's first candidate that it can
+    judge.
 
     A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
     declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at
     ``c = 0``.
     """
+    # --- arrange ----------------------
+    effect_of_c = presentation_of_shipped_formula(formula).effect_of_c
+
     # --- act --------------------------
-    results = [
-        follows_effect_of_c(candidate, presentation_of_shipped_formula(formula).effect_of_c)
-        for candidate in _first_middle_and_last_candidates(formula)
-    ]
+    results = [follows_effect_of_c(candidate, effect_of_c) for candidate in _first_middle_and_last_candidates(formula)]
+    judged = [result for result in results if result is not None]
+    if not judged:
+        results = (follows_effect_of_c(candidate, effect_of_c) for candidate in formula.build_all_candidates())
+        judged = [next(result for result in results if result is not None)]
 
     # --- assert -----------------------
-    judged = [result for result in results if result is not None]
-    assert judged
     assert all(judged)
 
 

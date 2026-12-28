@@ -64,9 +64,11 @@ class ReLU(Formula):
         """Return 2 recipes: the root next to the bend, and the root further up the line.
 
         - Next to the bend: ``d`` from 2^-40 to 2^-5, with ``d1`` from 2^-10 to 2^30.
-        - Further up the line: ``d`` from 0.05 to 0.95, with ``d1`` from 2^2 to 2^40. ``d1`` starts above 1, because
-          candidate validation rejects the function as linear where ``d`` is 0.25 or more and the flat part is at most
-          as long as the line.
+        - Further up the line: ``d`` from 0.05 to 1, with ``d1`` from 2^2 to 2^40. The recipe next to the bend
+          covers the levels near 0, and `check_param_tuple_validity` drops the tuples with ``d = 1``.
+
+          ``d1`` starts above 1, because candidate validation rejects the function as linear where ``d`` is 0.25 or more
+          and the flat part is at most as long as the line.
         """
         return (
             ParamSubsetGrid(
@@ -77,11 +79,11 @@ class ReLU(Formula):
                 n_tuples=130,
                 summary=(
                     "The root lies close to the bend, so the function is only a little below 0 on the whole flat part. "
-                    "The closer, the harder the test problems."
+                    "The closer, the harder the test problems. Even longer flat parts would make most of them easier."
                 ),
             ),
             ParamSubsetGrid(
-                axes=(ParamAxis("d", 0.05, 0.95, 0.05), ParamAxis("d1", 2.0, 40.0, 0.5, ParamNotation.POW2)),
+                axes=(ParamAxis("d", 0.05, 1.0, 0.05), ParamAxis("d1", 2.0, 40.0, 0.5, ParamNotation.POW2)),
                 n_tuples=110,
                 summary=(
                     "The root lies further up the line, and the flat part is much longer than the line. The longer the "

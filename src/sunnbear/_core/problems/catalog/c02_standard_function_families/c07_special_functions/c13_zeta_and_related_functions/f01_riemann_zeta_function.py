@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     shifted_or_stretched_offset_from_root_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -27,7 +27,11 @@ from sunnbear._core.utils.math_functions import (
     riemann_zeta_difference,
 )
 
-from .distance_from_pole_and_offset_from_root import distance_from_pole_and_offset_from_root
+from .distance_from_pole_and_offset_from_root import (
+    LOWEST_DISTANCE_OF_BOUND_FROM_POLE,
+    LOWEST_DISTANCE_OF_ROOT_FROM_POLE,
+    distance_from_pole_and_offset_from_root,
+)
 
 # With ``d1`` at `_LOWEST_D1_FROM_POLE` or above, the interval starts at -2 or above, right of the waves that ``zeta``
 # has left of -2. Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
@@ -46,6 +50,14 @@ class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
         r"for $\param{x0} = 1$, $\param{d1}$, $\param{d}$ and $\param{d2}$ have the same sign, so that the interval "
         r"lies on 1 side of the pole"
     )
+    AT_X0_1_ROOT_IS_AWAY_FROM_POLE = (
+        r"for $\param{x0} = 1$, $|\param{d}| \ge 2^{-20}$, so that the root lies far enough from the pole for a bound "
+        r"to fit between them"
+    )
+    AT_X0_1_BOUNDS_ARE_AWAY_FROM_POLE = (
+        r"for $\param{x0} = 1$, $|\param{d1}| \ge 2^{-30}$ and $|\param{d2}| \ge 2^{-30}$, so that both bounds lie "
+        rf"away from the pole, {c_range_too_narrow_reason()}"
+    )
     AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES = (
         r"for $\param{x0} = 1$, $\param{d1} \ge -3$, so that the interval starts right of the waves"
     )
@@ -59,7 +71,8 @@ class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
         r"for $\param{x0} < 0$, $\param{x0} + \param{d2} < 1$, so that the interval ends left of the pole"
     )
     AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
-        r"for $\param{x0} < 0$, $f$ has opposite signs at the 2 bounds at $\c = 0$"
+        r"for $\param{x0} < 0$, $f$ has opposite signs at the 2 bounds at $\c = 0$, so neither bound is a root of "
+        r"$\zeta$"
     )
     AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"for $\param{x0} < 0$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers square the "
@@ -86,7 +99,8 @@ class RiemannZetaFunction(Formula):
       is 0.
     - ``d1`` and ``d2`` are the signed distances from ``x0`` to the lower and the upper bound.
 
-    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole.
+    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole. For
+    ``x0 = 1``, the root lies at least 2^-20 from the pole, and each bound at least 2^-30.
 
     For ``x0 < 0``, the interval holds ``x0`` and can hold many other roots. The other conditions limit the function's
     values and, for ``x0 = 1``, keep the interval right of the waves.
@@ -140,14 +154,18 @@ class RiemannZetaFunction(Formula):
         """Return 5 recipes: 2 around the roots of ``zeta``, 1 left of the pole, and 2 right of it.
 
         - A root between 2 waves: ``x0`` at the even integers nearest to ``-2^(1 + 0.5*i)`` for ``i`` from 0 to 14, so
-          from -2 to -256, with both bounds 0.5 to 1.5 from it. The tuples with a wave higher than
-          `HIGHEST_ABS_FUNCTION_VALUE` in the interval are not valid.
-        - Many roots across the waves: ``x0 = -2``, with ``d1`` from -118 to -0.5, so that the lower bound lies between
-          -120 and -2.5, and ``d2`` from 0.1 to 2.9.
+          from -2 to -256, with both bounds 0 to 2 from it.
+
+          A bound at the distance 0 lies on the root and is not valid, and a bound at the distance 2 is valid only where
+          it does not lie on the next root. The tuples with a wave higher than `HIGHEST_ABS_FUNCTION_VALUE` in the
+          interval are not valid either.
+        - Many roots across the waves: ``x0 = -2``, with ``d1`` from -120 to -0.5, and ``d2`` from 0.1 to 3. At
+          ``d2 = 3``, the upper bound lies on the pole and is not valid.
         - Left of the pole: ``d`` from -1 to -2^-20, with ``d1`` from -3 to -1, and ``d2`` from -1/8 to -2^-30.
         - Right of the pole, next to it: ``d`` from 2^-20 to 1/2, with ``d1`` from 2^-30 to 1/4, and ``d2`` from 1 to
           2^40.
-        - On the flat tail: ``d`` from 1 to 2^8, with ``d1`` from 2^-10 to 1/2, and ``d2`` from 2^9 to 2^40.
+        - On the flat tail: ``d`` from 1 to 2^9, with ``d1`` from 2^-10 to 1/2, and ``d2`` from 2^9 to 2^40. The upper
+          end of ``d`` is above `_HIGHEST_D` and not valid.
         """
         no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         at_pole_axis = ParamAxis("x0", 1.0, 1.0, 1.0)
@@ -156,8 +174,8 @@ class RiemannZetaFunction(Formula):
                 axes=(
                     ParamAxis("x0", 1.0, 8.0, 0.5, ParamNotation.NEG_POW2, ParamRounding.NEAREST_EVEN_INTEGER),
                     no_level_axis,
-                    ParamAxis("d1", -1.5, -0.5, 0.5),
-                    ParamAxis("d2", 0.5, 1.5, 0.5),
+                    ParamAxis("d1", -2.0, 0.0, 0.5),
+                    ParamAxis("d2", 0.0, 2.0, 0.5),
                 ),
                 summary=(
                     "The root is a root of $\\zeta$ itself, between 2 waves. From $-8$ leftward, test problems get "
@@ -168,13 +186,13 @@ class RiemannZetaFunction(Formula):
                 axes=(
                     ParamAxis("x0", -2.0, -2.0, 1.0),
                     no_level_axis,
-                    ParamAxis("d1", -118.0, -0.5, 0.5),
-                    ParamAxis("d2", 0.1, 2.9, 0.1),
+                    ParamAxis("d1", -120.0, -0.5, 0.5),
+                    ParamAxis("d2", 0.1, 3.0, 0.1),
                 ),
-                n_tuples=240,
+                n_tuples=250,
                 summary=(
                     "The interval holds up to 59 roots of $\\zeta$, on waves that grow extremely fast to the left. "
-                    "More waves are harder."
+                    "More waves are harder, until the difficulty levels off at about 59 roots."
                 ),
             ),
             ParamSubsetGrid(
@@ -206,7 +224,7 @@ class RiemannZetaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     at_pole_axis,
-                    ParamAxis("d", 0.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d", 0.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", -10.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 9.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -231,7 +249,7 @@ class RiemannZetaFunction(Formula):
         elif not lower < x0 + d < upper:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif x0 == 1.0:
-            return self._check_param_tuple_validity_at_x0_1(d, d1, lower=lower, upper=upper)
+            return self._check_param_tuple_validity_at_x0_1(d, d1, d2, lower=lower, upper=upper)
         else:
             return self._check_param_tuple_validity_at_negative_x0(x0, d, d1, d2, lower=lower, upper=upper)
 
@@ -271,12 +289,20 @@ class RiemannZetaFunction(Formula):
         FormulaTestCase.invalid(params={"x0": 1.0, "d": 1.0, "d1": 2.0**-60, "d2": 2.0}),  # the lower bound rounds to 1
         # the upper bound rounds to 1
         FormulaTestCase.invalid(params={"x0": 1.0, "d": -1.0, "d1": -2.0, "d2": -(2.0**-60)}),
+        # the root closer than 2^-20 to the pole, and a bound closer than 2^-30 to it
+        FormulaTestCase.invalid(params={"x0": 1.0, "d": 2.0**-21, "d1": 2.0**-30, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"x0": 1.0, "d": -(2.0**-21), "d1": -1.0, "d2": -(2.0**-30)}),
+        FormulaTestCase.invalid(params={"x0": 1.0, "d": 0.5, "d1": 2.0**-31, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"x0": 1.0, "d": -0.5, "d1": -1.0, "d2": -(2.0**-31)}),
         FormulaTestCase.invalid(params={"x0": 1.0, "d": -0.5, "d1": -3.5, "d2": -0.25}),  # the lower bound below -2
         FormulaTestCase.invalid(params={"x0": 1.0, "d": 481.0, "d1": 1.0, "d2": 1024.0}),  # f is too small on the right
         FormulaTestCase.invalid(params={"x0": -3.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),  # neither the pole nor a root
         FormulaTestCase.invalid(params={"x0": 2.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"x0": -4.0, "d": 0.5, "d1": -0.5, "d2": 1.0}),  # a level away from the pole
         FormulaTestCase.invalid(params={"x0": -2.0, "d": 0.0, "d1": -0.5, "d2": 3.0}),  # the pole on the upper bound
+        # the next root on the lower and on the upper bound
+        FormulaTestCase.invalid(params={"x0": -4.0, "d": 0.0, "d1": -2.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"x0": -4.0, "d": 0.0, "d1": -1.0, "d2": 2.0}),
         FormulaTestCase.invalid(params={"x0": -4.0, "d": 0.0, "d1": -2.5, "d2": 1.0}),  # f is positive at both bounds
         FormulaTestCase.invalid(params={"x0": -160.0, "d": 0.0, "d1": -1.0, "d2": 0.5}),  # a wave is too high
         FormulaTestCase.interval_bounds(params={"x0": 1.0, "d": 0.5, "d1": 0.25, "d2": 2.5}, expected=(1.25, 3.5)),
@@ -287,7 +313,9 @@ class RiemannZetaFunction(Formula):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _check_param_tuple_validity_at_x0_1(d: float, d1: float, *, lower: float, upper: float) -> ParamTupleValidity:
+    def _check_param_tuple_validity_at_x0_1(
+        d: float, d1: float, d2: float, *, lower: float, upper: float
+    ) -> ParamTupleValidity:
         """Check the conditions that apply only at ``x0 = 1``; the root must lie inside ``[lower, upper]``."""
         conditions = RiemannZetaFunctionParamConditions
         if d < 0.0:
@@ -296,6 +324,10 @@ class RiemannZetaFunction(Formula):
             is_on_1_side_of_pole = lower > 1.0
         if not is_on_1_side_of_pole:
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_LIES_ON_1_SIDE_OF_POLE)
+        elif not abs(d) >= LOWEST_DISTANCE_OF_ROOT_FROM_POLE:
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_ROOT_IS_AWAY_FROM_POLE)
+        elif not min(abs(d1), abs(d2)) >= LOWEST_DISTANCE_OF_BOUND_FROM_POLE:
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_BOUNDS_ARE_AWAY_FROM_POLE)
         elif not d1 >= _LOWEST_D1_FROM_POLE:
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
         elif not d <= _HIGHEST_D:

@@ -125,7 +125,7 @@ def test_p_is_finite_for_an_extremely_small_q1(x, q1):
 #  zeta
 # ==================================================================================================
 @pytest.mark.parametrize("q1", _Q1_VALUES)
-@pytest.mark.parametrize("n_periods", [0, 1, -3, 2**14])
+@pytest.mark.parametrize("n_periods", [0, 1, -3, 2**14, 2**20])
 def test_zeta_agrees_with_mpmath(q1, n_periods):
     """`weierstrass_zeta` has an error of at most 3e-15 times the sum of the sizes of its terms."""
     # --- arrange / act / assert -------
@@ -158,6 +158,20 @@ def test_sigma_agrees_with_mpmath(q1, n_periods):
             x = two_sum(2.0 * n_periods, s)
             expected = mpmath_weierstrass_sigma(mpmath.mpf(x.hi) + mpmath.mpf(x.lo), q1)
             assert abs(weierstrass_sigma(x, q1) - expected) <= 5e-12 * abs(expected) + 1e-300, x
+
+
+@pytest.mark.parametrize("q1", [0.8, 0.8069, 0.81])
+def test_sigma_agrees_with_mpmath_far_from_0(q1):
+    """`weierstrass_sigma` is within 4e-11 of mpmath, relatively, for ``|x|`` around 120.
+
+    So far from 0, ``sigma`` stays within the range of float64 only for a ``q1`` close to 0.81.
+    """
+    # --- arrange / act / assert -------
+    with mpmath.workdps(_MPMATH_DIGITS):
+        for s in _OFFSETS_FROM_EVEN_NUMBER:
+            x = two_sum(120.0, s)
+            expected = mpmath_weierstrass_sigma(mpmath.mpf(x.hi) + mpmath.mpf(x.lo), q1)
+            assert abs(weierstrass_sigma(x, q1) - expected) <= 4e-11 * abs(expected), x
 
 
 @pytest.mark.parametrize("x", [0.0, 2.0, -4.0, 2.0**40])

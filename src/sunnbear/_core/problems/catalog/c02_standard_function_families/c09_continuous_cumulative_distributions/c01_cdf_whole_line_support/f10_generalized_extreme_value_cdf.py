@@ -72,9 +72,9 @@ class GeneralizedExtremeValueCDF(Formula):
         return interval_around_root(r, d1, d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 5 recipes: narrow intervals, wide intervals, 2 with the root in the right tail and 1 in the left tail.
+        """Return 5 recipes: narrow intervals, wide intervals, 2 with a root above 0, and 1 with a root below 0.
 
-        The 2 recipes in the right tail split on the sign of ``xi``, because only a positive ``xi`` gives a tail that
+        The 2 recipes with a root above 0 split on the sign of ``xi``, because only a positive ``xi`` gives a tail that
         falls so slowly that the root can lie extremely far out in it.
 
         The recipes have their own ranges, because the intervals of `whole_line_recipes` in the module `helpers` reach
@@ -86,12 +86,12 @@ class GeneralizedExtremeValueCDF(Formula):
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", -0.95, 1.0, 0.05),
+                    ParamAxis("xi", -1.0, 1.0, 0.05),
                     r_axis_near_origin,
                     d1_axis_up_to_origin,
                     ParamAxis("d2", -2.0, 0.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=60,
+                n_tuples=70,
                 summary=(
                     "The interval is narrow, and over it the function ranges from nearly straight to clearly curved. "
                     "These test problems are easy."
@@ -99,38 +99,38 @@ class GeneralizedExtremeValueCDF(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", -0.95, 2.0, 0.05),
+                    ParamAxis("xi", -1.0, 10.0, 0.2),
                     r_axis_near_origin,
                     ParamAxis("d1", 0.2, 12.0, 0.2, ParamNotation.POW10),
                     ParamAxis("d2", 0.2, 12.0, 0.2, ParamNotation.POW10),
                 ),
-                n_tuples=100,
+                n_tuples=110,
                 summary=(
-                    "The interval ranges from moderately wide to so wide that the function looks like a step. Wider "
-                    "intervals are harder."
+                    "The interval ranges from moderately wide to so wide that many of the functions look like a step. "
+                    "Wider intervals are harder."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", 0.05, 2.0, 0.05),
+                    ParamAxis("xi", 0.1, 10.0, 0.1),
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
                     d1_axis_up_to_origin,
                     d2_axis_up_to_far_right,
                 ),
                 n_tuples=150,
                 summary=(
-                    r"The root lies right of the median, up to far out in a tail that nears 1 only as a power of $\x$. "
-                    r"Wide intervals are harder."
+                    r"The root lies mostly right of the median, up to far out in a tail that nears 1 only as a power "
+                    r"of $\x$. Wide intervals are harder. A root still further out hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", -0.95, 0.0, 0.05),
+                    ParamAxis("xi", -1.0, 0.0, 0.05),
                     ParamAxis("r", 0.0, 1.0, 0.05, ParamNotation.POW10),
                     d1_axis_up_to_origin,
                     d2_axis_up_to_far_right,
                 ),
-                n_tuples=100,
+                n_tuples=120,
                 summary=(
                     "The root lies right of the median. The function nears 1 exponentially, or reaches it at a finite "
                     "point, which many of the intervals reach past."
@@ -138,15 +138,15 @@ class GeneralizedExtremeValueCDF(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", -0.95, 1.0, 0.05),
-                    ParamAxis("r", 0.0, 1.0, 0.05, ParamNotation.NEG_POW10),
+                    ParamAxis("xi", -1.0, 1.0, 0.05),
+                    ParamAxis("r", -2.0, 2.0, 0.05, ParamNotation.NEG_POW10),
                     ParamAxis("d1", -2.0, 12.0, 0.2, ParamNotation.POW10),
                     ParamAxis("d2", -2.0, 1.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=140,
+                n_tuples=130,
                 summary=(
-                    "The root lies in the left tail, up to far out, where the function is extremely close to 0. Wide "
-                    "intervals are harder."
+                    "The root lies left of the median, up to far out in the left tail, where the function is extremely "
+                    "close to 0. Wide intervals are harder."
                 ),
             ),
         )

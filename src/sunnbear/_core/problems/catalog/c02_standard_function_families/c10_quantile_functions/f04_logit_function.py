@@ -22,7 +22,10 @@ class LogitFunctionParamConditions(ParamConditionsEnum):
     """`LogitFunctionParamConditions` holds the conditions on the parameters of `LogitFunction`."""
 
     LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND = r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$"
-    UPPER_BOUND_DOES_NOT_ROUND_TO_1 = r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1"
+    UPPER_BOUND_DOES_NOT_ROUND_TO_1 = (
+        r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1, because $1 - 2^{-53}$ is the last "
+        "float before 1"
+    )
 
 
 class LogitFunction(Formula):
@@ -71,7 +74,8 @@ class LogitFunction(Formula):
         - A lower bound extremely close to 0: ``d1`` from 2^-100 to 2^-50, and ``d2`` from 2^-10 to 1/2. The range
           stops at 2^-100, because a lower bound even closer to 0 hardly makes the test problems harder.
         - Different distances from the ends: ``d1`` from 2^-50 to 1/4, and ``d2`` from 2^-50 to 1/2.
-        - The middle: both bounds at a distance of 0.02 to 0.48 from 0 and 1.
+        - The middle: ``d1`` and ``d2`` from 0 to 0.5. `check_param_tuple_validity` drops the tuples with a bound at 0
+          or 1, and the one whose bounds coincide at 0.5.
         """
         return (
             ParamSubsetGrid(
@@ -95,8 +99,8 @@ class LogitFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d1", 0.02, 0.48, 0.02),
-                    ParamAxis("d2", 0.02, 0.48, 0.02),
+                    ParamAxis("d1", 0.0, 0.5, 0.02),
+                    ParamAxis("d2", 0.0, 0.5, 0.02),
                 ),
                 n_tuples=30,
                 summary=(

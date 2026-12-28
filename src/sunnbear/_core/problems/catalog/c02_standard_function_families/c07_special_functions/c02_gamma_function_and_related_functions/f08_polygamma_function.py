@@ -23,7 +23,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_POLYGAMMA_ORDER, dd_poly
 from .extremum_locations_and_pole_offset import POLE_OFFSET
 
 # `_HIGHEST_M` limits the number of steps of the recurrence in `dd_polygamma`: each further pole adds 1 step.
-_HIGHEST_M = 64
+_HIGHEST_M = 1024
 # `_ZETA_3` is the value of the Riemann zeta function at 3, which gives psi'' in closed form in the test cases.
 _ZETA_3 = 1.2020569031595942
 
@@ -35,7 +35,7 @@ class PolygammaFunctionParamConditions(ParamConditionsEnum):
         r"$\param{n}$ is an integer from 1 to 7: up to this order, $f$ is finite even at the float closest to a pole"
     )
     M_IS_INTEGER_IN_RANGE = (
-        r"$\param{m}$ is an integer from 0 to 64, because each further pole makes $f$ slower to evaluate"
+        r"$\param{m}$ is an integer from 0 to 1024, because each further pole makes $f$ slower to evaluate"
     )
     D_IS_IN_RANGE = (
         r"$\param{d} > 0$, and $\param{d} < 1$ if $\param{m} > 0$, so that no pole lies between $-\param{m}$ and the "
@@ -119,32 +119,36 @@ class PolygammaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 6 recipes: 2 right of all poles, 3 across poles, and 1 between 2 poles.
 
-        - Right of 0, next to the pole: ``r`` from 2^-15 to 1/2, with ``b`` from 1 to 2^40.
-        - Right of 0, on the tail: ``r`` from 1 to 2^20, with ``b`` from 2^21 to 2^40.
-        - Across poles, for an even ``n``: ``m`` at the powers of 2 from 1 to 64, with ``r`` from 1/8 to 2^10.
+        - Right of 0, next to the pole: ``r`` from 2^-20 to 1/2, with ``b`` from 1 to 2^40.
+        - Right of 0, on the tail: ``r`` from 1 to 2^20, with ``b`` from 2^21 to 2^40. ``r`` stops at 2^20, because a
+          root further out is easier to find.
+        - Across poles, for an even ``n``: ``m`` at the powers of 2 from 1 to 2^10, with ``r`` from 1/8 to 2^10.
         - Across poles, for an odd ``n``, with the level ``F(r)`` above the minima between the poles: ``r`` from 2^-5
           to 1/4.
         - Across poles, for an odd ``n``, with the level below those minima: ``r`` from 1 to 2^10.
-        - Between 2 poles, for an even ``n``: ``m = 1``, with ``r`` from -0.95 to -0.05. The recipe is small, because
-          its test problems are far easier than those of the other recipes.
+        - Between 2 poles, for an even ``n``: ``m = 1``, with ``r`` from -1 to 0. Both ends of ``r`` are poles, so they
+          are invalid. The recipe is small, because its test problems are far easier than those of the other recipes.
 
-        In every recipe, ``d`` starts at 2^-30 or 2^-20, where the lower bound lies extremely close to the pole left of
-        it, and ends between 1/16 and 1/2. In the invalid tuples, the root lies outside the interval, or the function
-        has the same sign at both bounds.
+        The recipes across poles share the same values of ``m``, and have ``b`` up to 2^40.
+
+        ``d`` starts at 2^-30, or at 2^-20 between 2 poles, and ends between 1/16 and 1/2. At its lowest values, the
+        lower bound lies extremely close to the pole left of it. In the other invalid tuples, the root lies outside the
+        interval, or the function has the same sign at both bounds.
         """
+        m_up_to_2_pow_10_axis = ParamAxis("m", 0.0, 10.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 1.0),
                     ParamAxis("m", 0.0, 0.0, 1.0),
-                    ParamAxis("r", -15.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("r", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -30.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=110,
+                n_tuples=120,
                 summary=(
                     "The root lies right of 0, close to the pole there. The wider the interval, the harder the test "
-                    "problems."
+                    "problems tend to be."
                 ),
             ),
             ParamSubsetGrid(
@@ -156,15 +160,18 @@ class PolygammaFunction(Formula):
                     ParamAxis("b", 21.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=80,
-                summary="The root lies right of 0, up to far out on the tail, and the interval is extremely wide.",
+                summary=(
+                    "The root lies right of 0, up to far out on the tail, and the interval is extremely wide. A root "
+                    "still further out is easier to find."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 2.0, 6.0, 2.0),
-                    ParamAxis("m", 0.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    m_up_to_2_pow_10_axis,
                     ParamAxis("r", -3.0, 10.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 2.0, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -30.0, -2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 2.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=130,
                 summary=(
@@ -175,12 +182,12 @@ class PolygammaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 2.0),
-                    ParamAxis("m", 0.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    m_up_to_2_pow_10_axis,
                     ParamAxis("r", -5.0, -2.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("d", -20.0, -4.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 0.0, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -30.0, -4.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=110,
+                n_tuples=120,
                 summary=(
                     "The order is odd, and the level lies above the minima of the function between its poles, so the "
                     "interval holds from 3 to many roots. Wider intervals are harder."
@@ -189,10 +196,10 @@ class PolygammaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 2.0),
-                    ParamAxis("m", 0.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    m_up_to_2_pow_10_axis,
                     ParamAxis("r", 0.0, 10.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d", -20.0, -4.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 2.0, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -30.0, -4.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 2.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=120,
                 summary=(
@@ -204,11 +211,11 @@ class PolygammaFunction(Formula):
                 axes=(
                     ParamAxis("n", 2.0, 6.0, 2.0),
                     ParamAxis("m", 1.0, 1.0, 1.0),
-                    ParamAxis("r", -0.95, -0.05, 0.05),
+                    ParamAxis("r", -1.0, 0.0, 0.05),
                     ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", -15.0, -2.0, 0.5, ParamNotation.NEG_POW2),
                 ),
-                n_tuples=70,
+                n_tuples=80,
                 summary=(
                     "The order is even, and the interval lies between 2 neighboring poles, so the function rises from "
                     "far below 0 to far above it."
@@ -312,7 +319,7 @@ class PolygammaFunction(Formula):
         FormulaTestCase.invalid(params={"n": 8.0, "m": 0.0, "r": 1.0, "d": 0.25, "b": 8.0}),
         FormulaTestCase.invalid(params={"n": 1.5, "m": 0.0, "r": 1.0, "d": 0.25, "b": 8.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "m": -1.0, "r": 2.0, "d": 0.25, "b": 8.0}),
-        FormulaTestCase.invalid(params={"n": 1.0, "m": 65.0, "r": 1.0, "d": 0.25, "b": 8.0}),
+        FormulaTestCase.invalid(params={"n": 1.0, "m": 1025.0, "r": 1.0, "d": 0.25, "b": 8.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "m": 0.5, "r": 1.0, "d": 0.25, "b": 8.0}),
         # the lower bound on the pole at -1, and past the pole at 0
         FormulaTestCase.invalid(params={"n": 1.0, "m": 1.0, "r": 1.0, "d": 0.0, "b": 8.0}),
@@ -320,6 +327,9 @@ class PolygammaFunction(Formula):
         # the root on the lower bound, and on the upper bound
         FormulaTestCase.invalid(params={"n": 1.0, "m": 0.0, "r": 0.25, "d": 0.25, "b": 8.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "m": 0.0, "r": 8.0, "d": 0.25, "b": 8.0}),
+        # the root on the pole at -1, and on the pole at 0
+        FormulaTestCase.invalid(params={"n": 2.0, "m": 1.0, "r": -1.0, "d": 0.25, "b": -0.25}),
+        FormulaTestCase.invalid(params={"n": 2.0, "m": 1.0, "r": 0.0, "d": 0.25, "b": -0.25}),
         # the root between the poles at -2 and -1
         FormulaTestCase.invalid(params={"n": 2.0, "m": 2.0, "r": -1.5, "d": 0.25, "b": -1.25}),
         # the root between the poles at -1 and 0, and the upper bound right of the pole at 0

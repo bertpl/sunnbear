@@ -22,6 +22,9 @@ _FORMULAS = [
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
+# 1 - m1 needs 300 digits to hold an m1 of 1e-300, and the subtraction of 2 values of the integral of the 3rd kind of up
+# to about 1e33 cancels up to about 50 more.
+_MPMATH_DIGITS = 400
 
 
 @pytest.mark.parametrize("formula_number, reference_point_param_name, mpmath_function", _FORMULAS)
@@ -61,6 +64,6 @@ def test_formula_agrees_with_mpmath(formula_number, reference_point_param_name, 
             candidate = formula.build_candidate(param_values)
             a, b, r = candidate.a, candidate.b, 0.5 * math.pi * params[reference_point_param_name] + params["d"]
             for x in (a, 0.5 * (a + r), r - 1e-6 * (b - a), r + 1e-6 * (b - a), 0.5 * (r + b), b):
-                with mpmath.workdps(80):
+                with mpmath.workdps(_MPMATH_DIGITS):
                     expected = float(mpmath_function(mpmath.mpf(x), params) - mpmath_function(mpmath.mpf(r), params))
                 assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)

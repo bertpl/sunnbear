@@ -85,11 +85,12 @@ class BurrXIIDensity(Formula):
         """Return 4 recipes: 2 with the lower bound at the support's end, 1 in the right tail, and 1 next to the pole.
 
         With the bound at the support's end, ``beta`` is at least 1, so that the density has no pole on the bound.
+        In the recipe next to the pole, ``beta`` is at most 1, and at ``beta = 1`` the density starts at a finite value.
 
         The recipes have their own ranges, because the upper bounds of `half_line_recipes` in the module `helpers` reach
         less far into the tail, which gives easier test problems.
         """
-        k_axis = ParamAxis("k", -5.0, 5.0, 0.25, ParamNotation.POW2)
+        k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_at_support_end = ParamAxis("d1", 1.0, 1.0, 1.0)
         d2_axis_up_to_far_into_tail = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
         return (
@@ -101,7 +102,7 @@ class BurrXIIDensity(Formula):
                     d1_axis_at_support_end,
                     ParamAxis("d2", 0.0, 12.0, 0.2, ParamNotation.POW10),
                 ),
-                n_tuples=90,
+                n_tuples=100,
                 summary=(
                     "The Lomax density, the shifted form of the Pareto density, which only falls. The interval starts "
                     "at 0, and reaches up to extremely far into the tail."
@@ -109,13 +110,13 @@ class BurrXIIDensity(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("beta", 0.0, 5.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("beta", 0.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", -2.0, 0.0, 0.05, ParamNotation.POW10),
                     d1_axis_at_support_end,
                     ParamAxis("d2", -2.0, 2.0, 0.1, ParamNotation.POW10),
                 ),
-                n_tuples=80,
+                n_tuples=120,
                 summary=(
                     "The interval starts at 0, from where most of the densities rise; a few only fall. Test problems "
                     "get harder as the density is flatter at 0."
@@ -123,30 +124,30 @@ class BurrXIIDensity(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("beta", -1.0, 5.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("beta", -1.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
-                    ParamAxis("d1", -2.0, -0.05, 0.05, ParamNotation.POW10),
+                    ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10),
                     d2_axis_up_to_far_into_tail,
                 ),
-                n_tuples=180,
+                n_tuples=290,
                 summary=(
                     r"The root lies mostly right of the maximum, up to far out in a tail that falls as a power of "
-                    r"$\x$. Wide intervals are harder."
+                    r"$\x$. Wide intervals are harder. A root still further out hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("beta", 0.1, 0.9, 0.05),
+                    ParamAxis("beta", 0.0, 1.0, 0.05),
                     k_axis,
                     ParamAxis("r", -2.0, 2.0, 0.1, ParamNotation.POW10),
-                    ParamAxis("d1", 0.5, 0.99, 0.01),
+                    ParamAxis("d1", 0.5, 1.0, 0.01),
                     d2_axis_up_to_far_into_tail,
                 ),
-                n_tuples=110,
+                n_tuples=130,
                 summary=(
-                    "The density has a pole at 0 and only falls. The interval starts right of the pole, up to very "
-                    "close to it."
+                    "The density only falls, in most test problems from a pole at 0. The interval starts right of the "
+                    "pole, up to very close to it."
                 ),
             ),
         )
@@ -261,9 +262,9 @@ class BurrXIIDensityPresentation(FormulaPresentation, formula=BurrXIIDensity):
         SUPPORT_END_NOTE,
         r"The 2nd term of $D$ is $-(\param{k} + 1) \ln(q)$ with $q = (1 + \tmp{u}^{\param{beta}}) / (1 + "
         r"\param{r}^{\param{beta}})$, written in a form that keeps full precision next to the root.",
-        r"Where $\param{beta} v > 1$ or $q \le 1/2$, the logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + "
-        r"\param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most about 9 bits "
-        r"at the parameter values of the recipes.",
+        r"For $\param{r} > 1$, the 2 terms of $D$ would nearly cancel at a large $\param{beta}$ and a small "
+        r"$\param{k}$. There, $\ln(1 + \tmp{u}^{\param{beta}})$ is computed as $\param{beta} \ln(\tmp{u}) + \ln(1 + "
+        r"\tmp{u}^{-\param{beta}})$, and the terms in $\param{beta} v$ are combined before they are rounded.",
         r"At $\param{beta} = 1$, $\fn{p}(\x)$ is $1 / (1 + \x)^{\param{k} + 1}$, the density of the Lomax distribution "
         r"without its normalizing constant $\param{k}$.",
     )

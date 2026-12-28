@@ -63,7 +63,8 @@ def test_formula_agrees_with_mpmath_across_its_interval(formula_number, mpmath_f
 def test_formula_keeps_full_precision_next_to_its_root(formula_number, mpmath_function, fraction_of_d):
     """Candidates are within 1e-13 of mpmath, relatively, at floats next to their root and at ``1e-9*d`` right of it.
 
-    Left of ``x = 1/2``, ``1 - x`` is rarely a float, so a formula that rounds it would lose this precision.
+    Left of ``x = 1/2``, ``1 - x`` is rarely a float, so a formula that rounds it would lose this precision. For a root
+    at 0, the floats next to it are subnormal, so the test takes the spacing of the floats at ``d`` there.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -77,7 +78,11 @@ def test_formula_keeps_full_precision_next_to_its_root(formula_number, mpmath_fu
         d = params["d"]
         c = fraction_of_d * d
         root = 1.0 - d + c
-        for x in (root - 2.0 * math.ulp(root), root - math.ulp(root), root + math.ulp(root), root + 1e-9 * d):
+        if root == 0.0:
+            spacing = math.ulp(d)
+        else:
+            spacing = math.ulp(root)
+        for x in (root - 2.0 * spacing, root - spacing, root + spacing, root + 1e-9 * d):
             expected = float(_mpmath_formula_value(mpmath_function, x, c, params))
             assert expected != 0.0
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=0.0), (candidate.id, x)

@@ -278,6 +278,27 @@ def test_log_normalized_density_agrees_with_mpmath(prefix, shape, y):
     assert value == pytest.approx(expected, rel=1e-14)
 
 
+@pytest.mark.parametrize("step", [1e-9, -1e-4, 2.0**-10, -(2.0**-9), 0.3, -0.45, 300.0])
+@pytest.mark.parametrize("beta, k, r", [(1024.0, 2.0**-10, 1e4), (1024.0, 2.0**-10, 1.001), (1024.0, 0.25, 2.0)])
+def test_burr_xii_log_densities_keep_their_precision_in_the_tail_for_a_large_beta(beta, k, r, step):
+    """For ``beta = 2^10``, the log-density and its ratio are within 2e-13 of mpmath's, absolutely, which is the
+    relative error that they cause in the density."""
+    # --- arrange ----------------------
+    y = r * (1.0 + step)
+    mpmath_log_density = MPMATH_LOG_DENSITIES["burr_xii"]
+    with mpmath.workdps(60):
+        expected_at_r = mpmath_log_density(mpmath.mpf(r), beta, k)
+        expected_ratio = float(mpmath_log_density(mpmath.mpf(y), beta, k) - expected_at_r)
+
+    # --- act --------------------------
+    log_density = distributions.burr_xii_log_density(r, beta, k)
+    ratio = distributions.burr_xii_log_density_ratio(y, y - r, r, beta, k)
+
+    # --- assert -----------------------
+    assert log_density == pytest.approx(float(expected_at_r), rel=1e-15, abs=2e-13)
+    assert ratio == pytest.approx(expected_ratio, rel=1e-13, abs=2e-13)
+
+
 # ==================================================================================================
 #  CDFs
 # ==================================================================================================
@@ -296,7 +317,7 @@ _CDF_CASES = {
     "inverse_gamma": ([(0.5,), (4.0,), (64.0,)], [5e-3, 0.02, 0.1, 2.0, 1e3]),
     "log_logistic": ([(0.7,), (4.0,), (128.0,)], [1e-6, 0.3, 0.99, 1.0, 2.0, 1e6]),
     "chi": ([(1.0,), (5.0,), (250.0,)], [1e-2, 0.4, 2.5, 15.8, 30.0]),
-    "burr_xii": ([(0.7, 32.0), (4.0, 0.125), (128.0, 2.0)], [1e-6, 0.3, 0.99, 1.0, 2.0, 1e6]),
+    "burr_xii": ([(0.7, 32.0), (4.0, 0.125), (128.0, 2.0), (1024.0, 2.0**-10)], [1e-6, 0.3, 0.99, 1.0, 2.0, 1e6]),
 }
 
 # _CDF_STEPS are the positions of y relative to the root, as multiples of r: next to the root, where the 2 values of the

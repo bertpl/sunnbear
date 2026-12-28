@@ -4,6 +4,7 @@ import math
 
 import numba
 
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -23,10 +24,18 @@ class SecantParamConditions(ParamConditionsEnum):
     """`SecantParamConditions` holds the conditions on the parameters of `Secant`."""
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
-    LEVEL_LIES_ABOVE_VALLEY_BOTTOMS = r"$\param{d} > 0$, so that the level lies above the bottom of the valleys"
+    NUMBER_OF_POLES_IS_LIMITED = rf"$\param{{n}} \le 2^{{20}} + 1$, {c_range_too_narrow_reason()}"
+    LEVEL_IS_AWAY_FROM_VALLEY_BOTTOMS = (
+        r"$\param{d} \ge 2^{-40}$, so that the level lies above the bottom of the valleys, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     ROOT_NEXT_TO_UPPER_BOUND_IS_INSIDE_INTERVAL = (
         r"$0 < \param{d2} < \frac{\pi}{2}$ and $(1 + \param{d}) \sin(\param{d2}) < 1$, so that the root next to the "
         "upper bound lies inside the interval"
+    )
+    UPPER_BOUND_IS_AWAY_FROM_POLE = (
+        r"$\param{d2} \ge 2^{-30}$, and $\param{d2} \ge 2^{-20}$ for $\param{n} > 32$, so that the upper bound lies "
+        rf"away from the pole at $\frac{{\pi}}{{2}}$, {c_range_too_narrow_reason()}"
     )
 
 
@@ -38,11 +47,13 @@ class Secant(Formula):
 
     The secant has no root of its own, and the level ``1 + d`` gives it 2 roots in each valley.
 
-    - ``n`` is the number of poles in the interval, a whole number of at least 0. The interval holds ``n + 1`` roots. It
-      starts at the bottom of a valley for an even ``n``, and at the top of an upside-down valley for an odd ``n``.
-    - ``d`` is the distance of the level above 1, the lowest value in a valley. It is above 0.
+    - ``n`` is the number of poles in the interval, a whole number from 0 to 2^20 + 1. The interval holds ``n + 1``
+      roots. It starts at the bottom of a valley for an even ``n``, and at the top of an upside-down valley for an odd
+      ``n``.
+    - ``d`` is the distance of the level above 1, the lowest value in a valley. It is at least 2^-40.
     - ``d2`` is the distance from the upper bound to the pole at ``pi/2``. The root next to the upper bound,
-      ``r = arccos(1/(1 + d))``, lies further from that pole than the upper bound does.
+      ``r = arccos(1/(1 + d))``, lies further from that pole than the upper bound does. ``d2`` is at least 2^-30, and at
+      least 2^-20 with more than 32 poles in the interval.
 
     ``c`` moves the root next to the upper bound to ``x = r + c``. ``u`` is x, shifted for ``c >= 0`` and stretched
     about ``pi/2`` for ``c < 0``, so that the pole at ``pi/2`` never moves into the interval.
@@ -112,16 +123,13 @@ class Secant(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes, which differ in the number of poles in the interval and in the height of the level.
 
-        - Half a valley, and a root next to its bottom: ``n = 0``, with ``d`` from 2^-40 to 2^-4 and ``d2`` from 2^-30
+        - Half a valley, and a root low on its side: ``n = 0``, with ``d`` from 2^-40 to 1/4 and ``d2`` from 2^-30
           to 1.
         - Half a valley, and a root on its side: ``n = 0``, with ``d`` from 1/4 to 2^25 and ``d2`` from 2^-30 to 1/2.
         - A few poles and a low level: ``n`` from 1 to 32, with ``d`` from 2^-20 to 2^-4 and ``d2`` from 2^-30 to 1/4.
         - Many poles and a low level: odd ``n`` from 33 to 2^20 + 1, with ``d`` from 2^-20 to 2^-4 and ``d2`` from 2^-20
           to 1/4. An even ``n`` gives easier test problems at such a level.
         - Poles and a higher level: ``n`` from 1 to 2^20, with ``d`` from 1/4 to 2^20 and ``d2`` from 2^-20 to 1/4.
-
-        ``d2`` stops at 2^-30, because closer to the pole, the range of ``c`` that keeps the root inside the interval
-        gets too narrow for a valid test problem.
 
         ``d`` stops at 2^25, where the root lies only about 2^-25 from the pole, because the upper bound has to lie
         between the root and the pole. `check_param_tuple_validity` drops the tuples whose root does not lie below the
@@ -131,13 +139,13 @@ class Secant(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("d", -40.0, -4.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -40.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -30.0, 0.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=130,
                 summary=(
-                    "The interval holds half a valley, and the root lies close to its bottom. The closer the root is "
-                    "to the bottom, the harder the test problems."
+                    "The interval holds half a valley, and the root lies low on its side, down to extremely close to "
+                    "the bottom. The closer the root is to the bottom, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -195,14 +203,18 @@ class Secant(Formula):
         conditions = SecantParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
-        elif not d > 0.0:
-            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_VALLEY_BOTTOMS)
+        elif not n <= 2.0**20 + 1.0:
+            return ParamTupleValidity.new_invalid(conditions.NUMBER_OF_POLES_IS_LIMITED)
+        elif not d >= 2.0**-40:
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_AWAY_FROM_VALLEY_BOTTOMS)
 
         # In exact arithmetic, the root lies below the upper bound exactly when (1 + d)*sin(d2) < 1. Comparing the
         # floats also rejects a d so large, or a d2 so small, that the root or the upper bound rounds to the pole.
         upper_bound = 0.5 * math.pi - d2
         if not (d2 > 0.0 and smallest_positive_root_of_secant_minus_level(d) < upper_bound < 0.5 * math.pi):
             return ParamTupleValidity.new_invalid(conditions.ROOT_NEXT_TO_UPPER_BOUND_IS_INSIDE_INTERVAL)
+        elif not d2 >= 2.0**-30 or (n > 32.0 and not d2 >= 2.0**-20):
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_IS_AWAY_FROM_POLE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -235,11 +247,15 @@ class Secant(Formula):
         FormulaTestCase.value(params={"n": 0.0, "d": 1.0, "d2": 0.25}, x=0.0, c=-1e300, expected=math.nan),
         FormulaTestCase.invalid(params={"n": -1.0, "d": 1.0, "d2": 0.25}),
         FormulaTestCase.invalid(params={"n": 1.5, "d": 1.0, "d2": 0.25}),
+        FormulaTestCase.invalid(params={"n": 2.0**20 + 2.0, "d": 1.0, "d2": 0.25}),  # too many poles
         FormulaTestCase.invalid(params={"n": 2.0, "d": 0.0, "d2": 0.25}),  # the level at the bottom of the valleys
+        FormulaTestCase.invalid(params={"n": 2.0, "d": 2.0**-41, "d2": 0.25}),  # the level too close to that bottom
         FormulaTestCase.invalid(params={"n": 2.0, "d": 1.0, "d2": 0.0}),  # the pole on the upper bound
         FormulaTestCase.invalid(params={"n": 2.0, "d": 1.0, "d2": 0.75}),  # the root above the upper bound
         FormulaTestCase.invalid(params={"n": 2.0, "d": 1.0, "d2": 2.0**-60}),  # the upper bound rounds to the pole
         FormulaTestCase.invalid(params={"n": 2.0, "d": 2.0**60, "d2": 2.0**-61}),  # the root rounds to the pole
+        FormulaTestCase.invalid(params={"n": 2.0, "d": 1.0, "d2": 2.0**-31}),  # the upper bound too close to the pole
+        FormulaTestCase.invalid(params={"n": 33.0, "d": 1.0, "d2": 2.0**-21}),  # the same, with many poles
         FormulaTestCase.interval_bounds(
             params={"n": 2.0, "d": 1.0, "d2": 0.25}, expected=(-2.0 * math.pi, 0.5 * math.pi - 0.25)
         ),
@@ -308,8 +324,6 @@ class SecantPresentation(FormulaPresentation, formula=Secant):
         r"$f$ is computed as $$\frac{2 \sin\left(\frac{\tmp{u} + r}{2}\right) \sin\left(\frac{\tmp{u} - r}{2}\right)}"
         r"{\cos(\tmp{u}) \cos(r)},$$ which keeps full precision next to $\tmp{u} = r$, where $\sec(\tmp{u})$ and the "
         r"level cancel. No $\x$ lies exactly on a pole in float64, so $f$ is always finite.",
-        r"The recipes take no $\param{d2}$ below $2^{-30}$, because closer to the pole, the range of $\c$ that keeps "
-        r"the root inside the interval gets too narrow.",
         r"The recipes take no $\param{d}$ above $2^{25}$, at which the root lies only about $2^{-25}$ from the pole, "
         r"because the upper bound has to lie between the root and the pole.",
     )

@@ -168,7 +168,7 @@ def weierstrass_sigma(x: DoubleDouble, q1: float) -> float:
     """Return ``sigma(x)``, to a relative accuracy of 5e-12 for ``|x|`` up to 42, also next to its zeros.
 
     The zeros are the even numbers. The relative error comes from the rounding of the exponent of ``sigma``, so for a
-    larger ``|x|``, it grows in proportion to ``x^2``.
+    larger ``|x|``, it grows in proportion to ``x^2``, to 4e-11 at ``|x| = 122``.
 
     The result is infinite, with the sign of ``sigma``, where the exponential factor of ``sigma`` overflows, and 0 where
     it underflows. It is NaN for ``q1`` outside ``[2^-1000, 1)``, for ``|x|`` above 2^50, and where an argument is

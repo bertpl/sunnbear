@@ -54,10 +54,14 @@ import numpy as np
 from sunnbear._core.utils.double_double import DD_PI, DoubleDouble, dd_add_float, dd_mul_float, dd_sub, two_sum
 from sunnbear._core.utils.math_functions.special_functions.nearest_multiple import nearest_multiple_index_and_offset
 
-# The functions' accuracy is verified for m1 and n1 in this range. Within it, no product of the quadratures overflows or
-# underflows.
-_LOWEST_M1_OR_N1 = 1e-100
-_HIGHEST_M1_OR_N1 = 1e100
+# The accuracy of the difference of the incomplete integral is verified for m1 and n1 in this range, which lies just
+# inside the range of float64.
+_LOWEST_M1_OR_N1_OF_INCOMPLETE_INTEGRAL = 1e-300
+_HIGHEST_N1_OF_INCOMPLETE_INTEGRAL = 1e300
+# The accuracy of the difference of the complete integral is verified for m1 and n1 in this range. Within it, no product
+# of the quadrature overflows or underflows.
+_LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL = 1e-100
+_HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL = 1e100
 # Up to this |phi| and |offset|, float64 holds the index of the multiple of pi/2 nearest to an angle exactly.
 _HIGHEST_ABS_ANGLE = 2.0**50
 _DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
@@ -93,18 +97,18 @@ def incomplete_elliptic_integral_third_kind_difference(offset: float, phi: float
     error of about 1e-32 times the angle. The accuracy of 1e-14 therefore holds as long as this error is small compared
     to the width of a step, which is about the smallest of ``sqrt(m1)``, ``sqrt(n1)`` and ``1/sqrt(n1)``.
 
-    The result is NaN:
+    The result can overflow to infinity where both ``m1`` and ``n1`` are close to 0. It is NaN:
 
-    - for ``m1`` outside ``[1e-100, 1]``;
-    - for ``n1`` outside ``[1e-100, 1e100]``;
+    - for ``m1`` outside ``[1e-300, 1]``;
+    - for ``n1`` outside ``[1e-300, 1e300]``;
     - where ``|offset|`` or ``|phi|`` is above ``2^50``;
     - where an argument is NaN.
     """
     if not (
         abs(offset) <= _HIGHEST_ABS_ANGLE
         and abs(phi) <= _HIGHEST_ABS_ANGLE
-        and _LOWEST_M1_OR_N1 <= m1 <= 1.0
-        and _LOWEST_M1_OR_N1 <= n1 <= _HIGHEST_M1_OR_N1
+        and _LOWEST_M1_OR_N1_OF_INCOMPLETE_INTEGRAL <= m1 <= 1.0
+        and _LOWEST_M1_OR_N1_OF_INCOMPLETE_INTEGRAL <= n1 <= _HIGHEST_N1_OF_INCOMPLETE_INTEGRAL
     ):
         return math.nan
     # t_start and t_end are phi and phi + offset, measured from multiple i of pi/2
@@ -153,9 +157,9 @@ def complete_elliptic_integral_third_kind_difference(m1: float, offset: float, m
     or NaN.
     """
     if not (
-        _LOWEST_M1_OR_N1 <= m1 <= _HIGHEST_M1_OR_N1
-        and _LOWEST_M1_OR_N1 <= m1_at_root <= _HIGHEST_M1_OR_N1
-        and _LOWEST_M1_OR_N1 <= n1 <= _HIGHEST_M1_OR_N1
+        _LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL <= m1 <= _HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL
+        and _LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL <= m1_at_root <= _HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL
+        and _LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL <= n1 <= _HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL
         and math.isfinite(offset)
     ):
         return math.nan
@@ -198,33 +202,39 @@ def _integral_around_multiple_of_half_pi(
     negative, so is the result.
     """
     if i % 2.0 == 0.0:
-        factor = 1.0
+        first_factor, second_factor = 1.0, 1.0
     else:
-        # cos(t)^2 and sin(t)^2 are swapped here, so the integrand equals a factor times the integrand around 0 with
-        # 1/m1 and 1/n1 in place of m1 and n1
-        factor = 1.0 / (n1 * math.sqrt(m1))
+        # cos(t)^2 and sin(t)^2 are swapped here, so the integrand equals 1/(n1*sqrt(m1)) times the integrand around 0
+        # with 1/m1 and 1/n1 in place of m1 and n1
         m1, n1 = 1.0 / m1, 1.0 / n1
+        first_factor, second_factor = math.sqrt(m1), n1
     if (t_start < 0.0) == (t_end < 0.0):
         t_near, t_far = min(abs(t_start), abs(t_end)), max(abs(t_start), abs(t_end))
-        integral = _integral_over_nonnegative_angles(t_near, t_far, abs(length), m1, n1)
+        integral = _integral_over_nonnegative_angles(t_near, t_far, abs(length), m1, n1, first_factor, second_factor)
     else:
         # the integrand is even in t
-        integral = _integral_over_nonnegative_angles(0.0, abs(t_start), abs(t_start), m1, n1)
-        integral += _integral_over_nonnegative_angles(0.0, abs(t_end), abs(t_end), m1, n1)
-    return math.copysign(factor * integral, length)
+        integral = 0.0
+        for t in (abs(t_start), abs(t_end)):
+            integral += _integral_over_nonnegative_angles(0.0, t, t, m1, n1, first_factor, second_factor)
+    return math.copysign(integral, length)
 
 
 # With this error model, numba does not check each divisor for 0. That check would keep LLVM from evaluating 2 nodes at
 # once, and no divisor of this function is 0.
 @numba.njit(error_model="numpy")
-def _integral_over_nonnegative_angles(t_near: float, t_far: float, length: float, m1: float, n1: float) -> float:
-    """Return the integral of the integrand of ``Pi`` over angles from ``t_near`` to ``t_far``.
+def _integral_over_nonnegative_angles(
+    t_near: float, t_far: float, length: float, m1: float, n1: float, first_factor: float, second_factor: float
+) -> float:
+    """Return the integral of ``Pi``'s integrand from ``t_near`` to ``t_far``, times ``first_factor*second_factor``.
 
     The integrand is ``1/((cos(t)^2 + n1*sin(t)^2)*sqrt(cos(t)^2 + m1*sin(t)^2))``, and ``m1`` can be above 1. The
     angles satisfy ``0 <= t_near <= t_far < pi/2``, and ``length`` is ``t_far - t_near``.
 
     With ``T = tan(t) = scale*sinh(v)``, the integral is that of
     ``scale*cosh(v)*sqrt((1 + T^2)/(1 + m1*T^2))/(1 + n1*T^2)`` over ``v``.
+
+    The factors are either both 1, or ``sqrt(m1)`` and ``n1``. The function takes them because the integral without them
+    can underflow float64 where the result does not.
     """
     if length == 0.0:
         return 0.0
@@ -264,4 +274,5 @@ def _integral_over_nonnegative_angles(t_near: float, t_far: float, length: float
             sum_over_panel += _GAUSS_LEGENDRE_WEIGHTS[k] * two_cosh_v * square_root / (1.0 + n1 * tangent_squared)
         total += sum_over_panel
         exp_v_of_panel *= factor_per_panel
-    return 0.5 * scale * half_width * total
+    # in this order, no product underflows or overflows where the result does not
+    return 0.5 * half_width * total * (scale * first_factor) * second_factor

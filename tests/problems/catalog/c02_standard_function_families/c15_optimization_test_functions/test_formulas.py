@@ -184,6 +184,27 @@ def test_michalewicz_formula_agrees_with_the_function_minus_a_level_below_0(m, c
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), x
 
 
+@pytest.mark.parametrize("m", [2.0**30, 2.0**40])
+def test_michalewicz_formula_agrees_with_the_function_in_an_extremely_narrow_valley(m):
+    """Inside the 1st valley, the Michalewicz formula is within a relative 1e-8 of ``F(x) + d``, computed by mpmath.
+
+    The tolerance is wider than in the other tests, because the rounding error of the valley's center, up to half the
+    spacing of the floats there, is no longer negligible beside the width of so narrow a valley.
+    """
+    # --- arrange ----------------------
+    d = 2.0**-20
+    candidate = FormulaRegistry.formula_from_number((2, 15, 9)).build_candidate((m, d, 2.2, 0.0))
+    # at this distance from the center, the power has fallen to about 1/e
+    half_width = math.pi / (2.0 * candidate.b * math.sqrt(m))
+
+    # --- act / assert -----------------
+    for x in (candidate.b + share * half_width for share in (-3.0, -1.0, -0.5, 0.5, 1.0, 3.0)):
+        with mpmath.workdps(_MPMATH_DIGITS):
+            u = mpmath.mpf(x)
+            expected = float(-mpmath.sin(u) * mpmath.sin(u**2 / mpmath.pi) ** (2 * int(m)) + mpmath.mpf(d))
+        assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-8, abs=0.0), x
+
+
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================

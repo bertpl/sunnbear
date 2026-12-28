@@ -86,7 +86,7 @@ def test_scorer_function_and_derivative_at_special_values(function, x, expected)
         pytest.param(scorer_gi_difference, mpmath.scorergi, 0.8, 14.5, id="gi-taylor-series"),
         pytest.param(scorer_gi_difference, mpmath.scorergi, 14.5, 1e9, id="gi-tail"),
         pytest.param(scorer_hi_difference, mpmath.scorerhi, -1e9, -14.5, id="hi-tail"),
-        pytest.param(scorer_hi_difference, mpmath.scorerhi, -14.5, 60.0, id="hi-taylor-series"),
+        pytest.param(scorer_hi_difference, mpmath.scorerhi, -14.5, 64.0, id="hi-taylor-series"),
     ],
 )
 def test_difference_keeps_its_relative_accuracy(function_difference, mpmath_function, r_low, r_high):

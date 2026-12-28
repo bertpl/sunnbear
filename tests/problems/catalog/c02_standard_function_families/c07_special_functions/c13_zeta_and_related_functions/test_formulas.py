@@ -15,9 +15,9 @@ _POLYLOGARITHM_NUMBER = (2, 7, 13, 2)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
-# On the flat tail, zeta - 1 falls to about 2^-257. mpmath's error of zeta is an absolute one, so such a small value
-# needs about 80 more digits.
-_MPMATH_DIGITS = 150
+# On the flat tail, zeta - 1 falls to about 2^-431. mpmath's error of zeta is an absolute one, so such a small value
+# needs about 130 more digits.
+_MPMATH_DIGITS = 200
 
 
 @pytest.mark.parametrize(

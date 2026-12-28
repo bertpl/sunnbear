@@ -10,7 +10,7 @@ from sunnbear._core.utils.math_functions import (
 from tests.utils.math_functions.distributions.mpmath_quantiles import mpmath_generalized_extreme_value_quantile
 
 
-@pytest.mark.parametrize("xi", [-3.0, -0.5, -1e-9, 0.0, 1e-9, 0.5, 3.0])
+@pytest.mark.parametrize("xi", [-10.0, -3.0, -0.5, -0.01, -1e-9, 0.0, 1e-9, 0.5, 3.0])
 @pytest.mark.parametrize("p", [2.0**-1000, 1e-20, 0.01, 0.25, 0.5, 0.99, 1.0 - 2.0**-30, 1.0 - 2.0**-53])
 def test_generalized_extreme_value_quantile_agrees_with_mpmath(p, xi):
     """The quantile is within 1e-13 of mpmath's, or within a relative 1e-13 where it is larger than 1."""
@@ -25,7 +25,7 @@ def test_generalized_extreme_value_quantile_agrees_with_mpmath(p, xi):
     assert quantile == pytest.approx(expected, rel=1e-13, abs=1e-13)
 
 
-@pytest.mark.parametrize("xi", [-3.0, -0.5, 0.0, 0.5, 3.0])
+@pytest.mark.parametrize("xi", [-10.0, -3.0, -0.5, -0.01, 0.0, 0.5, 3.0])
 @pytest.mark.parametrize("q", [2.0**-100, 1.1 * 2.0**-50, 1e-10, 0.3, 0.9])
 def test_generalized_extreme_value_quantile_of_complement_agrees_with_mpmath(q, xi):
     """The quantile at the probability ``1 - q`` is within 1e-13 of mpmath's, or within a relative 1e-13 where it is

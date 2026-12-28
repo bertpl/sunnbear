@@ -19,11 +19,18 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
+# The steps are about ``sqrt(m1)`` wide. At `_LOWEST_M1`, the width is 1e-15, about 5 times the distance between 2
+# floats at pi/2. A step that lies between 2 floats would be a jump in float64.
+_LOWEST_M1 = 1e-30
+
 
 class IncompleteEllipticIntegralOfTheFirstKindParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `IncompleteEllipticIntegralOfTheFirstKind`."""
 
-    M1_IS_BETWEEN_0_AND_1 = r"$0 < \param{m1} < 1$"
+    M1_IS_IN_RANGE = (
+        r"$10^{-30} \le \param{m1} < 1$, because a step is about $\sqrt{\param{m1}}$ wide, and a narrower step would "
+        r"lie between 2 floats; at $\param{m1} = 1$, $\fn{F}$ is a straight line"
+    )
     N_IS_0_OR_1 = r"$\param{n}$ is 0 or 1"
     DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
@@ -38,8 +45,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     staircase: it has a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest
     halfway between 2 steps, where its slope is 1.
 
-    - ``m1`` is the complementary parameter. The formula takes ``m1``, not ``m``, because ``m`` as a float64 cannot come
-      closer to 1 than about 1e-16.
+    - ``m1`` is the complementary parameter, from 1e-30 to below 1. The formula takes ``m1``, not ``m``, because ``m``
+      as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
       ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + offset) - F(r)`` stays the same
       when ``r`` moves by ``pi``.
@@ -79,10 +86,10 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: on a steep step, halfway between 2 steps, next to a steep step, and across many steps.
 
-        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 10^-1 down to 10^-24. The step
-          gets steeper, and the test problems harder, as ``m1`` falls.
+        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 1 down to 10^-30. The step gets steeper, and the test
+          problems harder, as ``m1`` falls.
         - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
-        - Next to a step: ``n = 1``, with ``d`` from 2^-20 to 1 and ``m1`` from 10^-2 down to 10^-24.
+        - Next to a step: ``n = 1``, with ``d`` from 2^-30 to 1 and ``m1`` from 10^-2 down to 10^-30.
         - Across many steps: ``n = 1`` and ``d = 0``, with the same values of ``m1`` as next to a step, and with ``d2``
           from 16 to 2^30. The test problems get easier as ``d2`` grows, because the staircase then resembles a line.
 
@@ -92,7 +99,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -24.0, -1.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -100,13 +107,13 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The root lies in the middle of a step. The closer m is to 1, the steeper the step, and the "
-                    "harder the test problems."
+                    "The root lies on a step. The closer m is to 1, the steeper the step, and the harder the test "
+                    "problems."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -24.0, -1.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -120,9 +127,9 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -24.0, -2.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("d", -20.0, 0.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d", -30.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d1", -3.0, 3.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -3.0, 3.0, 1.0, ParamNotation.POW2),
                 ),
@@ -134,7 +141,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -24.0, -2.0, 1.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -142,8 +149,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
                 ),
                 n_tuples=70,
                 summary=(
-                    "The interval holds from a few to extremely many steps, and the root lies in the middle of one of "
-                    "the first."
+                    "The interval holds from a few to extremely many steps, and the root lies on one of the first. "
+                    "With even more steps, the function is too close to a straight line for a valid test problem."
                 ),
             ),
         )
@@ -151,8 +158,8 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     def check_param_tuple_validity(self, m1: float, n: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = IncompleteEllipticIntegralOfTheFirstKindParamConditions
-        if not 0.0 < m1 < 1.0:
-            return ParamTupleValidity.new_invalid(conditions.M1_IS_BETWEEN_0_AND_1)
+        if not _LOWEST_M1 <= m1 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
         elif n not in (0.0, 1.0):
             return ParamTupleValidity.new_invalid(conditions.N_IS_0_OR_1)
         elif not (d1 > 0.0 and d2 > 0.0):
@@ -185,6 +192,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"m1": 0.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 1e-31, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 1.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.25, "n": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.25, "n": 1.0, "d": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on a bound

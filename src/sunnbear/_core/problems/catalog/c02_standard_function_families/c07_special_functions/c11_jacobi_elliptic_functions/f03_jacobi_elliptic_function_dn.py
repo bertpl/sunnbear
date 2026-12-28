@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -24,15 +24,18 @@ from .helpers import (
     QUARTER_PERIOD_AT_ONE_HALF,
 )
 
+# Closer than this to a crest or to a lowest point, a tiny change of ``c`` already changes the number of roots in the
+# interval, so the range of ``c`` is too narrow for a valid test problem.
+_LOWEST_DISTANCE_FROM_CREST_AND_LOWEST_POINT = 2.0**-20
+
 
 class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `JacobiEllipticFunctionDn`."""
 
     M1_IS_IN_RANGE = (
-        r"$2^{-700} \le \param{m1} \le \frac{1}{2}$: at $\frac{1}{2}$, the function is already close to a cosine wave "
-        r"around a constant, so that a larger $\param{m1}$ would hardly change its form, only its height; at "
-        r"$2^{-700}$, its lowest value is only about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that "
-        r"square a function value would fail in float64"
+        r"$2^{-700} \le \param{m1} < 1$: at 1, the function would be constant; at $2^{-700}$, its lowest value is only "
+        r"about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would fail in "
+        r"float64"
     )
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
@@ -42,7 +45,8 @@ class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
         r"$0 < \param{d2} < 1$, so that the last crest in the interval is the one at $2 \param{n} K$"
     )
     FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT = (
-        r"$0 < |\param{d}| < K$, so that the first root lies between the crest at 0 and the lowest point at $K$"
+        r"$2^{-20} \le |\param{d}| \le K - 2^{-20}$, so that the first root lies between the crest at 0 and the lowest "
+        rf"point at $K$, which is at most about 244, and away from both, {c_range_too_narrow_reason()}"
     )
     FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$: the upper bound lies "
@@ -57,20 +61,22 @@ class JacobiEllipticFunctionDn(Formula):
     the 1st kind ``F(phi)``, whose parameter is ``m = 1 - m1``. The crests of ``dn``, where it is 1, are the even
     multiples of ``K = F(pi/2)``, and its lowest points, where it is ``sqrt(m1)``, are the odd multiples.
 
-    - ``m1`` is the complementary parameter, from 2^-700 to 1/2. The formula takes ``m1``, not ``m``, because ``m`` as a
-      float64 cannot come closer to 1 than about 1e-16.
+    - ``m1`` is the complementary parameter, from 2^-700 to below 1. The formula takes ``m1``, not ``m``, because ``m``
+      as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` is the number of periods between the first crest, at 0, and the last one, an integer from 0 to 2^36.
     - ``d`` places the first root ``r``, between the crest at 0 and the lowest point at ``K``: ``r = d`` for ``d > 0``,
       and ``r = K + d`` for ``d < 0``. A root extremely close to either point then keeps its exact distance to that
       point.
+
+      The root lies at least 2^-20 from both points.
     - ``d2`` is the distance from the last crest to the upper bound, in periods.
 
     The function crosses the level ``dn(r)`` at the distance ``r`` on each side of every crest. A tuple is valid only if
     the function lies below the level at the upper bound, so the interval holds ``2*n + 1`` roots.
 
-    ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a cosine wave around a constant. As ``m1``
-    nears 0, the function becomes a row of pulses that all point up, ever further apart, with extremely flat stretches
-    between them.
+    ``m1`` sets the form of the function: from ``m1 = 1/2`` on, it is close to a cosine wave around a constant. As
+    ``m1`` nears 0, the function becomes a row of pulses that all point up, ever further apart, with extremely flat
+    stretches between them.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -104,25 +110,27 @@ class JacobiEllipticFunctionDn(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: 3 with 1 root, each at a different place on the curve, and 1 with many pulses.
 
-        - Close to a crest: ``n = 0``, with ``d`` from 2^-20 to 1/4, ``m1`` from 2^-60 to 1/2, and ``d2`` from 0.2 to
-          0.8.
-        - On the side of a pulse: ``n = 0``, with ``d`` from 1/2 to 2^7 and ``m1`` from 2^-700 to 2^-20. The interval
-          ends at a lowest point, at ``d2 = 1/2``. For the larger values of ``m1``, the largest values of ``d`` are not
-          valid, because they lie beyond the lowest point.
+        - Close to a crest: ``n = 0``, with ``d`` from 2^-20 to 1/4, ``m1`` from 2^-60 to 1, and ``d2`` from 0 to 1.
+          The upper end of ``m1`` and both ends of ``d2`` are not valid.
+        - On the side of a pulse: ``n = 0``, with ``d`` from 1/2 to 2^8 and ``m1`` from 2^-700 to 2^-20. The interval
+          ends at a lowest point, at ``d2 = 1/2``.
+
+          The largest values of ``d`` are not valid, because they lie beyond the lowest point, which lies further out
+          for a smaller ``m1``, up to about 244.
         - Close to a lowest point: ``n = 0``, with ``d`` from -1 to -2^-20, ``m1`` from 2^-700 to 2^-10, and
           ``d2 = 1/2``.
-        - Many pulses: ``n`` from 1 to 2^30, with ``d`` from 2^-4 to 2^5, ``m1`` from 2^-700 to 2^-20, and ``d2`` from
-          0.3 to 0.7. Here too, the largest values of ``d`` are not valid for the larger values of ``m1``.
+        - Many pulses: ``n`` from 1 to 2^30, with ``d`` from 2^-4 to 2^8, ``m1`` from 2^-700 to 2^-20, and ``d2`` from
+          0 to 1. Here too, the largest values of ``d`` and both ends of ``d2`` are not valid.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -60.0, -1.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("m1", -60.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d2", 0.2, 0.8, 0.1),
+                    ParamAxis("d2", 0.0, 1.0, 0.1),
                 ),
-                n_tuples=90,
+                n_tuples=110,
                 summary=(
                     "The root lies close to a crest, where the function is nearly flat. The closer, the harder the "
                     "test problems."
@@ -132,13 +140,13 @@ class JacobiEllipticFunctionDn(Formula):
                 axes=(
                     ParamAxis("m1", -700.0, -20.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("d", -1.0, 7.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d", -1.0, 8.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d2", 0.5, 0.5, 1.0),
                 ),
-                n_tuples=170,
+                n_tuples=190,
                 summary=(
                     "The root lies on the side of a pulse, up to far out on its nearly flat tail. The further out, the "
-                    "harder the test problems."
+                    "harder the test problems, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -158,10 +166,10 @@ class JacobiEllipticFunctionDn(Formula):
                 axes=(
                     ParamAxis("m1", -700.0, -20.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", -4.0, 5.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("d2", 0.3, 0.7, 0.1),
+                    ParamAxis("d", -4.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d2", 0.0, 1.0, 0.1),
                 ),
-                n_tuples=110,
+                n_tuples=170,
                 summary=(
                     "The interval holds many pulses, and each of them except the first crosses the level twice. The "
                     "roots lie from close to the crests to far down the tails."
@@ -172,13 +180,15 @@ class JacobiEllipticFunctionDn(Formula):
     def check_param_tuple_validity(self, m1: float, n: float, d: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = JacobiEllipticFunctionDnParamConditions
-        if not LOWEST_M1 <= m1 <= 0.5:
+        if not LOWEST_M1 <= m1 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < d2 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
-        elif not 0.0 < abs(d) < jacobi_quarter_period(m1):
+
+        lowest_distance = _LOWEST_DISTANCE_FROM_CREST_AND_LOWEST_POINT
+        if not lowest_distance <= abs(d) <= jacobi_quarter_period(m1) - lowest_distance:
             return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
 
         params = (m1, n, d, d2)
@@ -208,13 +218,17 @@ class JacobiEllipticFunctionDn(Formula):
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"m1": 2.0**-701, "n": 0.0, "d": 0.5, "d2": 0.5}),
-        FormulaTestCase.invalid(params={"m1": 0.75, "n": 0.0, "d": 0.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"m1": 1.0, "n": 0.0, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": -1.0, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.5, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 2.0**37, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 0.5, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 0.0, "d2": 0.5}),  # the root on the lowest point
+        # the root closer than 2^-20 to the crest, then to the lowest point, with a negative and with a positive d
+        FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 2.0**-21, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": -(2.0**-21), "d2": 0.5}),
+        FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": QUARTER_PERIOD_AT_ONE_HALF - 2.0**-21, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 2.0, "d2": 0.5}),  # the root beyond the lowest point
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": -2.0, "d2": 0.5}),  # the root left of the crest
         # f is positive at both bounds: the upper bound is too close to the crest at 0, or to the next one

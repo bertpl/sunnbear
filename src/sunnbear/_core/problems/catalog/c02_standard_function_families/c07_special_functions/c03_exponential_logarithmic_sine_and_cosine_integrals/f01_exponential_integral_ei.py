@@ -15,7 +15,11 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import dd_sub_float, two_product
-from sunnbear._core.utils.math_functions import exponential_integral_ei, exponential_integral_ei_difference
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
+    exponential_integral_ei,
+    exponential_integral_ei_difference,
+)
 
 # Below -700, the interval would hold values of Ei close to underflowing float64.
 _LOWEST_LOWER_BOUND = -700.0
@@ -31,6 +35,9 @@ class ExponentialIntegralEiParamConditions(ParamConditionsEnum):
         r"the values of $\operatorname{Ei}$ come close to underflowing to 0"
     )
     AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI = r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval"
+    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
+        r"$f \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values"
+    )
 
 
 class ExponentialIntegralEi(Formula):
@@ -51,8 +58,11 @@ class ExponentialIntegralEi(Formula):
     - ``d1`` and ``d2`` are the distances from ``r`` to the lower and the upper bound.
 
     A tuple is valid only when the interval lies on 1 side of the singularity, where ``Ei`` is monotonic, and starts at
-    `_LOWEST_LOWER_BOUND` or higher. At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is
-    not valid: it would put the root where no parameter gives it.
+    `_LOWEST_LOWER_BOUND` or higher. At the upper bound, the function must be at most `HIGHEST_ABS_FUNCTION_VALUE`,
+    which it passes near ``x = 350``.
+
+    At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is not valid: it would put the root
+    where no parameter gives it.
 
     ``c`` scales x about the singularity, so ``c`` multiplies the root by ``exp(c)``, and the singularity stays outside
     the interval. A shift of x would move the singularity into the interval: ``Ei`` goes to minus infinity on both
@@ -97,43 +107,47 @@ class ExponentialIntegralEi(Formula):
         """Return 5 recipes: the zero, crossings next to the singularity on both sides, where Ei grows, and on the tail.
 
         - The zero: ``w = 0``, and ``r = 0.4``, a round value close to the zero at 0.3725, so that ``d1`` and ``d2`` are
-          close to the distances from the root to the bounds. The lower bound runs from 0.35 down to 0.05, next to the
-          singularity, and the upper bound up to 32.4, where ``Ei`` is about 3.8e12; the empirical difficulty index
-          (EDI) rises with ``d2``. The other recipes have ``w = 1``.
+          close to the distances from the root to the bounds.
+
+          The lower bound runs from 0.35 down to the singularity, and the upper bound up to 256.4; the empirical
+          difficulty index (EDI) rises with ``d2``. The other recipes have ``w = 1``.
         - Right of the singularity: ``r = 0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the lower bound from
-          0.09 down to 0.01.
+          0.09 down to the singularity, and the upper bound up to 256.1.
         - Left of the singularity: ``r`` from -1/8 to -2^-15, where ``Ei`` is also close to ``gamma + ln|x|``, with
           ``d1`` from 1/8 to 8 and ``d2`` from 2^-20 to 1/16.
-        - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``; the EDI rises with
-          ``d2``.
-        - On the tail: ``r`` from -1 to -2^8, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises with
+        - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``, with ``d2`` up to 2^8;
+          the EDI rises with ``d2``.
+        - On the tail: ``r`` from -1/8 to -2^8, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises with
           ``d1``.
 
         `check_param_tuple_validity` drops the tuples whose interval would reach the singularity.
         """
         return (
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
                     ParamAxis("w", 0.0, 0.0, 1.0),
                     ParamAxis("r", 0.4, 0.4, 1.0),
-                    ParamAxis("d1", 0.05, 0.35, 0.15),
-                    ParamAxis("d2", -2.0, 5.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d1", 0.05, 0.4, 0.025),
+                    ParamAxis("d2", -2.0, 8.0, 1.0, ParamNotation.POW2),
                 ),
+                n_tuples=26,
                 summary=(
                     r"The root is that of $\operatorname{Ei}$ itself. Test problems get harder as the interval reaches "
                     "further into the exponential growth on its right."
                 ),
             ),
-            ParamProductGrid(
+            ParamSubsetGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
                     ParamAxis("r", 0.1, 0.1, 1.0),
-                    ParamAxis("d1", 0.01, 0.09, 0.04),
-                    ParamAxis("d2", -3.0, 3.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d1", 0.01, 0.1, 0.005),
+                    ParamAxis("d2", -3.0, 8.0, 1.0, ParamNotation.POW2),
                 ),
+                n_tuples=24,
                 summary=(
                     "The root lies just right of the singularity at 0, with the lower bound even closer. From the root "
-                    "toward that bound, the function falls ever more steeply."
+                    "toward that bound, the function falls ever more steeply. Test problems get harder as the interval "
+                    "reaches further into the exponential growth on its right."
                 ),
             ),
             ParamSubsetGrid(
@@ -154,7 +168,7 @@ class ExponentialIntegralEi(Formula):
                     ParamAxis("w", 1.0, 1.0, 1.0),
                     ParamAxis("r", 0.0, 6.0, 2.0, ParamNotation.POW2),
                     ParamAxis("d1", -2.0, 2.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", -2.0, 6.0, 2.0, ParamNotation.POW2),
+                    ParamAxis("d2", -2.0, 8.0, 2.0, ParamNotation.POW2),
                 ),
                 summary=(
                     r"The root lies further right of the singularity, up to where $\operatorname{Ei}$ grows almost "
@@ -164,11 +178,11 @@ class ExponentialIntegralEi(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
-                    ParamAxis("r", 0.0, 8.0, 1.0, ParamNotation.NEG_POW2),
+                    ParamAxis("r", -3.0, 8.0, 1.0, ParamNotation.NEG_POW2),
                     ParamAxis("d1", -2.0, 6.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", -2.0, 2.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d2", -4.0, 2.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=85,
+                n_tuples=100,
                 summary=(
                     r"The root lies further left of the singularity, where $\operatorname{Ei}$ levels off toward its "
                     r"limit 0, up to where $\operatorname{Ei}$ is extremely small. Test problems get harder as the "
@@ -196,6 +210,8 @@ class ExponentialIntegralEi(Formula):
             )
         elif w == 0.0 and not (r >= 0.0 and exponential_integral_ei(lower) < 0.0 < exponential_integral_ei(upper)):
             return ParamTupleValidity.new_invalid(conditions.AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI)
+        elif not self.parametrized_fun(upper, 0.0, w, r, d1, d2) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -240,6 +256,7 @@ class ExponentialIntegralEi(Formula):
             params={"w": 1.0, "r": -0.5, "d1": 1.0, "d2": 0.75}
         ),  # the singularity inside the interval
         FormulaTestCase.invalid(params={"w": 1.0, "r": -690.0, "d1": 16.0, "d2": 1.0}),  # the lower bound below -700
+        FormulaTestCase.invalid(params={"w": 1.0, "r": 64.0, "d1": 1.0, "d2": 300.0}),  # f is too large at 364
         FormulaTestCase.interval_bounds(params={"w": 1.0, "r": 8.0, "d1": 0.25, "d2": 2.0}, expected=(7.75, 10.0)),
     )
 

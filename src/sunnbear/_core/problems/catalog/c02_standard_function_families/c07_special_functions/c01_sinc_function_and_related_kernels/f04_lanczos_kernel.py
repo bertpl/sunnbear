@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -19,6 +19,9 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_lanczos_kernel
 
+# For a root closer to the top of the hump than this, the range of c is too narrow.
+_LOWEST_DISTANCE_FROM_TOP = 2.0**-20
+
 
 class LanczosKernelParamConditions(ParamConditionsEnum):
     """`LanczosKernelParamConditions` holds the conditions on the parameters of `LanczosKernel`."""
@@ -26,7 +29,11 @@ class LanczosKernelParamConditions(ParamConditionsEnum):
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     ROOT_IS_INSIDE_KERNEL_AND_INTERVAL = (
         r"$0 < \tmp{r_0} < \min(\param{n}, \param{n} + \param{d})$, so that the root lies inside the kernel and inside "
-        r"the interval"
+        r"the interval; extremely close to the end of a large kernel, $\tmp{r_0}$ rounds to that end in float64"
+    )
+    ROOT_IS_AWAY_FROM_TOP_OF_HUMP = (
+        rf"$\tmp{{r_0}} \ge 2^{{-20}}$, so that the root lies away from the top of the central hump, "
+        rf"{c_range_too_narrow_reason()}"
     )
     FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$; if the interval reaches "
@@ -51,8 +58,10 @@ class LanczosKernel(Formula):
     - ``d`` is how far the interval reaches beyond the end of the kernel. With a negative ``d``, the interval stops
       before that end.
 
-    A tuple is valid only when the root lies inside the kernel and inside the interval, and the function has opposite
-    signs at both bounds.
+    A tuple is valid only when the root lies inside the kernel and inside the interval, at least
+    `_LOWEST_DISTANCE_FROM_TOP` from the top of the hump, and the function has opposite signs at both bounds.
+
+    ``r0`` is rounded to float64, so for a negative ``r`` close to 0, ``n + r`` can round to ``n``, which is not valid.
 
     Beyond the kernel, ``L_n`` is 0, so the function is ``-L_n(r0)``. An interval that reaches beyond the kernel
     therefore needs a level ``L_n(r0)`` above 0, so the root lies on the central hump, or on a wave above 0: between an
@@ -93,23 +102,26 @@ class LanczosKernel(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 1 at the zeros, 2 on the central hump, 1 among the waves, and 1 next to the kernel's end.
 
-        - The zeros: ``r = 1``, where the level is 0, and ``d = -1/2``. ``n`` is even, because the last wave before the
-          end of the kernel lies below 0 only for an even ``n``.
-        - Next to the top of the hump: ``r`` from 2^-20 to 2^-2. ``d`` stops at 2^20, because the test problems get
-          easier in a wider interval, where the root lies almost at the lower bound.
-        - On the central hump: ``r`` from 0.3 to 0.95, with ``d`` up to 2^40.
-        - A level among the small waves: ``r`` from 2 to 100, with ``n`` up to 2^20 and ``d`` up to 2^40. Many tuples
+        - The zeros: ``r = 1``, where the level is 0, and ``d = -1/2``, with ``n`` up to 2^30. ``n`` is even, because
+          the last wave before the end of the kernel lies below 0 only for an even ``n``.
+        - Next to the top of the hump: ``r`` from 2^-20 to 2^-2, with ``n`` up to 2^20. ``d`` stops at 2^20, because the
+          test problems get easier in a wider interval, where the root lies almost at the lower bound.
+        - On the central hump: ``r`` from 0.3 to 1, with ``n`` up to 2^20 and ``d`` up to 2^40. ``r = 1`` is invalid,
+          because the level is 0 there, and the function is then 0 beyond the kernel.
+        - A level among the small waves: ``r`` from 2 to 100, with ``n`` up to 2^30 and ``d`` up to 2^40. Many tuples
           are invalid: their root lies on a wave below 0, at an integer or outside the kernel. ``r`` stops at 100,
           because the difficulty hardly rises further.
-        - Next to the end of the kernel: ``r`` from -2^-2 to -2^-30, with ``d`` up to 2^30. ``n`` is odd, because the
-          last wave before the end of the kernel lies above 0 only for an odd ``n``.
+        - Next to the end of the kernel: ``r`` from -2^-2 to -2^-40, with ``n`` up to 2^20 + 1. ``d`` stops at 2^30,
+          because the test problems get easier in a wider interval.
+
+          ``n`` is odd, because the last wave before the end of the kernel lies above 0 only for an odd ``n``.
         """
-        n_up_to_2_pow_5_axis = ParamAxis("n", 0.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
+        n_up_to_2_pow_20_axis = ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         d_up_to_2_pow_40_axis = ParamAxis("d", 0.0, 40.0, 0.5, ParamNotation.POW2)
         return (
             ParamProductGrid(
                 axes=(
-                    ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_EVEN_INTEGER),
+                    ParamAxis("n", 1.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_EVEN_INTEGER),
                     ParamAxis("r", 1.0, 1.0, 1.0),
                     ParamAxis("d", -0.5, -0.5, 1.0),
                 ),
@@ -120,16 +132,19 @@ class LanczosKernel(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    n_up_to_2_pow_5_axis,
+                    n_up_to_2_pow_20_axis,
                     ParamAxis("r", -20.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", 0.0, 20.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=90,
-                summary="The root lies close to the top of the central hump, where the function is nearly flat.",
+                summary=(
+                    "The root lies close to the top of the central hump, where the function is nearly flat. An even "
+                    "wider interval would give easier test problems."
+                ),
             ),
             ParamSubsetGrid(
-                axes=(n_up_to_2_pow_5_axis, ParamAxis("r", 0.3, 0.95, 0.05), d_up_to_2_pow_40_axis),
-                n_tuples=90,
+                axes=(n_up_to_2_pow_20_axis, ParamAxis("r", 0.3, 1.0, 0.05), d_up_to_2_pow_40_axis),
+                n_tuples=100,
                 summary=(
                     "The root lies on the central hump, and the interval can reach extremely far into the part where "
                     "the kernel is 0. The wider the interval, the harder the test problems tend to be."
@@ -137,7 +152,7 @@ class LanczosKernel(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 2.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("n", 2.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", 2.0, 100.0, 0.25),
                     d_up_to_2_pow_40_axis,
                 ),
@@ -145,19 +160,20 @@ class LanczosKernel(Formula):
                 summary=(
                     "The level lies at the height of one of the small waves beside the central hump, and also crosses "
                     "the hump and the higher waves before that wave. The wider the interval, the harder the test "
-                    "problems."
+                    "problems tend to be. Crossing even more waves would hardly make them harder."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 0.0, 5.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
-                    ParamAxis("r", -30.0, -2.0, 0.5, ParamNotation.NEG_POW2),
+                    ParamAxis("n", 0.0, 20.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
+                    ParamAxis("r", -40.0, -2.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("d", 0.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=160,
                 summary=(
                     "The root lies close to the end of the kernel, where the function flattens out to a constant. The "
-                    "closer to the end, the harder the test problems."
+                    "closer to the end, the harder the test problems. An even wider interval would make them "
+                    "easier."
                 ),
             ),
         )
@@ -174,6 +190,8 @@ class LanczosKernel(Formula):
             r0 = n + r
         if not 0.0 < r0 < min(n, n + d):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_KERNEL_AND_INTERVAL)
+        elif not r0 >= _LOWEST_DISTANCE_FROM_TOP:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_TOP_OF_HUMP)
         elif not self._has_opposite_signs_at_bounds(n, r, d):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
@@ -202,6 +220,10 @@ class LanczosKernel(Formula):
         FormulaTestCase.invalid(params={"n": 1.5, "r": 0.5, "d": 1.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "r": 0.0, "d": 1.0}),  # the root at the end of the kernel
         FormulaTestCase.invalid(params={"n": 1.0, "r": -1.0, "d": 1.0}),  # the root at the lower bound
+        FormulaTestCase.invalid(params={"n": 5.0, "r": 2.0**-21, "d": 1.0}),  # the root too close to the top
+        FormulaTestCase.invalid(
+            params={"n": 2.0**20 + 1.0, "r": -(2.0**-40), "d": 1.0}
+        ),  # the root rounds to the end of the kernel
         FormulaTestCase.invalid(params={"n": 1.0, "r": 2.5, "d": 4.0}),  # the root beyond the kernel
         FormulaTestCase.invalid(params={"n": 4.0, "r": 2.5, "d": -2.0}),  # the root beyond the interval
         FormulaTestCase.invalid(params={"n": 4.0, "r": 2.0, "d": 1.0}),  # a level of 0, and f is 0 beyond the kernel

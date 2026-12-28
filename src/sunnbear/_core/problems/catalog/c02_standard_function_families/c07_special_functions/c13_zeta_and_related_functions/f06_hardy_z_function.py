@@ -97,13 +97,15 @@ class HardyZFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 1 from ``t = 0``, 1 with a few roots, 2 next to a pair of roots, and 1 with many waves.
 
-        - From ``t = 0``: ``b`` from 14.5 to 64 and ``d`` from -1 to 2. The interval holds the whole range below the
+        - From ``t = 0``: ``b`` from 14.5 to 100 and ``d`` from -1 to 2. The interval holds the whole range below the
           first root.
         - One or a few roots: ``t0`` from 2^6 to 2^20, with ``b`` from 0.3 to 3.
         - The 2 recipes next to a pair of roots: at ``t0 = 7005``, ``Z`` has 2 roots at x = 0.0629 and x = 0.1006.
           ``Z`` reaches only 0.004 between them, and -7.6 right of them.
-          - The lower bound of the 1st recipe goes from 0.07 to 0.09.
-          - The upper bound of the 2nd recipe goes from 0.07 to 0.09.
+          - Where the interval starts next to the pair, its lower bound goes from 0.06 to 0.11. The values that do not
+            lie between the 2 roots are not valid.
+          - Where the interval ends next to the pair, its upper bound goes from 0.06 to 0.11. The values that do not lie
+            between the 2 roots are valid only at a lower bound of -1, where ``Z`` is positive.
         - Many waves: ``t0`` from 2^6 to 2^20, with ``b`` from 4 to 2^20 and ``d`` from -3 to 3.
         """
         return (
@@ -111,13 +113,13 @@ class HardyZFunction(Formula):
                 axes=(
                     ParamAxis("t0", 0.0, 0.0, 1.0),
                     ParamAxis("a", 0.0, 0.0, 1.0),
-                    ParamAxis("b", 14.5, 64.0, 0.5),
+                    ParamAxis("b", 14.5, 100.0, 1.5),
                     ParamAxis("d", -1.0, 2.0, 0.25),
                 ),
                 n_tuples=120,
                 summary=(
                     "The interval holds the long first stretch, on which $Z$ stays below 0, and ends among the first "
-                    "waves."
+                    "waves. Few of these waves reach a level further from 0 than the levels here."
                 ),
             ),
             ParamSubsetGrid(
@@ -136,11 +138,11 @@ class HardyZFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("t0", 7005.0, 7005.0, 1.0),
-                    ParamAxis("a", 0.07, 0.09, 0.001),
+                    ParamAxis("a", 0.06, 0.11, 0.001),
                     ParamAxis("b", 0.15, 1.7, 0.05),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                 ),
-                n_tuples=50,
+                n_tuples=70,
                 summary=(
                     "The interval starts between 2 roots that nearly coincide, where the function is almost 0, and a "
                     "high wave follows right of them."
@@ -150,12 +152,13 @@ class HardyZFunction(Formula):
                 axes=(
                     ParamAxis("t0", 7005.0, 7005.0, 1.0),
                     ParamAxis("a", -1.0, 0.0, 0.05),
-                    ParamAxis("b", 0.07, 0.09, 0.001),
+                    ParamAxis("b", 0.06, 0.11, 0.001),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                 ),
-                n_tuples=50,
+                n_tuples=70,
                 summary=(
-                    "The interval ends between 2 roots that nearly coincide, so the function is almost 0 at that bound."
+                    "The interval ends between 2 roots that nearly coincide, or right beside them, so the function is "
+                    "almost 0 at that bound."
                 ),
             ),
             ParamSubsetGrid(
@@ -168,7 +171,8 @@ class HardyZFunction(Formula):
                 n_tuples=330,
                 summary=(
                     "The interval holds from a few waves to an extremely large number, and the level crosses only "
-                    "those that are high enough. More waves are harder."
+                    "those that are high enough. More waves are harder. Few waves reach a level further from 0 than "
+                    "the levels here."
                 ),
             ),
         )
@@ -232,8 +236,18 @@ class HardyZFunctionPresentation(FormulaPresentation, formula=HardyZFunction):
                 r"$\x$ itself starts near 0."
             ),
         ),
-        ParamPresentation("a", latex_symbol="a", meaning="The lower bound of the interval."),
-        ParamPresentation("b", latex_symbol="b", meaning="The upper bound of the interval."),
+        ParamPresentation(
+            "a",
+            latex_symbol="a",
+            meaning=r"The lower bound of the interval. For $\param{t0} = 7005$, it can lie between 2 neighboring roots "
+            r"of $Z$, at $\x = 0.0629$ and $\x = 0.1006$.",
+        ),
+        ParamPresentation(
+            "b",
+            latex_symbol="b",
+            meaning=r"The upper bound of the interval. For $\param{t0} = 7005$, it too can lie between the roots at "
+            r"$\x = 0.0629$ and $\x = 0.1006$.",
+        ),
         ParamPresentation("d", latex_symbol="d", meaning="The level. At 0, the roots are those of $Z$ itself."),
     )
     expression = r"Z(\param{t0} + \x - \c) - \param{d}"

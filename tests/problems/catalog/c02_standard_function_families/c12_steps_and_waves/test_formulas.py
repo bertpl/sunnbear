@@ -269,8 +269,9 @@ def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_first_root_
 #   ``n``;
 # - x-values.
 #
-# The sawtooth wave's x-values lie around integers and around a half-integer. Around a half-integer, the formula
-# computes the sum in 1 of 2 ways, and the test covers both ways for an even and for an odd ``n``.
+# The sawtooth wave's x-values lie around integers, up to the largest ``m`` of its recipes, and around half-integers.
+# Around a half-integer, the formula computes the sum in 1 of 2 ways, and the test covers both ways for an even and for
+# an odd ``n``.
 MPMATH_FOURIER_PARTIAL_SUMS = [
     pytest.param(
         (2, 12, 7),
@@ -285,7 +286,10 @@ MPMATH_FOURIER_PARTIAL_SUMS = [
         (2, 12, 8),
         (1.0, 0.0, 0.25),
         lambda x, n: 2 / mpmath.pi * mpmath.fsum(mpmath.sin(2 * mpmath.pi * k * x) / k for k in range(1, n + 1)),
-        (-0.2, -1e-9, 0.01, 0.3, 0.5 - 1e-9, 0.5004, 0.54, 1.0 + 1e-6, 1.2),
+        (
+            *(-0.2, -1e-9, 0.01, 0.3, 0.5 - 1e-9, 0.5004, 0.54, 1.0 + 1e-6, 1.2),
+            *(2.0**30 + offset for offset in (-0.2, 2.0**-20, 0.3, 0.5 - 2.0**-20)),
+        ),
         id="sawtooth_wave",
     ),
 ]
