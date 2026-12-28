@@ -19,7 +19,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_lanczos_kernel
 
-# For a root closer to the top of the hump than this, the range of c is too small.
+# For a root closer to the top of the hump than this, the range of c is too narrow.
 _LOWEST_DISTANCE_FROM_TOP = 2.0**-20
 
 
@@ -112,8 +112,9 @@ class LanczosKernel(Formula):
           are invalid: their root lies on a wave below 0, at an integer or outside the kernel. ``r`` stops at 100,
           because the difficulty hardly rises further.
         - Next to the end of the kernel: ``r`` from -2^-2 to -2^-40, with ``n`` up to 2^20 + 1. ``d`` stops at 2^30,
-          because the test problems get easier in a wider interval. ``n`` is odd, because the last wave before the end
-          of the kernel lies above 0 only for an odd ``n``.
+          because the test problems get easier in a wider interval.
+
+          ``n`` is odd, because the last wave before the end of the kernel lies above 0 only for an odd ``n``.
         """
         n_up_to_2_pow_20_axis = ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         d_up_to_2_pow_40_axis = ParamAxis("d", 0.0, 40.0, 0.5, ParamNotation.POW2)

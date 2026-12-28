@@ -66,7 +66,9 @@ class JacobiEllipticFunctionDn(Formula):
     - ``n`` is the number of periods between the first crest, at 0, and the last one, an integer from 0 to 2^36.
     - ``d`` places the first root ``r``, between the crest at 0 and the lowest point at ``K``: ``r = d`` for ``d > 0``,
       and ``r = K + d`` for ``d < 0``. A root extremely close to either point then keeps its exact distance to that
-      point. The root lies at least 2^-20 from both points.
+      point.
+
+      The root lies at least 2^-20 from both points.
     - ``d2`` is the distance from the last crest to the upper bound, in periods.
 
     The function crosses the level ``dn(r)`` at the distance ``r`` on each side of every crest. A tuple is valid only if
@@ -111,8 +113,10 @@ class JacobiEllipticFunctionDn(Formula):
         - Close to a crest: ``n = 0``, with ``d`` from 2^-20 to 1/4, ``m1`` from 2^-60 to 1, and ``d2`` from 0 to 1.
           The upper end of ``m1`` and both ends of ``d2`` are not valid.
         - On the side of a pulse: ``n = 0``, with ``d`` from 1/2 to 2^8 and ``m1`` from 2^-700 to 2^-20. The interval
-          ends at a lowest point, at ``d2 = 1/2``. The largest values of ``d`` are not valid, because they lie beyond
-          the lowest point, which lies further out for a smaller ``m1``, up to about 244.
+          ends at a lowest point, at ``d2 = 1/2``.
+
+          The largest values of ``d`` are not valid, because they lie beyond the lowest point, which lies further out
+          for a smaller ``m1``, up to about 244.
         - Close to a lowest point: ``n = 0``, with ``d`` from -1 to -2^-20, ``m1`` from 2^-700 to 2^-10, and
           ``d2 = 1/2``.
         - Many pulses: ``n`` from 1 to 2^30, with ``d`` from 2^-4 to 2^8, ``m1`` from 2^-700 to 2^-20, and ``d2`` from
@@ -221,7 +225,7 @@ class JacobiEllipticFunctionDn(Formula):
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 0.5, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 0.0, "d2": 0.5}),  # the root on the lowest point
-        # the root closer than 2^-20 to the crest, to the lowest point, and to the lowest point for a positive d
+        # the root closer than 2^-20 to the crest, then to the lowest point, with a negative and with a positive d
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": 2.0**-21, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": -(2.0**-21), "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.0, "d": QUARTER_PERIOD_AT_ONE_HALF - 2.0**-21, "d2": 0.5}),

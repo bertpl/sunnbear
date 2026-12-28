@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
+from sunnbear._core.utils.interval_bound_to_width_ratio import exceeds_max_valid_interval_bound_to_width_ratio
 from sunnbear._core.utils.math_functions import weierstrass_zeta
 
 from .helpers import (
@@ -165,8 +165,7 @@ class WeierstrassZetaFunction(Formula):
 
         params = (n1, n2, q1, d1, d2)
         a, b = self.interval_bounds(*params)
-        # a is positive, so b is the bound further from 0
-        if not b <= MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO * (b - a):
+        if exceeds_max_valid_interval_bound_to_width_ratio(a, b):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_IS_NOT_TOO_FAR_FROM_0)
         elif not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)

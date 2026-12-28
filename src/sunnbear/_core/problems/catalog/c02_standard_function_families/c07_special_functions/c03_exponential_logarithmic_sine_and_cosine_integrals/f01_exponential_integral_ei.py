@@ -107,9 +107,10 @@ class ExponentialIntegralEi(Formula):
         """Return 5 recipes: the zero, crossings next to the singularity on both sides, where Ei grows, and on the tail.
 
         - The zero: ``w = 0``, and ``r = 0.4``, a round value close to the zero at 0.3725, so that ``d1`` and ``d2`` are
-          close to the distances from the root to the bounds. The lower bound runs from 0.35 down to the singularity,
-          and the upper bound up to 256.4; the empirical difficulty index (EDI) rises with ``d2``. The other recipes
-          have ``w = 1``.
+          close to the distances from the root to the bounds.
+
+          The lower bound runs from 0.35 down to the singularity, and the upper bound up to 256.4; the empirical
+          difficulty index (EDI) rises with ``d2``. The other recipes have ``w = 1``.
         - Right of the singularity: ``r = 0.1``, where ``Ei`` is close to ``gamma + ln|x|``, with the lower bound from
           0.09 down to the singularity, and the upper bound up to 256.1.
         - Left of the singularity: ``r`` from -1/8 to -2^-15, where ``Ei`` is also close to ``gamma + ln|x|``, with

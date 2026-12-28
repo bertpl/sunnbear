@@ -332,7 +332,7 @@ def test_formula_applies_c_as_declared(formula):
 
     `follows_effect_of_c` cannot judge every candidate, such as one whose function is flat almost everywhere. If it
     judges none of the first, middle and last candidates, the test takes the formula's first candidate that it can
-    judge. Each candidate that it judges must apply ``c`` as declared.
+    judge.
 
     A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
     declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at

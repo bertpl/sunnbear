@@ -37,8 +37,8 @@ class KummerFunctionMParamConditions(ParamConditionsEnum):
     )
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"for $\c = 0$, $|f| \le 10^{150}$ at both bounds; also, $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and "
-        r"$|f| \ge 10^{-150}$ at the lower bound, because some solvers square the function's values"
+        r"for $\c = 0$, $|f| \le 10^{150}$ at both bounds; also, either $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ "
+        r"and $|f| \ge 10^{-150}$ at the lower bound, because some solvers square the function's values"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
@@ -65,8 +65,8 @@ class KummerFunctionM(Formula):
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds, and is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` in size there. This condition limits ``b`` to between about 250 and 450 for most
-    parameters.
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there. For ``d = 0``, it must also be at least `LOWEST_ABS_FUNCTION_VALUE` in
+    size at the lower bound. The highest valid size limits ``b`` to between about 250 and 450 for most parameters.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.
@@ -180,13 +180,13 @@ class KummerFunctionM(Formula):
         abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
         abs_value_at_b = abs(self.parametrized_fun(b, 0.0, alpha, beta, d, a, b))
         if d == 0.0:
-            smallest_abs_value = abs_value_at_a
+            abs_value_checked_for_underflow = abs_value_at_a
         else:
             # where M falls to 0, f approaches -d
-            smallest_abs_value = d
+            abs_value_checked_for_underflow = d
         # where M overflows, the value is infinite or NaN, and the comparison is False
         if not (
-            smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE
+            abs_value_checked_for_underflow >= LOWEST_ABS_FUNCTION_VALUE
             and abs_value_at_a <= HIGHEST_ABS_FUNCTION_VALUE
             and abs_value_at_b <= HIGHEST_ABS_FUNCTION_VALUE
         ):

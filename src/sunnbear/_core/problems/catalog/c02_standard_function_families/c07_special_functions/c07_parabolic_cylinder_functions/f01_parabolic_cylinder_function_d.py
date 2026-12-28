@@ -36,8 +36,8 @@ class ParabolicCylinderFunctionDParamConditions(ParamConditionsEnum):
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
     FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$|f| \le 10^{150}$ at both bounds for $\c = 0$, and $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and "
-        r"$|f| \ge 10^{-150}$ at both bounds for $\c = 0$, because some solvers square the function's values"
+        r"for $\c = 0$, $|f| \le 10^{150}$ at both bounds; also, either $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ "
+        r"and $|f| \ge 10^{-150}$ at both bounds, because some solvers square the function's values"
     )
 
 
@@ -60,7 +60,9 @@ class ParabolicCylinderFunctionD(Formula):
       root lies on the flat tail on the right.
     - ``a`` and ``b`` are the bounds of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds.
+    A tuple is valid only when the function has opposite signs at both bounds, and is at most
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there. A nonzero ``d`` must be at least `LOWEST_ABS_FUNCTION_VALUE`; for
+    ``d = 0``, the function must be at least that large in size at both bounds.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, so that it is exact, and subtracts ``d`` from a
     double-double value of ``D_nu``, because the 2 nearly cancel next to a root. f then has the right sign even at the
@@ -155,12 +157,13 @@ class ParabolicCylinderFunctionD(Formula):
 
         abs_values_at_bounds = [abs(self.parametrized_fun(bound, 0.0, nu, d, a, b)) for bound in (a, b)]
         if d == 0.0:
-            smallest_abs_value = min(abs_values_at_bounds)
+            abs_value_checked_for_underflow = min(abs_values_at_bounds)
         else:
             # where D_nu falls to 0, f approaches -d
-            smallest_abs_value = d
+            abs_value_checked_for_underflow = d
         if not (
-            smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE and max(abs_values_at_bounds) <= HIGHEST_ABS_FUNCTION_VALUE
+            abs_value_checked_for_underflow >= LOWEST_ABS_FUNCTION_VALUE
+            and max(abs_values_at_bounds) <= HIGHEST_ABS_FUNCTION_VALUE
         ):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:

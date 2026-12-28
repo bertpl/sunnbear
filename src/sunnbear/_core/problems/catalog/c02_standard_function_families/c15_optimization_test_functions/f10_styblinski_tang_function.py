@@ -128,7 +128,7 @@ class StyblinskiTangFunction(Formula):
                 summary=(
                     "The level lies above the local maximum, up to extremely close to it, so the function nearly has "
                     "a 2nd and a 3rd root there. The wider the interval, the harder the test problems. "
-                    "On intervals wider than these, the test problems get easier."
+                    "On intervals wider than those of this recipe, the test problems get easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -140,8 +140,8 @@ class StyblinskiTangFunction(Formula):
                 n_tuples=80,
                 summary=(
                     "The level lies below the local maximum, up to extremely close to it, so 2 of the 3 roots lie "
-                    "close together there. Wider intervals are harder. On intervals wider than these, the test "
-                    "problems get easier."
+                    "close together there. Wider intervals are harder. On intervals wider than those of this "
+                    "recipe, the test problems get easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -166,7 +166,7 @@ class StyblinskiTangFunction(Formula):
                 summary=(
                     "The 2 valleys fill only a small part of the interval, and the level varies from low in the lowest "
                     "valley to far above the local maximum. Wider intervals are harder. On intervals wider than "
-                    "these, most test problems get easier."
+                    "those of this recipe, most test problems get easier."
                 ),
             ),
         )

@@ -37,8 +37,9 @@ from .helpers import (
 # This is p(1), the value at the lowest point, for `Q1_OF_SQUARE_LATTICE`.
 _LOWEST_VALUE_OF_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
 
-# At this distance from the pole, the lower bound still fits between the pole and the root with a wide enough range of
-# ``c``. Closer to the lowest point, a tiny change of ``c`` already changes the number of roots in the interval.
+# With the root at this distance from the pole, the lower bound still fits between them with a wide enough range of
+# ``c``. With the root closer to the lowest point than this, a tiny change of ``c`` already changes the number of roots
+# in the interval.
 _LOWEST_DISTANCE_FROM_POLE_AND_LOWEST_POINT = 2.0**-20
 
 
@@ -87,7 +88,9 @@ class WeierstrassEllipticFunction(Formula):
       negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the pole at 0 and the lowest point at 1. For ``d > 0``, the root lies at a
       distance ``d`` right of the pole: ``r = d``. For ``d < 0``, it lies at a distance ``-d`` left of the lowest point:
-      ``r = 1 + d``. The root lies at least 2^-20 from both the pole and the lowest point.
+      ``r = 1 + d``.
+
+      The root lies at least 2^-20 from both the pole and the lowest point.
     - ``d1`` is the lower bound, so also its distance to the pole at 0.
     - ``d2`` is the distance from the last pole to the upper bound. At 1, the interval ends at a lowest point.
 
@@ -321,7 +324,8 @@ class WeierstrassEllipticFunction(Formula):
         # the first root at the lowest point, and at the pole at 0
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 1.0, "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -1.0, "d1": 0.125, "d2": 1.0}),
-        # the first root closer than 2^-20 to the pole at 0, to the lowest point, and to the latter for a positive d
+        # the first root closer than 2^-20 to the pole at 0, then to the lowest point, with a negative and with a
+        # positive d
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 2.0**-21, "d1": 2.0**-30, "d2": 1.0}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -(2.0**-21), "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 1.0 - 2.0**-21, "d1": 0.125, "d2": 1.0}),

@@ -18,7 +18,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_density_difference, offset_from_root
 
-# Closer to the crest than this, validation finds no usable range of ``c``.
+# For a root closer to the crest than this, candidate validation finds no usable range of ``c``.
 _LOWEST_R = 2.0**-20
 
 

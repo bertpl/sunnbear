@@ -27,7 +27,7 @@ from sunnbear._core.utils.math_functions import (
 
 from .parameter_limits import (
     HIGHEST_X_WITH_SQUARABLE_VALUES,
-    LOWEST_DISTANCE_FROM_EXTREMUM,
+    LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
     AiryRootCountParamConditions,
     is_valid_n_roots,
 )
@@ -206,7 +206,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 return ParamTupleValidity.new_valid()
         elif not (n % 2.0 == 0.0 and 0.0 < r < b):
             return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
-        elif n == 0.0 and r < LOWEST_DISTANCE_FROM_EXTREMUM:
+        elif n == 0.0 and r < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
             return ParamTupleValidity.new_invalid(conditions.AT_N_0_ROOT_IS_AWAY_FROM_LOWEST_POINT)
         elif r > HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE)

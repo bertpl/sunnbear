@@ -64,7 +64,7 @@ def test_dd_kummer_m_agrees_with_mpmath(regime):
 
 @pytest.mark.parametrize("relative_distance", [-1e-3, 1e-6, -1e-9, 1e-12])
 @pytest.mark.parametrize(
-    "a, b, zero, highest_relative_change_of_x",
+    "a, b, zero, highest_error_as_relative_change_of_x",
     [
         (-0.5, 1.0, 1.579956842687136, 1e-19),
         (-14.3, 3.0, 9.841518817534514, 1e-19),
@@ -77,9 +77,9 @@ def test_dd_kummer_m_agrees_with_mpmath(regime):
         (-(2.0**-20), 1.0, 16.605730062829668, 1e-19),
     ],
 )
-def test_dd_kummer_m_next_to_a_zero(a, b, zero, highest_relative_change_of_x, relative_distance):
+def test_dd_kummer_m_next_to_a_zero(a, b, zero, highest_error_as_relative_change_of_x, relative_distance):
     """Next to a zero, the error of `dd_kummer_m` is at most the effect on ``M`` of a relative change of
-    ``highest_relative_change_of_x`` in `x`, which is 1e-19, or 1e-16 for an `a` below -25."""
+    ``highest_error_as_relative_change_of_x`` in `x`, which is 1e-19, or 1e-16 for an `a` below -25."""
     # --- arrange ----------------------
     x = zero * (1.0 + relative_distance)
     with mpmath.workdps(_MPMATH_DIGITS):
@@ -89,7 +89,7 @@ def test_dd_kummer_m_next_to_a_zero(a, b, zero, highest_relative_change_of_x, re
     result = dd_kummer_m(DoubleDouble(a, 0.0), DoubleDouble(b, 0.0), DoubleDouble(x, 0.0))
 
     # --- assert -----------------------
-    assert abs(to_mpmath(result) / exact - 1) <= highest_relative_change_of_x / abs(relative_distance)
+    assert abs(to_mpmath(result) / exact - 1) <= highest_error_as_relative_change_of_x / abs(relative_distance)
 
 
 @pytest.mark.parametrize("x", [-(2.0**41), -300.0, -1.0, 100.0, 400.0])

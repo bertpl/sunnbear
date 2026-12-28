@@ -16,14 +16,14 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub
-from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
+from sunnbear._core.utils.interval_bound_to_width_ratio import exceeds_max_valid_interval_bound_to_width_ratio
 from sunnbear._core.utils.math_functions import dd_digamma
 
 from .extremum_locations_and_pole_offset import POLE_OFFSET
 
 # `_HIGHEST_N1_PLUS_N2` limits the interval to the range ``x > -100``, on which the tests verify `dd_digamma`.
 _HIGHEST_N1_PLUS_N2 = 99
-# For a lower bound closer to the pole left of it than this, the range of c is too small.
+# For a lower bound closer to the pole left of it than this, the range of c is too narrow.
 _LOWEST_D1 = 2.0**-20
 
 
@@ -102,6 +102,7 @@ class DigammaFunction(Formula):
 
         - The positive root: ``n1 = n2 = 0``, with ``d1`` from 2^-20 to 1 and ``d2`` from 2 to 2^40.
         - Between 2 poles: ``n1 = 0``, with ``n2`` from 1 to 100, ``d1`` from 2^-20 to 1/4 and ``d2`` from 0.5 to 1.
+
           The tuples with ``d2 = 1`` are invalid, and so are those whose interval lies too far from 0 for its width. The
           recipe is small, because ``n2``, ``d1`` and ``d2`` hardly change the difficulty.
         - Across poles: ``n2 = 0``, with ``n1`` at the powers of 2 from 1 to 64, ``d1`` from 2^-20 to 1/4 and ``d2``
@@ -170,7 +171,7 @@ class DigammaFunction(Formula):
 
         params = (n1, n2, d1, d2)
         a, b = self.interval_bounds(*params)
-        if not max(abs(a), abs(b)) <= MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO * (b - a):
+        if exceeds_max_valid_interval_bound_to_width_ratio(a, b):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_IS_NOT_TOO_FAR_FROM_0)
         elif not self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)

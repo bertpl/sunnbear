@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
-# For a lower bound closer to the pole than this, the range of c is too small.
+# For a lower bound closer to the pole than this, the range of c is too narrow.
 _LOWEST_A = 2.0**-30
 # Right of the root, ``abs(f)`` is at most about ``2*exp(g)`` with ``g = -2*r``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
 # also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r`` is at most half of it.

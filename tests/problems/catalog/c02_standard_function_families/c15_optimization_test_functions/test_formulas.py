@@ -188,8 +188,8 @@ def test_michalewicz_formula_agrees_with_the_function_minus_a_level_below_0(m, c
 def test_michalewicz_formula_agrees_with_the_function_in_an_extremely_narrow_valley(m):
     """Inside the 1st valley, the Michalewicz formula is within a relative 1e-8 of ``F(x) + d``, computed by mpmath.
 
-    The tolerance is wider than in the other tests, because the rounding error of the valley's center, up to half a
-    float of x, is no longer negligible beside the width of so narrow a valley.
+    The tolerance is wider than in the other tests, because the rounding error of the valley's center, up to half the
+    spacing of the floats there, is no longer negligible beside the width of so narrow a valley.
     """
     # --- arrange ----------------------
     d = 2.0**-20

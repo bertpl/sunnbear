@@ -16,8 +16,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
-# ``c`` adds to the function value. Where f is higher than this at the lower bound, no ``c`` that validation tries
-# changes f noticeably there, so validation finds no lower end for the range of ``c``.
+# ``c`` adds to the function value. Where f is higher than this at the lower bound, no ``c`` that candidate validation
+# tries changes f noticeably there, so candidate validation finds no lower end for the range of ``c``.
 _HIGHEST_VALUE_AT_LOWER_BOUND = 2.0**96
 
 

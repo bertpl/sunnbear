@@ -102,10 +102,10 @@ class HardyZFunction(Formula):
         - One or a few roots: ``t0`` from 2^6 to 2^20, with ``b`` from 0.3 to 3.
         - The 2 recipes next to a pair of roots: at ``t0 = 7005``, ``Z`` has 2 roots at x = 0.0629 and x = 0.1006.
           ``Z`` reaches only 0.004 between them, and -7.6 right of them.
-          - The lower bound of the 1st recipe goes from 0.06 to 0.11. The values that do not lie between the 2 roots are
-            not valid.
-          - The upper bound of the 2nd recipe goes from 0.06 to 0.11. The values that do not lie between the 2 roots are
-            valid only at a lower bound of -1, where ``Z`` is positive.
+          - Where the interval starts next to the pair, its lower bound goes from 0.06 to 0.11. The values that do not
+            lie between the 2 roots are not valid.
+          - Where the interval ends next to the pair, its upper bound goes from 0.06 to 0.11. The values that do not lie
+            between the 2 roots are valid only at a lower bound of -1, where ``Z`` is positive.
         - Many waves: ``t0`` from 2^6 to 2^20, with ``b`` from 4 to 2^20 and ``d`` from -3 to 3.
         """
         return (

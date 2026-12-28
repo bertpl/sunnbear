@@ -64,6 +64,9 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
     - ``b`` is the upper bound of the interval.
 
+    A tuple is valid only when ``K_nu(r)`` is at least `LOWEST_ABS_FUNCTION_VALUE`, and the function is at most
+    `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
+
     ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
     that the pole at 0 never moves into the interval; `shifted_or_stretched_position_and_offsets` computes ``u``.
 
@@ -107,8 +110,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         At a high order, ``a`` goes no lower than 2^-10, because the function rises so steeply toward the pole that
         ``abs(f)`` at the lower bound soon exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and such tuples are invalid.
 
-        For the same reason, ``nu`` goes no higher than 50 there. Every recipe still holds some invalid tuples for that
-        reason.
+        For the same reason, ``nu`` goes no higher than 50 in the high-order recipe. Every recipe still holds some
+        invalid tuples for that reason.
         """
         return (
             ParamSubsetGrid(

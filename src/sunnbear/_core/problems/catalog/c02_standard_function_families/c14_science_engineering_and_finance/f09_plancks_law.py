@@ -136,7 +136,7 @@ class PlancksLaw(Formula):
                 summary=(
                     "The root lies right of the maximum, up to extremely close to it, where the function is nearly "
                     "flat. The closer, the harder the test problems, except on extremely wide intervals. With a root "
-                    "close to the maximum, intervals wider than these are easier."
+                    "close to the maximum, intervals wider than those of this recipe are easier."
                 ),
             ),
             ParamSubsetGrid(

@@ -20,7 +20,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root, sech
 
-# For a root closer to the crest than this, the range of c is too small.
+# For a root closer to the crest than this, the range of c is too narrow.
 _LOWEST_R = 2.0**-20
 # For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(g)`` with ``g = -r``.
 # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r``

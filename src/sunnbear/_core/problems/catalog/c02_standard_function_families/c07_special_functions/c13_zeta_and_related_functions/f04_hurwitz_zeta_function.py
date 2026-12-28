@@ -84,8 +84,9 @@ class HurwitzZetaFunction(Formula):
     - ``d1`` and ``d2`` are the signed distances from the pole to the lower and the upper bound.
 
     A tuple is valid only when f has opposite signs at the 2 bounds. For ``q < 1`` and ``d > 0``, f has a root on each
-    side of the function's minimum, and this condition leaves 1 of them out of the interval. The root lies at least
-    2^-20 from the pole, and each bound at least 2^-30.
+    side of the function's minimum, and this condition leaves 1 of them out of the interval.
+
+    The root lies at least 2^-20 from the pole, and each bound at least 2^-30.
 
     ``c`` moves the root to ``x = 1 + d + c``. ``u`` is x with ``c`` applied:
 

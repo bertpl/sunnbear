@@ -17,13 +17,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import fejer_kernel_minus_level
 
-# For an n above `_HIGHEST_N`, the peaks are so narrow that the range of c is too small. As n rises, this happens first
-# for a level close to 1.
+# For an n above `_HIGHEST_N`, the peaks are so narrow that the range of c gets too narrow. As n rises, this happens
+# first for a level close to 1.
 _HIGHEST_N = 2.0**20
 # `_HIGHEST_M` keeps x within the verified range of `fejer_kernel_minus_level`.
 _HIGHEST_M = 2.0**24
 # For a level below `_LOWEST_LEVEL`, the 2 roots around a zero of the kernel lie so close together that the range of c
-# is too small.
+# is too narrow.
 _LOWEST_LEVEL = 2.0**-40
 
 
@@ -101,6 +101,7 @@ class FejerKernel(Formula):
           tuples with an odd ``n`` and a level of at most ``1/n^2`` are invalid.
         - A level below every small wave: ``d`` from 2^-40 to 2^-21. ``n`` stops at 2^10, because the lowest small waves
           have a height of about ``1/n^2``. ``m`` stops at 4, because the test problems get easier with more peaks.
+
           ``n`` is even, because the kernel lies above these levels at the upper bound for an odd ``n``.
         """
         n_up_to_2_pow_20_axis = ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)

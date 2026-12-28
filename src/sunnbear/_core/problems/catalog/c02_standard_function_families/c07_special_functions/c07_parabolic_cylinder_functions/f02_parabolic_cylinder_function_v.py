@@ -64,6 +64,9 @@ class ParabolicCylinderFunctionV(Formula):
     - For ``alpha >= 0``, ``y''`` has the sign of ``y``, so the function has at most 1 root. It has that root only where
       it goes to minus infinity on the left: strictly between an odd integer and the next even one.
 
+    The function's size at both bounds must also lie between `LOWEST_ABS_FUNCTION_VALUE` and
+    `HIGHEST_ABS_FUNCTION_VALUE`.
+
     ``c`` shifts x. The formula computes ``x - c`` and ``V`` as double-doubles, so that f has the right sign even at
     the floats next to a root.
 

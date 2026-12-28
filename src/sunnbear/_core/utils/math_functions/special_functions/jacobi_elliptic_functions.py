@@ -22,8 +22,10 @@ All 3 functions are computed as quotients of theta functions, except ``sn`` for 
 - Jacobi's imaginary transformation (DLMF 22.6(iv)) writes ``sn``, ``cn`` and ``dn`` with theta functions of the nome
   ``q = exp(-pi*K/K')`` at an imaginary argument (DLMF 22.2).
 - For ``m1 <= 1/2``, ``K' <= K``, so ``q`` is at most ``exp(-pi)``, and a few terms of each theta series (DLMF 20.2(i))
-  are enough. As ``m1`` nears 1, ``K'`` grows, but so slowly that ``q`` stays below 0.8 for every float64 below 1. The
-  series then need a few more terms, and those of ``theta_4`` cancel in part, which costs up to 4 digits.
+  are enough.
+
+  As ``m1`` nears 1, ``K'`` grows, but so slowly that ``q`` stays below 0.8 for every float64 below 1. The series then
+  need a few more terms, and those of ``theta_4`` cancel in part, which costs up to 4 digits.
 - ``x`` is reduced to its offset from the nearest multiple of ``K``, which keeps the theta functions' argument small
   enough for every term to shrink fast.
 

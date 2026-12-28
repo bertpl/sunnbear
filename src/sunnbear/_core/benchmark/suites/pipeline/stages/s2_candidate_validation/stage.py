@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.state import CandidateValidationStateAccessor
-from sunnbear._core.utils.interval_limits import exceeds_max_valid_interval_bound_to_width_ratio
+from sunnbear._core.utils.interval_bound_to_width_ratio import exceeds_max_valid_interval_bound_to_width_ratio
 from sunnbear._core.utils.worker_pool import WorkerPool
 
 from .function_evaluating_checks_task import FunctionEvaluatingChecksTask

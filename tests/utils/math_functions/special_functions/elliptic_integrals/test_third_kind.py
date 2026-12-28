@@ -13,8 +13,9 @@ from sunnbear._core.utils.math_functions import (
 # subtraction cancels up to about 53 digits.
 _MPMATH_DIGITS = 80
 # At the ends of the parameter ranges, 1 - m1 needs 300 digits to hold an m1 of 1e-300 in the incomplete integral, and
-# 100 digits to hold an m1 of 1e-100 in the complete integral. The integrals can also reach about 1e300 and 1e100 there,
-# so the subtraction can cancel about as many digits again.
+# 100 digits to hold an m1 of 1e-100 in the complete integral.
+#
+# The integrals can also reach about 1e300 and 1e100 there, so the subtraction can cancel about as many digits again.
 _MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES_OF_INCOMPLETE_INTEGRAL = 700
 _MPMATH_DIGITS_AT_ENDS_OF_PARAMETER_RANGES_OF_COMPLETE_INTEGRAL = 260
 _N_RANDOM_ARGUMENTS = 25

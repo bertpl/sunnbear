@@ -192,7 +192,7 @@ class RiemannZetaFunction(Formula):
                 n_tuples=250,
                 summary=(
                     "The interval holds up to 59 roots of $\\zeta$, on waves that grow extremely fast to the left. "
-                    "More waves are harder, until the difficulty levels off at about this many."
+                    "More waves are harder, until the difficulty levels off at about 59 roots."
                 ),
             ),
             ParamSubsetGrid(

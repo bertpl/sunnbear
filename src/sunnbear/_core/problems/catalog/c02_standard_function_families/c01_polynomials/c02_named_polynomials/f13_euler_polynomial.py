@@ -15,11 +15,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import (
-    HIGHEST_ABS_FUNCTION_VALUE,
-    offset_from_root,
-    scaled_euler_polynomial,
-)
+from sunnbear._core.utils.math_functions import offset_from_root, scaled_euler_polynomial
 
 from .helpers import is_valid_degree
 
@@ -38,8 +34,8 @@ class EulerPolynomialParamConditions(ParamConditionsEnum):
         "of times in the interval"
     )
     VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$|f| \le 10^{150}$ at $\param{a}$ and $\param{b}$, for $\c = 0$, because some solvers square the function's "
-        "values"
+        r"$10^{-150} \le |f| \le 10^{150}$ at $\param{a}$ and $\param{b}$, for $\c = 0$, because some solvers square "
+        "the function's values"
     )
 
 
@@ -63,7 +59,7 @@ class EulerPolynomial(Formula):
     - ``n`` is the degree, an integer of at least 2. The function has about 1 more root per 4 degrees. Its accuracy is
       verified up to degree 513.
     - ``a`` and ``b`` are the bounds of the interval, with ``a <= 1/2 < b``. A tuple is valid only when the function has
-      opposite signs there, and is at most 10^150 in magnitude.
+      opposite signs there, and its magnitude lies between 10^-150 and 10^150.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -156,7 +152,7 @@ class EulerPolynomial(Formula):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_MIDDLE_OF_WAVES)
         elif not self._has_opposite_signs_at_bounds(n, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
-        elif not max(abs(self.parametrized_fun(x, 0.0, n, a, b)) for x in (a, b)) <= HIGHEST_ABS_FUNCTION_VALUE:
+        elif not self._has_squarable_values_at_bounds(n, a, b):
             return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()

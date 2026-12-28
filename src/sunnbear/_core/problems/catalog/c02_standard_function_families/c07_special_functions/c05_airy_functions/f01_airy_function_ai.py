@@ -27,7 +27,7 @@ from sunnbear._core.utils.math_functions import (
 
 from .parameter_limits import (
     HIGHEST_X_WITH_SQUARABLE_VALUES,
-    LOWEST_DISTANCE_FROM_EXTREMUM,
+    LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
     AiryRootCountParamConditions,
     is_valid_n_roots,
 )
@@ -211,7 +211,7 @@ class AiryFunctionAi(Formula):
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
         elif d > HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_TOO_LARGE)
-        elif d < LOWEST_DISTANCE_FROM_EXTREMUM:
+        elif d < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
             return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_ROOT_IS_AWAY_FROM_CREST)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
             return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)

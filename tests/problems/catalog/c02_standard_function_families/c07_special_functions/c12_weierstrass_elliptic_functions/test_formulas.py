@@ -57,7 +57,7 @@ def _sigma_function_reference(x: float, c: float, _n1: float, _n2: float, q1: fl
     return mpmath_weierstrass_sigma(mpmath.mpf(x) - c, q1)
 
 
-def _highest_relative_error(formula_number: tuple[int, ...], x: float) -> float:
+def _relative_tolerance(formula_number: tuple[int, ...], x: float) -> float:
     """Return 1e-12, or for the sigma function far from 0, the relative accuracy of `weierstrass_sigma`.
 
     The relative error of `weierstrass_sigma` is at most 5e-12 at ``|x| = 42``, and grows in proportion to ``x^2``, as
@@ -79,7 +79,7 @@ def _highest_relative_error(formula_number: tuple[int, ...], x: float) -> float:
     ],
 )
 def test_formula_agrees_with_mpmath(formula_number, reference, c):
-    """At each recipe's first, middle and last tuple, the formula is within `_highest_relative_error` of mpmath across
+    """At each recipe's first, middle and last tuple, the formula is within `_relative_tolerance` of mpmath across
     the interval."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -91,7 +91,7 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
             x = a + share * (b - a)
             with mpmath.workdps(_MPMATH_DIGITS):
                 expected = float(reference(x, c, *candidate.id.param_values))
-            tolerance = _highest_relative_error(formula_number, x)
+            tolerance = _relative_tolerance(formula_number, x)
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=tolerance, abs=0.0), (candidate.id, x)
 
 
@@ -116,7 +116,7 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
     """At the 3 floats nearest to each root ``2*j + c``, the sigma function's formula is within
-    `_highest_relative_error` of mpmath."""
+    `_relative_tolerance` of mpmath."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_SIGMA_FUNCTION_NUMBER)
 
@@ -131,7 +131,7 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
                         expected = 0.0
                     else:
                         expected = float(_sigma_function_reference(x, c, *candidate.id.param_values))
-                tolerance = _highest_relative_error(_SIGMA_FUNCTION_NUMBER, x)
+                tolerance = _relative_tolerance(_SIGMA_FUNCTION_NUMBER, x)
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=tolerance, abs=0.0), (candidate.id, x)
 
 

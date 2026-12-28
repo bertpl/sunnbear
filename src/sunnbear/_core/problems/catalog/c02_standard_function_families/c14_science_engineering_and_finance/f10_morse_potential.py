@@ -45,9 +45,9 @@ class MorsePotentialParamConditions(ParamConditionsEnum):
         r"$\param{r} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
-        r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval doesn't hold a 2nd point of the "
-        r"curve with the root's value: a root left of $-\ln(2)$ has no such point, a root between $-\ln(2)$ and 0 has "
-        r"it on the tail, and a root right of 0 has it between $-\ln(2)$ and 0"
+        r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval doesn't hold a 2nd point at "
+        r"which the curve is as high as at the root: a root left of $-\ln(2)$ has no such point, a root between "
+        r"$-\ln(2)$ and 0 has it on the tail, and a root right of 0 has it between $-\ln(2)$ and 0"
     )
 
 
@@ -110,7 +110,8 @@ class MorsePotential(Formula):
           upper bound from 32 to 2^40.
 
         `check_param_tuple_validity` drops the tuples whose root lies outside the interval, those whose lower bound lies
-        so far left that ``F`` is too large, and those whose interval holds the curve's 2nd point with the root's value.
+        so far left that ``F`` is too large, and those whose interval holds the 2nd point at which the curve is as high
+        as at the root.
         """
         a_on_steep_side_axis = ParamAxis("a", 0.0, 8.0, 0.25, ParamNotation.NEG_POW2)
         r_on_steep_side_axis = ParamAxis("r", -1.0, 6.0, 0.25, ParamNotation.NEG_POW2)
@@ -125,7 +126,7 @@ class MorsePotential(Formula):
                 summary=(
                     "The root lies right of the minimum, up to extremely close to it, where the function is nearly "
                     "flat. The closer, the harder the test problems, except on extremely wide intervals. With a root "
-                    "close to the minimum, intervals wider than these are easier."
+                    "close to the minimum, intervals wider than those of this recipe are easier."
                 ),
             ),
             ParamSubsetGrid(

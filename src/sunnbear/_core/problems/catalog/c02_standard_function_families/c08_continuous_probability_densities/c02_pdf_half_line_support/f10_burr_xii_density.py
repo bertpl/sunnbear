@@ -85,7 +85,7 @@ class BurrXIIDensity(Formula):
         """Return 4 recipes: 2 with the lower bound at the support's end, 1 in the right tail, and 1 next to the pole.
 
         With the bound at the support's end, ``beta`` is at least 1, so that the density has no pole on the bound.
-        The shapes of the recipe next to the pole end at ``beta = 1``, where the density starts at a finite value.
+        In the recipe next to the pole, ``beta`` is at most 1, and at ``beta = 1`` the density starts at a finite value.
 
         The recipes have their own ranges, because the upper bounds of `half_line_recipes` in the module `helpers` reach
         less far into the tail, which gives easier test problems.

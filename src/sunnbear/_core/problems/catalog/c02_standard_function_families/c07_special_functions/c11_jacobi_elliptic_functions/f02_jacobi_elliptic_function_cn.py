@@ -58,8 +58,10 @@ class JacobiEllipticFunctionCn(Formula):
       root to the upper bound, both in quarter periods. Both are below 2, so that no further root lies in the interval.
 
     ``m1`` sets the form of the function: from ``m1 = 1/2`` on, it is close to a cosine. As ``m1`` nears 0, the function
-    becomes a row of pulses, alternately up and down and ever further apart. The roots lie in the middle of the flat
-    stretches between the pulses, where the absolute value of the slope is ``sqrt(m1)``.
+    becomes a row of pulses, alternately up and down and ever further apart.
+
+    The roots lie in the middle of the flat stretches between the pulses, where the absolute value of the slope is
+    ``sqrt(m1)``.
 
     ``c`` shifts x, so the roots lie at the odd multiples of ``K``, plus ``c``.
 

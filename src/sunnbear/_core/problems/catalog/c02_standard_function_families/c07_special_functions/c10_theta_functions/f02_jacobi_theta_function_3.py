@@ -249,7 +249,7 @@ class JacobiThetaFunction3(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.5, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 2.0**37, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.0, "d2": 0.5}),
-        # the root closer than 2^-20 to the crest, to the lowest point, and to the lowest point for a positive d
+        # the root closer than 2^-20 to the crest, then to the lowest point, with a negative and with a positive d
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 2.0**-21, "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -(2.0**-21), "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5 * math.pi - 2.0**-21, "d2": 0.5}),

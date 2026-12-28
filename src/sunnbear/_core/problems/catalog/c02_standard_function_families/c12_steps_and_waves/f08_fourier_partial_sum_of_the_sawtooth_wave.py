@@ -60,8 +60,9 @@ class SawtoothWaveFourierPartialSum(Formula):
     - ``d`` is the level, at least 0. ``S`` is odd, so a negative level would give the same curves, turned by 180
       degrees.
     - ``d2`` is the distance from -1/2 to the lower bound, and from the upper bound to ``m + 1/2``. It is at least
-      2^-20 and below 1, and below 1/2 for ``m = 0``. If ``d2`` is above 1/2, the interval starts after the climb at 0
-      and ends before the one at ``m``.
+      2^-20 and below 1, and below 1/2 for ``m = 0``.
+
+      If ``d2`` is above 1/2, the interval starts after the climb at 0 and ends before the one at ``m``.
 
     At ``d = 0``, the roots are the multiples of 1/2: the center of each climb, and the half-integer on each falling
     line.

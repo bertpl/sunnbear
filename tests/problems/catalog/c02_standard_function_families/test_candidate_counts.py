@@ -48,7 +48,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   except `GegenbauerPolynomial` (2.1.2.4) and `JacobiPolynomial` (2.1.2.5), whose subset grids hold 4 of them each,
 #   and the formulas whose recipes generate no tuple with degree 1.
 # - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose function has
-#   opposite signs at the 2 bounds, and whose values there are neither too small nor too large to be squared.
+#   opposite signs at the 2 bounds. The values there must also not be too small to be squared, and for
+#   `EulerPolynomial`, not too large either.
 # - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps the tuples whose lowest root lies above 0, whose waves are not too
 #   low to be squared, and whose value at the upper bound is not too large to be squared.
 # - `SecularEquation` (2.2.1) keeps 126, 98 and 208 tuples of its 3 recipes, whose function has opposite signs at the 2
@@ -126,7 +127,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   divide 2 function values, and whose bounds don't lie on a root.
 # - `RiemannZetaFunction` (2.7.13.1) keeps the tuples whose interval holds the root on 1 side of the pole, whose
 #   function has opposite signs at the 2 bounds, and whose function values are neither too small nor too large to be
-#   squared. The recipe across the waves shares 1 tuple with the recipe with a root between 2 waves.
+#   squared.
+#
+#   The recipe across the waves shares 1 tuple with the recipe with a root between 2 waves.
 # - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
 #   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function value at the upper bound
 #   is neither too small nor too large to be squared.
@@ -194,7 +197,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   - `BlackScholesPriceAgainstTheVolatility` (2.14.3): 383 of 400, those with the root inside the interval and an
 #     option price at the root that is not too low;
 #   - `LennardJonesAndMiePotentials` (2.14.5), `PlancksLaw` (2.14.9) and `MorsePotential` (2.14.10): those with the root
-#     inside the interval and no other root in it; for the 1st, the power must also not be too high for the upper bound;
+#     inside the interval and no other root in it. For `LennardJonesAndMiePotentials`, the power must also not be too
+#     high for the upper bound, and for `MorsePotential`, the lower bound must not lie too far left for a solver to
+#     square the function's values;
 #   - `RachfordRiceEquation` (2.14.11): those with the root and both K-values strictly between their limits.
 # - `AckleyFunction` (2.15.1) keeps only the tuples whose function lies above the level at the upper bound: 149 of the
 #   150 tuples of its recipe "On the rising waves", and 241 of the 524 tuples of its recipe "On the flat end", where the

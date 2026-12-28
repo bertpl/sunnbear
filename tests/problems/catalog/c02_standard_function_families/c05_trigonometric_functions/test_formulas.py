@@ -137,8 +137,7 @@ def test_tangent_across_poles_is_finite_at_its_poles():
     """At ``c = 0``, `TangentAcrossPoles` is finite at the odd integers, where its poles lie, and at least about as
     large there as the rounding of ``0.5*pi*x`` allows.
 
-    The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others. The
-    test covers every pole up to 2^20 from 0, and 2000 poles further out, up to the bounds.
+    The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 4))

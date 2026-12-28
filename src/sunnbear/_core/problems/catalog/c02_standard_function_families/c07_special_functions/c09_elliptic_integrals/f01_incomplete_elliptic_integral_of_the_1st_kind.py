@@ -86,8 +86,10 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
         """Return 4 recipes: on a steep step, halfway between 2 steps, next to a steep step, and across many steps.
 
         - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 1 down to 10^-300. The step gets steeper, and the test
-          problems harder, as ``m1`` falls. The float next to ``pi/2`` lies about 6e-17 left of the middle of the step,
-          so for ``m1`` below about 1e-33, most of the step's rise lies right of the root.
+          problems harder, as ``m1`` falls.
+
+          The float next to ``pi/2`` lies about 6e-17 left of the middle of the step, so for ``m1`` below about 1e-33,
+          most of the step's rise lies right of the root.
         - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
         - Next to a step: ``n = 1``, with ``d`` from 2^-30 to 1 and ``m1`` from 10^-2 down to 10^-300.
         - Across many steps: ``n = 1`` and ``d = 0``, with the same values of ``m1`` as next to a step, and with ``d2``

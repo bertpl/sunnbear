@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
     bessel_function_zeros_and_extrema,
 )
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.utils.interval_limits import exceeds_max_valid_interval_bound_to_width_ratio
+from sunnbear._core.utils.interval_bound_to_width_ratio import exceeds_max_valid_interval_bound_to_width_ratio
 
 _FORMULA_NUMBER = (2, 7, 6, 1)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that

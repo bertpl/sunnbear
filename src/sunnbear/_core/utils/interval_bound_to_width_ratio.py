@@ -19,12 +19,16 @@ returns that ratio.
 """
 
 # In a test problem of the benchmark suites, the larger ``|bound|`` of the interval is at most this many times the
-# interval's width. Candidate validation applies the limit to every test problem.
+# interval's width.
 #
 # A formula applies the limit itself where a range of its parameters would exceed it.
 MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO = 100.0
 
 
 def exceeds_max_valid_interval_bound_to_width_ratio(a: float, b: float) -> bool:
-    """Return whether the bound-to-width ratio of ``[a, b]`` exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`."""
-    return max(abs(a), abs(b)) / (b - a) > MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
+    """Return whether the bound-to-width ratio of ``[a, b]`` exceeds `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO`.
+
+    The result is also True where ``b <= a``, unless both are 0.
+    """
+    # multiplying by the width, not dividing by it, also handles a width of 0
+    return max(abs(a), abs(b)) > MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO * (b - a)

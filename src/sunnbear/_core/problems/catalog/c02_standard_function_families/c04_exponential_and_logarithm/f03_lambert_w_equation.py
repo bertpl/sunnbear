@@ -13,7 +13,6 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 
 class LambertWEquationParamConditions(ParamConditionsEnum):
@@ -21,9 +20,9 @@ class LambertWEquationParamConditions(ParamConditionsEnum):
 
     D_IS_POSITIVE = r"$\param{d} > 0$"
     ROOT_IS_INSIDE_INTERVAL = r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval"
-    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
-        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values; this "
-        r"holds up to about $\param{b} = 340$"
+    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
+        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
+        r"values; the upper limit allows $\param{b}$ up to about 340"
     )
 
 
@@ -39,8 +38,9 @@ class LambertWEquation(Formula):
     ``u*exp(u)`` has its minimum ``-1/e`` at ``u = -1``, where the main branch of ``W`` starts, so on ``[-1, b]``
     the function increases and has 1 root.
 
-    - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root when ``c = 0``, any value above 0. For a small
-      ``d``, the root lies next to the minimum, where the slope of ``u*exp(u)`` is small.
+    - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root when ``c = 0``, any value above 0 that does not
+      round the root to -1. For a small ``d``, the root lies next to the minimum, where the slope of ``u*exp(u)`` is
+      small.
     - ``b`` is the upper bound of the interval, above the root ``d - 1``. The function has to stay at or below 10^150
       there.
 
@@ -118,13 +118,8 @@ class LambertWEquation(Formula):
             return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         elif not d - 1.0 < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-
-        try:
-            abs_value_at_b = abs(self.parametrized_fun(b, 0.0, d, b))
-        except OverflowError:
-            abs_value_at_b = math.inf
-        if not abs_value_at_b <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+        elif not self._has_squarable_values_at_bounds(d, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

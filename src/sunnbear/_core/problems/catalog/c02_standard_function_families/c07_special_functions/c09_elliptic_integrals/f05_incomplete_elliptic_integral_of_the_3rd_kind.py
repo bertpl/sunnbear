@@ -15,7 +15,6 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    LOWEST_ABS_FUNCTION_VALUE,
     incomplete_elliptic_integral_third_kind_difference,
     offset_from_root,
 )
@@ -56,7 +55,8 @@ class IncompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnu
         r"compute its offset from the nearest step precisely"
     )
     VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$|f| \ge 10^{-150}$ at both bounds, for $\c = 0$, because some solvers square the function's values"
+        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
+        "values"
     )
 
 
@@ -86,8 +86,8 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
 
     Every interval holds 1 root, because ``Pi`` always rises.
 
-    A tuple is valid only when ``|f|`` is at least `LOWEST_ABS_FUNCTION_VALUE` at both bounds. For an extremely large
-    ``n1``, ``Pi`` rises by less than `LOWEST_ABS_FUNCTION_VALUE` between 2 steps.
+    A tuple is valid only when ``|f|`` lies between `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE` at both
+    bounds. For an extremely large ``n1``, ``Pi`` rises by less than `LOWEST_ABS_FUNCTION_VALUE` between 2 steps.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -121,9 +121,10 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         """Return 5 recipes, which differ in where the root lies and in the number of steps in the interval.
 
         - On a step: ``k = 1`` and ``d = 0``, with ``m1`` from 1 down to 10^-300 and ``n1`` from 1 down to 10^-30.
-          The step gets steeper, and
-          the test problems harder, as either of them falls. The float next to ``pi/2`` lies about 6e-17 left of the
-          middle of the step, so for ``m1`` below about 1e-33, most of the step's rise lies right of the root.
+
+          The step gets steeper, and the test problems harder, as either of them falls. The float next to ``pi/2`` lies
+          about 6e-17 left of the middle of the step, so for ``m1`` below about 1e-33, most of the step's rise lies
+          right of the root.
         - Halfway between 2 steps: ``k = 0`` and ``d = 0``, with the same values of ``m1`` and ``n1``.
         - Next to a step: ``k = 1``, with ``d`` from 2^-30 to 1.
         - On a step at 0: ``k = 0`` and ``d = 0``, with ``n1`` from 10^5 to 10^300.
@@ -228,12 +229,10 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY)
         elif not max(abs(d), d1, d2) <= _HIGHEST_DISTANCE:
             return ParamTupleValidity.new_invalid(conditions.D_AND_DISTANCES_ARE_NOT_TOO_LARGE)
-
-        for bound in (lower_bound, upper_bound):
-            abs_value = abs(self.parametrized_fun(bound, 0.0, k, m1, n1, d, d1, d2))
-            if not abs_value >= LOWEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
-        return ParamTupleValidity.new_valid()
+        elif not self._has_squarable_values_at_bounds(k, m1, n1, d, d1, d2):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

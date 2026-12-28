@@ -17,7 +17,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
 
-# Closer to the start of the branches than this, validation finds no usable range of ``c``.
+# For a root closer to the start of the branches than this, candidate validation finds no usable range of ``c``.
 _LOWEST_ABS_D = 2.0**-29
 
 

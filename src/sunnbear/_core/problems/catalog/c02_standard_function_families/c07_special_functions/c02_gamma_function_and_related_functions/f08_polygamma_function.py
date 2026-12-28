@@ -131,9 +131,9 @@ class PolygammaFunction(Formula):
 
         The recipes across poles share the same values of ``m``, and have ``b`` up to 2^40.
 
-        ``d`` starts at 2^-30, or at 2^-20 between 2 poles, where the lower bound lies extremely close to the pole left
-        of it, and ends between 1/16 and 1/2. In the other invalid tuples, the root lies outside the interval, or the
-        function has the same sign at both bounds.
+        ``d`` starts at 2^-30, or at 2^-20 between 2 poles, and ends between 1/16 and 1/2. At its lowest values, the
+        lower bound lies extremely close to the pole left of it. In the other invalid tuples, the root lies outside the
+        interval, or the function has the same sign at both bounds.
         """
         m_up_to_2_pow_10_axis = ParamAxis("m", 0.0, 10.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         return (

@@ -25,7 +25,7 @@ from sunnbear._core.utils.math_functions import (
     scorer_gi_extremum_left_of_maximum,
 )
 
-from .parameter_limits import LOWEST_DISTANCE_FROM_EXTREMUM, AiryRootCountParamConditions, is_valid_n_roots
+from .parameter_limits import LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM, AiryRootCountParamConditions, is_valid_n_roots
 
 # `_X_OF_MAXIMUM` is the location of the highest point of Gi, the rightmost zero of Gi', which mpmath computed.
 _X_OF_MAXIMUM = 0.609075417073051
@@ -115,8 +115,8 @@ class ScorerFunctionGi(Formula):
           2^40.
 
         In the recipes with a level on the tail, and across the waves and the tail, ``d`` goes no higher, because the
-        test problems get easier from about 2^20 on: the distance from the lower bound to the root is then less
-        extremely small compared with the interval's width.
+        test problems get easier from about 2^20 on: the distance from the lower bound to the root is then a larger
+        fraction of the interval's width.
         """
         no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)
@@ -195,7 +195,7 @@ class ScorerFunctionGi(Formula):
                 return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
-        elif d < LOWEST_DISTANCE_FROM_EXTREMUM:
+        elif d < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
             return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_ROOT_IS_AWAY_FROM_HIGHEST_POINT)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
             return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
