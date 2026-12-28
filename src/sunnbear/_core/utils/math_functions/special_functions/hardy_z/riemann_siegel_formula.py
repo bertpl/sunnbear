@@ -21,7 +21,9 @@ import numpy as np
 
 from sunnbear._core.utils.double_double import (
     DD_PI,
+    DD_TWO_PI,
     DoubleDouble,
+    cosine_and_sine_of_double_double,
     dd_add,
     dd_add_float,
     dd_div,
@@ -32,7 +34,6 @@ from sunnbear._core.utils.double_double import (
     two_sum,
 )
 
-from .cosine_and_sine import DD_TWO_PI, cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
 from .riemann_siegel_coefficients import RIEMANN_SIEGEL_COEFFICIENTS
 from .riemann_siegel_theta import riemann_siegel_theta_and_remainder
@@ -89,7 +90,7 @@ def _sum_of_cosines(
             cosine = dd_sin_pi(dd_add_float(dd_div(angle, DD_PI), 0.5))
             total = dd_add(total, dd_div(cosine, dd_sqrt(DoubleDouble(float(n), 0.0))))
         else:
-            total = dd_add_float(total, cosine_and_sine(angle)[0] / math.sqrt(float(n)))
+            total = dd_add_float(total, cosine_and_sine_of_double_double(angle)[0] / math.sqrt(float(n)))
     return total
 
 

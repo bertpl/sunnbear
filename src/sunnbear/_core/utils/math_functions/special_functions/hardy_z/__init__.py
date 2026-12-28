@@ -16,7 +16,6 @@ The modules are:
 - `riemann_siegel_formula`: the method for ``|t|`` from 50 on;
 - `riemann_siegel_coefficients`: the table of coefficients of the correction in the Riemann-Siegel formula;
 - `riemann_siegel_theta`: the function ``theta``, as a double-double;
-- `cosine_and_sine`: the cosine and the sine of a double-double angle, as float64 values;
 - `logarithms_of_integers`: ``ln(n)`` of an integer ``n``, as a double-double.
 
 The angles of the sums are double-doubles, because they grow as ``t*ln(t)``: a float64 angle of 3e4 has a rounding error

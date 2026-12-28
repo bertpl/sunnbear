@@ -134,7 +134,7 @@ from .sinc import sinc, sinc_difference
 from .sine_and_cosine_integrals import cosine_integral, sine_integral_minus_half_pi
 from .theta_functions import jacobi_theta_1, jacobi_theta_3_difference
 from .weierstrass_elliptic_functions import weierstrass_p_difference, weierstrass_sigma, weierstrass_zeta
-from .zeta import riemann_zeta, riemann_zeta_difference
+from .zeta import riemann_zeta, riemann_zeta_of_sum
 
 __all__ = [
     "HIGHEST_POLYGAMMA_ORDER",
@@ -221,7 +221,7 @@ __all__ = [
     "regularized_incomplete_gamma",
     "regularized_incomplete_gamma_complement",
     "riemann_zeta",
-    "riemann_zeta_difference",
+    "riemann_zeta_of_sum",
     "scaled_euler_polynomial",
     "scorer_gi_and_derivative",
     "scorer_gi_difference",

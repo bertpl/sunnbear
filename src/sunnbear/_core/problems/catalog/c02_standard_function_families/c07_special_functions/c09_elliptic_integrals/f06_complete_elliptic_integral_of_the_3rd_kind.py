@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    distance_from_one_and_offset_from_root,
     shifts_or_stretches_x_note,
 )
 from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
@@ -23,7 +24,6 @@ from .helpers import (
     COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
     E_AT_ONE_HALF,
     POSITION_IN_DOMAIN_UP_TO_1_LATEX,
-    complementary_parameter_and_offset,
 )
 
 # `complete_elliptic_integral_third_kind_difference` is verified for `n1` up to this value; above it, the function
@@ -113,8 +113,8 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, d: float, d2: float, a: float) -> float:
         """Evaluate ``Pi(u) - Pi(1 - d)`` from ``1 - u`` and its offset from ``d``."""
-        m1, offset = complementary_parameter_and_offset(x, c, d)
-        return complete_elliptic_integral_third_kind_difference(m1, offset, d, n1)
+        distance_from_1, offset = distance_from_one_and_offset_from_root(x, c, -d)
+        return complete_elliptic_integral_third_kind_difference(-distance_from_1, -offset, d, n1)
 
     def interval_bounds(self, n1: float, d: float, d2: float, a: float) -> tuple[float, float]:
         """Return the interval ``[a, 1 - d2]``."""

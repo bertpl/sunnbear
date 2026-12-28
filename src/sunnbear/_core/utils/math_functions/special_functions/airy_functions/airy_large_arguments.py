@@ -19,6 +19,7 @@ import numba
 from sunnbear._core.utils.double_double import (
     DD_PI,
     DoubleDouble,
+    cosine_and_sine_of_double_double,
     dd_add,
     dd_add_float,
     dd_div_float,
@@ -54,8 +55,8 @@ def airy_functions_and_derivatives_on_waves(x: float) -> tuple[float, float, flo
     fourth_root = math.sqrt(math.sqrt(-x))
     m = _INVERSE_SQRT_PI / fourth_root * math.hypot(u_even, u_odd)
     n = _INVERSE_SQRT_PI * fourth_root * math.hypot(v_even, v_odd)
-    sin_theta, cos_theta = _sine_and_cosine(theta)
-    sin_phi, cos_phi = _sine_and_cosine(phi)
+    cos_theta, sin_theta = cosine_and_sine_of_double_double(theta)
+    cos_phi, sin_phi = cosine_and_sine_of_double_double(phi)
     return m * sin_theta, n * sin_phi, m * cos_theta, n * cos_phi
 
 
@@ -140,23 +141,6 @@ def _asymptotic_series(zeta: float, sign_of_x: float) -> tuple[float, float, flo
             u_odd += u_term
             v_odd += v_term
     return u_even, u_odd, v_even, v_odd
-
-
-@numba.njit
-def _sine_and_cosine(phase: DoubleDouble) -> tuple[float, float]:
-    """Return ``sin(phase)`` and ``cos(phase)`` for a ``phase`` from 0 to 1e15, both accurate next to their zeros."""
-    # subtract the nearest multiple of pi/2, so that the remainder is at most about pi/4 in magnitude
-    n = math.floor(phase.hi / (0.5 * math.pi) + 0.5)
-    remainder = dd_sub(phase, dd_mul_float(DD_PI, 0.5 * n))
-    sine_of_hi, cosine_of_hi = math.sin(remainder.hi), math.cos(remainder.hi)
-    sine = sine_of_hi + cosine_of_hi * remainder.lo
-    cosine = cosine_of_hi - sine_of_hi * remainder.lo
-    # add the n quarter turns back
-    if n % 2 == 1:
-        sine, cosine = cosine, -sine
-    if n % 4 >= 2:
-        sine, cosine = -sine, -cosine
-    return sine, cosine
 
 
 @numba.njit

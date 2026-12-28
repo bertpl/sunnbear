@@ -5,8 +5,8 @@ formula is defined on a domain with at least 1 end, and ``c`` moves the root wit
 the nearer bound of the interval.
 
 `shifted_or_stretched_position_and_offsets` maps ``x`` onto the function's own axis, for a domain that runs from 0 up
-to an upper end, which can be infinite. A formula with another domain passes a shifted x to that function, or maps x
-itself.
+to an upper end, which can be infinite. `distance_from_one_and_offset_from_root` does the same for a domain that ends at
+1. A formula with another domain passes a shifted x to 1 of these functions, or maps x itself.
 
 The package holds:
 
@@ -17,6 +17,7 @@ The package holds:
   upper bound of the interval.
 """
 
+from .distance_from_one_and_offset_from_root import distance_from_one_and_offset_from_root
 from .position_latex import (
     HALF_LINE_POSITION_LATEX,
     position_in_two_ended_domain_latex,
@@ -39,6 +40,7 @@ __all__ = [
     "HALF_LINE_POSITION_LATEX",
     "POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX",
     "SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C",
+    "distance_from_one_and_offset_from_root",
     "position_and_offset_shifted_or_stretched_about_upper_bound",
     "position_in_two_ended_domain_latex",
     "position_on_half_line_latex",

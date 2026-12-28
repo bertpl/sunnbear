@@ -19,15 +19,13 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.double_double import DD_PI, DoubleDouble
+from sunnbear._core.utils.double_double import DD_TWO_PI
 from sunnbear._core.utils.math_functions import argument_minus_sine, nearest_multiple_index_and_offset, offset_from_root
 
 # The Shubert function has 1 lowest minimum in each period of 2*pi. `_X_OF_LOWEST_MINIMUM` is the x-value of the one
 # closest to 0, rounded to the nearest float.
 _X_OF_LOWEST_MINIMUM = -1.425128428319761
 
-# `_DD_TWO_PI` is 2*pi as a double-double, so that subtracting many periods from an offset keeps the offset's digits.
-_DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
 
 # `_LOWEST_D` is the smallest distance of the level above the function's lowest value. For a lower level, candidate
 # validation finds no range of ``c`` that is wide enough.
@@ -93,7 +91,8 @@ class ShubertFunction(Formula):
         offset = offset_from_root(x, c, _X_OF_LOWEST_MINIMUM)
         # F has the period 2*pi, so the offset can be measured from the lowest minimum that is nearest to x. This keeps
         # the offset small, because the rounding errors of the sum below grow with the offset.
-        offset = nearest_multiple_index_and_offset(offset, _DD_TWO_PI)[1].hi
+        # with 2*pi as a double-double, subtracting many periods from the offset keeps the offset's digits
+        offset = nearest_multiple_index_and_offset(offset, DD_TWO_PI)[1].hi
         # Between the minimum and x, the i-th cosine changes by -2*cos(phase)*sin(angle/2)^2 - sin(phase)*sin(angle),
         # with the loop's `phase` and `angle`. Next to the minimum, the 5 terms i*sin(phase)*sin(angle) would cancel.
         # The slope of F is 0 at the minimum, so the sum of i*sin(phase)*angle is 0, and angle - sin(angle) can replace

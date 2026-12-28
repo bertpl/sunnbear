@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    distance_from_one_and_offset_from_root,
     shifted_or_stretched_offset_from_root_note,
 )
 from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
@@ -24,14 +25,10 @@ from sunnbear._core.utils.math_functions import (
     gamma_function,
     hurwitz_zeta_difference,
     offset_from_root,
-    riemann_zeta_difference,
+    riemann_zeta_of_sum,
 )
 
-from .distance_from_pole_and_offset_from_root import (
-    LOWEST_DISTANCE_OF_BOUND_FROM_POLE,
-    LOWEST_DISTANCE_OF_ROOT_FROM_POLE,
-    distance_from_pole_and_offset_from_root,
-)
+from .helpers import LOWEST_DISTANCE_OF_BOUND_FROM_POLE, LOWEST_DISTANCE_OF_ROOT_FROM_POLE
 
 # With ``d1`` at `_LOWEST_D1_FROM_POLE` or above, the interval starts at -2 or above, right of the waves that ``zeta``
 # has left of -2. Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
@@ -117,7 +114,7 @@ class RiemannZetaFunction(Formula):
     - for ``x0 = 1``, `hurwitz_zeta_difference` with ``q = 1``, where the Hurwitz zeta function is ``zeta``, subtracts
       the 2 values term by term in their Euler-Maclaurin sum. That function takes both the distance to the pole and the
       offset from the root, so that f also keeps its precision next to the pole;
-    - for ``x0 < 0``, ``zeta(x0)`` is 0, and `riemann_zeta_difference` uses the reflection formula. That function
+    - for ``x0 < 0``, ``zeta(x0)`` is 0, and `riemann_zeta_of_sum` uses the reflection formula. That function
       computes the factor ``sin(pi*u/2)`` of the reflection formula from ``u = x0 + offset``, with
       ``offset = x - c - x0``. It keeps the sum ``x0 + offset`` as a double-double, so that the sum is not rounded to a
       float64.
@@ -137,14 +134,14 @@ class RiemannZetaFunction(Formula):
     def parametrized_fun(x: float, c: float, x0: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``zeta(u) - zeta(x0 + d)`` for ``x0 = 1``, else ``zeta(u)``, or NaN at and right of the pole."""
         if x0 == 1.0:
-            u_minus_1, offset = distance_from_pole_and_offset_from_root(x, c, d)
+            u_minus_1, offset = distance_from_one_and_offset_from_root(x, c, d)
             return hurwitz_zeta_difference(u_minus_1, offset, d, q=1.0)
         else:
             offset = offset_from_root(x, c, x0)
             if x0 + offset >= 1.0:
                 return math.nan
             else:
-                return riemann_zeta_difference(offset, x0)
+                return riemann_zeta_of_sum(offset, x0)
 
     def interval_bounds(self, x0: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[x0 + d1, x0 + d2]``."""
