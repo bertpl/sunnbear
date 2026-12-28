@@ -24,7 +24,7 @@ class PolylogarithmParamConditions(ParamConditionsEnum):
 
     S_IS_IN_RANGE = r"$-1 \le \param{s} \le 4$; at an order below $-1$, the function has a 2nd root"
     D1_IS_IN_RANGE = r"$0 < \param{d1} \le 2^{100}$"
-    FUNCTION_IS_FINITE_AT_UPPER_BOUND = (
+    D2_IS_IN_RANGE = (
         r"$0 \le \param{d2} < 1$, and $\param{d2} > 0$ for $\param{s} \le 1$, so that the function is finite at the "
         "upper bound"
     )
@@ -118,7 +118,7 @@ class Polylogarithm(Formula):
         elif not 0.0 < d1 <= _HIGHEST_D1:
             return ParamTupleValidity.invalid(conditions.D1_IS_IN_RANGE)
         elif not (0.0 <= d2 < 1.0 and (d2 > 0.0 or s > 1.0)):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_FINITE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.D2_IS_IN_RANGE)
         else:
             return ParamTupleValidity.valid()
 

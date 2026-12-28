@@ -27,7 +27,9 @@ class BinaryEntropyFunctionParamConditions(ParamConditionsEnum):
     """`BinaryEntropyFunctionParamConditions` holds the conditions on the parameters of `BinaryEntropyFunction`."""
 
     ROOT_LIES_LEFT_OF_MAXIMUM = r"$\param{d} > 0$, so that the root lies left of the maximum"
-    ROOT_IS_INSIDE_INTERVAL = r"$0 \le \param{a} < \frac{1}{2} - \param{d}$, so that the root lies inside the interval"
+    A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL = (
+        r"$0 \le \param{a} < \frac{1}{2} - \param{d}$, so that the root lies inside the interval"
+    )
 
 
 class BinaryEntropyFunction(Formula):
@@ -116,7 +118,7 @@ class BinaryEntropyFunction(Formula):
         if not d > 0.0:
             return ParamTupleValidity.invalid(conditions.ROOT_LIES_LEFT_OF_MAXIMUM)
         elif not 0.0 <= a < 0.5 - d:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
         else:
             return ParamTupleValidity.valid()
 

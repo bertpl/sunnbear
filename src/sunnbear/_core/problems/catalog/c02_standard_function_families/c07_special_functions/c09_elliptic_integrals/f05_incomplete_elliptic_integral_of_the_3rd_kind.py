@@ -48,7 +48,7 @@ class IncompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnu
     DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY = (
         r"$\param{d1} > 0$ and $\param{d2} > 0$, and neither is so small that its bound is rounded to the root"
     )
-    DISTANCES_ARE_NOT_TOO_LARGE = (
+    D_AND_DISTANCES_ARE_NOT_TOO_LARGE = (
         r"$|\param{d}|$, $\param{d1}$ and $\param{d2}$ are at most $2^{49}$, so that $|\x - \c|$ stays small enough to "
         r"compute its offset from the nearest step precisely"
     )
@@ -215,7 +215,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         if not lower_bound < r < upper_bound:
             return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY)
         elif not max(abs(d), d1, d2) <= _HIGHEST_DISTANCE:
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_NOT_TOO_LARGE)
+            return ParamTupleValidity.invalid(conditions.D_AND_DISTANCES_ARE_NOT_TOO_LARGE)
         else:
             return ParamTupleValidity.valid()
 

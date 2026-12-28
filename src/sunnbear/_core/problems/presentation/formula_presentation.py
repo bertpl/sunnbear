@@ -287,8 +287,12 @@ class FormulaPresentation:
     def texts_for_a_reader(cls) -> tuple[str, ...]:
         """Return the presentation's unrendered texts for a reader.
 
-        The texts are its parameters' meanings, its summary, its notes and the notes of the formula's parameter
-        conditions.
+        The texts are, in this order:
+
+        - its parameters' meanings;
+        - its summary;
+        - its notes;
+        - the notes of the formula's parameter conditions.
         """
         meanings = [
             param_presentation.meaning

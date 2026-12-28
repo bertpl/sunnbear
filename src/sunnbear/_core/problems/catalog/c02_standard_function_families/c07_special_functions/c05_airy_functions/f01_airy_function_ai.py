@@ -36,7 +36,7 @@ class AiryFunctionAiParamConditions(ParamConditionsEnum):
         r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > \xi_0$, so that $f$ has opposite signs at both "
         r"bounds"
     )
-    AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
+    AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"for $\param{d} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
         r"$6 \cdot 10^{-150}$ at 64, and further right these squares would soon underflow"
     )
@@ -187,7 +187,7 @@ class AiryFunctionAi(Formula):
             if not (n % 2.0 == 1.0 and b > _X_OF_MAXIMUM):
                 return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
             elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
-                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
+                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
             else:
                 return ParamTupleValidity.valid()
         elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):

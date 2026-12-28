@@ -43,11 +43,7 @@ def test_formula_test_case(formula, test_case):
     "formula", FormulaRegistry.formulas(), ids=lambda formula: f"f{FormulaTaxonomyNode.format_number(formula.number)}"
 )
 def test_invalid_test_cases_violate_each_condition(formula):
-    """The formula's invalid test cases violate each condition of its `param_conditions`, and no other condition.
-
-    The test therefore fails if the check never returns a declared condition, or if it returns a condition from an enum
-    that `param_conditions` doesn't list.
-    """
+    """The formula's invalid test cases violate each condition of its `param_conditions`, and no other condition."""
     # --- arrange ----------------------
     declared_conditions = set(formula.all_param_conditions())
     invalid_param_tuples = [

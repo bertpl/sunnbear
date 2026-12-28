@@ -46,9 +46,9 @@ class PeriodicDensityParamConditions(ParamConditionsEnum):
 class CDFParamConditions(ParamConditionsEnum):
     """`CDFParamConditions` holds the conditions of every CDF formula.
 
-    A CDF increases, so f has no 2nd root, and its values at the bounds lack opposite signs only where f rounds to 0 at
-    a bound. The notes write the density as F', the CDF's derivative, so that a CDF formula's presentation need not
-    define a density function p.
+    A CDF increases, so f has no 2nd root, and f has opposite signs at the bounds unless f rounds to 0 at a bound. The
+    notes write the density as F', the CDF's derivative, so that a CDF formula's presentation need not define a density
+    function p.
     """
 
     DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"

@@ -119,7 +119,7 @@ class FormulaInspection:
 
     @property
     def param_condition_notes(self) -> tuple[str, ...]:
-        """Return the notes on the conditions on the formula's parameters, 1 text per condition."""
+        """Return the notes of the formula's parameter conditions, 1 text per condition."""
         return self._presentation.rendered_param_condition_notes
 
     @property

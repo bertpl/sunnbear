@@ -37,7 +37,9 @@ class ExponentialIntegralEnParamConditions(ParamConditionsEnum):
         r"$\param{n}$ is an integer from 1 to 32, the highest order for which the computation of $E_{\param{n}}$ is "
         r"verified"
     )
-    ROOT_IS_INSIDE_INTERVAL = r"$0 \le \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL = (
+        r"$0 \le \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    )
     AT_N_1_A_IS_POSITIVE = r"$\param{a} > 0$ for $\param{n} = 1$, because $E_1$ is infinite at 0"
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{r} \le 300$, where $E_{\param{n}}(\param{r})$ is about $10^{-133}$, because some solvers square the "
@@ -158,7 +160,7 @@ class ExponentialIntegralEn(Formula):
         if not (1.0 <= n <= _HIGHEST_ORDER and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 <= a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
         elif n == 1.0 and a == 0.0:
             return ParamTupleValidity.invalid(conditions.AT_N_1_A_IS_POSITIVE)
         elif not r <= _HIGHEST_R:

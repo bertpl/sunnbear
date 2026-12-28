@@ -285,7 +285,7 @@ class RiemannZetaFunction(Formula):
     # --------------------------------------------------------------------------
     @staticmethod
     def _check_param_tuple_validity_at_x0_1(d: float, d1: float, *, lower: float, upper: float) -> ParamTupleValidity:
-        """Check the conditions for ``x0 = 1``, for a root inside the interval ``[lower, upper]``."""
+        """Check the conditions that apply only at ``x0 = 1``; the root must lie inside ``[lower, upper]``."""
         conditions = RiemannZetaFunctionParamConditions
         if d < 0.0:
             is_on_1_side_of_pole = upper < 1.0
@@ -303,7 +303,7 @@ class RiemannZetaFunction(Formula):
     def _check_param_tuple_validity_at_negative_x0(
         self, x0: float, d: float, d1: float, d2: float, *, lower: float, upper: float
     ) -> ParamTupleValidity:
-        """Check the conditions for a negative ``x0``, for a root inside the interval ``[lower, upper]``."""
+        """Check the conditions that apply only at a negative ``x0``; the root must lie inside ``[lower, upper]``."""
         conditions = RiemannZetaFunctionParamConditions
         if d != 0.0:
             return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_X0_D_IS_0)

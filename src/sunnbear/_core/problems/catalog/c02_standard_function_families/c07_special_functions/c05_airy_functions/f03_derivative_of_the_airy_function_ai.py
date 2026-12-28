@@ -30,7 +30,7 @@ class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
     AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{r} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds"
     )
-    AT_R_0_VALUES_ARE_SQUARABLE = (
+    AT_R_0_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"for $\param{r} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
         r"$-5 \cdot 10^{-149}$ at 64, and further right these squares would soon underflow"
     )
@@ -38,7 +38,7 @@ class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
         r"for $\param{r} \ne 0$, $\param{n}$ is even and $0 < \param{r} < \param{b}$, so that $f$ has opposite signs "
         r"at both bounds"
     )
-    AT_NONZERO_R_VALUES_ARE_SQUARABLE = (
+    AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"for $\param{r} \ne 0$, $\param{r} \le 64$, because $f$ approaches $-\operatorname{Ai'}(\param{r})$ on the "
         r"right, and for a larger $\param{r}$ the square of this value, which some solvers compute, would soon "
         r"underflow"
@@ -184,13 +184,13 @@ class DerivativeOfTheAiryFunctionAi(Formula):
             if not (n % 2.0 == 1.0 and b > 0.0):
                 return ParamTupleValidity.invalid(conditions.AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
             elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
-                return ParamTupleValidity.invalid(conditions.AT_R_0_VALUES_ARE_SQUARABLE)
+                return ParamTupleValidity.invalid(conditions.AT_R_0_FUNCTION_VALUES_ARE_SQUARABLE)
             else:
                 return ParamTupleValidity.valid()
         elif not (n % 2.0 == 0.0 and 0.0 < r < b):
             return ParamTupleValidity.invalid(conditions.AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif r > HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.invalid(conditions.AT_NONZERO_R_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.invalid(conditions.AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.valid()
 

@@ -31,7 +31,7 @@ class ShubertFunctionParamConditions(ParamConditionsEnum):
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
     D_IS_POSITIVE = r"$\param{d} > 0$"
-    D2_IS_SHORTER_THAN_PERIOD = (
+    D2_IS_POSITIVE_AND_SHORTER_THAN_PERIOD = (
         r"$0 < \param{d2} < 2 \pi$, so that the interval reaches less than 1 period beyond the last whole one"
     )
     FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = (
@@ -170,7 +170,7 @@ class ShubertFunction(Formula):
         elif not d > 0.0:
             return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
         elif not 0.0 < d2 < 2.0 * math.pi:
-            return ParamTupleValidity.invalid(conditions.D2_IS_SHORTER_THAN_PERIOD)
+            return ParamTupleValidity.invalid(conditions.D2_IS_POSITIVE_AND_SHORTER_THAN_PERIOD)
         elif not self._has_opposite_signs_at_bounds(n, d, d2):
             return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         else:

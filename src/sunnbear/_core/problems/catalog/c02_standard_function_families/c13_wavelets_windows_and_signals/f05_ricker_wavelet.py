@@ -24,7 +24,7 @@ class RickerWaveletParamConditions(ParamConditionsEnum):
 
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
-    AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
+    AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{b} \le 26$ at $\param{d} = 0$, because the wavelet is only about $10^{-144}$ at $\x = 26$, and some "
         "solvers square the function's values"
     )
@@ -129,7 +129,7 @@ class RickerWavelet(Formula):
         if not a < b:
             return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
         elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
-            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
             return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

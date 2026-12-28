@@ -25,7 +25,7 @@ class MorletWaveletParamConditions(ParamConditionsEnum):
     FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
     )
-    AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
+    AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ at $\x = 26$, and "
         "some solvers square the function's values"
     )
@@ -110,7 +110,7 @@ class MorletWavelet(Formula):
         if not (omega > 0.0 and d < 1.0 and b > 0.0):
             return ParamTupleValidity.invalid(conditions.OMEGA_D_AND_B_ARE_IN_RANGE)
         elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
-            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(omega, d, b):
             return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:

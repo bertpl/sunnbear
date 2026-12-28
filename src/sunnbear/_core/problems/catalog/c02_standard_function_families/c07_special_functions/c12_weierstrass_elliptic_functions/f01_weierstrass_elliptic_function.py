@@ -54,7 +54,7 @@ class WeierstrassEllipticFunctionParamConditions(ParamConditionsEnum):
     LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT = (
         r"$0 < \param{d1} < \tmp{r}$, so that the lower bound lies between the pole at 0 and the first root"
     )
-    FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
+    D2_IS_BETWEEN_0_AND_2_AND_FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that $f$ is negative at the upper bound, for $\c = 0$"
     )
     VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
@@ -235,7 +235,7 @@ class WeierstrassEllipticFunction(Formula):
         params = (q1, n, d, d1, d2)
         _, upper_bound = self.interval_bounds(*params)
         if not (0.0 < d2 < 2.0 and self.parametrized_fun(upper_bound, 0.0, *params) < 0.0):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.D2_IS_BETWEEN_0_AND_2_AND_FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
 
         # checking the lowest point at 1 is enough, because the function has the period 2
         value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
@@ -315,7 +315,7 @@ class WeierstrassEllipticFunction(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 3.0}),
         # the function falls too little below 0
         FormulaTestCase.invalid(params={"q1": 0.005, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
-        # q1 is so small that the valleys are too flat
+        # q1 is so small that f is above -10^-150 at its lowest points
         FormulaTestCase.invalid(params={"q1": 0.01, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"q1": 0.5, "n": 2.0, "d": 0.5, "d1": 0.125, "d2": 1.25}, expected=(0.125, 5.25)

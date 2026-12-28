@@ -27,7 +27,7 @@ class JacobiEllipticFunctionSnParamConditions(ParamConditionsEnum):
         r"a sine, so that a larger $\param{m1}$ would hardly change its form"
     )
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
-    DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING = (
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
     )
 
@@ -137,7 +137,7 @@ class JacobiEllipticFunctionSn(Formula):
         elif not (n >= 0.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
         else:
             return ParamTupleValidity.valid()
 

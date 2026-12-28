@@ -24,7 +24,7 @@ class TukeyLambdaQuantileFunctionParamConditions(ParamConditionsEnum):
     LAMBDA_IS_NOT_0_1_OR_2 = (
         r"$\param{lambda_}$ is not 0, where $\fn{Q}$ is undefined, and not 1 or 2, where $\fn{Q}$ is a line"
     )
-    DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_IS_BELOW_UPPER_BOUND = (
+    DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_LIES_BELOW_UPPER_BOUND = (
         r"$\param{d1} \ge 0$, $\param{d2} \ge 0$ and $\param{d1} + \param{d2} < 1$"
     )
     AT_NEGATIVE_LAMBDA_NO_BOUND_LIES_ON_POLE = (
@@ -131,7 +131,7 @@ class TukeyLambdaQuantileFunction(Formula):
             return ParamTupleValidity.invalid(conditions.LAMBDA_IS_NOT_0_1_OR_2)
         elif not (d1 >= 0.0 and d2 >= 0.0 and d1 < 1.0 - d2):
             return ParamTupleValidity.invalid(
-                conditions.DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_IS_BELOW_UPPER_BOUND
+                conditions.DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_LIES_BELOW_UPPER_BOUND
             )
         elif lambda_ < 0.0 and not (d1 > 0.0 and d2 >= 2.0**-53):
             return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_LAMBDA_NO_BOUND_LIES_ON_POLE)

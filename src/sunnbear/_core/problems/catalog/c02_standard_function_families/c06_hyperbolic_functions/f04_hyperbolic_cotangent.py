@@ -30,7 +30,9 @@ _HIGHEST_R = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 class HyperbolicCotangentParamConditions(ParamConditionsEnum):
     """`HyperbolicCotangentParamConditions` holds the conditions on the parameters of `HyperbolicCotangent`."""
 
-    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
+        r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    )
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{r} \le 150$, because $f$ is at most about $2 e^{-2 \param{r}}$ in size right of the root, and some "
         "solvers square the function's values"
@@ -123,7 +125,7 @@ class HyperbolicCotangent(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HyperbolicCotangentParamConditions
         if not 0.0 < a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not r <= _HIGHEST_R:
             return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:

@@ -24,7 +24,7 @@ class ClausenFunctionParamConditions(ParamConditionsEnum):
 
     S_IS_IN_RANGE = r"$1 < \param{s} \le 4$; at $\param{s} = 1$, the function would jump at the multiples of $2 \pi$"
     N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 0 to $2^{36}$"
-    DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING = (
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
         r"$0 < \param{d1} < \pi$ and $0 < \param{d2} < \pi$, so that no further root lies in the interval"
     )
 
@@ -107,7 +107,7 @@ class ClausenFunction(Formula):
         elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 < d1 < math.pi and 0.0 < d2 < math.pi):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
         else:
             return ParamTupleValidity.valid()
 

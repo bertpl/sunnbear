@@ -59,8 +59,8 @@ class Formula(FormulaTaxonomyNode, ABC):
             formula without parameters.
         param_conditions: The `ParamConditionsEnum` classes with the conditions that `check_param_tuple_validity`
             checks: the formula's own enum, which stands right above its class, and each enum that it shares with other
-            formulas. The catalog shows their notes in this order. Empty for a formula that accepts every parameter
-            tuple.
+            formulas. The catalog shows the note of each condition, in the order of this tuple. Empty for a formula
+            that accepts every parameter tuple.
         jit: Whether `parametrized_fun` is numba-compiled (default) — set
             False for formulas numba cannot compile.
         test_cases: The formula's own test cases (`FormulaTestCase`), which

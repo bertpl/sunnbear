@@ -36,7 +36,7 @@ class WeierstrassZetaFunctionParamConditions(ParamConditionsEnum):
         r"$\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\zeta}$"
     )
     Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
-    DISTANCES_ARE_SHORTER_THAN_PERIOD = r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$"
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD = r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$"
     FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$. In a period far from 0, a "
         r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than the "
@@ -153,7 +153,7 @@ class WeierstrassZetaFunction(Formula):
         elif not 0.0 < q1 < 1.0:
             return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_SHORTER_THAN_PERIOD)
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD)
 
         params = (n1, n2, q1, d1, d2)
         a, b = self.interval_bounds(*params)

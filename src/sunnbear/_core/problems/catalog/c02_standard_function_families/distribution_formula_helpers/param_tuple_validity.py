@@ -45,13 +45,16 @@ def check_distribution_param_tuple_validity(
         compiled_formula: The formula's compiled ``f(x, c, *param_values)``.
         param_values: The tuple, which ends with ``r``, ``d1`` and ``d2``.
         interval: The tuple's interval ``(a, b)``.
-        log_density_at_root: For a density formula, ``log p(r)``, where ``p(r)`` is the formula's level: the
-            unnormalized density at the root. For a CDF formula, ``log F'(r)``, where ``F'(r)`` is the CDF's slope at
-            the root: the normalized density.
-        is_cdf: Whether the formula is a CDF formula. It leaves both pole arguments False, because the CDF is finite at
-            a pole of the density.
-        is_periodic: Whether the formula is a density of a periodic distribution.
-        support: The distribution's support ``(lower end, upper end)``. The default is the whole line.
+        log_density_at_root: The log of the density at the root:
+
+            - for a density formula, ``log p(r)``, where ``p(r)`` is the formula's level: the unnormalized density at
+              the root;
+            - for a CDF formula, ``log F'(r)``, where ``F'(r)`` is the CDF's slope at the root: the normalized density.
+        is_cdf: Whether the formula is a CDF formula. Such a formula leaves `has_pole_at_lower_end` and
+            `has_pole_at_upper_end` False, because the CDF is finite at a pole of the density.
+        is_periodic: Whether the formula is a density of a periodic distribution. Its mode must then lie at 0, and its
+            period must be ``2*pi``.
+        support: The distribution's support ``(lower end, upper end)``.
         has_pole_at_lower_end: Whether the density has a pole at the support's lower end.
         has_pole_at_upper_end: The same at the support's upper end.
     """
@@ -89,7 +92,11 @@ def check_distribution_param_tuple_validity(
 def _has_opposite_signs_at_bounds(
     compiled_formula: Callable[..., float], param_values: tuple[float, ...], interval: tuple[float, float]
 ) -> bool:
-    """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``."""
+    """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``.
+
+    The function evaluates the compiled formula. `Formula._has_opposite_signs_at_bounds` evaluates plain Python, which
+    takes about 100 times as long for these formulas.
+    """
     a, b = interval
     value_at_a = compiled_formula(a, 0.0, *param_values)
     value_at_b = compiled_formula(b, 0.0, *param_values)

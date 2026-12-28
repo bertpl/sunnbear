@@ -37,7 +37,7 @@ class JacobiEllipticFunctionCnParamConditions(ParamConditionsEnum):
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
         r"at every $\x$"
     )
-    DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING = (
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
     )
 
@@ -156,7 +156,7 @@ class JacobiEllipticFunctionCn(Formula):
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
         else:
             return ParamTupleValidity.valid()
 

@@ -27,7 +27,9 @@ class MichalewiczFunctionParamConditions(ParamConditionsEnum):
 
     M_IS_POSITIVE_INTEGER = r"$\param{m}$ is an integer of at least 1"
     D_IS_POSITIVE = r"$\param{d} > 0$"
-    INTERVAL_STARTS_AT_0_OR_ABOVE = r"$0 \le \param{d1} \le \tmp{v}$, so that the interval starts at 0 or above"
+    D1_IS_NOT_NEGATIVE_AND_INTERVAL_STARTS_AT_0_OR_ABOVE = (
+        r"$0 \le \param{d1} \le \tmp{v}$, so that the interval starts at 0 or above"
+    )
     D2_IS_NOT_NEGATIVE = r"$\param{d2} \ge 0$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f(\tmp{v} - \param{d1}, 0)$ and $f(\tmp{v} + \param{d2}, 0)$ have opposite signs, so 1 of the bounds lies "
@@ -171,7 +173,7 @@ class MichalewiczFunction(Formula):
         elif not d > 0.0:
             return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
         elif not 0.0 <= d1 <= _X_OF_FIRST_VALLEY_CENTER:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_STARTS_AT_0_OR_ABOVE)
+            return ParamTupleValidity.invalid(conditions.D1_IS_NOT_NEGATIVE_AND_INTERVAL_STARTS_AT_0_OR_ABOVE)
         elif not d2 >= 0.0:
             return ParamTupleValidity.invalid(conditions.D2_IS_NOT_NEGATIVE)
         elif not self._has_opposite_signs_at_bounds(m, d, d1, d2):

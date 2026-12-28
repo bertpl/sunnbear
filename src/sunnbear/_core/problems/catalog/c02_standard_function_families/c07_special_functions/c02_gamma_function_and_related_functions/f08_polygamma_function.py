@@ -44,7 +44,7 @@ class PolygammaFunctionParamConditions(ParamConditionsEnum):
     ROOT_IS_INSIDE_INTERVAL = (
         r"$-\param{m} + \param{d} < \param{r} < \param{b}$, so that the root lies inside the interval"
     )
-    ROOT_LIES_RIGHT_OF_0_OR_IN_INTERVAL_ENDING_LEFT_OF_0 = (
+    ROOT_LIES_RIGHT_OF_0_OR_BETWEEN_MINUS_1_AND_0_IN_INTERVAL_ENDING_LEFT_OF_0 = (
         r"$\param{r} > 0$, or $-1 < \param{r} < 0$ and $\param{b} < 0$"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
@@ -228,7 +228,9 @@ class PolygammaFunction(Formula):
         elif not -m + d < r < b:
             return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not (r > 0.0 or (-1.0 < r < 0.0 and b < 0.0)):
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_RIGHT_OF_0_OR_IN_INTERVAL_ENDING_LEFT_OF_0)
+            return ParamTupleValidity.invalid(
+                conditions.ROOT_LIES_RIGHT_OF_0_OR_BETWEEN_MINUS_1_AND_0_IN_INTERVAL_ENDING_LEFT_OF_0
+            )
         elif not self._has_opposite_signs_at_bounds(n, m, r, d, b):
             return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

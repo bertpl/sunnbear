@@ -1,8 +1,8 @@
 """This module holds the result of the check of a parameter tuple, and the conditions that the result can name.
 
 `Formula.check_param_tuple_validity` returns a `ParamTupleValidity`. A check can reject a tuple only by naming the
-condition that the tuple violates, a member of a `ParamConditionsEnum`, and each member holds the note that explains it
-to a reader. So a check can't have a condition without a note.
+condition that the tuple violates. That condition is a member of a `ParamConditionsEnum`, and each member holds a note
+that explains the condition to a reader. So a check can't have a condition without a note.
 """
 
 from dataclasses import dataclass

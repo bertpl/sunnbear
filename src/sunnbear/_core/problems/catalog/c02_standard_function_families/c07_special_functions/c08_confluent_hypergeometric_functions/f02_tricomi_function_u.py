@@ -211,7 +211,8 @@ class TricomiFunctionU(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.0, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.5, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 64.0, "a": 0.125, "b": 64.0}),
-        # U falls and rises again, and reaches its value at r a 2nd time inside the interval
+        # U falls and rises again, and equals U(r) a 2nd time inside the interval, so f has the same sign at both
+        # bounds
         FormulaTestCase.invalid(params={"alpha": -1.5, "beta": 1.0, "r": 0.5, "a": 0.25, "b": 8.0}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.125, "b": 64.0}, expected=(0.125, 64.0)

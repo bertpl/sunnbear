@@ -34,7 +34,7 @@ _HIGHEST_ARGUMENT_OF_Z = 2.0**21
 class HardyZFunctionParamConditions(ParamConditionsEnum):
     """`HardyZFunctionParamConditions` holds the conditions on the parameters of `HardyZFunction`."""
 
-    T0_IS_0_OR_LARGE_WHOLE_NUMBER = (
+    T0_IS_0_OR_LARGE_INTEGER = (
         r"$\param{t0} = 0$, or $\param{t0}$ is a whole number of at least 60, because with $\param{t0}$ between 0 and "
         r"60, $t$ can lie below 50, where the rounding error of $Z$ is larger than its change over many neighboring "
         r"floats of $\x$ next to a root"
@@ -177,7 +177,7 @@ class HardyZFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HardyZFunctionParamConditions
         if not (t0 == 0.0 or (t0 >= _LOWEST_POSITIVE_T0 and t0 % 1.0 == 0.0)):
-            return ParamTupleValidity.invalid(conditions.T0_IS_0_OR_LARGE_WHOLE_NUMBER)
+            return ParamTupleValidity.invalid(conditions.T0_IS_0_OR_LARGE_INTEGER)
         elif not _LOWEST_A <= a < b:
             return ParamTupleValidity.invalid(conditions.A_IS_NOT_TOO_LOW_AND_BELOW_B)
         elif not t0 + b <= _HIGHEST_ARGUMENT_OF_Z:
