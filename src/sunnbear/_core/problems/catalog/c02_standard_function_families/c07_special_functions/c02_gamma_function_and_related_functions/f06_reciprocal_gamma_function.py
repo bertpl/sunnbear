@@ -17,15 +17,10 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    LOWEST_ABS_FUNCTION_VALUE,
     dd_reciprocal_gamma,
     gamma_function,
 )
-
-# `_LOWEST_ABS_VALUE_ON_TAIL` is the lowest allowed magnitude at the upper bound, where the function can be close to 0
-# without being close to a root. Some solvers square the function's values, and the square of a value below
-# `_LOWEST_ABS_VALUE_ON_TAIL` could underflow.
-_LOWEST_ABS_VALUE_ON_TAIL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ReciprocalGammaFunctionParamConditions(ParamConditionsEnum):
@@ -151,7 +146,7 @@ class ReciprocalGammaFunction(Formula):
         # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
         abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
         abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
-        if not (abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL):
+        if not (abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= LOWEST_ABS_FUNCTION_VALUE):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)

@@ -15,16 +15,13 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_FUNCTION_VALUE,
     jacobi_theta_3_difference,
     offset_from_root,
 )
 
 # `_HIGHEST_N_PERIODS` keeps x below 1e12, up to which `jacobi_theta_3_difference` is verified.
 _HIGHEST_N_PERIODS = 2.0**36
-# At its lowest points, the formula lies at least this far below 0. Some solvers square a function value, and the
-# square of a smaller value could underflow.
-_SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
 
 
 class JacobiThetaFunction3ParamConditions(ParamConditionsEnum):
@@ -200,7 +197,7 @@ class JacobiThetaFunction3(Formula):
 
         # checking the first lowest point is enough, because the function has the period pi
         value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)
-        if not value_at_lowest_point <= -_SMALLEST_DEPTH:
+        if not value_at_lowest_point <= -LOWEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()

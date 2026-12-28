@@ -71,6 +71,9 @@ class DerivativeOfTheAiryFunctionAi(Formula):
     ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`, and so is ``b`` for ``r = 0``. Some solvers square the
     function's values, and further right these values are so small that the squares would underflow.
 
+    For ``r > 0``, ``b`` needs no limit: far to the right, f approaches ``-Ai'(r)``, whose square does not underflow,
+    because ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`.
+
     ``c`` shifts x, so every root moves by ``c``.
 
     For ``r > 0``, the formula computes the difference with `airy_ai_derivative_difference`. Next to ``r``, that

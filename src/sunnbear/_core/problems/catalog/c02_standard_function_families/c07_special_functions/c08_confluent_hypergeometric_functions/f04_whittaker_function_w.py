@@ -14,15 +14,11 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import two_product
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, dd_whittaker_w
+from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE, dd_whittaker_w
 
 # `_HIGHEST_KAPPA` and `_HIGHEST_MU` are the highest parameters for which `dd_whittaker_w` is verified.
 _HIGHEST_KAPPA = 25.0
 _HIGHEST_MU = 5.0
-# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed ``|f|`` at both bounds: f can be close to 0 there without being
-# close to a root. Some solvers square the function's values, and the square of a value below
-# `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
-_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class WhittakerFunctionWParamConditions(ParamConditionsEnum):
@@ -138,7 +134,7 @@ class WhittakerFunctionW(Formula):
 
         abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
         abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
-        if not min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE:
+        if not min(abs_value_at_a, abs_value_at_b) >= LOWEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()

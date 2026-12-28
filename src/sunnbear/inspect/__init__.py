@@ -1,5 +1,7 @@
 """This package holds the public API for readers who want to see how the benchmark suites are built and what they hold.
 
+A concept is never split between this package and the main API: all of its public names are in 1 of the 2.
+
 A user who benchmarks a solver needs none of this package. Its modules are:
 
 - `pipeline` holds `load_benchmark_suites_build_details`, which loads the build details of the shipped benchmark suites

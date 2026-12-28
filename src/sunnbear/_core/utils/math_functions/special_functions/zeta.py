@@ -44,7 +44,8 @@ import numba
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sin_pi, two_sum
 
 from .gamma import approximate_digamma, gamma_function
-from .hurwitz_zeta import BERNOULLI_TERM_FACTORS, hurwitz_zeta_difference
+from .gamma.bernoulli_numbers import EULER_MACLAURIN_BERNOULLI_TERM_FACTORS
+from .hurwitz_zeta import hurwitz_zeta_difference
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial, evaluate_polynomial_in_ascending_powers
 
 _UNIT_ROUNDOFF = 2.0**-53
@@ -62,8 +63,8 @@ _EULER_MACLAURIN_MIN_S = -2.0
 # rest of the sum at w = `_EULER_MACLAURIN_N`: w^(1 - s)/(s - 1) + w^-s/2 + sum over j of
 # B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with (s)_m = s*(s + 1)*...*(s + m - 1).
 #
-# `BERNOULLI_TERM_FACTORS` holds the factors B_2j/(2j)!. For s > 1, the sum leaves a remainder below 1e-20 of
-# zeta(s) - 1.
+# `EULER_MACLAURIN_BERNOULLI_TERM_FACTORS` holds the factors B_2j/(2j)!. For s > 1, the sum leaves a remainder below
+# 1e-20 of zeta(s) - 1.
 _EULER_MACLAURIN_N = 11
 
 # fmt: off
@@ -261,7 +262,7 @@ def _zeta_minus_one_by_euler_maclaurin(s: float) -> float:
     bernoulli_sum = 0.0
     rising_factorial = s
     power = w_power / w
-    for j, factor in enumerate(BERNOULLI_TERM_FACTORS):
+    for j, factor in enumerate(EULER_MACLAURIN_BERNOULLI_TERM_FACTORS):
         term = factor * rising_factorial * power
         bernoulli_sum += term
         if abs(term) < _UNIT_ROUNDOFF * 1e-3 * w_power:

@@ -179,12 +179,10 @@ class ScorerFunctionGi(Formula):
                 return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):
             return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
+        elif not self._has_opposite_signs_at_bounds(n, d, b):
+            return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            lower_bound, _ = self.interval_bounds(n, d, b)
-            if self.parametrized_fun(lower_bound, 0.0, n, d, b) > 0.0:
-                return ParamTupleValidity.new_valid()
-            else:
-                return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

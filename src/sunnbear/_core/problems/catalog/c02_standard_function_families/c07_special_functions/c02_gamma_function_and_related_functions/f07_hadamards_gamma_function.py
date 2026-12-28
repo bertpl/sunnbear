@@ -2,6 +2,12 @@
 
 import math
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX,
+    SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C,
+    position_and_offset_shifted_or_stretched_about_upper_bound,
+    stretch_about_upper_bound_note,
+)
 from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
@@ -13,18 +19,12 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
     ParamTupleValidity,
 )
-from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    LOWEST_ABS_FUNCTION_VALUE,
     dd_hadamards_gamma_function,
-    offset_from_root,
 )
-
-# `_LOWEST_LEVEL` is the lowest allowed value of ``H(r)``, the level that the formula subtracts. Some solvers square the
-# function's values, and the square of a value below `_LOWEST_LEVEL` could
-# underflow.
-_LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class HadamardsGammaFunctionParamConditions(ParamConditionsEnum):
@@ -73,10 +73,7 @@ class HadamardsGammaFunction(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
         """Evaluate ``H(r + offset) - H(r)``, with ``offset`` the offset of ``u`` from the root."""
-        offset = offset_from_root(x, c, r)
-        if c < 0.0:
-            # stretching x about b multiplies its offset from the moved root, x - c - r, by this factor
-            offset *= (b - r) / (b - r - c)
+        _, offset = position_and_offset_shifted_or_stretched_about_upper_bound(x, c, r, b)
         return dd_sub(
             dd_hadamards_gamma_function(two_sum(r, offset)), dd_hadamards_gamma_function(DoubleDouble(r, 0.0))
         ).hi
@@ -140,7 +137,7 @@ class HadamardsGammaFunction(Formula):
         # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too small
         # there
         level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
-        if not level >= _LOWEST_LEVEL:
+        if not level >= LOWEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
@@ -190,11 +187,7 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
             r"\Gamma(\x) \left(1 + \frac{\sin(\pi \x)}{2 \pi} \left(\psi\left(\frac{\x}{2}\right) - "
             r"\psi\left(\frac{\x + 1}{2}\right)\right)\right)",
         ),
-        (
-            r"\tmp{u}",
-            r"\begin{cases} \x - \c & \text{for}\: \c \ge 0 \\ \param{b} - \frac{\param{b} - \param{r}}{\param{b} - "
-            r"\param{r} - \c} (\param{b} - \x) & \text{for}\: \c < 0 \end{cases}",
-        ),
+        (r"\tmp{u}", POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX),
     )
     expression = r"\fn{H}(\tmp{u}) - \fn{H}(\param{r})"
     interval = r"[\param{a}, \param{b}]"
@@ -208,14 +201,8 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
         r"$\frac{\Gamma'}{\Gamma}$. Its poles and those of $\Gamma$ cancel in $\fn{H}$, whose value at an integer $k "
         r"\le 0$ is the limit there.",
         root_moves_by_c_note(r"\param{r}"),
-        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift could evaluate $\fn{H}$ so far "
-        r"right of that bound that $\fn{H}$ overflows.",
+        stretch_about_upper_bound_note(r"\fn{H}"),
         r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
         r"precision next to the root.",
     )
-    effect_of_c = OtherEffectOfC(
-        sentence=(
-            "Shifts the function along the x-axis, or stretches it about the upper bound of the interval when the "
-            "shift would move the function left."
-        )
-    )
+    effect_of_c = SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C

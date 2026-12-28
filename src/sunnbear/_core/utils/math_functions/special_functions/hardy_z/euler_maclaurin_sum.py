@@ -5,17 +5,13 @@ import math
 import numba
 
 from sunnbear._core.utils.double_double import DoubleDouble, dd_add_float, dd_mul
-from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
+from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import (
+    EULER_MACLAURIN_BERNOULLI_TERM_FACTORS,
+)
 
 from .cosine_and_sine import cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
 from .riemann_siegel_theta import LOWEST_T_OF_THETA_SERIES, riemann_siegel_theta_and_remainder
-
-# The Bernoulli terms are the terms of the sum over j in the docstring of `_zeta_on_critical_line`. The tuple holds
-# their factors B_2j/(2j)!, with B_2j a Bernoulli number. These terms leave a remainder below 1e-18 for t up to 50.
-_BERNOULLI_TERM_FACTORS = tuple(
-    float(b / math.factorial(2 * j)) for j, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
-)
 
 
 @numba.njit
@@ -45,7 +41,8 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
     The sum adds the terms ``n^-s`` for ``n`` below ``N``, and expands the rest at ``N``: ``N^(1 - s)/(s - 1) + N^-s/2 +
     sum over j of B_2j/(2j)!*(s)_(2j - 1)*N^(1 - s - 2j)``, with ``(s)_m = s*(s + 1)*...*(s + m - 1)``.
 
-    ``N = (t + 40)/2`` makes each Bernoulli term at most about 1/20 of the one before it.
+    The terms of the sum over j are the Bernoulli terms. ``N = (t + 40)/2`` makes each of them at most about 1/20 of the
+    one before it.
     """
     first_expanded_n = int(0.5 * (t.hi + 40.0))
 
@@ -53,7 +50,8 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
     s = complex(0.5, t.hi)
     rest = first_expanded_n / (s - 1.0) + 0.5
     term = s / first_expanded_n
-    for j, factor in enumerate(_BERNOULLI_TERM_FACTORS):
+    # after the Bernoulli terms that this loop adds, the remainder of the sum is below 1e-18 for t up to 50
+    for j, factor in enumerate(EULER_MACLAURIN_BERNOULLI_TERM_FACTORS):
         rest += factor * term
         term *= (s + 2.0 * j + 1.0) * (s + 2.0 * j + 2.0) / (first_expanded_n * first_expanded_n)
 

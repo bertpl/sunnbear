@@ -21,17 +21,13 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    LOWEST_ABS_FUNCTION_VALUE,
     bessel_iv,
     bessel_iv_difference,
 )
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_iv` is verified; above it, `bessel_iv` returns NaN.
 _HIGHEST_ORDER = 100.0
-# `_LOWEST_LEVEL` is the lowest allowed value of ``I_nu(r)``, the level that the formula subtracts. Some solvers square
-# the function's values, and the square of a value below `_LOWEST_LEVEL` could
-# underflow.
-_LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ModifiedBesselFunctionOfTheFirstKindParamConditions(ParamConditionsEnum):
@@ -121,7 +117,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
             return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
         elif not 0.0 < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-        elif not bessel_iv(nu, r) >= _LOWEST_LEVEL:
+        elif not bessel_iv(nu, r) >= LOWEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()

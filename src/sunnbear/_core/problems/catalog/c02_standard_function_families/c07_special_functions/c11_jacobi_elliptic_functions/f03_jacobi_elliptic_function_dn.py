@@ -46,7 +46,7 @@ class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
     )
     FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$: the upper bound lies "
-        r"farther from its nearest crest than the first root from the crest at 0"
+        r"further from its nearest crest than the first root from the crest at 0"
     )
 
 
@@ -69,7 +69,7 @@ class JacobiEllipticFunctionDn(Formula):
     the function lies below the level at the upper bound, so the interval holds ``2*n + 1`` roots.
 
     ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a cosine wave around a constant. As ``m1``
-    nears 0, the function becomes a row of pulses that all point up, ever farther apart, with extremely flat stretches
+    nears 0, the function becomes a row of pulses that all point up, ever further apart, with extremely flat stretches
     between them.
 
     ``c`` shifts x, so every root moves by ``c``.
@@ -237,7 +237,7 @@ class JacobiEllipticFunctionDnPresentation(FormulaPresentation, formula=JacobiEl
             "m1",
             latex_symbol="m_1",
             meaning="The complementary parameter $1 - m$, where $m$ is the usual parameter of the function. The closer "
-            "$1 - m$ is to 0, the farther apart the pulses, and the lower the function between them.",
+            "$1 - m$ is to 0, the further apart the pulses, and the lower the function between them.",
         ),
         ParamPresentation(
             "n",

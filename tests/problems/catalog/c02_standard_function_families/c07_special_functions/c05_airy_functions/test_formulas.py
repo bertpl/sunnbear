@@ -10,6 +10,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_position_shifted_or_stretched_about_upper_bound
 
 _AI_NUMBER = (2, 7, 5, 1)
 _BI_NUMBER = (2, 7, 5, 2)
@@ -110,10 +111,7 @@ def test_scorer_hi_stretches_x_about_the_upper_bound_for_a_negative_c(param_valu
     # --- act / assert -----------------
     for x in (a, 0.5 * (a + r), r, 0.5 * (r + b), b):
         with mpmath.workdps(50):
-            if c >= 0.0:
-                u = mpmath.mpf(x) - c
-            else:
-                u = b - (b - mpmath.mpf(x)) * (b - r) / (b - r - c)
+            u = mpmath_position_shifted_or_stretched_about_upper_bound(x, c, r, b)
             expected = float(mpmath.scorerhi(u) - mpmath.scorerhi(r))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), x
 

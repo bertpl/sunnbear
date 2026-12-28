@@ -4,7 +4,7 @@
 are a sine, a cosine and the constant 1. As ``m`` nears 1, they change as follows:
 
 - ``sn`` becomes a wave with ever longer and flatter crests;
-- ``cn`` becomes a row of pulses that point up and down in turn, ever farther apart;
+- ``cn`` becomes a row of pulses that point up and down in turn, ever further apart;
 - ``dn`` becomes a row of pulses that all point up. It stays positive: its lowest value is ``sqrt(1 - m)``.
 
 The functions take the complementary parameter ``m1 = 1 - m``, not ``m``: ``m`` as a float64 cannot come closer to 1

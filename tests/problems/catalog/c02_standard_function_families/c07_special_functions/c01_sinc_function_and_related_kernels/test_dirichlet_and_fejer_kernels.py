@@ -5,6 +5,7 @@ import math
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.roots_of_candidates import floats_next_to_root
 
 _N_FLOATS_PER_SIDE = 10
 # The test takes 1 in `_CANDIDATE_STEP` candidates, because testing all of them is slow without numba's compilation.
@@ -33,13 +34,8 @@ def test_formula_changes_sign_between_2_neighboring_floats_at_its_first_root(
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates()[::_CANDIDATE_STEP]:
         n, _, _ = candidate.id.param_values
-        left_of_root, right_of_root = c, c + end_of_fall_in_pi_over_n * math.pi / n
-        while math.nextafter(left_of_root, math.inf) < right_of_root:
-            middle = 0.5 * (left_of_root + right_of_root)
-            if candidate.xc_fun(middle, c) > 0.0:
-                left_of_root = middle
-            else:
-                right_of_root = middle
+        end_of_fall = c + end_of_fall_in_pi_over_n * math.pi / n
+        left_of_root, right_of_root = floats_next_to_root(candidate, c, end_of_fall, c=c)
         for _ in range(_N_FLOATS_PER_SIDE):
             assert candidate.xc_fun(left_of_root, c) > 0.0 > candidate.xc_fun(right_of_root, c), candidate.id
             left_of_root = math.nextafter(left_of_root, -math.inf)

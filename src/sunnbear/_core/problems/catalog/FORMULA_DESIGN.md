@@ -45,5 +45,5 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 ## Names and texts
 
 - **The name of a formula follows the names of similar formulas in the catalog.** `PARAMETER_NAMES.md` gives the rules for the names of parameters.
-- **The kind of a function is written "1st" or "2nd",** as in "Bessel function of the 1st kind".
+- **The kind of a function is written "1st" or "2nd",** as in "Bessel function of the 1st kind". Names of classes and functions in the code keep the words, as in `ChebyshevFirstKindPolynomial`.
 - **The summary of a recipe says which behavior the recipe covers.** If a parameter's range needs a reason, that reason is in the recipe's summary or in a presentation note, where a reader of the catalog sees it.
