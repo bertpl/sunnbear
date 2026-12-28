@@ -187,7 +187,7 @@ class SuiteSelector(ABC):
             iterations_per_worker = self.iterations_per_worker_by_suite_size[selection_size]
             suite_name = self.series.name_format.format(size=selection_size)
             modeled_sec = self.search_time_estimator.estimate_search_sec(
-                selection_size, iterations_per_worker=iterations_per_worker
+                selection_size, n_candidates=len(problem_ids), iterations_per_worker=iterations_per_worker
             )
             if self.on_search_start is not None:
                 self.on_search_start(suite_name, modeled_sec)
@@ -316,7 +316,9 @@ class SuiteSelector(ABC):
             )
             sharing_target_sec_by_suite_size = {
                 size: search_time_estimator.estimate_search_sec(
-                    size, iterations_per_worker=iterations_per_worker_per_candidate * n_candidates
+                    size,
+                    n_candidates=n_candidates,
+                    iterations_per_worker=iterations_per_worker_per_candidate * n_candidates,
                 )
                 for size, n_candidates in sharing_n_candidates_by_suite_size.items()
             }
@@ -330,9 +332,32 @@ class SuiteSelector(ABC):
 
         # --- iterations per worker --------------
         return {
-            size: search_time_estimator.compute_iterations_per_worker(size, target_sec=target_sec_by_suite_size[size])
-            for size in n_candidates_by_suite_size
+            size: search_time_estimator.compute_iterations_per_worker(
+                size, n_candidates=n_candidates, target_sec=target_sec_by_suite_size[size]
+            )
+            for size, n_candidates in n_candidates_by_suite_size.items()
         }
+
+    @classmethod
+    def estimate_total_search_sec(
+        cls, candidate_pool: CandidatePool, *, iterations_per_worker_by_suite_size: Mapping[int, int]
+    ) -> float:
+        """Return the estimated total seconds of the series' searches for `candidate_pool`.
+
+        `iterations_per_worker_by_suite_size` holds the iterations per worker of every search of
+        `select_suite_details`, so its largest key is the size of the series' largest suite.
+        """
+        n_candidates_by_suite_size = cls.count_search_candidates_by_suite_size(
+            candidate_pool, largest_suite_size=max(iterations_per_worker_by_suite_size)
+        )
+        return sum(
+            cls.search_time_estimator.estimate_search_sec(
+                size,
+                n_candidates=n_candidates_by_suite_size[size],
+                iterations_per_worker=iterations_per_worker,
+            )
+            for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
+        )
 
     # --------------------------------------------------------------------------
     #  Helpers

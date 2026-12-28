@@ -29,6 +29,7 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     PublicationsSuiteSelector,
     SearchTimeConstants,
+    SearchTimeConstantsByPoolSize,
     SearchTimeEstimator,
     SuiteEdiBinInfo,
     SuiteSeparationInfo,
@@ -244,11 +245,14 @@ def test_the_feature_distance_is_the_l1_distance_over_the_leading_columns():
 def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_its_end(monkeypatch):
     """A selector calls `on_search_start` before each search with its suite and modeled seconds, and `on_search_finish`
     after it, with a `SearchTiming` that holds the search's suite, candidates, workers and iterations per worker, its
-    measured seconds, and the estimate of its class's `SearchTimeEstimator` for the search's suite size."""
+    measured seconds, and the estimate of its class's `SearchTimeEstimator` for the search's suite size and number of
+    candidates."""
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     search_time_estimator = SearchTimeEstimator(
-        constants_by_suite_size={16: SearchTimeConstants(setup_sec=0.5, sec_per_worker_iteration=1e-4)}
+        constants_by_suite_size={
+            16: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=0.5, sec_per_candidate=1e-5))
+        }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
     pool = _example_pool([5.0] * 28, seed=5)
@@ -272,7 +276,7 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
         search_timing.iterations_per_worker,
     ) == ("sb-16a", 28, SunnbearASuiteSelector.n_search_workers, iterations_per_worker)
     assert search_timing.measured_sec > 0
-    assert search_timing.modeled_sec == pytest.approx(0.5 + 1e-4 * iterations_per_worker)
+    assert search_timing.modeled_sec == pytest.approx(0.5 + 28 * 1e-5 * iterations_per_worker)
 
 
 @pytest.mark.parametrize(
@@ -297,8 +301,11 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
     )
 
     # --- assert -----------------------
-    modeled_sec = selector_cls.search_time_estimator.estimate_total_search_sec(iterations_per_worker_by_suite_size)
-    assert 3600 * selection_hours <= modeled_sec <= 1.01 * 3600 * selection_hours
+    modeled_sec = selector_cls.estimate_total_search_sec(
+        pool, iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size
+    )
+    # Floating-point rounding can put the modeled seconds slightly below the hours, so the lower bound allows 1e-6 s
+    assert 3600 * selection_hours - 1e-6 <= modeled_sec <= 1.01 * 3600 * selection_hours
 
 
 def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
@@ -314,9 +321,9 @@ def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     # --- arrange ----------------------
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size={
-            256: SearchTimeConstants(setup_sec=1.0, sec_per_worker_iteration=5e-4),
-            128: SearchTimeConstants(setup_sec=1.0, sec_per_worker_iteration=1e-4),
-            64: SearchTimeConstants(setup_sec=1.0, sec_per_worker_iteration=1e-4),
+            256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=2.5e-8)),
+            128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=4e-7)),
+            64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=8e-7)),
         }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
@@ -330,9 +337,10 @@ def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     )
 
     # --- assert -----------------------
+    n_candidates_by_suite_size = {256: 20_100, 128: 256, 64: 128}
     modeled_sec_by_suite_size = {
         size: SunnbearASuiteSelector.search_time_estimator.estimate_search_sec(
-            size, iterations_per_worker=iterations_per_worker
+            size, n_candidates=n_candidates_by_suite_size[size], iterations_per_worker=iterations_per_worker
         )
         for size, iterations_per_worker in iterations_per_worker_by_suite_size.items()
     }
