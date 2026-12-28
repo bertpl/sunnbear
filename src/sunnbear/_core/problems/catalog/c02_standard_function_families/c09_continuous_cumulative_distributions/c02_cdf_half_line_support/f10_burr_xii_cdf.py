@@ -116,7 +116,7 @@ class BurrXIICDF(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("beta", -1.0, 9.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("beta", -1.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
                     d1_axis_up_to_support_end,
@@ -234,10 +234,9 @@ class BurrXIICDFPresentation(FormulaPresentation, formula=BurrXIICDF):
         r"0$: products in which no 2 nearly equal values are subtracted.",
         r"$s$ equals $\param{k} \ln(q)$ with $q = (1 + \tmp{u}^{\param{beta}}) / (1 + \param{r}^{\param{beta}})$, "
         "written in a form that keeps full precision next to the root.",
-        r"Where $\param{beta} v > 1$ or $q \le 1/2$, the logarithms of $1 + \tmp{u}^{\param{beta}}$ and $1 + "
-        r"\param{r}^{\param{beta}}$ are subtracted; this far from the root, the subtraction loses at most about 13 "
-        r"bits at the parameter values of the recipes. The loss grows with $\param{beta}$ and with $\param{r}$, so in "
-        r"the recipe with the root far out in the right tail, $\param{beta}$ stops at 512.",
+        r"For $\param{r} > 1$, $\ln(q)$ is computed as $\param{beta} v$ plus the difference of $\ln(1 + "
+        r"\tmp{u}^{-\param{beta}})$ and $\ln(1 + \param{r}^{-\param{beta}})$, so that no digits are lost at a large "
+        r"$\param{beta}$.",
         CDF_SUPPORT_END_NOTE,
         r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $1 - (1 + \x)^{-\param{k}}$, the CDF of the Lomax distribution.",
     )

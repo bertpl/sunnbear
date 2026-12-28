@@ -19,16 +19,17 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-# `incomplete_elliptic_integral_first_kind_difference` is verified for `m1` from this value up.
-_LOWEST_M1 = 1e-300
+# The steps are about ``sqrt(m1)`` wide. At `_LOWEST_M1`, the width is 1e-15, about 5 times the distance between 2
+# floats at pi/2. A step that lies between 2 floats would be a jump in float64.
+_LOWEST_M1 = 1e-30
 
 
 class IncompleteEllipticIntegralOfTheFirstKindParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `IncompleteEllipticIntegralOfTheFirstKind`."""
 
     M1_IS_IN_RANGE = (
-        r"$10^{-300} \le \param{m1} < 1$, because a float loses digits a little below $10^{-300}$, and at "
-        r"$\param{m1} = 1$, $\fn{F}$ is a straight line"
+        r"$10^{-30} \le \param{m1} < 1$, because a step is about $\sqrt{\param{m1}}$ wide, and a narrower step would "
+        r"lie between 2 floats; at $\param{m1} = 1$, $\fn{F}$ is a straight line"
     )
     N_IS_0_OR_1 = r"$\param{n}$ is 0 or 1"
     DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
@@ -44,7 +45,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     staircase: it has a steep step at each odd multiple of ``pi/2``, where its slope is ``1/sqrt(m1)``, and is flattest
     halfway between 2 steps, where its slope is 1.
 
-    - ``m1`` is the complementary parameter, from 1e-300 to below 1. The formula takes ``m1``, not ``m``, because ``m``
+    - ``m1`` is the complementary parameter, from 1e-30 to below 1. The formula takes ``m1``, not ``m``, because ``m``
       as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` picks the root's reference point: ``n = 0`` picks 0, which lies halfway between 2 steps, and ``n = 1`` picks
       ``pi/2``, which lies on a steep step. These 2 points are enough, because ``F(r + offset) - F(r)`` stays the same
@@ -85,13 +86,10 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: on a steep step, halfway between 2 steps, next to a steep step, and across many steps.
 
-        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 1 down to 10^-300. The step gets steeper, and the test
+        - On a step: ``n = 1`` and ``d = 0``, with ``m1`` from 1 down to 10^-30. The step gets steeper, and the test
           problems harder, as ``m1`` falls.
-
-          The float next to ``pi/2`` lies about 6e-17 left of the middle of the step, so for ``m1`` below about 1e-33,
-          most of the step's rise lies right of the root.
         - Halfway between 2 steps: ``n = 0`` and ``d = 0``, with the same values of ``m1``.
-        - Next to a step: ``n = 1``, with ``d`` from 2^-30 to 1 and ``m1`` from 10^-2 down to 10^-300.
+        - Next to a step: ``n = 1``, with ``d`` from 2^-30 to 1 and ``m1`` from 10^-2 down to 10^-30.
         - Across many steps: ``n = 1`` and ``d = 0``, with the same values of ``m1`` as next to a step, and with ``d2``
           from 16 to 2^30. The test problems get easier as ``d2`` grows, because the staircase then resembles a line.
 
@@ -101,7 +99,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -115,7 +113,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -300.0, 0.0, 10.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -129,7 +127,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", -30.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d1", -3.0, 3.0, 1.0, ParamNotation.POW2),
@@ -143,7 +141,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -194,7 +192,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"m1": 0.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
-        FormulaTestCase.invalid(params={"m1": 1e-301, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 1e-31, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 1.0, "n": 1.0, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.25, "n": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.25, "n": 1.0, "d": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on a bound
@@ -252,9 +250,6 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         r"$\fn{F}$ is the incomplete elliptic integral of the 1st kind with the parameter $m = 1 - \param{m1}$, whose "
         r"integrand is usually written as $\frac{1}{\sqrt{1 - m \sin^2(t)}}$. $\fn{F}$ has a step at each odd multiple "
         r"of $\frac{\pi}{2}$, where its slope is $\frac{1}{\sqrt{\param{m1}}}$.",
-        r"A float can't hold $\frac{\pi}{2}$ exactly, so for $\param{n} = 1$ and $\param{d} = 0$, the root lies about "
-        r"$6 \cdot 10^{-17}$ left of the middle of the step. For $\param{m1}$ below about $10^{-33}$, the step is "
-        "narrower than that distance, so most of its rise lies right of the root.",
         root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"The addition theorem of $\fn{F}$ gives the difference of the 2 values of $\fn{F}$ as 1 value of $\fn{F}$. "

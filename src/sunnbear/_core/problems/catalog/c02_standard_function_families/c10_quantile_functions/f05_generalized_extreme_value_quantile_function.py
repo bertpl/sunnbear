@@ -20,6 +20,10 @@ from sunnbear._core.utils.math_functions import (
 
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
 
+# With an upper bound at 1, the root lies about ``2^(1/xi)*|log(d1)|`` from that bound, which is about 2^-40 at this
+# `xi`. Closer to 0, hardly any float would lie between them, so f would jump at its root in float64.
+_HIGHEST_XI_AT_D2_0 = -0.025
+
 
 class GeneralizedExtremeValueQuantileFunctionParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `GeneralizedExtremeValueQuantileFunction`."""
@@ -27,6 +31,11 @@ class GeneralizedExtremeValueQuantileFunctionParamConditions(ParamConditionsEnum
     XI_IS_AT_MOST_3 = (
         r"$\param{xi} \le 3$, because for a larger $\param{xi}$, the values of $f$ next to the pole at 1 exceed every "
         r"value of $\c$ that the search for the range of $\c$ tries"
+    )
+    AT_D2_0_ROOT_IS_AWAY_FROM_UPPER_BOUND = (
+        r"for $\param{xi} < 0$ and $\param{d2} = 0$, $\param{xi} \le -0.025$, because the root lies about "
+        r"$2^{1 / \param{xi}} |\ln(\param{d1})|$ from the upper bound, so for a $\param{xi}$ closer to 0, hardly any "
+        "float lies between them"
     )
     LOWER_BOUND_LIES_BELOW_UPPER_BOUND = r"$\param{d1} + \param{d2} < 1$"
     FUNCTION_IS_FINITE_AT_LOWER_BOUND = (
@@ -55,8 +64,8 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
         for ``xi > -1``, 1 for ``xi = -1``, and 0 for ``xi < -1``.
 
     - ``d1`` is the distance from 0 to the lower bound. It may be 0 only for a positive ``xi``.
-    - ``d2`` is the distance from the upper bound to 1. It may be 0 only for a negative ``xi``. Otherwise, it is at
-      least 2^-53, because ``1 - 2^-53`` is the largest float64 below 1.
+    - ``d2`` is the distance from the upper bound to 1. It may be 0 only for an ``xi`` of at most
+      `_HIGHEST_XI_AT_D2_0`. Otherwise, it is at least 2^-53, because ``1 - 2^-53`` is the largest float64 below 1.
 
     ``d1 + d2`` is below 1, so that the interval is not empty.
 
@@ -98,8 +107,8 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
           exceed every value of ``c`` that the search for the c-range tries.
         - A lower bound at 0, where ``Q`` is finite: ``xi`` from 0 to 3, and ``d2`` from 2^-30 to 1/2.
           `check_param_tuple_validity` drops the tuples with ``xi = 0``, where ``Q`` is -infinity at 0.
-        - An upper bound at 1, where ``Q`` is finite: ``xi`` from -10 to -0.01, and ``d1`` from 2^-50 to 1/2. The values
-          of ``xi`` lie closer together near 0. They stop at -0.01, because the difficulty levels off there.
+        - An upper bound at 1, where ``Q`` is finite: ``xi`` from -10 to -10^-1.5, and ``d1`` from 2^-50 to 1/2. The
+          values of ``xi`` lie closer together near 0. They stop shortly before `_HIGHEST_XI_AT_D2_0`.
         """
         return (
             ParamSubsetGrid(
@@ -128,15 +137,14 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", -2.0, 1.0, 0.05, ParamNotation.NEG_POW10),
+                    ParamAxis("xi", -1.5, 1.0, 0.05, ParamNotation.NEG_POW10),
                     ParamAxis("d1", -50.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", 0.0, 0.0, 1.0),
                 ),
                 n_tuples=130,
                 summary=(
                     "The function goes to minus infinity at 0, and the interval ends exactly at 1, where the function "
-                    "is finite. For shapes closer and closer to 0, the root moves toward that bound, and the "
-                    "difficulty levels off."
+                    "is finite. The closer the shape to 0, the closer the root lies to that bound."
                 ),
             ),
         )
@@ -152,6 +160,8 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_FINITE_AT_LOWER_BOUND)
         elif not (d2 >= 2.0**-53 or (d2 == 0.0 and xi < 0.0)):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_FINITE_AT_UPPER_BOUND)
+        elif d2 == 0.0 and not xi <= _HIGHEST_XI_AT_D2_0:
+            return ParamTupleValidity.new_invalid(conditions.AT_D2_0_ROOT_IS_AWAY_FROM_UPPER_BOUND)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -179,6 +189,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
         FormulaTestCase.invalid(params={"xi": -1.0, "d1": 0.25, "d2": -0.25}),
         FormulaTestCase.invalid(params={"xi": 0.0, "d1": 0.25, "d2": 0.0}),  # Q is infinity at the upper bound
         FormulaTestCase.invalid(params={"xi": 1.0, "d1": 0.25, "d2": 0.0}),  # the upper bound on the pole
+        FormulaTestCase.invalid(params={"xi": -0.02, "d1": 0.25, "d2": 0.0}),  # the root too close to the upper bound
         FormulaTestCase.invalid(params={"xi": 1.0, "d1": 0.25, "d2": 2.0**-54}),  # 1 - d2 rounds to 1
         FormulaTestCase.invalid(params={"xi": 1.0, "d1": 0.5, "d2": 0.5}),  # an empty interval
         FormulaTestCase.interval_bounds(params={"xi": 1.0, "d1": 0.125, "d2": 0.25}, expected=(0.125, 0.75)),

@@ -19,12 +19,12 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-# Below `_LOWEST_M1` and above `_HIGHEST_N1`, `incomplete_elliptic_integral_third_kind_difference` returns NaN.
-_LOWEST_M1 = 1e-300
+# The steps at the odd multiples of pi/2 are about as wide as the smaller one of ``sqrt(m1)`` and ``sqrt(n1)``. At
+# `_LOWEST_M1_AND_N1`, the width is 1e-15, about 5 times the distance between 2 floats at pi/2. A step that lies
+# between 2 floats would be a jump in float64.
+_LOWEST_M1_AND_N1 = 1e-30
+# Above `_HIGHEST_N1`, `incomplete_elliptic_integral_third_kind_difference` returns NaN.
 _HIGHEST_N1 = 1e300
-# The steps at the odd multiples of pi/2 are about ``sqrt(n1)`` wide. At `_LOWEST_N1`, the width is 1e-15, about 5
-# times the distance between 2 floats at pi/2. A step that lies between 2 floats would be a jump in float64.
-_LOWEST_N1 = 1e-30
 # `incomplete_elliptic_integral_third_kind_difference` also returns NaN for a root, or an offset from the root, above
 # 2^50 in magnitude.
 #
@@ -39,8 +39,9 @@ class IncompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnu
 
     K_IS_0_OR_1 = r"$\param{k}$ is 0 or 1"
     M1_IS_IN_RANGE = (
-        r"$10^{-300} \le \param{m1} < 1$, because a float loses digits a little below $10^{-300}$, and at "
-        r"$\param{m1} = 1$, $\fn{\Pi}$ is an elementary function"
+        r"$10^{-30} \le \param{m1} < 1$, because a step at an odd multiple of $\frac{\pi}{2}$ is at most about "
+        r"$\sqrt{\param{m1}}$ wide, and a narrower step would lie between 2 floats; at $\param{m1} = 1$, $\fn{\Pi}$ is "
+        "an elementary function"
     )
     N1_IS_IN_RANGE = (
         r"$10^{-30} \le \param{n1} \le 10^{300}$, because a step at an odd multiple of $\frac{\pi}{2}$ is about "
@@ -78,7 +79,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
 
     - ``k`` picks the root's reference point: ``k = 0`` picks 0, and ``k = 1`` picks ``pi/2``. These 2 points are
       enough, because ``Pi(r + offset) - Pi(r)`` stays the same when ``r`` moves by ``pi``.
-    - ``m1`` and ``n1`` are the complements of ``m`` and ``n``: ``m1`` from 1e-300 to below 1, and ``n1`` from 1e-30 to
+    - ``m1`` and ``n1`` are the complements of ``m`` and ``n``: ``m1`` from 1e-30 to below 1, and ``n1`` from 1e-30 to
       1e300. The formula takes them, not ``m`` and ``n``, because a float64 below 1 cannot come closer to 1 than about
       1e-16.
     - ``d`` is the root's offset from its reference point, at ``c = 0``: ``r = k*pi/2 + d``.
@@ -120,11 +121,8 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes, which differ in where the root lies and in the number of steps in the interval.
 
-        - On a step: ``k = 1`` and ``d = 0``, with ``m1`` from 1 down to 10^-300 and ``n1`` from 1 down to 10^-30.
-
-          The step gets steeper, and the test problems harder, as either of them falls. The float next to ``pi/2`` lies
-          about 6e-17 left of the middle of the step, so for ``m1`` below about 1e-33, most of the step's rise lies
-          right of the root.
+        - On a step: ``k = 1`` and ``d = 0``, with ``m1`` and ``n1`` from 1 down to 10^-30. The step gets
+          steeper, and the test problems harder, as either of them falls.
         - Halfway between 2 steps: ``k = 0`` and ``d = 0``, with the same values of ``m1`` and ``n1``.
         - Next to a step: ``k = 1``, with ``d`` from 2^-30 to 1.
         - On a step at 0: ``k = 0`` and ``d = 0``, with ``n1`` from 10^5 to 10^300.
@@ -138,7 +136,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("k", 1.0, 1.0, 1.0),
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -150,7 +148,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("k", 0.0, 0.0, 1.0),
-                    ParamAxis("m1", -300.0, 0.0, 10.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -165,7 +163,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("k", 1.0, 1.0, 1.0),
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("d", -30.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -180,7 +178,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("k", 0.0, 0.0, 1.0),
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n1", 5.0, 300.0, 5.0, ParamNotation.POW10),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
@@ -196,13 +194,13 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("k", 1.0, 1.0, 1.0),
-                    ParamAxis("m1", -300.0, 0.0, 5.0, ParamNotation.POW10),
+                    ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n1", -12.0, 12.0, 1.0, ParamNotation.POW10),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -3.0, 3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 4.0, 30.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=80,
+                n_tuples=70,
                 summary=(
                     "The interval holds from a few to extremely many steps. The root lies on a step, or halfway "
                     "between 2 steps. With even more steps, the function is too close to a straight line for a "
@@ -218,9 +216,9 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         conditions = IncompleteEllipticIntegralOfTheThirdKindParamConditions
         if k not in (0.0, 1.0):
             return ParamTupleValidity.new_invalid(conditions.K_IS_0_OR_1)
-        elif not _LOWEST_M1 <= m1 < 1.0:
+        elif not _LOWEST_M1_AND_N1 <= m1 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
-        elif not _LOWEST_N1 <= n1 <= _HIGHEST_N1:
+        elif not _LOWEST_M1_AND_N1 <= n1 <= _HIGHEST_N1:
             return ParamTupleValidity.new_invalid(conditions.N1_IS_IN_RANGE)
 
         r = 0.5 * math.pi * k + d
@@ -276,7 +274,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"k": 0.5, "m1": 0.25, "n1": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
-        FormulaTestCase.invalid(params={"k": 1.0, "m1": 1e-301, "n1": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"k": 1.0, "m1": 1e-31, "n1": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"k": 1.0, "m1": 1.0, "n1": 0.5, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"k": 1.0, "m1": 0.25, "n1": 1e-31, "d": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"k": 1.0, "m1": 0.25, "n1": 1e301, "d": 0.0, "d1": 1.0, "d2": 1.0}),
@@ -357,9 +355,6 @@ class IncompleteEllipticIntegralOfTheThirdKindPresentation(
         r"For $\param{m1}$ or $\param{n1}$ close to 0, $\fn{\Pi}$ has a step at each odd multiple of $\frac{\pi}{2}$, "
         r"where its slope is $\frac{1}{\param{n1} \sqrt{\param{m1}}}$. For $\param{n1}$ far above 1, it has a step at "
         r"each multiple of $\pi$, where its slope is 1.",
-        r"A float can't hold $\frac{\pi}{2}$ exactly, so for $\param{k} = 1$ and $\param{d} = 0$, the root lies about "
-        r"$6 \cdot 10^{-17}$ left of the middle of the step. For $\param{m1}$ below about $10^{-33}$, "
-        "the step is narrower than that distance, so most of its rise lies right of the root.",
         root_moves_by_c_note(r"\tmp{r}"),
         offset_from_root_note(r"\tmp{r}"),
         r"The formula computes $f$ as the integral from $\tmp{r}$ to $\tmp{r} + \Delta$. The integrand is positive, so "
