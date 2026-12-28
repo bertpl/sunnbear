@@ -1,21 +1,21 @@
 """`SearchTimeEstimator` estimates a search's time from the `SearchTimeConstants` of its suite size, inverts that
 model into iterations per worker, and raises for a suite size without constants. `SearchTimeConstants` rejects
-values that do not cover every pool size."""
-
-import math
+iteration times that do not cover every pool size."""
 
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.selection import SearchTimeConstants, SearchTimeEstimator
+from sunnbear._core.benchmark.suites.pipeline.selection import IterationTime, SearchTimeConstants, SearchTimeEstimator
 
 _SEARCH_TIME_ESTIMATOR = SearchTimeEstimator(
     constants_by_suite_size={
         128: SearchTimeConstants(
-            setup_sec=0.5, sec_per_worker_iteration_per_candidate_by_max_n_candidates={300: 1e-6, math.inf: 3e-6}
+            setup_sec=0.5,
+            iteration_times=(
+                IterationTime(max_n_candidates=300, sec_per_candidate=1e-6),
+                IterationTime(sec_per_candidate=3e-6),
+            ),
         ),
-        64: SearchTimeConstants(
-            setup_sec=0.25, sec_per_worker_iteration_per_candidate_by_max_n_candidates={math.inf: 1e-6}
-        ),
+        64: SearchTimeConstants(setup_sec=0.25, iteration_times=(IterationTime(sec_per_candidate=1e-6),)),
     }
 )
 
@@ -41,22 +41,27 @@ def test_a_search_s_estimated_time_is_its_setup_time_plus_the_time_of_its_iterat
 
 
 @pytest.mark.parametrize(
-    "sec_per_worker_iteration_per_candidate_by_max_n_candidates",
+    "iteration_times",
     [
-        pytest.param({}, id="no_value"),
-        pytest.param({300: 1e-6}, id="no_value_for_the_largest_pools"),
-        pytest.param({math.inf: 3e-6, 300: 1e-6}, id="not_ascending"),
+        pytest.param((), id="no_value"),
+        pytest.param(
+            (IterationTime(max_n_candidates=300, sec_per_candidate=1e-6),), id="no_value_for_the_largest_pools"
+        ),
+        pytest.param(
+            (IterationTime(sec_per_candidate=3e-6), IterationTime(max_n_candidates=300, sec_per_candidate=1e-6)),
+            id="not_ascending",
+        ),
     ],
 )
-def test_times_per_candidate_that_do_not_cover_every_pool_size_in_ascending_order_raise(
-    sec_per_worker_iteration_per_candidate_by_max_n_candidates,
+def test_iteration_times_that_do_not_cover_every_pool_size_in_ascending_order_raise(
+    iteration_times,
 ):
-    """`SearchTimeConstants` rejects times per candidate whose largest pool sizes do not ascend to infinity."""
+    """`SearchTimeConstants` rejects iteration times whose largest pool sizes do not ascend to infinity."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="must ascend to infinity"):
         SearchTimeConstants(
             setup_sec=0.5,
-            sec_per_worker_iteration_per_candidate_by_max_n_candidates=sec_per_worker_iteration_per_candidate_by_max_n_candidates,
+            iteration_times=iteration_times,
         )
 
 

@@ -17,7 +17,7 @@ class SearchTimeEstimator:
     """A `SearchTimeEstimator` converts between the iterations per worker and the time of a selector class's searches.
 
     The time of a search among N candidates at I iterations per worker is modeled as
-    ``setup_sec + I * N * sec_per_worker_iteration_per_candidate``. The `SearchTimeConstants` of the size of the suite
+    ``setup_sec + I * N * sec_per_candidate``. The `SearchTimeConstants` of the size of the suite
     that the search selects give both constants; the 2nd one depends on the range of pool sizes that N lies in.
 
     Every method raises `ValueError` for a suite size without constants.
@@ -114,7 +114,7 @@ class SearchTimeEstimator:
 # ==================================================================================================
 @dataclass(frozen=True)
 class SearchTimeConstants:
-    """`SearchTimeConstants` are the setup time and the rates of 1 search, fitted to measured times.
+    """`SearchTimeConstants` are the setup time and the iteration times of 1 search, fitted to measured times.
 
     The time of 1 iteration of each worker is modeled as proportional to the number of candidates, at a time per
     candidate that depends on how max-div gets the distances between them.
@@ -134,28 +134,44 @@ class SearchTimeConstants:
             starting its worker processes and building the distances of the search's pool. For the search of the
             largest suite, it also grows with the number of candidates; the constant ignores that, because the setup
             is a small part of that search's time.
-        sec_per_worker_iteration_per_candidate_by_max_n_candidates: The wall-clock seconds per candidate of 1 iteration
-            of each worker, keyed by the largest pool that the value holds for, in ascending order; the last key is
-            infinity. The workers run in parallel, so the search's time grows with the iterations per worker, not with
-            their total over all workers.
+        iteration_times: The time per iteration in each range of pool sizes, 1 `IterationTime` per range, by ascending
+            `max_n_candidates`; the last one holds for every larger pool.
     """
 
     setup_sec: float
-    sec_per_worker_iteration_per_candidate_by_max_n_candidates: Mapping[float, float]
+    iteration_times: tuple["IterationTime", ...]
 
     def __post_init__(self) -> None:
-        """Check that the times per candidate cover every pool size.
+        """Check that the ranges of `iteration_times` ascend and cover every pool size.
 
         Raises:
-            ValueError: If the keys of `sec_per_worker_iteration_per_candidate_by_max_n_candidates` do not ascend to
-                infinity.
+            ValueError: If the values of `max_n_candidates` do not ascend to infinity.
         """
-        bounds = list(self.sec_per_worker_iteration_per_candidate_by_max_n_candidates)
+        bounds = [iteration_time.max_n_candidates for iteration_time in self.iteration_times]
         if bounds != sorted(bounds) or not bounds or bounds[-1] != math.inf:
-            raise ValueError(f"The largest pool sizes of a search's constants must ascend to infinity, got {bounds}.")
+            raise ValueError(f"The values of `max_n_candidates` must ascend to infinity, got {bounds}.")
 
     def compute_sec_per_worker_iteration(self, n_candidates: int) -> float:
         """Return the seconds of 1 iteration of each worker in a search among `n_candidates` candidates."""
-        sec_per_candidate_by_max_n_candidates = self.sec_per_worker_iteration_per_candidate_by_max_n_candidates
-        max_n_candidates = next(bound for bound in sec_per_candidate_by_max_n_candidates if n_candidates <= bound)
-        return n_candidates * sec_per_candidate_by_max_n_candidates[max_n_candidates]
+        iteration_time = next(
+            iteration_time for iteration_time in self.iteration_times if n_candidates <= iteration_time.max_n_candidates
+        )
+        return n_candidates * iteration_time.sec_per_candidate
+
+
+# ==================================================================================================
+#  IterationTime
+# ==================================================================================================
+@dataclass(frozen=True, kw_only=True)
+class IterationTime:
+    """An `IterationTime` is the time of 1 iteration of each worker, for the pools of a range of sizes.
+
+    Attributes:
+        sec_per_candidate: The wall-clock seconds of 1 iteration of each worker, divided by the number of candidates.
+            The workers run in parallel, so a search's time grows with the iterations per worker, not with their total
+            over all workers.
+        max_n_candidates: The largest pool that `sec_per_candidate` holds for; by default, there is no largest pool.
+    """
+
+    sec_per_candidate: float
+    max_n_candidates: float = math.inf

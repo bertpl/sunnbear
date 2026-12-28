@@ -10,7 +10,6 @@ The geometric mean weighs every selected candidate's separation equally. A stati
 separations more would let the bins whose candidates lie closest together decide the selection.
 """
 
-import math
 from collections.abc import Sequence
 from types import MappingProxyType
 
@@ -20,7 +19,7 @@ from max_div.metrics import DiversityMetric
 from sunnbear._core.benchmark.suites.benchmark_suite import SB_A_SERIES
 
 from .candidate_pool import CandidatePool
-from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
+from .search_time_estimator import IterationTime, SearchTimeConstants, SearchTimeEstimator
 from .sunnbear_suite_selector import SunnbearSuiteSelector
 
 
@@ -41,25 +40,26 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
                 # the matrix takes at most half of the machine's 64 GiB: up to about N = 93,000.
                 1024: SearchTimeConstants(
                     setup_sec=37.0,
-                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType(
-                        {93_000: 1.6e-7, math.inf: 4.6e-7}
+                    iteration_times=(
+                        IterationTime(max_n_candidates=93_000, sec_per_candidate=1.6e-7),
+                        IterationTime(sec_per_candidate=4.6e-7),
                     ),
                 ),
                 512: SearchTimeConstants(
                     setup_sec=3.8,
-                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 5.8e-7}),
+                    iteration_times=(IterationTime(sec_per_candidate=5.8e-7),),
                 ),
                 256: SearchTimeConstants(
                     setup_sec=3.6,
-                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 9.6e-7}),
+                    iteration_times=(IterationTime(sec_per_candidate=9.6e-7),),
                 ),
                 128: SearchTimeConstants(
                     setup_sec=3.5,
-                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 1.7e-6}),
+                    iteration_times=(IterationTime(sec_per_candidate=1.7e-6),),
                 ),
                 64: SearchTimeConstants(
                     setup_sec=3.6,
-                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 3.0e-6}),
+                    iteration_times=(IterationTime(sec_per_candidate=3.0e-6),),
                 ),
             }
         )
