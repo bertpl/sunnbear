@@ -4,12 +4,11 @@ import math
 
 import numba
 
-from sunnbear._core.utils.double_double import DoubleDouble, dd_add_float, dd_mul
+from sunnbear._core.utils.double_double import DoubleDouble, cosine_and_sine_of_double_double, dd_add_float, dd_mul
 from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import (
     EULER_MACLAURIN_BERNOULLI_TERM_FACTORS,
 )
 
-from .cosine_and_sine import cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
 from .riemann_siegel_theta import LOWEST_T_OF_THETA_SERIES, riemann_siegel_theta_and_remainder
 
@@ -27,7 +26,7 @@ def hardy_z_by_euler_maclaurin(t: DoubleDouble) -> float:
         return -abs(zeta)
     else:
         theta, _ = riemann_siegel_theta_and_remainder(t)
-        cosine, sine = cosine_and_sine(theta)
+        cosine, sine = cosine_and_sine_of_double_double(theta)
         return cosine * zeta.real - sine * zeta.imag
 
 
@@ -70,6 +69,6 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
 @numba.njit
 def _reciprocal_power_on_critical_line(n: int, t: DoubleDouble) -> complex:
     """Return ``n^-(1/2 + i*t) = (cos(t*ln(n)) - i*sin(t*ln(n)))/sqrt(n)``."""
-    cosine, sine = cosine_and_sine(dd_mul(t, dd_log_of_integer(n)))
+    cosine, sine = cosine_and_sine_of_double_double(dd_mul(t, dd_log_of_integer(n)))
     sqrt_n = math.sqrt(float(n))
     return complex(cosine / sqrt_n, -sine / sqrt_n)

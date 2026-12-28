@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    distance_from_one_and_offset_from_root,
     shifts_or_stretches_x_note,
 )
 from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
@@ -23,7 +24,6 @@ from .helpers import (
     COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
     E_AT_ONE_HALF,
     POSITION_IN_DOMAIN_UP_TO_1_LATEX,
-    complementary_parameter_and_offset,
 )
 
 
@@ -71,8 +71,10 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
         """Evaluate ``E(u) - E(1 - d)`` from ``1 - u`` and its offset from ``d``."""
-        m1, offset = complementary_parameter_and_offset(x, c, d)
-        return complete_elliptic_integral_second_kind_difference(m1, offset, d)
+        # The root 1 - d lies left of 1, so its signed distance from 1 is -d. The difference function takes 1 - u and
+        # its offset from d, which are the negatives of the 2 results.
+        u_minus_1, offset = distance_from_one_and_offset_from_root(x, c, -d)
+        return complete_elliptic_integral_second_kind_difference(-u_minus_1, -offset, d)
 
     def interval_bounds(self, d: float, a: float) -> tuple[float, float]:
         """Return the interval ``[a, 1]``."""

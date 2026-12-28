@@ -19,7 +19,7 @@ https://dlmf.nist.gov/4.14), and the double-double arithmetic of `sunnbear._core
 import numba
 
 from sunnbear._core.utils.double_double import (
-    DD_PI,
+    DD_TWO_PI,
     DoubleDouble,
     dd_div,
     dd_div_float,
@@ -31,7 +31,6 @@ from sunnbear._core.utils.double_double import (
 
 from .nearest_multiple import nearest_multiple_index_and_offset
 
-_DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
 # The Dirichlet kernel differs from 1 by about ``(n*offset)^2/24`` at a small offset from a peak. For offsets below this
 # constant, products of the double-double arithmetic can underflow, so the function takes the kernel as 1. The error of
 # that value is far below the precision of a double-double.
@@ -77,10 +76,10 @@ def _dd_dirichlet_kernel(x: float, n: float) -> DoubleDouble:
 
     For an even ``n``, the result has the wrong sign next to every 2nd multiple of ``2*pi``.
     """
-    _, offset_from_peak = nearest_multiple_index_and_offset(x, _DD_TWO_PI)
+    _, offset_from_peak = nearest_multiple_index_and_offset(x, DD_TWO_PI)
     if abs(offset_from_peak.hi) < _LOWEST_ABS_OFFSET_OF_QUOTIENT_FORM:
         return DoubleDouble(1.0, 0.0)
     else:
-        offset_in_periods = dd_div(offset_from_peak, _DD_TWO_PI)
+        offset_in_periods = dd_div(offset_from_peak, DD_TWO_PI)
         ratio_of_sines = dd_div(dd_sin_pi(dd_mul_float(offset_in_periods, n)), dd_sin_pi(offset_in_periods))
         return dd_div_float(ratio_of_sines, n)

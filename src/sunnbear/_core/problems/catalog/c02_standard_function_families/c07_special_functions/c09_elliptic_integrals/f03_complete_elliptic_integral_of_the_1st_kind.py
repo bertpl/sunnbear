@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    distance_from_one_and_offset_from_root,
     shifts_or_stretches_x_note,
 )
 from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
@@ -22,7 +23,6 @@ from sunnbear._core.utils.math_functions import complete_elliptic_integral_first
 from .helpers import (
     COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
     POSITION_IN_DOMAIN_UP_TO_1_LATEX,
-    complementary_parameter_and_offset,
 )
 
 # For a root closer to the singularity at 1 than this, the range of c is too narrow for a valid test problem.
@@ -86,8 +86,10 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d2: float, a: float) -> float:
         """Evaluate ``K(u) - K(1 - d)`` from ``1 - u`` and its offset from ``d``."""
-        m1, offset = complementary_parameter_and_offset(x, c, d)
-        return complete_elliptic_integral_first_kind_difference(m1, offset, d)
+        # The root 1 - d lies left of 1, so its signed distance from 1 is -d. The difference function takes 1 - u and
+        # its offset from d, which are the negatives of the 2 results.
+        u_minus_1, offset = distance_from_one_and_offset_from_root(x, c, -d)
+        return complete_elliptic_integral_first_kind_difference(-u_minus_1, -offset, d)
 
     def interval_bounds(self, d: float, d2: float, a: float) -> tuple[float, float]:
         """Return the interval ``[a, 1 - d2]``."""

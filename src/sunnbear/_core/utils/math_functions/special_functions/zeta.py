@@ -1,4 +1,4 @@
-"""This module holds the Riemann zeta function on the real line, and the difference of 2 of its values.
+"""This module holds the Riemann zeta function on the real line, for a float64 and for a double-double.
 
 `riemann_zeta` is within 8 ulps on the real line, also next to its pole at 1 and next to its trivial zeros at -2, -4,
 -6, ... It computes ``zeta(x)`` in 1 of these ways, depending on the range of ``x``:
@@ -13,14 +13,8 @@
 - **above 10:** ``1 + (zeta(x) - 1)``, with ``zeta(x) - 1`` from the Cephes Math Library's rational approximation up
   to 50, and from the sum of the terms ``n^-x`` above 50.
 
-`riemann_zeta_difference` computes ``zeta(r + offset) - zeta(r)`` without cancellation next to ``offset = 0``:
-
-- **above -2,** it calls `hurwitz_zeta_difference` with ``q = 1``, where the Hurwitz zeta function is the Riemann zeta
-  function; that function subtracts the 2 values term by term in their Euler-Maclaurin sum, so the difference keeps its
-  relative accuracy, also on the near-flat approach of ``zeta`` to 1 for a large ``x``;
-- **from -2 down,** where the terms of the sum would cancel, `riemann_zeta_difference` subtracts the 2 values of
-  `riemann_zeta`, with ``sin(pi*(r + offset)/2)`` computed from ``r + offset`` held without rounding as a double-double;
-  at a trivial zero ``r``, ``zeta(r)`` is 0, so the difference keeps the relative accuracy of `riemann_zeta`.
+`riemann_zeta_of_double_double` computes ``zeta(x)`` for a double-double ``x``, such as the exact sum of 2 floats,
+within 8 ulps except next to the pole at 1.
 
 The module calls `gamma_function`, not numba's `math.gamma`, whose accuracy differs between platforms. It still calls
 other functions of the platform's math library, such as `math.exp` and `math.pow`, whose errors differ between
@@ -45,7 +39,6 @@ from sunnbear._core.utils.double_double import DoubleDouble, dd_sin_pi, two_sum
 
 from .gamma import approximate_digamma, gamma_function
 from .gamma.bernoulli_numbers import EULER_MACLAURIN_BERNOULLI_TERM_FACTORS
-from .hurwitz_zeta import hurwitz_zeta_difference
 from .polynomials import evaluate_monic_polynomial, evaluate_polynomial, evaluate_polynomial_in_ascending_powers
 
 _UNIT_ROUNDOFF = 2.0**-53
@@ -56,9 +49,6 @@ _HALF_LN_TWO_PI = 0.5 * _LN_TWO_PI
 _TWO_PI_RELATIVE_ERROR = -3.8981718325193755e-17
 _SQRT_PI = 1.772453850905516
 
-# Below this value, the terms of the Euler-Maclaurin sum would cancel, so `riemann_zeta_difference` uses that sum only
-# above it.
-_EULER_MACLAURIN_MIN_S = -2.0
 # `_zeta_minus_one_by_euler_maclaurin` adds the terms n^-s for n from 2 to `_EULER_MACLAURIN_N - 1`, and expands the
 # rest of the sum at w = `_EULER_MACLAURIN_N`: w^(1 - s)/(s - 1) + w^-s/2 + sum over j of
 # B_2j/(2j)!*(s)_(2j - 1)*w^(-s - 2j + 1), with (s)_m = s*(s + 1)*...*(s + m - 1).
@@ -176,27 +166,6 @@ def riemann_zeta_of_double_double(x: DoubleDouble) -> float:
         return 1.0 + _zeta_minus_one_by_euler_maclaurin(x.hi)
     else:
         return 1.0 + _zeta_minus_one_by_cephes_approximation_and_sums(x.hi)
-
-
-@numba.njit
-def riemann_zeta_difference(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset) - zeta(r)`` with full precision, also next to ``offset = 0``.
-
-    Where ``r`` and ``r + offset`` lie above -2, the difference keeps its relative accuracy:
-
-    - about 1e-15 for ``r`` from 0 on, also where ``zeta(r + offset)`` and ``zeta(r)`` are close to 1;
-    - worsening to about 1e-11 next to -2, where the terms of the Euler-Maclaurin sum cancel.
-
-    Elsewhere, it is the difference of 2 values of ``zeta`` that each keep their relative accuracy; at a trivial zero
-    ``r``, where ``zeta(r)`` is 0, the difference keeps its relative accuracy too.
-
-    The result is infinite where ``r`` or ``r + offset`` is the pole 1, and NaN where ``r`` or ``offset`` is NaN.
-    """
-    if r > _EULER_MACLAURIN_MIN_S and r + offset > _EULER_MACLAURIN_MIN_S:
-        r_minus_one = r - 1.0
-        return hurwitz_zeta_difference(r_minus_one + offset, offset, r_minus_one, q=1.0)
-    else:
-        return riemann_zeta_of_double_double(two_sum(r, offset)) - riemann_zeta(r)
 
 
 # ==================================================================================================

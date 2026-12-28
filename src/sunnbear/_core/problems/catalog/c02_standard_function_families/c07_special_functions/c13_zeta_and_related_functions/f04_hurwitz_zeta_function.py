@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    distance_from_one_and_offset_from_root,
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
@@ -24,11 +25,7 @@ from sunnbear._core.utils.math_functions import (
     hurwitz_zeta_difference,
 )
 
-from .distance_from_pole_and_offset_from_root import (
-    LOWEST_DISTANCE_OF_BOUND_FROM_POLE,
-    LOWEST_DISTANCE_OF_ROOT_FROM_POLE,
-    distance_from_pole_and_offset_from_root,
-)
+from .helpers import LOWEST_DISTANCE_OF_BOUND_FROM_POLE, LOWEST_DISTANCE_OF_ROOT_FROM_POLE
 
 # A valid ``d1`` lies above this value, so that the interval lies above -2. Further left, `hurwitz_zeta_difference`
 # loses accuracy, because the terms of its sum cancel.
@@ -93,7 +90,7 @@ class HurwitzZetaFunction(Formula):
     - where ``c`` and ``d`` have opposite signs, x is shifted;
     - where they have the same sign, x is stretched about the pole, so that the pole never moves into the interval.
 
-    `distance_from_pole_and_offset_from_root` computes ``u - 1`` and the offset from the root.
+    `distance_from_one_and_offset_from_root` computes ``u - 1`` and the offset from the root.
     `hurwitz_zeta_difference` computes the difference from ``u - 1`` and this offset, with full precision next to the
     root and next to the pole.
 
@@ -110,7 +107,7 @@ class HurwitzZetaFunction(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``zeta(u, q) - zeta(1 + d, q)``."""
-        u_minus_1, offset = distance_from_pole_and_offset_from_root(x, c, d)
+        u_minus_1, offset = distance_from_one_and_offset_from_root(x, c, d)
         return hurwitz_zeta_difference(u_minus_1, offset, d, q)
 
     def interval_bounds(self, q: float, d: float, d1: float, d2: float) -> tuple[float, float]:

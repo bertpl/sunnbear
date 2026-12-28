@@ -6,6 +6,7 @@ import numba
 
 from sunnbear._core.utils.double_double import (
     DD_PI,
+    DD_TWO_PI,
     DoubleDouble,
     dd_add_float,
     dd_div,
@@ -15,8 +16,6 @@ from sunnbear._core.utils.double_double import (
     dd_sub_float,
 )
 from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
-
-from .cosine_and_sine import DD_TWO_PI
 
 # From this t on, the terms in `_SERIES_COEFFICIENTS` leave an error below 1e-19 in theta.
 LOWEST_T_OF_THETA_SERIES = 14.0
