@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Renumber 12 formulas of the standard function families (cat. 2), which changes the ids of their test problems
 - Rewrite the LaTeX expressions of 85 formulas, mostly as a known function minus its value at the root
 - Extend the recipes of 12 formulas of the standard function families (cat. 2) to wider intervals and roots in more extreme places, which replaces many of their test problems
-- Extend the recipes of 36 probability distributions (cat. 2) to wider intervals, which replaces many of their test problems
+- Extend the recipes of the densities and CDFs of 18 probability distributions (cat. 2) to wider intervals, which replaces many of their test problems
 - Replace `Formula.is_param_tuple_valid` with `Formula.check_param_tuple_validity`, which also gives the violated condition
 - Move `param_conditions` from `FormulaPresentation` to `Formula`, as a tuple of `ParamConditionsEnum` classes
 - Rename `FormulaInspection.param_conditions` to `param_condition_notes`
