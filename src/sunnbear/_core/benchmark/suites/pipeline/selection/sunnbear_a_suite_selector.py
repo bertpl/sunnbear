@@ -37,15 +37,30 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # max-div stores the distances of a pool in a full matrix of 4 bytes per pair while that takes at most
-                # half of the machine's 64 GiB: up to about 93,000 candidates.
+                # max-div stores the distances of a pool of N candidates in a matrix of N * N values of 4 bytes, while
+                # the matrix takes at most half of the machine's 64 GiB: up to about N = 93,000.
                 1024: SearchTimeConstants(
-                    setup_sec=75.0, rate_by_max_n_candidates=MappingProxyType({93_000: 1.6e-7, math.inf: 4.6e-7})
+                    setup_sec=37.0,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType(
+                        {93_000: 1.6e-7, math.inf: 4.6e-7}
+                    ),
                 ),
-                512: SearchTimeConstants(setup_sec=3.8, rate_by_max_n_candidates=MappingProxyType({math.inf: 5.8e-7})),
-                256: SearchTimeConstants(setup_sec=3.6, rate_by_max_n_candidates=MappingProxyType({math.inf: 9.6e-7})),
-                128: SearchTimeConstants(setup_sec=3.5, rate_by_max_n_candidates=MappingProxyType({math.inf: 1.7e-6})),
-                64: SearchTimeConstants(setup_sec=3.6, rate_by_max_n_candidates=MappingProxyType({math.inf: 3.0e-6})),
+                512: SearchTimeConstants(
+                    setup_sec=3.8,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 5.8e-7}),
+                ),
+                256: SearchTimeConstants(
+                    setup_sec=3.6,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 9.6e-7}),
+                ),
+                128: SearchTimeConstants(
+                    setup_sec=3.5,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 1.7e-6}),
+                ),
+                64: SearchTimeConstants(
+                    setup_sec=3.6,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 3.0e-6}),
+                ),
             }
         )
     )

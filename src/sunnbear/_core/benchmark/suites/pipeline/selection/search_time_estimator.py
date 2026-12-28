@@ -16,9 +16,11 @@ ITERATIONS_SIGNIFICANT_DIGITS = 3
 class SearchTimeEstimator:
     """A `SearchTimeEstimator` converts between the iterations per worker and the time of a selector class's searches.
 
-    The time of a search among N candidates at I iterations per worker is modeled as ``setup_sec + I * N * rate``. The
-    `SearchTimeConstants` of the size of the suite that the search selects give `setup_sec` and the rate, which depends
-    on the range of pool sizes that N lies in. Every method raises `ValueError` for a suite size without constants.
+    The time of a search among N candidates at I iterations per worker is modeled as
+    ``setup_sec + I * N * sec_per_worker_iteration_per_candidate``. The `SearchTimeConstants` of the size of the suite
+    that the search selects give both constants; the 2nd one depends on the range of pool sizes that N lies in.
+
+    Every method raises `ValueError` for a suite size without constants.
 
     The constants hold only:
 
@@ -114,43 +116,46 @@ class SearchTimeEstimator:
 class SearchTimeConstants:
     """`SearchTimeConstants` are the setup time and the rates of 1 search, fitted to measured times.
 
-    The time of 1 iteration of each worker is proportional to the number of candidates, at a rate that depends on how
-    max-div reads the distances between them. It stores the distances of an objective in full matrices while these fit
-    in half of the machine's memory, and computes the others on demand, which takes longer. So the rate rises at the
-    pool size above which 1 more matrix does not fit.
+    The time of 1 iteration of each worker is modeled as proportional to the number of candidates, at a time per
+    candidate that depends on how max-div gets the distances between them.
 
-    Every search but that of the largest suite selects among the members of the next larger suite, so its pool has a
-    fixed size. Such a search has 1 rate, measured at that size.
+    max-div stores each distance that the objective reads in a matrix, while all matrices together fit in half of the
+    machine's memory. It computes the other distances on demand, which takes longer. So the time per candidate is
+    constant within a range of pool sizes, and rises where 1 matrix fewer fits.
 
-    The bounds of these ranges are constants of the maintainer's machine, not read from the machine that runs the
-    search, so that the iterations of a search, and with them its suite, do not depend on the machine.
+    The bounds of the ranges are constants of the maintainer's machine, not read from the machine that runs the search,
+    so that the iterations of a search, and with them its suite, do not depend on the machine.
+
+    The search of a smaller suite selects among the members of the next larger suite, so its pool has a fixed size, and
+    1 value measured at that size is enough.
 
     Attributes:
         setup_sec: The part of the search's time that does not grow with its iterations, in seconds: mostly max-div
-            starting its worker processes and building the distances of the search's pool. It is the intercept of the
-            fit, not a measured time, because no search runs 0 iterations.
-        rate_by_max_n_candidates: The wall-clock seconds of 1 iteration of each worker per candidate, keyed by the
-            largest pool that the rate holds for, in ascending order; the last key is infinity. The workers run in
-            parallel, so the search's time grows with the iterations per worker, not with their total over all
-            workers.
+            starting its worker processes and building the distances of the search's pool. For the search of the
+            largest suite, it also grows with the number of candidates; the constant ignores that, because the setup
+            is a small part of that search's time.
+        sec_per_worker_iteration_per_candidate_by_max_n_candidates: The wall-clock seconds per candidate of 1 iteration
+            of each worker, keyed by the largest pool that the value holds for, in ascending order; the last key is
+            infinity. The workers run in parallel, so the search's time grows with the iterations per worker, not with
+            their total over all workers.
     """
 
     setup_sec: float
-    rate_by_max_n_candidates: Mapping[float, float]
+    sec_per_worker_iteration_per_candidate_by_max_n_candidates: Mapping[float, float]
 
     def __post_init__(self) -> None:
-        """Check that the rates cover every pool size.
+        """Check that the times per candidate cover every pool size.
 
         Raises:
-            ValueError: If the keys of `rate_by_max_n_candidates` do not ascend to infinity.
+            ValueError: If the keys of `sec_per_worker_iteration_per_candidate_by_max_n_candidates` do not ascend to
+                infinity.
         """
-        bounds = list(self.rate_by_max_n_candidates)
+        bounds = list(self.sec_per_worker_iteration_per_candidate_by_max_n_candidates)
         if bounds != sorted(bounds) or not bounds or bounds[-1] != math.inf:
-            raise ValueError(f"The largest pool sizes of the rates must ascend to infinity, got {bounds}.")
+            raise ValueError(f"The largest pool sizes of a search's constants must ascend to infinity, got {bounds}.")
 
     def compute_sec_per_worker_iteration(self, n_candidates: int) -> float:
         """Return the seconds of 1 iteration of each worker in a search among `n_candidates` candidates."""
-        rate = next(
-            rate for max_n_candidates, rate in self.rate_by_max_n_candidates.items() if n_candidates <= max_n_candidates
-        )
-        return n_candidates * rate
+        sec_per_candidate_by_max_n_candidates = self.sec_per_worker_iteration_per_candidate_by_max_n_candidates
+        max_n_candidates = next(bound for bound in sec_per_candidate_by_max_n_candidates if n_candidates <= bound)
+        return n_candidates * sec_per_candidate_by_max_n_candidates[max_n_candidates]

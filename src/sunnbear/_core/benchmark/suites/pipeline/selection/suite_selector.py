@@ -342,10 +342,10 @@ class SuiteSelector(ABC):
     def estimate_total_search_sec(
         cls, candidate_pool: CandidatePool, *, iterations_per_worker_by_suite_size: Mapping[int, int]
     ) -> float:
-        """Return the estimated seconds of the series' searches among `candidate_pool`, in all.
+        """Return the estimated total seconds of the series' searches for `candidate_pool`.
 
-        `iterations_per_worker_by_suite_size` holds the count of every search of `select_suite_details`, so its largest
-        key is the size of the series' largest suite.
+        `iterations_per_worker_by_suite_size` holds the iterations per worker of every search of
+        `select_suite_details`, so its largest key is the size of the series' largest suite.
         """
         n_candidates_by_suite_size = cls.count_search_candidates_by_suite_size(
             candidate_pool, largest_suite_size=max(iterations_per_worker_by_suite_size)

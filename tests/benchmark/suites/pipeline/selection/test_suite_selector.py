@@ -251,7 +251,11 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     search_time_estimator = SearchTimeEstimator(
-        constants_by_suite_size={16: SearchTimeConstants(setup_sec=0.5, rate_by_max_n_candidates={math.inf: 1e-5})}
+        constants_by_suite_size={
+            16: SearchTimeConstants(
+                setup_sec=0.5, sec_per_worker_iteration_per_candidate_by_max_n_candidates={math.inf: 1e-5}
+            )
+        }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
     pool = _example_pool([5.0] * 28, seed=5)
@@ -303,7 +307,7 @@ def test_the_iterations_per_worker_make_the_series_searches_take_its_hours(selec
     modeled_sec = selector_cls.estimate_total_search_sec(
         pool, iterations_per_worker_by_suite_size=iterations_per_worker_by_suite_size
     )
-    # The searches can take a few units in the last place less than the hours, by rounding errors
+    # Floating-point rounding can put the modeled seconds slightly below the hours, so the lower bound allows 1e-6 s
     assert 3600 * selection_hours - 1e-6 <= modeled_sec <= 1.01 * 3600 * selection_hours
 
 
@@ -320,9 +324,15 @@ def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     # --- arrange ----------------------
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size={
-            256: SearchTimeConstants(setup_sec=1.0, rate_by_max_n_candidates={math.inf: 2.5e-8}),
-            128: SearchTimeConstants(setup_sec=1.0, rate_by_max_n_candidates={math.inf: 4e-7}),
-            64: SearchTimeConstants(setup_sec=1.0, rate_by_max_n_candidates={math.inf: 8e-7}),
+            256: SearchTimeConstants(
+                setup_sec=1.0, sec_per_worker_iteration_per_candidate_by_max_n_candidates={math.inf: 2.5e-8}
+            ),
+            128: SearchTimeConstants(
+                setup_sec=1.0, sec_per_worker_iteration_per_candidate_by_max_n_candidates={math.inf: 4e-7}
+            ),
+            64: SearchTimeConstants(
+                setup_sec=1.0, sec_per_worker_iteration_per_candidate_by_max_n_candidates={math.inf: 8e-7}
+            ),
         }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)

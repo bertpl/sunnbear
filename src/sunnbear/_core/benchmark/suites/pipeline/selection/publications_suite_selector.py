@@ -48,10 +48,24 @@ class PublicationsSuiteSelector(SuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                512: SearchTimeConstants(setup_sec=3.7, rate_by_max_n_candidates=MappingProxyType({math.inf: 6.4e-7})),
-                256: SearchTimeConstants(setup_sec=3.5, rate_by_max_n_candidates=MappingProxyType({math.inf: 1.3e-6})),
-                128: SearchTimeConstants(setup_sec=3.5, rate_by_max_n_candidates=MappingProxyType({math.inf: 2.2e-6})),
-                64: SearchTimeConstants(setup_sec=3.6, rate_by_max_n_candidates=MappingProxyType({math.inf: 3.6e-6})),
+                # The pool for size 512 grows with category 1, but stays far below the size at which max-div's distance
+                # matrices no longer fit in memory, so 1 value holds for it.
+                512: SearchTimeConstants(
+                    setup_sec=3.7,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 6.4e-7}),
+                ),
+                256: SearchTimeConstants(
+                    setup_sec=3.5,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 1.3e-6}),
+                ),
+                128: SearchTimeConstants(
+                    setup_sec=3.5,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 2.2e-6}),
+                ),
+                64: SearchTimeConstants(
+                    setup_sec=3.6,
+                    sec_per_worker_iteration_per_candidate_by_max_n_candidates=MappingProxyType({math.inf: 3.6e-6}),
+                ),
             }
         )
     )
