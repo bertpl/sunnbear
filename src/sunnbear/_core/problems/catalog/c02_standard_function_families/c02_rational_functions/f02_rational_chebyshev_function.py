@@ -16,8 +16,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 
-class RationalChebyshevParamConditions(ParamConditionsEnum):
-    """`RationalChebyshevParamConditions` holds the conditions on the parameters of `RationalChebyshevFunction`."""
+class RationalChebyshevFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `RationalChebyshevFunction`."""
 
     N_IS_ODD_AND_POSITIVE = r"$\param{n}$ is an odd integer of at least 1, so that $f$ is negative at the lower bound"
     B_IS_BEYOND_LAST_ROOT = (
@@ -49,7 +49,7 @@ class RationalChebyshevFunction(Formula):
     name = "Rational Chebyshev function"
     stable_id = "ytjrjp93"
     param_names = ("n", "b")
-    param_conditions = (RationalChebyshevParamConditions,)
+    param_conditions = (RationalChebyshevFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, b: float) -> float:
@@ -107,7 +107,7 @@ class RationalChebyshevFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = RationalChebyshevParamConditions
+        conditions = RationalChebyshevFunctionParamConditions
         if not (n >= 1.0 and n % 2.0 == 1.0):
             return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_POSITIVE)
 

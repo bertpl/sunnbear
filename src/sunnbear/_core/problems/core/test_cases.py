@@ -41,7 +41,10 @@ class FormulaTestCase:
 
     @classmethod
     def invalid(cls, *, params: dict[str, float]) -> "FormulaTestCase":
-        """`check_param_tuple_validity(*params)` must reject `params`."""
+        """`check_param_tuple_validity(*params)` must reject `params`.
+
+        A shipped formula's invalid test cases must together violate each condition in its `param_conditions`.
+        """
         return InvalidTestCase(params)
 
     @classmethod

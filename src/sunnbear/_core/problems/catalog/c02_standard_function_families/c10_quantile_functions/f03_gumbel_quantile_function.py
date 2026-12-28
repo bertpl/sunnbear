@@ -18,8 +18,8 @@ from sunnbear._core.utils.math_functions import gumbel_quantile
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
 
 
-class GumbelQuantileParamConditions(ParamConditionsEnum):
-    """`GumbelQuantileParamConditions` holds the conditions on the parameters of `GumbelQuantileFunction`."""
+class GumbelQuantileFunctionParamConditions(ParamConditionsEnum):
+    """`GumbelQuantileFunctionParamConditions` holds the conditions on the parameters of `GumbelQuantileFunction`."""
 
     LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND = r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$"
     UPPER_BOUND_DOES_NOT_ROUND_TO_1 = r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1"
@@ -53,7 +53,7 @@ class GumbelQuantileFunction(Formula):
     name = "Gumbel quantile function"
     stable_id = "u709bzk4"
     param_names = ("d1", "d2")
-    param_conditions = (GumbelQuantileParamConditions,)
+    param_conditions = (GumbelQuantileFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
@@ -101,7 +101,7 @@ class GumbelQuantileFunction(Formula):
 
     def check_param_tuple_validity(self, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GumbelQuantileParamConditions
+        conditions = GumbelQuantileFunctionParamConditions
         if not (d1 > 0.0 and d1 < 1.0 - d2):
             return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
         elif not d2 >= 2.0**-53:

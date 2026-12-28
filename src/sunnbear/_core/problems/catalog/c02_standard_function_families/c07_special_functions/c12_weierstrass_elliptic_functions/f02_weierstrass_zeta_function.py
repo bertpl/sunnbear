@@ -28,8 +28,8 @@ from .helpers import (
 )
 
 
-class WeierstrassZetaParamConditions(ParamConditionsEnum):
-    """`WeierstrassZetaParamConditions` holds the conditions on the parameters of `WeierstrassZetaFunction`."""
+class WeierstrassZetaFunctionParamConditions(ParamConditionsEnum):
+    """`WeierstrassZetaFunctionParamConditions` holds the conditions on the parameters of `WeierstrassZetaFunction`."""
 
     N1_AND_N2_ARE_INTEGERS_IN_RANGE = (
         r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} \le 2^{36}$, so that "
@@ -37,7 +37,7 @@ class WeierstrassZetaParamConditions(ParamConditionsEnum):
     )
     Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
     DISTANCES_ARE_SHORTER_THAN_PERIOD = r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$"
-    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+    FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$. In a period far from 0, a "
         r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than the "
         r"root's distance to that pole"
@@ -78,7 +78,7 @@ class WeierstrassZetaFunction(Formula):
     name = "Weierstrass zeta function"
     stable_id = "qskvbglv"
     param_names = ("n1", "n2", "q1", "d1", "d2")
-    param_conditions = (WeierstrassZetaParamConditions,)
+    param_conditions = (WeierstrassZetaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, n2: float, q1: float, d1: float, d2: float) -> float:
@@ -147,7 +147,7 @@ class WeierstrassZetaFunction(Formula):
 
     def check_param_tuple_validity(self, n1: float, n2: float, q1: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = WeierstrassZetaParamConditions
+        conditions = WeierstrassZetaFunctionParamConditions
         if not (min(n1, n2) >= 0.0 and n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)):
             return ParamTupleValidity.invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
         elif not 0.0 < q1 < 1.0:
@@ -158,7 +158,7 @@ class WeierstrassZetaFunction(Formula):
         params = (n1, n2, q1, d1, d2)
         a, b = self.interval_bounds(*params)
         if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.valid()
 

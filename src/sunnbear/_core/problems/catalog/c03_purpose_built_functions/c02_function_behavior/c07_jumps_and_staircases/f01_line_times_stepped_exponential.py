@@ -20,7 +20,7 @@ class LineTimesSteppedExponentialParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `LineTimesSteppedExponential`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
-    S_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
 
@@ -100,7 +100,7 @@ class LineTimesSteppedExponential(Formula):
         # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, applied to f's factor ``exp(g)``: its
         # exponent ``g = s*floor(n*x + 1/2)/n`` lies between ``-s`` and ``s`` on the interval.
         if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
             return ParamTupleValidity.valid()
 

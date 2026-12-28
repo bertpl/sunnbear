@@ -19,7 +19,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 class LineTimesExponentialParamConditions(ParamConditionsEnum):
     """`LineTimesExponentialParamConditions` holds the conditions on the parameters of `LineTimesExponential`."""
 
-    S_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
 
@@ -86,7 +86,7 @@ class LineTimesExponential(Formula):
         # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = s*x``, which lies between ``-s`` and ``s`` on the interval.
         if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
             return ParamTupleValidity.valid()
 

@@ -20,7 +20,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 class LineWithNoiseParamConditions(ParamConditionsEnum):
     """`LineWithNoiseParamConditions` holds the conditions on the parameters of `LineWithNoise`."""
 
-    W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 \le \param{w1} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
     W2_IS_NOT_NEGATIVE = r"$\param{w2} \ge 0$"
@@ -104,7 +104,9 @@ class LineWithNoise(Formula):
         # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w1*centered_uniform_noise(x)``, which lies between ``-w1`` and ``w1``.
         if not 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(
+                conditions.W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
+            )
         elif not w2 >= 0.0:
             return ParamTupleValidity.invalid(conditions.W2_IS_NOT_NEGATIVE)
         elif not w1 + w2 > 0.0:

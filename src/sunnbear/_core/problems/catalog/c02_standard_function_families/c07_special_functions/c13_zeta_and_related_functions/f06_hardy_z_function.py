@@ -31,8 +31,8 @@ _LOWEST_A = -5.0
 _HIGHEST_ARGUMENT_OF_Z = 2.0**21
 
 
-class HardyZParamConditions(ParamConditionsEnum):
-    """`HardyZParamConditions` holds the conditions on the parameters of `HardyZFunction`."""
+class HardyZFunctionParamConditions(ParamConditionsEnum):
+    """`HardyZFunctionParamConditions` holds the conditions on the parameters of `HardyZFunction`."""
 
     T0_IS_0_OR_LARGE_WHOLE_NUMBER = (
         r"$\param{t0} = 0$, or $\param{t0}$ is a whole number of at least 60, because with $\param{t0}$ between 0 and "
@@ -83,7 +83,7 @@ class HardyZFunction(Formula):
     name = "Hardy Z function"
     stable_id = "mvutowjq"
     param_names = ("t0", "a", "b", "d")
-    param_conditions = (HardyZParamConditions,)
+    param_conditions = (HardyZFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, t0: float, a: float, b: float, d: float) -> float:
@@ -175,7 +175,7 @@ class HardyZFunction(Formula):
 
     def check_param_tuple_validity(self, t0: float, a: float, b: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = HardyZParamConditions
+        conditions = HardyZFunctionParamConditions
         if not (t0 == 0.0 or (t0 >= _LOWEST_POSITIVE_T0 and t0 % 1.0 == 0.0)):
             return ParamTupleValidity.invalid(conditions.T0_IS_0_OR_LARGE_WHOLE_NUMBER)
         elif not _LOWEST_A <= a < b:

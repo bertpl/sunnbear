@@ -11,9 +11,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -46,8 +46,8 @@ from .helpers import (
 )
 
 
-class FCdfParamConditions(ParamConditionsEnum):
-    """`FCdfParamConditions` holds the conditions on the parameters of `FCDF`."""
+class FCDFParamConditions(ParamConditionsEnum):
+    """`FCDFParamConditions` holds the conditions on the parameters of `FCDF`."""
 
     NU1_AND_NU2_ARE_POSITIVE = r"$\param{nu1} > 0$ and $\param{nu2} > 0$"
 
@@ -64,7 +64,7 @@ class FCDF(Formula):
     name = "F CDF"
     stable_id = "yi34kuqn"
     param_names = ("nu1", "nu2", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (FCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (FCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:
@@ -125,14 +125,15 @@ class FCDF(Formula):
 
     def check_param_tuple_validity(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = FCdfParamConditions
+        conditions = FCDFParamConditions
         if not (nu1 > 0.0 and nu2 > 0.0):
             return ParamTupleValidity.invalid(conditions.NU1_AND_NU2_ARE_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (nu1, nu2, r, d1, d2),
                 interval=self.interval_bounds(nu1, nu2, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=f_distribution_log_normalized_density(r, nu1, nu2),
                 support=(0.0, math.inf),
             )
@@ -151,7 +152,7 @@ class FCDF(Formula):
         # the density at the root below 2^-1000
         FormulaTestCase.invalid(params={"nu1": 1000.0, "nu2": 1000.0, "r": 100.0, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 6.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 6.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"nu1": 2.0, "nu2": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)

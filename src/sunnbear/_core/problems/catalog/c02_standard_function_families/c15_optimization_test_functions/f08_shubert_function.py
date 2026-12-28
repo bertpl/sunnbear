@@ -26,15 +26,15 @@ _X_OF_LOWEST_MINIMUM = -1.425128428319761
 _DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
 
 
-class ShubertParamConditions(ParamConditionsEnum):
-    """`ShubertParamConditions` holds the conditions on the parameters of `ShubertFunction`."""
+class ShubertFunctionParamConditions(ParamConditionsEnum):
+    """`ShubertFunctionParamConditions` holds the conditions on the parameters of `ShubertFunction`."""
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
     D_IS_POSITIVE = r"$\param{d} > 0$"
     D2_IS_SHORTER_THAN_PERIOD = (
         r"$0 < \param{d2} < 2 \pi$, so that the interval reaches less than 1 period beyond the last whole one"
     )
-    F_IS_POSITIVE_AT_UPPER_BOUND = (
+    FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = (
         r"$f$ is positive at the upper bound, for $\c = 0$, so that $f$ changes sign on the interval"
     )
 
@@ -70,7 +70,7 @@ class ShubertFunction(Formula):
     name = "Shubert function"
     stable_id = "zwdrnitt"
     param_names = ("n", "d", "d2")
-    param_conditions = (ShubertParamConditions,)
+    param_conditions = (ShubertFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, d2: float) -> float:
@@ -164,7 +164,7 @@ class ShubertFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ShubertParamConditions
+        conditions = ShubertFunctionParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not d > 0.0:
@@ -172,7 +172,7 @@ class ShubertFunction(Formula):
         elif not 0.0 < d2 < 2.0 * math.pi:
             return ParamTupleValidity.invalid(conditions.D2_IS_SHORTER_THAN_PERIOD)
         elif not self._has_opposite_signs_at_bounds(n, d, d2):
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         else:
             return ParamTupleValidity.valid()
 

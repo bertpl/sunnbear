@@ -28,8 +28,8 @@ _HIGHEST_M = 64
 _ZETA_3 = 1.2020569031595942
 
 
-class PolygammaParamConditions(ParamConditionsEnum):
-    """`PolygammaParamConditions` holds the conditions on the parameters of `PolygammaFunction`."""
+class PolygammaFunctionParamConditions(ParamConditionsEnum):
+    """`PolygammaFunctionParamConditions` holds the conditions on the parameters of `PolygammaFunction`."""
 
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 1 to 7: up to this order, $f$ is finite even at the float closest to a pole"
@@ -94,7 +94,7 @@ class PolygammaFunction(Formula):
     name = "Polygamma function"
     stable_id = "wgh3xna3"
     param_names = ("n", "m", "r", "d", "b")
-    param_conditions = (PolygammaParamConditions,)
+    param_conditions = (PolygammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, r: float, d: float, b: float) -> float:
@@ -218,7 +218,7 @@ class PolygammaFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, m: float, r: float, d: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = PolygammaParamConditions
+        conditions = PolygammaFunctionParamConditions
         if not (1.0 <= n <= HIGHEST_POLYGAMMA_ORDER and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 <= m <= _HIGHEST_M and m == math.floor(m)):

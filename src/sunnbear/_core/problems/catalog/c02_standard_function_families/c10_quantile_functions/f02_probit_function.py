@@ -17,8 +17,8 @@ from sunnbear._core.utils.math_functions import normal_quantile
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
 
 
-class ProbitParamConditions(ParamConditionsEnum):
-    """`ProbitParamConditions` holds the conditions on the parameters of `ProbitFunction`."""
+class ProbitFunctionParamConditions(ParamConditionsEnum):
+    """`ProbitFunctionParamConditions` holds the conditions on the parameters of `ProbitFunction`."""
 
     LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND = r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$"
     UPPER_BOUND_DOES_NOT_ROUND_TO_1 = r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1"
@@ -50,7 +50,7 @@ class ProbitFunction(Formula):
     name = "Probit function"
     stable_id = "cx4j00m1"
     param_names = ("d1", "d2")
-    param_conditions = (ProbitParamConditions,)
+    param_conditions = (ProbitFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
@@ -106,7 +106,7 @@ class ProbitFunction(Formula):
 
     def check_param_tuple_validity(self, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ProbitParamConditions
+        conditions = ProbitFunctionParamConditions
         if not (d1 > 0.0 and d1 < 1.0 - d2):
             return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
         elif not d2 >= 2.0**-53:

@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class VolterraParamConditions(ParamConditionsEnum):
-    """`VolterraParamConditions` holds the conditions on the parameters of `VolterraFunction`."""
+class VolterraFunctionParamConditions(ParamConditionsEnum):
+    """`VolterraFunctionParamConditions` holds the conditions on the parameters of `VolterraFunction`."""
 
     FUNCTION_CHANGES_SIGN_ON_INTERVAL = (
         r"$0 < \param{d} < -\fn{V}\left(\frac{1}{2}\right) \approx 0.0084106$, so that the function changes "
@@ -61,7 +61,7 @@ class VolterraFunction(Formula):
     name = "Volterra function"
     stable_id = "kpsop7hk"
     param_names = ("d",)
-    param_conditions = (VolterraParamConditions,)
+    param_conditions = (VolterraFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -131,7 +131,7 @@ class VolterraFunction(Formula):
 
     def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = VolterraParamConditions
+        conditions = VolterraFunctionParamConditions
         # at d = 0, f is V(x - c) itself
         value_at_one_half = self.bind_xc_fun((0.0,))(0.5, 0.0)
         if not 0.0 < d < -value_at_one_half:

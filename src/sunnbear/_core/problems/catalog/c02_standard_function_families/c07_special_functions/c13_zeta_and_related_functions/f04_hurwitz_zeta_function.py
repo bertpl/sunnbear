@@ -34,8 +34,8 @@ _LOWEST_ABS_VALUE_AT_UPPER_BOUND = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION
 _LOWEST_D1 = -3.0
 
 
-class HurwitzZetaParamConditions(ParamConditionsEnum):
-    """`HurwitzZetaParamConditions` holds the conditions on the parameters of `HurwitzZetaFunction`."""
+class HurwitzZetaFunctionParamConditions(ParamConditionsEnum):
+    """`HurwitzZetaFunctionParamConditions` holds the conditions on the parameters of `HurwitzZetaFunction`."""
 
     Q_IS_POSITIVE = r"$\param{q} > 0$"
     ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
@@ -95,7 +95,7 @@ class HurwitzZetaFunction(Formula):
     name = "Hurwitz zeta function"
     stable_id = "jawqbkzn"
     param_names = ("q", "d", "d1", "d2")
-    param_conditions = (HurwitzZetaParamConditions,)
+    param_conditions = (HurwitzZetaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, d: float, d1: float, d2: float) -> float:
@@ -196,7 +196,7 @@ class HurwitzZetaFunction(Formula):
         The rounded bounds are compared with the pole, so that a tuple with a bound that rounds to the pole is not
         valid.
         """
-        conditions = HurwitzZetaParamConditions
+        conditions = HurwitzZetaFunctionParamConditions
         if not q > 0.0:
             return ParamTupleValidity.invalid(conditions.Q_IS_POSITIVE)
 

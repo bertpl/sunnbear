@@ -32,8 +32,8 @@ _HIGHEST_P = 100.0
 _HIGHEST_B = 100.0
 
 
-class SelfRootParamConditions(ParamConditionsEnum):
-    """`SelfRootParamConditions` holds the conditions on the parameters of `SelfRootFunction`."""
+class SelfRootFunctionParamConditions(ParamConditionsEnum):
+    """`SelfRootFunctionParamConditions` holds the conditions on the parameters of `SelfRootFunction`."""
 
     P_AND_B_ARE_IN_RANGE = (
         r"$0 < \param{p} \le 100$ and $0 < \param{b} \le 100$, so that, at $\param{z0} = 1$, $f$ does not "
@@ -75,7 +75,7 @@ class SelfRootFunction(Formula):
     name = "Self-root function"
     stable_id = "hbr76js9"
     param_names = ("p", "z0", "b")
-    param_conditions = (SelfRootParamConditions,)
+    param_conditions = (SelfRootFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, z0: float, b: float) -> float:
@@ -147,7 +147,7 @@ class SelfRootFunction(Formula):
 
     def check_param_tuple_validity(self, p: float, z0: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = SelfRootParamConditions
+        conditions = SelfRootFunctionParamConditions
         if not (0.0 < p <= _HIGHEST_P and 0.0 < b <= _HIGHEST_B):
             return ParamTupleValidity.invalid(conditions.P_AND_B_ARE_IN_RANGE)
         elif z0 not in (0.0, 1.0):

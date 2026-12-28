@@ -44,7 +44,7 @@ class AiryFunctionAiParamConditions(ParamConditionsEnum):
         r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
         r"inside the interval"
     )
-    AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+    AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{d} > 0$, $\operatorname{Ai}$ is above the level at the lower bound, so that $f$ has opposite "
         r"signs at both bounds; $\param{n}$ is then even"
     )
@@ -195,7 +195,7 @@ class AiryFunctionAi(Formula):
         elif d > HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.invalid(conditions.D_IS_NOT_TOO_LARGE)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
-            return ParamTupleValidity.invalid(conditions.AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.valid()
 

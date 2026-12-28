@@ -8,8 +8,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTupleValidity
@@ -31,7 +31,7 @@ class LaplaceCDF(Formula):
     name = "Laplace CDF"
     stable_id = "ex0kphru"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (CdfParamConditions,)
+    param_conditions = (CDFParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -53,10 +53,11 @@ class LaplaceCDF(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        return check_cdf_param_tuple_validity(
+        return check_distribution_param_tuple_validity(
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
+            is_cdf=True,
             log_density_at_root=laplace_log_normalized_density(r),
         )
 
@@ -77,7 +78,7 @@ class LaplaceCDF(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, e^-700/2, below 2^-1000
         FormulaTestCase.invalid(params={"r": -700.0, "d1": 0.5, "d2": 0.5}),
-        FormulaTestCase.invalid(params={"r": -1.5, "d1": 1e-20, "d2": 0.5}),  # the lower bound, rounded to the root
+        FormulaTestCase.invalid(params={"r": -1.5, "d1": 1e-20, "d2": 0.5}),  # the lower bound rounds to the root
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

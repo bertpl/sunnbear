@@ -15,8 +15,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import real_root
 
 
-class PompeiuParamConditions(ParamConditionsEnum):
-    """`PompeiuParamConditions` holds the conditions on the parameters of `PompeiuFunction`."""
+class PompeiuFunctionParamConditions(ParamConditionsEnum):
+    """`PompeiuFunctionParamConditions` holds the conditions on the parameters of `PompeiuFunction`."""
 
     P_IS_ABOVE_1 = r"$\param{p} > 1$"
     LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS = (
@@ -59,7 +59,7 @@ class PompeiuFunction(Formula):
     name = "Pompeiu function"
     stable_id = "eh9z784h"
     param_names = ("p", "d")
-    param_conditions = (PompeiuParamConditions,)
+    param_conditions = (PompeiuFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -115,7 +115,7 @@ class PompeiuFunction(Formula):
 
     def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = PompeiuParamConditions
+        conditions = PompeiuFunctionParamConditions
         if not p > 1.0:
             return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
 

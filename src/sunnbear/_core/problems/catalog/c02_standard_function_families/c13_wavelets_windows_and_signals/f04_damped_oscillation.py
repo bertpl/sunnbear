@@ -25,7 +25,9 @@ class DampedOscillationParamConditions(ParamConditionsEnum):
     """`DampedOscillationParamConditions` holds the conditions on the parameters of `DampedOscillation`."""
 
     ZETA_D_AND_B_ARE_IN_RANGE = r"$\param{zeta} > 0$, $\param{d} < 1$ and $\param{b} > 0$"
-    F_IS_NEGATIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
+        r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    )
     WAVES_DO_NOT_FADE_TOO_FAR = (
         r"$\param{zeta} \param{b} \le 150 \ln(10)$, so that the waves fade by no more than a factor of $10^{150}$, and "
         r"a solver that multiplies or divides 2 function values stays within the range of floating-point numbers"
@@ -115,7 +117,7 @@ class DampedOscillation(Formula):
         elif not zeta * b <= _MAX_N_DECADES_OF_DECAY * math.log(10.0):
             return ParamTupleValidity.invalid(conditions.WAVES_DO_NOT_FADE_TOO_FAR)
         elif not self.parametrized_fun(b, 0.0, zeta, d, b) < 0.0:
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
             return ParamTupleValidity.valid()
 

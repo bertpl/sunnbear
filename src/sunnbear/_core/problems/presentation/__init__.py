@@ -6,7 +6,7 @@ formula and declares:
 - per parameter, a `ParamPresentation` with the parameter's symbol and meaning;
 - the expression and the interval in LaTeX, and the definitions of the temporary variables and intermediate functions
   that the expression uses;
-- a summary, notes and the conditions on the formula's parameters;
+- a summary and notes;
 - how the formula's code applies ``c``, as an instance of a subclass of `EffectOfC`, which the `effect_of_c` package
   defines;
 - for a formula from a publication, the formula's location in that publication (`location_in_publication`).
@@ -37,11 +37,15 @@ aligned display, in either form.
 A text is 1 of 2 kinds:
 
 - **LaTeX math:** each side of a definition, the expression and the interval. The whole text is math, with no ``$``.
-- **A text for a reader:** prose that marks its math as ``$…$`` inline and ``$$…$$`` for display, as mkdocs does. The
-  texts for a reader are a presentation's summary and notes, the notes of a formula's parameter conditions
-  (`ParamConditionsEnum`), a parameter's meaning, a recipe's summary, a grid axis's values label and values summary, and
-  a category's description. Such a text is always rendered with symbols
-  (`FormulaPresentation.render_text_with_symbols`).
+- **A text for a reader:** prose that marks its math as ``$…$`` inline and ``$$…$$`` for display, as mkdocs does. Such a
+  text is always rendered with symbols (`FormulaPresentation.render_text_with_symbols`). The texts for a reader are:
+
+  - a presentation's summary and notes;
+  - the notes of a formula's parameter conditions (`ParamConditionsEnum`);
+  - a parameter's meaning;
+  - a recipe's summary;
+  - a grid axis's values label and values summary;
+  - a category's description.
 
 The LaTeX of both kinds uses this notation:
 

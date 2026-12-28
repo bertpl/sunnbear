@@ -22,7 +22,7 @@ class CosineIntegralCiParamConditions(ParamConditionsEnum):
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     LOWER_BOUND_LIES_BETWEEN_0_AND_LAST_CREST = r"$0 < \param{a} < \left(2 \param{n} - \frac{3}{2}\right) \pi$"
-    F_IS_NEGATIVE_AT_LOWER_BOUND = (
+    FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND = (
         r"$\operatorname{Ci}(\param{a}) < 0$, so that $f$ has opposite signs at both bounds; the lower bound then lies "
         "below the first root or in 1 of the troughs"
     )
@@ -106,7 +106,7 @@ class CosineIntegralCi(Formula):
         if not 0.0 < a < x_last_crest:
             return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_LAST_CREST)
         elif not cosine_integral(a) < 0.0:
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_LOWER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
         else:
             return ParamTupleValidity.valid()
 

@@ -117,7 +117,7 @@ class SplitPowerSerpentine(Formula):
             return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
 
         # While the root lies on the interval, ``abs(u)`` is at most ``2*b``, and ``1 + q_pos`` is the larger of the 2
-        # powers, so this bounds ``abs(t)`` on both sides of the root.
+        # powers, so the condition below bounds ``abs(t)`` on both sides of the root.
         if not (1.0 + q_pos) * math.log10(2.0 * b) <= _MAX_LOG10_ABS_T:
             return ParamTupleValidity.invalid(conditions.SQUARE_OF_T_IS_FINITE)
         else:

@@ -11,7 +11,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SUPPORT_END_NOTE,
     DensityParamConditions,
     DensitySupportEndParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
 )
@@ -118,7 +118,7 @@ class IrwinHallDensity(Formula):
         elif not 0.0 < r < n:
             return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_N)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (n, r, d1, d2),
                 interval=self.interval_bounds(n, r, d1, d2),
@@ -146,7 +146,7 @@ class IrwinHallDensity(Formula):
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-9, "d1": 0.5, "d2": 0.5}),  # the level, below 2^-1000
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-12, "d1": 0.5, "d2": 0.5}),  # M_n(r) underflows to 0
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 0.0, "d2": 0.4}),  # d1 <= 0
-        # the lower bound, outside the support
+        # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 2.0, "d2": 0.4}),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )

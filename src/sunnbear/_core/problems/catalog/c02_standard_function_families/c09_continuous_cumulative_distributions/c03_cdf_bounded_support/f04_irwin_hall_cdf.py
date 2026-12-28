@@ -9,9 +9,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
 )
@@ -34,8 +34,8 @@ from sunnbear._core.utils.math_functions import irwin_hall_cdf_difference, irwin
 from .helpers import TwoEndedRecipeKind
 
 
-class IrwinHallCdfParamConditions(ParamConditionsEnum):
-    """`IrwinHallCdfParamConditions` holds the conditions on the parameters of `IrwinHallCDF`."""
+class IrwinHallCDFParamConditions(ParamConditionsEnum):
+    """`IrwinHallCDFParamConditions` holds the conditions on the parameters of `IrwinHallCDF`."""
 
     N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n} \ge 2$ is an integer"
     ROOT_LIES_IN_LOWER_HALF_OF_SUPPORT = r"$0 < \param{r} \le \param{n} / 2$"
@@ -54,7 +54,7 @@ class IrwinHallCDF(Formula):
     name = "Irwin-Hall CDF"
     stable_id = "ltlzcab2"
     param_names = ("n", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (IrwinHallCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (IrwinHallCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d1: float, d2: float) -> float:
@@ -93,16 +93,17 @@ class IrwinHallCDF(Formula):
 
     def check_param_tuple_validity(self, n: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = IrwinHallCdfParamConditions
+        conditions = IrwinHallCDFParamConditions
         if not (n >= 2.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not 0.0 < r <= 0.5 * n:
             return ParamTupleValidity.invalid(conditions.ROOT_LIES_IN_LOWER_HALF_OF_SUPPORT)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (n, r, d1, d2),
                 interval=self.interval_bounds(n, r, d1, d2),
+                is_cdf=True,
                 # M_n, the density, is normalized; M_n(r) underflows to 0 for a small r at a large n, and its log is
                 # then -inf, so the check that the density at the root is at least 2^-1000 rejects the tuple
                 log_density_at_root=irwin_hall_log_density(r, int(n)),
@@ -129,9 +130,9 @@ class IrwinHallCDF(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),  # r above n/2
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-9, "d1": 0.5, "d2": 0.5}),  # the density, below 2^-1000
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 0.0, "d2": 0.4}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 1e-20, "d2": 0.4}),
-        # the lower bound, outside the support
+        # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 2.0, "d2": 0.4}),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )

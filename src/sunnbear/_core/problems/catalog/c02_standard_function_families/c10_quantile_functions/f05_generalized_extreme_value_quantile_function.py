@@ -21,7 +21,7 @@ from sunnbear._core.utils.math_functions import (
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
 
 
-class GeneralizedExtremeValueQuantileParamConditions(ParamConditionsEnum):
+class GeneralizedExtremeValueQuantileFunctionParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `GeneralizedExtremeValueQuantileFunction`."""
 
     LOWER_BOUND_LIES_BELOW_UPPER_BOUND = r"$\param{d1} + \param{d2} < 1$"
@@ -68,7 +68,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
     name = "Generalized extreme value quantile function"
     stable_id = "nfkxb6y5"
     param_names = ("xi", "d1", "d2")
-    param_conditions = (GeneralizedExtremeValueQuantileParamConditions,)
+    param_conditions = (GeneralizedExtremeValueQuantileFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, d1: float, d2: float) -> float:
@@ -135,7 +135,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
 
     def check_param_tuple_validity(self, xi: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GeneralizedExtremeValueQuantileParamConditions
+        conditions = GeneralizedExtremeValueQuantileFunctionParamConditions
         if not d1 < 1.0 - d2:
             return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
         elif not (d1 > 0.0 or (d1 == 0.0 and xi > 0.0)):

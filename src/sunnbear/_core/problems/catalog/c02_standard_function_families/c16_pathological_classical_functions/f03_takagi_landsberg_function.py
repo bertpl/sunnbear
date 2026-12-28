@@ -17,8 +17,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class TakagiLandsbergParamConditions(ParamConditionsEnum):
-    """`TakagiLandsbergParamConditions` holds the conditions on the parameters of `TakagiLandsbergFunction`."""
+class TakagiLandsbergFunctionParamConditions(ParamConditionsEnum):
+    """`TakagiLandsbergFunctionParamConditions` holds the conditions on the parameters of `TakagiLandsbergFunction`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     R_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{r}$ is an integer of at least 2"
@@ -80,7 +80,7 @@ class TakagiLandsbergFunction(Formula):
     name = "Takagi-Landsberg function"
     stable_id = "kyeq8xtg"
     param_names = ("n", "r", "alpha", "d")
-    param_conditions = (TakagiLandsbergParamConditions,)
+    param_conditions = (TakagiLandsbergFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, alpha: float, d: float) -> float:
@@ -172,7 +172,7 @@ class TakagiLandsbergFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, r: float, alpha: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = TakagiLandsbergParamConditions
+        conditions = TakagiLandsbergFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not (r >= 2.0 and r == math.floor(r)):

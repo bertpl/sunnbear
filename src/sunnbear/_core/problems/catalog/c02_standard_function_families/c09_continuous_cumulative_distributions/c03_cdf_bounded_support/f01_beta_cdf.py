@@ -8,9 +8,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
 )
@@ -33,8 +33,8 @@ from sunnbear._core.utils.math_functions import beta_cdf_difference, beta_log_no
 from .helpers import TwoEndedRecipeKind
 
 
-class BetaCdfParamConditions(ParamConditionsEnum):
-    """`BetaCdfParamConditions` holds the conditions on the parameters of `BetaCDF`."""
+class BetaCDFParamConditions(ParamConditionsEnum):
+    """`BetaCDFParamConditions` holds the conditions on the parameters of `BetaCDF`."""
 
     ALPHA_AND_BETA_ARE_POSITIVE = r"$\param{alpha} > 0$ and $\param{beta} > 0$"
     R_IS_BETWEEN_0_AND_1 = r"$0 < \param{r} < 1$"
@@ -51,7 +51,7 @@ class BetaCDF(Formula):
     name = "Beta CDF"
     stable_id = "k15etkvk"
     param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (BetaCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (BetaCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -100,16 +100,17 @@ class BetaCDF(Formula):
         self, alpha: float, beta: float, r: float, d1: float, d2: float
     ) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = BetaCdfParamConditions
+        conditions = BetaCDFParamConditions
         if not (alpha > 0.0 and beta > 0.0):
             return ParamTupleValidity.invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
         elif not 0.0 < r < 1.0:
             return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_1)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (alpha, beta, r, d1, d2),
                 interval=self.interval_bounds(alpha, beta, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=beta_log_normalized_density(r, 1.0 - r, alpha, beta),
                 support=(0.0, 1.0),
             )
@@ -146,7 +147,7 @@ class BetaCDF(Formula):
         # the density at the root, about r^999*1000, below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 1000.0, "beta": 1.0, "r": 0.25, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)

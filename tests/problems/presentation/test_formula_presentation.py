@@ -43,14 +43,20 @@ def line_cls(isolated_formula_registry) -> type[Formula]:
 
 
 class _LineParamConditions(ParamConditionsEnum):
+    """`_LineParamConditions` holds the line formula's own condition."""
+
     M_IS_NOT_0 = r"$\param{m} \ne 0$"
 
 
 class _SharedParamConditions(ParamConditionsEnum):
+    """`_SharedParamConditions` stands for an enum that several formulas share."""
+
     B_IS_POSITIVE = r"$\param{b} > 0$"
 
 
 class _UndefinedNameParamConditions(ParamConditionsEnum):
+    """`_UndefinedNameParamConditions` holds a condition whose note names an undefined temporary variable."""
+
     U_IS_POSITIVE = r"$\tmp{u} > 0$"
 
 

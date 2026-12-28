@@ -13,7 +13,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DensityParamConditions,
     DensityPoleParamConditions,
     DensitySupportEndParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
@@ -157,7 +157,7 @@ class BurrXIIDensity(Formula):
         if not (beta > 0.0 and k > 0.0):
             return ParamTupleValidity.invalid(conditions.BETA_AND_K_ARE_POSITIVE)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, k, r, d1, d2),
                 interval=self.interval_bounds(beta, k, r, d1, d2),

@@ -45,10 +45,11 @@ def test_formula_test_case(formula, test_case):
 def test_invalid_test_cases_violate_each_condition(formula):
     """The formula's invalid test cases violate each condition of its `param_conditions`, and no other condition.
 
-    So a condition that no check uses, or that a check takes from an enum to which the formula doesn't point, fails.
+    The test therefore fails if the check never returns a declared condition, or if it returns a condition from an enum
+    that `param_conditions` doesn't list.
     """
     # --- arrange ----------------------
-    declared_conditions = {condition for conditions in formula.param_conditions for condition in conditions}
+    declared_conditions = set(formula.all_param_conditions())
     invalid_param_tuples = [
         formula.param_dict_to_tuple(test_case.params)
         for test_case in formula.test_cases

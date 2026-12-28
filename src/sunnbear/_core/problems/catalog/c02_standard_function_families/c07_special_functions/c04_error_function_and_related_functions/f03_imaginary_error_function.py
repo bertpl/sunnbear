@@ -15,8 +15,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import erfi_difference, offset_from_root
 
 
-class ImaginaryErrorParamConditions(ParamConditionsEnum):
-    """`ImaginaryErrorParamConditions` holds the conditions on the parameters of `ImaginaryErrorFunction`."""
+class ImaginaryErrorFunctionParamConditions(ParamConditionsEnum):
+    """`ImaginaryErrorFunctionParamConditions` holds the conditions on the parameters of `ImaginaryErrorFunction`."""
 
     DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
@@ -44,7 +44,7 @@ class ImaginaryErrorFunction(Formula):
     name = "Imaginary error function"
     stable_id = "lsjuh0mv"
     param_names = ("r", "d1", "d2")
-    param_conditions = (ImaginaryErrorParamConditions,)
+    param_conditions = (ImaginaryErrorFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -92,7 +92,7 @@ class ImaginaryErrorFunction(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ImaginaryErrorParamConditions
+        conditions = ImaginaryErrorFunctionParamConditions
         if not (d1 > 0.0 and d2 > 0.0):
             return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:

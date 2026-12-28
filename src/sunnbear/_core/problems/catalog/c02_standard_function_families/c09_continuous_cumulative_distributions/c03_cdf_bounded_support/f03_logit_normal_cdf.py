@@ -9,9 +9,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
 )
@@ -34,8 +34,8 @@ from sunnbear._core.utils.math_functions import logit_normal_cdf_difference, log
 from .helpers import TwoEndedRecipeKind
 
 
-class LogitNormalCdfParamConditions(ParamConditionsEnum):
-    """`LogitNormalCdfParamConditions` holds the conditions on the parameters of `LogitNormalCDF`."""
+class LogitNormalCDFParamConditions(ParamConditionsEnum):
+    """`LogitNormalCDFParamConditions` holds the conditions on the parameters of `LogitNormalCDF`."""
 
     SIGMA_IS_POSITIVE = r"$\param{sigma} > 0$"
     R_IS_BETWEEN_0_AND_1 = r"$0 < \param{r} < 1$"
@@ -52,7 +52,7 @@ class LogitNormalCDF(Formula):
     name = "Logit-normal CDF"
     stable_id = "t6uhm5xq"
     param_names = ("mu", "sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (LogitNormalCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (LogitNormalCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -90,16 +90,17 @@ class LogitNormalCDF(Formula):
 
     def check_param_tuple_validity(self, mu: float, sigma: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = LogitNormalCdfParamConditions
+        conditions = LogitNormalCDFParamConditions
         if not sigma > 0.0:
             return ParamTupleValidity.invalid(conditions.SIGMA_IS_POSITIVE)
         elif not 0.0 < r < 1.0:
             return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_1)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (mu, sigma, r, d1, d2),
                 interval=self.interval_bounds(mu, sigma, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=logit_normal_log_normalized_density(r, 1.0 - r, mu, sigma),
                 support=(0.0, 1.0),
             )
@@ -138,9 +139,9 @@ class LogitNormalCDF(Formula):
         # the density at the root, at z = (ln(1e-4/(1 - 1e-4)) - 3)/0.0625, about -195, below 2^-1000
         FormulaTestCase.invalid(params={"mu": 3.0, "sigma": 0.0625, "r": 1e-4, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 1e-20, "d2": 0.5}),
-        # the lower bound, outside the support
+        # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 2.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)

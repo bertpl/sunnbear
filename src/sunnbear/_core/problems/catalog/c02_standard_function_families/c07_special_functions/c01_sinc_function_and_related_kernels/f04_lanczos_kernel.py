@@ -28,7 +28,7 @@ class LanczosKernelParamConditions(ParamConditionsEnum):
         r"$0 < \tmp{r_0} < \min(\param{n}, \param{n} + \param{d})$, so that the root lies inside the kernel and inside "
         r"the interval"
     )
-    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+    FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$; if the interval reaches "
         r"beyond the kernel, where $\fn{L}$ is 0, this requires a level $\fn{L}(\tmp{r_0})$ above 0, so $f$ has no "
         r"root beyond the kernel"
@@ -175,7 +175,7 @@ class LanczosKernel(Formula):
         if not 0.0 < r0 < min(n, n + d):
             return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_KERNEL_AND_INTERVAL)
         elif not self._has_opposite_signs_at_bounds(n, r, d):
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.valid()
 

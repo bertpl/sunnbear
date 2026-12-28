@@ -23,8 +23,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import log_position_ratio
 
 
-class BinaryEntropyParamConditions(ParamConditionsEnum):
-    """`BinaryEntropyParamConditions` holds the conditions on the parameters of `BinaryEntropyFunction`."""
+class BinaryEntropyFunctionParamConditions(ParamConditionsEnum):
+    """`BinaryEntropyFunctionParamConditions` holds the conditions on the parameters of `BinaryEntropyFunction`."""
 
     ROOT_LIES_LEFT_OF_MAXIMUM = r"$\param{d} > 0$, so that the root lies left of the maximum"
     ROOT_IS_INSIDE_INTERVAL = r"$0 \le \param{a} < \frac{1}{2} - \param{d}$, so that the root lies inside the interval"
@@ -63,7 +63,7 @@ class BinaryEntropyFunction(Formula):
     name = "Binary entropy function"
     stable_id = "rpbr2lmn"
     param_names = ("d", "a")
-    param_conditions = (BinaryEntropyParamConditions,)
+    param_conditions = (BinaryEntropyFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
@@ -112,7 +112,7 @@ class BinaryEntropyFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, a: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = BinaryEntropyParamConditions
+        conditions = BinaryEntropyFunctionParamConditions
         if not d > 0.0:
             return ParamTupleValidity.invalid(conditions.ROOT_LIES_LEFT_OF_MAXIMUM)
         elif not 0.0 <= a < 0.5 - d:

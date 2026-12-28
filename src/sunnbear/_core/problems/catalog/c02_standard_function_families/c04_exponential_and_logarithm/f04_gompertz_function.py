@@ -15,10 +15,10 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class GompertzParamConditions(ParamConditionsEnum):
-    """`GompertzParamConditions` holds the conditions on the parameters of `GompertzFunction`."""
+class GompertzFunctionParamConditions(ParamConditionsEnum):
+    """`GompertzFunctionParamConditions` holds the conditions on the parameters of `GompertzFunction`."""
 
-    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class GompertzFunction(Formula):
@@ -61,7 +61,7 @@ class GompertzFunction(Formula):
     name = "Gompertz function"
     stable_id = "g15ph8xr"
     param_names = ("x0", "a", "b")
-    param_conditions = (GompertzParamConditions,)
+    param_conditions = (GompertzFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -101,9 +101,9 @@ class GompertzFunction(Formula):
 
     def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GompertzParamConditions
+        conditions = GompertzFunctionParamConditions
         if not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
             return ParamTupleValidity.valid()
 

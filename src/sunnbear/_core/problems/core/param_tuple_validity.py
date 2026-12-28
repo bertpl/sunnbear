@@ -6,7 +6,7 @@ to a reader. So a check can't have a condition without a note.
 """
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, unique
 
 
 # ==================================================================================================
@@ -16,7 +16,7 @@ class ParamConditionsEnum(Enum):
     r"""`ParamConditionsEnum` is the base class of the enums that hold the conditions on a formula's parameters.
 
     Each member is 1 condition. Its name states the whole condition, and its value is the note for a reader, a text in
-    sunnbear's LaTeX notation, with its math as ``$…$``::
+    the LaTeX notation that the docstring of `sunnbear._core.problems.presentation` defines, with its math as ``$…$``::
 
         class OddPowerParamConditions(ParamConditionsEnum):
             P_IS_ODD_AND_POSITIVE = r"$\param{p}$ is an odd integer of at least 1"
@@ -32,9 +32,7 @@ class ParamConditionsEnum(Enum):
             ValueError: If 2 members have the same note.
         """
         super().__init_subclass__(**kwargs)
-        aliases = [name for name, member in cls.__members__.items() if member.name != name]
-        if aliases:
-            raise ValueError(f"{cls.__name__}: the conditions {aliases} have the same note as an earlier condition.")
+        unique(cls)
 
     @property
     def note(self) -> str:
@@ -47,9 +45,9 @@ class ParamConditionsEnum(Enum):
 # ==================================================================================================
 @dataclass(frozen=True)
 class ParamTupleValidity:
-    """`ParamTupleValidity` says whether a parameter tuple is valid, and otherwise which condition it violates.
+    """`ParamTupleValidity` says whether a parameter tuple is valid and, if not, which condition the tuple violates.
 
-    As a `bool`, it is True for a valid tuple. Build it with `valid` or `invalid`.
+    As a `bool`, a `ParamTupleValidity` is True for a valid tuple. Build one with `valid` or `invalid`.
 
     Attributes:
         violated_condition: The condition that the tuple violates, or None for a valid tuple. A tuple that violates

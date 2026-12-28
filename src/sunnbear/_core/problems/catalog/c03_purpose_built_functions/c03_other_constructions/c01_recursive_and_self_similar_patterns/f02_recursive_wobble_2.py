@@ -32,7 +32,7 @@ from .helpers import (
 class RecursiveWobble2ParamConditions(ParamConditionsEnum):
     """`RecursiveWobble2ParamConditions` holds the conditions on the parameters of `RecursiveWobble2`."""
 
-    P_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    P_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 < \param{p}$ and $\param{p} \log_{10}(w \, \param{q}^{\param{n}-1}) \le 300$, with $w$ the width of the "
         r"interval, so that the values of $f$ span at most about 300 decades"
     )
@@ -124,7 +124,7 @@ class RecursiveWobble2(Formula):
         # - f = sign(g)*abs(g)^p multiplies the decades that g spans by p.
         a, b = self.interval_bounds(n, q, p)
         if not (p > 0.0 and p * math.log10((b - a) * q ** (n - 1.0)) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES):
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
             return ParamTupleValidity.valid()
 

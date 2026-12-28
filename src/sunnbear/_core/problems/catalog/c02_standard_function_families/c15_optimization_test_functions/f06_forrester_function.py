@@ -18,8 +18,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import offset_from_root
 
 
-class ForresterParamConditions(ParamConditionsEnum):
-    """`ForresterParamConditions` holds the conditions on the parameters of `ForresterFunction`."""
+class ForresterFunctionParamConditions(ParamConditionsEnum):
+    """`ForresterFunctionParamConditions` holds the conditions on the parameters of `ForresterFunction`."""
 
     BOUNDS_LIE_BETWEEN_0_AND_1_AND_ARE_ORDERED = r"$0 \le \param{a} < \param{b} \le 1$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs"
@@ -53,7 +53,7 @@ class ForresterFunction(Formula):
     name = "Forrester function"
     stable_id = "tw9p81mz"
     param_names = ("d", "a", "b")
-    param_conditions = (ForresterParamConditions,)
+    param_conditions = (ForresterFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -112,7 +112,7 @@ class ForresterFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ForresterParamConditions
+        conditions = ForresterFunctionParamConditions
         if not 0.0 <= a < b <= 1.0:
             return ParamTupleValidity.invalid(conditions.BOUNDS_LIE_BETWEEN_0_AND_1_AND_ARE_ORDERED)
         elif not self._has_opposite_signs_at_bounds(d, a, b):

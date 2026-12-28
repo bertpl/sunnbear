@@ -20,7 +20,7 @@ class ColebrookEquationParamConditions(ParamConditionsEnum):
 
     EPS_IS_NOT_NEGATIVE_AND_RE_IS_POSITIVE = r"$\param{eps} \ge 0$ and $\param{Re} > 0$"
     BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
-    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+    FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f(\param{a}, 0) > 0$ and $f(\param{b}, 0) < 0$, so that the root lies inside the interval"
     )
 
@@ -114,7 +114,7 @@ class ColebrookEquation(Formula):
         elif not 0.0 < a < b:
             return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
         elif not self._has_opposite_signs_at_bounds(eps, Re, a, b):
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.valid()
 

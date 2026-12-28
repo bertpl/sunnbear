@@ -151,9 +151,7 @@ def test_riemann_non_differentiable_function_at_level_0_has_1_root():
 
 @pytest.mark.parametrize("n", [1, 2, 3, 10, 1024, 4096])
 def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n):
-    """``R(1/2)`` is the sum of ``1/k^2`` over the odd ``k <= n``, and `check_param_tuple_validity` accepts every ``d``
-    below
-    it and no ``d`` at or above it."""
+    """``d`` is valid exactly below ``R(1/2)``, the sum of ``1/k^2`` over the odd ``k <= n``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 2))
     sum_over_odd_k = math.fsum(1.0 / (k * k) for k in range(1, n + 1, 2))

@@ -16,7 +16,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import tiny_linear_term
 
 
-class MinkowskiQuestionMarkParamConditions(ParamConditionsEnum):
+class MinkowskiQuestionMarkFunctionParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `MinkowskiQuestionMarkFunction`."""
 
     D_IS_IN_RANGE = (
@@ -70,7 +70,7 @@ class MinkowskiQuestionMarkFunction(Formula):
     name = "Minkowski question-mark function"
     stable_id = "j8bv0hhf"
     param_names = ("d",)
-    param_conditions = (MinkowskiQuestionMarkParamConditions,)
+    param_conditions = (MinkowskiQuestionMarkFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -183,7 +183,7 @@ class MinkowskiQuestionMarkFunction(Formula):
 
     def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = MinkowskiQuestionMarkParamConditions
+        conditions = MinkowskiQuestionMarkFunctionParamConditions
         if not 2.0**-511 <= d <= 0.5:
             return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
         else:

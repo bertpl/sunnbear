@@ -11,7 +11,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SUPPORT_END_NOTE,
     DensityParamConditions,
     DensitySupportEndParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_in_two_ended_support,
@@ -109,7 +109,7 @@ class LogitNormalDensity(Formula):
         elif not 0.0 < r < 1.0:
             return ParamTupleValidity.invalid(DensitySupportEndParamConditions.INTERVAL_LIES_INSIDE_SUPPORT)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (mu, sigma, r, d1, d2),
                 interval=self.interval_bounds(mu, sigma, r, d1, d2),
@@ -149,7 +149,7 @@ class LogitNormalDensity(Formula):
         ),  # the level, below 2^-1000
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),  # r >= 1
-        # the lower bound, outside the support
+        # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 2.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)

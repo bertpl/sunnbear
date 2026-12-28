@@ -17,8 +17,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import sinc
 
 
-class GramacyLeeParamConditions(ParamConditionsEnum):
-    """`GramacyLeeParamConditions` holds the conditions on the parameters of `GramacyLeeFunction`."""
+class GramacyLeeFunctionParamConditions(ParamConditionsEnum):
+    """`GramacyLeeFunctionParamConditions` holds the conditions on the parameters of `GramacyLeeFunction`."""
 
     BOUNDS_ARE_NOT_NEGATIVE_AND_ORDERED = r"$0 \le \param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs"
@@ -46,7 +46,7 @@ class GramacyLeeFunction(Formula):
     name = "Gramacy-Lee function"
     stable_id = "iyyewpo9"
     param_names = ("d", "a", "b")
-    param_conditions = (GramacyLeeParamConditions,)
+    param_conditions = (GramacyLeeFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -102,7 +102,7 @@ class GramacyLeeFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GramacyLeeParamConditions
+        conditions = GramacyLeeFunctionParamConditions
         if not 0.0 <= a < b:
             return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_NOT_NEGATIVE_AND_ORDERED)
         elif not self._has_opposite_signs_at_bounds(d, a, b):

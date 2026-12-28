@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
     PeriodicDensityParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -79,15 +79,12 @@ class WrappedCauchyDensity(Formula):
         conditions = WrappedCauchyDensityParamConditions
         if not gamma > 0.0:
             return ParamTupleValidity.invalid(conditions.GAMMA_IS_POSITIVE)
-        elif not 0.0 < r < math.pi:
-            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
-        elif not (d1 + d2) * r < math.tau:
-            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (gamma, r, d1, d2),
                 interval=self.interval_bounds(gamma, r, d1, d2),
+                is_periodic=True,
                 log_density_at_root=wrapped_cauchy_log_density(r, gamma),
             )
 
@@ -117,7 +114,7 @@ class WrappedCauchyDensity(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.0, "d1": 0.5, "d2": 7.0}),
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 4.0, "d1": 0.5, "d2": 0.5}),  # r > pi
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
-        # the density at the root, below 2^-1000
+        # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"gamma": 700.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )

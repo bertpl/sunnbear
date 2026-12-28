@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
     PeriodicDensityParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
     log_density_ratio_note,
@@ -77,15 +77,12 @@ class VonMisesDensity(Formula):
         conditions = VonMisesDensityParamConditions
         if not kappa > 0.0:
             return ParamTupleValidity.invalid(conditions.KAPPA_IS_POSITIVE)
-        elif not 0.0 < r < math.pi:
-            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
-        elif not (d1 + d2) * r < math.tau:
-            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (kappa, r, d1, d2),
                 interval=self.interval_bounds(kappa, r, d1, d2),
+                is_periodic=True,
                 log_density_at_root=von_mises_log_density(r, kappa),
             )
 

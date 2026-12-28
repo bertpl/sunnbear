@@ -37,7 +37,7 @@ class ScorerFunctionGiParamConditions(ParamConditionsEnum):
         r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
         r"inside the interval"
     )
-    AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+    AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{d} > 0$, $\fn{\mathrm{Gi}}$ is above the level at the lower bound, so that $f$ has opposite "
         r"signs at both bounds; $\param{n}$ is then even"
     )
@@ -184,7 +184,7 @@ class ScorerFunctionGi(Formula):
             if self.parametrized_fun(lower_bound, 0.0, n, d, b) > 0.0:
                 return ParamTupleValidity.valid()
             else:
-                return ParamTupleValidity.invalid(conditions.AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
+                return ParamTupleValidity.invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

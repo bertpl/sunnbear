@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
     log_density_ratio_note,
@@ -58,7 +58,7 @@ class LaplaceDensity(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        return check_density_param_tuple_validity(
+        return check_distribution_param_tuple_validity(
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),

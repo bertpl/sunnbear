@@ -22,7 +22,9 @@ class MorletWaveletParamConditions(ParamConditionsEnum):
     """`MorletWaveletParamConditions` holds the conditions on the parameters of `MorletWavelet`."""
 
     OMEGA_D_AND_B_ARE_IN_RANGE = r"$\param{omega} > 0$, $\param{d} < 1$ and $\param{b} > 0$"
-    F_IS_NEGATIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
+        r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    )
     AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
         r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ at $\x = 26$, and "
         "some solvers square the function's values"
@@ -71,7 +73,7 @@ class MorletWavelet(Formula):
         """Return 2 recipes: the zeros of the wave, and a level above 0.
 
         - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 26, at ``d = 0``. `check_param_tuple_validity` rejects
-          the tuples whose cosine is positive at ``b``, about half of them.
+          the tuples whose cosine is positive at ``b``.
         - A level above 0: ``omega`` from 5 to 50, ``d`` from 0.05 to 0.95 and ``b`` from 2 to 2^30, where the
           difficulty peaks.
         """
@@ -110,7 +112,7 @@ class MorletWavelet(Formula):
         elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
             return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(omega, d, b):
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
             return ParamTupleValidity.valid()
 

@@ -18,8 +18,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
 
 
-class TukeyLambdaQuantileParamConditions(ParamConditionsEnum):
-    """`TukeyLambdaQuantileParamConditions` holds the conditions on the parameters of `TukeyLambdaQuantileFunction`."""
+class TukeyLambdaQuantileFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `TukeyLambdaQuantileFunction`."""
 
     LAMBDA_IS_NOT_0_1_OR_2 = (
         r"$\param{lambda_}$ is not 0, where $\fn{Q}$ is undefined, and not 1 or 2, where $\fn{Q}$ is a line"
@@ -66,7 +66,7 @@ class TukeyLambdaQuantileFunction(Formula):
     name = "Tukey lambda quantile function"
     stable_id = "vqp7zabh"
     param_names = ("lambda_", "d1", "d2")
-    param_conditions = (TukeyLambdaQuantileParamConditions,)
+    param_conditions = (TukeyLambdaQuantileFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, d1: float, d2: float) -> float:
@@ -126,7 +126,7 @@ class TukeyLambdaQuantileFunction(Formula):
 
     def check_param_tuple_validity(self, lambda_: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = TukeyLambdaQuantileParamConditions
+        conditions = TukeyLambdaQuantileFunctionParamConditions
         if lambda_ in (0.0, 1.0, 2.0):
             return ParamTupleValidity.invalid(conditions.LAMBDA_IS_NOT_0_1_OR_2)
         elif not (d1 >= 0.0 and d2 >= 0.0 and d1 < 1.0 - d2):

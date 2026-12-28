@@ -10,9 +10,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -44,8 +44,8 @@ from .helpers import (
 )
 
 
-class LogLogisticCdfParamConditions(ParamConditionsEnum):
-    """`LogLogisticCdfParamConditions` holds the conditions on the parameters of `LogLogisticCDF`."""
+class LogLogisticCDFParamConditions(ParamConditionsEnum):
+    """`LogLogisticCDFParamConditions` holds the conditions on the parameters of `LogLogisticCDF`."""
 
     BETA_IS_POSITIVE = r"$\param{beta} > 0$"
 
@@ -62,7 +62,7 @@ class LogLogisticCDF(Formula):
     name = "Log-logistic CDF"
     stable_id = "rfbt6xs2"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (LogLogisticCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (LogLogisticCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -112,14 +112,15 @@ class LogLogisticCDF(Formula):
 
     def check_param_tuple_validity(self, beta: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = LogLogisticCdfParamConditions
+        conditions = LogLogisticCDFParamConditions
         if not beta > 0.0:
             return ParamTupleValidity.invalid(conditions.BETA_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=log_logistic_log_normalized_density(r, beta),
                 support=(0.0, math.inf),
             )
@@ -135,7 +136,7 @@ class LogLogisticCDF(Formula):
         # the density at the root below 2^-1000
         FormulaTestCase.invalid(params={"beta": 2.0, "r": 1e300, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.invalid(params={"beta": 2.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"beta": 2.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"beta": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )

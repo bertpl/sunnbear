@@ -19,7 +19,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 class LineWithRipplesParamConditions(ParamConditionsEnum):
     """`LineWithRipplesParamConditions` holds the conditions on the parameters of `LineWithRipples`."""
 
-    W_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
     S_IS_POSITIVE = r"$\param{s} > 0$"
@@ -107,7 +107,7 @@ class LineWithRipples(Formula):
         # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w*sin(s*x)``, which lies between ``-w`` and ``w``.
         if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         elif not s > 0.0:
             return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE)
         else:

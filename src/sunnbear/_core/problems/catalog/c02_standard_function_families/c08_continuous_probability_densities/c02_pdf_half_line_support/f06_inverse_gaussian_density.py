@@ -12,7 +12,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SUPPORT_END_NOTE,
     DensityParamConditions,
     DensitySupportEndParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
@@ -99,7 +99,7 @@ class InverseGaussianDensity(Formula):
         if not lambda_ > 0.0:
             return ParamTupleValidity.invalid(conditions.LAMBDA_IS_POSITIVE)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
@@ -132,7 +132,7 @@ class InverseGaussianDensity(Formula):
         # the level, near e^-5000, below 2^-1000
         FormulaTestCase.invalid(params={"lambda_": 10.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
-        # the lower bound, outside the support
+        # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )

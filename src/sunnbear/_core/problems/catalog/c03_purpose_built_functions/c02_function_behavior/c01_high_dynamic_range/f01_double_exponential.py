@@ -26,7 +26,9 @@ class DoubleExponentialParamConditions(ParamConditionsEnum):
     """`DoubleExponentialParamConditions` holds the conditions on the parameters of `DoubleExponential`."""
 
     DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
-    F_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = r"$\param{r} \ge -700$, so that $f$ stays nonzero on both sides of the root"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$\param{r} \ge -700$, so that $f$ stays nonzero on both sides of the root"
+    )
 
 
 class DoubleExponential(Formula):
@@ -161,7 +163,7 @@ class DoubleExponential(Formula):
         if not (d1 > 0.0 and d2 > 0.0):
             return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not r >= _LOWEST_ROOT:
-            return ParamTupleValidity.invalid(conditions.F_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.valid()
 

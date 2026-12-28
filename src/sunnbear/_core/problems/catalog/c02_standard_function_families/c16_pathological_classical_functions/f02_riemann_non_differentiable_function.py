@@ -16,7 +16,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class RiemannNonDifferentiableParamConditions(ParamConditionsEnum):
+class RiemannNonDifferentiableFunctionParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `RiemannNonDifferentiableFunction`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
@@ -55,7 +55,7 @@ class RiemannNonDifferentiableFunction(Formula):
     name = "Riemann non-differentiable function"
     stable_id = "wkfmxd5j"
     param_names = ("n", "d")
-    param_conditions = (RiemannNonDifferentiableParamConditions,)
+    param_conditions = (RiemannNonDifferentiableFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -106,7 +106,7 @@ class RiemannNonDifferentiableFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = RiemannNonDifferentiableParamConditions
+        conditions = RiemannNonDifferentiableFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
 

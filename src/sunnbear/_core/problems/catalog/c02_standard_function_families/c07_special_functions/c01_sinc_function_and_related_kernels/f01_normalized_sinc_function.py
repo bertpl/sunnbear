@@ -18,8 +18,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import offset_from_root, sinc, sinc_difference
 
 
-class NormalizedSincParamConditions(ParamConditionsEnum):
-    """`NormalizedSincParamConditions` holds the conditions on the parameters of `NormalizedSincFunction`."""
+class NormalizedSincFunctionParamConditions(ParamConditionsEnum):
+    """`NormalizedSincFunctionParamConditions` holds the conditions on the parameters of `NormalizedSincFunction`."""
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
     D_IS_IN_RANGE = (
@@ -66,7 +66,7 @@ class NormalizedSincFunction(Formula):
     name = "Normalized sinc function"
     stable_id = "s5psz9pt"
     param_names = ("n", "d")
-    param_conditions = (NormalizedSincParamConditions,)
+    param_conditions = (NormalizedSincFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -124,7 +124,7 @@ class NormalizedSincFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = NormalizedSincParamConditions
+        conditions = NormalizedSincFunctionParamConditions
         if not (n >= 0.0 and n == round(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
 

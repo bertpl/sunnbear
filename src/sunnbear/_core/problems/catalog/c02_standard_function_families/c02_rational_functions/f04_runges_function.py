@@ -15,8 +15,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import cauchy_density_difference, offset_from_root
 
 
-class RungesParamConditions(ParamConditionsEnum):
-    """`RungesParamConditions` holds the conditions on the parameters of `RungesFunction`."""
+class RungesFunctionParamConditions(ParamConditionsEnum):
+    """`RungesFunctionParamConditions` holds the conditions on the parameters of `RungesFunction`."""
 
     ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND = (
         r"$0 < \param{r} < \param{b}$, so that the root lies right of the crest and inside the interval"
@@ -51,7 +51,7 @@ class RungesFunction(Formula):
     name = "Runge's function"
     stable_id = "as6jrx4s"
     param_names = ("r", "d1", "b")
-    param_conditions = (RungesParamConditions,)
+    param_conditions = (RungesFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, b: float) -> float:
@@ -119,7 +119,7 @@ class RungesFunction(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = RungesParamConditions
+        conditions = RungesFunctionParamConditions
         if not 0.0 < r < b:
             return ParamTupleValidity.invalid(conditions.ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND)
         elif not -1.0 < d1 < 1.0:

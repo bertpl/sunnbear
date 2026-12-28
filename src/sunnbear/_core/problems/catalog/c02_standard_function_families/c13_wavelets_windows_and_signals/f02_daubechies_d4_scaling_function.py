@@ -19,8 +19,8 @@ from sunnbear._core.utils.math_functions import daubechies_d4_scaling_function
 from .helpers import SCALING_FUNCTION_EVALUATION_NOTE, SCALING_FUNCTION_NOTE
 
 
-class DaubechiesD4ScalingParamConditions(ParamConditionsEnum):
-    """`DaubechiesD4ScalingParamConditions` holds the conditions on the parameters of `DaubechiesD4ScalingFunction`."""
+class DaubechiesD4ScalingFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `DaubechiesD4ScalingFunction`."""
 
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS = (
@@ -56,7 +56,7 @@ class DaubechiesD4ScalingFunction(Formula):
     name = "Daubechies D4 scaling function"
     stable_id = "tdbbpthh"
     param_names = ("d", "a", "b")
-    param_conditions = (DaubechiesD4ScalingParamConditions,)
+    param_conditions = (DaubechiesD4ScalingFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -101,7 +101,7 @@ class DaubechiesD4ScalingFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = DaubechiesD4ScalingParamConditions
+        conditions = DaubechiesD4ScalingFunctionParamConditions
         if not a < b:
             return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(d, a, b):

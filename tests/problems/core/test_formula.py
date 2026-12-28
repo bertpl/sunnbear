@@ -61,7 +61,7 @@ def test_invalid_param_names_are_rejected(declared_param_names, error, match):
     "declared_param_conditions",
     [
         ExampleOddPowerParamConditions,  # the parentheses around 1 enum lack the comma
-        (ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER,),  # a member, not its enum
+        (ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER,),  # the tuple holds a member, not its enum
         (r"$\param{p1} > 0$",),
     ],
 )

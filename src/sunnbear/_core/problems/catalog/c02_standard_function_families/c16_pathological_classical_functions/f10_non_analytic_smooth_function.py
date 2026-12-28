@@ -17,8 +17,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, tiny_linear_term
 
 
-class NonAnalyticSmoothParamConditions(ParamConditionsEnum):
-    """`NonAnalyticSmoothParamConditions` holds the conditions on the parameters of `NonAnalyticSmoothFunction`."""
+class NonAnalyticSmoothFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `NonAnalyticSmoothFunction`."""
 
     P_IS_POSITIVE = r"$\param{p} > 0$"
     ROOT_IS_INSIDE_INTERVAL = r"$0 \le \param{d} < e^{-1}$, so that the root lies inside the interval"
@@ -54,7 +54,7 @@ class NonAnalyticSmoothFunction(Formula):
     name = "Non-analytic smooth function"
     stable_id = "zxb42klc"
     param_names = ("p", "d")
-    param_conditions = (NonAnalyticSmoothParamConditions,)
+    param_conditions = (NonAnalyticSmoothFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -132,7 +132,7 @@ class NonAnalyticSmoothFunction(Formula):
 
     def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = NonAnalyticSmoothParamConditions
+        conditions = NonAnalyticSmoothFunctionParamConditions
         if not p > 0.0:
             return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE)
         elif not 0.0 <= d < math.exp(-1.0):

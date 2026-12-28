@@ -27,10 +27,10 @@ from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountPara
 class DerivativeOfTheAiryFunctionBiParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `DerivativeOfTheAiryFunctionBi`."""
 
-    F_IS_NEGATIVE_AT_LOWER_BOUND = (
+    FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND = (
         r"$\param{n}$ is odd, or $\param{n} = 0$ and $\param{r} > 0$, so that $f$ is negative at the lower bound"
     )
-    F_IS_POSITIVE_AT_UPPER_BOUND = r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
+    FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "
         r"64, and further right these squares would soon overflow"
@@ -167,9 +167,9 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         if not is_valid_n_roots(n):
             return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
         elif not (n % 2.0 == 1.0 or (n == 0.0 and r > 0.0)):
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_LOWER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
         elif not 0.0 <= r < b:
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:

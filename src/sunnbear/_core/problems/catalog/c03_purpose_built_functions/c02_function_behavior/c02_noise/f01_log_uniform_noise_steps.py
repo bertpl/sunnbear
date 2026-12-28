@@ -24,7 +24,7 @@ class LogUniformNoiseStepsParamConditions(ParamConditionsEnum):
     """`LogUniformNoiseStepsParamConditions` holds the conditions on the parameters of `LogUniformNoiseSteps`."""
 
     N_IS_IN_RANGE = r"$1 \le \param{n} \le 10^{15}$"
-    DECADES_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    DECADES_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 < \param{decades} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
 
@@ -108,7 +108,9 @@ class LogUniformNoiseSteps(Formula):
         # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so the largest and the smallest g differ by
         # at most ``decades``.
         if not 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.DECADES_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(
+                conditions.DECADES_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
+            )
         else:
             return ParamTupleValidity.valid()
 

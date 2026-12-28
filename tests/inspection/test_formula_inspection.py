@@ -24,6 +24,8 @@ from tests.problems.helpers.presentations import define_presentation
 
 
 class _LineParamConditions(ParamConditionsEnum):
+    """`_LineParamConditions` holds the condition on the parameter of the line formula."""
+
     N_IS_NOT_0 = r"$\param{n} \ne 0$"
 
 

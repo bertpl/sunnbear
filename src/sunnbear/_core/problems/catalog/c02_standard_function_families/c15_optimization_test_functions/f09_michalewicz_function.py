@@ -22,8 +22,8 @@ from sunnbear._core.utils.math_functions import offset_from_root
 _X_OF_FIRST_VALLEY_CENTER = math.pi / math.sqrt(2.0)
 
 
-class MichalewiczParamConditions(ParamConditionsEnum):
-    """`MichalewiczParamConditions` holds the conditions on the parameters of `MichalewiczFunction`."""
+class MichalewiczFunctionParamConditions(ParamConditionsEnum):
+    """`MichalewiczFunctionParamConditions` holds the conditions on the parameters of `MichalewiczFunction`."""
 
     M_IS_POSITIVE_INTEGER = r"$\param{m}$ is an integer of at least 1"
     D_IS_POSITIVE = r"$\param{d} > 0$"
@@ -67,7 +67,7 @@ class MichalewiczFunction(Formula):
     name = "Michalewicz function"
     stable_id = "r4nv4zpj"
     param_names = ("m", "d", "d1", "d2")
-    param_conditions = (MichalewiczParamConditions,)
+    param_conditions = (MichalewiczFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
@@ -165,7 +165,7 @@ class MichalewiczFunction(Formula):
 
     def check_param_tuple_validity(self, m: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = MichalewiczParamConditions
+        conditions = MichalewiczFunctionParamConditions
         if not (m >= 1.0 and m == math.floor(m)):
             return ParamTupleValidity.invalid(conditions.M_IS_POSITIVE_INTEGER)
         elif not d > 0.0:

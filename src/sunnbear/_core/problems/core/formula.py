@@ -57,10 +57,10 @@ class Formula(FormulaTaxonomyNode, ABC):
         param_names: The names of the formula's parameters, in tuple-position order, such as ``("alpha", "b")``. Every
             recipe and every hook signature is validated against them, and they label ids and reports. Empty for a
             formula without parameters.
-        param_conditions: The enums with the conditions on the formula's parameters that `check_param_tuple_validity`
-            checks, as a tuple of `ParamConditionsEnum` classes. The formula's own enum stands right above its class;
-            a formula that shares conditions with other formulas points to their shared enum too. The catalog shows the
-            notes of all members, in this order. Empty for a formula that accepts every parameter tuple.
+        param_conditions: The `ParamConditionsEnum` classes with the conditions that `check_param_tuple_validity`
+            checks: the formula's own enum, which stands right above its class, and each enum that it shares with other
+            formulas. The catalog shows their notes in this order. Empty for a formula that accepts every parameter
+            tuple.
         jit: Whether `parametrized_fun` is numba-compiled (default) — set
             False for formulas numba cannot compile.
         test_cases: The formula's own test cases (`FormulaTestCase`), which
@@ -97,14 +97,17 @@ class Formula(FormulaTaxonomyNode, ABC):
         for name in cls.param_names:
             if not name.isidentifier():
                 raise ValueError(f"A formula parameter's name must be a Python identifier (got {name!r}).")
-        if not isinstance(cls.param_conditions, tuple) or not all(
-            isinstance(conditions, type) and issubclass(conditions, ParamConditionsEnum)
-            for conditions in cls.param_conditions
-        ):
+        if not isinstance(cls.param_conditions, tuple):
             raise TypeError(
                 f"{cls.__name__} declares param_conditions as {cls.param_conditions!r}; it must be a tuple of "
                 "subclasses of ParamConditionsEnum."
             )
+        for conditions in cls.param_conditions:
+            if not (isinstance(conditions, type) and issubclass(conditions, ParamConditionsEnum)):
+                raise TypeError(
+                    f"{cls.__name__} declares {conditions!r} in param_conditions, which must be a tuple of "
+                    "subclasses of ParamConditionsEnum."
+                )
         is_concrete = not any(
             getattr(getattr(cls, name), "__isabstractmethod__", False) for name in Formula.__abstractmethods__
         )
@@ -171,6 +174,11 @@ class Formula(FormulaTaxonomyNode, ABC):
                 f"{type(self).__name__}: params {sorted(params)} do not match param_names {list(self.param_names)}."
             )
         return tuple(params[name] for name in self.param_names)
+
+    @classmethod
+    def all_param_conditions(cls) -> tuple[ParamConditionsEnum, ...]:
+        """Return each condition on the formula's parameters, in the order of the enums in `param_conditions`."""
+        return tuple(condition for conditions in cls.param_conditions for condition in conditions)
 
     def _compiled_formula(self) -> Callable[..., float]:
         """Return this formula's ``parametrized_fun``, numba-compiled at most once per class.

@@ -11,8 +11,8 @@
   `USER_DEFINED_FORMULA_CATEGORY_NUMBER`;
 - the recipe classes, `ParamRecipe` and its subclasses, list a formula's parameter values; `ParamNotation` writes each
   value as text, and `deduplicate_param_tuples` removes duplicate parameter tuples;
-- `ParamTupleValidity` is the result of `Formula.check_param_tuple_validity`; for an invalid parameter tuple, it names
-  the violated condition, a member of an enum that derives from `ParamConditionsEnum`;
+- `ParamTupleValidity` is the result of `Formula.check_param_tuple_validity`; for an invalid parameter tuple, the
+  result names the violated condition, a member of an enum that derives from `ParamConditionsEnum`;
 - the other names are the types of the fields of the classes named above and of their methods' results, and 2 constants:
   `CANONICAL_DIGITS` and `DEDUP_DIGITS`, the significant digits at which parameter values are rounded and
   deduplicated.

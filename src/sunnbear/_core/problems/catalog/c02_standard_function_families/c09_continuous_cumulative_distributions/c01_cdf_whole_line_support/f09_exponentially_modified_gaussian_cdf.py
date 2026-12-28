@@ -9,8 +9,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -32,7 +32,7 @@ from sunnbear._core.utils.math_functions import (
 from .helpers import WholeLineRecipeRemarks, WholeLineRecipeTupleCounts, WholeLineSideSpec, whole_line_recipes
 
 
-class ExponentiallyModifiedGaussianCdfParamConditions(ParamConditionsEnum):
+class ExponentiallyModifiedGaussianCDFParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `ExponentiallyModifiedGaussianCDF`."""
 
     LAMBDA_IS_POSITIVE = r"$\param{lambda_} > 0$"
@@ -50,7 +50,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
     name = "Exponentially modified Gaussian CDF"
     stable_id = "k1z4w9c5"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (ExponentiallyModifiedGaussianCdfParamConditions, CdfParamConditions)
+    param_conditions = (ExponentiallyModifiedGaussianCDFParamConditions, CDFParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -79,14 +79,15 @@ class ExponentiallyModifiedGaussianCDF(Formula):
 
     def check_param_tuple_validity(self, lambda_: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ExponentiallyModifiedGaussianCdfParamConditions
+        conditions = ExponentiallyModifiedGaussianCDFParamConditions
         if not lambda_ > 0.0:
             return ParamTupleValidity.invalid(conditions.LAMBDA_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=exponentially_modified_gaussian_log_normalized_density(r, lambda_),
             )
 
@@ -106,7 +107,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, about e^-800, below 2^-1000
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -40.0, "d1": 0.5, "d2": 0.5}),
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )

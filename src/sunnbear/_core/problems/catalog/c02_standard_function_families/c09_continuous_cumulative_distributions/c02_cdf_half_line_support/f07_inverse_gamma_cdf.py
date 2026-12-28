@@ -11,9 +11,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -45,8 +45,8 @@ from .helpers import (
 )
 
 
-class InverseGammaCdfParamConditions(ParamConditionsEnum):
-    """`InverseGammaCdfParamConditions` holds the conditions on the parameters of `InverseGammaCDF`."""
+class InverseGammaCDFParamConditions(ParamConditionsEnum):
+    """`InverseGammaCDFParamConditions` holds the conditions on the parameters of `InverseGammaCDF`."""
 
     ALPHA_IS_POSITIVE = r"$\param{alpha} > 0$"
 
@@ -62,7 +62,7 @@ class InverseGammaCDF(Formula):
     name = "Inverse gamma CDF"
     stable_id = "frddju81"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (InverseGammaCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (InverseGammaCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -111,14 +111,15 @@ class InverseGammaCDF(Formula):
 
     def check_param_tuple_validity(self, alpha: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = InverseGammaCdfParamConditions
+        conditions = InverseGammaCDFParamConditions
         if not alpha > 0.0:
             return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (alpha, r, d1, d2),
                 interval=self.interval_bounds(alpha, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=inverse_gamma_log_normalized_density(r, alpha),
                 support=(0.0, math.inf),
             )
@@ -139,7 +140,7 @@ class InverseGammaCDF(Formula):
             params={"alpha": 1.0, "r": 0.001, "d1": 0.1, "d2": 0.1}
         ),  # the density at the root below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 2.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"alpha": 2.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"alpha": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )

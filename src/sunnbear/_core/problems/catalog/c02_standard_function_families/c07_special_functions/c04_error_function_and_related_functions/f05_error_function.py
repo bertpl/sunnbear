@@ -22,8 +22,8 @@ from sunnbear._core.utils.math_functions import erf_difference, offset_from_root
 _HIGHEST_R = 16.0
 
 
-class ErrorParamConditions(ParamConditionsEnum):
-    """`ErrorParamConditions` holds the conditions on the parameters of `ErrorFunction`."""
+class ErrorFunctionParamConditions(ParamConditionsEnum):
+    """`ErrorFunctionParamConditions` holds the conditions on the parameters of `ErrorFunction`."""
 
     R_IS_NOT_NEGATIVE = (
         r"$\param{r} \ge 0$, because a negative $\param{r}$ would give the mirror images of the same test problems: "
@@ -60,7 +60,7 @@ class ErrorFunction(Formula):
     name = "Error function"
     stable_id = "w9zm5xqq"
     param_names = ("r", "d1", "d2")
-    param_conditions = (ErrorParamConditions,)
+    param_conditions = (ErrorFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -119,7 +119,7 @@ class ErrorFunction(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ErrorParamConditions
+        conditions = ErrorFunctionParamConditions
         if not r >= 0.0:
             return ParamTupleValidity.invalid(conditions.R_IS_NOT_NEGATIVE)
         elif not r <= _HIGHEST_R:

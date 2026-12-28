@@ -12,7 +12,7 @@ The package holds:
 
 - the interval around the root, and the interval in a support with 2 ends;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
-- the shared parameter conditions, and the checks of a parameter tuple;
+- the shared parameter conditions, and the check of a parameter tuple;
 - the shared parameters and presentation texts.
 
 For a support with an end, the package `shift_or_stretch_helpers` holds the map of ``x`` onto the distribution's own
@@ -27,14 +27,14 @@ from .density_difference import (
 )
 from .interval_around_root import interval_around_root
 from .param_conditions import (
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
     DensityParamConditions,
     DensityPoleParamConditions,
     DensitySupportEndParamConditions,
     PeriodicDensityParamConditions,
 )
-from .param_tuple_validity import check_cdf_param_tuple_validity, check_density_param_tuple_validity
+from .param_tuple_validity import check_distribution_param_tuple_validity
 from .params_and_texts import (
     CDF_DIFFERENCE_NOTE,
     CDF_SUPPORT_END_NOTE,
@@ -67,14 +67,13 @@ __all__ = [
     "SHIFTS_OR_STRETCHES_X_NOTE",
     "SHIFTS_OR_STRETCHES_X_OFFSET_NOTE",
     "SUPPORT_END_NOTE",
-    "CdfParamConditions",
-    "CdfSupportEndParamConditions",
+    "CDFParamConditions",
+    "CDFSupportEndParamConditions",
     "DensityParamConditions",
     "DensityPoleParamConditions",
     "DensitySupportEndParamConditions",
     "PeriodicDensityParamConditions",
-    "check_cdf_param_tuple_validity",
-    "check_density_param_tuple_validity",
+    "check_distribution_param_tuple_validity",
     "density_difference",
     "density_difference_off_support",
     "interval_around_root",

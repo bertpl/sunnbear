@@ -27,8 +27,8 @@ from sunnbear._core.utils.math_functions import (
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
-class HadamardsGammaParamConditions(ParamConditionsEnum):
-    """`HadamardsGammaParamConditions` holds the conditions on the parameters of `HadamardsGammaFunction`."""
+class HadamardsGammaFunctionParamConditions(ParamConditionsEnum):
+    """`HadamardsGammaFunctionParamConditions` holds the conditions on the parameters of `HadamardsGammaFunction`."""
 
     ROOT_IS_INSIDE_INTERVAL = r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
@@ -68,7 +68,7 @@ class HadamardsGammaFunction(Formula):
     name = "Hadamard's gamma function"
     stable_id = "o4ghm3rs"
     param_names = ("r", "a", "b")
-    param_conditions = (HadamardsGammaParamConditions,)
+    param_conditions = (HadamardsGammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
@@ -133,7 +133,7 @@ class HadamardsGammaFunction(Formula):
 
     def check_param_tuple_validity(self, r: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = HadamardsGammaParamConditions
+        conditions = HadamardsGammaFunctionParamConditions
         if not a < r < b:
             return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 

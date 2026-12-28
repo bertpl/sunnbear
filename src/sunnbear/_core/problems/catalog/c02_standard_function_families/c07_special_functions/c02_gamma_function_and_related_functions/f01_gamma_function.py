@@ -19,8 +19,8 @@ from sunnbear._core.utils.math_functions import gamma_function_difference, offse
 from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS
 
 
-class GammaParamConditions(ParamConditionsEnum):
-    """`GammaParamConditions` holds the conditions on the parameters of `GammaFunction`."""
+class GammaFunctionParamConditions(ParamConditionsEnum):
+    """`GammaFunctionParamConditions` holds the conditions on the parameters of `GammaFunction`."""
 
     N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 0 to 16"
     D_IS_NOT_0_AND_WITHIN_WIDTH = r"$0 < |\param{d}| < \param{width}$"
@@ -58,7 +58,7 @@ class GammaFunction(Formula):
     name = "Gamma function"
     stable_id = "wg356uwe"
     param_names = ("n", "d", "width")
-    param_conditions = (GammaParamConditions,)
+    param_conditions = (GammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, width: float) -> float:
@@ -137,7 +137,7 @@ class GammaFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d: float, width: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GammaParamConditions
+        conditions = GammaFunctionParamConditions
         if not (n == round(n) and 0 <= n < len(EXTREMUM_LOCATIONS)):
             return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < abs(d) < width:
@@ -145,10 +145,10 @@ class GammaFunction(Formula):
 
         lower, upper = self.interval_bounds(n, d, width)
         if n == 0.0:
-            holds_pole = lower <= 0.0
+            has_pole_in_interval = lower <= 0.0
         else:
-            holds_pole = lower <= -n or upper >= 1.0 - n
-        if holds_pole:
+            has_pole_in_interval = lower <= -n or upper >= 1.0 - n
+        if has_pole_in_interval:
             return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_NO_POLE)
         else:
             return ParamTupleValidity.valid()

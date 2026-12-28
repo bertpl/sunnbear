@@ -16,12 +16,12 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class GriewankParamConditions(ParamConditionsEnum):
-    """`GriewankParamConditions` holds the conditions on the parameters of `GriewankFunction`."""
+class GriewankFunctionParamConditions(ParamConditionsEnum):
+    """`GriewankFunctionParamConditions` holds the conditions on the parameters of `GriewankFunction`."""
 
     D_IS_POSITIVE = r"$\param{d} > 0$"
     B_IS_POSITIVE = r"$\param{b} > 0$"
-    F_IS_POSITIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval"
+    FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval"
 
 
 class GriewankFunction(Formula):
@@ -45,7 +45,7 @@ class GriewankFunction(Formula):
     name = "Griewank function"
     stable_id = "oa4e9oh8"
     param_names = ("d", "b")
-    param_conditions = (GriewankParamConditions,)
+    param_conditions = (GriewankFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -99,13 +99,13 @@ class GriewankFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GriewankParamConditions
+        conditions = GriewankFunctionParamConditions
         if not d > 0.0:
             return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
         elif not b > 0.0:
             return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
         elif not self._has_opposite_signs_at_bounds(d, b):
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         else:
             return ParamTupleValidity.valid()
 

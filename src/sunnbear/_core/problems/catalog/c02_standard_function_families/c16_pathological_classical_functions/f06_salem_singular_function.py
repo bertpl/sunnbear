@@ -16,8 +16,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class SalemSingularParamConditions(ParamConditionsEnum):
-    """`SalemSingularParamConditions` holds the conditions on the parameters of `SalemSingularFunction`."""
+class SalemSingularFunctionParamConditions(ParamConditionsEnum):
+    """`SalemSingularFunctionParamConditions` holds the conditions on the parameters of `SalemSingularFunction`."""
 
     Q_IS_BETWEEN_0_AND_ONE_HALF = r"$0 < \param{q} < \frac{1}{2}$"
     D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
@@ -78,7 +78,7 @@ class SalemSingularFunction(Formula):
     name = "Salem singular function"
     stable_id = "o2wldyi8"
     param_names = ("q", "d")
-    param_conditions = (SalemSingularParamConditions,)
+    param_conditions = (SalemSingularFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, d: float) -> float:
@@ -155,7 +155,7 @@ class SalemSingularFunction(Formula):
 
     def check_param_tuple_validity(self, q: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = SalemSingularParamConditions
+        conditions = SalemSingularFunctionParamConditions
         if not 0.0 < q < 0.5:
             return ParamTupleValidity.invalid(conditions.Q_IS_BETWEEN_0_AND_ONE_HALF)
         elif not 0.0 < d < 1.0:

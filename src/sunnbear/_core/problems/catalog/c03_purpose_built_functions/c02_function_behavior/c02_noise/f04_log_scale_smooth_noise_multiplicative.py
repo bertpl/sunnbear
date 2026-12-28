@@ -24,7 +24,7 @@ from sunnbear._core.utils.math_functions import (
 class LogScaleSmoothNoiseMultiplicativeParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `LogScaleSmoothNoiseMultiplicative`."""
 
-    W_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+    W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
     S_IS_IN_RANGE = r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise"
@@ -108,7 +108,7 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
         # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w*L(u, s)``, which lies between ``-w`` and ``w``.
         if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
             return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
         else:

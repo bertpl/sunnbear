@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 
 
-class SelfPowerParamConditions(ParamConditionsEnum):
-    """`SelfPowerParamConditions` holds the conditions on the parameters of `SelfPowerFunction`."""
+class SelfPowerFunctionParamConditions(ParamConditionsEnum):
+    """`SelfPowerFunctionParamConditions` holds the conditions on the parameters of `SelfPowerFunction`."""
 
     INTERVAL_LIES_INSIDE_DOMAIN = r"$0 < \param{d1} < 1$, so that the interval lies inside the function's domain"
     D2_IS_POSITIVE = r"$\param{d2} > 0$"
@@ -44,7 +44,7 @@ class SelfPowerFunction(Formula):
     name = "Self-power function"
     stable_id = "w55qs2p7"
     param_names = ("d1", "d2")
-    param_conditions = (SelfPowerParamConditions,)
+    param_conditions = (SelfPowerFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
@@ -115,7 +115,7 @@ class SelfPowerFunction(Formula):
 
     def check_param_tuple_validity(self, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = SelfPowerParamConditions
+        conditions = SelfPowerFunctionParamConditions
         if not 0.0 < d1 < 1.0:
             return ParamTupleValidity.invalid(conditions.INTERVAL_LIES_INSIDE_DOMAIN)
         elif not d2 > 0.0:

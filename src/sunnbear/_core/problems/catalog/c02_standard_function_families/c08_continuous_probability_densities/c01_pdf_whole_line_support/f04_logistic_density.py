@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
     log_density_ratio_note,
@@ -58,7 +58,7 @@ class LogisticDensity(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        return check_density_param_tuple_validity(
+        return check_distribution_param_tuple_validity(
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
@@ -85,7 +85,7 @@ class LogisticDensity(Formula):
         ),
         FormulaTestCase.invalid(params={"r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
-        FormulaTestCase.invalid(params={"r": 1000.0, "d1": 1.0, "d2": 0.5}),  # the density at the root, below 2^-1000
+        FormulaTestCase.invalid(params={"r": 1000.0, "d1": 1.0, "d2": 0.5}),  # the density at the root is below 2^-1000
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

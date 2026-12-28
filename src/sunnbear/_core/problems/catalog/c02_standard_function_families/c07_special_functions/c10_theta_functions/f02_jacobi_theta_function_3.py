@@ -40,7 +40,7 @@ class JacobiThetaFunction3ParamConditions(ParamConditionsEnum):
         r"it"
     )
     D2_IS_BETWEEN_0_AND_1 = r"$0 < \param{d2} < 1$"
-    F_IS_NEGATIVE_AT_UPPER_BOUND = (
+    FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$f$ is negative at the upper bound, for $\c = 0$: that bound lies further from its nearest crest than the "
         r"first root from the crest at 0"
     )
@@ -196,7 +196,7 @@ class JacobiThetaFunction3(Formula):
         params = (q1, n, d, d2)
         _, upper_bound = self.interval_bounds(*params)
         if not self.parametrized_fun(upper_bound, 0.0, *params) < 0.0:
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
 
         # checking the first lowest point is enough, because the function has the period pi
         value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)

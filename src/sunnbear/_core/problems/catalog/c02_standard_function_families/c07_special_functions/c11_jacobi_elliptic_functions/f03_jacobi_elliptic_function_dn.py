@@ -44,7 +44,7 @@ class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
     FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT = (
         r"$0 < |\param{d}| < K$, so that the first root lies between the crest at 0 and the lowest point at $K$"
     )
-    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+    FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$: the upper bound lies "
         r"farther from its nearest crest than the first root from the crest at 0"
     )
@@ -184,7 +184,7 @@ class JacobiEllipticFunctionDn(Formula):
         params = (m1, n, d, d2)
         a, b = self.interval_bounds(*params)
         if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.valid()
 

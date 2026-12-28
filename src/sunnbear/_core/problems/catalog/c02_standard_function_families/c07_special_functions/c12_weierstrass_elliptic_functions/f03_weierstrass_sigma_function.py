@@ -32,8 +32,8 @@ from .helpers import (
 _VALUE_AT_1_OF_SQUARE_LATTICE = 2.0**2.25 * math.sqrt(math.pi) * math.exp(0.125 * math.pi) / math.gamma(0.25) ** 2
 
 
-class WeierstrassSigmaParamConditions(ParamConditionsEnum):
-    """`WeierstrassSigmaParamConditions` holds the conditions on the parameters of `WeierstrassSigmaFunction`."""
+class WeierstrassSigmaFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `WeierstrassSigmaFunction`."""
 
     N1_AND_N2_ARE_INTEGERS_IN_RANGE = (
         r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $2 \param{n1} + \param{n2} \le 2^{36}$, so "
@@ -43,7 +43,7 @@ class WeierstrassSigmaParamConditions(ParamConditionsEnum):
     DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING = (
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
     )
-    FUNCTION_VALUES_ARE_DIVISIBLE = (
+    FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$\frac{|\fn{\zeta}(1)|}{2} \x^2 \le 300$ at both bounds, so that the factor $e^{\fn{\zeta}(1) \x^2 / 2}$ "
         r"stays between $e^{-300}$ and $e^{300}$ and solvers can divide 2 function values. This excludes a "
         r"$\param{q1}$ close to 0"
@@ -84,7 +84,7 @@ class WeierstrassSigmaFunction(Formula):
     name = "Weierstrass sigma function"
     stable_id = "xuwaucwp"
     param_names = ("n1", "n2", "q1", "d1", "d2")
-    param_conditions = (WeierstrassSigmaParamConditions,)
+    param_conditions = (WeierstrassSigmaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, n2: float, q1: float, d1: float, d2: float) -> float:
@@ -168,7 +168,7 @@ class WeierstrassSigmaFunction(Formula):
 
     def check_param_tuple_validity(self, n1: float, n2: float, q1: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = WeierstrassSigmaParamConditions
+        conditions = WeierstrassSigmaFunctionParamConditions
         if not (
             min(n1, n2) >= 0.0 and 2.0 * n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)
         ):
@@ -183,7 +183,7 @@ class WeierstrassSigmaFunction(Formula):
         a, b = self.interval_bounds(n1, n2, q1, d1, d2)
         half_of_zeta_at_1 = 0.5 * weierstrass_zeta(DoubleDouble(1.0, 0.0), q1)
         if not abs(half_of_zeta_at_1) * max(a * a, b * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
             return ParamTupleValidity.valid()
 

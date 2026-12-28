@@ -34,7 +34,7 @@ class BesselFunctionOfTheFirstKindParamConditions(ParamConditionsEnum):
         r"for $\param{d} = 0$, the interval lies above 0 and between the zeros $j_{\param{nu},\param{m}-1}$ and "
         r"$j_{\param{nu},\param{m}+1}$"
     )
-    AT_OTHER_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT = (
+    AT_NONZERO_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT = (
         r"for $\param{d} \ne 0$, the interval holds the root and lies between the extrema of $J_{\param{nu}}$ next to "
         r"$j_{\param{nu},\param{m}}$, where $J_{\param{nu}}$ is monotonic"
     )
@@ -186,7 +186,7 @@ class BesselFunctionOfTheFirstKind(Formula):
                 return ParamTupleValidity.valid()
             else:
                 return ParamTupleValidity.invalid(
-                    conditions.AT_OTHER_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT
+                    conditions.AT_NONZERO_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT
                 )
 
     test_cases = (

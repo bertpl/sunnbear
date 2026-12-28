@@ -40,8 +40,8 @@ _SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
 _LOWEST_VALUE_OF_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
 
 
-class WeierstrassEllipticParamConditions(ParamConditionsEnum):
-    """`WeierstrassEllipticParamConditions` holds the conditions on the parameters of `WeierstrassEllipticFunction`."""
+class WeierstrassEllipticFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `WeierstrassEllipticFunction`."""
 
     Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
     N_IS_INTEGER_IN_RANGE = (
@@ -54,7 +54,7 @@ class WeierstrassEllipticParamConditions(ParamConditionsEnum):
     LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT = (
         r"$0 < \param{d1} < \tmp{r}$, so that the lower bound lies between the pole at 0 and the first root"
     )
-    F_IS_NEGATIVE_AT_UPPER_BOUND = (
+    FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that $f$ is negative at the upper bound, for $\c = 0$"
     )
     VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
@@ -107,7 +107,7 @@ class WeierstrassEllipticFunction(Formula):
     name = "Weierstrass elliptic function ℘"
     stable_id = "pzxrf19q"
     param_names = ("q1", "n", "d", "d1", "d2")
-    param_conditions = (WeierstrassEllipticParamConditions,)
+    param_conditions = (WeierstrassEllipticFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q1: float, n: float, d: float, d1: float, d2: float) -> float:
@@ -217,7 +217,7 @@ class WeierstrassEllipticFunction(Formula):
 
     def check_param_tuple_validity(self, q1: float, n: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = WeierstrassEllipticParamConditions
+        conditions = WeierstrassEllipticFunctionParamConditions
         if not 0.0 < q1 < 1.0:
             return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
@@ -235,7 +235,7 @@ class WeierstrassEllipticFunction(Formula):
         params = (q1, n, d, d1, d2)
         _, upper_bound = self.interval_bounds(*params)
         if not (0.0 < d2 < 2.0 and self.parametrized_fun(upper_bound, 0.0, *params) < 0.0):
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
 
         # checking the lowest point at 1 is enough, because the function has the period 2
         value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
@@ -315,7 +315,7 @@ class WeierstrassEllipticFunction(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 3.0}),
         # the function falls too little below 0
         FormulaTestCase.invalid(params={"q1": 0.005, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
-        # q1 so small that the valleys are too flat
+        # q1 is so small that the valleys are too flat
         FormulaTestCase.invalid(params={"q1": 0.01, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"q1": 0.5, "n": 2.0, "d": 0.5, "d1": 0.125, "d2": 1.25}, expected=(0.125, 5.25)

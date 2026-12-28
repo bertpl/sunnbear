@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class WeierstrassParamConditions(ParamConditionsEnum):
-    """`WeierstrassParamConditions` holds the conditions on the parameters of `WeierstrassFunction`."""
+class WeierstrassFunctionParamConditions(ParamConditionsEnum):
+    """`WeierstrassFunctionParamConditions` holds the conditions on the parameters of `WeierstrassFunction`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     ALPHA_IS_POSITIVE = r"$\param{alpha} > 0$"
@@ -45,7 +45,7 @@ class WeierstrassFunction(Formula):
     name = "Weierstrass function"
     stable_id = "f17lr33z"
     param_names = ("n", "alpha")
-    param_conditions = (WeierstrassParamConditions,)
+    param_conditions = (WeierstrassFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
@@ -106,7 +106,7 @@ class WeierstrassFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, alpha: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = WeierstrassParamConditions
+        conditions = WeierstrassFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not alpha > 0.0:

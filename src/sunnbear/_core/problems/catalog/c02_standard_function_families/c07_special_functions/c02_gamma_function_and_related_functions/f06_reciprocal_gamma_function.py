@@ -28,8 +28,8 @@ from sunnbear._core.utils.math_functions import (
 _LOWEST_ABS_VALUE_ON_TAIL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
-class ReciprocalGammaParamConditions(ParamConditionsEnum):
-    """`ReciprocalGammaParamConditions` holds the conditions on the parameters of `ReciprocalGammaFunction`."""
+class ReciprocalGammaFunctionParamConditions(ParamConditionsEnum):
+    """`ReciprocalGammaFunctionParamConditions` holds the conditions on the parameters of `ReciprocalGammaFunction`."""
 
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
@@ -64,7 +64,7 @@ class ReciprocalGammaFunction(Formula):
     name = "Reciprocal gamma function"
     stable_id = "t0xin9wp"
     param_names = ("d", "a", "b")
-    param_conditions = (ReciprocalGammaParamConditions,)
+    param_conditions = (ReciprocalGammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -134,7 +134,7 @@ class ReciprocalGammaFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ReciprocalGammaParamConditions
+        conditions = ReciprocalGammaFunctionParamConditions
         if not a < b:
             return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
 

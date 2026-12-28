@@ -9,8 +9,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -44,7 +44,7 @@ class SkewNormalCDF(Formula):
     name = "Skew normal CDF"
     stable_id = "g77el4zs"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (CdfParamConditions,)
+    param_conditions = (CDFParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -83,10 +83,11 @@ class SkewNormalCDF(Formula):
 
     def check_param_tuple_validity(self, alpha: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        return check_cdf_param_tuple_validity(
+        return check_distribution_param_tuple_validity(
             self._compiled_formula(),
             (alpha, r, d1, d2),
             interval=self.interval_bounds(alpha, r, d1, d2),
+            is_cdf=True,
             log_density_at_root=skew_normal_log_normalized_density(r, alpha),
         )
 
@@ -111,7 +112,7 @@ class SkewNormalCDF(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, about e^-800*Phi(-40), below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 1.0, "r": -40.0, "d1": 0.5, "d2": 0.5}),
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )

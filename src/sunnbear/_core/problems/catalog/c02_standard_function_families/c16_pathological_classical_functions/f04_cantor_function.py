@@ -16,8 +16,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class CantorParamConditions(ParamConditionsEnum):
-    """`CantorParamConditions` holds the conditions on the parameters of `CantorFunction`."""
+class CantorFunctionParamConditions(ParamConditionsEnum):
+    """`CantorFunctionParamConditions` holds the conditions on the parameters of `CantorFunction`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     Y0_IS_0_OR_VALUE_OF_A_PLATEAU = (
@@ -66,7 +66,7 @@ class CantorFunction(Formula):
     name = "Cantor function"
     stable_id = "l08f9pik"
     param_names = ("n", "y0", "d")
-    param_conditions = (CantorParamConditions,)
+    param_conditions = (CantorFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, y0: float, d: float) -> float:
@@ -130,7 +130,7 @@ class CantorFunction(Formula):
 
         - The subsets: 500 pairs at ``y0 = 0`` and 200 at ``y0 = 1/4``, each of ``n`` from 1 to 25 and ``d`` on the grid
           of its sweep, so that the subsets hold every number of steps at every level. After 1 step, 1/4 is not the
-          value of a plateau, so `check_param_tuple_validity` drops the subset's 8 pairs at ``y0 = 1/4`` and ``n = 1``.
+          value of a plateau, so `check_param_tuple_validity` drops the subset's pairs at ``y0 = 1/4`` and ``n = 1``.
         """
         return (
             ParamProductGrid(
@@ -183,7 +183,7 @@ class CantorFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, y0: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = CantorParamConditions
+        conditions = CantorFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
 

@@ -10,9 +10,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -38,8 +38,8 @@ from sunnbear._core.utils.math_functions import (
 )
 
 
-class BurrXIICdfParamConditions(ParamConditionsEnum):
-    """`BurrXIICdfParamConditions` holds the conditions on the parameters of `BurrXIICDF`."""
+class BurrXIICDFParamConditions(ParamConditionsEnum):
+    """`BurrXIICDFParamConditions` holds the conditions on the parameters of `BurrXIICDF`."""
 
     BETA_AND_K_ARE_POSITIVE = r"$\param{beta} > 0$ and $\param{k} > 0$"
 
@@ -58,7 +58,7 @@ class BurrXIICDF(Formula):
     name = "Burr XII CDF"
     stable_id = "l75dae6s"
     param_names = ("beta", "k", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (BurrXIICdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (BurrXIICDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -146,14 +146,15 @@ class BurrXIICDF(Formula):
 
     def check_param_tuple_validity(self, beta: float, k: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = BurrXIICdfParamConditions
+        conditions = BurrXIICDFParamConditions
         if not (beta > 0.0 and k > 0.0):
             return ParamTupleValidity.invalid(conditions.BETA_AND_K_ARE_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, k, r, d1, d2),
                 interval=self.interval_bounds(beta, k, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=burr_xii_log_normalized_density(r, beta, k),
                 support=(0.0, math.inf),
             )

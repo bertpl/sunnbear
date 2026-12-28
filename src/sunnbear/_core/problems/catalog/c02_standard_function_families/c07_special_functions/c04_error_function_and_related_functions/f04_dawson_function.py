@@ -19,8 +19,8 @@ from sunnbear._core.utils.math_functions import dawson_function, dawson_function
 _X_OF_MAXIMUM = 0.9241388730045917
 
 
-class DawsonParamConditions(ParamConditionsEnum):
-    """`DawsonParamConditions` holds the conditions on the parameters of `DawsonFunction`."""
+class DawsonFunctionParamConditions(ParamConditionsEnum):
+    """`DawsonFunctionParamConditions` holds the conditions on the parameters of `DawsonFunction`."""
 
     R_AND_DISTANCES_ARE_IN_RANGE = r"$\param{r} \ge 0$, $\param{d1} > 0$ and $\param{d2} > 0$"
     ROOT_UP_TO_MAXIMUM_IS_ONLY_ROOT = (
@@ -64,7 +64,7 @@ class DawsonFunction(Formula):
     name = "Dawson function"
     stable_id = "dxtce9el"
     param_names = ("r", "d1", "d2")
-    param_conditions = (DawsonParamConditions,)
+    param_conditions = (DawsonFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -125,7 +125,7 @@ class DawsonFunction(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = DawsonParamConditions
+        conditions = DawsonFunctionParamConditions
         if not (r >= 0.0 and d1 > 0.0 and d2 > 0.0):
             return ParamTupleValidity.invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
 

@@ -11,9 +11,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
@@ -40,8 +40,8 @@ from sunnbear._core.utils.math_functions import (
 from .helpers import HalfLineRecipeSpec, half_line_recipes
 
 
-class GammaCdfParamConditions(ParamConditionsEnum):
-    """`GammaCdfParamConditions` holds the conditions on the parameters of `GammaCDF`."""
+class GammaCDFParamConditions(ParamConditionsEnum):
+    """`GammaCDFParamConditions` holds the conditions on the parameters of `GammaCDF`."""
 
     K_IS_POSITIVE = r"$\param{k} > 0$"
 
@@ -57,7 +57,7 @@ class GammaCDF(Formula):
     name = "Gamma CDF"
     stable_id = "j4r4i4j2"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (GammaCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (GammaCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -104,14 +104,15 @@ class GammaCDF(Formula):
 
     def check_param_tuple_validity(self, k: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = GammaCdfParamConditions
+        conditions = GammaCDFParamConditions
         if not k > 0.0:
             return ParamTupleValidity.invalid(conditions.K_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (k, r, d1, d2),
                 interval=self.interval_bounds(k, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=gamma_log_normalized_density(r, k),
                 support=(0.0, math.inf),
             )
@@ -140,7 +141,7 @@ class GammaCDF(Formula):
             params={"k": 2.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}
         ),  # the density at the root below 2^-1000
         FormulaTestCase.invalid(params={"k": 2.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"k": 2.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )

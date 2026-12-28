@@ -17,8 +17,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 
-class SchwefelParamConditions(ParamConditionsEnum):
-    """`SchwefelParamConditions` holds the conditions on the parameters of `SchwefelFunction`."""
+class SchwefelFunctionParamConditions(ParamConditionsEnum):
+    """`SchwefelFunctionParamConditions` holds the conditions on the parameters of `SchwefelFunction`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     D_IS_POSITIVE_AND_BELOW_VALUE_AT_UPPER_BOUND = (
@@ -55,7 +55,7 @@ class SchwefelFunction(Formula):
     name = "Schwefel function"
     stable_id = "l3sqhiz3"
     param_names = ("n", "d")
-    param_conditions = (SchwefelParamConditions,)
+    param_conditions = (SchwefelFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -102,7 +102,7 @@ class SchwefelFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = SchwefelParamConditions
+        conditions = SchwefelFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
 

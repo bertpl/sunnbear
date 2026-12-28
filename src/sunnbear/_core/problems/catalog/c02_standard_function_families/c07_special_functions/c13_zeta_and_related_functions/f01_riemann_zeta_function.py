@@ -34,8 +34,8 @@ _LOWEST_D1_FROM_POLE = -3.0
 _HIGHEST_D = 480.0
 
 
-class RiemannZetaParamConditions(ParamConditionsEnum):
-    """`RiemannZetaParamConditions` holds the conditions on the parameters of `RiemannZetaFunction`."""
+class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
+    """`RiemannZetaFunctionParamConditions` holds the conditions on the parameters of `RiemannZetaFunction`."""
 
     X0_IS_1_OR_NEGATIVE_EVEN_INTEGER = r"$\param{x0}$ is 1 or a negative even integer"
     ROOT_IS_INSIDE_INTERVAL = r"$\param{d1} < \param{d} < \param{d2}$, so that the root lies inside the interval"
@@ -114,7 +114,7 @@ class RiemannZetaFunction(Formula):
     name = "Riemann zeta function"
     stable_id = "co01x8tl"
     param_names = ("x0", "d", "d1", "d2")
-    param_conditions = (RiemannZetaParamConditions,)
+    param_conditions = (RiemannZetaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, d: float, d1: float, d2: float) -> float:
@@ -218,19 +218,19 @@ class RiemannZetaFunction(Formula):
     def check_param_tuple_validity(self, x0: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`.
 
-        The rounded bounds are compared with the root and the pole, so that a tuple with a bound that rounds to 1 of
-        them is not valid.
+        The rounded bounds are compared with the root and the pole, so that a tuple with a bound that rounds
+        to the root or to the pole is not valid.
         """
-        conditions = RiemannZetaParamConditions
+        conditions = RiemannZetaFunctionParamConditions
         lower, upper = self.interval_bounds(x0, d, d1, d2)
         if not (x0 == 1.0 or (x0 < 0.0 and x0 % 2.0 == 0.0)):
             return ParamTupleValidity.invalid(conditions.X0_IS_1_OR_NEGATIVE_EVEN_INTEGER)
         elif not lower < x0 + d < upper:
             return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif x0 == 1.0:
-            return self._check_validity_next_to_pole(d, d1, lower=lower, upper=upper)
+            return self._check_param_tuple_validity_at_x0_1(d, d1, lower=lower, upper=upper)
         else:
-            return self._check_validity_around_zero(x0, d, d1, d2, lower=lower, upper=upper)
+            return self._check_param_tuple_validity_at_negative_x0(x0, d, d1, d2, lower=lower, upper=upper)
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -4.0, "d": 0.0, "d1": -1.0, "d2": 1.0}, x=-4.0, c=0.0, expected=0.0),
@@ -284,9 +284,9 @@ class RiemannZetaFunction(Formula):
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _check_validity_next_to_pole(d: float, d1: float, *, lower: float, upper: float) -> ParamTupleValidity:
+    def _check_param_tuple_validity_at_x0_1(d: float, d1: float, *, lower: float, upper: float) -> ParamTupleValidity:
         """Check the conditions for ``x0 = 1``, for a root inside the interval ``[lower, upper]``."""
-        conditions = RiemannZetaParamConditions
+        conditions = RiemannZetaFunctionParamConditions
         if d < 0.0:
             is_on_1_side_of_pole = upper < 1.0
         else:
@@ -300,11 +300,11 @@ class RiemannZetaFunction(Formula):
         else:
             return ParamTupleValidity.valid()
 
-    def _check_validity_around_zero(
+    def _check_param_tuple_validity_at_negative_x0(
         self, x0: float, d: float, d1: float, d2: float, *, lower: float, upper: float
     ) -> ParamTupleValidity:
         """Check the conditions for a negative ``x0``, for a root inside the interval ``[lower, upper]``."""
-        conditions = RiemannZetaParamConditions
+        conditions = RiemannZetaFunctionParamConditions
         if d != 0.0:
             return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_X0_D_IS_0)
         elif not upper < 1.0:

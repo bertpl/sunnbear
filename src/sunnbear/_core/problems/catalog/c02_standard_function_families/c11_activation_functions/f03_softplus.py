@@ -19,7 +19,7 @@ from sunnbear._core.utils.math_functions import softplus_difference
 class SoftplusParamConditions(ParamConditionsEnum):
     """`SoftplusParamConditions` holds the conditions on the parameters of `Softplus`."""
 
-    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class Softplus(Formula):
@@ -101,7 +101,7 @@ class Softplus(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SoftplusParamConditions
         if not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
             return ParamTupleValidity.valid()
 

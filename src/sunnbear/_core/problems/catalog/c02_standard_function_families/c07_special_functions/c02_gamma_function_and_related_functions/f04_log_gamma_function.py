@@ -24,8 +24,8 @@ from sunnbear._core.utils.math_functions import dd_log_abs_gamma
 from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS, POLE_OFFSET
 
 
-class LogGammaParamConditions(ParamConditionsEnum):
-    """`LogGammaParamConditions` holds the conditions on the parameters of `LogGammaFunction`."""
+class LogGammaFunctionParamConditions(ParamConditionsEnum):
+    """`LogGammaFunctionParamConditions` holds the conditions on the parameters of `LogGammaFunction`."""
 
     N_AND_M_ARE_INTEGERS_IN_RANGE = r"$\param{n}$ and $\param{m}$ are integers from 0 to 16"
     ROOT_IS_INSIDE_INTERVAL = r"$0 < |\param{d}| < \param{width}$, so that the root lies inside the interval"
@@ -78,7 +78,7 @@ class LogGammaFunction(Formula):
     name = "Log-gamma function"
     stable_id = "ejnu5xnn"
     param_names = ("n", "m", "d", "width")
-    param_conditions = (LogGammaParamConditions,)
+    param_conditions = (LogGammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, d: float, width: float) -> float:
@@ -195,7 +195,7 @@ class LogGammaFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, m: float, d: float, width: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = LogGammaParamConditions
+        conditions = LogGammaFunctionParamConditions
         highest_index = len(EXTREMUM_LOCATIONS) - 1
         if not (min(n, m) >= 0.0 and max(n, m) <= highest_index and n == math.floor(n) and m == math.floor(m)):
             return ParamTupleValidity.invalid(conditions.N_AND_M_ARE_INTEGERS_IN_RANGE)

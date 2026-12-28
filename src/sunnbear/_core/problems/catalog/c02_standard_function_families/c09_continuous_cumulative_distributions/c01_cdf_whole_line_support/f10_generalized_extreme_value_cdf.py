@@ -8,8 +8,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -30,7 +30,7 @@ from sunnbear._core.utils.math_functions import (
 )
 
 
-class GeneralizedExtremeValueCdfParamConditions(ParamConditionsEnum):
+class GeneralizedExtremeValueCDFParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `GeneralizedExtremeValueCDF`."""
 
     XI_IS_ABOVE_MINUS_1 = (
@@ -60,7 +60,7 @@ class GeneralizedExtremeValueCDF(Formula):
     name = "Generalized extreme value CDF"
     stable_id = "bk0zgt73"
     param_names = ("xi", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (GeneralizedExtremeValueCdfParamConditions, CdfParamConditions)
+    param_conditions = (GeneralizedExtremeValueCDFParamConditions, CDFParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, r: float, d1: float, d2: float) -> float:
@@ -157,16 +157,17 @@ class GeneralizedExtremeValueCDF(Formula):
         The generalized extreme value density needs no normalizing constant, so its log-density is the logarithm of the
         slope of ``F``.
         """
-        conditions = GeneralizedExtremeValueCdfParamConditions
+        conditions = GeneralizedExtremeValueCDFParamConditions
         if not xi > -1.0:
             return ParamTupleValidity.invalid(conditions.XI_IS_ABOVE_MINUS_1)
         elif not 1.0 + xi * r > 0.0:
             return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_SUPPORT)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (xi, r, d1, d2),
                 interval=self.interval_bounds(xi, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=generalized_extreme_value_log_density(r, xi),
             )
 
@@ -205,7 +206,7 @@ class GeneralizedExtremeValueCDF(Formula):
         FormulaTestCase.invalid(params={"xi": 0.5, "r": -1.0, "d1": -0.5, "d2": 0.5}),  # d1 < 0
         # the density at the root, exp(7 - e^7), below 2^-1000
         FormulaTestCase.invalid(params={"xi": 0.0, "r": -7.0, "d1": 0.5, "d2": 0.5}),
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"xi": 0.5, "r": 1.0, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"xi": 0.5, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )

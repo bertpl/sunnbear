@@ -20,7 +20,7 @@ class ExponentialLinearUnitParamConditions(ParamConditionsEnum):
     """`ExponentialLinearUnitParamConditions` holds the conditions on the parameters of `ExponentialLinearUnit`."""
 
     ALPHA_IS_POSITIVE = r"$\param{alpha} > 0$"
-    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class ExponentialLinearUnit(Formula):
@@ -109,7 +109,7 @@ class ExponentialLinearUnit(Formula):
         if not alpha > 0.0:
             return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
         elif not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
             return ParamTupleValidity.valid()
 

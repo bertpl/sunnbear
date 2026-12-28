@@ -24,8 +24,8 @@ from .extremum_locations_and_pole_offset import POLE_OFFSET
 _HIGHEST_N1_PLUS_N2 = 99
 
 
-class DigammaParamConditions(ParamConditionsEnum):
-    """`DigammaParamConditions` holds the conditions on the parameters of `DigammaFunction`."""
+class DigammaFunctionParamConditions(ParamConditionsEnum):
+    """`DigammaFunctionParamConditions` holds the conditions on the parameters of `DigammaFunction`."""
 
     N1_AND_N2_ARE_INTEGERS_IN_RANGE = (
         r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} < 100$, because the "
@@ -33,7 +33,7 @@ class DigammaParamConditions(ParamConditionsEnum):
     )
     D1_IS_IN_RANGE = r"$\param{d1} > 0$, and $\param{d1} < 1$ if a pole lies in or right of the interval"
     D2_IS_IN_RANGE = r"$\param{d2} > 0$, and $\param{d2} < 1$ if a pole lies right of the interval"
-    F_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS = (
+    FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS = (
         r"$f$ is negative at the lower bound and positive at the upper bound, for $\c = 0$"
     )
 
@@ -71,7 +71,7 @@ class DigammaFunction(Formula):
     name = "Digamma function"
     stable_id = "khw8v2jd"
     param_names = ("n1", "n2", "d1", "d2")
-    param_conditions = (DigammaParamConditions,)
+    param_conditions = (DigammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, n2: float, d1: float, d2: float) -> float:
@@ -140,7 +140,7 @@ class DigammaFunction(Formula):
 
     def check_param_tuple_validity(self, n1: float, n2: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = DigammaParamConditions
+        conditions = DigammaFunctionParamConditions
         if not (
             min(n1, n2) >= 0.0 and n1 + n2 <= _HIGHEST_N1_PLUS_N2 and n1 == math.floor(n1) and n2 == math.floor(n2)
         ):
@@ -153,7 +153,7 @@ class DigammaFunction(Formula):
         params = (n1, n2, d1, d2)
         a, b = self.interval_bounds(*params)
         if not self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params):
-            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.valid()
 

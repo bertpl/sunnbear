@@ -17,8 +17,8 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
 
 
-class LambertWParamConditions(ParamConditionsEnum):
-    """`LambertWParamConditions` holds the conditions on the parameters of `LambertWFunction`."""
+class LambertWFunctionParamConditions(ParamConditionsEnum):
+    """`LambertWFunctionParamConditions` holds the conditions on the parameters of `LambertWFunction`."""
 
     D_IS_NOT_0 = r"$\param{d} \ne 0$, because the root would lie at the lower bound"
     B_IS_NEGATIVE_ON_2ND_BRANCH = (
@@ -64,7 +64,7 @@ class LambertWFunction(Formula):
     name = "Lambert W function"
     stable_id = "xlj4d0tj"
     param_names = ("d", "b")
-    param_conditions = (LambertWParamConditions,)
+    param_conditions = (LambertWFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -146,7 +146,7 @@ class LambertWFunction(Formula):
 
     def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = LambertWParamConditions
+        conditions = LambertWFunctionParamConditions
         if d == 0.0:
             return ParamTupleValidity.invalid(conditions.D_IS_NOT_0)
         elif d < 0.0 and b >= 0.0:

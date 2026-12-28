@@ -17,8 +17,8 @@ from sunnbear._core.utils.double_double import DoubleDouble, two_sum
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, dd_barnes_g_function
 
 
-class BarnesGParamConditions(ParamConditionsEnum):
-    """`BarnesGParamConditions` holds the conditions on the parameters of `BarnesGFunction`."""
+class BarnesGFunctionParamConditions(ParamConditionsEnum):
+    """`BarnesGFunctionParamConditions` holds the conditions on the parameters of `BarnesGFunction`."""
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
     DISTANCES_ARE_IN_RANGE = r"$0 < \param{d1} < 1$ and $\param{d2} > 0$"
@@ -58,7 +58,7 @@ class BarnesGFunction(Formula):
     name = "Barnes G function"
     stable_id = "fk5n7oa1"
     param_names = ("n", "d1", "d2")
-    param_conditions = (BarnesGParamConditions,)
+    param_conditions = (BarnesGFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d1: float, d2: float) -> float:
@@ -110,7 +110,7 @@ class BarnesGFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = BarnesGParamConditions
+        conditions = BarnesGFunctionParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not (0.0 < d1 < 1.0 and d2 > 0.0):

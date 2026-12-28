@@ -81,7 +81,7 @@ class SquareWaveFourierPartialSum(Formula):
           - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
             the largest value that any ``S_n`` takes at the upper bound 1/2.
           - ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest, and a pair whose ``d`` exceeds ``S_n(1/2)``
-            has no root, so `check_param_tuple_validity` drops about 17 % of the subset's pairs.
+            has no root, so `check_param_tuple_validity` drops it.
         """
         return (
             ParamProductGrid(

@@ -29,7 +29,7 @@ class MorsePotentialParamConditions(ParamConditionsEnum):
         r"$\param{a} \ge -170$, so that $\fn{F}(\param{a})$ stays below $10^{150}$, because some solvers square the "
         "function's values"
     )
-    FUNCTION_VALUES_ARE_DIVISIBLE = (
+    FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$\param{r} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
@@ -173,7 +173,7 @@ class MorsePotential(Formula):
         # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = -r``.
         if not r <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_DIVISIBLE)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
             return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

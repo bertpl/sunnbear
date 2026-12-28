@@ -9,9 +9,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -33,8 +33,8 @@ from sunnbear._core.utils.math_functions import (
 from .helpers import CIRCLE_NOTE, circle_recipes
 
 
-class WrappedCauchyCdfParamConditions(ParamConditionsEnum):
-    """`WrappedCauchyCdfParamConditions` holds the conditions on the parameters of `WrappedCauchyCDF`."""
+class WrappedCauchyCDFParamConditions(ParamConditionsEnum):
+    """`WrappedCauchyCDFParamConditions` holds the conditions on the parameters of `WrappedCauchyCDF`."""
 
     GAMMA_IS_POSITIVE = r"$\param{gamma} > 0$"
 
@@ -51,7 +51,7 @@ class WrappedCauchyCDF(Formula):
     name = "Wrapped Cauchy CDF"
     stable_id = "pup9m5af"
     param_names = ("gamma", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (WrappedCauchyCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (WrappedCauchyCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
@@ -78,14 +78,15 @@ class WrappedCauchyCDF(Formula):
 
     def check_param_tuple_validity(self, gamma: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = WrappedCauchyCdfParamConditions
+        conditions = WrappedCauchyCDFParamConditions
         if not gamma > 0.0:
             return ParamTupleValidity.invalid(conditions.GAMMA_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (gamma, r, d1, d2),
                 interval=self.interval_bounds(gamma, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=wrapped_cauchy_log_normalized_density(r, gamma),
                 support=(-math.pi, math.pi),
             )
@@ -120,9 +121,9 @@ class WrappedCauchyCDF(Formula):
         # the lower bound r - d1*|r| = -4, below -pi
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": -2.0, "d1": 1.0, "d2": 0.5}),
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": -1.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
-        # the density at the root, below 2^-1000
+        # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"gamma": 1e-305, "r": -1.5, "d1": 0.5, "d2": 0.5}),
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )

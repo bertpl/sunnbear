@@ -9,7 +9,7 @@ from .helpers import activation_recipes
 class SoftsignParamConditions(ParamConditionsEnum):
     """`SoftsignParamConditions` holds the conditions on the parameters of `Softsign`."""
 
-    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class Softsign(Formula):
@@ -70,7 +70,7 @@ class Softsign(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SoftsignParamConditions
         if not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
             return ParamTupleValidity.valid()
 

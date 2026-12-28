@@ -19,8 +19,8 @@ from sunnbear._core.utils.math_functions import clausen_function
 _HIGHEST_N_PERIODS = 2.0**36
 
 
-class ClausenParamConditions(ParamConditionsEnum):
-    """`ClausenParamConditions` holds the conditions on the parameters of `ClausenFunction`."""
+class ClausenFunctionParamConditions(ParamConditionsEnum):
+    """`ClausenFunctionParamConditions` holds the conditions on the parameters of `ClausenFunction`."""
 
     S_IS_IN_RANGE = r"$1 < \param{s} \le 4$; at $\param{s} = 1$, the function would jump at the multiples of $2 \pi$"
     N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 0 to $2^{36}$"
@@ -53,7 +53,7 @@ class ClausenFunction(Formula):
     name = "Clausen function"
     stable_id = "d3z42y2r"
     param_names = ("s", "n", "d1", "d2")
-    param_conditions = (ClausenParamConditions,)
+    param_conditions = (ClausenFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float, n: float, d1: float, d2: float) -> float:
@@ -101,7 +101,7 @@ class ClausenFunction(Formula):
 
     def check_param_tuple_validity(self, s: float, n: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = ClausenParamConditions
+        conditions = ClausenFunctionParamConditions
         if not 1.0 < s <= 4.0:
             return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
         elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):

@@ -12,7 +12,7 @@ from .helpers import EASIER_FURTHER_OUT_REMARK, HARDER_WHEN_WIDER_TO_THE_LEFT_RE
 class GaussianErrorLinearUnitParamConditions(ParamConditionsEnum):
     """`GaussianErrorLinearUnitParamConditions` holds the conditions on the parameters of `GaussianErrorLinearUnit`."""
 
-    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
         r"root that the function has for $\param{x0} > 0$"
@@ -83,7 +83,7 @@ class GaussianErrorLinearUnit(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GaussianErrorLinearUnitParamConditions
         if not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         elif not self._has_opposite_signs_at_bounds(x0, a, b):
             return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

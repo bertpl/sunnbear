@@ -13,7 +13,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     DensityParamConditions,
     DensityPoleParamConditions,
     DensitySupportEndParamConditions,
-    check_density_param_tuple_validity,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
@@ -105,7 +105,7 @@ class LogLogisticDensity(Formula):
         if not beta > 0.0:
             return ParamTupleValidity.invalid(conditions.BETA_IS_POSITIVE)
         else:
-            return check_density_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
@@ -141,7 +141,7 @@ class LogLogisticDensity(Formula):
         # the level, near 10^-500, below 2^-1000
         FormulaTestCase.invalid(params={"beta": 4.0, "r": 1e100, "d1": 0.1, "d2": 0.1}),
         FormulaTestCase.invalid(params={"beta": 2.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
-        # the lower bound, outside the support
+        # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"beta": 2.0, "r": 1.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"beta": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )

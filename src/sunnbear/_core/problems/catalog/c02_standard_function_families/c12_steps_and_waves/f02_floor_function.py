@@ -16,8 +16,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
-class FloorParamConditions(ParamConditionsEnum):
-    """`FloorParamConditions` holds the conditions on the parameters of `FloorFunction`."""
+class FloorFunctionParamConditions(ParamConditionsEnum):
+    """`FloorFunctionParamConditions` holds the conditions on the parameters of `FloorFunction`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
 
@@ -48,7 +48,7 @@ class FloorFunction(Formula):
     name = "Floor function"
     stable_id = "p55n6j3l"
     param_names = ("n",)
-    param_conditions = (FloorParamConditions,)
+    param_conditions = (FloorFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -77,7 +77,7 @@ class FloorFunction(Formula):
 
     def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = FloorParamConditions
+        conditions = FloorFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
         else:

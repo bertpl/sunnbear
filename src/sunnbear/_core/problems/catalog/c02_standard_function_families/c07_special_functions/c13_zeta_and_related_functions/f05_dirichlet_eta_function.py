@@ -31,8 +31,8 @@ _HIGHEST_R = 450.0
 _LOWEST_R_BETWEEN_EVEN_INTEGERS = -4.0
 
 
-class DirichletEtaParamConditions(ParamConditionsEnum):
-    """`DirichletEtaParamConditions` holds the conditions on the parameters of `DirichletEtaFunction`."""
+class DirichletEtaFunctionParamConditions(ParamConditionsEnum):
+    """`DirichletEtaFunctionParamConditions` holds the conditions on the parameters of `DirichletEtaFunction`."""
 
     DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
     SUM_IS_ACCURATE_NEXT_TO_ROOT = (
@@ -87,7 +87,7 @@ class DirichletEtaFunction(Formula):
     name = "Dirichlet eta function"
     stable_id = "uxfilfzo"
     param_names = ("r", "d1", "d2")
-    param_conditions = (DirichletEtaParamConditions,)
+    param_conditions = (DirichletEtaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -163,7 +163,7 @@ class DirichletEtaFunction(Formula):
 
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = DirichletEtaParamConditions
+        conditions = DirichletEtaFunctionParamConditions
         if not (d1 > 0.0 and d2 > 0.0):
             return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0):

@@ -32,7 +32,7 @@ class AiryFunctionBiParamConditions(ParamConditionsEnum):
         r"trough right of $\xi_1$, and $\operatorname{Bi}$ has none there"
     )
     AT_R_0_N_IS_ODD = r"for $\param{r} = 0$, $\param{n}$ is odd, so that $f$ is negative at the lower bound"
-    F_IS_POSITIVE_AT_UPPER_BOUND = r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
+    FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ at "
         r"64, and further right these squares would soon overflow"
@@ -149,7 +149,7 @@ class AiryFunctionBi(Formula):
         elif n == 0.0:
             return ParamTupleValidity.invalid(conditions.N_IS_NOT_0)
         elif not 0.0 <= r < b:
-            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
             return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif r == 0.0 and n % 2.0 == 0.0:

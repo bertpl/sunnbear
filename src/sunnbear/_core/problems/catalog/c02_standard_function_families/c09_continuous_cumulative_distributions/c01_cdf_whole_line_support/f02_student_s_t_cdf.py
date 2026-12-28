@@ -9,8 +9,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -39,8 +39,8 @@ from .helpers import (
 )
 
 
-class StudentsTCdfParamConditions(ParamConditionsEnum):
-    """`StudentsTCdfParamConditions` holds the conditions on the parameters of `StudentsTCDF`."""
+class StudentsTCDFParamConditions(ParamConditionsEnum):
+    """`StudentsTCDFParamConditions` holds the conditions on the parameters of `StudentsTCDF`."""
 
     NU_IS_POSITIVE = r"$\param{nu} > 0$"
 
@@ -56,7 +56,7 @@ class StudentsTCDF(Formula):
     name = "Student's t CDF"
     stable_id = "a69f4xr7"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (StudentsTCdfParamConditions, CdfParamConditions)
+    param_conditions = (StudentsTCDFParamConditions, CDFParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -83,14 +83,15 @@ class StudentsTCDF(Formula):
 
     def check_param_tuple_validity(self, nu: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = StudentsTCdfParamConditions
+        conditions = StudentsTCDFParamConditions
         if not nu > 0.0:
             return ParamTupleValidity.invalid(conditions.NU_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=students_t_log_normalized_density(r, nu),
             )
 
@@ -110,9 +111,9 @@ class StudentsTCDF(Formula):
         ),
         FormulaTestCase.invalid(params={"nu": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5}),
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
-        # the density at the root, below 2^-1000
+        # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"nu": 3.0, "r": 1e200, "d1": 0.5, "d2": 0.5}),
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )

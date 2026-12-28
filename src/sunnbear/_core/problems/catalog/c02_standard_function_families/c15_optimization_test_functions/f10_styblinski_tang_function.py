@@ -20,8 +20,8 @@ _X_OF_LOWEST_MINIMUM = -2.903534027771177
 _X_OF_LOCAL_MAXIMUM = 0.1567312567803401
 
 
-class StyblinskiTangParamConditions(ParamConditionsEnum):
-    """`StyblinskiTangParamConditions` holds the conditions on the parameters of `StyblinskiTangFunction`."""
+class StyblinskiTangFunctionParamConditions(ParamConditionsEnum):
+    """`StyblinskiTangFunctionParamConditions` holds the conditions on the parameters of `StyblinskiTangFunction`."""
 
     N_IS_1_OR_2 = r"$\param{n}$ is 1 or 2"
     UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM = r"$\param{b} > \tmp{m}_1$"
@@ -59,7 +59,7 @@ class StyblinskiTangFunction(Formula):
     name = "Styblinski-Tang function"
     stable_id = "nq7iwg80"
     param_names = ("n", "d", "b")
-    param_conditions = (StyblinskiTangParamConditions,)
+    param_conditions = (StyblinskiTangFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, b: float) -> float:
@@ -160,7 +160,7 @@ class StyblinskiTangFunction(Formula):
 
     def check_param_tuple_validity(self, n: float, d: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = StyblinskiTangParamConditions
+        conditions = StyblinskiTangFunctionParamConditions
         if n not in (1.0, 2.0):
             return ParamTupleValidity.invalid(conditions.N_IS_1_OR_2)
         elif not b > _X_OF_LOWEST_MINIMUM:

@@ -10,9 +10,9 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    CdfParamConditions,
-    CdfSupportEndParamConditions,
-    check_cdf_param_tuple_validity,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
 )
 from sunnbear._core.problems.core import (
@@ -34,8 +34,8 @@ from sunnbear._core.utils.math_functions import (
 from .helpers import CIRCLE_NOTE, circle_recipes
 
 
-class VonMisesCdfParamConditions(ParamConditionsEnum):
-    """`VonMisesCdfParamConditions` holds the conditions on the parameters of `VonMisesCDF`."""
+class VonMisesCDFParamConditions(ParamConditionsEnum):
+    """`VonMisesCDFParamConditions` holds the conditions on the parameters of `VonMisesCDF`."""
 
     KAPPA_IS_POSITIVE = r"$\param{kappa} > 0$"
 
@@ -51,7 +51,7 @@ class VonMisesCDF(Formula):
     name = "Von Mises CDF"
     stable_id = "a7nlqw4y"
     param_names = ("kappa", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (VonMisesCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
+    param_conditions = (VonMisesCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, kappa: float, r: float, d1: float, d2: float) -> float:
@@ -76,14 +76,15 @@ class VonMisesCDF(Formula):
 
     def check_param_tuple_validity(self, kappa: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
-        conditions = VonMisesCdfParamConditions
+        conditions = VonMisesCDFParamConditions
         if not kappa > 0.0:
             return ParamTupleValidity.invalid(conditions.KAPPA_IS_POSITIVE)
         else:
-            return check_cdf_param_tuple_validity(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (kappa, r, d1, d2),
                 interval=self.interval_bounds(kappa, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=von_mises_log_normalized_density(r, kappa),
                 support=(-math.pi, math.pi),
             )
@@ -120,7 +121,7 @@ class VonMisesCDF(Formula):
         # the density at the root, about exp(-2*kappa*sin(1.5)^2), below 2^-1000 at kappa = 10^4
         FormulaTestCase.invalid(params={"kappa": 1e4, "r": -3.0, "d1": 0.01, "d2": 0.01}),
         FormulaTestCase.invalid(params={"kappa": 2.0, "r": -1.0, "d1": 0.0, "d2": 1.5}),  # d1 <= 0
-        # the lower bound, rounded to the root
+        # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"kappa": 2.0, "r": -1.0, "d1": 1e-20, "d2": 1.5}),
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )

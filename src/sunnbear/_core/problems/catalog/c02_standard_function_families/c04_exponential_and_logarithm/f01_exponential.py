@@ -19,7 +19,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 class ExponentialParamConditions(ParamConditionsEnum):
     """`ExponentialParamConditions` holds the conditions on the parameters of `Exponential`."""
 
-    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class Exponential(Formula):
@@ -89,7 +89,7 @@ class Exponential(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ExponentialParamConditions
         if not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
             return ParamTupleValidity.valid()
 
