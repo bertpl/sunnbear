@@ -4,7 +4,8 @@ import random
 import mpmath
 import pytest
 
-from sunnbear._core.utils.math_functions import riemann_zeta, riemann_zeta_of_sum
+from sunnbear._core.utils.double_double import two_sum
+from sunnbear._core.utils.math_functions import riemann_zeta, riemann_zeta_of_double_double
 from sunnbear._core.utils.math_functions.special_functions import zeta
 
 _MPMATH_DIGITS = 60
@@ -68,9 +69,9 @@ def test_riemann_zeta_at_its_pole_zeros_and_special_values(x, expected):
 
 
 @pytest.mark.parametrize("k", [1, 2, 5, 17, 64, 125])
-def test_riemann_zeta_of_sum_keeps_its_relative_accuracy_next_to_a_trivial_zero(k):
-    """With ``r = -2k`` a trivial zero, `riemann_zeta_of_sum` is ``zeta(r + offset)`` within `_RIEMANN_ZETA_ULPS`, also
-    where ``|offset|`` is far below the spacing of the float64 values next to ``r``."""
+def test_riemann_zeta_of_double_double_keeps_its_relative_accuracy_next_to_a_trivial_zero(k):
+    """With ``r = -2k`` a trivial zero, `riemann_zeta_of_double_double` is ``zeta(r + offset)`` within
+    `_RIEMANN_ZETA_ULPS`, also where ``|offset|`` is far below the spacing of the float64 values next to ``r``."""
     # --- arrange ----------------------
     r = -2.0 * k
     offsets = [side * 2.0**-j for side in (-1.0, 1.0) for j in (1, 10, 30, 52, 60, 80)]
@@ -80,7 +81,7 @@ def test_riemann_zeta_of_sum_keeps_its_relative_accuracy_next_to_a_trivial_zero(
         for offset in offsets:
             exact = mpmath.zeta(mpmath.mpf(r) + mpmath.mpf(offset))
             error_bound = _RIEMANN_ZETA_ULPS * math.ulp(float(exact))
-            assert abs(mpmath.mpf(riemann_zeta_of_sum(offset, r)) - exact) <= error_bound, offset
+            assert abs(mpmath.mpf(riemann_zeta_of_double_double(two_sum(r, offset))) - exact) <= error_bound, offset
 
 
 @pytest.mark.parametrize(
@@ -92,9 +93,9 @@ def test_riemann_zeta_of_sum_keeps_its_relative_accuracy_next_to_a_trivial_zero(
         (0.5, math.nan, math.nan),
     ],
 )
-def test_riemann_zeta_of_sum_at_the_pole_zeros_and_special_values(offset, r, expected):
-    """`riemann_zeta_of_sum` is infinite at the pole, exactly 0 at a trivial zero, and NaN for NaN."""
-    assert riemann_zeta_of_sum(offset, r) == pytest.approx(expected, abs=0.0, nan_ok=True)
+def test_riemann_zeta_of_double_double_at_the_pole_zeros_and_special_values(offset, r, expected):
+    """`riemann_zeta_of_double_double` is infinite at the pole, exactly 0 at a trivial zero, and NaN for NaN."""
+    assert riemann_zeta_of_double_double(two_sum(r, offset)) == pytest.approx(expected, abs=0.0, nan_ok=True)
 
 
 def test_two_pi_relative_error_is_the_mpmath_value():

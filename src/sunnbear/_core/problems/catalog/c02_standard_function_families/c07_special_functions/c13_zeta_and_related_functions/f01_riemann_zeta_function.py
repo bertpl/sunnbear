@@ -20,12 +20,13 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
     gamma_function,
     hurwitz_zeta_difference,
     offset_from_root,
-    riemann_zeta_of_sum,
+    riemann_zeta_of_double_double,
 )
 
 from .helpers import LOWEST_DISTANCE_OF_BOUND_FROM_POLE, LOWEST_DISTANCE_OF_ROOT_FROM_POLE
@@ -114,8 +115,8 @@ class RiemannZetaFunction(Formula):
     - for ``x0 = 1``, `hurwitz_zeta_difference` with ``q = 1``, where the Hurwitz zeta function is ``zeta``, subtracts
       the 2 values term by term in their Euler-Maclaurin sum. That function takes both the distance to the pole and the
       offset from the root, so that f also keeps its precision next to the pole;
-    - for ``x0 < 0``, ``zeta(x0)`` is 0, and `riemann_zeta_of_sum` computes ``zeta(u)`` from ``x0`` and the offset
-      ``x - c - x0``, so that f keeps its precision also where ``x0 + offset`` would round to ``x0``.
+    - for ``x0 < 0``, ``zeta(x0)`` is 0, and `riemann_zeta_of_double_double` computes ``zeta(u)`` from the exact sum
+      of ``x0`` and the offset ``x - c - x0``, so that f keeps its precision also where that sum would round to ``x0``.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection
@@ -139,7 +140,7 @@ class RiemannZetaFunction(Formula):
             if x0 + offset >= 1.0:
                 return math.nan
             else:
-                return riemann_zeta_of_sum(offset, x0)
+                return riemann_zeta_of_double_double(two_sum(x0, offset))
 
     def interval_bounds(self, x0: float, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[x0 + d1, x0 + d2]``."""

@@ -1,4 +1,4 @@
-"""This module holds the Riemann zeta function on the real line, for a float and for the exact sum of 2 floats.
+"""This module holds the Riemann zeta function on the real line, for a float64 and for a double-double.
 
 `riemann_zeta` is within 8 ulps on the real line, also next to its pole at 1 and next to its trivial zeros at -2, -4,
 -6, ... It computes ``zeta(x)`` in 1 of these ways, depending on the range of ``x``:
@@ -13,8 +13,8 @@
 - **above 10:** ``1 + (zeta(x) - 1)``, with ``zeta(x) - 1`` from the Cephes Math Library's rational approximation up
   to 50, and from the sum of the terms ``n^-x`` above 50.
 
-`riemann_zeta_of_sum` computes ``zeta(r + offset)`` for the exact sum ``r + offset``, within 8 ulps except next to the
-pole at 1.
+`riemann_zeta_of_double_double` computes ``zeta(x)`` for a double-double ``x``, such as the exact sum of 2 floats,
+within 8 ulps except next to the pole at 1.
 
 The module calls `gamma_function`, not numba's `math.gamma`, whose accuracy differs between platforms. It still calls
 other functions of the platform's math library, such as `math.exp` and `math.pow`, whose errors differ between
@@ -166,19 +166,6 @@ def riemann_zeta_of_double_double(x: DoubleDouble) -> float:
         return 1.0 + _zeta_minus_one_by_euler_maclaurin(x.hi)
     else:
         return 1.0 + _zeta_minus_one_by_cephes_approximation_and_sums(x.hi)
-
-
-@numba.njit
-def riemann_zeta_of_sum(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset)`` for the exact sum ``r + offset``, within 8 ulps except next to the pole.
-
-    Where ``r`` is a trivial zero, the result keeps its relative accuracy, also for an ``offset`` that is smaller than
-    the spacing of the floats next to ``r``.
-
-    Next to the pole at 1, the result is ``zeta`` of the rounded sum. This result can differ from ``zeta(r + offset)``
-    by far more than 8 ulps, and is infinite where the rounded sum is 1.
-    """
-    return riemann_zeta_of_double_double(two_sum(r, offset))
 
 
 # ==================================================================================================
