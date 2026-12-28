@@ -3,9 +3,9 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
-    POSITION_STRETCHED_ABOUT_UPPER_BOUND_LATEX,
-    STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C,
-    position_and_offset_stretched_about_upper_bound,
+    POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX,
+    SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C,
+    position_and_offset_shifted_or_stretched_about_upper_bound,
     stretch_about_upper_bound_note,
 )
 from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
@@ -73,7 +73,7 @@ class HadamardsGammaFunction(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
         """Evaluate ``H(r + offset) - H(r)``, with ``offset`` the offset of ``u`` from the root."""
-        _, offset = position_and_offset_stretched_about_upper_bound(x, c, r, b)
+        _, offset = position_and_offset_shifted_or_stretched_about_upper_bound(x, c, r, b)
         return dd_sub(
             dd_hadamards_gamma_function(two_sum(r, offset)), dd_hadamards_gamma_function(DoubleDouble(r, 0.0))
         ).hi
@@ -187,7 +187,7 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
             r"\Gamma(\x) \left(1 + \frac{\sin(\pi \x)}{2 \pi} \left(\psi\left(\frac{\x}{2}\right) - "
             r"\psi\left(\frac{\x + 1}{2}\right)\right)\right)",
         ),
-        (r"\tmp{u}", POSITION_STRETCHED_ABOUT_UPPER_BOUND_LATEX),
+        (r"\tmp{u}", POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX),
     )
     expression = r"\fn{H}(\tmp{u}) - \fn{H}(\param{r})"
     interval = r"[\param{a}, \param{b}]"
@@ -205,4 +205,4 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
         r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
         r"precision next to the root.",
     )
-    effect_of_c = STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C
+    effect_of_c = SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C

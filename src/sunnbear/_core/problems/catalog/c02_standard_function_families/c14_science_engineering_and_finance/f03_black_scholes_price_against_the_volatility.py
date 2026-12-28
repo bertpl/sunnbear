@@ -100,7 +100,8 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
         elif not 0.0 < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
-        # next to the lower bound, f is about ``-P(r)``, and Ridders' method, one of the solvers, squares f
+        # next to the lower bound, f is about ``-P(r)``, and Ridders' method, one of the solvers, squares f; the lower
+        # limit on ``P(r)`` keeps that square from underflowing
         price_at_root = black_scholes_price(r, k)
         if not price_at_root > LOWEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)

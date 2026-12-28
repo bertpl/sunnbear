@@ -1,4 +1,4 @@
-"""This module holds the presentation notes of the formulas that shift x, or stretch it about an end of the domain."""
+"""This module holds the presentation notes that the formulas that shift x, or stretch it, have in common."""
 
 
 def shifts_or_stretches_x_note(*, domain_name: str = "domain") -> str:
@@ -34,7 +34,7 @@ def shifted_or_stretched_position_and_offsets_note(
 ) -> str:
     r"""Return the note on how `shifted_or_stretched_position_and_offsets` computes ``u`` and the offset from the root.
 
-    The note starts with that of `shifted_or_stretched_offset_from_root_note`.
+    The note names ``\tmp{u}``, which the formula's presentation must define in its `definitions`.
 
     Args:
         domain_name: The word for the function's domain, such as "support" for a density.

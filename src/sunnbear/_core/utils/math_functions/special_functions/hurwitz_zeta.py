@@ -23,16 +23,12 @@ import math
 
 import numba
 
-from .gamma.bernoulli_numbers import BERNOULLI_NUMBERS_B2_B4_TO_B30
+from .gamma.bernoulli_numbers import BERNOULLI_TERM_FACTORS
 from .reciprocal_power_difference import reciprocal_power_difference
 
-# These are the factors B_2j/(2j)! of the Bernoulli terms, for j from 1 on.
-#
-# With `_N_SUMMED_TERMS` terms (q + k)^-x and these Bernoulli terms, the Euler-Maclaurin sum leaves a remainder whose
-# absolute value is below 1e-21 for x from -2 to 1, and whose value relative to zeta(x, q) is below 1e-21 for x above 1.
-BERNOULLI_TERM_FACTORS = tuple(
-    float(b / math.factorial(2 * j)) for j, b in enumerate(BERNOULLI_NUMBERS_B2_B4_TO_B30[:12], start=1)
-)
+# With `_N_SUMMED_TERMS` terms (q + k)^-x and 1 Bernoulli term per factor in `BERNOULLI_TERM_FACTORS`, the
+# Euler-Maclaurin sum leaves a remainder whose absolute value is below 1e-21 for x from -2 to 1, and whose value
+# relative to zeta(x, q) is below 1e-21 for x above 1.
 _N_SUMMED_TERMS = 10
 
 # exp(709) lies just below the largest float64.

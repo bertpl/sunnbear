@@ -9,7 +9,8 @@ import pytest
 from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_distance_from_pole_at_1
+
+from .helpers import mpmath_distance_from_pole_at_1
 
 _FORMULA_NUMBER = (2, 7, 13, 4)
 # On the flat tail, zeta falls to about 1e-150. mpmath's error of zeta is an absolute one, so such a small value needs

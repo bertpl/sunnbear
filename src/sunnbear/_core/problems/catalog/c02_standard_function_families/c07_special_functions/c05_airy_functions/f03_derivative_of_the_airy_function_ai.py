@@ -69,8 +69,10 @@ class DerivativeOfTheAiryFunctionAi(Formula):
       below it at the lower bound, which is a trough or 0.
 
     ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`, and so is ``b`` for ``r = 0``. Some solvers square the
-    function's values, and further right these values are so small that the squares would underflow. For ``r > 0``,
-    ``b`` needs no limit: far to the right, f approaches ``-Ai'(r)``, which the limit of ``r`` keeps large enough.
+    function's values, and further right these values are so small that the squares would underflow.
+
+    For ``r > 0``, ``b`` needs no limit: far to the right, f approaches ``-Ai'(r)``, whose square does not underflow,
+    because ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`.
 
     ``c`` shifts x, so every root moves by ``c``.
 

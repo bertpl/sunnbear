@@ -1,9 +1,9 @@
 """This formula is the Scorer function Hi minus its value at the root, ``Hi(u) - Hi(r)``."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
-    POSITION_STRETCHED_ABOUT_UPPER_BOUND_LATEX,
-    STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C,
-    position_and_offset_stretched_about_upper_bound,
+    POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX,
+    SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C,
+    position_and_offset_shifted_or_stretched_about_upper_bound,
     shifted_or_stretched_offset_from_root_note,
     stretch_about_upper_bound_note,
 )
@@ -66,7 +66,7 @@ class ScorerFunctionHi(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
         """Evaluate ``Hi(u) - Hi(r)``."""
-        u, offset = position_and_offset_stretched_about_upper_bound(x, c, r, b)
+        u, offset = position_and_offset_shifted_or_stretched_about_upper_bound(x, c, r, b)
         return scorer_hi_difference(u, offset, r)
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
@@ -165,7 +165,7 @@ class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi
             r"\fn{\mathrm{Hi}}(\x)",
             r"\frac{1}{\pi} \int_0^{\infty} \exp\left(-\frac{t^3}{3} + \x t\right) \, dt",
         ),
-        (r"\tmp{u}", POSITION_STRETCHED_ABOUT_UPPER_BOUND_LATEX),
+        (r"\tmp{u}", POSITION_SHIFTED_OR_STRETCHED_ABOUT_UPPER_BOUND_LATEX),
     )
     expression = r"\fn{\mathrm{Hi}}(\tmp{u}) - \fn{\mathrm{Hi}}(\param{r})"
     interval = r"[\param{a}, \param{b}]"
@@ -181,4 +181,4 @@ class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi
         r"The formula computes the difference next to the root as a series in $\Delta$. For a root far to the left, it "
         r"subtracts 2 series in $\frac{1}{\x}$ term by term instead. Both ways keep full precision there.",
     )
-    effect_of_c = STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C
+    effect_of_c = SHIFT_OR_STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C

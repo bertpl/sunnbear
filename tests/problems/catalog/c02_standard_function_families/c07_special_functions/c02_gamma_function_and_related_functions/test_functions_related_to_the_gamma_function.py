@@ -14,7 +14,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
     c02_gamma_function_and_related_functions as gamma_category,
 )
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
@@ -32,8 +32,6 @@ _BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
 _RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
 _HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
 _POLYGAMMA_FUNCTION_NUMBER = (2, 7, 2, 8)
-# Some solvers square the function's values, so ``|f|`` must be at least this value at the interval's bounds.
-_LOWEST_ABS_VALUE_AT_BOUNDS = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -267,7 +265,7 @@ def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tup
 )
 def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
     """At each recipe's first, middle and last tuple, for every ``c`` of the c-range, ``|f|`` is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` on the interval, and at least `_LOWEST_ABS_VALUE_AT_BOUNDS` at its bounds."""
+    `HIGHEST_ABS_FUNCTION_VALUE` on the interval, and at least `LOWEST_ABS_FUNCTION_VALUE` at its bounds."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
@@ -275,7 +273,7 @@ def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         highest_abs_value, lowest_abs_value_at_bounds = _extreme_abs_values_over_the_c_range(candidate)
         assert highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
-        assert lowest_abs_value_at_bounds >= _LOWEST_ABS_VALUE_AT_BOUNDS, candidate.id
+        assert lowest_abs_value_at_bounds >= LOWEST_ABS_FUNCTION_VALUE, candidate.id
 
 
 @pytest.mark.parametrize(
@@ -333,5 +331,5 @@ def test_condition_on_the_size_of_the_values_agrees_with_a_dense_search(formula_
 
     # --- assert -----------------------
     assert is_valid == (
-        highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE and lowest_abs_value_at_bounds >= _LOWEST_ABS_VALUE_AT_BOUNDS
+        highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE and lowest_abs_value_at_bounds >= LOWEST_ABS_FUNCTION_VALUE
     )

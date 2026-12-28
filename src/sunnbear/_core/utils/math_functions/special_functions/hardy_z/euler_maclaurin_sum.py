@@ -5,7 +5,7 @@ import math
 import numba
 
 from sunnbear._core.utils.double_double import DoubleDouble, dd_add_float, dd_mul
-from sunnbear._core.utils.math_functions.special_functions.hurwitz_zeta import BERNOULLI_TERM_FACTORS
+from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import BERNOULLI_TERM_FACTORS
 
 from .cosine_and_sine import cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
@@ -39,7 +39,8 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
     The sum adds the terms ``n^-s`` for ``n`` below ``N``, and expands the rest at ``N``: ``N^(1 - s)/(s - 1) + N^-s/2 +
     sum over j of B_2j/(2j)!*(s)_(2j - 1)*N^(1 - s - 2j)``, with ``(s)_m = s*(s + 1)*...*(s + m - 1)``.
 
-    ``N = (t + 40)/2`` makes each Bernoulli term at most about 1/20 of the one before it.
+    The terms of the sum over j are the Bernoulli terms. ``N = (t + 40)/2`` makes each of them at most about 1/20 of the
+    one before it.
     """
     first_expanded_n = int(0.5 * (t.hi + 40.0))
 
