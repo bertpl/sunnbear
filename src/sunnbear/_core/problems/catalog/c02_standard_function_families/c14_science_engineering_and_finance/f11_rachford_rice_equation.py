@@ -1,6 +1,6 @@
 """This formula is the Rachford-Rice equation for the share of a mixture that evaporates, with the root at ``r + c``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, offset_from_root_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -14,11 +14,18 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import offset_from_root
 
+# `_LOWEST_DISTANCE_FROM_BOUND` is the smallest distance from a bound of the interval to the root. Closer to a bound,
+# candidate validation finds no range of ``c`` that is wide enough.
+_LOWEST_DISTANCE_FROM_BOUND = 2.0**-20
+
 
 class RachfordRiceEquationParamConditions(ParamConditionsEnum):
     """`RachfordRiceEquationParamConditions` holds the conditions on the parameters of `RachfordRiceEquation`."""
 
-    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < 1$, so that the root lies inside the interval"
+    ROOT_IS_INSIDE_INTERVAL_AND_AWAY_FROM_BOUNDS = (
+        r"$2^{-20} \le \param{r} \le 1 - 2^{-20}$, so that the root lies inside the interval and away from its bounds, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     POLES_LIE_ON_BOTH_SIDES_OF_INTERVAL = (
         r"$\param{K1} > 1$ and $0 < \param{K2} < 1$, so that 1 pole lies on each side of the interval"
     )
@@ -32,7 +39,7 @@ class RachfordRiceEquation(Formula):
 
         z*(K1 - 1)/(1 + x*(K1 - 1)) + (1 - z)*(K2 - 1)/(1 + x*(K2 - 1))
 
-    - ``r`` is the root at ``c = 0``, between 0 and 1. The share ``z`` follows from it.
+    - ``r`` is the root at ``c = 0``, between 0 and 1, and at least 2^-20 from both. The share ``z`` follows from it.
     - ``K1``, above 1, is the constant of the 1st component: its share in the vapor divided by its share in the liquid.
       The larger ``K1``, the closer the pole at ``-1/(K1 - 1)`` lies to the lower bound.
     - ``K2``, between 0 and 1, is the constant of the 2nd component. The smaller ``K2``, the closer the pole at
@@ -79,23 +86,25 @@ class RachfordRiceEquation(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 2 similar components, 2 unlike components, and a mixture of which little evaporates.
 
-        - Similar components: ``K1`` from 1.05 to 2, and ``K2`` from 0.5 to 0.95.
-        - Unlike components: ``K1`` from 2 to 2^20, and ``K2`` from 2^-20 to 1/2.
-        - Little evaporates: ``r`` from 2^-20 to 2^-5, with ``K1`` from 2^10 to 2^40. These values of
-          ``K1`` go beyond those of real mixtures, so that the pole left of the interval can lie closer to 0 than the
-          root.
+        - Similar components: ``K1`` from 1 to 2, and ``K2`` from 0.5 to 1.
+        - Unlike components: ``K1`` from 2 to 2^40, and ``K2`` from 2^-40 to 1/2.
+        - Little evaporates: ``r`` from 2^-20 to 2^-5, with ``K1`` from 2^10 to 2^40, and ``K2`` from 0 to 1.
 
-        For similar and for unlike components, ``r`` goes from 0.05 to 0.95.
+        The values of ``K1`` go beyond those of real mixtures, so that the pole left of the interval can lie closer to 0
+        than the root.
+
+        For similar and for unlike components, ``r`` goes from 0 to 1. `check_param_tuple_validity` drops the tuples in
+        which ``r`` or ``K2`` is 0 or 1, or ``K1`` is 1.
 
         The recipe in which little evaporates has no counterpart with a root close to the upper bound, because that
         counterpart would give the mirror images of this recipe's test problems: replacing ``x``, ``r``, ``K1`` and
         ``K2`` by ``1 - x``, ``1 - r``, ``1/K2`` and ``1/K1`` negates f.
         """
-        root_axis = ParamAxis("r", 0.05, 0.95, 0.05)
+        root_axis = ParamAxis("r", 0.0, 1.0, 0.05)
         return (
             ParamSubsetGrid(
-                axes=(root_axis, ParamAxis("K1", 1.05, 2.0, 0.05), ParamAxis("K2", 0.5, 0.95, 0.05)),
-                n_tuples=100,
+                axes=(root_axis, ParamAxis("K1", 1.0, 2.0, 0.05), ParamAxis("K2", 0.5, 1.0, 0.05)),
+                n_tuples=120,
                 summary=(
                     "The 2 components evaporate about equally easily, so both poles lie far outside the interval and "
                     "the function is a gentle curve."
@@ -104,10 +113,10 @@ class RachfordRiceEquation(Formula):
             ParamSubsetGrid(
                 axes=(
                     root_axis,
-                    ParamAxis("K1", 1.0, 20.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("K2", -20.0, -1.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("K1", 1.0, 40.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("K2", -40.0, -1.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=140,
                 summary=(
                     "The 2 components differ in how easily they evaporate. The more they differ, the closer the poles "
                     "lie to the 2 bounds, in some test problems extremely close."
@@ -117,9 +126,9 @@ class RachfordRiceEquation(Formula):
                 axes=(
                     ParamAxis("r", -20.0, -5.0, 0.5, ParamNotation.POW2),
                     ParamAxis("K1", 10.0, 40.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("K2", 0.05, 0.95, 0.05),
+                    ParamAxis("K2", 0.0, 1.0, 0.05),
                 ),
-                n_tuples=120,
+                n_tuples=130,
                 summary=(
                     "Only a small share of the mixture evaporates, so the root lies close to the lower bound, and a "
                     "pole lies just outside that bound. The closer the root to the bound, the harder the test problems."
@@ -130,8 +139,8 @@ class RachfordRiceEquation(Formula):
     def check_param_tuple_validity(self, r: float, K1: float, K2: float) -> ParamTupleValidity:  # noqa: N803
         """Check the conditions in `param_conditions`."""
         conditions = RachfordRiceEquationParamConditions
-        if not 0.0 < r < 1.0:
-            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        if not _LOWEST_DISTANCE_FROM_BOUND <= r <= 1.0 - _LOWEST_DISTANCE_FROM_BOUND:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL_AND_AWAY_FROM_BOUNDS)
         elif not (K1 > 1.0 and 0.0 < K2 < 1.0):
             return ParamTupleValidity.new_invalid(conditions.POLES_LIE_ON_BOTH_SIDES_OF_INTERVAL)
         else:
@@ -150,6 +159,8 @@ class RachfordRiceEquation(Formula):
         FormulaTestCase.value(params={"r": 0.5, "K1": 2.0, "K2": 2.0**-60}, x=1.0, c=0.0, expected=-(2.0**58)),
         FormulaTestCase.invalid(params={"r": 0.0, "K1": 2.0, "K2": 0.5}),  # the root on a bound
         FormulaTestCase.invalid(params={"r": 1.0, "K1": 2.0, "K2": 0.5}),
+        FormulaTestCase.invalid(params={"r": 2.0**-21, "K1": 2.0, "K2": 0.5}),  # the root too close to a bound
+        FormulaTestCase.invalid(params={"r": 1.0 - 2.0**-21, "K1": 2.0, "K2": 0.5}),
         FormulaTestCase.invalid(params={"r": 0.5, "K1": 1.0, "K2": 0.5}),
         FormulaTestCase.invalid(params={"r": 0.5, "K1": 2.0, "K2": 0.0}),  # a pole on the upper bound
         FormulaTestCase.invalid(params={"r": 0.5, "K1": 2.0, "K2": 1.0}),

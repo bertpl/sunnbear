@@ -134,10 +134,11 @@ def test_formula_changes_sign_2_n_plus_1_times(formula_number, x_values_fun):
 
 
 def test_tangent_across_poles_is_finite_at_its_poles():
-    """At ``c = 0``, `TangentAcrossPoles` is finite at each of its poles, the odd integers of its interval, and larger
-    than 1e9 there.
+    """At ``c = 0``, `TangentAcrossPoles` is finite at the odd integers, where its poles lie, and at least about as
+    large there as the rounding of ``0.5*pi*x`` allows.
 
-    The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others.
+    The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others. The
+    test covers every pole up to 2^20 from 0, and 2000 poles further out, up to the bounds.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 4))
@@ -145,11 +146,16 @@ def test_tangent_across_poles_is_finite_at_its_poles():
 
     # --- act --------------------------
     [n] = candidate.id.param_values
-    odd_integers = [k for k in range(-int(n), int(n) + 1) if k % 2 != 0]
+    positive_odd_integers = [*range(1, 2**20, 2)]
+    positive_odd_integers += [2 * round(0.5 * n * 2.0 ** (-0.01 * i)) - 1 for i in range(1000)]
+    odd_integers = [side * k for k in positive_odd_integers for side in (-1, 1)]
     values = [candidate.xc_fun(float(k), 0.0) for k in odd_integers]
 
     # --- assert -----------------------
-    assert all(1e9 < abs(value) < math.inf for value in values)
+    assert n == 2.0**30
+    for k, value in zip(odd_integers, values, strict=True):
+        # 0.5*pi*k is rounded by at most 1 ulp in all, and next to a pole, the tangent is 1 over the distance to it
+        assert 0.99 / math.ulp(0.5 * math.pi * k) < abs(value) < math.inf, k
 
 
 def test_secant_has_opposite_signs_at_the_floats_next_to_its_root():

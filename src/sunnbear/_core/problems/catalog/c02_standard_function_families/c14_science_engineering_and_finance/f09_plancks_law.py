@@ -10,7 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -28,11 +28,20 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # 1 unit in the last place.
 _X_OF_MAXIMUM = 2.821439372122079
 
+# `_LOWEST_DISTANCE_FROM_MAXIMUM` is the smallest distance from the maximum to the root. Closer to the maximum,
+# candidate validation finds no range of ``c`` that is wide enough.
+_LOWEST_DISTANCE_FROM_MAXIMUM = 2.0**-20
+
 
 class PlancksLawParamConditions(ParamConditionsEnum):
     """`PlancksLawParamConditions` holds the conditions on the parameters of `PlancksLaw`."""
 
     D1_IS_AT_MOST_1 = r"$\param{d1} \le 1$, because a frequency can't be below 0"
+    ROOT_IS_RIGHT_OF_0 = r"$\tmp{r} > 0$, so $\param{d} > -2.8214$, because a frequency can't be below 0"
+    ROOT_IS_AWAY_FROM_MAXIMUM = (
+        r"$|\param{d}| \ge 2^{-20}$, so that the root lies away from the maximum, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     ROOT_IS_INSIDE_INTERVAL = (
         r"$\tmp{m} (1 - \param{d1}) < \tmp{r} < \tmp{m} + \param{d2}$, so that the root lies inside the interval"
     )
@@ -54,8 +63,9 @@ class PlancksLaw(Formula):
     maximum at ``m = 2.8214...``, and then falls about as fast as ``exp(-u)``.
 
     - ``d`` is the distance from the maximum to the root, at ``c = 0``: positive for a root right of the maximum, and
-      negative for one left of it. ``d`` is at most 300, because some solvers square the function's values: at
-      ``d = 300``, ``F`` is about 10^-124 at the root.
+      negative for one left of it. ``d`` is above ``-m``, so that the root lies right of the frequency 0, and at least
+      2^-20 from 0. ``d`` is at most 300, because some solvers square the function's values: at ``d = 300``, ``F`` is
+      about 10^-124 at the root.
     - ``d1`` is the distance from the maximum to the lower bound, as a multiple of ``m``. It is at most 1, where the
       lower bound is the frequency 0. For a negative ``d1``, the interval starts right of the maximum.
     - ``d2`` is the distance from the maximum to the upper bound.
@@ -104,27 +114,27 @@ class PlancksLaw(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: a root on each side of the maximum and close to it, on the tail, and on the rise.
 
-        - Right of the maximum: ``d`` from 2^-20 to 1/4 and ``d2`` from 1/2 to 2^20, with the lower bound at the
+        - Right of the maximum: ``d`` from 2^-20 to 1 and ``d2`` from 1/2 to 2^20, with the lower bound at the
           maximum.
         - Left of the maximum: ``d`` from -1/2 to -2^-20 and ``d1`` from 0 to 1, with the upper bound at the maximum.
-        - On the tail: ``d`` from 1 to 2^8, ``d1`` from -2 to 1 and ``d2`` from 2^3 to 2^40. ``d1`` stops at -2, because
-          a lower bound further right of the maximum hardly changes the difficulty.
-        - On the rise: ``d`` from -2.7 to -0.2 and ``d2`` from 0 to 2, with the lower bound at the frequency 0.
+        - On the tail: ``d`` from 1 to 2^8, ``d1`` from -2 to 1 and ``d2`` from 2^3 to 2^40.
+        - On the rise: ``d`` from -3 to 0 and ``d2`` from 0 to 2, with the lower bound at the frequency 0.
 
-        `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those whose interval
-        holds both points at which ``F`` takes the value ``F(m + d)``.
+        `check_param_tuple_validity` drops the tuples whose root lies below 0, at the maximum or outside the interval,
+        and those whose interval holds both points at which ``F`` takes the value ``F(m + d)``.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", 0.0, 0.0, 1.0),
                     ParamAxis("d2", -1.0, 20.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=90,
                 summary=(
-                    "The root lies right of the maximum and close to it, where the function is nearly flat. The "
-                    "closer, the harder the test problems."
+                    "The root lies right of the maximum, up to extremely close to it, where the function is nearly "
+                    "flat. The closer, the harder the test problems, except on extremely wide intervals. With a root "
+                    "close to the maximum, intervals wider than these are easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -154,12 +164,15 @@ class PlancksLaw(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d", -2.7, -0.2, 0.1),
+                    ParamAxis("d", -3.0, 0.0, 0.1),
                     ParamAxis("d1", 1.0, 1.0, 1.0),
                     ParamAxis("d2", 0.0, 2.0, 0.1),
                 ),
-                n_tuples=60,
-                summary="The root lies on the rise, away from the maximum. These test problems are easy.",
+                n_tuples=70,
+                summary=(
+                    "The root lies on the rise, from close to the frequency 0 to close to the maximum. These test "
+                    "problems are easy."
+                ),
             ),
         )
 
@@ -168,6 +181,10 @@ class PlancksLaw(Formula):
         conditions = PlancksLawParamConditions
         if not d1 <= 1.0:
             return ParamTupleValidity.new_invalid(conditions.D1_IS_AT_MOST_1)
+        elif not _X_OF_MAXIMUM + d > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_RIGHT_OF_0)
+        elif not abs(d) >= _LOWEST_DISTANCE_FROM_MAXIMUM:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_MAXIMUM)
         elif not (_X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d and d < d2):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
@@ -219,7 +236,11 @@ class PlancksLaw(Formula):
             expected=-64.0 / math.expm1(4.0),
         ),
         FormulaTestCase.invalid(params={"d": -1.0, "d1": 1.25, "d2": 0.0}),  # the lower bound below 0
-        FormulaTestCase.invalid(params={"d": 0.0, "d1": 0.0, "d2": 1.0}),  # the root on the lower bound
+        FormulaTestCase.invalid(params={"d": -2.9, "d1": 1.0, "d2": 0.0}),  # the root below 0
+        FormulaTestCase.invalid(params={"d": 0.0, "d1": 1.0, "d2": 1.0}),  # the root at the maximum
+        FormulaTestCase.invalid(params={"d": 2.0**-21, "d1": 0.0, "d2": 1.0}),  # the root too close to the maximum
+        FormulaTestCase.invalid(params={"d": -(2.0**-21), "d1": 1.0, "d2": 0.0}),
+        FormulaTestCase.invalid(params={"d": -1.0, "d1": 0.25, "d2": 0.0}),  # the root left of the lower bound
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 0.0, "d2": 1.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"d": 301.0, "d1": 0.0, "d2": 1024.0}),  # f is too small right of the root
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 1.0, "d2": 2.0}),  # the 2nd root, left of the maximum, inside

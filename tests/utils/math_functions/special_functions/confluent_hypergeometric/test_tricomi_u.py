@@ -18,13 +18,13 @@ _N_RANDOM_ARGUMENTS = 60
 # describes the regimes. Between 20 and about 300, the parameters decide whether the expansion for a large argument or
 # Miller's recurrence applies.
 _REGIMES = {
-    "connection formula, a < 0": ((-25, 0), (2.0**-45, 10.0)),
-    "connection formula, a > 0": ((0, 20), (2.0**-45, 0.5)),
-    "Temme's sum": ((-25, 0), (10.0, 20.0)),
-    "Wronskian": ((0, 20), (0.5, 20.0)),
-    "Temme's sum or expansion": ((-25, 0), (20.0, 300.0)),
-    "Wronskian or expansion": ((0, 20), (20.0, 300.0)),
-    "expansion": ((-25, 20), (300.0, 2.0**42)),
+    "connection formula, a < 0": ((-30, 0), (2.0**-45, 10.0)),
+    "connection formula, a > 0": ((0, 30), (2.0**-45, 0.5)),
+    "Temme's sum": ((-30, 0), (10.0, 20.0)),
+    "Wronskian": ((0, 30), (0.5, 20.0)),
+    "Temme's sum or expansion": ((-30, 0), (20.0, 300.0)),
+    "Wronskian or expansion": ((0, 30), (20.0, 300.0)),
+    "expansion": ((-30, 30), (300.0, 2.0**42)),
 }
 
 
@@ -66,6 +66,7 @@ def test_dd_tricomi_u_agrees_with_mpmath(regime):
         (-24.3, 9.75, 10.743846890758874),
         (-8.3, 2.25, 13.217808244925655),
         (-21.7, 9.25, 75.83926444687766),
+        (-29.9, 10.0, 30.45960310493966),
     ],
 )
 def test_dd_tricomi_u_next_to_a_zero(a, b, zero, relative_distance):

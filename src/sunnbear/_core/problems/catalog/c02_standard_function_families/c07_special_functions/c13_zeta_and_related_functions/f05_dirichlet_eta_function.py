@@ -99,13 +99,14 @@ class DirichletEtaFunction(Formula):
         return (r - d1, r + d2)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 1 at the roots of ``eta``, 2 with a level near the limit 1, and 1 with a level below 0.
+        """Return 4 recipes: 1 at the roots of ``eta``, 2 with a level near the limit 1, and 1 with a lower level.
 
-        - The roots of ``eta``: ``r = -2``, with ``d1`` from 0.5 to 118 and ``d2`` from 1 to 2^40.
+        - The roots of ``eta``: ``r = -2``, with ``d1`` from 0.5 to 120 and ``d2`` from 1 to 2^40.
         - Near the limit 1, without waves: ``r`` from 1 to 256, with ``d1`` from 0.1 to 2 and ``d2`` from 4 to 2^40. The
           lower bound is at least -1.
-        - Near the limit 1, with waves: ``r`` from 1 to 35, with ``d1`` from 4 to 150 and ``d2`` from 32 to 2^40.
-        - Below 0: ``r`` from -3.9 to -2.1, with ``d1`` from 0.25 to 12 and ``d2`` from 1/4 to 2^30.
+        - Near the limit 1, often with waves: ``r`` from 1 to 256, with ``d1`` from 4 to 150 and ``d2`` from 32 to 2^40.
+        - A lower level, from the lowest value of ``eta`` between -4 and -2 up to ``ln(2)``: ``r`` from -4 to 1, with
+          ``d1`` from 1/4 to 2^7 and ``d2`` from 1/4 to 2^30.
 
         In the invalid tuples, the function has the same sign at both bounds, or the lower bound is below
         `_LOWEST_LOWER_BOUND` or is a root of ``eta``.
@@ -114,7 +115,7 @@ class DirichletEtaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("r", -2.0, -2.0, 1.0),
-                    ParamAxis("d1", 0.5, 118.0, 0.5),
+                    ParamAxis("d1", 0.5, 120.0, 0.5),
                     ParamAxis("d2", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=270,
@@ -137,26 +138,26 @@ class DirichletEtaFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 1.0, 35.0, 1.0),
-                    ParamAxis("d1", 4.0, 150.0, 0.5),
+                    ParamAxis("r", 0.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d1", 4.0, 150.0, 1.0),
                     ParamAxis("d2", 5.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=320,
+                n_tuples=220,
                 summary=(
-                    "The rightmost root lies on the rise toward the limit 1, and most intervals also hold waves that "
+                    "The rightmost root lies on the rise toward the limit 1, and many intervals also hold waves that "
                     "grow extremely fast to the left."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", -3.9, -2.1, 0.05),
-                    ParamAxis("d1", 0.25, 12.0, 0.25),
+                    ParamAxis("r", -4.0, 1.0, 0.05),
+                    ParamAxis("d1", -2.0, 7.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d2", -2.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=120,
                 summary=(
-                    "The level lies below 0, in the shallow valley between $-4$ and $-2$, up to very close to its "
-                    "bottom."
+                    "The level lies lower, from close to the bottom of the shallow valley between $-4$ and $-2$ up to "
+                    "about 0.7. Many intervals also hold waves left of this valley, and more waves are harder."
                 ),
             ),
         )

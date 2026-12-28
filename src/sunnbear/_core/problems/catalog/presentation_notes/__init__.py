@@ -1,4 +1,4 @@
-"""This package holds the presentation notes that formulas of several categories share, and the shared parts of notes."""
+"""This package holds the presentation notes, and the parts of notes, that formulas of several categories share."""
 
 from .c_range_too_narrow_reason import c_range_too_narrow_reason
 from .every_root_moves_by_c_note import every_root_moves_by_c_note

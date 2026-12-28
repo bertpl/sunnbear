@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -41,6 +41,10 @@ class HyperbolicCosecantParamConditions(ParamConditionsEnum):
     ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it"
     )
+    LOWER_BOUND_IS_AWAY_FROM_POLE = (
+        r"$\param{a} \ge 2^{-30}$, so that the interval lies away from the pole at 0, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
         "of the root, and some solvers square the function's values"
@@ -55,8 +59,8 @@ class HyperbolicCosecant(Formula):
 
     - ``r`` is the root at ``c = 0``, at most 300. For a larger ``r``, ``abs(f)`` right of the root would be too
       small for a solver that squares f, because it is at most about ``2*exp(-r)``.
-    - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval. It lies
-      above 0 and below ``r``.
+    - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval. It is at
+      least 2^-30, and lies below ``r``.
     - ``b`` is the upper bound of the interval, above ``r``.
 
     ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
@@ -93,7 +97,7 @@ class HyperbolicCosecant(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: a root next to the pole, a root on the tail, and narrow intervals.
 
-        - Next to the pole: ``r`` from 2^-15 to 1, ``a`` from 2^-30 to 1/4 and ``b`` from 2 to 2^40.
+        - Next to the pole: ``r`` from 2^-20 to 1, ``a`` from 2^-30 to 1/4 and ``b`` from 2 to 2^40.
         - On the tail: ``r`` from 2 to 2^8, ``a`` from 2^-30 to 1 and ``b`` from 2^9 to 2^40. The next power of 2 for
           ``r`` would exceed its limit, `_HIGHEST_R`.
         - Narrow intervals: ``r`` from 1/4 to 4, ``a`` from 1/16 to 2 and ``b`` from 2 to 8.
@@ -104,14 +108,14 @@ class HyperbolicCosecant(Formula):
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", -15.0, 0.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("r", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -30.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 1.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=170,
                 summary=(
                     "The root lies close to the pole at 0, and the interval reaches up to extremely far into the "
-                    "nearly flat tail. Wider intervals are harder."
+                    "nearly flat tail. Wider intervals are harder, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -145,6 +149,8 @@ class HyperbolicCosecant(Formula):
         conditions = HyperbolicCosecantParamConditions
         if not 0.0 < a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+        elif not a >= 2.0**-30:
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_AWAY_FROM_POLE)
         elif not r <= _HIGHEST_R:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
@@ -181,6 +187,7 @@ class HyperbolicCosecant(Formula):
             expected=3.0 / 4.0 - 4.0 / 3.0,
         ),
         FormulaTestCase.invalid(params={"r": 0.5, "a": 0.0, "b": 8.0}),  # the pole on a bound
+        FormulaTestCase.invalid(params={"r": 0.5, "a": 2.0**-31, "b": 8.0}),  # a bound too close to the pole
         FormulaTestCase.invalid(params={"r": 0.5, "a": 0.5, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"r": 8.0, "a": 0.5, "b": 8.0}),
         FormulaTestCase.invalid(params={"r": 301.0, "a": 0.5, "b": 512.0}),  # f is too small right of the root

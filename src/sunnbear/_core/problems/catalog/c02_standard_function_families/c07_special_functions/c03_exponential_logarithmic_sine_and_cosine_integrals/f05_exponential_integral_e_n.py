@@ -34,8 +34,8 @@ class ExponentialIntegralEnParamConditions(ParamConditionsEnum):
     """`ExponentialIntegralEnParamConditions` holds the conditions on the parameters of `ExponentialIntegralEn`."""
 
     N_IS_INTEGER_IN_RANGE = (
-        r"$\param{n}$ is an integer from 1 to 32, the highest order for which the computation of $E_{\param{n}}$ is "
-        r"verified"
+        r"$\param{n}$ is an integer from 1 to 32, because at a much higher order, the computation of $f$ would lose "
+        r"accuracy next to the root"
     )
     A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL = (
         r"$0 \le \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
@@ -94,36 +94,39 @@ class ExponentialIntegralEn(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: E_1 next to its singularity, higher orders next to 0, and roots on the decay and the tail.
 
-        - ``E_1`` next to its singularity: ``r`` from 2^-15 to 1/2, ``a`` from 2^-40 to 1/4, and ``b`` from 1 to 2^40.
-        - Higher orders next to 0: ``n`` from 2 to 32, ``r`` from 2^-15 to 1/2, ``a = 0``, and ``b`` from 1 to 2^40.
+        - ``E_1`` next to its singularity: ``r`` from 2^-20 to 1/2, ``a`` from 2^-40 to 1/4, and ``b`` from 1 to 2^40.
+        - Higher orders next to 0: ``n`` from 2 to 32, ``r`` from 2^-20 to 1/2, ``a = 0``, and ``b`` from 1 to 2^40.
         - On the decay: ``n`` from 1 to 32, ``r`` from 1 to 8, ``a`` from 2^-20 to 1/2, and ``b`` from 2^4 to 2^40.
         - On the tail: ``n`` from 1 to 32, ``r`` from 8 to 2^8, ``a`` from 2^-20 to 4, and ``b`` from 2^9 to 2^40.
+
+        ``n`` stops at `_HIGHEST_ORDER`. A higher order would hardly change the difficulty.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("r", -15.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("r", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -40.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=90,
+                n_tuples=100,
                 summary=(
                     "The root of $E_1$ lies close to the singularity at 0, and the interval can reach extremely far "
-                    "into the flat tail. The wider the interval, the harder the test problems."
+                    "into the flat tail. The wider the interval, the harder the test problems tend to be."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("r", -15.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("r", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", 0.0, 0.0, 1.0),
                     ParamAxis("b", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=90,
                 summary=(
                     "The order is 2 or higher, the interval starts at 0, where the function is finite, and the root "
-                    "lies close to 0. Most of these test problems are easy."
+                    "lies close to 0. Most of these test problems are easy, and even higher orders would hardly change "
+                    "that."
                 ),
             ),
             ParamSubsetGrid(
@@ -136,7 +139,8 @@ class ExponentialIntegralEn(Formula):
                 n_tuples=100,
                 summary=(
                     "The root lies on the decay, and the interval can reach extremely far into the flat tail. The "
-                    "wider the interval, the harder the test problems."
+                    "wider the interval, the harder the test problems. Even higher orders would hardly change the "
+                    "difficulty."
                 ),
             ),
             ParamSubsetGrid(
@@ -149,7 +153,8 @@ class ExponentialIntegralEn(Formula):
                 n_tuples=120,
                 summary=(
                     "The root lies far out on the tail, where the function is extremely small. The further out the "
-                    "root lies and the wider the interval, the harder the test problems tend to be."
+                    "root lies and the wider the interval, the harder the test problems tend to be. Even higher orders "
+                    "would hardly change the difficulty."
                 ),
             ),
         )

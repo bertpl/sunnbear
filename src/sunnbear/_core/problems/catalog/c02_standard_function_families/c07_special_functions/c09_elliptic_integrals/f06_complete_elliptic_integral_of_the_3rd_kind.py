@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     shifts_or_stretches_x_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -26,15 +26,17 @@ from .helpers import (
     complementary_parameter_and_offset,
 )
 
-# `complete_elliptic_integral_third_kind_difference` is verified for `n1` in this range; outside it, the function
+# `complete_elliptic_integral_third_kind_difference` is verified for `n1` up to this value; above it, the function
 # returns NaN.
-_LOWEST_N1 = 1e-100
 _HIGHEST_N1 = 1e100
+_LOWEST_N1 = 2.0**-30
+# `_LOWEST_D` is the smallest distance from the root to the singularity at 1.
+_LOWEST_D = 2.0**-20
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
 _LOWEST_D2 = 2.0**-53
-# `complete_elliptic_integral_third_kind_difference` also returns NaN for an `m1` outside the range from `_LOWEST_N1` to
-# `_HIGHEST_N1`. The formula passes `1 - u` as `m1`, with `u` the value of `m` that it computes from `x` and `c`. For
+# `complete_elliptic_integral_third_kind_difference` also returns NaN for an `m1` outside the range from 10^-100 to
+# 10^100. The formula passes `1 - u` as `m1`, with `u` the value of `m` that it computes from `x` and `c`. For
 # every `c` that leaves the root in the interval, `1 - u` lies between `d*d2/(1 - a)` and `1 - a + d`, so this limit
 # keeps it between 10^-92 and 10^61.
 _LOWEST_A = -1e60
@@ -46,9 +48,16 @@ _COMPLETE_INTEGRAL_AT_ONE_HALF = 2.0 * E_AT_ONE_HALF
 class CompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `CompleteEllipticIntegralOfTheThirdKind`."""
 
-    N1_IS_IN_VERIFIED_RANGE = (
-        r"$10^{-100} \le \param{n1} \le 10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified; at "
-        r"$\param{n1} = 0$, $\fn{\Pi}$ is infinite"
+    N1_IS_AT_MOST_HIGHEST_VERIFIED_VALUE = (
+        r"$\param{n1} \le 10^{100}$, the highest value for which the computation of $\fn{\Pi}$ is verified"
+    )
+    N1_LIES_AWAY_FROM_0 = (
+        rf"$\param{{n1}} \ge 2^{{-30}}$, {c_range_too_narrow_reason()} if the upper bound lies extremely close to 1; "
+        r"at $\param{n1} = 0$, $\fn{\Pi}$ is infinite"
+    )
+    ROOT_LIES_AWAY_FROM_SINGULARITY = (
+        r"$\param{d} \ge 2^{-20}$, so that the root lies away from the singularity at 1, and the upper bound fits "
+        f"between them, {c_range_too_narrow_reason()}"
     )
     UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY = (
         r"$2^{-53} \le \param{d2} < \param{d}$, so that the root lies left of the upper bound, and the upper bound is "
@@ -73,10 +82,11 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
 
     The parameters are:
 
-    - ``n1`` is the distance from ``n`` to 1, where the function is infinite. The formula takes ``n1``, not ``n``,
-      because an ``n`` extremely close to 1 would be rounded.
-    - ``d`` is the distance from the root to the singularity at ``m = 1``, at ``c = 0``. For ``d > 1``, the root is
-      negative. The formula takes ``d``, not the root, because a root extremely close to 1 would be rounded.
+    - ``n1`` is the distance from ``n`` to 1, where the function is infinite, and at least 2^-30. The formula takes
+      ``n1``, not ``n``, because an ``n`` extremely close to 1 would be rounded.
+    - ``d`` is the distance from the root to the singularity at ``m = 1``, at ``c = 0``, and at least 2^-20. For
+      ``d > 1``, the root is negative. The formula takes ``d``, not the root, because a root extremely close to 1 would
+      be rounded.
     - ``d2`` is the distance from the upper bound to the singularity.
     - ``a`` is the lower bound of the interval.
 
@@ -111,38 +121,39 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 2 with a root next to the singularity, and 1 with a negative root on the slow rise.
 
-        - Next to the singularity: ``d`` from 2^-20 to 1/2 and ``d2`` from 2^-50 to 2^-4, with ``n1`` from 2^-30 to 1/4.
-          The lower bound, from 0 to 0.4, lies close to the root.
+        - Next to the singularity: ``d`` from 2^-20 to 2 and ``d2`` from 2^-50 to 2^-4, with ``n1`` from 2^-30 to 1/4.
+          The lower bound, from 0 to 1, lies close to the root.
         - A singularity and a long slow rise: the same values of ``d`` and ``d2``, with ``n1`` from 2^-30 to 1 and ``a``
           from -4 down to -2^40.
         - On the slow rise: ``d`` from 2 to 2^30 and ``d2 = 1/2``, with ``n1`` from 2^-30 to 2^20 and ``a`` from -4 down
-          to -2^60. The difficulty depends mostly on how far ``a`` lies to the left.
+          to -2^60. The difficulty depends mostly on how far ``a`` lies to the left. It falls as ``n1`` grows above 1,
+          and from a ``d`` of about 2^25 on, as ``d`` grows.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", -30.0, -2.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -20.0, 1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -4.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("a", 0.0, 0.4, 0.1),
+                    ParamAxis("a", 0.0, 1.0, 0.1),
                 ),
-                n_tuples=110,
+                n_tuples=130,
                 summary=(
-                    "The root lies close to the singularity at 1, and the interval ends closer still. The closer the "
-                    "root, the harder the test problems."
+                    "The root lies left of the singularity at 1, up to extremely close to it, and the interval ends "
+                    "closer still. The closer the root, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", -30.0, 0.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d", -20.0, 1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2),
                 ),
                 n_tuples=130,
                 summary=(
-                    "The root lies close to the singularity at 1, and the interval reaches far to the left, over the "
-                    "slow rise. The further it reaches, the harder the test problems."
+                    "The root lies left of the singularity at 1, up to extremely close to it, and the interval reaches "
+                    "far to the left, over the slow rise. The further it reaches, the harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -155,7 +166,8 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
                 n_tuples=130,
                 summary=(
                     "The root is negative, on the slow rise, and the interval reaches up to extremely far to the left. "
-                    "The further it reaches, the harder the test problems."
+                    "The further it reaches, the harder the test problems. A larger $n_1$ makes them easier, and a "
+                    "root even further to the left would be easier to find."
                 ),
             ),
         )
@@ -163,8 +175,12 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
     def check_param_tuple_validity(self, n1: float, d: float, d2: float, a: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = CompleteEllipticIntegralOfTheThirdKindParamConditions
-        if not _LOWEST_N1 <= n1 <= _HIGHEST_N1:
-            return ParamTupleValidity.new_invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
+        if not n1 <= _HIGHEST_N1:
+            return ParamTupleValidity.new_invalid(conditions.N1_IS_AT_MOST_HIGHEST_VERIFIED_VALUE)
+        elif not n1 >= _LOWEST_N1:
+            return ParamTupleValidity.new_invalid(conditions.N1_LIES_AWAY_FROM_0)
+        elif not d >= _LOWEST_D:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_AWAY_FROM_SINGULARITY)
         elif not _LOWEST_D2 <= d2 < d:
             return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
         elif not _LOWEST_A <= a < 1.0 - d:
@@ -200,8 +216,9 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
             expected=math.pi / math.sqrt(2.0) - _COMPLETE_INTEGRAL_AT_ONE_HALF,
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"n1": 1e-101, "d": 0.5, "d2": 0.125, "a": 0.0}),
+        FormulaTestCase.invalid(params={"n1": 2.0**-31, "d": 0.5, "d2": 0.125, "a": 0.0}),
         FormulaTestCase.invalid(params={"n1": 1e101, "d": 0.5, "d2": 0.125, "a": 0.0}),
+        FormulaTestCase.invalid(params={"n1": 0.5, "d": 2.0**-21, "d2": 2.0**-50, "a": 0.0}),  # the root too close to 1
         FormulaTestCase.invalid(params={"n1": 0.5, "d": 0.5, "d2": 0.5, "a": 0.0}),  # the root on the upper bound
         FormulaTestCase.invalid(
             params={"n1": 0.5, "d": 0.5, "d2": 0.0, "a": 0.0}

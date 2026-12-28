@@ -83,22 +83,26 @@ class KaiserWindow(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the flank of the hump, a low level on a narrow hump, and the jump.
 
-        - The flank: ``beta`` from 4 to 2^20, ``d`` from 0.05 to 0.95 and ``b`` from 1 to 2^30.
+        - The flank: ``beta`` from 4 to 2^20, ``d`` from 0 to 1 and ``b`` from 1 to 2^30. Both ends of ``d`` are
+          invalid.
         - A low level: ``beta`` from 16 to 2^20, ``d`` from 2^-40 to 2^-5 and ``b`` from 1 to 2^30.
         - The jump: ``beta`` from 2^-5 to 8, ``d`` from 2^-40 to 1/2 and ``b`` from 2 to 2^30. ``b`` starts at 2,
           because at ``b = 1`` no level inside the jump is valid.
+
+        In every recipe, ``b`` stops at 2^30, because the test problems get easier in a wider interval.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("beta", 2.0, 20.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d", 0.05, 0.95, 0.05),
+                    ParamAxis("d", 0.0, 1.0, 0.05),
                     ParamAxis("b", 0.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=140,
                 summary=(
                     "The root nearly always lies on the flank of the hump, from a wide hump to an extremely narrow "
-                    "one. The lower the level and the wider the interval, the harder the test problems."
+                    "one. The lower the level and the wider the interval, the harder the test problems. An even wider "
+                    "interval would make them easier again."
                 ),
             ),
             ParamSubsetGrid(
@@ -110,7 +114,7 @@ class KaiserWindow(Formula):
                 n_tuples=130,
                 summary=(
                     "The hump is narrow and the level is low, so the function changes sign where the window has nearly "
-                    "reached 0."
+                    "reached 0. An even wider interval would give easier test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -122,7 +126,8 @@ class KaiserWindow(Formula):
                 n_tuples=120,
                 summary=(
                     "The window ends with a clear jump, and the level nearly always lies below the height of that "
-                    "jump. The lower the level, the harder the test problems."
+                    "jump. The lower the level, the harder the test problems. An even wider interval would make them "
+                    "easier."
                 ),
             ),
         )

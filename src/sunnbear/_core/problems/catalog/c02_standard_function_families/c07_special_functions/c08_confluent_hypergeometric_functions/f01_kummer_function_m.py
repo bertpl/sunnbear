@@ -15,12 +15,11 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
-from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE, dd_kummer_m
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE, dd_kummer_m
 
-# `dd_kummer_m` is verified for ``alpha`` from `_LOWEST_ALPHA` to `_HIGHEST_ALPHA`, and for ``beta`` from `_LOWEST_BETA`
-# to `_HIGHEST_BETA`.
-_LOWEST_ALPHA = -25.0
-_HIGHEST_ALPHA = 20.0
+# `dd_kummer_m` is verified for ``abs(alpha)`` up to `_HIGHEST_ABS_ALPHA`, and for ``beta`` from `_LOWEST_BETA` to
+# `_HIGHEST_BETA`.
+_HIGHEST_ABS_ALPHA = 30.0
 _LOWEST_BETA = 1e-12
 _HIGHEST_BETA = 20.0
 
@@ -29,19 +28,19 @@ class KummerFunctionMParamConditions(ParamConditionsEnum):
     """`KummerFunctionMParamConditions` holds the conditions on the parameters of `KummerFunctionM`."""
 
     ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE = (
-        r"$-25 \le \param{alpha} \le 20$ and $10^{-12} \le \param{beta} \le 20$, the range on which the computation of "
-        "$M$ is verified"
+        r"$|\param{alpha}| \le 30$ and $10^{-12} \le \param{beta} \le 20$, the range on which the computation of $M$ "
+        r"is verified; from $|\param{alpha}|$ of about 35 on, it loses digits"
     )
     FUNCTION_IS_NO_POLYNOMIAL = (
         r"$\param{alpha}$ is not 0 or a negative integer, where $M$ is a polynomial, which does not grow like an "
         "exponential"
     )
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
-    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
     FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and $|f| \ge 10^{-150}$ at the lower bound for $\c = 0$, "
-        "because some solvers square the function's values"
+        r"for $\c = 0$, $|f| \le 10^{150}$ at both bounds; also, $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and "
+        r"$|f| \ge 10^{-150}$ at the lower bound, because some solvers square the function's values"
     )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
 class KummerFunctionM(Formula):
@@ -51,7 +50,7 @@ class KummerFunctionM(Formula):
 
         M(alpha, beta, x) = 1 + alpha/beta*x + alpha*(alpha + 1)/(beta*(beta + 1))*x^2/2! + ...
 
-    - ``alpha`` is the 1st parameter, from -25 to 20, which the literature calls ``a``. It decides the shape of the
+    - ``alpha`` is the 1st parameter, from -30 to 30, which the literature calls ``a``. It decides the shape of the
       function:
 
       - for ``alpha < 0``, the function has ``ceil(-alpha)`` zeros, all at a positive x, and then grows in size as
@@ -65,7 +64,9 @@ class KummerFunctionM(Formula):
     - ``d`` is the level: 0, or at least `LOWEST_ABS_FUNCTION_VALUE`. If ``d = 0``, the roots are the zeros of ``M``.
     - ``a`` and ``b`` are the bounds of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds.
+    A tuple is valid only when the function has opposite signs at both bounds, and is at most
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there. That limits ``b`` to between about 250
+    and 450 for most parameters.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.
@@ -92,73 +93,76 @@ class KummerFunctionM(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: waves before the growth, a function that always rises, waves on the tail, and a plateau.
+        """Return 4 recipes: waves before the growth, a level above 0, waves on the tail, and a plateau.
 
-        - Waves before the growth: ``alpha`` from -25 to 0 and ``d = 0``, with ``beta`` from 1/4 to 10, ``a = 0``, and
-          ``b`` from 10 to 350.
-        - A function that always rises: ``alpha`` from 1/2 to 5 and ``beta`` from 5 to 15, with ``d`` from 2^-60 to
-          2^20, ``a`` from -2^40 to -2^10, and ``b`` from 10 to 350. ``M`` has no zeros there, so ``d`` is above 0.
-        - Waves on the tail: ``alpha`` from 1 to 20 and ``d = 0``, with ``beta`` from 1/4 to 10, ``a`` from -2^40 to
-          -2^5, and ``b`` from 0 to 50. Only the tuples with ``alpha > beta`` have roots.
-        - A plateau: ``alpha`` from -2^-5 to -2^-450 and ``d = 0``, with ``beta`` from 1/2 to 10, ``a`` from -2^40 to
-          -1, and ``b`` from 50 to 350.
+        In all of them, ``beta`` runs from 0 to 20, and ``b`` runs up to 400.
+
+        - Waves before the growth: ``alpha`` from -30 to 0 and ``d = 0``, with ``a = 0``, and ``b`` from 10.
+        - A level above 0: ``alpha`` from 0 to 20, with ``d`` from 2^-60 to 2^20, ``a`` from -2^40 to -2^10, and ``b``
+          from 10. For ``alpha <= beta``, the function always rises, and ``M`` itself has no root.
+        - Waves on the tail: ``alpha`` from 1 to 30 and ``d = 0``, with ``a`` from -2^40 to -2^5, and ``b`` from 0. Only
+          the tuples with ``alpha > beta`` have roots.
+        - A plateau: ``alpha`` from -2^-5 to -2^-500 and ``d = 0``, with ``a`` from -2^40 to -1, and ``b`` from 50.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", -25.0, 0.0, 0.1),
-                    ParamAxis("beta", 0.25, 10.0, 0.25),
+                    ParamAxis("alpha", -30.0, 0.0, 0.1),
+                    ParamAxis("beta", 0.0, 20.0, 0.25),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", 0.0, 0.0, 1.0),
-                    ParamAxis("b", 10.0, 350.0, 5.0),
+                    ParamAxis("b", 10.0, 400.0, 5.0),
                 ),
-                n_tuples=280,
+                n_tuples=310,
                 summary=(
-                    "The function starts at 1, has 1 to 25 roots, which lie on waves if there are several, and then "
+                    "The function starts at 1, has 1 to 30 roots, which lie on waves if there are several, and then "
                     "grows in size like an exponential. The further the interval reaches into the growth, the harder "
-                    "the test problems."
+                    "the test problems. From about 10 roots on, more roots don't make them harder."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", 0.5, 5.0, 0.25),
-                    ParamAxis("beta", 5.0, 15.0, 0.5),
+                    ParamAxis("alpha", 0.0, 20.0, 0.25),
+                    ParamAxis("beta", 0.0, 20.0, 0.5),
                     ParamAxis("d", -60.0, 20.0, 2.0, ParamNotation.POW2),
                     ParamAxis("a", 10.0, 40.0, 0.5, ParamNotation.NEG_POW2),
-                    ParamAxis("b", 10.0, 350.0, 10.0),
+                    ParamAxis("b", 10.0, 400.0, 10.0),
                 ),
-                n_tuples=200,
+                n_tuples=210,
                 summary=(
-                    "The function always rises: on the left in general slowly, like a power, and on the right like an "
-                    "exponential. The further the interval reaches to the left, the harder the test problems."
+                    "The level lies above 0. On the right, the function rises like an exponential, and on the left, in "
+                    "general, it slowly nears the level from below. The further the interval reaches to the left, the "
+                    "harder the test problems."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", 1.0, 20.0, 0.1),
-                    ParamAxis("beta", 0.25, 10.0, 0.25),
+                    ParamAxis("alpha", 1.0, 30.0, 0.1),
+                    ParamAxis("beta", 0.0, 20.0, 0.25),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", 5.0, 40.0, 0.5, ParamNotation.NEG_POW2),
-                    ParamAxis("b", 0.0, 50.0, 5.0),
+                    ParamAxis("b", 0.0, 400.0, 5.0),
                 ),
-                n_tuples=220,
+                n_tuples=410,
                 summary=(
                     "The roots lie on waves left of the exponential growth, and the interval reaches past them into "
-                    "the tail, in some test problems extremely far. In general, that tail falls slowly, like a power."
+                    "the tail, in some test problems extremely far. In general, that tail falls slowly, like a power. "
+                    "More roots hardly make the test problems harder."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", -450.0, -5.0, 5.0, ParamNotation.NEG_POW2),
-                    ParamAxis("beta", 0.5, 10.0, 0.5),
+                    ParamAxis("alpha", -500.0, -5.0, 5.0, ParamNotation.NEG_POW2),
+                    ParamAxis("beta", 0.0, 20.0, 0.5),
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", 0.0, 40.0, 0.5, ParamNotation.NEG_POW2),
-                    ParamAxis("b", 50.0, 350.0, 10.0),
+                    ParamAxis("b", 50.0, 400.0, 10.0),
                 ),
-                n_tuples=160,
+                n_tuples=180,
                 summary=(
                     "The function is almost constant on a plateau, in some test problems an extremely wide one, and "
-                    "then falls steeply toward minus infinity at the right end of the interval."
+                    "then falls steeply toward minus infinity at the right end of the interval. The difficulty hardly "
+                    "depends on where that fall starts."
                 ),
             ),
         )
@@ -166,22 +170,29 @@ class KummerFunctionM(Formula):
     def check_param_tuple_validity(self, alpha: float, beta: float, d: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = KummerFunctionMParamConditions
-        if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and _LOWEST_BETA <= beta <= _HIGHEST_BETA):
+        if not (abs(alpha) <= _HIGHEST_ABS_ALPHA and _LOWEST_BETA <= beta <= _HIGHEST_BETA):
             return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
         elif alpha <= 0.0 and alpha == math.floor(alpha):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
         elif not a < b:
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
-        elif not self._has_opposite_signs_at_bounds(alpha, beta, d, a, b):
-            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
 
+        abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
+        abs_value_at_b = abs(self.parametrized_fun(b, 0.0, alpha, beta, d, a, b))
         if d == 0.0:
-            smallest_abs_value = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
+            smallest_abs_value = abs_value_at_a
         else:
             # where M falls to 0, f approaches -d
             smallest_abs_value = d
-        if not smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE:
+        # where M overflows, the value is infinite or NaN, and the comparison is False
+        if not (
+            smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE
+            and abs_value_at_a <= HIGHEST_ABS_FUNCTION_VALUE
+            and abs_value_at_b <= HIGHEST_ABS_FUNCTION_VALUE
+        ):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(alpha, beta, d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -229,8 +240,8 @@ class KummerFunctionM(Formula):
             expected=math.exp(-1.0) + math.sqrt(math.pi) * math.erf(1.0),
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"alpha": -25.5, "beta": 1.0, "d": 0.0, "a": 0.0, "b": 200.0}),
-        FormulaTestCase.invalid(params={"alpha": 20.5, "beta": 1.0, "d": 2.0, "a": -8.0, "b": 8.0}),
+        FormulaTestCase.invalid(params={"alpha": -30.5, "beta": 1.0, "d": 0.0, "a": 0.0, "b": 200.0}),
+        FormulaTestCase.invalid(params={"alpha": 30.5, "beta": 1.0, "d": 2.0, "a": -8.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": -1.0, "beta": 1.0, "d": 0.0, "a": 0.0, "b": 8.0}),  # 1 - x
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 0.0, "d": 2.0, "a": -8.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 1e-13, "d": 2.0, "a": -8.0, "b": 8.0}),
@@ -240,6 +251,7 @@ class KummerFunctionM(Formula):
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 1e-160, "a": 0.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": 8.0, "b": -8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": -8.0, "b": 1.0}),  # M(b) is below d
+        FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 0.0, "a": 0.0, "b": 400.0}),  # M(b) > 10^150
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 0.0, "a": 0.0, "b": 800.0}),  # M overflows
         # M is too small at the lower bound: M(2, 1, x) = (1 + x)*exp(x)
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -400.0, "b": 1.0}),

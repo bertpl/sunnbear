@@ -116,7 +116,7 @@ def test_param_conditions_accept_only_finite_values_of_opposite_sign_at_the_boun
     if "lambda_" in formula.param_names:
         shape_param_tuples = [(lambda_,) for lambda_ in (-3.0, -0.1, 0.0, 0.1, 1.0, 1.5, 2.0, 100.0)]
     elif "xi" in formula.param_names:
-        shape_param_tuples = [(xi,) for xi in (-3.0, -0.1, 0.0, 0.1, 3.0)]
+        shape_param_tuples = [(xi,) for xi in (-10.0, -0.01, 0.0, 0.1, 3.0)]
     else:
         shape_param_tuples = [()]
     grid = [

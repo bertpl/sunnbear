@@ -15,7 +15,11 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import dd_sub_float, two_sum
-from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE, dd_parabolic_cylinder_d
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_FUNCTION_VALUE,
+    dd_parabolic_cylinder_d,
+)
 
 # `dd_parabolic_cylinder_d` is verified for the orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`.
 _LOWEST_ORDER = -30.0
@@ -26,13 +30,14 @@ class ParabolicCylinderFunctionDParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `ParabolicCylinderFunctionD`."""
 
     NU_IS_IN_VERIFIED_RANGE = (
-        r"$-30 \le \param{nu} \le 40$, the range on which the computation of $D_{\param{nu}}$ is verified"
+        r"$-30 \le \param{nu} \le 40$, the range on which the computation of $D_{\param{nu}}$ is verified; at orders "
+        "of about -70 and 80, it is no longer accurate"
     )
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
     FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and $|f| \ge 10^{-150}$ at both bounds for $\c = 0$, "
-        "because some solvers square the function's values"
+        r"$|f| \le 10^{150}$ at both bounds for $\c = 0$, and $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and "
+        r"$|f| \ge 10^{-150}$ at both bounds for $\c = 0$, because some solvers square the function's values"
     )
 
 
@@ -85,37 +90,38 @@ class ParabolicCylinderFunctionD(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the waves, a root far out on the left tail, and a level on the right tail.
 
-        - The waves: ``d = 0``, with ``nu`` from 0 to 30, ``a`` from -36 to -1 and ``b`` from 1 to 36.
-        - A root far out on the left tail: ``d = 0``, with ``nu`` from 2^-450 to 2^-10, ``a`` from -36 to -10 and ``b``
-          from -2 to 36.
-        - A level on the right tail: ``d`` from 2^-480 to 1, with ``nu`` from -10 to 0, ``a`` from -36 to -1 and ``b``
+        - The waves: ``d = 0``, with ``nu`` from 0 to 30, ``a`` from -40 to -1 and ``b`` from 1 to 40.
+        - A root far out on the left tail: ``d = 0``, with ``nu`` from 2^-500 to 2^-10, ``a`` from -40 to -10 and ``b``
+          from -2 to 40.
+        - A level on the right tail: ``d`` from 2^-500 to 1, with ``nu`` from -30 to 0, ``a`` from -40 to -1 and ``b``
           from 8 to 2^40.
 
-        In the invalid tuples, the function has the same sign at both bounds.
+        In the invalid tuples, the function has the same sign at both bounds, or a value at a bound that is too large or
+        too small to be squared.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 30.0, 0.1),
                     ParamAxis("d", 0.0, 0.0, 1.0),
-                    ParamAxis("a", -36.0, -1.0, 0.5),
-                    ParamAxis("b", 1.0, 36.0, 0.5),
+                    ParamAxis("a", -40.0, -1.0, 0.5),
+                    ParamAxis("b", 1.0, 40.0, 0.5),
                 ),
-                n_tuples=350,
+                n_tuples=380,
                 summary=(
                     "The function has 1 to many roots on its waves. The interval reaches into the flat tail on the "
                     "right, in some test problems far into it. In most test problems, it also reaches into the growth "
-                    "on the left."
+                    "on the left. Beyond a few roots, more of them do not make the test problems harder."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("nu", -450.0, -10.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("nu", -500.0, -10.0, 10.0, ParamNotation.POW2),
                     ParamAxis("d", 0.0, 0.0, 1.0),
-                    ParamAxis("a", -36.0, -10.0, 0.5),
-                    ParamAxis("b", -2.0, 36.0, 0.5),
+                    ParamAxis("a", -40.0, -10.0, 0.5),
+                    ParamAxis("b", -2.0, 40.0, 0.5),
                 ),
-                n_tuples=150,
+                n_tuples=170,
                 summary=(
                     "The function is nearly a bell curve, but it crosses 0 far out on the left tail. Left of that "
                     "root, it goes to minus infinity."
@@ -123,16 +129,16 @@ class ParabolicCylinderFunctionD(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("nu", -10.0, 0.0, 0.1),
-                    ParamAxis("d", -480.0, 0.0, 5.0, ParamNotation.POW2),
-                    ParamAxis("a", -36.0, -1.0, 0.5),
+                    ParamAxis("nu", -30.0, 0.0, 0.2),
+                    ParamAxis("d", -500.0, 0.0, 5.0, ParamNotation.POW2),
+                    ParamAxis("a", -40.0, -1.0, 0.5),
                     ParamAxis("b", 3.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=180,
+                n_tuples=210,
                 summary=(
                     "On the right, the function falls to a flat tail, and the root lies on that tail, in some test "
                     "problems far out. On the left, the function grows fast in most test problems. The wider the "
-                    "interval, the harder the test problems."
+                    "interval, the harder the test problems. The order hardly changes the difficulty."
                 ),
             ),
         )
@@ -147,14 +153,15 @@ class ParabolicCylinderFunctionD(Formula):
         elif not self._has_opposite_signs_at_bounds(nu, d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
 
+        abs_values_at_bounds = [abs(self.parametrized_fun(bound, 0.0, nu, d, a, b)) for bound in (a, b)]
         if d == 0.0:
-            abs_value_at_a = abs(self.parametrized_fun(a, 0.0, nu, d, a, b))
-            abs_value_at_b = abs(self.parametrized_fun(b, 0.0, nu, d, a, b))
-            smallest_abs_value = min(abs_value_at_a, abs_value_at_b)
+            smallest_abs_value = min(abs_values_at_bounds)
         else:
             # where D_nu falls to 0, f approaches -d
             smallest_abs_value = d
-        if not smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE:
+        if not (
+            smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE and max(abs_values_at_bounds) <= HIGHEST_ABS_FUNCTION_VALUE
+        ):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
@@ -200,6 +207,8 @@ class ParabolicCylinderFunctionD(Formula):
         FormulaTestCase.invalid(params={"nu": -1.0, "d": 1e-160, "a": -8.0, "b": 64.0}),  # too low a level
         FormulaTestCase.invalid(params={"nu": 1.0, "d": 0.0, "a": -4.0, "b": 40.0}),  # f is too small on the right tail
         FormulaTestCase.invalid(params={"nu": 3.0, "d": 0.0, "a": -50.0, "b": 8.0}),  # f is too small on the left tail
+        FormulaTestCase.invalid(params={"nu": 0.5, "d": 0.0, "a": -40.0, "b": 8.0}),  # f is too large on the left
+        FormulaTestCase.invalid(params={"nu": -1.0, "d": 0.125, "a": -40.0, "b": 64.0}),
         FormulaTestCase.invalid(params={"nu": 0.0, "d": 0.0, "a": -4.0, "b": 8.0}),  # D_0 has no root
         FormulaTestCase.invalid(params={"nu": 0.5, "d": 0.0, "a": -60.0, "b": 8.0}),  # D_nu overflows on the left
         FormulaTestCase.interval_bounds(params={"nu": 1.0, "d": 0.0, "a": -4.0, "b": 8.0}, expected=(-4.0, 8.0)),

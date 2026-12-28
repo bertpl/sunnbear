@@ -4,7 +4,7 @@ import math
 
 import numba
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -28,6 +28,10 @@ class SawtoothWaveFourierPartialSumParamConditions(ParamConditionsEnum):
     D2_IS_BETWEEN_0_AND_1 = (
         r"$0 < \param{d2} < 1$, because $\fn{S}$ is 0 at both bounds for $\param{d2} = 0$ and $\param{d2} = 1$, and a "
         r"larger $\param{d2}$ gives the interval of a smaller $\param{m}$, moved by whole periods"
+    )
+    BOUNDS_ARE_AWAY_FROM_MIDDLE_OF_FALLING_LINES = (
+        r"$\param{d2} \ge 2^{-20}$, so that the bounds lie away from the points halfway between 2 climbs, where "
+        rf"$\fn{{S}}$ is 0, {c_range_too_narrow_reason()}"
     )
     AT_M_0_LOWER_BOUND_LIES_BELOW_UPPER_BOUND = (
         r"for $\param{m} = 0$, $\param{d2} < \frac{1}{2}$, so that the lower bound lies below the upper bound"
@@ -55,9 +59,9 @@ class SawtoothWaveFourierPartialSum(Formula):
     - ``m`` is the number of climbs after the one at 0, an integer of at least 0.
     - ``d`` is the level, at least 0. ``S`` is odd, so a negative level would give the same curves, turned by 180
       degrees.
-    - ``d2`` is the distance from -1/2 to the lower bound, and from the upper bound to ``m + 1/2``. It lies between 0
-      and 1, and below 1/2 for ``m = 0``. If ``d2`` is above 1/2, the interval starts after the climb at 0 and ends
-      before the one at ``m``.
+    - ``d2`` is the distance from -1/2 to the lower bound, and from the upper bound to ``m + 1/2``. It is at least
+      2^-20 and below 1, and below 1/2 for ``m = 0``. If ``d2`` is above 1/2, the interval starts after the climb at 0
+      and ends before the one at ``m``.
 
     At ``d = 0``, the roots are the multiples of 1/2: the center of each climb, and the half-integer on each falling
     line.
@@ -94,13 +98,16 @@ class SawtoothWaveFourierPartialSum(Formula):
 
         - 1 climb with the root at its center: ``m = 0`` and ``d = 0``, with ``n`` from 1 to 2^12 and ``d2`` from 2^-20
           to 1/4.
-        - 1 climb with a root above its center: ``m = 0``, with ``n`` from 1 to 2^12, ``d`` from 0.05 to 0.95 and ``d2``
-          from 0.3 to 0.49.
-        - Many climbs: ``n`` from 1 to 2^12, ``m`` from 1 to 2^20, ``d`` from 0 to 0.8 and ``d2`` from 0.2 to 0.45.
-        - 1 falling line, at an odd ``n``: ``m = 1``, with ``n`` from 3 to 2^12 + 1, ``d`` from 0 to 0.5 and ``d2`` from
-          0.51 to 0.9.
+        - 1 climb with a root above its center: ``m = 0``, with ``n`` from 1 to 2^12, ``d`` from 0.05 to 1 and ``d2``
+          from 0 to 0.5. The 1st recipe covers the levels near 0.
+        - Many climbs: ``n`` from 1 to 2^12, ``m`` from 1 to 2^30, ``d`` from 0 to 1 and ``d2`` from 0 to 0.5.
+        - 1 falling line, at an odd ``n``: ``m = 1``, with ``n`` from 3 to 2^12 + 1, ``d`` from 0 to 1 and ``d2`` from
+          0.5 to 1.
         - 1 falling line, at an even ``n``: ``m = 1`` and ``d = 0``, so that the root is a triple root, with ``n`` from
-          2 to 2^12 and ``d2`` from 0.51 to 0.95.
+          2 to 2^12 and ``d2`` from 0.5 to 1.
+
+        `check_param_tuple_validity` drops the tuples whose level is too high for their ``d2``, and those with a bound
+        at the center of a climb or halfway between 2 climbs.
 
         ``n`` stops at about 2^12 in every recipe, because each evaluation computes ``n`` sines.
         """
@@ -126,33 +133,33 @@ class SawtoothWaveFourierPartialSum(Formula):
                 axes=(
                     n_axis,
                     no_further_climb_axis,
-                    ParamAxis("d", 0.05, 0.95, 0.05),
-                    ParamAxis("d2", 0.3, 0.49, 0.01),
+                    ParamAxis("d", 0.05, 1.0, 0.05),
+                    ParamAxis("d2", 0.0, 0.5, 0.01),
                 ),
-                n_tuples=130,
+                n_tuples=230,
                 summary="The interval holds 1 climb, with a root above its center. Steeper climbs are harder.",
             ),
             ParamSubsetGrid(
                 axes=(
                     n_axis,
-                    ParamAxis("m", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("d", 0.0, 0.8, 0.05),
-                    ParamAxis("d2", 0.2, 0.45, 0.05),
+                    ParamAxis("m", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("d", 0.0, 1.0, 0.05),
+                    ParamAxis("d2", 0.0, 0.5, 0.05),
                 ),
-                n_tuples=150,
+                n_tuples=300,
                 summary=(
-                    "The interval holds from 2 to about 1 million climbs, with a root on each climb and on each "
-                    "falling line between them. More climbs are harder."
+                    "The interval holds from 2 to about 1 billion climbs, with a root on each climb and on each "
+                    "falling line between them. More climbs are harder, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 12.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     one_further_climb_axis,
-                    ParamAxis("d", 0.0, 0.5, 0.05),
-                    ParamAxis("d2", 0.51, 0.9, 0.01),
+                    ParamAxis("d", 0.0, 1.0, 0.05),
+                    ParamAxis("d2", 0.5, 1.0, 0.01),
                 ),
-                n_tuples=60,
+                n_tuples=110,
                 summary=(
                     "The interval lies between 2 climbs, where the function falls along a slanted line with ripples. "
                     "These test problems are easy."
@@ -163,9 +170,9 @@ class SawtoothWaveFourierPartialSum(Formula):
                     ParamAxis("n", 1.0, 12.0, 1.0, ParamNotation.POW2),
                     one_further_climb_axis,
                     zero_level_axis,
-                    ParamAxis("d2", 0.51, 0.95, 0.01),
+                    ParamAxis("d2", 0.5, 1.0, 0.01),
                 ),
-                n_tuples=50,
+                n_tuples=60,
                 summary=(
                     "The interval lies between 2 climbs, and the root lies halfway, where the function is flat because "
                     "the number of terms is even."
@@ -182,6 +189,8 @@ class SawtoothWaveFourierPartialSum(Formula):
             return ParamTupleValidity.new_invalid(conditions.M_IS_NON_NEGATIVE_INTEGER)
         elif not 0.0 < d2 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+        elif not d2 >= 2.0**-20:
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_AWAY_FROM_MIDDLE_OF_FALLING_LINES)
         elif m == 0.0 and d2 >= 0.5:
             return ParamTupleValidity.new_invalid(conditions.AT_M_0_LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
         elif not (d >= 0.0 and self._has_opposite_signs_at_bounds(n, m, d, d2)):
@@ -228,6 +237,7 @@ class SawtoothWaveFourierPartialSum(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "m": 1.0, "d": -0.25, "d2": 0.25}),
         FormulaTestCase.invalid(params={"n": 3.0, "m": 1.0, "d": 0.0, "d2": 0.0}),
         FormulaTestCase.invalid(params={"n": 3.0, "m": 1.0, "d": 0.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"n": 3.0, "m": 1.0, "d": 0.0, "d2": 2.0**-21}),  # the bounds too close to roots
         FormulaTestCase.invalid(params={"n": 3.0, "m": 0.0, "d": 0.0, "d2": 0.75}),  # the bounds in the wrong order
         FormulaTestCase.invalid(params={"n": 1.0, "m": 0.0, "d": 0.5, "d2": 0.45}),  # S(0.05) is about 0.2
         FormulaTestCase.interval_bounds(params={"n": 2.0, "m": 1.0, "d": 0.25, "d2": 0.125}, expected=(-0.375, 1.375)),

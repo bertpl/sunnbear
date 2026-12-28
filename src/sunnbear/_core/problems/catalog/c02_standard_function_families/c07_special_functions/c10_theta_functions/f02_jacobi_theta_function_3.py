@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -22,21 +22,26 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_N_PERIODS` keeps x below 1e12, up to which `jacobi_theta_3_difference` is verified.
 _HIGHEST_N_PERIODS = 2.0**36
+# Closer to a crest or to a lowest point, a tiny change of ``c`` already changes the number of roots in the interval, so
+# the range of ``c`` is too narrow for a valid test problem.
+_LOWEST_DISTANCE_FROM_CREST_AND_LOWEST_POINT = 2.0**-20
 
 
 class JacobiThetaFunction3ParamConditions(ParamConditionsEnum):
     """`JacobiThetaFunction3ParamConditions` holds the conditions on the parameters of `JacobiThetaFunction3`."""
 
-    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$, because the nome $1 - \param{q1}$ lies between 0 and 1"
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that $\x$ stays below $10^{12}$, up to which the "
         r"computation of $\fn{\vartheta_3}$ is verified"
     )
     FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT = (
-        r"$0 < |\param{d}| < \frac{\pi}{2}$, so that the first root lies between a crest and the lowest point next to "
-        r"it"
+        r"$2^{-20} \le |\param{d}| \le \frac{\pi}{2} - 2^{-20}$, so that the first root lies between a crest and the "
+        rf"lowest point next to it, and away from both, {c_range_too_narrow_reason()}"
     )
-    D2_IS_BETWEEN_0_AND_1 = r"$0 < \param{d2} < 1$"
+    D2_IS_BETWEEN_0_AND_1 = (
+        r"$0 < \param{d2} < 1$, so that the last crest in the interval is the one at $\param{n} \pi$"
+    )
     FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$f$ is negative at the upper bound, for $\c = 0$: that bound lies further from its nearest crest than the "
         r"first root from the crest at 0"
@@ -99,7 +104,7 @@ class JacobiThetaFunction3(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 3 with a peak of a different width, 1 with a root in a flat stretch, and 1 with many peaks.
 
-        - Wide peaks: ``q1`` from 0.2 to 0.9, with ``d`` from 2^-20 to 1/2.
+        - Wide peaks: ``q1`` from 0.2 to 1, with ``d`` from 2^-20 to 1/2. The upper end of ``q1`` is not valid.
         - Narrow peaks: ``q1`` from 2^-20 to 1/8, with ``d`` from 2^-10 to 1.
         - Extremely narrow peaks: ``q1`` from 2^-40 to 2^-20, with ``d`` from 2^-20 to 2^-5.
         - Next to the lowest point: ``q1`` up to 0.1, with ``d`` from -1/8 to -2^-20. The sweep over ``q1`` starts at 0,
@@ -107,18 +112,20 @@ class JacobiThetaFunction3(Formula):
         - Many narrow peaks: ``n`` from 1 to 2^30, with ``q1`` from 2^-30 to 1/8 and ``d`` from 2^-15 to 1. ``q1`` goes
           no lower, because narrower peaks far from 0 are hardly wider than the spacing of the floats.
 
+        In the first 2 recipes, ``d2`` goes from 0 to 1, and both ends are not valid. In the others, it is 1/2.
+
         In the recipes of narrow peaks, a large ``d`` is not valid for a small ``q1``, because the root would lie so far
         down the side of a peak that the formula hardly falls below 0.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("q1", 0.2, 0.9, 0.05),
+                    ParamAxis("q1", 0.2, 1.0, 0.05),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d2", 0.3, 0.7, 0.1),
+                    ParamAxis("d2", 0.0, 1.0, 0.1),
                 ),
-                n_tuples=45,
+                n_tuples=60,
                 summary=(
                     "The peaks are wide, nearly those of a cosine for the smallest nomes, and the root lies close to a "
                     "crest or on its flank."
@@ -129,9 +136,9 @@ class JacobiThetaFunction3(Formula):
                     ParamAxis("q1", -20.0, -3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -10.0, 0.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("d2", 0.3, 0.7, 0.1),
+                    ParamAxis("d2", 0.0, 1.0, 0.1),
                 ),
-                n_tuples=110,
+                n_tuples=130,
                 summary=(
                     "The peak is narrow, and the root lies between its crest and far down its side. The further down, "
                     "the harder the test problems."
@@ -173,7 +180,8 @@ class JacobiThetaFunction3(Formula):
                 n_tuples=180,
                 summary=(
                     "The interval holds from 1 to extremely many narrow peaks besides the first one. The further down "
-                    "the side of a peak the root lies, the harder the test problems."
+                    "the side of a peak the root lies, the harder the test problems. Narrower peaks far from 0 would "
+                    "hardly be wider than the spacing of the floats."
                 ),
             ),
         )
@@ -185,10 +193,12 @@ class JacobiThetaFunction3(Formula):
             return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
-        elif not 0.0 < abs(d) < 0.5 * math.pi:
-            return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
         elif not 0.0 < d2 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+
+        lowest_distance = _LOWEST_DISTANCE_FROM_CREST_AND_LOWEST_POINT
+        if not lowest_distance <= abs(d) <= 0.5 * math.pi - lowest_distance:
+            return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
 
         params = (q1, n, d, d2)
         _, upper_bound = self.interval_bounds(*params)
@@ -238,6 +248,10 @@ class JacobiThetaFunction3(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.5, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 2.0**37, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.0, "d2": 0.5}),
+        # the root closer than 2^-20 to the crest, to the lowest point, and to the lowest point for a positive d
+        FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 2.0**-21, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -(2.0**-21), "d2": 0.5}),
+        FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5 * math.pi - 2.0**-21, "d2": 0.5}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 1.75, "d2": 0.5}),  # the root past the lowest point
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -1.75, "d2": 0.5}),  # the root left of the crest
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.0}),  # the upper bound on a crest

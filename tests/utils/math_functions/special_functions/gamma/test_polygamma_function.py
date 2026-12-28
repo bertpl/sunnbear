@@ -9,8 +9,8 @@ from sunnbear._core.utils.double_double import DoubleDouble, two_sum
 from sunnbear._core.utils.math_functions import HIGHEST_POLYGAMMA_ORDER, dd_polygamma
 from tests.utils.double_double.helpers import to_mpmath
 
-# mpmath computes the reference values with this many decimal digits, because an argument at 2^-120 from a pole at -64
-# needs 38 digits to hold both the pole and that distance.
+# mpmath computes the reference values with this many decimal digits, because an argument at 2^-120 from a pole at
+# -1024 needs 40 digits to hold both the pole and that distance.
 _MPMATH_DIGITS = 80
 _N_RANDOM_ARGUMENTS = 25
 
@@ -19,9 +19,9 @@ def _random_arguments(rng: random.Random) -> list[DoubleDouble]:
     """Return random arguments between the poles, right of them, far out on the tail, and next to a pole."""
     arguments = []
     for _ in range(_N_RANDOM_ARGUMENTS):
-        for x in (rng.uniform(-65.0, 0.0), rng.uniform(0.0, 30.0), rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(5, 40)):
+        for x in (rng.uniform(-1025.0, 0.0), rng.uniform(0.0, 30.0), rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(5, 40)):
             arguments.append(two_sum(x, 2.0**-55 * rng.uniform(-1.0, 1.0) * x))
-        pole = -float(rng.randint(0, 64))
+        pole = -float(rng.randint(0, 1024))
         arguments.append(two_sum(pole, rng.choice([-1.0, 1.0]) * rng.uniform(1.0, 2.0) * 2.0 ** -rng.randint(3, 120)))
     return arguments
 

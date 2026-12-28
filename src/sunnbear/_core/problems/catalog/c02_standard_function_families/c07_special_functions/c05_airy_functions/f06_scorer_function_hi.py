@@ -74,39 +74,45 @@ class ScorerFunctionHi(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 4 recipes: 2 with a root on the slow rise, and 2 with a root on the growth.
+        """Return 4 recipes: 2 with a root left of 0, and 2 with a root on the growth.
 
-        - On the slow rise: ``r`` from -2^30 to -2 and ``a`` from -2^40 to -4, with ``b`` from 0 to 3.
-        - On the slow rise, with an interval that reaches far to the right, where ``Hi`` grows: the same ``r`` and
-          ``a``, with ``b`` from 4 to 64.
-        - On the growth: ``r`` from 0 to 60 and ``a`` from -8 to -1, with ``b`` from 4 to 64.
+        - Left of 0, up to far out on the slow rise: ``r`` from -2^30 to -1/4 and ``a`` from -2^40 to -4, with ``b``
+          from 0 to 3.
+        - Left of 0, with an interval that reaches far to the right, where ``Hi`` grows: the same ``r`` and ``a``, with
+          ``b`` from 4 to 64.
+        - On the growth: ``r`` from 0 to 64 and ``a`` from -8 to -1, with ``b`` from 4 to 64.
         - On the growth, with an interval that reaches far to the left, where ``Hi`` rises slowly: the same ``r`` and
           ``b``, with ``a`` from -2^40 to -16.
+
+        ``r`` goes no lower than -2^30, because the test problems get easier from about -2^20 on: the root then lies
+        less extremely close to the upper bound, compared with the interval's width.
         """
-        r_on_slow_rise_axis = ParamAxis("r", 1.0, 30.0, 0.5, ParamNotation.NEG_POW2)
-        r_on_growth_axis = ParamAxis("r", 0.0, 60.0, 1.0)
+        r_left_of_0_axis = ParamAxis("r", -2.0, 30.0, 0.5, ParamNotation.NEG_POW2)
+        r_on_growth_axis = ParamAxis("r", 0.0, 64.0, 1.0)
         a_up_to_minus_4_axis = ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2)
         b_up_to_64_axis = ParamAxis("b", 4.0, 64.0, 4.0)
         return (
             ParamSubsetGrid(
-                axes=(r_on_slow_rise_axis, a_up_to_minus_4_axis, ParamAxis("b", 0.0, 3.0, 1.0)),
+                axes=(r_left_of_0_axis, a_up_to_minus_4_axis, ParamAxis("b", 0.0, 3.0, 1.0)),
                 n_tuples=110,
                 summary=(
-                    "The root lies on the slow rise left of 0, where the function behaves like -1/x, and the interval "
-                    "ends near 0. Wider intervals are harder."
+                    "The root lies left of 0, up to extremely far out on the slow rise, where the function behaves "
+                    "like -1/x, and the interval ends near 0. Wider intervals are harder, but a root extremely far out "
+                    "is easier to find."
                 ),
             ),
             ParamSubsetGrid(
-                axes=(r_on_slow_rise_axis, a_up_to_minus_4_axis, b_up_to_64_axis),
+                axes=(r_left_of_0_axis, a_up_to_minus_4_axis, b_up_to_64_axis),
                 n_tuples=130,
                 summary=(
-                    "The root lies on the slow rise left of 0, and the interval also holds the growth on the right, "
-                    "which is faster than any exponential."
+                    "The root lies left of 0, up to extremely far out on the slow rise, and the interval also holds "
+                    "the growth on the right, which is faster than any exponential. A root extremely far out is easier "
+                    "to find."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(r_on_growth_axis, ParamAxis("a", -8.0, -1.0, 1.0), b_up_to_64_axis),
-                n_tuples=70,
+                n_tuples=80,
                 summary=(
                     "The root lies on the growth, up to where the function is extremely large, and the interval "
                     "starts near 0."
@@ -114,7 +120,7 @@ class ScorerFunctionHi(Formula):
             ),
             ParamSubsetGrid(
                 axes=(r_on_growth_axis, ParamAxis("a", 4.0, 40.0, 0.5, ParamNotation.NEG_POW2), b_up_to_64_axis),
-                n_tuples=120,
+                n_tuples=130,
                 summary=(
                     "The root lies on the growth, and the interval also holds the slow rise, up to extremely far to "
                     "the left. Wider intervals are harder."

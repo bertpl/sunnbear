@@ -5,6 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     shifted_or_stretched_position_and_offsets,
 )
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -36,23 +37,30 @@ from .helpers import (
 # This is p(1), the value at the lowest point, for `Q1_OF_SQUARE_LATTICE`.
 _LOWEST_VALUE_OF_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
 
+# At this distance from the pole, the lower bound still fits between the pole and the root with a wide enough range of
+# ``c``. Closer to the lowest point, a tiny change of ``c`` already changes the number of roots in the interval.
+_LOWEST_DISTANCE_FROM_POLE_AND_LOWEST_POINT = 2.0**-20
+
 
 class WeierstrassEllipticFunctionParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `WeierstrassEllipticFunction`."""
 
-    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$, because the nome $1 - \param{q1}$ lies between 0 and 1"
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that $\x$ stays below $2^{50}$, up to which the formula can "
         r"compute $\fn{\wp}$"
     )
     FIRST_ROOT_LIES_BETWEEN_POLE_AND_LOWEST_POINT = (
-        r"$0 < |\param{d}| < 1$, so that the first root lies between the pole at 0 and the lowest point at 1"
+        r"$2^{-20} \le |\param{d}| \le 1 - 2^{-20}$, so that the first root lies between the pole at 0 and the lowest "
+        r"point at 1: far enough from the pole for the lower bound to fit between them, and away from the lowest "
+        rf"point, {c_range_too_narrow_reason()}"
     )
     LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT = (
         r"$0 < \param{d1} < \tmp{r}$, so that the lower bound lies between the pole at 0 and the first root"
     )
     D2_IS_BETWEEN_0_AND_2_AND_FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
-        r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that $f$ is negative at the upper bound, for $\c = 0$"
+        r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that the upper bound lies further from the 2 poles next to it than "
+        r"a root does, and $f$ is negative there, for $\c = 0$"
     )
     VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
         r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
@@ -128,27 +136,29 @@ class WeierstrassEllipticFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 4 with 1 root, at different places in its valley, and 1 with poles in the interval.
 
-        - Next to a pole: ``d`` from 2^-20 to 2^-4, with ``q1`` from 0.1 to 0.9.
-        - In a wide valley: ``d`` from 0.1 to 0.9, with ``q1`` from 0.2 to 0.9.
+        - Next to a pole: ``d`` from 2^-20 to 2^-4, with ``q1`` from 0.1 to 1.
+        - In a wide valley: ``d`` from 0.1 to 0.9, with ``q1`` from 0.2 to 1.
         - In a valley with a flat bottom: ``q1`` from 2^-20 to 1/8, with ``d`` from 2^-20 to 1.
-        - Next to the lowest point: ``d`` from -1/8 to -2^-20, with ``q1`` up to 0.7. The sweep over ``q1`` starts at 0,
-          which is not valid.
+        - Next to the lowest point: ``d`` from -1/8 to -2^-20, with ``q1`` from 0 to 1.
         - Across poles: ``n`` from 1 to 2^20, with ``q1`` from 2^-20 to 1/4 and ``d`` from 2^-20 to 1.
 
-        ``d1`` goes down to 2^-30, and to 2^-20 in the recipes next to the lowest point and across poles. Many tuples
-        are not valid, because the lower bound does not lie left of the root, because ``d = 1`` puts the root at the
+        ``d1`` goes down to 2^-30, and to 2^-20 in the recipes next to the lowest point and across poles. ``d2`` goes
+        from 0 to 2 in the first 2 recipes, and is 1 in the others.
+
+        The ends 0 and 1 of ``q1`` are not valid, nor are the ends 0 and 2 of ``d2``. Many other tuples are not valid
+        either, because the lower bound does not lie left of the root, because ``d = 1`` puts the root at the
         lowest point, or because a tiny ``q1`` makes the valley so flat that the formula hardly falls below 0.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("q1", 0.1, 0.9, 0.1),
+                    ParamAxis("q1", 0.1, 1.0, 0.1),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -20.0, -4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -30.0, -10.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", 0.5, 1.5, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=80,
+                n_tuples=110,
                 summary=(
                     "The root lies close to a pole, and the lower bound closer still. The closer the bound to the "
                     "pole, the harder the test problems."
@@ -156,13 +166,13 @@ class WeierstrassEllipticFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("q1", 0.2, 0.9, 0.05),
+                    ParamAxis("q1", 0.2, 1.0, 0.05),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", 0.1, 0.9, 0.1),
                     ParamAxis("d1", -30.0, -4.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", 0.5, 1.5, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=70,
+                n_tuples=120,
                 summary=(
                     "The root lies in a valley between 2 poles, whose bottom is round for the smallest nomes and "
                     "nearly flat for the largest."
@@ -185,13 +195,13 @@ class WeierstrassEllipticFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("q1", 0.0, 0.7, 0.01),
+                    ParamAxis("q1", 0.0, 1.0, 0.01),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -20.0, -3.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("d1", -20.0, -4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", 1.0, 1.0, 1.0),
                 ),
-                n_tuples=90,
+                n_tuples=110,
                 summary=(
                     "The root lies close to the lowest point of a valley. The closer, the harder the test problems."
                 ),
@@ -207,7 +217,8 @@ class WeierstrassEllipticFunction(Formula):
                 n_tuples=370,
                 summary=(
                     "The interval holds from 1 to extremely many narrow poles, with 2 roots in each whole valley. The "
-                    "narrower the poles, the harder the test problems."
+                    "narrower the poles, the harder the test problems. With more poles than here, the "
+                    "difficulty levels off."
                 ),
             ),
         )
@@ -219,7 +230,9 @@ class WeierstrassEllipticFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
-        elif not 0.0 < abs(d) < 1.0:
+
+        lowest_distance = _LOWEST_DISTANCE_FROM_POLE_AND_LOWEST_POINT
+        if not lowest_distance <= abs(d) <= 1.0 - lowest_distance:
             return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_POLE_AND_LOWEST_POINT)
 
         if d > 0.0:
@@ -305,6 +318,10 @@ class WeierstrassEllipticFunction(Formula):
         # the first root at the lowest point, and at the pole at 0
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 1.0, "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -1.0, "d1": 0.125, "d2": 1.0}),
+        # the first root closer than 2^-20 to the pole at 0, to the lowest point, and to the latter for a positive d
+        FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 2.0**-21, "d1": 2.0**-30, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": -(2.0**-21), "d1": 0.125, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 1.0 - 2.0**-21, "d1": 0.125, "d2": 1.0}),
         # the lower bound at the pole at 0, and a root on the lower and on the upper bound
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d1": 0.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d1": 0.5, "d2": 1.0}),

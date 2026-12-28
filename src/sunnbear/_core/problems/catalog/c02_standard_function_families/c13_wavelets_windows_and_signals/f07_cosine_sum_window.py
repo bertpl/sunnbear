@@ -114,23 +114,25 @@ class CosineSumWindow(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: the flank of every window, and a low level for each of the 3 ways in which a window ends.
 
-        - The flank: every window, with ``d`` from 0.05 to 0.95 and ``b`` from 1/2 to 2^30.
+        - The flank: every window, with ``d`` from 0 to 1 and ``b`` from 1/2 to 2^30. Both ends of ``d`` are invalid.
         - The foot of windows 1 to 3, which end at 0: ``d`` from 2^-40 to 2^-5 and ``b`` from 1/2 to 2^30.
         - The jump at the end of windows 4 to 7: ``d`` from 2^-40 to 2^-5 and ``b`` from 1 to 2^30. ``b`` starts at 1,
           because at ``b = 1/2`` no level inside the jump is valid.
         - Window 8, which crosses every level before its end: ``d`` from 2^-40 to 2^-5 and ``b`` from 1/2 to 2^30.
+
+        In every recipe, ``b`` stops at 2^30, because the test problems get easier in a wider interval.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("window", 1.0, 8.0, 1.0),
-                    ParamAxis("d", 0.05, 0.95, 0.05),
+                    ParamAxis("d", 0.0, 1.0, 0.05),
                     ParamAxis("b", -1.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=170,
                 summary=(
                     "The root nearly always lies on the flank of the window. The lower the level and the wider the "
-                    "interval, the harder the test problems."
+                    "interval, the harder the test problems. An even wider interval would make them easier again."
                 ),
             ),
             ParamSubsetGrid(
@@ -142,7 +144,7 @@ class CosineSumWindow(Formula):
                 n_tuples=130,
                 summary=(
                     "The window ends at 0 with a slope of 0, and the root lies close to that end. The closer, the "
-                    "harder the test problems."
+                    "harder the test problems. An even wider interval would make them easier."
                 ),
             ),
             ParamSubsetGrid(
@@ -154,7 +156,8 @@ class CosineSumWindow(Formula):
                 n_tuples=130,
                 summary=(
                     "The window ends at a small height above 0, and the level lies below that height or slightly above "
-                    "it. Most of these functions change sign in the jump."
+                    "it. Most of these functions change sign in the jump. An even wider interval would give easier "
+                    "test problems."
                 ),
             ),
             ParamSubsetGrid(
@@ -166,7 +169,7 @@ class CosineSumWindow(Formula):
                 n_tuples=75,
                 summary=(
                     "The flat top window falls below 0 before it ends, so even an extremely low level crosses its "
-                    "flank."
+                    "flank. An even wider interval would give easier test problems."
                 ),
             ),
         )

@@ -4,9 +4,9 @@ import pytest
 
 from sunnbear._core.benchmark.protocol import DEFAULT_N_BISECTION_FEVALS, max_benchmarkable_bound_to_width_ratio_for
 from sunnbear._core.benchmark.suites.pipeline.stages.s2_candidate_validation.check1_bound_to_width_ratio import (
-    MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO,
     exceeds_max_valid_interval_bound_to_width_ratio,
 )
+from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 
 
 @pytest.mark.parametrize(

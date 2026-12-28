@@ -14,11 +14,10 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_product
-from sunnbear._core.utils.math_functions import dd_tricomi_u
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE, dd_tricomi_u
 
-# `dd_tricomi_u` is verified for ``alpha`` from `_LOWEST_ALPHA` to `_HIGHEST_ALPHA` and ``beta`` up to `_HIGHEST_BETA`.
-_LOWEST_ALPHA = -25.0
-_HIGHEST_ALPHA = 20.0
+# `dd_tricomi_u` is verified for ``abs(alpha)`` up to `_HIGHEST_ABS_ALPHA` and ``beta`` up to `_HIGHEST_BETA`.
+_HIGHEST_ABS_ALPHA = 30.0
 _HIGHEST_BETA = 10.0
 
 
@@ -26,8 +25,8 @@ class TricomiFunctionUParamConditions(ParamConditionsEnum):
     """`TricomiFunctionUParamConditions` holds the conditions on the parameters of `TricomiFunctionU`."""
 
     ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE = (
-        r"$-25 \le \param{alpha} \le 20$ and $\param{beta} \le 10$, the range on which the computation of $U$ is "
-        "verified"
+        r"$|\param{alpha}| \le 30$ and $\param{beta} \le 10$, the range on which the computation of $U$ is verified; "
+        r"from $|\param{alpha}|$ of about 40 on, it loses digits"
     )
     FUNCTION_IS_NO_POLYNOMIAL = (
         r"$\param{alpha}$ is not 0 or a negative integer, where $U$ is a polynomial, which has no singularity at 0"
@@ -40,6 +39,10 @@ class TricomiFunctionUParamConditions(ParamConditionsEnum):
     ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL = (
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the interval holds the root and not the singularity"
     )
+    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
+        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
+        "values"
+    )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
@@ -49,7 +52,7 @@ class TricomiFunctionU(Formula):
     ``U`` is Tricomi's confluent hypergeometric function: the solution of Kummer's equation
     ``x*y'' + (beta - x)*y' - alpha*y = 0`` that behaves as ``x^(-alpha)`` for a large x. It has a singularity at 0.
 
-    - ``alpha`` is the 1st parameter, from -25 to 20, which the literature calls ``a``:
+    - ``alpha`` is the 1st parameter, from -30 to 30, which the literature calls ``a``:
 
       - for ``alpha > 0``, the function falls everywhere, from plus infinity at 0 to a tail that falls slowly, as
         ``x^(-alpha)``;
@@ -67,7 +70,8 @@ class TricomiFunctionU(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from the singularity.
     - ``b`` is the upper bound of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds.
+    A tuple is valid only when the function has opposite signs at both bounds, and its size there lies between
+    `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`.
 
     ``c`` scales x, so that the singularity at 0 never moves into the interval, and a root at ``x0`` moves to
     ``x0*exp(c)``.
@@ -103,54 +107,57 @@ class TricomiFunctionU(Formula):
 
         In all of them, ``beta`` runs from 1 to 10.
 
-        - On waves: ``alpha`` from -20 to 0, with ``r`` from 2^-6 to 2^4, ``a`` from 2^-30 to 2^-6, and ``b`` from 2^5
-          to 2^20.
-        - Next to the singularity: ``alpha`` from 1/4 to 10, with ``r`` from 2^-20 to 2^-2, ``a`` from 2^-40 to 2^-3,
+        - On waves: ``alpha`` from -30 to 0, with ``r`` from 2^-6 to 2^6, ``a`` from 2^-40 to 2^-6, and ``b`` from 2^5
+          to 2^30.
+        - Next to the singularity: ``alpha`` from 1/4 to 30, with ``r`` from 2^-20 to 2^-2, ``a`` from 2^-40 to 2^-3,
           and ``b`` from 1 to 2^40.
-        - On the tail: ``alpha`` from 1/4 to 10, with ``r`` from 1 to 2^20, ``a`` from 2^-30 to 1/2, and ``b`` from 2^10
+        - On the tail: ``alpha`` from 1/4 to 30, with ``r`` from 1 to 2^20, ``a`` from 2^-30 to 1/2, and ``b`` from 2^10
           to 2^40.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", -20.0, 0.0, 0.1),
+                    ParamAxis("alpha", -30.0, 0.0, 0.1),
                     ParamAxis("beta", 1.0, 10.0, 0.25),
-                    ParamAxis("r", -6.0, 4.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("a", -30.0, -6.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 5.0, 20.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("r", -6.0, 6.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("a", -40.0, -6.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 5.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=280,
+                n_tuples=340,
                 summary=(
-                    "The roots, in general on waves, lie between the singularity at 0 and the growth at a large x. The "
-                    "steeper the singularity and the wider the interval, the harder the test problems."
+                    "The roots, in general on waves, lie between the singularity at 0 and the growth at a large x. A "
+                    "steeper singularity and a wider interval make the test problems harder, but an extremely wide "
+                    "interval can make them easier again. With more waves, the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", 0.25, 10.0, 0.25),
+                    ParamAxis("alpha", 0.25, 30.0, 0.25),
                     ParamAxis("beta", 1.0, 10.0, 0.25),
                     ParamAxis("r", -20.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -40.0, -3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=150,
                 summary=(
                     "The function always falls, and the root lies close to the singularity at 0. In some test "
-                    "problems, the interval reaches extremely far into the tail."
+                    "problems, the interval reaches extremely far into the tail. The faster the tail falls, the harder "
+                    "the test problems, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("alpha", 0.25, 10.0, 0.25),
+                    ParamAxis("alpha", 0.25, 30.0, 0.25),
                     ParamAxis("beta", 1.0, 10.0, 0.25),
                     ParamAxis("r", 0.0, 20.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -30.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 10.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=140,
+                n_tuples=150,
                 summary=(
                     "The function always falls, and the root lies on its slowly falling tail, in some test problems "
-                    "extremely far out. The wider the interval, the harder the test problems."
+                    "extremely far out. The wider the interval, the harder the test problems, but a root further out "
+                    "is easier to find. The difficulty levels off as the tail falls faster."
                 ),
             ),
         )
@@ -158,7 +165,7 @@ class TricomiFunctionU(Formula):
     def check_param_tuple_validity(self, alpha: float, beta: float, r: float, a: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = TricomiFunctionUParamConditions
-        if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and beta <= _HIGHEST_BETA):
+        if not (abs(alpha) <= _HIGHEST_ABS_ALPHA and beta <= _HIGHEST_BETA):
             return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
         elif alpha <= 0.0 and alpha == math.floor(alpha):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
@@ -166,7 +173,13 @@ class TricomiFunctionU(Formula):
             return ParamTupleValidity.new_invalid(conditions.BETA_IS_AT_LEAST_1)
         elif not 0.0 < a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL)
-        elif not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
+
+        for bound in (a, b):
+            # where U overflows, the value is infinite or NaN, and the comparison is False
+            abs_value = abs(self.parametrized_fun(bound, 0.0, alpha, beta, r, a, b))
+            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value <= HIGHEST_ABS_FUNCTION_VALUE:
+                return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        if not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()
@@ -203,14 +216,18 @@ class TricomiFunctionU(Formula):
             expected=1.75,
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"alpha": -25.5, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 200.0}),
-        FormulaTestCase.invalid(params={"alpha": 20.5, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 64.0}),
+        FormulaTestCase.invalid(params={"alpha": -30.5, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 200.0}),
+        FormulaTestCase.invalid(params={"alpha": 30.5, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": -1.0, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 64.0}),  # x - 1
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 0.5, "r": 0.5, "a": 0.125, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 10.5, "r": 0.5, "a": 0.125, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.0, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.5, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 64.0, "a": 0.125, "b": 64.0}),
+        # |f| is above 10^150 at the upper bound, where U grows as x^29.5
+        FormulaTestCase.invalid(params={"alpha": -29.5, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 2.0**20}),
+        # |f| is below 10^-150 at the upper bound, where f is about -U(r) = -r^-30
+        FormulaTestCase.invalid(params={"alpha": 30.0, "beta": 1.0, "r": 2.0**20, "a": 0.125, "b": 2.0**40}),
         # U falls and rises again, and equals U(r) a 2nd time inside the interval, so f has the same sign at both
         # bounds
         FormulaTestCase.invalid(params={"alpha": -1.5, "beta": 1.0, "r": 0.5, "a": 0.25, "b": 8.0}),

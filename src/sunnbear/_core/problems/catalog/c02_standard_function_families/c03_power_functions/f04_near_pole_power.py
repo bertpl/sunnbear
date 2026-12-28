@@ -59,7 +59,7 @@ class NearPolePower(Formula):
         return (d, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe of a spread subset of the pairs of ``p`` from 10^-2 to 10^6 and ``d`` from 10^-12 to 10^-1.
+        """Return the recipe of a spread subset of the pairs of ``p`` from 10^-2 to 10^6 and ``d`` from 10^-12 to 1.
 
         `check_param_tuple_validity` drops the pairs of a low ``p`` and a large ``d``, whose root lies outside the
         interval.
@@ -68,9 +68,9 @@ class NearPolePower(Formula):
             ParamSubsetGrid(
                 axes=(
                     power_axis(-2.0, 6.0),
-                    ParamAxis("d", -12.0, -1.0, 0.25, ParamNotation.POW10),
+                    ParamAxis("d", -12.0, 0.0, 0.25, ParamNotation.POW10),
                 ),
-                n_tuples=540,
+                n_tuples=560,
                 summary=(
                     "From functions that fall gradually to ones that drop almost at once next to the lower bound. Test "
                     "problems get harder as the interval starts closer to the pole."
@@ -96,6 +96,7 @@ class NearPolePower(Formula):
         FormulaTestCase.value(params={"p": 2.0, "d": 0.1}, x=1.0, c=0.2, expected=-0.29),  # 0.01 - 0.5 + 0.2
         FormulaTestCase.invalid(params={"p": 0.1, "d": 0.1}),  # 0.1^0.1 is about 0.79, so no root in the interval
         FormulaTestCase.invalid(params={"p": 1.0, "d": 0.0}),  # the pole at the lower bound
+        FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0}),  # an interval of width 0
         FormulaTestCase.invalid(params={"p": 0.0, "d": 0.1}),
         FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.1}, expected=(0.1, 1.0)),
     )

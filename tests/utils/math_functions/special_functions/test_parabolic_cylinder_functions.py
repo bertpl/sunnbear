@@ -100,11 +100,11 @@ def test_functions_next_to_a_zero(function, mpmath_function, order, approximate_
         (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 0.0, -7.9),
         (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 3.0, -7.9),
         (*_PARABOLIC_CYLINDER_V_FUNCTIONS, 3.0, -8.1),
-        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 3.0, -36.0),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 3.0, -40.0),
         # at a tiny order, the function is a term that does not grow on the left, plus a tiny multiple of one that does
-        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-450, -36.0),
-        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-450, 36.0),
-        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -(2.0**-450), -36.0),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-500, -40.0),
+        (*_PARABOLIC_CYLINDER_D_FUNCTIONS, 2.0**-500, 40.0),
+        (*_PARABOLIC_CYLINDER_V_FUNCTIONS, -(2.0**-500), -40.0),
         # V(29.5, 51) overflows
         (*_PARABOLIC_CYLINDER_D_FUNCTIONS, -30.0, -51.0),
         # U(29, 49.5) is subnormal

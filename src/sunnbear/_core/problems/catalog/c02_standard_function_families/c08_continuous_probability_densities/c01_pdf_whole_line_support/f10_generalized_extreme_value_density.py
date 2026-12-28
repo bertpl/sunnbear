@@ -82,33 +82,33 @@ class GeneralizedExtremeValueDensity(Formula):
         The recipes have their own ranges, because the intervals of `whole_line_recipes` in the module `helpers` reach
         less far from the root, which gives easier test problems.
         """
-        xi_axis = ParamAxis("xi", -0.95, 1.0, 0.05)
+        xi_axis = ParamAxis("xi", -1.0, 1.0, 0.05)
         r_axis_right_of_origin = ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10)
-        d1_axis_before_origin = ParamAxis("d1", -2.0, -0.05, 0.05, ParamNotation.POW10)
+        d1_axis_up_to_origin = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
         d2_axis_up_to_far_right = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
         d1_axis_up_to_far_left = ParamAxis("d1", -2.0, 12.0, 0.2, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", 0.05, 2.0, 0.05),
+                    ParamAxis("xi", 0.1, 10.0, 0.1),
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
-                    d1_axis_before_origin,
+                    d1_axis_up_to_origin,
                     d2_axis_up_to_far_right,
                 ),
                 n_tuples=150,
                 summary=(
                     r"The root lies on the right flank, up to far out in a tail that falls only as a power of $\x$. "
-                    r"Wide intervals are harder."
+                    r"Wide intervals are harder. A root still further out hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("xi", -0.95, 0.0, 0.05),
+                    ParamAxis("xi", -1.0, 0.0, 0.05),
                     r_axis_right_of_origin,
-                    d1_axis_before_origin,
+                    d1_axis_up_to_origin,
                     d2_axis_up_to_far_right,
                 ),
-                n_tuples=150,
+                n_tuples=180,
                 summary=(
                     "The root lies right of the density's origin. The tail falls exponentially, or the density ends "
                     "at a finite point, which many of the intervals reach past."
@@ -117,11 +117,11 @@ class GeneralizedExtremeValueDensity(Formula):
             ParamSubsetGrid(
                 axes=(
                     xi_axis,
-                    ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.NEG_POW10),
+                    ParamAxis("r", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10),
                     d1_axis_up_to_far_left,
                     ParamAxis("d2", -2.0, 0.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=140,
+                n_tuples=180,
                 summary=(
                     "The root lies left of the density's origin, up to far out in the left tail, where the density is "
                     "extremely small. Test problems get harder further out."
@@ -134,7 +134,7 @@ class GeneralizedExtremeValueDensity(Formula):
                     ParamAxis("d1", 0.05, 1.0, 0.05, ParamNotation.POW10),
                     d2_axis_up_to_far_right,
                 ),
-                n_tuples=100,
+                n_tuples=120,
                 summary=(
                     "The root lies right of the density's origin, and the interval reaches past it. About half of the "
                     "intervals hold the density's maximum."
@@ -143,11 +143,11 @@ class GeneralizedExtremeValueDensity(Formula):
             ParamSubsetGrid(
                 axes=(
                     xi_axis,
-                    ParamAxis("r", -6.0, -0.1, 0.1),
+                    ParamAxis("r", -10.0, -0.1, 0.1),
                     d1_axis_up_to_far_left,
                     ParamAxis("d2", 0.05, 1.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=100,
+                n_tuples=200,
                 summary=(
                     "The root lies left of the density's origin, and the interval reaches past it. Most of the "
                     "intervals hold the density's maximum."

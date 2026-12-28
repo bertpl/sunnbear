@@ -15,6 +15,8 @@ from sunnbear._core.utils.math_functions import (
 # digits of these 2 values, and up to 12 more at a flat point of the integral of the 2nd kind; m = 1 - m1 needs 24
 # digits to hold an m1 of 1e-24.
 _MPMATH_DIGITS = 80
+# m = 1 - m1 needs 300 digits to hold an m1 of 1e-300.
+_MPMATH_DIGITS_AT_A_TINY_M1 = 400
 _N_RANDOM_ARGUMENTS = 150
 
 _INCOMPLETE_INTEGRAL_FUNCTIONS = [
@@ -37,11 +39,26 @@ _PHI_DRAWS = {
 }
 
 
+@pytest.mark.parametrize(
+    "log10_m1_low, log10_m1_high, mpmath_digits, n_random_arguments",
+    [
+        pytest.param(-24.0, math.log10(0.9), _MPMATH_DIGITS, _N_RANDOM_ARGUMENTS, id="moderate-m1"),
+        pytest.param(-300.0, -24.0, _MPMATH_DIGITS_AT_A_TINY_M1, 10, id="tiny-m1"),
+    ],
+)
 @pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
 @pytest.mark.parametrize("phi_draw_name", list(_PHI_DRAWS))
 @pytest.mark.parametrize("log2_u_low, log2_u_high", [(-50.0, -20.0), (-20.0, -2.0), (-2.0, 4.0)])
 def test_incomplete_integral_difference_keeps_its_relative_accuracy(
-    function, mpmath_function, phi_draw_name, log2_u_low, log2_u_high
+    function,
+    mpmath_function,
+    phi_draw_name,
+    log2_u_low,
+    log2_u_high,
+    log10_m1_low,
+    log10_m1_high,
+    mpmath_digits,
+    n_random_arguments,
 ):
     """Each difference is within 1e-14 of mpmath's, relatively, plus the effect of rounding ``phi + offset`` to float64.
 
@@ -54,13 +71,13 @@ def test_incomplete_integral_difference_keeps_its_relative_accuracy(
         (
             rng.choice([-1.0, 1.0]) * 2.0 ** rng.uniform(log2_u_low, log2_u_high),
             _PHI_DRAWS[phi_draw_name](rng),
-            10.0 ** rng.uniform(-24.0, math.log10(0.9)),
+            10.0 ** rng.uniform(log10_m1_low, log10_m1_high),
         )
-        for _ in range(_N_RANDOM_ARGUMENTS)
+        for _ in range(n_random_arguments)
     ]
 
     # --- act / assert -----------------
-    with mpmath.workdps(_MPMATH_DIGITS):
+    with mpmath.workdps(mpmath_digits):
         for offset, phi, m1 in arguments:
             m = 1 - mpmath.mpf(m1)
             angle = mpmath.mpf(phi) + mpmath.mpf(offset)
@@ -72,6 +89,18 @@ def test_incomplete_integral_difference_keeps_its_relative_accuracy(
                 slope = delta
             error = abs(mpmath.mpf(function(offset, phi, m1)) - exact)
             assert error <= 1e-14 * abs(exact) + slope * math.ulp(phi + offset), (offset, phi, m1)
+
+
+@pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)
+@pytest.mark.parametrize("phi", [0.0, 0.5 * math.pi, 1.0])
+def test_incomplete_integral_difference_is_accurate_at_the_lowest_m1(function, mpmath_function, phi):
+    """At ``m1 = 1e-300``, each difference is within 1e-14 of mpmath's, relatively, also across a step or flat point."""
+    # --- arrange / act / assert -------
+    with mpmath.workdps(_MPMATH_DIGITS_AT_A_TINY_M1):
+        m = 1 - mpmath.mpf(1e-300)
+        for offset in (1e-3, 1.0, -4.0):
+            exact = mpmath_function(mpmath.mpf(phi) + offset, m) - mpmath_function(mpmath.mpf(phi), m)
+            assert abs(function(offset, phi, 1e-300) - exact) <= 1e-14 * abs(exact), (offset, phi)
 
 
 @pytest.mark.parametrize("function, mpmath_function", _INCOMPLETE_INTEGRAL_FUNCTIONS)

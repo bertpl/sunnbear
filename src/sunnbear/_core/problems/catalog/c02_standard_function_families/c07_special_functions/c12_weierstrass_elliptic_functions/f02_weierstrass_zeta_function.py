@@ -15,6 +15,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 from sunnbear._core.utils.math_functions import weierstrass_zeta
 
 from .helpers import (
@@ -35,8 +36,13 @@ class WeierstrassZetaFunctionParamConditions(ParamConditionsEnum):
         r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} \le 2^{36}$, so that "
         r"$\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\zeta}$"
     )
-    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$, because the nome $1 - \param{q1}$ lies between 0 and 1"
     DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD = r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$"
+    INTERVAL_IS_NOT_TOO_FAR_FROM_0 = (
+        r"the upper bound is at most 100 times the width of the interval, as for every test problem of the benchmark "
+        r"suites, because further from 0, rounding a bound would change the width too much. So for $\param{n1} = 0$, "
+        r"$\param{n2}$ is at most 98"
+    )
     FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$. In a period far from 0, a "
         r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than the "
@@ -62,7 +68,7 @@ class WeierstrassZetaFunction(Formula):
 
     A tuple is valid only when the function is positive at the lower bound and negative at the upper bound. In a period
     far from 0, ``d1`` or ``d2`` then has to be smaller than the distance from the root to its nearest pole. The
-    interval ends at most 2^36 periods from 0.
+    interval ends at most 2^36 periods from 0, and at most 100 times its own width.
 
     ``c`` shifts x, so every root and every pole moves by ``c``.
 
@@ -93,23 +99,23 @@ class WeierstrassZetaFunction(Formula):
         """Return 3 recipes: the 1st period, a later period, and an interval across poles.
 
         - The 1st period: ``n1 = n2 = 0``.
-        - A later period: ``n1 = 0``, with ``n2`` from 1 to 40.
-        - Across poles: ``n1`` from 1 to 2^14, with ``n2`` from 0 to 20.
+        - A later period: ``n1 = 0``, with ``n2`` from 1 to 100.
+        - Across poles: ``n1`` from 1 to 2^20, with ``n2`` from 0 to 100.
 
-        In each recipe, ``q1`` goes from 0.01 to 0.9, and ``d1`` and ``d2`` from 2^-20 to 1/2. The sweep over ``q1``
-        starts at 0, which is not valid. In the other invalid tuples, the root lies between a bound and the pole next to
-        that bound.
+        In each recipe, ``q1`` goes from 0 to 1, and ``d1`` and ``d2`` from 2^-20 to 1/2. Both ends of ``q1`` are not
+        valid. In the other invalid tuples, the root lies between a bound and the pole next to that bound, or the
+        interval lies too far from 0 for its width.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
-                    ParamAxis("q1", 0.0, 0.9, 0.01),
+                    ParamAxis("q1", 0.0, 1.0, 0.01),
                     ParamAxis("d1", -20.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -20.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=100,
+                n_tuples=110,
                 summary=(
                     "The interval lies between the pole at 0 and the next one, so the function falls from above 0 to "
                     "below it, steeply next to a bound that lies close to its pole."
@@ -118,12 +124,12 @@ class WeierstrassZetaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
-                    ParamAxis("n2", 1.0, 40.0, 1.0),
-                    ParamAxis("q1", 0.0, 0.9, 0.01),
+                    ParamAxis("n2", 1.0, 100.0, 1.0),
+                    ParamAxis("q1", 0.0, 1.0, 0.01),
                     ParamAxis("d1", -20.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -20.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=120,
+                n_tuples=140,
                 summary=(
                     "The interval lies between 2 poles further from 0. The further out, the closer the root lies to 1 "
                     "of these poles, up to extremely close."
@@ -131,16 +137,16 @@ class WeierstrassZetaFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n1", 0.0, 14.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("n2", 0.0, 20.0, 1.0),
-                    ParamAxis("q1", 0.0, 0.9, 0.01),
+                    ParamAxis("n1", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+                    ParamAxis("n2", 0.0, 100.0, 1.0),
+                    ParamAxis("q1", 0.0, 1.0, 0.01),
                     ParamAxis("d1", -20.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -20.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=240,
+                n_tuples=340,
                 summary=(
-                    "The interval holds from 1 to thousands of poles, with 1 root between each 2 neighboring poles. "
-                    "More poles are harder."
+                    "The interval holds from 1 to about a million poles, with 1 root between each 2 neighboring poles. "
+                    "More poles are harder, up to some thousands, from where on the difficulty levels off."
                 ),
             ),
         )
@@ -157,7 +163,10 @@ class WeierstrassZetaFunction(Formula):
 
         params = (n1, n2, q1, d1, d2)
         a, b = self.interval_bounds(*params)
-        if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
+        # a is positive, so b is the bound further from 0
+        if not b <= MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO * (b - a):
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_IS_NOT_TOO_FAR_FROM_0)
+        elif not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.new_valid()
@@ -197,6 +206,8 @@ class WeierstrassZetaFunction(Formula):
         FormulaTestCase.invalid(params={"n1": 2.0**36, "n2": 1.0, "q1": 0.8069, "d1": 2.0**-13, "d2": 2.0**-13}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.0, "d1": 0.25, "d2": 0.25}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 1.0, "d1": 0.25, "d2": 0.25}),
+        # the upper bound is just below 200, and the interval's width just below 2
+        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 99.0, "q1": 0.8, "d1": 2.0**-20, "d2": 2.0**-20}),
         # a bound at a pole, and past a pole
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 0.0, "d2": 0.25}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 0.25, "d2": 0.0}),

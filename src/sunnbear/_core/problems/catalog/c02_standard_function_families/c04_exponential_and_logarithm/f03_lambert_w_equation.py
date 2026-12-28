@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 
 class LambertWEquationParamConditions(ParamConditionsEnum):
@@ -20,6 +21,10 @@ class LambertWEquationParamConditions(ParamConditionsEnum):
 
     D_IS_POSITIVE = r"$\param{d} > 0$"
     ROOT_IS_INSIDE_INTERVAL = r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval"
+    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
+        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values; this "
+        r"holds up to about $\param{b} = 340$"
+    )
 
 
 class LambertWEquation(Formula):
@@ -36,7 +41,8 @@ class LambertWEquation(Formula):
 
     - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root when ``c = 0``, any value above 0. For a small
       ``d``, the root lies next to the minimum, where the slope of ``u*exp(u)`` is small.
-    - ``b`` is the upper bound of the interval, above the root ``d - 1``.
+    - ``b`` is the upper bound of the interval, above the root ``d - 1``. The function has to stay at or below 10^150
+      there.
 
     ``c`` shifts x by ``d*c``, so the root lies at ``x = d - 1 + d*c``. With a shift by ``c`` alone, calibration would
     find no range of ``c`` for a small ``d``, because the root ``d - 1 + c`` would leave the
@@ -70,35 +76,35 @@ class LambertWEquation(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: a root near the minimum or partway up the exponential growth, and a root further up.
 
-        - Near the minimum or partway up: ``d`` from 10^-6 to 10, and ``b`` from 10^-1 to 10^2.
-        - Further up: ``d`` from 2 to 30, and ``b`` from 10 to 10^2.
+        - Near the minimum or partway up: ``d`` from 10^-8 to 10, and ``b`` from 10^-1 to 10^3.
+        - Further up: ``d`` from 2 to 100, and ``b`` from 10 to 10^3.
 
         No value of a parameter stands out as the one to hold fixed, so each recipe is a spread subset of the pairs of
         ``d`` and ``b``. `check_param_tuple_validity` drops the pairs with ``d - 1 >= b``, which put the root outside
-        the interval.
+        the interval, and those with a ``b`` at which the function is too large.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d", -6.0, 1.0, 0.05, ParamNotation.POW10),
-                    ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10),
+                    ParamAxis("d", -8.0, 1.0, 0.05, ParamNotation.POW10),
+                    ParamAxis("b", -1.0, 3.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=300,
+                n_tuples=330,
                 summary=(
                     "The root lies anywhere from almost at the function's minimum, where the function is nearly flat, "
                     "to partway up its exponential growth. Roots close to the minimum and wide intervals are the "
-                    "hardest."
+                    "hardest. A root still closer to the minimum is easier to find."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d", 2.0, 30.0, 1.0),
-                    ParamAxis("b", 1.0, 2.0, 0.05, ParamNotation.POW10),
+                    ParamAxis("d", 2.0, 100.0, 1.0),
+                    ParamAxis("b", 1.0, 3.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=100,
+                n_tuples=180,
                 summary=(
                     "The root lies further up the exponential growth, which goes on far beyond the root in the wider "
-                    "intervals. Wider intervals are harder."
+                    "intervals. Wider intervals are harder. The difficulty levels off for a root still further up."
                 ),
             ),
         )
@@ -110,6 +116,13 @@ class LambertWEquation(Formula):
             return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         elif not d - 1.0 < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+
+        try:
+            abs_value_at_b = abs(self.parametrized_fun(b, 0.0, d, b))
+        except OverflowError:
+            abs_value_at_b = math.inf
+        if not abs_value_at_b <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -122,6 +135,8 @@ class LambertWEquation(Formula):
         ),
         FormulaTestCase.invalid(params={"d": 0.0, "b": 1.0}),
         FormulaTestCase.invalid(params={"d": 3.0, "b": 2.0}),  # the root, at 2, lies beyond b
+        FormulaTestCase.invalid(params={"d": 1.0, "b": 341.0}),  # f too large at the upper bound
+        FormulaTestCase.invalid(params={"d": 1.0, "b": 1000.0}),  # exp(b) overflows
         FormulaTestCase.interval_bounds(params={"d": 1.0, "b": 10.0}, expected=(-1.0, 10.0)),
     )
 

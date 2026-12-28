@@ -98,12 +98,12 @@ class AiryFunctionBi(Formula):
 
         - The first root: ``n = 1`` and ``r = 0``, with ``b`` from 1/4 to 64.
         - Many roots: ``r = 0``, with ``n`` from 1 to 2^30 and the same ``b``.
-        - A level on the growth: ``n = 1``, with ``r`` from 1 to 60, and ``b`` from 2 to 64.
-        - A level on the growth, with waves below it: ``n`` from 2 to 2^20, with the same ``r`` and ``b``.
+        - A level on the growth: ``n = 1``, with ``r`` from 1 to 64, and ``b`` from 2 to 64.
+        - A level on the growth, with waves below it: ``n`` from 2 to 2^30, with the same ``r`` and ``b``.
         """
         no_level_axis = ParamAxis("r", 0.0, 0.0, 1.0)
         b_up_to_64_axis = ParamAxis("b", -2.0, 6.0, 0.25, ParamNotation.POW2)
-        r_on_growth_axis = ParamAxis("r", 1.0, 60.0, 1.0)
+        r_on_growth_axis = ParamAxis("r", 1.0, 64.0, 1.0)
         b_on_growth_axis = ParamAxis("b", 2.0, 64.0, 2.0)
         return (
             ParamProductGrid(
@@ -127,15 +127,15 @@ class AiryFunctionBi(Formula):
             ),
             ParamSubsetGrid(
                 axes=(ParamAxis("n", 1.0, 1.0, 1.0), r_on_growth_axis, b_on_growth_axis),
-                n_tuples=180,
+                n_tuples=190,
                 summary=(
                     "The root lies on the growth, up to where the function is extremely large, and the interval "
                     "starts at the last trough."
                 ),
             ),
             ParamSubsetGrid(
-                axes=(ParamAxis("n", 1.0, 20.0, 1.0, ParamNotation.POW2), r_on_growth_axis, b_on_growth_axis),
-                n_tuples=180,
+                axes=(ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2), r_on_growth_axis, b_on_growth_axis),
+                n_tuples=200,
                 summary=(
                     "The root lies on the growth, and the interval also holds from a few to extremely many waves, "
                     "which all stay below the level."

@@ -18,8 +18,7 @@ accepts for users' own functions at the default `n_bisection_fevals`; `max_bench
 returns that ratio.
 """
 
-# A candidate whose bound-to-width ratio exceeds this limit is rejected by the bound-to-width ratio check.
-MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO = 100.0
+from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 
 
 def exceeds_max_valid_interval_bound_to_width_ratio(a: float, b: float) -> bool:

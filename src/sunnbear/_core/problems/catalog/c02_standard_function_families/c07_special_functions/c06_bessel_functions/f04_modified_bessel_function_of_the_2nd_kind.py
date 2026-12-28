@@ -8,7 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     shifted_or_stretched_position_and_offsets_note,
     shifts_or_stretches_x_note,
 )
-from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -21,6 +21,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
     LOWEST_ABS_FUNCTION_VALUE,
     bessel_kv,
     bessel_kv_difference,
@@ -28,6 +29,8 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_kv` is verified; above it, `bessel_kv` returns NaN.
 _HIGHEST_ORDER = 100.0
+# `_LOWEST_R` is the smallest distance from the root to the pole at 0.
+_LOWEST_R = 2.0**-20
 
 
 class ModifiedBesselFunctionOfTheSecondKindParamConditions(ParamConditionsEnum):
@@ -39,7 +42,14 @@ class ModifiedBesselFunctionOfTheSecondKindParamConditions(ParamConditionsEnum):
     ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it"
     )
-    LEVEL_IS_SQUARABLE = r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values"
+    ROOT_IS_AWAY_FROM_POLE = (
+        r"$\param{r} \ge 2^{-20}$, so that the root lies away from the pole at 0, and the lower bound fits "
+        f"between them, {c_range_too_narrow_reason()}"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, and $f \le 10^{150}$ at the lower bound for $\c = 0$, because "
+        "some solvers square the function's values"
+    )
 
 
 class ModifiedBesselFunctionOfTheSecondKind(Formula):
@@ -50,7 +60,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     to 0 as ``sqrt(pi/(2*u))*exp(-u)``.
 
     - ``nu`` is the order, from 0 to 100. The higher it is, the steeper the pole.
-    - ``r`` is the root at ``c = 0``.
+    - ``r`` is the root at ``c = 0``, and so its distance from the pole. It is at least 2^-20.
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
     - ``b`` is the upper bound of the interval.
 
@@ -81,23 +91,22 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         return (a, b)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: roots next to the pole, at a low and at a high order, and roots on the exponential decay.
+        """Return 3 recipes: roots next to the pole, at a low and at a high order, and roots further from the pole.
 
         - Next to the pole, a low order: ``nu`` from 0 to 20, ``r`` from 2^-20 to 1, ``a`` from 2^-30 to 1/2, and ``b``
           from 2 to 2^40.
         - Next to the pole, a high order: ``nu`` from 21 to 50, ``r`` from 2^-10 to 1, ``a`` from 2^-10 to 1/2, and
           ``b`` from 2 to 2^40.
-        - On the decay: ``nu`` from 0 to 50, ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from 2^5 to 2^40.
+        - Further from the pole: ``nu`` from 0 to 100, ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from
+          2^5 to 2^40.
 
         At a low order, ``a`` goes no lower than 2^-30. Below that, candidate validation finds a c-range only for the
         lowest orders, because a negative ``c`` shifts x, and so close to the pole even a tiny shift changes the value
         at the lower bound by a large factor.
 
         At a high order, ``a`` goes no lower than 2^-10, because the function rises so steeply toward the pole that
-        ``abs(f)`` at the lower bound soon exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and candidate validation rejects such
-        tuples. Both recipes next to the pole still hold some tuples that are rejected for that reason.
-
-        ``nu`` goes no higher than 50, because the difficulty hardly rises beyond an order of about 40.
+        ``abs(f)`` at the lower bound soon exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and such tuples are invalid. For the
+        same reason, ``nu`` goes no higher than 50 there. Every recipe still holds some invalid tuples for that reason.
         """
         return (
             ParamSubsetGrid(
@@ -110,7 +119,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                 n_tuples=260,
                 summary=(
                     "The order is at most 20. The root lies close to the pole at 0, up to extremely close, and the "
-                    "function is nearly flat right of the root. The wider the interval, the harder the test problems."
+                    "function is nearly flat right of the root. The wider the interval, the harder the test problems. "
+                    "A lower bound even closer to the pole gives valid test problems only at the lowest orders."
                 ),
             ),
             ParamSubsetGrid(
@@ -123,20 +133,21 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                 n_tuples=230,
                 summary=(
                     "The order is at least 21, so the pole at 0 is steep, and the root lies close to it. The function "
-                    "is nearly flat right of the root. The wider the interval, the harder the test problems."
+                    "is nearly flat right of the root. The wider the interval, the harder the test problems. At a much "
+                    "higher order, or closer to the pole, the function is too large at the lower bound."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("nu", 0.0, 50.0, 1.0),
+                    ParamAxis("nu", 0.0, 100.0, 1.0),
                     ParamAxis("r", 1.0, 8.0, 0.1, ParamNotation.POW2),
                     ParamAxis("a", -4.0, 4.0, 0.1, ParamNotation.POW2),
                     ParamAxis("b", 5.0, 40.0, 0.25, ParamNotation.POW2),
                 ),
-                n_tuples=270,
+                n_tuples=340,
                 summary=(
-                    "The root lies on the exponential decay, up to where the function is extremely small. The wider "
-                    "the interval, the harder the test problems."
+                    "The root lies further from the pole. At a low order, it lies on the exponential decay, up to "
+                    "where the function is extremely small. The wider the interval, the harder the test problems."
                 ),
             ),
         )
@@ -148,8 +159,13 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
             return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
         elif not 0.0 < a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
-        elif not bessel_kv(nu, r) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
+        elif not r >= _LOWEST_R:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_POLE)
+        elif not (
+            bessel_kv(nu, r) >= LOWEST_ABS_FUNCTION_VALUE
+            and self.parametrized_fun(a, 0.0, nu, r, a, b) <= HIGHEST_ABS_FUNCTION_VALUE
+        ):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -184,7 +200,9 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 1.0, "a": 0.0, "b": 8.0}),  # the lower bound on the pole
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.25, "a": 0.25, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "a": 0.25, "b": 8.0}),
+        FormulaTestCase.invalid(params={"nu": 0.5, "r": 2.0**-21, "a": 2.0**-22, "b": 8.0}),  # too close to the pole
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 350.0, "a": 0.25, "b": 512.0}),  # K_nu is too small at the root
+        FormulaTestCase.invalid(params={"nu": 75.0, "r": 1.0, "a": 0.25, "b": 8.0}),  # f is too large at a
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )
 
@@ -228,7 +246,5 @@ class ModifiedBesselFunctionOfTheSecondKindPresentation(
         shifted_or_stretched_position_and_offsets_note(),
         r"Next to the root, $f$ is computed as the Taylor series of $K_{\param{nu}}$ in powers of $\Delta$, without "
         r"its constant term, so that it keeps full precision there.",
-        r"The recipes take no order above 50, because the difficulty of the test problems hardly rises beyond an order "
-        r"of about 40.",
     )
     effect_of_c = ShiftsOrStretchesX()

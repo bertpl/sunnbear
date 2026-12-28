@@ -7,9 +7,9 @@ where the constant is defined, or in the module that applies the constant.
 from dataclasses import dataclass, field
 
 from sunnbear._core.benchmark.suites.pipeline.snuffled_analysis import MAX_ZERO_WIDTH_IN_XTOL
+from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
-from .check1_bound_to_width_ratio import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 from .check2_c_range_calibration import (
     FIRST_PROBE_GRID_INDEX,
     GRID_STEPS_PER_DOUBLING,

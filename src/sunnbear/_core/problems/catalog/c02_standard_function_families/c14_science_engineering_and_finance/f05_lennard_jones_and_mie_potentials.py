@@ -18,7 +18,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 
 # In the recipes, the values of ``p`` grow by a factor of 2^0.5 and are rounded to whole numbers, so that the power 6 of
 # the Lennard-Jones potential is one of them.
-_POWER_AXIS = ParamAxis("p", 1.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
+_POWER_AXIS = ParamAxis("p", 0.0, 6.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
 
 
 class LennardJonesAndMiePotentialsParamConditions(ParamConditionsEnum):
@@ -90,24 +90,26 @@ class LennardJonesAndMiePotentials(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: the potential's zero, a root on the wall, and a root on the tail.
 
-        - The zero: ``d = 0``, with the lower bound on the wall, from 0.1 to 0.9.
-        - On the wall: ``d`` from 1/16 to 2^20, with the lower bound from 0.1 to 0.5.
+        - The zero: ``d = 0``.
+        - On the wall: ``d`` from 1/16 to 2^20.
         - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.5. The lower bound has to lie between the
           function's 2 roots, and its place between them hardly matters for the difficulty.
 
-        The upper bound lies up to 2^40. `check_param_tuple_validity` drops the tuples whose root lies outside the
-        interval, and those for which ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows
-        only a smaller upper bound.
+        In the first 2 recipes, the lower bound runs from the pole at 0 to the potential's zero at 1. In every recipe,
+        ``p`` runs from 1 to 64, and the upper bound lies up to 2^40.
+
+        `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those for which
+        ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows only a smaller upper bound.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     _POWER_AXIS,
                     ParamAxis("d", 0.0, 0.0, 1.0),
-                    ParamAxis("a", 0.1, 0.9, 0.1),
+                    ParamAxis("a", 0.0, 1.0, 0.1),
                     ParamAxis("b", 0.5, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=160,
+                n_tuples=220,
                 summary=(
                     "The root is that of the potential itself, between an extremely steep part at short distances and "
                     "a nearly flat part at large distances."
@@ -117,12 +119,13 @@ class LennardJonesAndMiePotentials(Formula):
                 axes=(
                     _POWER_AXIS,
                     ParamAxis("d", -4.0, 20.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("a", 0.1, 0.5, 0.1),
+                    ParamAxis("a", 0.0, 1.0, 0.1),
                     ParamAxis("b", 0.5, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=170,
+                n_tuples=290,
                 summary=(
-                    "The energy level is positive, and the root lies at a short distance, where the potential is steep."
+                    "The energy level is positive, and the root lies at a short distance, where the potential is "
+                    "steep. A still higher level hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
@@ -132,10 +135,11 @@ class LennardJonesAndMiePotentials(Formula):
                     ParamAxis("a", 1.5, 1.5, 1.0),
                     ParamAxis("b", 2.0, 40.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=152,
+                n_tuples=190,
                 summary=(
                     "The energy level is negative, and the root lies right of the potential's minimum, where the "
-                    "potential slowly rises toward 0. The closer the level to 0, the harder the test problems."
+                    "potential slowly rises toward 0. Levels closer to 0 are mostly harder, until the difficulty "
+                    "levels off."
                 ),
             ),
         )

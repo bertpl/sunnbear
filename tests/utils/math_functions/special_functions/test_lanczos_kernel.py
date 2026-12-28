@@ -1,5 +1,6 @@
 """`dd_lanczos_kernel` agrees with mpmath, also next to its zeros and the end of the kernel."""
 
+import math
 import random
 
 import mpmath
@@ -13,7 +14,7 @@ _MPMATH_DIGITS = 60
 _N_RANDOM_ARGUMENTS = 60
 
 
-@pytest.mark.parametrize("n", [1.0, 2.0, 5.0, 64.0, 2.0**20])
+@pytest.mark.parametrize("n", [1.0, 2.0, 5.0, 64.0, 2.0**20 + 1.0, 2.0**30])
 def test_dd_lanczos_kernel_agrees_with_mpmath(n):
     """The kernel agrees with mpmath at random ``x``, and next to its zeros and its end."""
     # --- arrange ----------------------
@@ -24,6 +25,8 @@ def test_dd_lanczos_kernel_agrees_with_mpmath(n):
         arguments.append(two_sum(x, rng.uniform(-1.0, 1.0) * 2.0**-54 * x))
         integer = float(rng.randint(0, min(int(n), 100)))
         arguments.append(two_sum(integer, -(2.0 ** -rng.randint(2, 45))))
+        # x is at least 1 ulp of n below n, because the kernel is taken as 0 where x rounds to n
+        arguments.append(two_sum(n, -(2.0 ** rng.uniform(math.log2(math.ulp(n)), -1.0))))
 
     # --- act / assert -----------------
     with mpmath.workdps(_MPMATH_DIGITS):

@@ -2,6 +2,7 @@
 
 import math
 
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -16,11 +17,17 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
 
+# Closer to the start of the branches than this, validation finds no usable range of ``c``.
+_LOWEST_ABS_D = 2.0**-29
+
 
 class LambertWFunctionParamConditions(ParamConditionsEnum):
     """`LambertWFunctionParamConditions` holds the conditions on the parameters of `LambertWFunction`."""
 
-    D_IS_NOT_0 = r"$\param{d} \ne 0$, because the root would lie at the lower bound"
+    ROOT_IS_AWAY_FROM_START = (
+        r"$|\param{d}| \ge 2^{-29}$, so that the root lies away from the start of the branches, at the lower bound, "
+        f"{c_range_too_narrow_reason()}"
+    )
     B_IS_NEGATIVE_ON_2ND_BRANCH = (
         r"$\param{b} < 0$ for $\param{d} < 0$, because the 2nd branch goes to minus infinity at 0"
     )
@@ -43,7 +50,7 @@ class LambertWFunction(Formula):
     - ``d`` is the distance from -1, the value at which both branches start, to the level ``d - 1``:
 
       - its sign picks the branch: the main one for ``d > 0``, and the 2nd one for ``d < 0``;
-      - for a small ``|d|``, the root lies next to the start;
+      - for a small ``|d|``, the root lies next to the start. ``|d|`` is at least 2^-29;
       - at ``d = 1``, the level is 0, so the root is that of ``W`` itself.
 
     - ``b`` is the upper bound of the interval. On the 2nd branch it is negative, because the branch ends at 0.
@@ -79,16 +86,13 @@ class LambertWFunction(Formula):
         """Return 5 recipes: 3 on the main branch, and 2 on the 2nd branch.
 
         - The main branch, next to its start: ``d`` from 2^-20 to 1/4, and ``b`` from 1/2 to 2^30.
-        - The main branch, further from its start: ``d`` from 1/4 to 30, and ``b`` from 1 to 2^60.
+        - The main branch, further from its start: ``d`` from 1/4 to 40, and ``b`` from 1 to 2^60.
         - The root of ``W`` itself: ``d = 1``, and ``b`` from 2^-10 to 2^60.
         - The 2nd branch, next to its start: ``d`` from -2^-20 to -2^-7, and ``b`` from -2^-1000 to -2^-50. The largest
           ``b`` is close to -2^-1022, the negative normal float64 nearest to 0.
         - The 2nd branch, further from its start: ``d`` from -2^-7 to -32, and ``b`` from -2^-500 to -2^-10.
 
         A pair whose root lies at or above ``b`` is invalid.
-
-        In the recipes further from the start of a branch, and in the recipe for the root of ``W`` itself, ``b`` ends
-        where the difficulty levels off: at 2^60 on the main branch, and at -2^-500 on the 2nd branch.
         """
         return (
             ParamSubsetGrid(
@@ -97,17 +101,20 @@ class LambertWFunction(Formula):
                     ParamAxis("b", -1.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=110,
-                summary="The root lies next to the start of the main branch, where the slope is infinite.",
+                summary=(
+                    "The root lies next to the start of the main branch, where the slope is infinite. A root still "
+                    "closer to the start is easier to find."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("d", 0.25, 30.0, 0.25),
+                    ParamAxis("d", 0.25, 40.0, 0.25),
                     ParamAxis("b", 0.0, 60.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=170,
                 summary=(
                     "The root lies further along the main branch, up to where the branch grows extremely slowly. Wide "
-                    "intervals are harder."
+                    "intervals are harder, but the difficulty levels off toward the widest ones."
                 ),
             ),
             ParamProductGrid(
@@ -116,8 +123,8 @@ class LambertWFunction(Formula):
                     ParamAxis("b", -10.0, 60.0, 1.0, ParamNotation.POW2),
                 ),
                 summary=(
-                    "The root is that of the function itself, at 0. The wider the interval, the harder the test "
-                    "problems."
+                    "The root is that of the function itself, at 0. Wide intervals are harder, but the difficulty "
+                    "levels off toward the widest ones."
                 ),
             ),
             ParamSubsetGrid(
@@ -128,7 +135,8 @@ class LambertWFunction(Formula):
                 n_tuples=50,
                 summary=(
                     "The root lies next to the start of the 2nd branch, where the slope is infinite, and the interval "
-                    "ends extremely close to the singularity at 0."
+                    "ends extremely close to the singularity at 0. A root still closer to the start is easier to find. "
+                    "An upper bound still closer to 0 changes nothing, down to $-2^{-1074}$, the float next to 0."
                 ),
             ),
             ParamSubsetGrid(
@@ -139,7 +147,8 @@ class LambertWFunction(Formula):
                 n_tuples=120,
                 summary=(
                     "The root lies further along the 2nd branch, which falls to minus infinity at 0. Test problems get "
-                    "harder as the interval ends closer to 0."
+                    "harder as the interval ends closer to 0. The difficulty levels off for a root still further "
+                    "along, and for an upper bound still closer to 0, down to $-2^{-1074}$, the float next to 0."
                 ),
             ),
         )
@@ -147,8 +156,8 @@ class LambertWFunction(Formula):
     def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LambertWFunctionParamConditions
-        if d == 0.0:
-            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_0)
+        if not abs(d) >= _LOWEST_ABS_D:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_START)
         elif d < 0.0 and b >= 0.0:
             return ParamTupleValidity.new_invalid(conditions.B_IS_NEGATIVE_ON_2ND_BRANCH)
 
@@ -171,6 +180,8 @@ class LambertWFunction(Formula):
         FormulaTestCase.value(params={"d": -2.0, "b": -0.0625}, x=-2.0 * math.exp(-2.0), c=0.0, expected=1.0),
         FormulaTestCase.value(params={"d": -2.0, "b": -0.0625}, x=LOWEST_X_OF_LAMBERT_W, c=0.0, expected=2.0),
         FormulaTestCase.invalid(params={"d": 0.0, "b": 1.0}),  # the root at the lower bound
+        FormulaTestCase.invalid(params={"d": 2.0**-30, "b": 1.0}),  # the root too close to the start of the main branch
+        FormulaTestCase.invalid(params={"d": -(2.0**-30), "b": -(2.0**-60)}),  # the same on the 2nd branch
         FormulaTestCase.invalid(params={"d": 3.0, "b": 14.0}),  # the root, at 14.8, lies beyond b
         FormulaTestCase.invalid(params={"d": 1000.0, "b": 1.0}),  # exp(d - 1) would overflow
         FormulaTestCase.invalid(params={"d": -2.0, "b": 0.0}),  # the 2nd branch is -infinity at 0

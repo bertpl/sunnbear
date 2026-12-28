@@ -44,8 +44,11 @@ _LARGEST_OMITTED_TO_DOMINANT_RATIO = 2.0**-64
 def dd_kummer_m(a: DoubleDouble, b: DoubleDouble, x: DoubleDouble) -> DoubleDouble:
     """Return Kummer's function ``M(a, b, x)`` for ``b > 0``; not finite where it overflows float64.
 
-    For `a` from -25 to 20, `b` from 1e-12 to 20 and `x` from -2^41 to 700, the relative error is below 1e-17, except
+    For `a` from -25 to 30, `b` from 1e-12 to 20 and `x` from -2^41 to 700, the relative error is below 1e-17, except
     next to a zero of ``M``: there, the error is at most the effect on ``M`` of a relative change of 1e-19 in `x`.
+
+    For `a` from -30 to -25, the terms of the power series cancel more. The relative error is then below 1e-15, and next
+    to a zero, the relative change in `x` is at most 1e-16, about the spacing of float64.
     """
     if abs(x.hi) > _EXPANSION_MIN_ABS_X:
         is_accurate, value = _kummer_m_by_large_argument_expansion(a, b, x)

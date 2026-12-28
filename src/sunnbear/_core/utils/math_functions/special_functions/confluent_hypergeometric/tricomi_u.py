@@ -54,7 +54,7 @@ _CONNECTION_FORMULA_MAX_X_FOR_NONPOSITIVE_A = 10.0
 def dd_tricomi_u(a: DoubleDouble, b: DoubleDouble, x: DoubleDouble) -> DoubleDouble:
     """Return Tricomi's function ``U(a, b, x)`` for ``b >= 1`` and ``x > 0``; not finite where it overflows float64.
 
-    For `a` from -25 to 20, `b` from 1 to 10 and `x` from 2^-45 to 2^42, the relative error is below 1e-17, except next
+    For `a` from -30 to 30, `b` from 1 to 10 and `x` from 2^-45 to 2^42, the relative error is below 1e-17, except next
     to a zero of ``U``: there, the error is at most the effect on ``U`` of a relative change of 1e-20 in `x`.
 
     These errors hold for a `b` that is a whole number, or lies at least 0.05 from the nearest whole number. Closer to

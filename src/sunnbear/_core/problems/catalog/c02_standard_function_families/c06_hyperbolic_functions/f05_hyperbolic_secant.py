@@ -2,7 +2,11 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    offset_from_root_note,
+    root_moves_by_c_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -36,6 +40,9 @@ class HyperbolicSecantParamConditions(ParamConditionsEnum):
         r"$0 < \param{r} < \param{b}$ and $-1 < \param{d1} < 1$, so that the interval holds the root at $\x = "
         r"\param{r}$, but not the 2nd root, at $\x = -\param{r}$"
     )
+    ROOT_IS_AWAY_FROM_CREST = (
+        rf"$\param{{r}} \ge 2^{{-20}}$, so that the root lies away from the crest, {c_range_too_narrow_reason()}"
+    )
     FUNCTION_VALUES_ARE_SQUARABLE = (
         r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
         "of the root, and some solvers square the function's values"
@@ -48,7 +55,7 @@ class HyperbolicSecant(Formula):
     ``sech(x) = 1/cosh(x)`` is even. It has a crest of height 1 at 0, and falls to 0 on both sides, as
     ``2*exp(-abs(x))``. It has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, and so its distance from the crest. It lies above 0, and is at most 300. For a
+    - ``r`` is the root at ``c = 0``, and so its distance from the crest. It is at least 2^-20 and at most 300. For a
       larger ``r``, ``abs(f)`` right of the root would be too small for a solver that squares f, because it is at most
       about ``2*exp(-r)``.
     - ``d1`` is the distance from the crest to the lower bound, as a multiple of ``r``. A negative ``d1`` puts the lower
@@ -90,46 +97,49 @@ class HyperbolicSecant(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: a root next to the crest, a root on its flank, and a root on the tail.
 
-        - Next to the crest: ``r`` from 2^-20 to 1/4, ``d1`` from 0 to 0.9 and ``b`` from 1 to 2^20.
-        - On the flank: ``r`` from 1/2 to 4, ``d1`` from -0.9 to 0.9 and ``b`` from 2^3 to 2^40.
-        - On the tail: ``r`` from 2^3 to 2^8, ``d1`` from -0.9 to 0.9 and ``b`` from 2^9 to 2^40. The next power of 2
-          for ``r`` would exceed its limit, `_HIGHEST_R`.
+        - Next to the crest: ``r`` from 2^-20 to 1/4, ``d1`` from 0 to 1 and ``b`` from 1 to 2^20.
+        - On the flank: ``r`` from 1/2 to 2^3, ``d1`` from -1 to 1 and ``b`` from 2^3 to 2^40.
+        - On the tail: ``r`` from 2^3 to 2^8, ``d1`` from -1 to 1 and ``b`` from 2^9 to 2^40. The next power of 2 for
+          ``r`` would exceed its limit, `_HIGHEST_R`.
 
-        ``b`` ends at 2^20 next to the crest, where wider intervals are not harder, and at 2^40 elsewhere, because the
-        difficulty levels off there.
+        `check_param_tuple_validity` drops the tuples with a ``d1`` of -1 or 1, at which a root lies on the lower bound,
+        and on the flank also those whose root does not lie below ``b``.
+
+        ``b`` ends at 2^20 next to the crest, where still wider intervals give easier test problems, and at 2^40
+        elsewhere, because the difficulty levels off there.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("r", -20.0, -2.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d1", 0.0, 0.9, 0.1),
+                    ParamAxis("d1", 0.0, 1.0, 0.1),
                     ParamAxis("b", 0.0, 20.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=130,
+                n_tuples=140,
                 summary=(
                     "The root lies close to the crest, where the function is nearly flat. The closer the root is to "
-                    "the crest, the harder the test problems."
+                    "the crest, the harder the test problems, until the interval is so wide that they get easier again."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", -1.0, 2.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("d1", -0.9, 0.9, 0.1),
+                    ParamAxis("r", -1.0, 3.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("d1", -1.0, 1.0, 0.1),
                     ParamAxis("b", 3.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=120,
+                n_tuples=130,
                 summary=(
-                    "The root lies on the flank of the crest, and most of the interval right of the root is a nearly "
-                    "flat tail."
+                    "The root lies on the flank of the crest, down to where the tail starts, and most of the interval "
+                    "right of the root is a nearly flat tail."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("r", 3.0, 8.0, 0.25, ParamNotation.POW2),
-                    ParamAxis("d1", -0.9, 0.9, 0.1),
+                    ParamAxis("d1", -1.0, 1.0, 0.1),
                     ParamAxis("b", 9.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=140,
+                n_tuples=150,
                 summary=(
                     "The root lies on the tail, up to where the function is extremely small. The further out the root "
                     "and the wider the interval, the harder the test problems."
@@ -142,6 +152,8 @@ class HyperbolicSecant(Formula):
         conditions = HyperbolicSecantParamConditions
         if not (0.0 < r < b and -1.0 < d1 < 1.0):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ONLY_ROOT_AT_R)
+        elif not r >= 2.0**-20:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_CREST)
         elif not r <= _HIGHEST_R:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
@@ -174,6 +186,7 @@ class HyperbolicSecant(Formula):
             expected=3.0 / 5.0 - 4.0 / 5.0,
         ),
         FormulaTestCase.invalid(params={"r": 0.0, "d1": 0.5, "b": 8.0}),  # the root on the crest
+        FormulaTestCase.invalid(params={"r": 2.0**-21, "d1": 0.5, "b": 8.0}),  # the root too close to the crest
         FormulaTestCase.invalid(params={"r": 8.0, "d1": 0.5, "b": 8.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 0.5, "d1": -1.0, "b": 8.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": 0.5, "d1": 1.0, "b": 8.0}),  # the 2nd root on the lower bound

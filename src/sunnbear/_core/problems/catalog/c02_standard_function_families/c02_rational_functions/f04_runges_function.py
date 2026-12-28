@@ -1,6 +1,10 @@
 """This formula is Runge's function minus its value at the root, ``F(x - c) - F(r)`` with ``F(x) = 1/(1 + 25*x^2)``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import (
+    c_range_too_narrow_reason,
+    offset_from_root_note,
+    root_moves_by_c_note,
+)
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -14,12 +18,18 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_density_difference, offset_from_root
 
+# Closer to the crest than this, validation finds no usable range of ``c``.
+_LOWEST_R = 2.0**-20
+
 
 class RungesFunctionParamConditions(ParamConditionsEnum):
     """`RungesFunctionParamConditions` holds the conditions on the parameters of `RungesFunction`."""
 
     ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND = (
         r"$0 < \param{r} < \param{b}$, so that the root lies right of the crest and inside the interval"
+    )
+    ROOT_IS_AWAY_FROM_CREST = (
+        rf"$\param{{r}} \ge 2^{{-20}}$, so that the root lies away from the crest, {c_range_too_narrow_reason()}"
     )
     LOWER_BOUND_LIES_BETWEEN_BOTH_ROOTS = (
         r"$-1 < \param{d1} < 1$, so that the lower bound lies left of the root and right of the function's 2nd root, "
@@ -34,7 +44,7 @@ class RungesFunction(Formula):
     is a bell with its crest at 0 and slowly falling flanks, which decay as ``1/(25*x^2)``. It is always positive, so
     it has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, above 0. It is also the root's distance to the crest.
+    - ``r`` is the root at ``c = 0``, at least 2^-20. It is also the root's distance to the crest.
     - ``d1`` is the distance from the crest to the lower bound at ``c = 0``, as a multiple of ``r``. A negative ``d1``
       puts the lower bound right of the crest. ``d1`` lies between -1 and 1, so that the interval holds the root ``r``,
       but not the 2nd root, at ``-r``, where ``F`` takes the value ``F(r)`` too.
@@ -75,9 +85,10 @@ class RungesFunction(Formula):
         - On the flank: ``r`` from 0.05 to 1 and ``b`` from 2^7 to 2^40.
         - On the tail: ``r`` from 2 to 2^10 and ``b`` from 2^12 to 2^40.
 
-        Every recipe has ``d1`` from -0.9 to 0.9.
+        Every recipe has ``d1`` from -1 to 1. `check_param_tuple_validity` drops the tuples at both ends, where the
+        lower bound lies on a root.
         """
-        d1_axis = ParamAxis("d1", -0.9, 0.9, 0.1)
+        d1_axis = ParamAxis("d1", -1.0, 1.0, 0.1)
         return (
             ParamSubsetGrid(
                 axes=(
@@ -85,7 +96,7 @@ class RungesFunction(Formula):
                     d1_axis,
                     ParamAxis("b", 0.0, 20.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=90,
+                n_tuples=100,
                 summary=(
                     "The root lies close to the crest, where the function is nearly flat. The closer it lies, the "
                     "harder the test problems."
@@ -97,7 +108,7 @@ class RungesFunction(Formula):
                     d1_axis,
                     ParamAxis("b", 7.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=100,
+                n_tuples=110,
                 summary=(
                     "The root lies on the flank, and the rest of the interval is a long, nearly flat tail. The wider "
                     "the interval, the harder the test problems."
@@ -109,10 +120,10 @@ class RungesFunction(Formula):
                     d1_axis,
                     ParamAxis("b", 12.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=120,
+                n_tuples=130,
                 summary=(
                     "The root lies far out on the tail, and the interval reaches up to extremely far beyond it. The "
-                    "wider the interval, the harder the test problems."
+                    "wider the interval, the harder the test problems. A root still further out is easier to find."
                 ),
             ),
         )
@@ -122,6 +133,8 @@ class RungesFunction(Formula):
         conditions = RungesFunctionParamConditions
         if not 0.0 < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND)
+        elif not r >= _LOWEST_R:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_CREST)
         elif not -1.0 < d1 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_BOTH_ROOTS)
         else:
@@ -136,6 +149,7 @@ class RungesFunction(Formula):
         FormulaTestCase.value(params={"r": 0.2, "d1": 0.5, "b": 8.0}, x=-0.2, c=0.0, expected=0.0),  # the 2nd root
         FormulaTestCase.value(params={"r": 0.2, "d1": 0.5, "b": 8.0}, x=0.5, c=0.5, expected=0.5),  # c shifts the crest
         FormulaTestCase.invalid(params={"r": 0.0, "d1": 0.5, "b": 8.0}),  # the root on the crest
+        FormulaTestCase.invalid(params={"r": 2.0**-21, "d1": 0.5, "b": 8.0}),  # the root too close to the crest
         FormulaTestCase.invalid(params={"r": 0.2, "d1": 0.5, "b": 0.2}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 0.2, "d1": -1.0, "b": 8.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": 0.2, "d1": 1.0, "b": 8.0}),  # the 2nd root on the lower bound

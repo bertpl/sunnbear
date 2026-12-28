@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason, every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -16,12 +16,15 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub
+from sunnbear._core.utils.interval_limits import MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO
 from sunnbear._core.utils.math_functions import dd_digamma
 
 from .extremum_locations_and_pole_offset import POLE_OFFSET
 
 # `_HIGHEST_N1_PLUS_N2` limits the interval to the range ``x > -100``, on which the tests verify `dd_digamma`.
 _HIGHEST_N1_PLUS_N2 = 99
+# For a lower bound closer to the pole left of it than this, the range of c is too small.
+_LOWEST_D1 = 2.0**-20
 
 
 class DigammaFunctionParamConditions(ParamConditionsEnum):
@@ -32,9 +35,18 @@ class DigammaFunctionParamConditions(ParamConditionsEnum):
         r"computation of $\psi$ is verified only right of $\x = -100$"
     )
     D1_IS_IN_RANGE = r"$\param{d1} > 0$, and $\param{d1} < 1$ if a pole lies in or right of the interval"
+    LOWER_BOUND_IS_AWAY_FROM_POLE = (
+        rf"$\param{{d1}} \ge 2^{{-20}}$, so that the lower bound lies away from the pole left of it, "
+        rf"{c_range_too_narrow_reason()}"
+    )
     D2_IS_IN_RANGE = r"$\param{d2} > 0$, and $\param{d2} < 1$ if a pole lies right of the interval"
+    INTERVAL_IS_NOT_TOO_FAR_FROM_0 = (
+        r"no bound lies further from 0 than 100 times the width of the interval, as for every test problem of the "
+        r"benchmark suites, because further from 0, rounding a bound would change the width too much"
+    )
     FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS = (
-        r"$f$ is negative at the lower bound and positive at the upper bound, for $\c = 0$"
+        r"$f$ is negative at the lower bound and positive at the upper bound, for $\c = 0$. The further left the "
+        r"interval starts, the closer its 1st root lies to the pole left of it, and the smaller $\param{d1}$ has to be"
     )
 
 
@@ -51,7 +63,9 @@ class DigammaFunction(Formula):
     - ``d2`` is the distance from the upper bound to the pole left of it.
 
     A tuple is valid only when the function is negative at the lower bound and positive at the upper bound, so the
-    interval holds ``n1 + 1`` roots. There are at most `_HIGHEST_N1_PLUS_N2` poles in and right of the interval.
+    interval holds ``n1 + 1`` roots. There are at most `_HIGHEST_N1_PLUS_N2` poles in and right of the interval. ``d1``
+    is at least `_LOWEST_D1`, and no bound lies further from 0 than `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` times the
+    interval's width.
 
     ``c`` shifts x. The function goes from infinity to minus infinity at a pole, so a shift that moves a pole across a
     bound changes the sign at that bound.
@@ -86,10 +100,11 @@ class DigammaFunction(Formula):
         """Return 3 recipes: the positive root, an interval between 2 poles, and an interval across poles.
 
         - The positive root: ``n1 = n2 = 0``, with ``d1`` from 2^-20 to 1 and ``d2`` from 2 to 2^40.
-        - Between 2 poles: ``n1 = 0``, with ``n2`` from 1 to 50, ``d1`` from 2^-20 to 1/4 and ``d2`` from 0.7 to 0.95.
-          The recipe is small, because ``n2``, ``d1`` and ``d2`` hardly change the difficulty.
+        - Between 2 poles: ``n1 = 0``, with ``n2`` from 1 to 100, ``d1`` from 2^-20 to 1/4 and ``d2`` from 0.5 to 1.
+          The tuples with ``d2 = 1`` are invalid, and so are those whose interval lies too far from 0 for its width. The
+          recipe is small, because ``n2``, ``d1`` and ``d2`` hardly change the difficulty.
         - Across poles: ``n2 = 0``, with ``n1`` at the powers of 2 from 1 to 64, ``d1`` from 2^-20 to 1/4 and ``d2``
-          from 2 to 2^30.
+          from 2 to 2^40.
 
         Across poles, ``d1`` goes no higher than 1/4, because the 1st root lies closer to the pole left of it as ``n1``
         grows. At ``d1 = 1/4`` and ``n1 = 64``, the lower bound already lies right of that root, where the function is
@@ -112,11 +127,11 @@ class DigammaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
-                    ParamAxis("n2", 1.0, 50.0, 1.0),
+                    ParamAxis("n2", 1.0, 100.0, 1.0),
                     ParamAxis("d1", -20.0, -2.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d2", 0.7, 0.95, 0.05),
+                    ParamAxis("d2", 0.5, 1.0, 0.05),
                 ),
-                n_tuples=80,
+                n_tuples=120,
                 summary=(
                     "The interval lies between 2 neighboring poles, and starts close to the left one, in some test "
                     "problems extremely close. The function rises from minus infinity at the left pole to infinity at "
@@ -128,7 +143,7 @@ class DigammaFunction(Formula):
                     ParamAxis("n1", 0.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -20.0, -2.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("d2", 1.0, 30.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", 1.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=160,
                 summary=(
@@ -147,12 +162,16 @@ class DigammaFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
         elif not (d1 > 0.0 and (n1 + n2 == 0.0 or d1 < 1.0)):
             return ParamTupleValidity.new_invalid(conditions.D1_IS_IN_RANGE)
+        elif not d1 >= _LOWEST_D1:
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_AWAY_FROM_POLE)
         elif not (d2 > 0.0 and (n2 == 0.0 or d2 < 1.0)):
             return ParamTupleValidity.new_invalid(conditions.D2_IS_IN_RANGE)
 
         params = (n1, n2, d1, d2)
         a, b = self.interval_bounds(*params)
-        if not self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params):
+        if not max(abs(a), abs(b)) <= MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO * (b - a):
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_IS_NOT_TOO_FAR_FROM_0)
+        elif not self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)
         else:
             return ParamTupleValidity.new_valid()
@@ -194,9 +213,12 @@ class DigammaFunction(Formula):
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.5, "d1": 0.25, "d2": 0.75}),
         FormulaTestCase.invalid(params={"n1": 50.0, "n2": 50.0, "d1": 0.25, "d2": 0.75}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "d1": 0.0, "d2": 2.0}),  # the lower bound on a pole
+        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "d1": 2.0**-21, "d2": 2.0}),  # too close to the pole
         FormulaTestCase.invalid(params={"n1": 1.0, "n2": 0.0, "d1": 0.25, "d2": 0.0}),  # the upper bound on a pole
         FormulaTestCase.invalid(params={"n1": 1.0, "n2": 0.0, "d1": 1.25, "d2": 2.0}),  # the lower bound past a pole
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 1.0, "d1": 0.25, "d2": 1.25}),  # the upper bound past a pole
+        # the lower bound is just above -99, and the interval's width is 0.95
+        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 99.0, "d1": 2.0**-20, "d2": 0.95}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "d1": 1.75, "d2": 2.0}),  # f is positive at both bounds
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "d1": 0.5, "d2": 1.0}),  # f is negative at both bounds
         # f is positive at the lower bound and negative at the upper one, so the interval holds only 1 root

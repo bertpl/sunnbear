@@ -11,10 +11,10 @@ from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid
 
 _PARABOLIC_CYLINDER_FUNCTION_D_NUMBER = (2, 7, 7, 1)
 _PARABOLIC_CYLINDER_FUNCTION_V_NUMBER = (2, 7, 7, 2)
-# mpmath adds the order to numbers near 1, so it needs more than 136 digits to keep an order of 2^-450.
+# mpmath adds the order to numbers near 1, so it needs more than 151 digits to keep an order of 2^-500.
 _MPMATH_DIGITS = 200
 # An even grid of this size separates the roots of both functions: at the orders up to 40 in magnitude, they lie at
-# least 0.49 apart, and the widest interval with several roots is 72 wide.
+# least 0.49 apart, and the widest interval with several roots is 80 wide.
 _N_GRID_VALUES = 200
 
 
@@ -24,8 +24,17 @@ def _parabolic_cylinder_function_d_reference(x: float, c: float, nu: float, d: f
 
 
 def _parabolic_cylinder_function_v_reference(x: float, c: float, alpha: float, *_: float) -> mpmath.mpf:
-    """Return ``V(alpha, x - c)``."""
-    return mpmath.pcfv(alpha, mpmath.mpf(x) - c)
+    """Return ``V(alpha, x - c)``.
+
+    At ``x = c``, this is the closed form of ``V(alpha, 0)`` (DLMF 12.2.8), because mpmath's ``pcfv`` raises an error
+    where that value is exactly 0, such as at ``alpha = -4.5``.
+    """
+    if x == c:
+        half_alpha = mpmath.mpf(alpha) / 2
+        numerator = mpmath.pi * 2 ** (half_alpha + 0.25)
+        return numerator * mpmath.rgamma(0.75 - half_alpha) ** 2 * mpmath.rgamma(0.25 + half_alpha)
+    else:
+        return mpmath.pcfv(alpha, mpmath.mpf(x) - c)
 
 
 _PARAMETRIZE_FORMULAS_WITH_REFERENCE = pytest.mark.parametrize(

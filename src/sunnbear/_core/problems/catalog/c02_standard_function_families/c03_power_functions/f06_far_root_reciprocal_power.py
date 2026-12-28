@@ -16,12 +16,20 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
+# ``c`` adds to the function value. Where f is higher than this at the lower bound, no ``c`` that validation tries
+# changes f noticeably there, so validation finds no lower end for the range of ``c``.
+_HIGHEST_VALUE_AT_LOWER_BOUND = 2.0**96
+
 
 class FarRootReciprocalPowerParamConditions(ParamConditionsEnum):
     """`FarRootReciprocalPowerParamConditions` holds the conditions on the parameters of `FarRootReciprocalPower`."""
 
     P_IS_POSITIVE = r"$\param{p} > 0$"
     D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
+    VALUE_AT_LOWER_BOUND_IS_LIMITED = (
+        r"$\param{d}^{-\param{p}/2} \le 2^{96}$, because where $f$ is higher at the lower bound, $\c$ is too small to "
+        r"change it noticeably there, so the range of $\c$ has no lower end"
+    )
 
 
 class FarRootReciprocalPower(Formula):
@@ -63,10 +71,11 @@ class FarRootReciprocalPower(Formula):
         return (d, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe of a spread subset of the pairs of ``p`` from 10^-1 to 10 and ``d`` from 10^-12 to 10^-1.
+        """Return the recipe of a spread subset of the pairs of ``p`` from 10^-1 to 10 and ``d`` from 10^-12 to 1.
 
         As ``p`` falls, ``(sqrt(d)/x)^p - 1`` nears ``p*log(sqrt(d)/x)``, which has the same shape for every ``p``, so a
-        ``p`` below 10^-1 would add little variety, except at an extremely small ``d``.
+        ``p`` below 10^-1 would add little variety, except at an extremely small ``d``. As ``p`` rises, fewer values of
+        ``d`` are valid.
 
         ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because a `ParamSubsetGrid` may hold at most a quarter of
         the pairs of its axes, and with `LOG10_POWER_STEP` that quarter would be smaller than this recipe's `n_tuples`.
@@ -75,12 +84,13 @@ class FarRootReciprocalPower(Formula):
             ParamSubsetGrid(
                 axes=(
                     power_axis(-1.0, 1.0, log10_power_step=FINE_LOG10_POWER_STEP),
-                    ParamAxis("d", -12.0, -1.0, 0.25, ParamNotation.POW10),
+                    ParamAxis("d", -12.0, 0.0, 0.25, ParamNotation.POW10),
                 ),
-                n_tuples=300,
+                n_tuples=310,
                 summary=(
                     "The height from which the function drops to its root ranges from modest to enormous. Test "
-                    "problems get harder as the interval starts closer to the pole."
+                    "problems get harder as the interval starts closer to the pole. A lower power would hardly change "
+                    "the function's shape, and a higher one is only valid further from the pole."
                 ),
             ),
         )
@@ -92,6 +102,8 @@ class FarRootReciprocalPower(Formula):
             return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
         elif not 0.0 < d < 1.0:
             return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        elif not -0.5 * p * math.log2(d) <= math.log2(_HIGHEST_VALUE_AT_LOWER_BOUND):
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_LOWER_BOUND_IS_LIMITED)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -102,6 +114,7 @@ class FarRootReciprocalPower(Formula):
         FormulaTestCase.invalid(params={"p": 0.0, "d": 0.01}),
         FormulaTestCase.invalid(params={"p": 1.0, "d": 0.0}),  # the pole at the lower bound
         FormulaTestCase.invalid(params={"p": 1.0, "d": 1.0}),  # an interval of width 0
+        FormulaTestCase.invalid(params={"p": 10.0, "d": 1e-6}),  # f is about 1e30 at the lower bound
         FormulaTestCase.interval_bounds(params={"p": 1.0, "d": 0.01}, expected=(0.01, 1.0)),
     )
 

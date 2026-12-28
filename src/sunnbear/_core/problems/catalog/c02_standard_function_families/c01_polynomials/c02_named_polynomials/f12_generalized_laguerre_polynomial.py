@@ -1,5 +1,7 @@
 """This formula is the generalized Laguerre polynomial with ``x`` shifted by ``c``, divided by its value at 0."""
 
+import math
+
 from sunnbear._core.problems.catalog.presentation_notes import every_root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
@@ -13,7 +15,11 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import offset_from_root
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_FUNCTION_VALUE,
+    offset_from_root,
+)
 
 from .helpers import is_valid_degree
 
@@ -27,6 +33,13 @@ class GeneralizedLaguerrePolynomialParamConditions(ParamConditionsEnum):
     )
     ALPHA_IS_ABOVE_MINUS_1 = r"$\param{alpha} > -1$, so that every root lies above 0"
     INTERVAL_HOLDS_ALL_ROOTS = r"$\param{reach} \ge 1$, so that the interval holds every root"
+    WAVES_ARE_SQUARABLE = (
+        r"$\binom{\param{n} + \param{alpha}}{\param{n}} \le 10^{300}$, so that the waves between the roots are not "
+        r"much lower than $10^{-150}$, because some solvers square the function's values"
+    )
+    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
+        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values"
+    )
 
 
 class GeneralizedLaguerrePolynomial(Formula):
@@ -47,6 +60,10 @@ class GeneralizedLaguerrePolynomial(Formula):
 
     The polynomial is divided by its value at 0, which is the binomial coefficient of ``n + alpha`` over ``n``. For a
     large ``alpha``, this value can exceed 10^150, which is too large for a solver that squares f.
+
+    The division makes the waves between the roots low for a large ``alpha`` at a high degree. At a still higher degree,
+    they would underflow, and f would be exactly 0 on a wide band around its roots, so such a tuple is not valid. A
+    tuple is not valid either if the function exceeds 10^150 at the upper bound.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -84,17 +101,26 @@ class GeneralizedLaguerrePolynomial(Formula):
         return (0.0, reach * (4.0 * n + 2.0 * alpha + 2.0))
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: a small ``alpha``, a large ``alpha``, and intervals that reach far beyond the roots.
+        """Return 4 recipes: a small and a large ``alpha``, each with a short and with a long interval.
 
-        - A small ``alpha``: ``n`` from 3 to 45 and ``alpha`` from -0.9 to 5, at ``reach = 1``.
-        - A large ``alpha``: the same degrees, with ``alpha`` from 2^4 to 2^20, at ``reach = 1``.
-        - Far beyond the roots: ``n`` from 3 to 17, ``alpha`` from -0.9 to 10 and ``reach`` from 2 to 2^20.
+        - A small ``alpha``, up to just beyond the roots: ``n`` from 3 to 129 and ``alpha`` from -1 to 5, at
+          ``reach = 1``.
+        - A large ``alpha``, up to just beyond the roots: the same degrees, with ``alpha`` from 2^4 to 2^40, at
+          ``reach = 1``.
+        - A small ``alpha``, far beyond the roots: ``n`` from 3 to 33, ``alpha`` from -1 to 10 and ``reach`` from 2 to
+          2^30.
+        - A large ``alpha``, far beyond the roots: the same degrees and values of ``reach``, with ``alpha`` from 2^4 to
+          2^20.
+
+        `check_param_tuple_validity` drops the tuples with ``alpha = -1``, those whose waves are too low, and those
+        whose function is too large at the upper bound.
         """
-        n_up_to_45_axis = ParamAxis("n", 1.5, 5.5, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
+        n_up_to_129_axis = ParamAxis("n", 1.5, 7.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
+        n_up_to_33_axis = ParamAxis("n", 1.5, 5.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
         unit_reach_axis = ParamAxis("reach", 1.0, 1.0, 1.0)
         return (
             ParamSubsetGrid(
-                axes=(n_up_to_45_axis, ParamAxis("alpha", -0.9, 5.0, 0.1), unit_reach_axis),
+                axes=(n_up_to_129_axis, ParamAxis("alpha", -1.0, 5.0, 0.1), unit_reach_axis),
                 n_tuples=100,
                 summary=(
                     "The lowest roots lie close to 0, and the roots lie further apart to the right. Test problems with "
@@ -102,8 +128,8 @@ class GeneralizedLaguerrePolynomial(Formula):
                 ),
             ),
             ParamSubsetGrid(
-                axes=(n_up_to_45_axis, ParamAxis("alpha", 4.0, 20.0, 0.25, ParamNotation.POW2), unit_reach_axis),
-                n_tuples=120,
+                axes=(n_up_to_129_axis, ParamAxis("alpha", 4.0, 40.0, 0.25, ParamNotation.POW2), unit_reach_axis),
+                n_tuples=160,
                 summary=(
                     "The roots lie away from 0, up to extremely far from it. Far from 0, they lie close together "
                     "compared with the width of the interval. The further out the roots, the harder the test problems."
@@ -111,14 +137,28 @@ class GeneralizedLaguerrePolynomial(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n", 1.5, 4.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
-                    ParamAxis("alpha", -0.9, 10.0, 0.1),
-                    ParamAxis("reach", 1.0, 20.0, 0.25, ParamNotation.POW2),
+                    n_up_to_33_axis,
+                    ParamAxis("alpha", -1.0, 10.0, 0.1),
+                    ParamAxis("reach", 1.0, 30.0, 0.25, ParamNotation.POW2),
                 ),
-                n_tuples=150,
+                n_tuples=130,
                 summary=(
-                    r"The interval reaches beyond all roots, up to extremely far, where the function grows like a "
-                    r"power of $\x$. The further it reaches, the harder the test problems."
+                    r"The lowest roots lie close to 0, and the interval reaches beyond all roots, up to extremely far, "
+                    r"where the function grows like a power of $\x$. The further it reaches, the harder the test "
+                    r"problems."
+                ),
+            ),
+            ParamSubsetGrid(
+                axes=(
+                    n_up_to_33_axis,
+                    ParamAxis("alpha", 4.0, 20.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("reach", 1.0, 30.0, 0.5, ParamNotation.POW2),
+                ),
+                n_tuples=70,
+                summary=(
+                    r"The roots lie away from 0, up to very far from it, and the interval reaches beyond all of them, "
+                    r"up to extremely far, where the function grows like a power of $\x$. The further it reaches, the "
+                    r"harder the test problems."
                 ),
             ),
         )
@@ -132,6 +172,12 @@ class GeneralizedLaguerrePolynomial(Formula):
             return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_ABOVE_MINUS_1)
         elif not reach >= 1.0:
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ALL_ROOTS)
+        elif not self._typical_wave_height(n, alpha) >= LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.WAVES_ARE_SQUARABLE)
+
+        _, b = self.interval_bounds(n, alpha, reach)
+        if not abs(self.parametrized_fun(b, 0.0, n, alpha, reach)) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -148,8 +194,25 @@ class GeneralizedLaguerrePolynomial(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "alpha": 1.0, "reach": 1.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 3.0, "alpha": -1.0, "reach": 1.0}),  # the lowest root at 0
         FormulaTestCase.invalid(params={"n": 3.0, "alpha": 1.0, "reach": 0.5}),
+        FormulaTestCase.invalid(params={"n": 33.0, "alpha": 2.0**40, "reach": 1.0}),  # waves of about 1e-180
+        FormulaTestCase.invalid(params={"n": 33.0, "alpha": 1.0, "reach": 2.0**30}),  # f too large at the upper bound
+        FormulaTestCase.invalid(params={"n": 129.0, "alpha": 1.0, "reach": 2.0**30}),  # f infinite at the upper bound
         FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": 1.0, "reach": 2.0}, expected=(0.0, 32.0)),
     )
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @staticmethod
+    def _typical_wave_height(n: float, alpha: float) -> float:
+        """Return ``1/sqrt(L_n^(alpha)(0))``, the typical height of the waves between the roots.
+
+        It is the root mean square of f under the density proportional to ``x^alpha*exp(-x)``, which is large where the
+        roots lie. That follows from the norm of ``L_n^(alpha)`` (DLMF, Table 18.3.1). The lowest wave is at most a few
+        times lower at the degrees of the recipes.
+        """
+        value_at_0 = math.prod((alpha + k) / k for k in range(1, int(n) + 1))
+        return value_at_0**-0.5
 
 
 # ==================================================================================================

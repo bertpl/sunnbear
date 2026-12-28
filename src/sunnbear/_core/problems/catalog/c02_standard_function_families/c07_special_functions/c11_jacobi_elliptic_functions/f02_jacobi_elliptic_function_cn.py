@@ -29,16 +29,17 @@ class JacobiEllipticFunctionCnParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `JacobiEllipticFunctionCn`."""
 
     M1_IS_IN_RANGE = (
-        r"$2^{-700} \le \param{m1} \le \frac{1}{2}$: at $\frac{1}{2}$, the function is already close to a cosine, so "
-        r"that a larger $\param{m1}$ would hardly change its form; at $2^{-700}$, its slope at the roots is only about "
-        r"$10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would fail in float64"
+        r"$2^{-700} \le \param{m1} < 1$: at 1, the function would be a cosine; at $2^{-700}$, its slope at the roots "
+        r"is only about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would "
+        r"fail in float64"
     )
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
         r"at every $\x$"
     )
     DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
-        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
+        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no root lies on a bound, and no further root "
+        r"in the interval"
     )
 
 
@@ -49,14 +50,14 @@ class JacobiEllipticFunctionCn(Formula):
     ``F(phi)``, whose parameter is ``m = 1 - m1``. The zeros of ``cn`` are the odd multiples of ``K = F(pi/2)``, and its
     crests, where ``cn`` is 1 or -1, are the even multiples.
 
-    - ``m1`` is the complementary parameter, from 2^-700 to 1/2. The formula takes ``m1``, not ``m``, because ``m`` as a
-      float64 cannot come closer to 1 than about 1e-16.
+    - ``m1`` is the complementary parameter, from 2^-700 to below 1. The formula takes ``m1``, not ``m``, because ``m``
+      as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` is the number of periods between the first and the last root, an integer from 0 to 2^36, so the interval
       holds ``2*n + 1`` roots.
     - ``d1`` is the distance from the first root, at ``K``, to the lower bound, and ``d2`` is the distance from the last
       root to the upper bound, both in quarter periods. Both are below 2, so that no further root lies in the interval.
 
-    ``m1`` sets the form of the function: at ``m1 = 1/2``, it is close to a cosine. As ``m1`` nears 0, the function
+    ``m1`` sets the form of the function: from ``m1 = 1/2`` on, it is close to a cosine. As ``m1`` nears 0, the function
     becomes a row of pulses, alternately up and down and ever further apart. The roots lie in the middle of the flat
     stretches between the pulses, where the absolute value of the slope is ``sqrt(m1)``.
 
@@ -88,33 +89,33 @@ class JacobiEllipticFunctionCn(Formula):
 
         - 1 root: ``n = 0``.
         - Many roots: ``n`` from 1 to 2^30.
-        - Waves up to a row of pulses: ``m1`` from 2^-40, where the function is a row of pulses, to 1/4, where it is
-          close to a cosine.
-        - Pulses far apart: ``m1`` from 2^-700 to 2^-50.
+        - Waves up to a row of pulses: ``m1`` from 2^-40, where the function is a row of pulses, to 1. At 1/2, it is
+          close to a cosine, and 1 is not valid.
+        - Pulses far apart: ``m1`` from 2^-700 to 2^-40.
 
-        In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4.
+        In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -40.0, -2.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("m1", -40.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=80,
+                n_tuples=130,
                 summary=(
                     "The interval holds 1 root, on a wave whose form ranges from nearly a cosine to a row of pulses."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -700.0, -50.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("m1", -700.0, -40.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=110,
+                n_tuples=180,
                 summary=(
                     "The interval holds 1 root, on the extremely flat stretch between 2 pulses. The flatter, the "
                     "harder the test problems."
@@ -122,12 +123,12 @@ class JacobiEllipticFunctionCn(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -40.0, -2.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("m1", -40.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=70,
+                n_tuples=110,
                 summary=(
                     "The interval holds many roots, on waves whose form ranges from nearly a cosine to a row of "
                     "pulses. More roots are harder."
@@ -135,12 +136,12 @@ class JacobiEllipticFunctionCn(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -700.0, -50.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("m1", -700.0, -40.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=90,
+                n_tuples=140,
                 summary=(
                     "The interval holds many roots, on the extremely flat stretches between narrow pulses. These are "
                     "the hardest test problems of this formula."
@@ -151,7 +152,7 @@ class JacobiEllipticFunctionCn(Formula):
     def check_param_tuple_validity(self, m1: float, n: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = JacobiEllipticFunctionCnParamConditions
-        if not LOWEST_M1 <= m1 <= 0.5:
+        if not LOWEST_M1 <= m1 < 1.0:
             return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
@@ -172,6 +173,14 @@ class JacobiEllipticFunctionCn(Formula):
             expected=0.0,
             atol=1e-15,
         ),
+        # next to m1 = 1, the function is close to a cosine
+        FormulaTestCase.value(
+            params={"m1": 1.0 - 2.0**-50, "n": 0.0, "d1": 1.0, "d2": 1.0},
+            x=0.5,
+            c=0.0,
+            expected=math.cos(0.5),
+            rtol=1e-12,
+        ),
         # cn(K/2) = sqrt(k1/(1 + k1)), with k1 = sqrt(m1)
         FormulaTestCase.value(
             params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0},
@@ -181,7 +190,7 @@ class JacobiEllipticFunctionCn(Formula):
             rtol=1e-14,
         ),
         FormulaTestCase.invalid(params={"m1": 2.0**-701, "n": 0.0, "d1": 1.0, "d2": 1.0}),
-        FormulaTestCase.invalid(params={"m1": 0.75, "n": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 1.0, "n": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": -1.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.5, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 2.0**37, "d1": 1.0, "d2": 1.0}),

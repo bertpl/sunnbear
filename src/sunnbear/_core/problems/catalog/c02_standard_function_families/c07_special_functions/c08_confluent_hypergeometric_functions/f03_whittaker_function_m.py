@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import two_product
-from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE, dd_whittaker_m
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE, dd_whittaker_m
 
 # `_HIGHEST_KAPPA` and `_HIGHEST_MU` are the highest parameters for which `dd_whittaker_m` is verified.
 _HIGHEST_KAPPA = 30.0
@@ -29,13 +29,14 @@ class WhittakerFunctionMParamConditions(ParamConditionsEnum):
     )
     KAPPA_IS_IN_RANGE = (
         r"$\param{mu} + \frac{1}{2} < \param{kappa} \le 30$; below this range, the function has no root, and above it, "
-        "the computation is not verified"
+        r"the computation is not verified, and loses digits from $\param{kappa}$ of about 40 on"
     )
     BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
-    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
     VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$|f| \ge 10^{-150}$ at both bounds, for $\c = 0$, because some solvers square the function's values"
+        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
+        "values"
     )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
 class WhittakerFunctionM(Formula):
@@ -53,9 +54,10 @@ class WhittakerFunctionM(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from 0, where the function's domain starts.
     - ``b`` is the upper bound of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds. In general, a ``b`` above 850 is not
-    valid either, because `dd_whittaker_m` returns NaN there: Kummer's function, which is a factor of
-    ``M_(kappa,mu)``, overflows.
+    A tuple is valid only when the function has opposite signs at both bounds, and its size there lies between
+    `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`. In general, that limits ``b`` to about 700 for a low
+    ``kappa``, and to about 850 for a high one. Above these values, `dd_whittaker_m` can also return NaN, because
+    Kummer's function, which is a factor of ``M_(kappa,mu)``, overflows.
 
     ``c`` scales x, so that the start of the domain at 0 never moves into the interval. A root at ``x0`` moves to
     ``x0*exp(c)``.
@@ -86,36 +88,38 @@ class WhittakerFunctionM(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: a steep start, and a flat start.
 
-        - A steep start: ``mu`` from 0 to 1.5, with ``kappa`` from 0.5 to 25.
-        - A flat start: ``mu`` from 2 to 10, with ``kappa`` from 2 to 25.
+        - A steep start: ``mu`` from 0 to 1.5, with ``kappa`` from 0.5 to 30.
+        - A flat start: ``mu`` from 2 to 10, with ``kappa`` from 2 to 30.
 
-        In both, ``a`` runs from 2^-40 to 1, and ``b`` from 8 to 512.
+        In both, ``a`` runs from 2^-40 to 1, and ``b`` from 8 to 1024.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("kappa", 0.5, 25.0, 0.1),
+                    ParamAxis("kappa", 0.5, 30.0, 0.1),
                     ParamAxis("mu", 0.0, 1.5, 0.25),
                     ParamAxis("a", -40.0, 0.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 3.0, 9.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("b", 3.0, 10.0, 0.1, ParamNotation.POW2),
                 ),
-                n_tuples=280,
+                n_tuples=320,
                 summary=(
                     "The function leaves 0 quickly, has 1 to many roots on its waves, and then in general grows like "
-                    "an exponential. The wider the interval, the harder the test problems."
+                    "an exponential. The wider the interval, the harder the test problems, until the difficulty levels "
+                    "off. More roots don't make them harder."
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("kappa", 2.0, 25.0, 0.1),
+                    ParamAxis("kappa", 2.0, 30.0, 0.1),
                     ParamAxis("mu", 2.0, 10.0, 0.25),
                     ParamAxis("a", -40.0, 0.0, 0.5, ParamNotation.POW2),
-                    ParamAxis("b", 3.0, 9.0, 0.1, ParamNotation.POW2),
+                    ParamAxis("b", 3.0, 10.0, 0.1, ParamNotation.POW2),
                 ),
-                n_tuples=280,
+                n_tuples=310,
                 summary=(
                     "The function starts flat, up to extremely flat, has 1 to many roots on its waves, and then in "
-                    "general grows like an exponential."
+                    "general grows like an exponential. The number of roots and the flatness of the start hardly "
+                    "change the difficulty."
                 ),
             ),
         )
@@ -129,13 +133,14 @@ class WhittakerFunctionM(Formula):
             return ParamTupleValidity.new_invalid(conditions.KAPPA_IS_IN_RANGE)
         elif not 0.0 < a < b:
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
-        elif not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
-            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
 
-        abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
-        abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
-        if not min(abs_value_at_a, abs_value_at_b) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        for bound in (a, b):
+            # where the computation of M overflows, the value is NaN, and the comparison is False
+            abs_value = abs(self.parametrized_fun(bound, 0.0, kappa, mu, a, b))
+            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value <= HIGHEST_ABS_FUNCTION_VALUE:
+                return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        if not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -174,6 +179,8 @@ class WhittakerFunctionM(Formula):
         FormulaTestCase.invalid(params={"kappa": 3.0, "mu": 0.5, "a": 0.25, "b": 8.0}),  # 2 roots, so the same sign
         FormulaTestCase.invalid(params={"kappa": 2.0, "mu": 0.5, "a": 2.0**-510, "b": 8.0}),  # f too small at a
         FormulaTestCase.invalid(params={"kappa": 2.0, "mu": 0.5, "a": 0.25, "b": 800.0}),  # f too small at b
+        FormulaTestCase.invalid(params={"kappa": 1.8, "mu": 0.5, "a": 0.25, "b": 720.0}),  # f too large at b
+        FormulaTestCase.invalid(params={"kappa": 1.8, "mu": 0.5, "a": 0.25, "b": 1000.0}),  # M(b) is NaN
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "mu": 0.5, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )
 

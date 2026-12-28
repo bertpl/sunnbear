@@ -18,10 +18,12 @@ than about 1e-16.
 
 All 3 functions are computed as quotients of theta functions, except ``sn`` for a tiny ``m1``:
 
-- ``K'`` is the quarter period of the ``sn`` whose parameter ``m`` equals ``m1``, so for ``m1 <= 1/2``, ``K' <= K``.
+- ``K'`` is the quarter period of the ``sn`` whose parameter ``m`` equals ``m1``.
 - Jacobi's imaginary transformation (DLMF 22.6(iv)) writes ``sn``, ``cn`` and ``dn`` with theta functions of the nome
-  ``q = exp(-pi*K/K')`` at an imaginary argument (DLMF 22.2). As ``q`` is at most ``exp(-pi)``, a few terms of each
-  theta series (DLMF 20.2(i)) are enough.
+  ``q = exp(-pi*K/K')`` at an imaginary argument (DLMF 22.2).
+- For ``m1 <= 1/2``, ``K' <= K``, so ``q`` is at most ``exp(-pi)``, and a few terms of each theta series (DLMF 20.2(i))
+  are enough. As ``m1`` nears 1, ``K'`` grows, but so slowly that ``q`` stays below 0.8 for every float64 below 1. The
+  series then need a few more terms, and those of ``theta_4`` cancel in part, which costs up to 4 digits.
 - ``x`` is reduced to its offset from the nearest multiple of ``K``, which keeps the theta functions' argument small
   enough for every term to shrink fast.
 
@@ -59,8 +61,8 @@ from sunnbear._core.utils.double_double import (
 
 from .nearest_multiple import nearest_multiple_index_and_offset
 
-# Up to this m1, K' <= K, so the nome q is at most exp(-pi), and a few terms of each theta series are enough.
-_HIGHEST_M1 = 0.5
+# `jacobi_sn` is verified up to this m1.
+_HIGHEST_M1_OF_SN = 0.5
 # Below this m1, sn differs from tanh by at most m1/4, relatively.
 _LOWEST_M1_OF_THETA_FUNCTIONS = 2.0**-60
 # A theta series ends at the first term below this fraction of its sum, because the next terms are smaller still. For a
@@ -82,7 +84,7 @@ def jacobi_sn(x: float, m1: float) -> float:
     ``x`` must be below ``2^52*K`` in magnitude: beyond that, the index of the nearest multiple of ``K`` is not exact,
     and the result can be wrong or NaN.
     """
-    if not (0.0 < m1 <= _HIGHEST_M1 and math.isfinite(x)):
+    if not (0.0 < m1 <= _HIGHEST_M1_OF_SN and math.isfinite(x)):
         return math.nan
     if m1 < _LOWEST_M1_OF_THETA_FUNCTIONS:
         # sn is close to tanh around each zero, and changes sign from one zero to the next
@@ -101,7 +103,7 @@ def jacobi_sn(x: float, m1: float) -> float:
 
 @numba.njit
 def jacobi_cn(x: float, m1: float) -> float:
-    """Return ``cn(x)`` for the parameter ``m = 1 - m1``, with ``0 < m1 <= 1/2`` and ``|x| <= 2^50``.
+    """Return ``cn(x)`` for the parameter ``m = 1 - m1``, with ``0 < m1 < 1`` and ``|x| <= 2^50``.
 
     The zeros are the odd multiples of ``K``. The offset of ``x`` from the nearest multiple of ``K`` is computed in
     double-double arithmetic, with an absolute error of about ``1e-32*x``, so that ``cn`` keeps its relative accuracy
@@ -109,9 +111,11 @@ def jacobi_cn(x: float, m1: float) -> float:
 
     For ``m1`` below about 2^-960, the offset's error is larger, up to about ``1e-25*x`` at 2^-1000.
 
-    The result is NaN for ``m1`` outside ``(0, 1/2]``, for ``|x|`` above 2^50, and for NaN.
+    The relative error of ``cn`` is at most 2e-13 up to ``m1 = 1 - 2^-30``, and 1e-12 for an ``m1`` even closer to 1.
+
+    The result is NaN for ``m1`` outside ``(0, 1)``, for ``|x|`` above 2^50, and for NaN.
     """
-    if not (0.0 < m1 <= _HIGHEST_M1 and abs(x) <= _HIGHEST_ABS_X):
+    if not (0.0 < m1 < 1.0 and abs(x) <= _HIGHEST_ABS_X):
         return math.nan
     _, cn, _ = _sn_cn_dn(DoubleDouble(x, 0.0), m1, _quarter_period(m1), _quarter_period(1.0 - m1).hi)
     return cn
@@ -119,7 +123,7 @@ def jacobi_cn(x: float, m1: float) -> float:
 
 @numba.njit
 def jacobi_dn_difference(x: float, offset: float, r: float, m1: float) -> float:
-    """Return ``dn(x) - dn(r)`` for ``offset = x - r`` and the parameter ``m = 1 - m1``, with ``0 < m1 <= 1/2``.
+    """Return ``dn(x) - dn(r)`` for ``offset = x - r`` and the parameter ``m = 1 - m1``, with ``0 < m1 < 1``.
 
     The difference is 0 where ``x - r`` or ``x + r`` is an even multiple of ``K``. It keeps its relative accuracy next
     to all of these zeros, because it is computed as a product.
@@ -127,13 +131,16 @@ def jacobi_dn_difference(x: float, offset: float, r: float, m1: float) -> float:
     The place of a zero has an absolute error of about ``1e-32*(|x| + |r|)``. For ``m1`` below about 2^-960, that error
     is larger, up to about ``1e-25*(|x| + |r|)`` at 2^-1000.
 
+    The relative error of the difference is at most 2e-13 up to ``m1 = 1 - 2^-30``, and 1e-12 for an ``m1`` even closer
+    to 1.
+
     For ``0 < x <= K``, the function uses the given ``offset``, because the caller may know it more precisely than ``x``
     and ``r`` give it. Elsewhere, it takes the exact ``x - r``, which need not be a float64.
 
-    The result is NaN for ``m1`` outside ``(0, 1/2]``, for ``|x|``, ``|offset|`` or ``|r|`` above 2^50, and for NaN.
+    The result is NaN for ``m1`` outside ``(0, 1)``, for ``|x|``, ``|offset|`` or ``|r|`` above 2^50, and for NaN.
     """
     are_locations_valid = abs(x) <= _HIGHEST_ABS_X and abs(offset) <= _HIGHEST_ABS_X and abs(r) <= _HIGHEST_ABS_X
-    if not (0.0 < m1 <= _HIGHEST_M1 and are_locations_valid):
+    if not (0.0 < m1 < 1.0 and are_locations_valid):
         return math.nan
     quarter_period = _quarter_period(m1)
     complementary_quarter_period = _quarter_period(1.0 - m1).hi
@@ -155,11 +162,11 @@ def jacobi_dn_difference(x: float, offset: float, r: float, m1: float) -> float:
 
 @numba.njit
 def jacobi_quarter_period(m1: float) -> float:
-    """Return ``K``, the quarter period of ``sn`` and ``cn``, for ``m = 1 - m1``: NaN for ``m1`` outside ``(0, 1/2]``.
+    """Return ``K``, the quarter period of ``sn`` and ``cn``, for ``m = 1 - m1``: NaN for ``m1`` outside ``(0, 1)``.
 
     ``dn`` has the period ``2*K``.
     """
-    if not 0.0 < m1 <= _HIGHEST_M1:
+    if not 0.0 < m1 < 1.0:
         return math.nan
     else:
         return _quarter_period(m1).hi

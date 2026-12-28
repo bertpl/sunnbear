@@ -7,12 +7,19 @@ a root left of it. The formula's domain is the side of the pole on which the roo
 move the pole toward the interval, so ``c`` stretches x about the pole instead, and the pole stays in place.
 
 This way of applying ``c`` is `ShiftsOrStretchesX`.
+
+The module also holds the lowest valid distance of a root and of a bound from the pole.
 """
 
 import numba
 
 from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import offset_from_root
+
+# At this distance of the root from the pole, a bound between them still leaves a wide enough range of ``c``.
+LOWEST_DISTANCE_OF_ROOT_FROM_POLE = 2.0**-20
+# For a bound closer to the pole, the range of ``c`` is too narrow for a valid test problem.
+LOWEST_DISTANCE_OF_BOUND_FROM_POLE = 2.0**-30
 
 
 @numba.njit

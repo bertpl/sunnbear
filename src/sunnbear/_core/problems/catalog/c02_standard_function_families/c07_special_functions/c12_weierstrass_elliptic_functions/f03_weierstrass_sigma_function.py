@@ -39,14 +39,16 @@ class WeierstrassSigmaFunctionParamConditions(ParamConditionsEnum):
         r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $2 \param{n1} + \param{n2} \le 2^{36}$, so "
         r"that $\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\sigma}$"
     )
-    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$, because the nome $1 - \param{q1}$ lies between 0 and 1"
     DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
-        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
+        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no root lies on a bound, and no further root "
+        r"in the interval"
     )
     FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$\frac{|\fn{\zeta}(1)|}{2} \x^2 \le 300$ at both bounds, so that the factor $e^{\fn{\zeta}(1) \x^2 / 2}$ "
         r"stays between $e^{-300}$ and $e^{300}$ and solvers can divide 2 function values. This excludes a "
-        r"$\param{q1}$ close to 0"
+        r"$\param{q1}$ close to 0, and the further the interval reaches from 0, the closer $\param{q1}$ has to lie to "
+        r"0.81, where $\fn{\zeta}(1)$ is 0"
     )
 
 
@@ -98,25 +100,26 @@ class WeierstrassSigmaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: the root at 0 between wide or narrow waves, 1 root further out, and several roots.
 
-        - The root at 0, wide waves: ``n1 = n2 = 0``, with ``q1`` from 0.35 to 0.95.
+        - The root at 0, wide waves: ``n1 = n2 = 0``, with ``q1`` from 0.35 to 1.
         - The root at 0, narrow waves: ``n1 = n2 = 0``, with ``q1`` up to 0.3. The sweep over ``q1`` starts at 0, which
           is not valid.
-        - A root further out: ``n1 = 0``, with ``n2`` from 1 to 12 and ``q1`` from 0.4 to 0.95.
-        - Several roots: ``n1`` from 1 to 6, with ``n2`` from 0 to 8 and ``q1`` from 0.5 to 0.95.
+        - A root further out: ``n1 = 0``, with ``n2`` from 1 to 20 and ``q1`` from 0.4 to 1.
+        - Several roots: ``n1`` from 1 to 20, with ``n2`` from 0 to 20 and ``q1`` from 0.5 to 1.
 
-        In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4. In every recipe except the one with wide waves around the
-        root at 0, many tuples are not valid, because the height of the waves spans too many orders of magnitude.
+        In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid, nor is the end 1 of ``q1``. In every
+        recipe except the one with wide waves around the root at 0, many other tuples are not valid either, because the
+        height of the waves spans too many orders of magnitude.
         """
         return (
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
-                    ParamAxis("q1", 0.35, 0.95, 0.05),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("q1", 0.35, 1.0, 0.05),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=40,
+                n_tuples=50,
                 summary=(
                     "The interval holds only the root at 0, and the function is close to a sine for a nome of about "
                     "0.2. Most of these test problems are easy."
@@ -127,10 +130,10 @@ class WeierstrassSigmaFunction(Formula):
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
                     ParamAxis("q1", 0.0, 0.3, 0.01),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=200,
+                n_tuples=310,
                 summary=(
                     "The interval holds only the root at 0, between 2 narrow waves that fall off fast on their outer "
                     "sides."
@@ -139,12 +142,12 @@ class WeierstrassSigmaFunction(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
-                    ParamAxis("n2", 1.0, 12.0, 1.0),
-                    ParamAxis("q1", 0.4, 0.95, 0.05),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("n2", 1.0, 20.0, 1.0),
+                    ParamAxis("q1", 0.4, 1.0, 0.05),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=130,
+                n_tuples=300,
                 summary=(
                     "The interval holds 1 root further from 0, where the waves on its 2 sides differ in height, by up "
                     "to many orders of magnitude."
@@ -152,13 +155,13 @@ class WeierstrassSigmaFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("n1", 1.0, 6.0, 1.0),
-                    ParamAxis("n2", 0.0, 8.0, 1.0),
-                    ParamAxis("q1", 0.5, 0.95, 0.05),
-                    ParamAxis("d1", 0.25, 1.75, 0.25),
-                    ParamAxis("d2", 0.25, 1.75, 0.25),
+                    ParamAxis("n1", 1.0, 20.0, 1.0),
+                    ParamAxis("n2", 0.0, 20.0, 1.0),
+                    ParamAxis("q1", 0.5, 1.0, 0.05),
+                    ParamAxis("d1", 0.0, 2.0, 0.25),
+                    ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=170,
+                n_tuples=950,
                 summary=(
                     "The interval holds several roots, and the waves between them grow or shrink with the distance "
                     "from 0, up to extremely fast."
