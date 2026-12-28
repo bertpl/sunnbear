@@ -71,8 +71,8 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
         """Evaluate ``E(u) - E(1 - d)`` from ``1 - u`` and its offset from ``d``."""
-        distance_from_1, offset = distance_from_one_and_offset_from_root(x, c, -d)
-        return complete_elliptic_integral_second_kind_difference(-distance_from_1, -offset, d)
+        u_minus_1, offset = distance_from_one_and_offset_from_root(x, c, -d)
+        return complete_elliptic_integral_second_kind_difference(-u_minus_1, -offset, d)
 
     def interval_bounds(self, d: float, a: float) -> tuple[float, float]:
         """Return the interval ``[a, 1]``."""

@@ -1,4 +1,4 @@
-"""This module holds `DoubleDouble`, a number held as the unevaluated sum of 2 float64 values, with pi and 2*pi."""
+"""This module holds `DoubleDouble`, the unevaluated sum of 2 float64 values, and `DD_PI` and `DD_TWO_PI`."""
 
 from fractions import Fraction
 from typing import NamedTuple

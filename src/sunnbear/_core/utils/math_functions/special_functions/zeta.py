@@ -1,4 +1,4 @@
-"""This module holds the Riemann zeta function on the real line, also at the exact sum of 2 floats.
+"""This module holds the Riemann zeta function on the real line, for a float and for the exact sum of 2 floats.
 
 `riemann_zeta` is within 8 ulps on the real line, also next to its pole at 1 and next to its trivial zeros at -2, -4,
 -6, ... It computes ``zeta(x)`` in 1 of these ways, depending on the range of ``x``:
@@ -13,7 +13,8 @@
 - **above 10:** ``1 + (zeta(x) - 1)``, with ``zeta(x) - 1`` from the Cephes Math Library's rational approximation up
   to 50, and from the sum of the terms ``n^-x`` above 50.
 
-`riemann_zeta_of_sum` computes ``zeta(r + offset)`` without rounding ``r + offset`` to a float64.
+`riemann_zeta_of_sum` computes ``zeta(r + offset)`` without rounding ``r + offset`` to a float64, except next to
+the pole.
 
 The module calls `gamma_function`, not numba's `math.gamma`, whose accuracy differs between platforms. It still calls
 other functions of the platform's math library, such as `math.exp` and `math.pow`, whose errors differ between
@@ -169,10 +170,13 @@ def riemann_zeta_of_double_double(x: DoubleDouble) -> float:
 
 @numba.njit
 def riemann_zeta_of_sum(offset: float, r: float) -> float:
-    """Return ``zeta(r + offset)`` without rounding ``r + offset`` to a float64, with `riemann_zeta_of_double_double`.
+    """Return ``zeta(r + offset)`` without rounding ``r + offset`` to a float64, except next to the pole.
 
-    With ``r`` a trivial zero, the result keeps its relative accuracy also where ``r + offset`` lies closer to that
-    zero than the spacing of the floats there.
+    Where ``r`` is a trivial zero, the result keeps its relative accuracy, also for an ``offset`` that is smaller than
+    the spacing of the floats next to ``r``.
+
+    Next to the pole at 1, the result is ``zeta`` of the rounded sum, which can differ from ``zeta(r + offset)`` by far
+    more than 8 ulps, and is infinite where the rounded sum is 1.
     """
     return riemann_zeta_of_double_double(two_sum(r, offset))
 

@@ -1,4 +1,4 @@
-"""`cosine_and_sine_of_double_double` agrees with mpmath for small and large angles, and next to its zeros."""
+"""`cosine_and_sine_of_double_double` agrees with mpmath for small and large angles, and next to zeros of either value."""
 
 import random
 from fractions import Fraction
@@ -33,7 +33,10 @@ def test_cosine_and_sine_agree_with_mpmath(log2_lowest, log2_highest):
 @pytest.mark.parametrize("log2_distance", [-10, -40, -60])
 def test_cosine_and_sine_keep_their_relative_accuracy_next_to_their_zeros(n_quarter_turns, log2_distance):
     """Next to a multiple of ``pi/2``, the value that is close to 0 is within a relative error of 1e-15 of mpmath's,
-    plus 2e-32 times the angle, the error of a double-double multiple of ``pi``."""
+    plus 2e-32 times the angle.
+
+    The 2nd term allows for the error of a multiple of ``pi`` that is held as a double-double.
+    """
     # --- arrange ----------------------
     pi = Fraction(DD_PI.hi) + Fraction(DD_PI.lo)
     angle = DoubleDouble.from_fraction(n_quarter_turns * pi / 2 + Fraction(2) ** log2_distance)

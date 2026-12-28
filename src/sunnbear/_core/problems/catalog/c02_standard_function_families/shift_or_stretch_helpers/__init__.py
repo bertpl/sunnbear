@@ -4,9 +4,12 @@ Most of these formulas stretch x about an end of the domain, and declare `Shifts
 formula is defined on a domain with at least 1 end, and ``c`` moves the root without moving an end of that domain toward
 the nearer bound of the interval.
 
-`shifted_or_stretched_position_and_offsets` maps ``x`` onto the function's own axis, for a domain that runs from 0 up
-to an upper end, which can be infinite. `distance_from_one_and_offset_from_root` does the same for a domain that ends at
-1. A formula with another domain passes a shifted x to 1 of these functions, or maps x itself.
+The map of ``x`` onto the function's own axis depends on the domain:
+
+- for a domain that runs from 0 up to an upper end, which can be infinite, `shifted_or_stretched_position_and_offsets`
+  computes it;
+- for a domain with an end at the point 1, `distance_from_one_and_offset_from_root` computes it;
+- for another domain, the formula passes a shifted x to one of these functions, or maps x itself.
 
 The package holds:
 
