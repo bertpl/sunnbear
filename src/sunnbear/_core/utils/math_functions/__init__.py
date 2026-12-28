@@ -204,6 +204,7 @@ from .distributions import (
 from .elementary_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
     HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    LOWEST_ABS_FUNCTION_VALUE,
     TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     argument_minus_sine,
@@ -336,6 +337,7 @@ __all__ = [
     "HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY",
     "HIGHEST_N_DECADES_OF_FUNCTION_VALUES",
     "HIGHEST_POLYGAMMA_ORDER",
+    "LOWEST_ABS_FUNCTION_VALUE",
     "LOWEST_X_OF_LAMBERT_W",
     "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",

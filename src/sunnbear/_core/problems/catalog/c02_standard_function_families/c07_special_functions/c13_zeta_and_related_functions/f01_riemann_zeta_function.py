@@ -2,7 +2,10 @@
 
 import math
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    shifted_or_stretched_offset_from_root_note,
+)
+from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -391,7 +394,7 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
         r"the pole instead, so the pole comes no closer to the interval than at $\c = 0$.",
         r"For $\param{x0} < 0$, the interval can hold other roots of $\zeta$ besides $\param{x0}$, and $\c$ moves all "
         r"of them by the same distance.",
-        offset_from_root_note(r"\param{x0} + \param{d}"),
+        shifted_or_stretched_offset_from_root_note(r"(\param{x0} + \param{d})"),
         r"For $\param{x0} = 1$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum. "
         r"Next to the root, it computes each of these differences in a form proportional to $\Delta$, so that $f$ "
         r"keeps full precision there, also where both values lie close to the limit 1.",

@@ -18,7 +18,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_FUNCTION_VALUE,
     offset_from_root,
     weierstrass_p_difference,
 )
@@ -33,9 +33,6 @@ from .helpers import (
     argument_moved_off_poles_note,
 )
 
-# At its lowest points, the formula lies at least this far below 0. Some solvers square a function value, and the
-# square of a smaller value could underflow.
-_SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
 # This is p(1), the value at the lowest point, for `Q1_OF_SQUARE_LATTICE`.
 _LOWEST_VALUE_OF_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
 
@@ -241,8 +238,8 @@ class WeierstrassEllipticFunction(Formula):
 
         # checking the lowest point at 1 is enough, because the function has the period 2
         value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
-        if not value_at_lowest_point <= -_SMALLEST_DEPTH:
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
+        if not value_at_lowest_point <= -LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

@@ -20,15 +20,12 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    LOWEST_ABS_FUNCTION_VALUE,
     hurwitz_zeta_difference,
 )
 
 from .distance_from_pole_and_offset_from_root import distance_from_pole_and_offset_from_root
 
-# Right of the pole, ``abs(f)`` at the upper bound is at least this value. Some solvers square the function's values,
-# and the square of a smaller value could underflow.
-_LOWEST_ABS_VALUE_AT_UPPER_BOUND = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 # A valid ``d1`` lies above this value, so that the interval lies above -2. Further left, `hurwitz_zeta_difference`
 # loses accuracy, because the terms of its sum cancel.
 _LOWEST_D1 = -3.0
@@ -212,8 +209,8 @@ class HurwitzZetaFunction(Formula):
 
         if d > 0.0:
             abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
-            if not _LOWEST_ABS_VALUE_AT_UPPER_BOUND <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
+                return ParamTupleValidity.invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
 
         if not self._has_opposite_signs_at_bounds(q, d, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)

@@ -6,8 +6,9 @@ import math
 import mpmath
 import pytest
 
-from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
+from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.roots_of_candidates import floats_next_to_root
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 from tests.utils.math_functions.special_functions.mpmath_weierstrass_elliptic_functions import (
     mpmath_weierstrass_p_difference,
@@ -161,17 +162,6 @@ def test_formula_changes_sign_next_to_its_roots(formula_number, roots_of, c):
             assert min(value_left, value_right) < 0.0 < max(value_left, value_right), (candidate.id, root)
 
 
-def _bisect_to_adjacent_floats(candidate: CandidateTestProblem, left: float, right: float) -> tuple[float, float]:
-    """Return the 2 adjacent floats between which a function that falls from `left` to `right` changes sign."""
-    while math.nextafter(left, math.inf) < right:
-        middle = left + 0.5 * (right - left)
-        if candidate.xc_fun(middle, 0.0) > 0.0:
-            left = middle
-        else:
-            right = middle
-    return left, right
-
-
 def test_zeta_function_changes_sign_at_its_roots():
     """In the first, the middle and the last period of the interval, the zeta function's formula changes sign within
     1e-14 of a root of ``zeta``, relatively to x."""
@@ -183,7 +173,7 @@ def test_zeta_function_changes_sign_at_its_roots():
         n1, n2, q1, *_ = candidate.id.param_values
         for j in {n2, n2 + n1 // 2, n2 + n1}:
             next_pole = 2.0 * (j + 1.0)
-            left, right = _bisect_to_adjacent_floats(candidate, 2.0 * j, math.nextafter(next_pole, -math.inf))
+            left, right = floats_next_to_root(candidate, 2.0 * j, math.nextafter(next_pole, -math.inf), c=0.0)
             with mpmath.workdps(_MPMATH_DIGITS):
                 margin = 1e-14 * mpmath.mpf(right)
                 assert mpmath_weierstrass_zeta(left - margin, q1) > 0.0, (candidate.id, j)

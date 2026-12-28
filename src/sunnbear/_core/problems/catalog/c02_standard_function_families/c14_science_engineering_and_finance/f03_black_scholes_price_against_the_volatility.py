@@ -13,11 +13,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, black_scholes_price
-
-# Next to the lower bound, f is about ``-P(r)``, and Ridders' method, one of the solvers, squares f. So ``P(r)`` must be
-# above the square root of ``10^-HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, which keeps that square from underflowing.
-_LOWEST_PRICE_AT_ROOT = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE, black_scholes_price
 
 
 class BlackScholesPriceAgainstTheVolatilityParamConditions(ParamConditionsEnum):
@@ -104,9 +100,10 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
         elif not 0.0 < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
+        # next to the lower bound, f is about ``-P(r)``, and Ridders' method, one of the solvers, squares f
         price_at_root = black_scholes_price(r, k)
-        if not price_at_root > _LOWEST_PRICE_AT_ROOT:
-            return ParamTupleValidity.new_invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
+        if not price_at_root > LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
         elif not price_at_root < black_scholes_price(b, k):
             return ParamTupleValidity.new_invalid(conditions.PRICE_AT_ROOT_IS_BELOW_PRICE_AT_UPPER_BOUND)
         else:

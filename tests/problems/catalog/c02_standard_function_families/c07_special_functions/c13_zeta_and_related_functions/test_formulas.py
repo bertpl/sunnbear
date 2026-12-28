@@ -1,15 +1,13 @@
 """The formulas of the Riemann zeta function and the polylogarithm change their sign next to their root, and the zeta
 function's formula agrees with mpmath."""
 
-import math
-
 import mpmath
 import pytest
 
 from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_distance_from_pole_at_1
 
 _RIEMANN_ZETA_NUMBER = (2, 7, 13, 1)
 _POLYLOGARITHM_NUMBER = (2, 7, 13, 2)
@@ -59,12 +57,7 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_at_c_0_fun, 
 def _reference_value_of_riemann_zeta_formula(x, c, x0, d):
     """Return ``zeta(u) - zeta(1 + d)`` for ``x0 = 1``, with ``u`` the shifted or stretched x, else ``zeta(x - c)``."""
     if x0 == 1.0:
-        # left of the pole, the domain runs from the pole to the left, so x - 1, c and d are mirrored
-        side = math.copysign(1.0, d)
-        distance_from_pole = mpmath_shifted_or_stretched_position(
-            side * (mpmath.mpf(x) - 1), side * c, side * d, math.inf
-        )
-        return mpmath.zeta(1 + side * distance_from_pole) - mpmath.zeta(1 + mpmath.mpf(d))
+        return mpmath.zeta(1 + mpmath_distance_from_pole_at_1(x, c, d)) - mpmath.zeta(1 + mpmath.mpf(d))
     else:
         return mpmath.zeta(mpmath.mpf(x) - mpmath.mpf(c))
 

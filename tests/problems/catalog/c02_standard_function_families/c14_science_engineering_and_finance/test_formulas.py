@@ -90,7 +90,7 @@ def _tan_x_equals_x_root(a, *_):
 
 
 def _planck_x_of_maximum():
-    """Return the x-value of the maximum of Planck's law, from the principal branch of the Lambert W function."""
+    """Return the x-value of the maximum of Planck's law, from the main branch of the Lambert W function."""
     return 3 + mpmath.lambertw(-3 * mpmath.exp(-3)).real
 
 

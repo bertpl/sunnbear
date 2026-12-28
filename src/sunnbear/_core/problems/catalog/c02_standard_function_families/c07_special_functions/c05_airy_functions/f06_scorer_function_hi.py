@@ -1,6 +1,13 @@
 """This formula is the Scorer function Hi minus its value at the root, ``Hi(u) - Hi(r)``."""
 
-from sunnbear._core.problems.catalog.presentation_notes import offset_from_root_note, root_moves_by_c_note
+from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
+    POSITION_STRETCHED_ABOUT_UPPER_BOUND_LATEX,
+    STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C,
+    position_and_offset_stretched_about_upper_bound,
+    shifted_or_stretched_offset_from_root_note,
+    stretch_about_upper_bound_note,
+)
+from sunnbear._core.problems.catalog.presentation_notes import root_moves_by_c_note
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
@@ -11,8 +18,8 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
     ParamTupleValidity,
 )
-from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import offset_from_root, scorer_hi_difference
+from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
+from sunnbear._core.utils.math_functions import scorer_hi_difference
 
 from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES
 
@@ -59,15 +66,7 @@ class ScorerFunctionHi(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
         """Evaluate ``Hi(u) - Hi(r)``."""
-        offset = offset_from_root(x, c, r)
-        if c >= 0.0:
-            u = x - c
-        else:
-            # stretching x about b multiplies its distance from b, and its offset from the moved root r + c, by the
-            # same factor
-            factor = (b - r) / (b - r - c)
-            u = b - (b - x) * factor
-            offset *= factor
+        u, offset = position_and_offset_stretched_about_upper_bound(x, c, r, b)
         return scorer_hi_difference(u, offset, r)
 
     def interval_bounds(self, r: float, a: float, b: float) -> tuple[float, float]:
@@ -166,11 +165,7 @@ class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi
             r"\fn{\mathrm{Hi}}(\x)",
             r"\frac{1}{\pi} \int_0^{\infty} \exp\left(-\frac{t^3}{3} + \x t\right) \, dt",
         ),
-        (
-            r"\tmp{u}",
-            r"\begin{cases} \x - \c & \text{for}\: \c \ge 0 \\ \param{b} - \frac{\param{b} - \param{r}}{\param{b} - "
-            r"\param{r} - \c} (\param{b} - \x) & \text{for}\: \c < 0 \end{cases}",
-        ),
+        (r"\tmp{u}", POSITION_STRETCHED_ABOUT_UPPER_BOUND_LATEX),
     )
     expression = r"\fn{\mathrm{Hi}}(\tmp{u}) - \fn{\mathrm{Hi}}(\param{r})"
     interval = r"[\param{a}, \param{b}]"
@@ -181,15 +176,9 @@ class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi
     notes = (
         r"$\fn{\mathrm{Hi}}$ is a solution of $y'' = \x y + \frac{1}{\pi}$.",
         root_moves_by_c_note(r"\param{r}"),
-        r"For a negative $\c$, $\x$ is stretched about the upper bound, because a shift could evaluate "
-        r"$\fn{\mathrm{Hi}}$ so far right of that bound that $\fn{\mathrm{Hi}}$ overflows.",
-        offset_from_root_note(r"\param{r}"),
+        stretch_about_upper_bound_note(r"\fn{\mathrm{Hi}}"),
+        shifted_or_stretched_offset_from_root_note(),
         r"The formula computes the difference next to the root as a series in $\Delta$. For a root far to the left, it "
         r"subtracts 2 series in $\frac{1}{\x}$ term by term instead. Both ways keep full precision there.",
     )
-    effect_of_c = OtherEffectOfC(
-        sentence=(
-            "Shifts the function along the x-axis, or stretches it about the upper bound of the interval when the "
-            "shift would move the function left."
-        )
-    )
+    effect_of_c = STRETCH_ABOUT_UPPER_BOUND_EFFECT_OF_C

@@ -15,17 +15,11 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import dd_sub_float, two_sum
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, dd_parabolic_cylinder_d
+from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE, dd_parabolic_cylinder_d
 
 # `dd_parabolic_cylinder_d` is verified for the orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`.
 _LOWEST_ORDER = -30.0
 _HIGHEST_ORDER = 40.0
-# `_LOWEST_ABS_FUNCTION_VALUE` is the lowest allowed level above 0 and, without a level, the lowest allowed magnitude of
-# f at both bounds. On a flat tail there, f is close to 0 without being close to a root.
-#
-# Some solvers square the function's values, and the square of a value below `_LOWEST_ABS_FUNCTION_VALUE` could
-# underflow.
-_LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 class ParabolicCylinderFunctionDParamConditions(ParamConditionsEnum):
@@ -159,8 +153,8 @@ class ParabolicCylinderFunctionD(Formula):
             smallest_abs_value = min(abs_value_at_a, abs_value_at_b)
         else:
             smallest_abs_value = d
-        if not smallest_abs_value >= _LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        if not smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

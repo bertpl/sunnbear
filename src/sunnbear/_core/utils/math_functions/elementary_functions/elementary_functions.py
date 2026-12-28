@@ -92,7 +92,8 @@ TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 # - For the size of a value:
 #   - the formula keeps 1 term of f at or below 10^300;
 #   - where it squares that term, it keeps the term at or below 10^150;
-#   - where a solver may square a small value of f, the formula keeps that value at or above 10^-150.
+#   - where a solver may square a small value of f, the formula keeps that value at or above
+#     `LOWEST_ABS_FUNCTION_VALUE`.
 #
 #   ``abs(f)`` itself stays at or below `HIGHEST_ABS_FUNCTION_VALUE`.
 # - For a factor ``exp(g)``: the formula keeps g between -300 and 300. Any 2 values of the factor then differ by at
@@ -108,6 +109,14 @@ HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0
 # itself only where ``abs(f)`` can be larger inside the interval than at its bounds. Candidate validation also checks
 # the limit inside the interval, but can miss a narrow peak.
 HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+# `LOWEST_ABS_FUNCTION_VALUE` is 10^-150. Some solvers square a function value, and the square of a smaller value could
+# underflow.
+#
+# Next to a root, ``abs(f)`` is always smaller. A formula applies the limit where f can be close to 0 without x being
+# close to a root, as on a flat tail. If the formula subtracts a level there, f approaches minus that level, so the
+# formula applies the limit to the level.
+LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 
 @numba.njit

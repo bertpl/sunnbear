@@ -38,6 +38,7 @@ _FORMULAS_LARGEST_AT_A_BOUND = [
     pytest.param((2, 14, 1), id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), id="annuity_value_against_the_interest_rate"),
     pytest.param((2, 14, 5), id="lennard_jones_and_mie_potentials"),
+    pytest.param((2, 14, 10), id="morse_potential"),
     pytest.param((3, 1, 4, 3), id="split_growing_power"),
     pytest.param((3, 2, 1, 1), id="double_exponential"),
     pytest.param((3, 2, 1, 2), id="signed_power_exponential"),

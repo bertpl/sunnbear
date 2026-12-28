@@ -2,6 +2,8 @@
 
 This guide gives the same name to the same kind of parameter across the catalog's formulas. It is indicative, not binding: a formula takes another name where that name reads better, and its docstring then says what the parameter is.
 
+Check the parameters of the existing formulas too before you choose a name, because this guide doesn't list every name in use.
+
 A parameter's name is part of a test problem's id, as in `f2.1.1.1[p=4,w=10^0.3]`. Renaming a parameter therefore changes the ids of its formula's test problems.
 
 ## Reserved names
