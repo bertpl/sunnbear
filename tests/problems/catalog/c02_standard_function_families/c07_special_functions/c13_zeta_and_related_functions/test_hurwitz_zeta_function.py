@@ -10,7 +10,7 @@ from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
-from .helpers import mpmath_distance_from_pole_at_1
+from .helpers import mpmath_shifted_or_stretched_argument
 
 _FORMULA_NUMBER = (2, 7, 13, 4)
 # On the flat tail, zeta falls to about 1e-150. mpmath's error of zeta is an absolute one, so such a small value needs
@@ -33,8 +33,8 @@ def test_formula_agrees_with_mpmath(relative_root_shift):
         root = 1.0 + (d + c)
         for x in (a, 0.5 * (a + root), root - 2.0**-20 * (root - a), root + 2.0**-20 * (b - root), 0.5 * (root + b), b):
             with mpmath.workdps(_MPMATH_DIGITS):
-                distance_from_pole = mpmath_distance_from_pole_at_1(x, c, d)
-                expected = float(mpmath.zeta(1 + distance_from_pole, q) - mpmath.zeta(1 + mpmath.mpf(d), q))
+                u = mpmath_shifted_or_stretched_argument(x, c, d)
+                expected = float(mpmath.zeta(u, q) - mpmath.zeta(1 + mpmath.mpf(d), q))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 

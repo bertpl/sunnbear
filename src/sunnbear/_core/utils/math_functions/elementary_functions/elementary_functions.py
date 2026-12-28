@@ -113,9 +113,10 @@ HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 # `LOWEST_ABS_FUNCTION_VALUE` is 10^-150, the lower limit on ``abs(f)`` away from the roots of f. Some solvers square a
 # function value, and the square of a smaller value could underflow.
 #
-# A formula applies the limit where f can be close to 0 without x being close to a root, as on a flat tail. Some
-# formulas subtract a constant, the level, from a function that falls to 0 on such a tail. f then approaches minus the
-# level, so the formula applies the limit to the level. Next to a root, ``abs(f)`` is always below the limit.
+# A formula applies the limit where f can be close to 0 without x being close to a root, as on a flat tail.
+#
+# Some formulas subtract a constant, the level, from a function that falls to 0 on such a tail. f then approaches minus
+# the level, so the formula applies the limit to the level.
 LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
 
 

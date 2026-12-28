@@ -1,8 +1,8 @@
 """This module holds the shared code of the formulas that stretch x about the upper bound of the interval.
 
 The function of such a formula overflows a short distance to the right of the interval. ``c`` shifts x for ``c >= 0``.
-For ``c < 0``, a shift could evaluate the function so far right of the upper bound that it overflows, so ``c`` stretches
-x about that bound instead.
+For ``c < 0``, a shift could evaluate the function so far right of the upper bound that the function overflows, so ``c``
+stretches x about that bound instead.
 """
 
 import numba

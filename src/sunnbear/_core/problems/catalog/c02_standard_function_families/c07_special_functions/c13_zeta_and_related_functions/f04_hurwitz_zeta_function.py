@@ -210,7 +210,7 @@ class HurwitzZetaFunction(Formula):
         if d > 0.0:
             abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
             if not LOWEST_ABS_FUNCTION_VALUE <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+                return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
 
         if not self._has_opposite_signs_at_bounds(q, d, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)

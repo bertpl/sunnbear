@@ -239,7 +239,7 @@ class WeierstrassEllipticFunction(Formula):
         # checking the lowest point at 1 is enough, because the function has the period 2
         value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
         if not value_at_lowest_point <= -LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

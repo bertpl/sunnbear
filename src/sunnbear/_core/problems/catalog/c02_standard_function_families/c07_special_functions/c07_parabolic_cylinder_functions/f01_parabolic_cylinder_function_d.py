@@ -152,9 +152,10 @@ class ParabolicCylinderFunctionD(Formula):
             abs_value_at_b = abs(self.parametrized_fun(b, 0.0, nu, d, a, b))
             smallest_abs_value = min(abs_value_at_a, abs_value_at_b)
         else:
+            # where D_nu falls to 0, f approaches -d
             smallest_abs_value = d
         if not smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

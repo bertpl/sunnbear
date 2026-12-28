@@ -135,7 +135,7 @@ class WhittakerFunctionM(Formula):
         abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
         abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
         if not min(abs_value_at_a, abs_value_at_b) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

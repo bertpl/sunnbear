@@ -169,7 +169,7 @@ class KummerFunctionM(Formula):
         if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and _LOWEST_BETA <= beta <= _HIGHEST_BETA):
             return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
         elif alpha <= 0.0 and alpha == math.floor(alpha):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
         elif not a < b:
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(alpha, beta, d, a, b):
@@ -181,7 +181,7 @@ class KummerFunctionM(Formula):
             # where M falls to 0, f approaches -d
             smallest_abs_value = d
         if not smallest_abs_value >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

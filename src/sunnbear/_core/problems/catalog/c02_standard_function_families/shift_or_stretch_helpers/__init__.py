@@ -14,7 +14,7 @@ The package holds:
 - the LaTeX of that map;
 - the presentation notes on how ``c`` moves the function, and on how the map is computed;
 - in `shift_or_stretch_about_upper_bound`, the map, its LaTeX and its notes for the formulas that stretch x about the
-  upper bound of the interval, because their function overflows a short distance to the right of that bound.
+  upper bound of the interval.
 """
 
 from .position_latex import (

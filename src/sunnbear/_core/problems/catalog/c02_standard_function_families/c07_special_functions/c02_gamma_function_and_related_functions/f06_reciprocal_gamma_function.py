@@ -147,7 +147,7 @@ class ReciprocalGammaFunction(Formula):
         abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
         abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
         if not (abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= LOWEST_ABS_FUNCTION_VALUE):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

@@ -116,9 +116,9 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
         if not 0.0 <= nu <= _HIGHEST_ORDER:
             return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
         elif not 0.0 < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not bessel_iv(nu, r) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

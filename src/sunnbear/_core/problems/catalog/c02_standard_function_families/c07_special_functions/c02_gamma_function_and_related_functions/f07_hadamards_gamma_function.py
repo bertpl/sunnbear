@@ -138,7 +138,7 @@ class HadamardsGammaFunction(Formula):
         # there
         level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
         if not level >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

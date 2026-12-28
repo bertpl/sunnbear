@@ -5,7 +5,9 @@ import math
 import numba
 
 from sunnbear._core.utils.double_double import DoubleDouble, dd_add_float, dd_mul
-from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import BERNOULLI_TERM_FACTORS
+from sunnbear._core.utils.math_functions.special_functions.gamma.bernoulli_numbers import (
+    EULER_MACLAURIN_BERNOULLI_TERM_FACTORS,
+)
 
 from .cosine_and_sine import cosine_and_sine
 from .logarithms_of_integers import dd_log_of_integer
@@ -48,8 +50,8 @@ def _zeta_on_critical_line(t: DoubleDouble) -> complex:
     s = complex(0.5, t.hi)
     rest = first_expanded_n / (s - 1.0) + 0.5
     term = s / first_expanded_n
-    # with 1 Bernoulli term per factor B_2j/(2j)!, the sum leaves a remainder below 1e-18 for t up to 50
-    for j, factor in enumerate(BERNOULLI_TERM_FACTORS):
+    # after the Bernoulli terms that this loop adds, the remainder of the sum is below 1e-18 for t up to 50
+    for j, factor in enumerate(EULER_MACLAURIN_BERNOULLI_TERM_FACTORS):
         rest += factor * term
         term *= (s + 2.0 * j + 1.0) * (s + 2.0 * j + 2.0) / (first_expanded_n * first_expanded_n)
 

@@ -17,7 +17,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
+from tests.problems.helpers.shifted_or_stretched_position import (
+    mpmath_position_shifted_or_stretched_about_upper_bound,
+    mpmath_shifted_or_stretched_position,
+)
 from tests.utils.double_double.helpers import to_mpmath
 from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
     mpmath_hadamards_gamma_function,
@@ -68,12 +71,8 @@ def _reciprocal_gamma_function_reference(x: float, c: float, d: float, *_: float
 
 def _hadamards_gamma_function_reference(x: float, c: float, r: float, _a: float, b: float) -> mpmath.mpf:
     """Return ``H(y) - H(r)``, with ``y`` stretched about ``b`` for ``c < 0``."""
-    x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
-    if c < 0:
-        y = b - (b - x) * (b - r) / (b - r - c)
-    else:
-        y = x - c
-    return mpmath_hadamards_gamma_function(y) - mpmath_hadamards_gamma_function(r)
+    y = mpmath_position_shifted_or_stretched_about_upper_bound(x, c, r, b)
+    return mpmath_hadamards_gamma_function(y) - mpmath_hadamards_gamma_function(mpmath.mpf(r))
 
 
 def _polygamma_function_reference(x: float, c: float, n: float, m: float, r: float, _d: float, _b: float) -> mpmath.mpf:

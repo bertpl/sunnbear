@@ -104,7 +104,7 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
         # limit on ``P(r)`` keeps that square from underflowing
         price_at_root = black_scholes_price(r, k)
         if not price_at_root > LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
+            return ParamTupleValidity.new_invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
         elif not price_at_root < black_scholes_price(b, k):
             return ParamTupleValidity.new_invalid(conditions.PRICE_AT_ROOT_IS_BELOW_PRICE_AT_UPPER_BOUND)
         else:

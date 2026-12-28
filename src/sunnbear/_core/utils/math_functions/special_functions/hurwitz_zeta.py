@@ -6,7 +6,7 @@ zeta function.
 
 `hurwitz_zeta_difference` computes both values with the Euler-Maclaurin sum of ``zeta``. It adds the first
 `_N_SUMMED_TERMS` terms, and expands the rest of the sum at ``w = q + _N_SUMMED_TERMS`` (DLMF 25.11.4 and 25.11.28),
-with 1 Bernoulli term for each ``j`` from 1 to the length of `BERNOULLI_TERM_FACTORS`:
+with 1 Bernoulli term for each ``j`` from 1 to the length of `EULER_MACLAURIN_BERNOULLI_TERM_FACTORS`:
 
     w^(1 - x)/(x - 1) + w^-x/2 + sum over j of B_2j/(2j)!*(x)_(2j - 1)*w^(1 - x - 2j)
 
@@ -23,11 +23,11 @@ import math
 
 import numba
 
-from .gamma.bernoulli_numbers import BERNOULLI_TERM_FACTORS
+from .gamma.bernoulli_numbers import EULER_MACLAURIN_BERNOULLI_TERM_FACTORS
 from .reciprocal_power_difference import reciprocal_power_difference
 
-# With `_N_SUMMED_TERMS` terms (q + k)^-x and 1 Bernoulli term per factor in `BERNOULLI_TERM_FACTORS`, the
-# Euler-Maclaurin sum leaves a remainder whose absolute value is below 1e-21 for x from -2 to 1, and whose value
+# With `_N_SUMMED_TERMS` terms (q + k)^-x and 1 Bernoulli term per factor in `EULER_MACLAURIN_BERNOULLI_TERM_FACTORS`,
+# the Euler-Maclaurin sum leaves a remainder whose absolute value is below 1e-21 for x from -2 to 1, and whose value
 # relative to zeta(x, q) is below 1e-21 for x above 1.
 _N_SUMMED_TERMS = 10
 
@@ -112,7 +112,7 @@ def _difference_by_euler_maclaurin(x_minus_1: float, offset: float, r_minus_1: f
     term_at_x = x * reciprocal_power_at_x_minus_1 / (w * w)
     term_at_r = r * reciprocal_power_at_r_minus_1 / (w * w)
     term_difference = (x * difference_of_reciprocal_powers + offset * reciprocal_power_at_r_minus_1) / (w * w)
-    for j, factor in enumerate(BERNOULLI_TERM_FACTORS):
+    for j, factor in enumerate(EULER_MACLAURIN_BERNOULLI_TERM_FACTORS):
         if is_power_ratio_near_1:
             total += factor * term_difference
         else:

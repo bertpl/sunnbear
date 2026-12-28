@@ -150,9 +150,9 @@ class ParabolicCylinderFunctionV(Formula):
         elif not a < b:
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(alpha, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif not abs(self.parametrized_fun(a, 0.0, alpha, a, b)) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

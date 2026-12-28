@@ -1,4 +1,4 @@
-"""This module holds the presentation notes that the formulas that shift x, or stretch it, have in common."""
+"""This module holds the shared presentation notes of the formulas that shift or stretch x."""
 
 
 def shifts_or_stretches_x_note(*, domain_name: str = "domain") -> str:
@@ -19,7 +19,8 @@ def shifted_or_stretched_offset_from_root_note(root_latex: str = r"\param{r}") -
     The note names ``\tmp{u}``, which the formula's presentation must define in its `definitions`.
 
     Args:
-        root_latex: The root at ``c = 0``, as LaTeX without dollar signs; a sum stands in parentheses.
+        root_latex: The root at ``c = 0``, as LaTeX without dollar signs. If the root is a sum, the caller includes
+            the parentheses around it.
     """
     return (
         rf"$\Delta = \tmp{{u}} - {root_latex}$ is the offset from the root. It equals $\x - \c - {root_latex}$ times "
@@ -34,11 +35,13 @@ def shifted_or_stretched_position_and_offsets_note(
 ) -> str:
     r"""Return the note on how `shifted_or_stretched_position_and_offsets` computes ``u`` and the offset from the root.
 
-    The note names ``\tmp{u}``, which the formula's presentation must define in its `definitions`.
+    The note names ``\tmp{u}``, which the formula's presentation must define in its `definitions`, and calls the
+    offset ``\Delta``.
 
     Args:
         domain_name: The word for the function's domain, such as "support" for a density.
-        root_latex: The symbol of the root at ``c = 0``, as LaTeX without dollar signs.
+        root_latex: The root at ``c = 0``, as LaTeX without dollar signs. If the root is a sum, the caller includes
+            the parentheses around it.
     """
     return (
         rf"{shifted_or_stretched_offset_from_root_note(root_latex)} $\tmp{{u}}$ is computed from the distance of $\x$ "
