@@ -6,11 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class LambertWEquationParamConditions(ParamConditionsEnum):
+    """`LambertWEquationParamConditions` holds the conditions on the parameters of `LambertWEquation`."""
+
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval"
 
 
 class LambertWEquation(Formula):
@@ -45,6 +54,7 @@ class LambertWEquation(Formula):
     name = "Lambert W equation"
     stable_id = "p7h5lziv"
     param_names = ("d", "b")
+    param_conditions = (LambertWEquationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -64,8 +74,8 @@ class LambertWEquation(Formula):
         - Further up: ``d`` from 2 to 30, and ``b`` from 10 to 10^2.
 
         No value of a parameter stands out as the one to hold fixed, so each recipe is a spread subset of the pairs of
-        ``d`` and ``b``. `is_param_tuple_valid` drops the pairs with ``d - 1 >= b``, which put the root outside the
-        interval.
+        ``d`` and ``b``. `check_param_tuple_validity` drops the pairs with ``d - 1 >= b``, which put the root outside
+        the interval.
         """
         return (
             ParamSubsetGrid(
@@ -93,9 +103,15 @@ class LambertWEquation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d > 0.0 and d - 1.0 < b
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LambertWEquationParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        elif not d - 1.0 < b:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at x = d - 1
@@ -135,9 +151,5 @@ class LambertWEquationPresentation(FormulaPresentation, formula=LambertWEquation
     notes = (
         r"$f$ is computed as $$(\tmp{u} - \tmp{r}) e^{\tmp{u}} + \tmp{r} e^{\tmp{r}} (e^{\tmp{u} - \tmp{r}} - 1),$$ "
         r"which keeps full precision next to the root.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$",
-        r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d: d)

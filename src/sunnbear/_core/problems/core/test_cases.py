@@ -5,7 +5,7 @@ A concrete `Formula` lists `test_cases` — one `FormulaTestCase` per behavior w
 formula's `test_cases`, and the kinds of test case together cover:
 
 - `parametrized_fun`, through `value`;
-- both sides of `is_param_tuple_valid`: `value` checks that it accepts a tuple, and `invalid` that it rejects one;
+- both sides of `check_param_tuple_validity`: `value` checks that it accepts a tuple, and `invalid` that it rejects one;
 - `interval_bounds`, through `interval_bounds`.
 
 The branch-coverage gate then fails on any formula line that no test case reaches.
@@ -41,7 +41,7 @@ class FormulaTestCase:
 
     @classmethod
     def invalid(cls, *, params: dict[str, float]) -> "FormulaTestCase":
-        """`is_param_tuple_valid(*params)` must reject `params`."""
+        """`check_param_tuple_validity(*params)` must reject `params`."""
         return InvalidTestCase(params)
 
     @classmethod
@@ -71,7 +71,7 @@ class ValueTestCase(FormulaTestCase):
 
 @dataclass(frozen=True)
 class InvalidTestCase(FormulaTestCase):
-    """A validity check: `is_param_tuple_valid(*params)` returns False."""
+    """A validity check: `check_param_tuple_validity(*params)` rejects `params`."""
 
     params: dict[str, float]
 

@@ -7,10 +7,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
@@ -18,6 +20,19 @@ from sunnbear._core.utils.math_functions import offset_from_root
 # `_X_OF_FIRST_VALLEY_CENTER` is pi/sqrt(2), about 2.2214: the center of the function's first valley, where x^2/pi is
 # pi/2.
 _X_OF_FIRST_VALLEY_CENTER = math.pi / math.sqrt(2.0)
+
+
+class MichalewiczParamConditions(ParamConditionsEnum):
+    """`MichalewiczParamConditions` holds the conditions on the parameters of `MichalewiczFunction`."""
+
+    M_IS_POSITIVE_INTEGER = r"$\param{m}$ is an integer of at least 1"
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    INTERVAL_STARTS_AT_0_OR_ABOVE = r"$0 \le \param{d1} \le \tmp{v}$, so that the interval starts at 0 or above"
+    D2_IS_NOT_NEGATIVE = r"$\param{d2} \ge 0$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f(\tmp{v} - \param{d1}, 0)$ and $f(\tmp{v} + \param{d2}, 0)$ have opposite signs, so 1 of the bounds lies "
+        "in a valley, below the level"
+    )
 
 
 class MichalewiczFunction(Formula):
@@ -52,6 +67,7 @@ class MichalewiczFunction(Formula):
     name = "Michalewicz function"
     stable_id = "r4nv4zpj"
     param_names = ("m", "d", "d1", "d2")
+    param_conditions = (MichalewiczParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m: float, d: float, d1: float, d2: float) -> float:
@@ -147,12 +163,21 @@ class MichalewiczFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, m: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if m >= 1.0 and m == math.floor(m) and d > 0.0 and 0.0 <= d1 <= _X_OF_FIRST_VALLEY_CENTER and d2 >= 0.0:
-            return self._has_opposite_signs_at_bounds(m, d, d1, d2)
+    def check_param_tuple_validity(self, m: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = MichalewiczParamConditions
+        if not (m >= 1.0 and m == math.floor(m)):
+            return ParamTupleValidity.invalid(conditions.M_IS_POSITIVE_INTEGER)
+        elif not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        elif not 0.0 <= d1 <= _X_OF_FIRST_VALLEY_CENTER:
+            return ParamTupleValidity.invalid(conditions.INTERVAL_STARTS_AT_0_OR_ABOVE)
+        elif not d2 >= 0.0:
+            return ParamTupleValidity.invalid(conditions.D2_IS_NOT_NEGATIVE)
+        elif not self._has_opposite_signs_at_bounds(m, d, d1, d2):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at the center of the valley, the power is 1 for every m
@@ -267,13 +292,5 @@ class MichalewiczFunctionPresentation(FormulaPresentation, formula=MichalewiczFu
         r"e^{\param{m} \ln(1 - s)}$$ with $$s = \cos^2\left(\frac{(\x - \c)^2}{\pi}\right) = \sin^2\left(\frac{\Delta "
         r"(2 \tmp{v} + \Delta)}{\pi}\right).$$ Further from the center, where $s \ge \frac{1}{2}$, the power is "
         r"computed directly from the sine.",
-    )
-    param_conditions = (
-        r"$\param{m}$ is an integer of at least 1",
-        r"$\param{d} > 0$",
-        r"$0 \le \param{d1} \le \tmp{v}$, so that the interval starts at 0 or above",
-        r"$\param{d2} \ge 0$",
-        r"$f(\tmp{v} - \param{d1}, 0)$ and $f(\tmp{v} + \param{d2}, 0)$ have opposite signs, so 1 of the bounds lies "
-        "in a valley, below the level",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

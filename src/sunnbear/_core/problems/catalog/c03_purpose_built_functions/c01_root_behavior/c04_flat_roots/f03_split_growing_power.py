@@ -6,12 +6,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
+
+
+class SplitGrowingPowerParamConditions(ParamConditionsEnum):
+    """`SplitGrowingPowerParamConditions` holds the conditions on the parameters of `SplitGrowingPower`."""
+
+    W_AND_D_ARE_POSITIVE = r"$\param{w} > 0$ and $\param{d} > 0$"
+    ALPHA_IS_IN_RANGE = r"$0 < \param{alpha} \le 1$"
 
 
 class SplitGrowingPower(Formula):
@@ -43,6 +52,7 @@ class SplitGrowingPower(Formula):
     name = "Split growing power"
     stable_id = "i6js5fn1"
     param_names = ("w", "d", "alpha")
+    param_conditions = (SplitGrowingPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, d: float, alpha: float) -> float:
@@ -129,9 +139,15 @@ class SplitGrowingPower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, d: float, alpha: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return w > 0.0 and d > 0.0 and 0.0 < alpha <= 1.0
+    def check_param_tuple_validity(self, w: float, d: float, alpha: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SplitGrowingPowerParamConditions
+        if not (w > 0.0 and d > 0.0):
+            return ParamTupleValidity.invalid(conditions.W_AND_D_ARE_POSITIVE)
+        elif not 0.0 < alpha <= 1.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at abs(u) = 1/2 and d = 1, v is ln(3)
@@ -217,9 +233,5 @@ class SplitGrowingPowerPresentation(FormulaPresentation, formula=SplitGrowingPow
         r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of the test "
         r"problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \param{w}$ in place of "
         r"$\param{w}$.",
-    )
-    param_conditions = (
-        r"$\param{w} > 0$ and $\param{d} > 0$",
-        r"$0 < \param{alpha} \le 1$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

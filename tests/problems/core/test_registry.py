@@ -11,11 +11,12 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
     ProblemId,
 )
 from sunnbear._core.problems.core.exceptions import InvalidParamsError, UnknownFormulaError
 from sunnbear._core.publications import Publication
-from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
+from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower, ExampleOddPowerParamConditions
 from tests.problems.helpers.example_taxonomy_nodes import define_category_cls, define_formula_cls
 
 
@@ -299,10 +300,10 @@ def test_declared_params_must_match_interval_bounds_signature():
 def test_declared_params_must_match_overridden_validity_hook_signature():
     # --- arrange ----------------------
     cls = _formula_cls(980, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
-    cls.is_param_tuple_valid = lambda self, other: True
+    cls.check_param_tuple_validity = lambda self, other: ParamTupleValidity.valid()
 
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match="is_param_tuple_valid takes"):
+    with pytest.raises(ValueError, match="check_param_tuple_validity takes"):
         cls().build_all_candidates()
 
 
@@ -339,16 +340,16 @@ def test_varargs_overridden_validity_hook_is_rejected():
     """The base default legitimately takes *params, so only overrides are checked."""
     # --- arrange ----------------------
     cls = _formula_cls(983, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
-    cls.is_param_tuple_valid = lambda self, *params: True
+    cls.check_param_tuple_validity = lambda self, *params: ParamTupleValidity.valid()
 
     # --- act / assert -----------------
-    with pytest.raises(TypeError, match="is_param_tuple_valid must name its parameters"):
+    with pytest.raises(TypeError, match="check_param_tuple_validity must name its parameters"):
         cls().build_all_candidates()
 
 
 @pytest.mark.usefixtures("isolated_formula_registry")
 def test_unoverridden_validity_hook_is_not_checked():
-    """A formula that does not override is_param_tuple_valid inherits the *params default, and is fine."""
+    """A formula that does not override check_param_tuple_validity inherits the *params default, and is fine."""
     # --- arrange ----------------------
     cls = _formula_cls(982, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
 
@@ -370,7 +371,9 @@ def test_declared_params_without_recipes_is_rejected():
 def test_formula_yielding_no_candidates_is_rejected():
     # --- arrange ----------------------
     cls = _formula_cls(985, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
-    cls.is_param_tuple_valid = lambda self, p1: False
+    cls.check_param_tuple_validity = lambda self, p1: ParamTupleValidity.invalid(
+        ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER
+    )
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="produced no candidates"):
@@ -567,8 +570,8 @@ def test_candidate_from_id_unknown_formula():
 
 
 def test_candidate_from_id_invalid_params():
-    """An id whose parameter values fail the formula's validity criteria raises `InvalidParamsError`."""
-    with pytest.raises(InvalidParamsError):
+    """An id with invalid parameter values raises an error that names the violated condition."""
+    with pytest.raises(InvalidParamsError, match="violate P1_IS_ODD_INTEGER"):
         FormulaRegistry.candidate_from_id(
             ProblemId((99, 802), ("p1",), (2.0,))  # even power: invalid
         )

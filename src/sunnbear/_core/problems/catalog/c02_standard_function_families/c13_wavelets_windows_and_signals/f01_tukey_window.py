@@ -6,11 +6,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class TukeyWindowParamConditions(ParamConditionsEnum):
+    """`TukeyWindowParamConditions` holds the conditions on the parameters of `TukeyWindow`."""
+
+    ALPHA_IS_IN_RANGE = r"$0 < \param{alpha} \le 1$"
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
+    INTERVAL_REACHES_END_OF_WINDOW = r"$\param{b} \ge \frac{1}{2}$, so that the interval reaches the end of the window"
 
 
 class TukeyWindow(Formula):
@@ -40,6 +50,7 @@ class TukeyWindow(Formula):
     name = "Tukey window"
     stable_id = "oot3cuhp"
     param_names = ("alpha", "d", "b")
+    param_conditions = (TukeyWindowParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, d: float, b: float) -> float:
@@ -93,9 +104,17 @@ class TukeyWindow(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < alpha <= 1.0 and 0.0 < d < 1.0 and b >= 0.5
+    def check_param_tuple_validity(self, alpha: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TukeyWindowParamConditions
+        if not 0.0 < alpha <= 1.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+        elif not 0.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        elif not b >= 0.5:
+            return ParamTupleValidity.invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 0.5, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the flat top
@@ -162,10 +181,5 @@ class TukeyWindowPresentation(FormulaPresentation, formula=TukeyWindow):
             r"The window is even, so the interval starts at 0 and leaves out the mirror image of the root. At "
             r"$\param{alpha} = 1$, the window has no flat top, and is the Hann window."
         ),
-    )
-    param_conditions = (
-        r"$0 < \param{alpha} \le 1$",
-        r"$0 < \param{d} < 1$",
-        r"$\param{b} \ge \frac{1}{2}$, so that the interval reaches the end of the window",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
+
+
+class CosineParamConditions(ParamConditionsEnum):
+    """`CosineParamConditions` holds the conditions on the parameters of `Cosine`."""
+
+    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$"
 
 
 class Cosine(Formula):
@@ -39,6 +47,7 @@ class Cosine(Formula):
     name = "Cosine"
     stable_id = "iqbl7s44"
     param_names = ("d",)
+    param_conditions = (CosineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -72,9 +81,13 @@ class Cosine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d <= 1.0
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CosineParamConditions
+        if not 0.0 < d <= 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0}, x=1.0, c=0.0, expected=0.0),  # the root at d, an inflection point
@@ -113,5 +126,4 @@ class CosinePresentation(FormulaPresentation, formula=Cosine):
         r"With $v = \frac{\pi}{2} \param{d}$, $f$ is computed as $$-2 \sin\left(\frac{\tmp{u} + v}{2}\right) \, "
         r"\sin\left(\frac{\tmp{u} - v}{2}\right),$$ which loses no precision to cancellation next to the root.",
     )
-    param_conditions = (r"$0 < \param{d} \le 1$",)
     effect_of_c = ScalesX()

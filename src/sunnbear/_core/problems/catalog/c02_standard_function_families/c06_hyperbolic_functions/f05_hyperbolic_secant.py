@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root, sech
@@ -25,6 +27,19 @@ _HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 #
 # That difference loses more than a few bits only next to the 2nd root of f, at ``-r``, which lies outside the interval.
 _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM = 1.0
+
+
+class HyperbolicSecantParamConditions(ParamConditionsEnum):
+    """`HyperbolicSecantParamConditions` holds the conditions on the parameters of `HyperbolicSecant`."""
+
+    INTERVAL_HOLDS_ONLY_ROOT_AT_R = (
+        r"$0 < \param{r} < \param{b}$ and $-1 < \param{d1} < 1$, so that the interval holds the root at $\x = "
+        r"\param{r}$, but not the 2nd root, at $\x = -\param{r}$"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
+        "of the root, and some solvers square the function's values"
+    )
 
 
 class HyperbolicSecant(Formula):
@@ -51,6 +66,7 @@ class HyperbolicSecant(Formula):
     name = "Hyperbolic secant"
     stable_id = "elf9j13l"
     param_names = ("r", "d1", "b")
+    param_conditions = (HyperbolicSecantParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, b: float) -> float:
@@ -121,9 +137,15 @@ class HyperbolicSecant(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < r < b and -1.0 < d1 < 1.0 and r <= _HIGHEST_R
+    def check_param_tuple_validity(self, r: float, d1: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolicSecantParamConditions
+        if not (0.0 < r < b and -1.0 < d1 < 1.0):
+            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_ONLY_ROOT_AT_R)
+        elif not r <= _HIGHEST_R:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.valid()
 
     # sech(log(t)) is 2*t/(t^2 + 1): 12/13 at t = 2/3, 1 at t = 1, 4/5 at t = 2, 3/5 at t = 3, and 12/37 at t = 6
     test_cases = (
@@ -199,11 +221,5 @@ class HyperbolicSecantPresentation(FormulaPresentation, formula=HyperbolicSecant
         r"which equals the difference of the 2 hyperbolic secants and keeps full precision next to the root, where "
         r"that difference cancels. Further from the root, $f$ is computed as the difference, because $\sinh$ overflows "
         r"far from the root.",
-    )
-    param_conditions = (
-        r"$0 < \param{r} < \param{b}$ and $-1 < \param{d1} < 1$, so that the interval holds the root at $\x = "
-        r"\param{r}$, but not the 2nd root, at $\x = -\param{r}$",
-        r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
-        "of the root, and some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

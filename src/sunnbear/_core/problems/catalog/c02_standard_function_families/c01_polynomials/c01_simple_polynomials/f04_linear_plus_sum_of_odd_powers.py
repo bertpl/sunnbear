@@ -1,12 +1,18 @@
 """This formula is a line plus the mean ``O_n(x)`` of ``n`` odd powers from 3, ``m*x + (1 - m)*O_n(x) + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_term_count, slope_recipes, term_count_axis
 
 # ``LOWEST_POWER`` is the lowest power of the sum.
 LOWEST_POWER = 3
+
+
+class LinearPlusSumOfOddPowersParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LinearPlusSumOfOddPowers`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class LinearPlusSumOfOddPowers(Formula):
@@ -25,6 +31,7 @@ class LinearPlusSumOfOddPowers(Formula):
     name = "Linear plus sum of odd powers"
     stable_id = "xplhx7t9"
     param_names = ("n", "m")
+    param_conditions = (LinearPlusSumOfOddPowersParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float) -> float:
@@ -46,9 +53,13 @@ class LinearPlusSumOfOddPowers(Formula):
         """Return the recipes that combine every number of terms with every slope."""
         return slope_recipes(term_count_axis(LOWEST_POWER))
 
-    def is_param_tuple_valid(self, n: float, m: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_term_count(n)
+    def check_param_tuple_validity(self, n: float, m: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LinearPlusSumOfOddPowersParamConditions
+        if not is_valid_term_count(n):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # O_2(0.5) = (0.125 + 0.03125)/2 = 0.078125
@@ -74,5 +85,4 @@ class LinearPlusSumOfOddPowersPresentation(FormulaPresentation, formula=LinearPl
     expression = r"\param{m} \x + (1 - \param{m}) \frac{1}{\param{n}} \sum_{k=1}^{\param{n}} \x^{2k+1} + \c"
     interval = "[-1, 1]"
     summary = r"A line combined with a sum of odd powers, with 1 root or, for a negative $\param{m}$, up to 3."
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

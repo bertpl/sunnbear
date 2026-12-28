@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import two_product
@@ -21,6 +23,23 @@ _HIGHEST_MU = 10.0
 # close to a root. Some solvers square the function's values, and the square of a value below
 # `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
 _LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class WhittakerFunctionMParamConditions(ParamConditionsEnum):
+    """`WhittakerFunctionMParamConditions` holds the conditions on the parameters of `WhittakerFunctionM`."""
+
+    MU_IS_IN_VERIFIED_RANGE = (
+        r"$0 \le \param{mu} \le 10$, the range on which the computation of $M_{\param{kappa},\param{mu}}$ is verified"
+    )
+    KAPPA_IS_IN_RANGE = (
+        r"$\param{mu} + \frac{1}{2} < \param{kappa} \le 30$; below this range, the function has no root, and above it, "
+        "the computation is not verified"
+    )
+    BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
+    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
+        r"$|f| \ge 10^{-150}$ at both bounds, for $\c = 0$, because some solvers square the function's values"
+    )
 
 
 class WhittakerFunctionM(Formula):
@@ -57,6 +76,7 @@ class WhittakerFunctionM(Formula):
     name = "Whittaker function M"
     stable_id = "fanqjg0q"
     param_names = ("kappa", "mu", "a", "b")
+    param_conditions = (WhittakerFunctionMParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, kappa: float, mu: float, a: float, b: float) -> float:
@@ -104,17 +124,24 @@ class WhittakerFunctionM(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, kappa: float, mu: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (0.0 <= mu <= _HIGHEST_MU and mu + 0.5 < kappa <= _HIGHEST_KAPPA and 0.0 < a < b):
-            return False
+    def check_param_tuple_validity(self, kappa: float, mu: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WhittakerFunctionMParamConditions
+        if not 0.0 <= mu <= _HIGHEST_MU:
+            return ParamTupleValidity.invalid(conditions.MU_IS_IN_VERIFIED_RANGE)
+        elif not mu + 0.5 < kappa <= _HIGHEST_KAPPA:
+            return ParamTupleValidity.invalid(conditions.KAPPA_IS_IN_RANGE)
+        elif not 0.0 < a < b:
+            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
+        elif not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+
+        abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
+        abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
+        if not min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
-            abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
-            abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
-            if min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE:
-                return self._has_opposite_signs_at_bounds(kappa, mu, a, b)
-            else:
-                return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # M_(2,1/2)(x) = x*(1 - x/2)*exp(-x/2)
@@ -201,13 +228,5 @@ class WhittakerFunctionMPresentation(FormulaPresentation, formula=WhittakerFunct
         "interval.",
         r"$\tmp{u}$ and the function are computed with more digits than a float holds, because the function is "
         "computed as a sum whose terms nearly cancel next to a root.",
-    )
-    param_conditions = (
-        r"$0 \le \param{mu} \le 10$, the range on which the computation of $M_{\param{kappa},\param{mu}}$ is verified",
-        r"$\param{mu} + \frac{1}{2} < \param{kappa} \le 30$; below this range, the function has no root, and above it, "
-        "the computation is not verified",
-        r"$0 < \param{a} < \param{b}$",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
-        r"$|f| \ge 10^{-150}$ at both bounds, for $\c = 0$, because some solvers square the function's values",
     )
     effect_of_c = ScalesX()

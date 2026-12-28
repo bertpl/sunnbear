@@ -4,9 +4,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
@@ -15,6 +17,13 @@ from .helpers import HIGHEST_POWER
 # ``LOWEST_POWER`` is the lowest power ``p`` of the formula. With ``p = 1`` the function is the line ``x - 0.5 + c``
 # for every ``w``, so ``p = 1`` is not a valid power.
 LOWEST_POWER = 2
+
+
+class OneSidedLinearPlusPowerParamConditions(ParamConditionsEnum):
+    """`OneSidedLinearPlusPowerParamConditions` holds the conditions on the parameters of `OneSidedLinearPlusPower`."""
+
+    P_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{p}$ is an integer of at least 2"
+    W_IS_NOT_NEGATIVE = r"$\param{w} \ge 0$"
 
 
 class OneSidedLinearPlusPower(Formula):
@@ -33,6 +42,7 @@ class OneSidedLinearPlusPower(Formula):
     name = "One-sided linear plus power"
     stable_id = "j662pjfd"
     param_names = ("p", "w")
+    param_conditions = (OneSidedLinearPlusPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, w: float) -> float:
@@ -60,12 +70,15 @@ class OneSidedLinearPlusPower(Formula):
         )
         return (ParamProductGrid(axes=(power_axis, weight_axis), summary=summary),)
 
-    def is_param_tuple_valid(self, p: float, w: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if p != int(p):
-            return False
+    def check_param_tuple_validity(self, p: float, w: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = OneSidedLinearPlusPowerParamConditions
+        if not (p == int(p) and p >= LOWEST_POWER):
+            return ParamTupleValidity.invalid(conditions.P_IS_INTEGER_OF_AT_LEAST_2)
+        elif not w >= 0.0:
+            return ParamTupleValidity.invalid(conditions.W_IS_NOT_NEGATIVE)
         else:
-            return p >= LOWEST_POWER and w >= 0.0
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # 0.5/2 + 0.25/2 - 0.5
@@ -95,9 +108,5 @@ class OneSidedLinearPlusPowerPresentation(FormulaPresentation, formula=OneSidedL
     summary = (
         r"A weighted mean of a line and a power, with 1 root and, for a large $\param{w}$, flat next to the lower "
         "bound."
-    )
-    param_conditions = (
-        r"$\param{p}$ is an integer of at least 2",
-        r"$\param{w} \ge 0$",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

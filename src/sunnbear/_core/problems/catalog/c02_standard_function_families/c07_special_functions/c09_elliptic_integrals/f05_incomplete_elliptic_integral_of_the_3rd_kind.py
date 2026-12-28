@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -29,6 +31,27 @@ _HIGHEST_N1 = 1e100
 # offset at or below 2^50 for every `c` that leaves the root in the interval, because the offset is then at most
 # `d1 + d2`.
 _HIGHEST_DISTANCE = 2.0**49
+
+
+class IncompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `IncompleteEllipticIntegralOfTheThirdKind`."""
+
+    K_IS_0_OR_1 = r"$\param{k}$ is 0 or 1"
+    M1_IS_IN_VERIFIED_RANGE = (
+        r"$10^{-100} \le \param{m1} < 1$, where the lower limit is the lowest value for which the computation of "
+        r"$\fn{\Pi}$ is verified"
+    )
+    N1_IS_IN_VERIFIED_RANGE = (
+        r"$10^{-100} \le \param{n1} \le 10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified; at "
+        r"$\param{n1} = 0$ and below it, $\fn{\Pi}$ has poles"
+    )
+    DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY = (
+        r"$\param{d1} > 0$ and $\param{d2} > 0$, and neither is so small that its bound is rounded to the root"
+    )
+    DISTANCES_ARE_NOT_TOO_LARGE = (
+        r"$|\param{d}|$, $\param{d1}$ and $\param{d2}$ are at most $2^{49}$, so that $|\x - \c|$ stays small enough to "
+        r"compute its offset from the nearest step precisely"
+    )
 
 
 class IncompleteEllipticIntegralOfTheThirdKind(Formula):
@@ -71,6 +94,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
     name = "Incomplete elliptic integral of the 3rd kind"
     stable_id = "j93s1fla"
     param_names = ("k", "m1", "n1", "d", "d1", "d2")
+    param_conditions = (IncompleteEllipticIntegralOfTheThirdKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, m1: float, n1: float, d: float, d1: float, d2: float) -> float:
@@ -174,17 +198,26 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, k: float, m1: float, n1: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(
+        self, k: float, m1: float, n1: float, d: float, d1: float, d2: float
+    ) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = IncompleteEllipticIntegralOfTheThirdKindParamConditions
+        if k not in (0.0, 1.0):
+            return ParamTupleValidity.invalid(conditions.K_IS_0_OR_1)
+        elif not _LOWEST_M1 <= m1 < 1.0:
+            return ParamTupleValidity.invalid(conditions.M1_IS_IN_VERIFIED_RANGE)
+        elif not _LOWEST_N1 <= n1 <= _HIGHEST_N1:
+            return ParamTupleValidity.invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
+
         r = 0.5 * math.pi * k + d
         lower_bound, upper_bound = self.interval_bounds(k, m1, n1, d, d1, d2)
-        return (
-            k in (0.0, 1.0)
-            and _LOWEST_M1 <= m1 < 1.0
-            and _LOWEST_N1 <= n1 <= _HIGHEST_N1
-            and lower_bound < r < upper_bound
-            and max(abs(d), d1, d2) <= _HIGHEST_DISTANCE
-        )
+        if not lower_bound < r < upper_bound:
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY)
+        elif not max(abs(d), d1, d2) <= _HIGHEST_DISTANCE:
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_NOT_TOO_LARGE)
+        else:
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -311,15 +344,5 @@ class IncompleteEllipticIntegralOfTheThirdKindPresentation(
         offset_from_root_note(r"\tmp{r}"),
         r"The formula computes $f$ as the integral from $\tmp{r}$ to $\tmp{r} + \Delta$. The integrand is positive, so "
         r"nothing cancels, and $f$ keeps full precision next to the root.",
-    )
-    param_conditions = (
-        r"$\param{k}$ is 0 or 1",
-        r"$10^{-100} \le \param{m1} < 1$, where the lower limit is the lowest value for which the computation of "
-        r"$\fn{\Pi}$ is verified",
-        r"$10^{-100} \le \param{n1} \le 10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified; at "
-        r"$\param{n1} = 0$ and below it, $\fn{\Pi}$ has poles",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$, and neither is so small that its bound is rounded to the root",
-        r"$|\param{d}|$, $\param{d1}$ and $\param{d2}$ are at most $2^{49}$, so that $|\x - \c|$ stays small enough to "
-        r"compute its offset from the nearest step precisely",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

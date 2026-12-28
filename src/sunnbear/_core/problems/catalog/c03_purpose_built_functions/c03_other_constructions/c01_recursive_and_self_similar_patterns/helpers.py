@@ -2,6 +2,7 @@
 
 import numba
 
+from sunnbear._core.problems.core import ParamConditionsEnum, ParamTupleValidity
 from sunnbear._core.problems.presentation import ParamPresentation
 
 # The last step computes a product of about ``(s*g)^3``, with the scale ``s = q^(n-1)`` and ``g`` the value of the step
@@ -27,9 +28,25 @@ def apply_wobble_steps(x: float, n_steps: int, q: float) -> float:
     return g
 
 
-def is_recursive_wobble_param_tuple_valid(n: float, q: float) -> bool:
-    """Check the parameter conditions listed in `RECURSIVE_WOBBLE_PARAM_CONDITIONS`."""
-    return n >= 1.0 and n == round(n) and q >= 2.0 and q ** (n - 1.0) <= _HIGHEST_SCALE
+class RecursiveWobbleParamConditions(ParamConditionsEnum):
+    """`RecursiveWobbleParamConditions` holds the parameter conditions that the recursive wobbles share."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    Q_IS_AT_LEAST_2 = r"$\param{q} \ge 2$"
+    LARGEST_SCALE_IS_NOT_TOO_LARGE = r"$\param{q}^{\param{n} - 1} \le 10^{100}$, so that $f$ does not overflow"
+
+
+def check_recursive_wobble_param_tuple_validity(n: float, q: float) -> ParamTupleValidity:
+    """Check the conditions in `RecursiveWobbleParamConditions`."""
+    conditions = RecursiveWobbleParamConditions
+    if not (n >= 1.0 and n == round(n)):
+        return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+    elif not q >= 2.0:
+        return ParamTupleValidity.invalid(conditions.Q_IS_AT_LEAST_2)
+    elif not q ** (n - 1.0) <= _HIGHEST_SCALE:
+        return ParamTupleValidity.invalid(conditions.LARGEST_SCALE_IS_NOT_TOO_LARGE)
+    else:
+        return ParamTupleValidity.valid()
 
 
 # ==================================================================================================
@@ -42,12 +59,6 @@ RECURSIVE_WOBBLE_PARAM_PRESENTATIONS = (
         latex_symbol="q",
         meaning="The factor by which the wobble shrinks from each step to the next.",
     ),
-)
-
-RECURSIVE_WOBBLE_PARAM_CONDITIONS = (
-    r"$\param{n}$ is an integer of at least 1",
-    r"$\param{q} \ge 2$",
-    r"$\param{q}^{\param{n} - 1} \le 10^{100}$, so that $f$ does not overflow",
 )
 
 # These lines of a formula's `definitions` display the step that `apply_wobble_steps` repeats.

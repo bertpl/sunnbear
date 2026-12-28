@@ -4,12 +4,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class LineWithDiscontinuousRootParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LineWithDiscontinuousRoot`."""
+
+    ALPHA_IS_IN_RANGE = r"$0 \le \param{alpha} \le 1$"
+    BETA_IS_IN_RANGE = r"$0 \le \param{beta} \le 1$"
+    D_IS_POSITIVE = r"$\param{d} > 0$"
 
 
 class LineWithDiscontinuousRoot(Formula):
@@ -39,6 +49,7 @@ class LineWithDiscontinuousRoot(Formula):
     name = "Line with discontinuous root"
     stable_id = "jlnvv4ob"
     param_names = ("alpha", "beta", "d")
+    param_conditions = (LineWithDiscontinuousRootParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, d: float) -> float:
@@ -110,9 +121,17 @@ class LineWithDiscontinuousRoot(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 <= alpha <= 1.0 and 0.0 <= beta <= 1.0 and d > 0.0
+    def check_param_tuple_validity(self, alpha: float, beta: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LineWithDiscontinuousRootParamConditions
+        if not 0.0 <= alpha <= 1.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+        elif not 0.0 <= beta <= 1.0:
+            return ParamTupleValidity.invalid(conditions.BETA_IS_IN_RANGE)
+        elif not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.25, "d": 0.5}, x=0.5, c=0.0, expected=1.0),
@@ -170,10 +189,5 @@ class LineWithDiscontinuousRootPresentation(FormulaPresentation, formula=LineWit
         r"A value of $\param{alpha}$ above 1 would give nearly the mirror image, with $\x$, $f$ and $\c$ negated, "
         r"of the test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \param{d}$ in "
         r"place of $\param{d}$.",
-    )
-    param_conditions = (
-        r"$0 \le \param{alpha} \le 1$",
-        r"$0 \le \param{beta} \le 1$",
-        r"$\param{d} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

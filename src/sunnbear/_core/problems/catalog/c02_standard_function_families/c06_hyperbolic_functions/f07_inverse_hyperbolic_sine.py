@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class InverseHyperbolicSineParamConditions(ParamConditionsEnum):
+    """`InverseHyperbolicSineParamConditions` holds the conditions on the parameters of `InverseHyperbolicSine`."""
+
+    B_IS_POSITIVE = r"$\param{b} > 0$"
 
 
 class InverseHyperbolicSine(Formula):
@@ -33,6 +41,7 @@ class InverseHyperbolicSine(Formula):
     name = "Inverse hyperbolic sine"
     stable_id = "ddhayx5t"
     param_names = ("b",)
+    param_conditions = (InverseHyperbolicSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -55,9 +64,13 @@ class InverseHyperbolicSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return b > 0.0
+    def check_param_tuple_validity(self, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = InverseHyperbolicSineParamConditions
+        if not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 10.0}, x=0.0, c=0.0, expected=0.0),  # the root at c = 0
@@ -80,5 +93,4 @@ class InverseHyperbolicSinePresentation(FormulaPresentation, formula=InverseHype
     expression = r"\frac{\operatorname{arsinh}(\x)}{\operatorname{arsinh}(\param{b})} + \c"
     interval = r"[-\param{b}, \param{b}]"
     summary = "The inverse hyperbolic sine, close to a signed logarithm on a wide interval."
-    param_conditions = (r"$\param{b} > 0$",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

@@ -10,7 +10,15 @@ a worker process of a benchmark or pipeline run imports it by its module name. T
 fixture leaves both formulas out of its copy of the registry.
 """
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
@@ -59,12 +67,19 @@ class ExampleCubicPresentation(FormulaPresentation, formula=ExampleCubic):
 # ==================================================================================================
 #  ExampleOddPower
 # ==================================================================================================
+class ExampleOddPowerParamConditions(ParamConditionsEnum):
+    """`ExampleOddPowerParamConditions` holds the conditions on the parameters of `ExampleOddPower`."""
+
+    P1_IS_ODD_INTEGER = r"$\param{p1}$ is an odd integer"
+
+
 class ExampleOddPower(Formula):
     """`ExampleOddPower` is the odd power ``x^p1 - c``, which accepts only an odd integer ``p1``."""
 
     number = (99, 802)
     name = "Example odd power"
     param_names = ("p1",)
+    param_conditions = (ExampleOddPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p1: float) -> float:
@@ -83,9 +98,12 @@ class ExampleOddPower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p1: float) -> bool:
+    def check_param_tuple_validity(self, p1: float) -> ParamTupleValidity:
         """Require ``p1`` to be an odd integer, because an even power has no sign change on the interval."""
-        return p1 == int(p1) and int(p1) % 2 == 1
+        if not (p1 == int(p1) and int(p1) % 2 == 1):
+            return ParamTupleValidity.invalid(ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p1": 3.0}, x=2.0, c=8.0, expected=0.0),  # 2^3 - 8, a root

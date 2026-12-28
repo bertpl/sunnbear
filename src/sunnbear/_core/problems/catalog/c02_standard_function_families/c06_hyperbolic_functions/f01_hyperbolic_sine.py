@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class HyperbolicSineParamConditions(ParamConditionsEnum):
+    """`HyperbolicSineParamConditions` holds the conditions on the parameters of `HyperbolicSine`."""
+
+    B_IS_POSITIVE = r"$\param{b} > 0$"
 
 
 class HyperbolicSine(Formula):
@@ -30,6 +38,7 @@ class HyperbolicSine(Formula):
     name = "Hyperbolic sine"
     stable_id = "sn94yu8k"
     param_names = ("b",)
+    param_conditions = (HyperbolicSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -56,9 +65,13 @@ class HyperbolicSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return b > 0.0
+    def check_param_tuple_validity(self, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolicSineParamConditions
+        if not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at x = c
@@ -84,5 +97,4 @@ class HyperbolicSinePresentation(FormulaPresentation, formula=HyperbolicSine):
         "The hyperbolic sine, from nearly a line on a narrow interval to exponential growth away from the root on a"
         " wide one."
     )
-    param_conditions = (r"$\param{b} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

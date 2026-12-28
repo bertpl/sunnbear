@@ -6,12 +6,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamCoupledGrid,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class SalemSingularParamConditions(ParamConditionsEnum):
+    """`SalemSingularParamConditions` holds the conditions on the parameters of `SalemSingularFunction`."""
+
+    Q_IS_BETWEEN_0_AND_ONE_HALF = r"$0 < \param{q} < \frac{1}{2}$"
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
 
 
 class SalemSingularFunction(Formula):
@@ -69,6 +78,7 @@ class SalemSingularFunction(Formula):
     name = "Salem singular function"
     stable_id = "o2wldyi8"
     param_names = ("q", "d")
+    param_conditions = (SalemSingularParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, d: float) -> float:
@@ -143,9 +153,15 @@ class SalemSingularFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < q < 0.5 and 0.0 < d < 1.0
+    def check_param_tuple_validity(self, q: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SalemSingularParamConditions
+        if not 0.0 < q < 0.5:
+            return ParamTupleValidity.invalid(conditions.Q_IS_BETWEEN_0_AND_ONE_HALF)
+        elif not 0.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.5, c=0.0, expected=0.25 - 0.5),  # L_q(1/2) = q
@@ -212,5 +228,4 @@ class SalemSingularFunctionPresentation(FormulaPresentation, formula=SalemSingul
             r"$r = 2$, $\alpha = 1$ (Hata and Yamaguti)."
         ),
     )
-    param_conditions = (r"$0 < \param{q} < \frac{1}{2}$", r"$0 < \param{d} < 1$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

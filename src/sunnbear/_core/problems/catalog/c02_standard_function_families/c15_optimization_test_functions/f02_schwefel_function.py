@@ -6,13 +6,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
+
+
+class SchwefelParamConditions(ParamConditionsEnum):
+    """`SchwefelParamConditions` holds the conditions on the parameters of `SchwefelFunction`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    D_IS_POSITIVE_AND_BELOW_VALUE_AT_UPPER_BOUND = (
+        r"$0 < \param{d} < \left(\left(2 \param{n} - \frac{1}{2}\right) \pi\right)^2$, so that the level lies below "
+        "the function's value at the upper bound"
+    )
 
 
 class SchwefelFunction(Formula):
@@ -43,6 +55,7 @@ class SchwefelFunction(Formula):
     name = "Schwefel function"
     stable_id = "l3sqhiz3"
     param_names = ("n", "d")
+    param_conditions = (SchwefelParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -87,13 +100,17 @@ class SchwefelFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n):
-            _, upper_bound = self.interval_bounds(n, d)
-            return 0.0 < d < upper_bound
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SchwefelParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+
+        _, upper_bound = self.interval_bounds(n, d)
+        if not 0.0 < d < upper_bound:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE_AND_BELOW_VALUE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": 1.0}, x=0.0, c=0.0, expected=-1.0),  # the lower bound
@@ -152,10 +169,5 @@ class SchwefelFunctionPresentation(FormulaPresentation, formula=SchwefelFunction
         "makes its lowest value on $[-500, 500]$ about 0. The formula leaves that constant out, because the level has "
         "the same effect.",
         "Left of 0, the function has the same values with the opposite sign, so the interval starts at 0.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$0 < \param{d} < \left(\left(2 \param{n} - \frac{1}{2}\right) \pi\right)^2$, so that the level lies below "
-        "the function's value at the upper bound",
     )
     effect_of_c = ScalesX()

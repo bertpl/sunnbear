@@ -3,16 +3,16 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    CdfParamConditions,
+    check_cdf_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import laplace_cdf_difference, laplace_log_normalized_density, offset_from_root
 
@@ -31,6 +31,7 @@ class LaplaceCDF(Formula):
     name = "Laplace CDF"
     stable_id = "ex0kphru"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
+    param_conditions = (CdfParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -50,9 +51,9 @@ class LaplaceCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_distribution_param_tuple_valid(
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        return check_cdf_param_tuple_validity(
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
@@ -76,6 +77,7 @@ class LaplaceCDF(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, e^-700/2, below 2^-1000
         FormulaTestCase.invalid(params={"r": -700.0, "d1": 0.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"r": -1.5, "d1": 1e-20, "d2": 0.5}),  # the lower bound, rounded to the root
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -107,5 +109,4 @@ class LaplaceCDFPresentation(FormulaPresentation, formula=LaplaceCDF):
         r"The tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still rises "
         r"with $|\param{r}|$.",
     )
-    param_conditions = CDF_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

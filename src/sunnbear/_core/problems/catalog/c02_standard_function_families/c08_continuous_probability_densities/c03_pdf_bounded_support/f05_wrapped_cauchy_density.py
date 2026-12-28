@@ -3,18 +3,25 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
-    PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityParamConditions,
+    PeriodicDensityParamConditions,
+    check_density_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
-    is_periodic_root_and_interval_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     offset_from_root,
@@ -23,6 +30,12 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .helpers import periodic_recipes
+
+
+class WrappedCauchyDensityParamConditions(ParamConditionsEnum):
+    """`WrappedCauchyDensityParamConditions` holds the conditions on the parameters of `WrappedCauchyDensity`."""
+
+    GAMMA_IS_POSITIVE = r"$\param{gamma} > 0$"
 
 
 class WrappedCauchyDensity(Formula):
@@ -40,6 +53,7 @@ class WrappedCauchyDensity(Formula):
     name = "Wrapped Cauchy density"
     stable_id = "z8obg11e"
     param_names = ("gamma", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (WrappedCauchyDensityParamConditions, PeriodicDensityParamConditions, DensityParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, gamma: float, r: float, d1: float, d2: float) -> float:
@@ -60,12 +74,17 @@ class WrappedCauchyDensity(Formula):
             remark="The hardest test problems have an interval that extends far beyond the root.",
         )
 
-    def is_param_tuple_valid(self, gamma: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (gamma > 0.0 and is_periodic_root_and_interval_valid(r, d1, d2)):
-            return False
+    def check_param_tuple_validity(self, gamma: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WrappedCauchyDensityParamConditions
+        if not gamma > 0.0:
+            return ParamTupleValidity.invalid(conditions.GAMMA_IS_POSITIVE)
+        elif not 0.0 < r < math.pi:
+            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
+        elif not (d1 + d2) * r < math.tau:
+            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_density_param_tuple_validity(
                 self._compiled_formula(),
                 (gamma, r, d1, d2),
                 interval=self.interval_bounds(gamma, r, d1, d2),
@@ -96,6 +115,10 @@ class WrappedCauchyDensity(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.0, "d1": 2.5, "d2": 0.5}),  # the 2nd root, at -1, inside
         # the interval [0.5, 8], over 1 period, holds 3 roots, so f has opposite signs at its bounds
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.0, "d1": 0.5, "d2": 7.0}),
+        FormulaTestCase.invalid(params={"gamma": 0.5, "r": 4.0, "d1": 0.5, "d2": 0.5}),  # r > pi
+        FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
+        # the density at the root, below 2^-1000
+        FormulaTestCase.invalid(params={"gamma": 700.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -135,5 +158,4 @@ class WrappedCauchyDensityPresentation(FormulaPresentation, formula=WrappedCauch
         r"The wrapped Cauchy density's test problems lie close to those of the von Mises and Cauchy densities; they "
         r"stay in the catalog, because the selection of the benchmark suites handles near-duplicates.",
     )
-    param_conditions = (r"$\param{gamma} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

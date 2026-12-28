@@ -4,15 +4,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_quantile
 
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
+
+
+class ProbitParamConditions(ParamConditionsEnum):
+    """`ProbitParamConditions` holds the conditions on the parameters of `ProbitFunction`."""
+
+    LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND = r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$"
+    UPPER_BOUND_DOES_NOT_ROUND_TO_1 = r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1"
 
 
 class ProbitFunction(Formula):
@@ -41,6 +50,7 @@ class ProbitFunction(Formula):
     name = "Probit function"
     stable_id = "cx4j00m1"
     param_names = ("d1", "d2")
+    param_conditions = (ProbitParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
@@ -94,9 +104,15 @@ class ProbitFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d1 > 0.0 and d2 >= 2.0**-53 and d1 < 1.0 - d2
+    def check_param_tuple_validity(self, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ProbitParamConditions
+        if not (d1 > 0.0 and d1 < 1.0 - d2):
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
+        elif not d2 >= 2.0**-53:
+            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_DOES_NOT_ROUND_TO_1)
+        else:
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -137,9 +153,5 @@ class ProbitFunctionPresentation(FormulaPresentation, formula=ProbitFunction):
         ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE,
         r"The lower bound can lie far closer to 0 than the upper bound to 1, because $1 - 2^{-53}$ is the last float "
         r"before 1.",
-    )
-    param_conditions = (
-        r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$",
-        r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

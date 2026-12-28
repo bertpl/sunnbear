@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -17,6 +19,19 @@ from sunnbear._core.utils.math_functions import (
     logistic_cdf_difference,
     offset_from_root,
 )
+
+
+class LogisticSigmoidParamConditions(ParamConditionsEnum):
+    """`LogisticSigmoidParamConditions` holds the conditions on the parameters of `LogisticSigmoid`."""
+
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{r} \ge -300$, because some solvers square the function's values: at $\param{r} = -300$, $f$ is about "
+        r"$-10^{-130}$ far left of the root, and the square of that value does not underflow"
+    )
+    R_IS_NOT_POSITIVE = (
+        r"$\param{r} \le 0$, because a positive $\param{r}$ would give the same curves, turned by 180 degrees"
+    )
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$, so that the root lies inside the interval"
 
 
 class LogisticSigmoid(Formula):
@@ -45,6 +60,7 @@ class LogisticSigmoid(Formula):
     name = "Logistic sigmoid"
     stable_id = "hub1pxo9"
     param_names = ("r", "d1", "d2")
+    param_conditions = (LogisticSigmoidParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -104,11 +120,19 @@ class LogisticSigmoid(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogisticSigmoidParamConditions
         # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` of f with
         # ``g = r``: on the left tail, f is about ``exp(r)*(exp(x - c - r) - 1)``.
-        return -HIGHEST_N_DECADES_OF_FUNCTION_VALUES <= r <= 0.0 and d1 > 0.0 and d2 > 0.0
+        if not r >= -HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not r <= 0.0:
+            return ParamTupleValidity.invalid(conditions.R_IS_NOT_POSITIVE)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=0.5, c=0.5, expected=0.0),  # the root
@@ -169,11 +193,5 @@ class LogisticSigmoidPresentation(FormulaPresentation, formula=LogisticSigmoid):
         r"Where $|\Delta| > 1$, $f$ is computed as the difference of $\logistic{\param{r} + \Delta}$ and "
         r"$\logistic{\param{r}}$. There, 1 of these 2 values is at least 1.46 times the other, so their difference "
         r"loses almost no precision.",
-    )
-    param_conditions = (
-        r"$\param{r} \ge -300$, because some solvers square the function's values: at $\param{r} = -300$, $f$ is about "
-        r"$-10^{-130}$ far left of the root, and the square of that value does not underflow",
-        r"$\param{r} \le 0$, because a positive $\param{r}$ would give the same curves, turned by 180 degrees",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

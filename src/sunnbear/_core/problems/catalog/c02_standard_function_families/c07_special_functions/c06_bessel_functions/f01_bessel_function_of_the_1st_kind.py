@@ -5,10 +5,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_jv_difference, bessel_jv_of_sum, offset_from_root
@@ -19,6 +21,23 @@ from .bessel_function_zeros_and_extrema import (
     is_bessel_j_index_in_tables,
     is_bessel_j_order_in_tables,
 )
+
+
+class BesselFunctionOfTheFirstKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `BesselFunctionOfTheFirstKind`."""
+
+    NU_AND_M_ARE_IN_TABLES = (
+        r"$\param{nu}$ is a multiple of $\frac{1}{4}$ from 0 to 20, and $\param{m}$ an integer from 1 to 16"
+    )
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
+    AT_LEVEL_0_INTERVAL_LIES_BETWEEN_NEIGHBORING_ZEROS = (
+        r"for $\param{d} = 0$, the interval lies above 0 and between the zeros $j_{\param{nu},\param{m}-1}$ and "
+        r"$j_{\param{nu},\param{m}+1}$"
+    )
+    AT_OTHER_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT = (
+        r"for $\param{d} \ne 0$, the interval holds the root and lies between the extrema of $J_{\param{nu}}$ next to "
+        r"$j_{\param{nu},\param{m}}$, where $J_{\param{nu}}$ is monotonic"
+    )
 
 
 class BesselFunctionOfTheFirstKind(Formula):
@@ -63,6 +82,7 @@ class BesselFunctionOfTheFirstKind(Formula):
     name = "Bessel function of the 1st kind"
     stable_id = "vwjz6p4g"
     param_names = ("nu", "m", "d", "d1", "d2")
+    param_conditions = (BesselFunctionOfTheFirstKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, m: float, d: float, d1: float, d2: float) -> float:
@@ -140,23 +160,34 @@ class BesselFunctionOfTheFirstKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, m: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, nu: float, m: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BesselFunctionOfTheFirstKindParamConditions
         # the checks below read the zero and the extremum after the `m`-th, so the tables must hold the index m + 1 too
         is_m_in_range = is_bessel_j_index_in_tables(m) and is_bessel_j_index_in_tables(m + 1.0)
-        if not (is_bessel_j_order_in_tables(nu) and is_m_in_range and d1 > 0.0 and d2 > 0.0):
-            return False
-        else:
-            lower, upper = self.interval_bounds(nu, m, d, d1, d2)
-            if d == 0.0:
-                if m == 1.0:
-                    previous_zero = 0.0
-                else:
-                    previous_zero = bessel_j_zero(nu, m - 1.0)
-                return previous_zero < lower and upper < bessel_j_zero(nu, m + 1.0)
+        if not (is_bessel_j_order_in_tables(nu) and is_m_in_range):
+            return ParamTupleValidity.invalid(conditions.NU_AND_M_ARE_IN_TABLES)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+
+        lower, upper = self.interval_bounds(nu, m, d, d1, d2)
+        if d == 0.0:
+            if m == 1.0:
+                previous_zero = 0.0
             else:
-                is_root_inside = -d1 < d < d2
-                return is_root_inside and bessel_j_extremum(nu, m) <= lower and upper <= bessel_j_extremum(nu, m + 1.0)
+                previous_zero = bessel_j_zero(nu, m - 1.0)
+            if previous_zero < lower and upper < bessel_j_zero(nu, m + 1.0):
+                return ParamTupleValidity.valid()
+            else:
+                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_INTERVAL_LIES_BETWEEN_NEIGHBORING_ZEROS)
+        else:
+            is_root_inside = -d1 < d < d2
+            if is_root_inside and bessel_j_extremum(nu, m) <= lower and upper <= bessel_j_extremum(nu, m + 1.0):
+                return ParamTupleValidity.valid()
+            else:
+                return ParamTupleValidity.invalid(
+                    conditions.AT_OTHER_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT
+                )
 
     test_cases = (
         FormulaTestCase.value(
@@ -236,13 +267,5 @@ class BesselFunctionOfTheFirstKindPresentation(FormulaPresentation, formula=Bess
         r"$\Delta$ on, so that it keeps full precision there. At $\param{d} = 0$, $J_{\param{nu}}(\tmp{r})$ is 0, and "
         r"the formula computes $J_{\param{nu}}(\tmp{r} + \Delta)$ alone, from $J_{\param{nu}}$ at the zero rounded to "
         r"16 digits, plus the same series.",
-    )
-    param_conditions = (
-        r"$\param{nu}$ is a multiple of $\frac{1}{4}$ from 0 to 20, and $\param{m}$ an integer from 1 to 16",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"for $\param{d} = 0$, the interval lies above 0 and between the zeros $j_{\param{nu},\param{m}-1}$ and "
-        r"$j_{\param{nu},\param{m}+1}$",
-        r"for $\param{d} \ne 0$, the interval holds the root and lies between the extrema of $J_{\param{nu}}$ next to "
-        r"$j_{\param{nu},\param{m}}$, where $J_{\param{nu}}$ is monotonic",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

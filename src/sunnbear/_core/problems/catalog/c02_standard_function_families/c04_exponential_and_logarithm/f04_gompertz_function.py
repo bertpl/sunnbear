@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class GompertzParamConditions(ParamConditionsEnum):
+    """`GompertzParamConditions` holds the conditions on the parameters of `GompertzFunction`."""
+
+    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
 
 
 class GompertzFunction(Formula):
@@ -53,6 +61,7 @@ class GompertzFunction(Formula):
     name = "Gompertz function"
     stable_id = "g15ph8xr"
     param_names = ("x0", "a", "b")
+    param_conditions = (GompertzParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -90,9 +99,13 @@ class GompertzFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return a < 0.0 < b
+    def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GompertzParamConditions
+        if not a < 0.0 < b:
+            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": 0.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
@@ -141,5 +154,4 @@ class GompertzFunctionPresentation(FormulaPresentation, formula=GompertzFunction
         r"$f$ is computed as $$\fn{G}(-\param{x0}) \left(e^{-e^{\param{x0}} (e^{-(\x - \c)} - 1)} - 1\right),$$ which "
         r"keeps full precision next to a root at a level close to 1.",
     )
-    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

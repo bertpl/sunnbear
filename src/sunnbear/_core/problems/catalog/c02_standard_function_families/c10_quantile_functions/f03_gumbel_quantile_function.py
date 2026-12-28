@@ -6,14 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import gumbel_quantile
 
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
+
+
+class GumbelQuantileParamConditions(ParamConditionsEnum):
+    """`GumbelQuantileParamConditions` holds the conditions on the parameters of `GumbelQuantileFunction`."""
+
+    LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND = r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$"
+    UPPER_BOUND_DOES_NOT_ROUND_TO_1 = r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1"
 
 
 class GumbelQuantileFunction(Formula):
@@ -44,6 +53,7 @@ class GumbelQuantileFunction(Formula):
     name = "Gumbel quantile function"
     stable_id = "u709bzk4"
     param_names = ("d1", "d2")
+    param_conditions = (GumbelQuantileParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
@@ -89,9 +99,15 @@ class GumbelQuantileFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d1 > 0.0 and d2 >= 2.0**-53 and d1 < 1.0 - d2
+    def check_param_tuple_validity(self, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GumbelQuantileParamConditions
+        if not (d1 > 0.0 and d1 < 1.0 - d2):
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
+        elif not d2 >= 2.0**-53:
+            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_DOES_NOT_ROUND_TO_1)
+        else:
+            return ParamTupleValidity.valid()
 
     # Q(2^-n) is -log(n*log(2)), so Q(1/2) - Q(2^-n) is log(n)
     test_cases = (
@@ -136,9 +152,5 @@ class GumbelQuantileFunctionPresentation(FormulaPresentation, formula=GumbelQuan
         ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE,
         r"For each $\c$, the root is another point of the curve of $\fn{Q}$: the point at which "
         r"$\fn{Q}(\x) = \tmp{m} - \c$.",
-    )
-    param_conditions = (
-        r"$\param{d1} > 0$ and $\param{d1} + \param{d2} < 1$",
-        r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

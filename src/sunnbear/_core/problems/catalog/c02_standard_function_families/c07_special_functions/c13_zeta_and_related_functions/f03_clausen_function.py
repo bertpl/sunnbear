@@ -6,15 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import clausen_function
 
 # `_HIGHEST_N_PERIODS` keeps x within the verified range of `clausen_function`.
 _HIGHEST_N_PERIODS = 2.0**36
+
+
+class ClausenParamConditions(ParamConditionsEnum):
+    """`ClausenParamConditions` holds the conditions on the parameters of `ClausenFunction`."""
+
+    S_IS_IN_RANGE = r"$1 < \param{s} \le 4$; at $\param{s} = 1$, the function would jump at the multiples of $2 \pi$"
+    N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 0 to $2^{36}$"
+    DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING = (
+        r"$0 < \param{d1} < \pi$ and $0 < \param{d2} < \pi$, so that no further root lies in the interval"
+    )
 
 
 class ClausenFunction(Formula):
@@ -41,6 +53,7 @@ class ClausenFunction(Formula):
     name = "Clausen function"
     stable_id = "d3z42y2r"
     param_names = ("s", "n", "d1", "d2")
+    param_conditions = (ClausenParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float, n: float, d1: float, d2: float) -> float:
@@ -86,10 +99,17 @@ class ClausenFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, s: float, n: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)
-        return 1.0 < s <= 4.0 and is_n_valid and 0.0 < d1 < math.pi and 0.0 < d2 < math.pi
+    def check_param_tuple_validity(self, s: float, n: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ClausenParamConditions
+        if not 1.0 < s <= 4.0:
+            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+        elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not (0.0 < d1 < math.pi and 0.0 < d2 < math.pi):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"s": 1.5, "n": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),
@@ -160,10 +180,5 @@ class ClausenFunctionPresentation(FormulaPresentation, formula=ClausenFunction):
         r"The sum converges slowly, so the function is computed from an integral whose integrand is positive: "
         r"$$\fn{\mathrm{Cl}}(\x) = \frac{\sin(\x)}{4 \Gamma(\param{s})} \int_0^{\infty} \frac{t^{\param{s} - 1}}"
         r"{\sinh\left(\frac{t}{2}\right)^2 + \sin\left(\frac{\x}{2}\right)^2} \, dt.$$",
-    )
-    param_conditions = (
-        r"$1 < \param{s} \le 4$; at $\param{s} = 1$, the function would jump at the multiples of $2 \pi$",
-        r"$\param{n}$ is an integer from 0 to $2^{36}$",
-        r"$0 < \param{d1} < \pi$ and $0 < \param{d2} < \pi$, so that no further root lies in the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

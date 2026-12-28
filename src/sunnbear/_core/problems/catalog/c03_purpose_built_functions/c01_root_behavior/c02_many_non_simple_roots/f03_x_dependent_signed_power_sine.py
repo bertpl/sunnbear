@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import signed_power, tiny_linear_term
@@ -19,6 +21,16 @@ from .helpers import is_valid_root_count
 # At the upper bound, ``abs(f)`` is ``cos(c)^exp(s)``, which falls quickly as ``abs(c)`` grows when ``exp(s)`` is large,
 # so the c-range narrows as ``s`` grows; the limit on ``s`` keeps that range wide enough to sample ``c``.
 _HIGHEST_S = 10.0
+
+
+class XDependentSignedPowerSineParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `XDependentSignedPowerSine`."""
+
+    N_IS_ODD_AND_AT_LEAST_3 = r"$\param{n}$ is an odd integer of at least 3"
+    S_IS_IN_RANGE = (
+        r"$0 < \param{s} \le 10$, so that the range of $\c$ stays wide enough: at the upper bound, $|f|$ is "
+        r"$\cos(\c)^{e^{\param{s}}}$, which falls quickly as $|\c|$ grows when $e^{\param{s}}$ is large"
+    )
 
 
 class XDependentSignedPowerSine(Formula):
@@ -44,6 +56,7 @@ class XDependentSignedPowerSine(Formula):
     name = "X-dependent signed power - sine"
     stable_id = "dt8ji7xb"
     param_names = ("n", "s")
+    param_conditions = (XDependentSignedPowerSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, s: float) -> float:
@@ -97,9 +110,15 @@ class XDependentSignedPowerSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_root_count(n) and 0.0 < s <= _HIGHEST_S
+    def check_param_tuple_validity(self, n: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = XDependentSignedPowerSineParamConditions
+        if not is_valid_root_count(n):
+            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+        elif not 0.0 < s <= _HIGHEST_S:
+            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at x = 0 the power is 1, so f is g: sin(pi/6) = 1/2 at c = -pi/6
@@ -159,10 +178,5 @@ class XDependentSignedPowerSinePresentation(FormulaPresentation, formula=XDepend
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A negative $\param{s}$ would give the mirror image, with $\x$, $f$ and $\c$ negated, so $\param{s}$ is "
         "positive.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an odd integer of at least 3",
-        r"$0 < \param{s} \le 10$, so that the range of $\c$ stays wide enough: at the upper bound, $|f|$ is "
-        r"$\cos(\c)^{e^{\param{s}}}$, which falls quickly as $|\c|$ grows when $e^{\param{s}}$ is large",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the sine along the x-axis, and leaves the power in place.")

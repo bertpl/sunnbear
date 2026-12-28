@@ -6,15 +6,28 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import polylogarithm
 
 # `_HIGHEST_D1` keeps x within the verified range of `polylogarithm`.
 _HIGHEST_D1 = 2.0**100
+
+
+class PolylogarithmParamConditions(ParamConditionsEnum):
+    """`PolylogarithmParamConditions` holds the conditions on the parameters of `Polylogarithm`."""
+
+    S_IS_IN_RANGE = r"$-1 \le \param{s} \le 4$; at an order below $-1$, the function has a 2nd root"
+    D1_IS_IN_RANGE = r"$0 < \param{d1} \le 2^{100}$"
+    FUNCTION_IS_FINITE_AT_UPPER_BOUND = (
+        r"$0 \le \param{d2} < 1$, and $\param{d2} > 0$ for $\param{s} \le 1$, so that the function is finite at the "
+        "upper bound"
+    )
 
 
 class Polylogarithm(Formula):
@@ -47,6 +60,7 @@ class Polylogarithm(Formula):
     name = "Polylogarithm"
     stable_id = "u1c7puye"
     param_names = ("s", "d1", "d2")
+    param_conditions = (PolylogarithmParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float, d1: float, d2: float) -> float:
@@ -96,14 +110,17 @@ class Polylogarithm(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, s: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (-1.0 <= s <= 4.0 and 0.0 < d1 <= _HIGHEST_D1):
-            return False
-        elif s > 1.0:
-            return 0.0 <= d2 < 1.0
+    def check_param_tuple_validity(self, s: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = PolylogarithmParamConditions
+        if not -1.0 <= s <= 4.0:
+            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+        elif not 0.0 < d1 <= _HIGHEST_D1:
+            return ParamTupleValidity.invalid(conditions.D1_IS_IN_RANGE)
+        elif not (0.0 <= d2 < 1.0 and (d2 > 0.0 or s > 1.0)):
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_FINITE_AT_UPPER_BOUND)
         else:
-            return 0.0 < d2 < 1.0
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"s": 1.5, "d1": 8.0, "d2": 0.0}, x=0.0, c=0.0, expected=0.0),
@@ -181,11 +198,5 @@ class PolylogarithmPresentation(FormulaPresentation, formula=Polylogarithm):
         r"is positive: $$\operatorname{Li}_{\param{s}}(\x) = \frac{\x}{(1 - \x) \Gamma(\param{s} + 1)} "
         r"\int_{-\infty}^{\infty} \frac{\ln\left(1 + (1 - \x) e^t\right)^{\param{s}} e^t}{(1 + e^t)^2} \, dt.$$ For "
         r"$\param{s} = -1$, where this form is undefined, the function is $\frac{\x}{(1 - \x)^2}$.",
-    )
-    param_conditions = (
-        r"$-1 \le \param{s} \le 4$; at an order below $-1$, the function has a 2nd root",
-        r"$0 < \param{d1} \le 2^{100}$",
-        r"$0 \le \param{d2} < 1$, and $\param{d2} > 0$ for $\param{s} \le 1$, so that the function is finite at the "
-        "upper bound",
     )
     effect_of_c = ShiftsOrStretchesX()

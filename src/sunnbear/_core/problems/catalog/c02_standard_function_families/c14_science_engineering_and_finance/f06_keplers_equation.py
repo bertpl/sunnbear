@@ -7,13 +7,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import argument_minus_sine, offset_from_root
+
+
+class KeplersEquationParamConditions(ParamConditionsEnum):
+    """`KeplersEquationParamConditions` holds the conditions on the parameters of `KeplersEquation`."""
+
+    Q_IS_IN_RANGE = r"$0 \le \param{q} \le 1$"
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$, so that the root lies inside the interval"
 
 
 class KeplersEquation(Formula):
@@ -50,6 +59,7 @@ class KeplersEquation(Formula):
     name = "Kepler's equation"
     stable_id = "piez64di"
     param_names = ("q", "r", "d1", "d2")
+    param_conditions = (KeplersEquationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, r: float, d1: float, d2: float) -> float:
@@ -124,9 +134,15 @@ class KeplersEquation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 <= q <= 1.0 and d1 > 0.0 and d2 > 0.0
+    def check_param_tuple_validity(self, q: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = KeplersEquationParamConditions
+        if not 0.0 <= q <= 1.0:
+            return ParamTupleValidity.invalid(conditions.Q_IS_IN_RANGE)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q": 0.5, "r": 1.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=0.0),
@@ -186,9 +202,5 @@ class KeplersEquationPresentation(FormulaPresentation, formula=KeplersEquation):
         r"\sin\left(\frac{\Delta}{2}\right)\right) + 4 \sin\left(\frac{\Delta}{2}\right) \sin\left(\frac{\param{r}}{2} "
         r"+ \frac{\Delta}{4}\right)^2\right),$$ whose terms have the same sign next to the root, so that they don't "
         r"cancel, also at the triple root.",
-    )
-    param_conditions = (
-        r"$0 \le \param{q} \le 1$",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

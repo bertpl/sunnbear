@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import dirichlet_eta_difference, offset_from_root
@@ -27,6 +29,28 @@ _HIGHEST_R = 450.0
 # `dirichlet_eta_difference` keeps its accuracy next to a root r above `_LOWEST_R_BETWEEN_EVEN_INTEGERS`, and next to
 # every negative even integer.
 _LOWEST_R_BETWEEN_EVEN_INTEGERS = -4.0
+
+
+class DirichletEtaParamConditions(ParamConditionsEnum):
+    """`DirichletEtaParamConditions` holds the conditions on the parameters of `DirichletEtaFunction`."""
+
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
+    SUM_IS_ACCURATE_NEXT_TO_ROOT = (
+        r"$\param{r} > -4$, or $\param{r}$ is a negative even integer, because next to any other root, the terms of "
+        "the alternating sum would nearly cancel"
+    )
+    R_IS_NOT_TOO_LARGE = (
+        r"$\param{r} \le 450$, because some solvers square the function's values, and $f$ is at most about "
+        r"$2^{-\param{r}}$ right of the root"
+    )
+    LOWER_BOUND_IS_NOT_TOO_LOW = (
+        r"$\param{r} - \param{d1} \ge -120$, so that $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some "
+        "solvers square the function's values"
+    )
+    LOWER_BOUND_IS_NO_ZERO_OF_ETA = (
+        r"$\param{r} - \param{d1}$ is not a negative even integer, so that the lower bound is not a zero of $\eta$"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
 class DirichletEtaFunction(Formula):
@@ -63,6 +87,7 @@ class DirichletEtaFunction(Formula):
     name = "Dirichlet eta function"
     stable_id = "uxfilfzo"
     param_names = ("r", "d1", "d2")
+    param_conditions = (DirichletEtaParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -136,15 +161,25 @@ class DirichletEtaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DirichletEtaParamConditions
+        if not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+        elif not (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0):
+            return ParamTupleValidity.invalid(conditions.SUM_IS_ACCURATE_NEXT_TO_ROOT)
+        elif not r <= _HIGHEST_R:
+            return ParamTupleValidity.invalid(conditions.R_IS_NOT_TOO_LARGE)
+
         lower, _ = self.interval_bounds(r, d1, d2)
-        is_r_valid = r <= _HIGHEST_R and (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0)
-        is_lower_bound_valid = lower >= _LOWEST_LOWER_BOUND and not (lower < 0.0 and lower % 2.0 == 0.0)
-        if d1 > 0.0 and d2 > 0.0 and is_r_valid and is_lower_bound_valid:
-            return self._has_opposite_signs_at_bounds(r, d1, d2)
+        if not lower >= _LOWEST_LOWER_BOUND:
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_IS_NOT_TOO_LOW)
+        elif lower < 0.0 and lower % 2.0 == 0.0:
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_IS_NO_ZERO_OF_ETA)
+        elif not self._has_opposite_signs_at_bounds(r, d1, d2):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=-2.0, c=0.0, expected=0.0),
@@ -215,16 +250,5 @@ class DirichletEtaFunctionPresentation(FormulaPresentation, formula=DirichletEta
         r"alternating sum, each term in a form proportional to $\Delta$, so that the difference does not cancel, also "
         r"where both values lie close to the limit 1. If $\param{r}$ is a negative even integer, the subtraction drops "
         r"out, because $\eta(\param{r}) = 0$.",
-    )
-    param_conditions = (
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$\param{r} > -4$, or $\param{r}$ is a negative even integer, because next to any other root, the terms of "
-        "the alternating sum would nearly cancel",
-        r"$\param{r} \le 450$, because some solvers square the function's values, and $f$ is at most about "
-        r"$2^{-\param{r}}$ right of the root",
-        r"$\param{r} - \param{d1} \ge -120$, so that $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some "
-        "solvers square the function's values",
-        r"$\param{r} - \param{d1}$ is not a negative even integer, so that the lower bound is not a zero of $\eta$",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

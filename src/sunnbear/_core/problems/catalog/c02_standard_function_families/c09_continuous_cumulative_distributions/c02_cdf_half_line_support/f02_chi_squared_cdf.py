@@ -4,23 +4,32 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+    CdfParamConditions,
+    CdfSupportEndParamConditions,
+    check_cdf_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe, ParamRounding
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamRounding,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     chi_squared_cdf,
@@ -30,6 +39,12 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .helpers import HalfLineRecipeSpec, half_line_recipes
+
+
+class ChiSquaredCdfParamConditions(ParamConditionsEnum):
+    """`ChiSquaredCdfParamConditions` holds the conditions on the parameters of `ChiSquaredCDF`."""
+
+    NU_IS_POSITIVE = r"$\param{nu} > 0$"
 
 
 class ChiSquaredCDF(Formula):
@@ -43,6 +58,7 @@ class ChiSquaredCDF(Formula):
     name = "Chi-squared CDF"
     stable_id = "dzji8ql9"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (ChiSquaredCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -87,12 +103,13 @@ class ChiSquaredCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, nu: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ChiSquaredCdfParamConditions
         if not nu > 0.0:
-            return False
+            return ParamTupleValidity.invalid(conditions.NU_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_cdf_param_tuple_validity(
                 self._compiled_formula(),
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
@@ -115,6 +132,9 @@ class ChiSquaredCDF(Formula):
         FormulaTestCase.invalid(
             params={"nu": 2.0, "r": 2000.0, "d1": 0.1, "d2": 0.1}
         ),  # the density at the root below 2^-1000
+        FormulaTestCase.invalid(params={"nu": 4.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound, rounded to the root
+        FormulaTestCase.invalid(params={"nu": 4.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"nu": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -158,5 +178,4 @@ class ChiSquaredCDFPresentation(FormulaPresentation, formula=ChiSquaredCDF):
         r"formula of its own because a reader looks for it by name.",
         r"Named case on the axis of $\param{nu}$: the exponential CDF at $\param{nu} = 2$.",
     )
-    param_conditions = (r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

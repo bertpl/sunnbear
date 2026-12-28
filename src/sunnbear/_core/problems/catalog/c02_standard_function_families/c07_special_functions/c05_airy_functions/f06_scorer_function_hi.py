@@ -5,14 +5,26 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import offset_from_root, scorer_hi_difference
 
 from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES
+
+
+class ScorerFunctionHiParamConditions(ParamConditionsEnum):
+    """`ScorerFunctionHiParamConditions` holds the conditions on the parameters of `ScorerFunctionHi`."""
+
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ "
+        r"at 64, and further right these squares would soon overflow"
+    )
 
 
 class ScorerFunctionHi(Formula):
@@ -42,6 +54,7 @@ class ScorerFunctionHi(Formula):
     name = "Scorer function Hi"
     stable_id = "zn1qj6j7"
     param_names = ("r", "a", "b")
+    param_conditions = (ScorerFunctionHiParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
@@ -110,9 +123,15 @@ class ScorerFunctionHi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return a < r < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
+    def check_param_tuple_validity(self, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ScorerFunctionHiParamConditions
+        if not a < r < b:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -167,11 +186,6 @@ class ScorerFunctionHiPresentation(FormulaPresentation, formula=ScorerFunctionHi
         offset_from_root_note(r"\param{r}"),
         r"The formula computes the difference next to the root as a series in $\Delta$. For a root far to the left, it "
         r"subtracts 2 series in $\frac{1}{\x}$ term by term instead. Both ways keep full precision there.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ "
-        r"at 64, and further right these squares would soon overflow",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

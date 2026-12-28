@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class InverseHyperbolicCosineParamConditions(ParamConditionsEnum):
+    """`InverseHyperbolicCosineParamConditions` holds the conditions on the parameters of `InverseHyperbolicCosine`."""
+
+    B_IS_ABOVE_1 = r"$\param{b} > 1$"
 
 
 class InverseHyperbolicCosine(Formula):
@@ -35,6 +43,7 @@ class InverseHyperbolicCosine(Formula):
     name = "Inverse hyperbolic cosine"
     stable_id = "hzysu2h8"
     param_names = ("b",)
+    param_conditions = (InverseHyperbolicCosineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -57,9 +66,13 @@ class InverseHyperbolicCosine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return b > 1.0
+    def check_param_tuple_validity(self, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = InverseHyperbolicCosineParamConditions
+        if not b > 1.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_ABOVE_1)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 17.0}, x=3.0, c=0.0, expected=0.0),  # the root, at sqrt((b + 1)/2)
@@ -81,5 +94,4 @@ class InverseHyperbolicCosinePresentation(FormulaPresentation, formula=InverseHy
     expression = r"\frac{\operatorname{arcosh}(\x)}{\operatorname{arcosh}(\param{b})} - 0.5 + \c"
     interval = r"[1, \param{b}]"
     summary = "The inverse hyperbolic cosine, with an infinite slope at the lower bound, the edge of its domain."
-    param_conditions = (r"$\param{b} > 1$",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

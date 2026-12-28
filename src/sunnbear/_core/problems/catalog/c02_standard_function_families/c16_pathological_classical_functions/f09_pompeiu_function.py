@@ -2,9 +2,27 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import real_root
+
+
+class PompeiuParamConditions(ParamConditionsEnum):
+    """`PompeiuParamConditions` holds the conditions on the parameters of `PompeiuFunction`."""
+
+    P_IS_ABOVE_1 = r"$\param{p} > 1$"
+    LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS = (
+        r"$\fn{P}(0) < \param{d} < \fn{P}(1)$, about $-1.27$ and $1.31$ at $\param{p} = 2$, so that the "
+        "function changes sign on the interval"
+    )
 
 
 class PompeiuFunction(Formula):
@@ -41,6 +59,7 @@ class PompeiuFunction(Formula):
     name = "Pompeiu function"
     stable_id = "eh9z784h"
     param_names = ("p", "d")
+    param_conditions = (PompeiuParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -94,14 +113,18 @@ class PompeiuFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if p > 1.0:
-            # at d = 0, f is P(x - c) itself
-            pompeiu = self.bind_xc_fun((p, 0.0))
-            return pompeiu(0.0, 0.0) < d < pompeiu(1.0, 0.0)
+    def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = PompeiuParamConditions
+        if not p > 1.0:
+            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+
+        # at d = 0, f is P(x - c) itself
+        pompeiu = self.bind_xc_fun((p, 0.0))
+        if not pompeiu(0.0, 0.0) < d < pompeiu(1.0, 0.0):
+            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at p = 60, every term but the first weighs at most 2^-60, so P(u) is cbrt(u - 1/2) to within 1e-18
@@ -162,13 +185,6 @@ class PompeiuFunctionPresentation(FormulaPresentation, formula=PompeiuFunction):
             r"At the largest $\param{p}$ of the recipes, 4, the weights of the terms after the first add up to "
             r"less than $\frac{1}{10}$ of the first term's, so $\fn{P}(\x)$ is close to the single cube root "
             r"$\sqrt[3]{\x - \frac{1}{2}}$, whose vertical tangent at $\frac{1}{2}$ dominates."
-        ),
-    )
-    param_conditions = (
-        r"$\param{p} > 1$",
-        (
-            r"$\fn{P}(0) < \param{d} < \fn{P}(1)$, about $-1.27$ and $1.31$ at $\param{p} = 2$, so that the "
-            "function changes sign on the interval"
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

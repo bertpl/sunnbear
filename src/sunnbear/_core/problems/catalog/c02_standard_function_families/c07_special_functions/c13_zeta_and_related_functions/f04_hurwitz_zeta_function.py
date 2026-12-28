@@ -11,9 +11,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
@@ -30,6 +32,25 @@ _LOWEST_ABS_VALUE_AT_UPPER_BOUND = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION
 # A valid ``d1`` lies above this value, so that the interval lies above -2. Further left, `hurwitz_zeta_difference`
 # loses accuracy, because the terms of its sum cancel.
 _LOWEST_D1 = -3.0
+
+
+class HurwitzZetaParamConditions(ParamConditionsEnum):
+    """`HurwitzZetaParamConditions` holds the conditions on the parameters of `HurwitzZetaFunction`."""
+
+    Q_IS_POSITIVE = r"$\param{q} > 0$"
+    ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
+        r"$\param{d1} < \param{d} < \param{d2}$, all 3 with the same sign, so that the root lies inside the interval, "
+        "and the pole outside it"
+    )
+    D1_IS_NOT_TOO_LOW = r"$\param{d1} > -3$, because the sum that computes $\zeta$ loses accuracy further left"
+    AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
+        r"for $\param{d} > 0$, $10^{-150} \le |f| \le 10^{150}$ at the upper bound at $\c = 0$, because some solvers "
+        "square the function's values"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f$ has opposite signs at the 2 bounds at $\c = 0$; for $\param{q} < 1$ and $\param{d} > 0$, the interval "
+        "then leaves out the 2nd root, on the other side of the minimum"
+    )
 
 
 class HurwitzZetaFunction(Formula):
@@ -74,6 +95,7 @@ class HurwitzZetaFunction(Formula):
     name = "Hurwitz zeta function"
     stable_id = "jawqbkzn"
     param_names = ("q", "d", "d1", "d2")
+    param_conditions = (HurwitzZetaParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, d: float, d1: float, d2: float) -> float:
@@ -168,27 +190,35 @@ class HurwitzZetaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
+    def check_param_tuple_validity(self, q: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`.
 
         The rounded bounds are compared with the pole, so that a tuple with a bound that rounds to the pole is not
         valid.
         """
+        conditions = HurwitzZetaParamConditions
+        if not q > 0.0:
+            return ParamTupleValidity.invalid(conditions.Q_IS_POSITIVE)
+
         lower, upper = self.interval_bounds(q, d, d1, d2)
-        if not (q > 0.0 and d1 < d < d2):
-            return False
-        elif d > 0.0:
-            if lower <= 1.0:
-                return False
-            abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
-            if _LOWEST_ABS_VALUE_AT_UPPER_BOUND <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
-                return self._has_opposite_signs_at_bounds(q, d, d1, d2)
-            else:
-                return False
-        elif d1 > _LOWEST_D1 and upper < 1.0:
-            return self._has_opposite_signs_at_bounds(q, d, d1, d2)
+        if d > 0.0:
+            is_pole_outside = lower > 1.0
         else:
-            return False
+            is_pole_outside = upper < 1.0
+        if not (d1 < d < d2 and is_pole_outside):
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+        elif not d1 > _LOWEST_D1:
+            return ParamTupleValidity.invalid(conditions.D1_IS_NOT_TOO_LOW)
+
+        if d > 0.0:
+            abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
+            if not _LOWEST_ABS_VALUE_AT_UPPER_BOUND <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
+                return ParamTupleValidity.invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+
+        if not self._has_opposite_signs_at_bounds(q, d, d1, d2):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # zeta(2, 1/2) = pi^2/2 and zeta(4, 1/2) = pi^4/6
@@ -308,15 +338,5 @@ class HurwitzZetaFunctionPresentation(FormulaPresentation, formula=HurwitzZetaFu
         r"The formula computes both values of $\zeta$ with the Euler-Maclaurin sum: the terms up to $k = 9$, and an "
         r"expansion of the rest of the sum. It subtracts the 2 values term by term. Next to the root, it computes each "
         r"difference in a form proportional to $\Delta$, so that $f$ keeps full precision there.",
-    )
-    param_conditions = (
-        r"$\param{q} > 0$",
-        r"$\param{d1} < \param{d} < \param{d2}$, all 3 with the same sign, so that the root lies inside the interval, "
-        "and the pole outside it",
-        r"$\param{d1} > -3$, because the sum that computes $\zeta$ loses accuracy further left",
-        r"for $\param{d} > 0$, $10^{-150} \le |f| \le 10^{150}$ at the upper bound at $\c = 0$, because some solvers "
-        "square the function's values",
-        r"$f$ has opposite signs at the 2 bounds at $\c = 0$; for $\param{q} < 1$ and $\param{d} > 0$, the interval "
-        "then leaves out the 2nd root, on the other side of the minimum",
     )
     effect_of_c = ShiftsOrStretchesX()

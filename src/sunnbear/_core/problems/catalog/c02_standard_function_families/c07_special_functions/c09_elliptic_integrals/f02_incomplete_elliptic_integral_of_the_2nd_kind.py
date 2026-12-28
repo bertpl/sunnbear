@@ -7,15 +7,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     incomplete_elliptic_integral_second_kind_difference,
     offset_from_root,
 )
+
+
+class IncompleteEllipticIntegralOfTheSecondKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `IncompleteEllipticIntegralOfTheSecondKind`."""
+
+    M1_IS_BETWEEN_0_AND_1 = r"$0 < \param{m1} < 1$"
+    N_IS_0_OR_1 = r"$\param{n}$ is 0 or 1"
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
 
 class IncompleteEllipticIntegralOfTheSecondKind(Formula):
@@ -52,6 +62,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
     name = "Incomplete elliptic integral of the 2nd kind"
     stable_id = "vwz9ps9w"
     param_names = ("m1", "n", "d", "d1", "d2")
+    param_conditions = (IncompleteEllipticIntegralOfTheSecondKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
@@ -135,9 +146,17 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, m1: float, n: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < m1 < 1.0 and n in (0.0, 1.0) and d1 > 0.0 and d2 > 0.0
+    def check_param_tuple_validity(self, m1: float, n: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = IncompleteEllipticIntegralOfTheSecondKindParamConditions
+        if not 0.0 < m1 < 1.0:
+            return ParamTupleValidity.invalid(conditions.M1_IS_BETWEEN_0_AND_1)
+        elif n not in (0.0, 1.0):
+            return ParamTupleValidity.invalid(conditions.N_IS_0_OR_1)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -225,10 +244,5 @@ class IncompleteEllipticIntegralOfTheSecondKindPresentation(
         offset_from_root_note(r"\tmp{r}"),
         r"Next to the root, the formula sums the Taylor series of $\fn{E}$ about $\tmp{r}$ without its constant term "
         r"$\fn{E}(\tmp{r})$, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        r"$0 < \param{m1} < 1$",
-        r"$\param{n}$ is 0 or 1",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

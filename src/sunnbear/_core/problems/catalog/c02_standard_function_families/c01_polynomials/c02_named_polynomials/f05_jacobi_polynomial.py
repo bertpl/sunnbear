@@ -4,8 +4,10 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
@@ -24,6 +26,14 @@ ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT = -1.0
 # between the 2 lowest zeros.
 ALPHA_BETA_INCLUSIVE_UPPER_LIMIT = 3.0
 ALPHA_BETA_STEP = 0.1
+
+
+class JacobiPolynomialParamConditions(ParamConditionsEnum):
+    """`JacobiPolynomialParamConditions` holds the conditions on the parameters of `JacobiPolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
+    ALPHA_IS_IN_RANGE = r"$-1 < \param{alpha} \le 3$"
+    BETA_IS_IN_RANGE = r"$-1 < \param{beta} \le 3$"
 
 
 class JacobiPolynomial(Formula):
@@ -63,6 +73,7 @@ class JacobiPolynomial(Formula):
     name = "Jacobi polynomial"
     stable_id = "v8xo1auf"
     param_names = ("n", "alpha", "beta")
+    param_conditions = (JacobiPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float, beta: float) -> float:
@@ -116,15 +127,17 @@ class JacobiPolynomial(Formula):
             ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=500, summary=summary),
         )
 
-    def is_param_tuple_valid(self, n: float, alpha: float, beta: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, alpha: float, beta: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = JacobiPolynomialParamConditions
         if not is_valid_degree(n):
-            return False
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        elif not ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_BETA_INCLUSIVE_UPPER_LIMIT:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+        elif not ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT < beta <= ALPHA_BETA_INCLUSIVE_UPPER_LIMIT:
+            return ParamTupleValidity.invalid(conditions.BETA_IS_IN_RANGE)
         else:
-            return (
-                ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_BETA_INCLUSIVE_UPPER_LIMIT
-                and ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT < beta <= ALPHA_BETA_INCLUSIVE_UPPER_LIMIT
-            )
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # Legendre's P_2(0.5)
@@ -170,9 +183,4 @@ class JacobiPolynomialPresentation(FormulaPresentation, formula=JacobiPolynomial
         r"lower bound on $\param{beta}$."
     )
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 2",
-        r"$-1 < \param{alpha} \le 3$",
-        r"$-1 < \param{beta} \le 3$",
-    )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

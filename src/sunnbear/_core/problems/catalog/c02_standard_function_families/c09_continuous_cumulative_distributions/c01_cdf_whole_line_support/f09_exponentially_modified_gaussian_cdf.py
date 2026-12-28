@@ -4,16 +4,24 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    CdfParamConditions,
+    check_cdf_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     exponentially_modified_gaussian_cdf_difference,
@@ -22,6 +30,12 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .helpers import WholeLineRecipeRemarks, WholeLineRecipeTupleCounts, WholeLineSideSpec, whole_line_recipes
+
+
+class ExponentiallyModifiedGaussianCdfParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ExponentiallyModifiedGaussianCDF`."""
+
+    LAMBDA_IS_POSITIVE = r"$\param{lambda_} > 0$"
 
 
 class ExponentiallyModifiedGaussianCDF(Formula):
@@ -36,6 +50,7 @@ class ExponentiallyModifiedGaussianCDF(Formula):
     name = "Exponentially modified Gaussian CDF"
     stable_id = "k1z4w9c5"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (ExponentiallyModifiedGaussianCdfParamConditions, CdfParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -62,12 +77,13 @@ class ExponentiallyModifiedGaussianCDF(Formula):
             origin_name="the origin",
         )
 
-    def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, lambda_: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ExponentiallyModifiedGaussianCdfParamConditions
         if not lambda_ > 0.0:
-            return False
+            return ParamTupleValidity.invalid(conditions.LAMBDA_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_cdf_param_tuple_validity(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
@@ -90,6 +106,8 @@ class ExponentiallyModifiedGaussianCDF(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, about e^-800, below 2^-1000
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -40.0, "d1": 0.5, "d2": 0.5}),
+        # the lower bound, rounded to the root
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -136,5 +154,4 @@ class ExponentiallyModifiedGaussianCDFPresentation(FormulaPresentation, formula=
         r"The right tail recipe's $|\param{r}|$ ends at $10^{2}$: up to there, the test problems' difficulty still "
         r"rises with $|\param{r}|$.",
     )
-    param_conditions = (r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

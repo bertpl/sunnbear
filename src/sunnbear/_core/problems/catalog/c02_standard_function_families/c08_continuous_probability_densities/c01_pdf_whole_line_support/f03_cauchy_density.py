@@ -1,16 +1,16 @@
 """This formula is the Cauchy density minus its value at the root, ``p(x - c) - p(r)``, with ``p(u) = 1/(1 + u^2)``."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityParamConditions,
+    check_density_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_density_difference, cauchy_log_density, offset_from_root
 
@@ -35,6 +35,7 @@ class CauchyDensity(Formula):
     name = "Cauchy density"
     stable_id = "n1v88l1p"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
+    param_conditions = (DensityParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -57,9 +58,9 @@ class CauchyDensity(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_distribution_param_tuple_valid(
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        return check_density_param_tuple_validity(
             self._compiled_formula(),
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
@@ -73,6 +74,7 @@ class CauchyDensity(Formula):
         FormulaTestCase.value(params={"r": -1.0, "d1": 3.0, "d2": 1.5}, x=-2.5, c=0.5, expected=0.1 - 0.5, rtol=1e-14),
         FormulaTestCase.invalid(params={"r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
+        FormulaTestCase.invalid(params={"r": 1e200, "d1": 1.0, "d2": 0.5}),  # the density at the root, below 2^-1000
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -101,5 +103,4 @@ class CauchyDensityPresentation(FormulaPresentation, formula=CauchyDensity):
         r"The Cauchy density is Student's t density at $\nu = 1$; it has a formula of its own because a reader looks "
         r"for it by name.",
     )
-    param_conditions = DENSITY_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -7,13 +7,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
+
+
+class LevyParamConditions(ParamConditionsEnum):
+    """`LevyParamConditions` holds the conditions on the parameters of `LevyFunction`."""
+
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    B_IS_ABOVE_1 = r"$\param{b} > 1$"
+    F_IS_POSITIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval"
 
 
 class LevyFunction(Formula):
@@ -44,6 +54,7 @@ class LevyFunction(Formula):
     name = "Levy function"
     stable_id = "qx6am4v9"
     param_names = ("d", "b")
+    param_conditions = (LevyParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -93,12 +104,17 @@ class LevyFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if d > 0.0 and b > 1.0:
-            return self._has_opposite_signs_at_bounds(d, b)
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LevyParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        elif not b > 1.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_ABOVE_1)
+        elif not self._has_opposite_signs_at_bounds(d, b):
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "b": 9.0}, x=1.0, c=0.0, expected=-0.5),  # the minimum
@@ -146,10 +162,5 @@ class LevyFunctionPresentation(FormulaPresentation, formula=LevyFunction):
         r"sign change.",
         r"At $\c = 0$, the minimum lies at $\x = 1$. The function is the same on both sides of its minimum, so the "
         r"interval covers only 1 side.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$",
-        r"$\param{b} > 1$",
-        r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

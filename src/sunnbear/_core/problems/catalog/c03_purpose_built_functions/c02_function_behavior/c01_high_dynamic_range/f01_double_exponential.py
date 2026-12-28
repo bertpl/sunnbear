@@ -7,10 +7,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamCoupledGrid,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
@@ -18,6 +20,13 @@ from sunnbear._core.utils.math_functions import offset_from_root
 # ``exp(r)`` underflows to 0 below about r = -745, where the computed f would be 0 on both sides of the root;
 # `_LOWEST_ROOT` keeps the root above -745.
 _LOWEST_ROOT = -700.0
+
+
+class DoubleExponentialParamConditions(ParamConditionsEnum):
+    """`DoubleExponentialParamConditions` holds the conditions on the parameters of `DoubleExponential`."""
+
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
+    F_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = r"$\param{r} \ge -700$, so that $f$ stays nonzero on both sides of the root"
 
 
 class DoubleExponential(Formula):
@@ -40,6 +49,7 @@ class DoubleExponential(Formula):
     name = "Double exponential"
     stable_id = "g7x7i4tc"
     param_names = ("r", "d1", "d2")
+    param_conditions = (DoubleExponentialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -145,9 +155,15 @@ class DoubleExponential(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d1 > 0.0 and d2 > 0.0 and r >= _LOWEST_ROOT
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DoubleExponentialParamConditions
+        if not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+        elif not r >= _LOWEST_ROOT:
+            return ParamTupleValidity.invalid(conditions.F_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -203,9 +219,5 @@ class DoubleExponentialPresentation(FormulaPresentation, formula=DoubleExponenti
         r"- 1)\right) - 1\right),$$ with each $\exp(\cdot) - 1$ computed by a single function, not by a subtraction, "
         r"so that $f$ keeps full precision next to its root, also in the flat left tail, where both values of $\fn{E}$ "
         r"round to 1.",
-    )
-    param_conditions = (
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"$\param{r} \ge -700$, so that $f$ stays nonzero on both sides of the root",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d1, d2: d1 + d2)

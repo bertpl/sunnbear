@@ -5,16 +5,32 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import dawson_function, dawson_function_difference, offset_from_root
 
 # The maximum of D lies where its derivative 1 - 2*x*D(x) is 0; mpmath's `findroot` gave this x at 40 digits.
 _X_OF_MAXIMUM = 0.9241388730045917
+
+
+class DawsonParamConditions(ParamConditionsEnum):
+    """`DawsonParamConditions` holds the conditions on the parameters of `DawsonFunction`."""
+
+    R_AND_DISTANCES_ARE_IN_RANGE = r"$\param{r} \ge 0$, $\param{d1} > 0$ and $\param{d2} > 0$"
+    ROOT_UP_TO_MAXIMUM_IS_ONLY_ROOT = (
+        r"for $\param{r}$ up to the maximum of $\fn{D}$, $\fn{D}$ is above $\fn{D}(\param{r})$ at the upper bound, so "
+        "that the interval holds 1 root"
+    )
+    ROOT_BEYOND_MAXIMUM_IS_ONLY_ROOT = (
+        r"for $\param{r}$ beyond the maximum of $\fn{D}$, $\fn{D}$ is above $\fn{D}(\param{r})$ at the lower bound, so "
+        "that the interval holds 1 root"
+    )
 
 
 class DawsonFunction(Formula):
@@ -48,6 +64,7 @@ class DawsonFunction(Formula):
     name = "Dawson function"
     stable_id = "dxtce9el"
     param_names = ("r", "d1", "d2")
+    param_conditions = (DawsonParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -106,16 +123,19 @@ class DawsonFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DawsonParamConditions
         if not (r >= 0.0 and d1 > 0.0 and d2 > 0.0):
-            return False
+            return ParamTupleValidity.invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
+
+        lower, upper = self.interval_bounds(r, d1, d2)
+        if r <= _X_OF_MAXIMUM and dawson_function(upper) <= dawson_function(r):
+            return ParamTupleValidity.invalid(conditions.ROOT_UP_TO_MAXIMUM_IS_ONLY_ROOT)
+        elif r > _X_OF_MAXIMUM and dawson_function(lower) <= dawson_function(r):
+            return ParamTupleValidity.invalid(conditions.ROOT_BEYOND_MAXIMUM_IS_ONLY_ROOT)
         else:
-            lower, upper = self.interval_bounds(r, d1, d2)
-            if r <= _X_OF_MAXIMUM:
-                return dawson_function(upper) > dawson_function(r)
-            else:
-                return dawson_function(lower) > dawson_function(r)
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -158,12 +178,5 @@ class DawsonFunctionPresentation(FormulaPresentation, formula=DawsonFunction):
         offset_from_root_note(r"\param{r}"),
         r"Next to the root, the formula sums the Taylor series of $\fn{D}$ about $\param{r}$ without its constant term "
         r"$\fn{D}(\param{r})$, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        r"$\param{r} \ge 0$, $\param{d1} > 0$ and $\param{d2} > 0$",
-        r"for $\param{r}$ up to the maximum of $\fn{D}$, $\fn{D}$ is above $\fn{D}(\param{r})$ at the upper bound, so "
-        "that the interval holds 1 root",
-        r"for $\param{r}$ beyond the maximum of $\fn{D}$, $\fn{D}$ is above $\fn{D}(\param{r})$ at the lower bound, so "
-        "that the interval holds 1 root",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

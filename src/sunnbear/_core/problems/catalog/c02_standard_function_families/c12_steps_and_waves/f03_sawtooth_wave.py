@@ -6,12 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class SawtoothWaveParamConditions(ParamConditionsEnum):
+    """`SawtoothWaveParamConditions` holds the conditions on the parameters of `SawtoothWave`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
 
 
 class SawtoothWave(Formula):
@@ -38,6 +46,7 @@ class SawtoothWave(Formula):
     name = "Sawtooth wave"
     stable_id = "cck2lccq"
     param_names = ("n",)
+    param_conditions = (SawtoothWaveParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -65,9 +74,13 @@ class SawtoothWave(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SawtoothWaveParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0
@@ -97,5 +110,4 @@ class SawtoothWavePresentation(FormulaPresentation, formula=SawtoothWave):
         "The sawtooth wave, with many roots on ramps of slope 1 and, between them, as many jumps at which the sign "
         "changes without a root."
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 1",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

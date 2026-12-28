@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
@@ -16,6 +18,15 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # A step is the set of x-values with the same ``floor(n*x)``, so ``n*x`` grows by 1 across a step. Up to this ``n``,
 # float64 rounds ``n*x`` by less than 1/10, which is small compared with that 1.
 _HIGHEST_N_STEPS_PER_UNIT = 1e15
+
+
+class LogUniformNoiseStepsParamConditions(ParamConditionsEnum):
+    """`LogUniformNoiseStepsParamConditions` holds the conditions on the parameters of `LogUniformNoiseSteps`."""
+
+    N_IS_IN_RANGE = r"$1 \le \param{n} \le 10^{15}$"
+    DECADES_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+        r"$0 < \param{decades} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
 
 
 class LogUniformNoiseSteps(Formula):
@@ -43,6 +54,7 @@ class LogUniformNoiseSteps(Formula):
     name = "Log-uniform noise steps"
     stable_id = "fio0x2oh"
     param_names = ("n", "decades")
+    param_conditions = (LogUniformNoiseStepsParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, decades: float) -> float:
@@ -86,12 +98,19 @@ class LogUniformNoiseSteps(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, decades: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, decades: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogUniformNoiseStepsParamConditions
+        if not 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT:
+            return ParamTupleValidity.invalid(conditions.N_IS_IN_RANGE)
+
         # The limit of ``decades`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``10^g``:
         # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so the largest and the smallest g differ by
         # at most ``decades``.
-        return 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT and 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+        if not 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.DECADES_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -133,9 +152,5 @@ class LogUniformNoiseStepsPresentation(FormulaPresentation, formula=LogUniformNo
     summary = (
         "Steps of pseudo-random size that change sign once, without a root: the size of each step is log-uniform, and "
         "does not depend on how far the step is from the change of sign."
-    )
-    param_conditions = (
-        r"$1 \le \param{n} \le 10^{15}$",
-        r"$0 < \param{decades} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the change of sign along the x-axis, and leaves the steps in place.")

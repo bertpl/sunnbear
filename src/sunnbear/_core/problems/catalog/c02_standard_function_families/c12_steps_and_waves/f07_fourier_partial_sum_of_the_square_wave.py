@@ -6,13 +6,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class SquareWaveFourierPartialSumParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `SquareWaveFourierPartialSum`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    D_IS_NOT_NEGATIVE_AND_BELOW_VALUE_AT_UPPER_BOUND = (
+        r"$0 \le \param{d} < \frac{4}{\pi} \sum_{k=0}^{\param{n} - 1} \frac{(-1)^k}{2 k + 1}$, the sum at "
+        r"$\x - \c = \frac{1}{2}$, so that the root lies inside the interval"
+    )
 
 
 class SquareWaveFourierPartialSum(Formula):
@@ -40,6 +52,7 @@ class SquareWaveFourierPartialSum(Formula):
     name = "Fourier partial sum of the square wave"
     stable_id = "vtqsx9kq"
     param_names = ("n", "d")
+    param_conditions = (SquareWaveFourierPartialSumParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -68,7 +81,7 @@ class SquareWaveFourierPartialSum(Formula):
           - ``d`` starts at 0.01 because ``d = 0`` is the sweep of ``n``, and ends at 1.2, below ``S_1(1/2) = 4/pi``,
             the largest value that any ``S_n`` takes at the upper bound 1/2.
           - ``S_n(1/2)`` lies close to 1 for every ``n`` but the smallest, and a pair whose ``d`` exceeds ``S_n(1/2)``
-            has no root, so `is_param_tuple_valid` drops about 17 % of the subset's pairs.
+            has no root, so `check_param_tuple_validity` drops about 17 % of the subset's pairs.
         """
         return (
             ParamProductGrid(
@@ -94,13 +107,17 @@ class SquareWaveFourierPartialSum(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n) and d >= 0.0:
-            value_at_upper_bound = (4.0 / math.pi) * sum((-1.0) ** k / (2 * k + 1) for k in range(int(n)))
-            return d < value_at_upper_bound
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SquareWaveFourierPartialSumParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+
+        value_at_upper_bound = (4.0 / math.pi) * sum((-1.0) ** k / (2 * k + 1) for k in range(int(n)))
+        if not 0.0 <= d < value_at_upper_bound:
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_BELOW_VALUE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 4.0, "d": 0.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0
@@ -136,12 +153,5 @@ class SquareWaveFourierPartialSumPresentation(FormulaPresentation, formula=Squar
     summary = (
         "A Fourier partial sum of the square wave, a smooth step that overshoots its upper plateau and ripples "
         "beside it, with 1 root in the steep part or, for a level close to 1, several next to the overshoot."
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        (
-            r"$0 \le \param{d} < \frac{4}{\pi} \sum_{k=0}^{\param{n} - 1} \frac{(-1)^k}{2 k + 1}$, the sum at "
-            r"$\x - \c = \frac{1}{2}$, so that the root lies inside the interval"
-        ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -9,6 +9,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamSubsetGrid,
     ParamTable,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 
@@ -16,12 +17,12 @@ from .helpers import (
     FAST_SHRINKING_WOBBLES_SENTENCE,
     RECURSIVE_WOBBLE_EXPRESSION,
     RECURSIVE_WOBBLE_NOTES,
-    RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
     RECURSIVE_WOBBLE_STEP_DEFINITIONS,
     SLOWLY_SHRINKING_WOBBLES_SENTENCE,
+    RecursiveWobbleParamConditions,
     apply_wobble_steps,
-    is_recursive_wobble_param_tuple_valid,
+    check_recursive_wobble_param_tuple_validity,
 )
 
 
@@ -51,6 +52,7 @@ class RecursiveWobble1(Formula):
     name = "Recursive wobble 1"
     stable_id = "vmmc3xes"
     param_names = ("n", "q")
+    param_conditions = (RecursiveWobbleParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, q: float) -> float:
@@ -100,9 +102,9 @@ class RecursiveWobble1(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, q: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_recursive_wobble_param_tuple_valid(n, q)
+    def check_param_tuple_validity(self, n: float, q: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        return check_recursive_wobble_param_tuple_validity(n, q)
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "q": 2.0}, x=2.0, c=0.0, expected=1.2),  # w(2) = 6/5
@@ -134,5 +136,4 @@ class RecursiveWobble1Presentation(FormulaPresentation, formula=RecursiveWobble1
         "too close together for a solver to resolve."
     )
     notes = RECURSIVE_WOBBLE_NOTES
-    param_conditions = RECURSIVE_WOBBLE_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

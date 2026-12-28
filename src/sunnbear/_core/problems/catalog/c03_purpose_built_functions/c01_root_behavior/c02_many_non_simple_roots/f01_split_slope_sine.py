@@ -6,15 +6,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import split_slope
 
 from .helpers import is_valid_root_count
+
+
+class SplitSlopeSineParamConditions(ParamConditionsEnum):
+    """`SplitSlopeSineParamConditions` holds the conditions on the parameters of `SplitSlopeSine`."""
+
+    N_IS_ODD_AND_AT_LEAST_3 = r"$\param{n}$ is an odd integer of at least 3"
+    W_IS_POSITIVE = r"$\param{w} > 0$"
 
 
 class SplitSlopeSine(Formula):
@@ -35,6 +44,7 @@ class SplitSlopeSine(Formula):
     name = "Split slope - sine"
     stable_id = "c41xu6qj"
     param_names = ("n", "w")
+    param_conditions = (SplitSlopeSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, w: float) -> float:
@@ -65,9 +75,15 @@ class SplitSlopeSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, w: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_root_count(n) and w > 0.0
+    def check_param_tuple_validity(self, n: float, w: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SplitSlopeSineParamConditions
+        if not is_valid_root_count(n):
+            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+        elif not w > 0.0:
+            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 3.0, "w": 1.0}, x=1.0 / 3.0, c=0.0, expected=2.0),  # a positive maximum
@@ -109,5 +125,4 @@ class SplitSlopeSinePresentation(FormulaPresentation, formula=SplitSlopeSine):
         r"Scaling up the negative half-waves gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{w}$ is positive.",
     )
-    param_conditions = (r"$\param{n}$ is an odd integer of at least 3", r"$\param{w} > 0$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 2.0 / (math.pi * n))

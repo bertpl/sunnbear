@@ -7,13 +7,28 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root, sinc, sinc_difference
+
+
+class NormalizedSincParamConditions(ParamConditionsEnum):
+    """`NormalizedSincParamConditions` holds the conditions on the parameters of `NormalizedSincFunction`."""
+
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    D_IS_IN_RANGE = (
+        r"$-\frac{1}{2} < \param{d} < \frac{1}{2}$, narrowed to $0 < \param{d} < \frac{1}{2}$ for $\param{n} = 0$"
+    )
+    INTERVAL_HOLDS_1_ROOT = (
+        r"$|\fn{s}(\param{n} + \param{d})| < |\fn{s}(\param{n} + \frac{1}{2})|$ for $\param{n} \ge 1$ and "
+        r"$\param{d} > 0$, so that the interval holds 1 root"
+    )
 
 
 class NormalizedSincFunction(Formula):
@@ -51,6 +66,7 @@ class NormalizedSincFunction(Formula):
     name = "Normalized sinc function"
     stable_id = "s5psz9pt"
     param_names = ("n", "d")
+    param_conditions = (NormalizedSincParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -106,18 +122,22 @@ class NormalizedSincFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = NormalizedSincParamConditions
         if not (n >= 0.0 and n == round(n)):
-            return False
-        elif n == 0.0:
-            return 0.0 < d < 0.5
-        elif not -0.5 < d < 0.5:
-            return False
-        elif d <= 0.0:
-            return True
+            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+
+        if n == 0.0:
+            lowest_d = 0.0
         else:
-            return abs(sinc(n + d)) < abs(sinc(n + 0.5))
+            lowest_d = -0.5
+        if not lowest_d < d < 0.5:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        elif n > 0.0 and d > 0.0 and abs(sinc(n + d)) >= abs(sinc(n + 0.5)):
+            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_1_ROOT)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": 0.0}, x=2.0, c=0.0, expected=0.0),  # the zero at n
@@ -171,11 +191,5 @@ class NormalizedSincFunctionPresentation(FormulaPresentation, formula=Normalized
         offset_from_root_note(r"\tmp{r}"),
         r"The formula adds $\tmp{r}$ and $\Delta$, and subtracts the 2 values of $\fn{s}$, with about 106 bits, so "
         r"that it keeps full precision next to a root close to the flat maximum at 0.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 0",
-        r"$-\frac{1}{2} < \param{d} < \frac{1}{2}$, narrowed to $0 < \param{d} < \frac{1}{2}$ for $\param{n} = 0$",
-        r"$|\fn{s}(\param{n} + \param{d})| < |\fn{s}(\param{n} + \frac{1}{2})|$ for $\param{n} \ge 1$ and "
-        r"$\param{d} > 0$, so that the interval holds 1 root",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -49,8 +49,8 @@ class FormulaPresentation:
     Each class attribute that holds a text holds 1 of the 2 kinds of text that the package's docstring defines:
 
     - **LaTeX math, with no ``$``:** each side of `definitions`, `expression` and `interval`;
-    - **texts for a reader, with their math as ``$…$`` inline and ``$$…$$`` for display:** `summary`, `notes` and
-      `param_conditions`.
+    - **texts for a reader, with their math as ``$…$`` inline and ``$$…$$`` for display:** `summary` and `notes`,
+      and the notes of the formula's parameter conditions (`Formula.param_conditions`).
 
     Class attributes:
         formula_cls: The class of the presented formula, taken from the class keyword ``formula``.
@@ -97,10 +97,6 @@ class FormulaPresentation:
         notes: Paragraphs for a reader, such as a note that gives an equivalent form of the expression as display math:
             the form that the formula's code computes, or the original expression of a published function. The note of a
             shared function is not repeated here, because `rendered_notes` adds it. Empty by default.
-        param_conditions: The conditions on the formula's parameters that `Formula.is_param_tuple_valid` checks, 1
-            text per independent condition, such as "$\param{p}$ is an even integer of at least 2". A condition that
-            joins several parameters is 1 text, and a text writes each constant of the formula's code as its numeric
-            value, not as the constant's name in the code. Empty by default.
         location_in_publication: Where the formula appears in its publication, such as "Table I, problem 12", or None
             (default) for a formula that no publication gives. `FormulaRegistry.publication_of` returns the
             publication itself.
@@ -114,7 +110,6 @@ class FormulaPresentation:
     effect_of_c: ClassVar[EffectOfC]
     definitions: ClassVar[tuple[tuple[str, str], ...]] = ()
     notes: ClassVar[tuple[str, ...]] = ()
-    param_conditions: ClassVar[tuple[str, ...]] = ()
     location_in_publication: ClassVar[str | None] = None
 
     _REQUIRED_DECLARATIONS: ClassVar[tuple[str, ...]] = ("expression", "interval", "summary", "effect_of_c")
@@ -270,9 +265,9 @@ class FormulaPresentation:
         return (*own_notes, *shared_function_notes)
 
     @property
-    def rendered_param_conditions(self) -> tuple[str, ...]:
-        """Return the parameter conditions, with each placeholder in them replaced by its parameter's symbol."""
-        return tuple(self.render_text_with_symbols(condition) for condition in self.param_conditions)
+    def rendered_param_condition_notes(self) -> tuple[str, ...]:
+        """Return the notes of the formula's parameter conditions, with each placeholder replaced by its symbol."""
+        return tuple(self.render_text_with_symbols(note) for note in self._param_condition_notes())
 
     @property
     def used_shared_function_presentations(self) -> tuple[SharedFunctionPresentation, ...]:
@@ -291,14 +286,15 @@ class FormulaPresentation:
     def texts_for_a_reader(cls) -> tuple[str, ...]:
         """Return the presentation's unrendered texts for a reader.
 
-        The texts are its parameters' meanings, its summary, its notes and its parameter conditions.
+        The texts are its parameters' meanings, its summary, its notes and the notes of the formula's parameter
+        conditions.
         """
         meanings = [
             param_presentation.meaning
             for param_presentation in cls.param_presentations
             if param_presentation.meaning is not None
         ]
-        return (*meanings, cls.summary, *cls.notes, *cls.param_conditions)
+        return (*meanings, cls.summary, *cls.notes, *cls._param_condition_notes())
 
     # --------------------------------------------------------------------------
     #  Effect of c
@@ -325,6 +321,14 @@ class FormulaPresentation:
             expression=render(self.expression),
             interval=render(self.interval),
         )
+
+    @classmethod
+    def _param_condition_notes(cls) -> tuple[str, ...]:
+        """Return the unrendered note of each parameter condition of the formula.
+
+        The order is that of the enums in `Formula.param_conditions`, and of the members in each enum.
+        """
+        return tuple(condition.note for conditions in cls.formula_cls.param_conditions for condition in conditions)
 
     @classmethod
     def _math_texts(cls) -> tuple[str, ...]:

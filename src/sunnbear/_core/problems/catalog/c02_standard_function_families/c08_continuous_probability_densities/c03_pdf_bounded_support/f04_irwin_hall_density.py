@@ -3,23 +3,31 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
+    DensityParamConditions,
+    DensitySupportEndParamConditions,
+    check_density_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     irwin_hall_density,
@@ -28,6 +36,13 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .helpers import EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK, two_ended_recipe
+
+
+class IrwinHallDensityParamConditions(ParamConditionsEnum):
+    """`IrwinHallDensityParamConditions` holds the conditions on the parameters of `IrwinHallDensity`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n} \ge 2$ is an integer"
+    R_IS_BETWEEN_0_AND_N = r"$0 < \param{r} < \param{n}$"
 
 
 class IrwinHallDensity(Formula):
@@ -46,6 +61,7 @@ class IrwinHallDensity(Formula):
     name = "Irwin-Hall density"
     stable_id = "e2km949j"
     param_names = ("n", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (IrwinHallDensityParamConditions, DensityParamConditions, DensitySupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d1: float, d2: float) -> float:
@@ -94,12 +110,15 @@ class IrwinHallDensity(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (n >= 2.0 and n == math.floor(n) and 0.0 < r < n):
-            return False
+    def check_param_tuple_validity(self, n: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = IrwinHallDensityParamConditions
+        if not (n >= 2.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        elif not 0.0 < r < n:
+            return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_N)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_density_param_tuple_validity(
                 self._compiled_formula(),
                 (n, r, d1, d2),
                 interval=self.interval_bounds(n, r, d1, d2),
@@ -126,6 +145,9 @@ class IrwinHallDensity(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 0.5, "d2": 0.9}),  # the 2nd root, at 2, inside
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-9, "d1": 0.5, "d2": 0.5}),  # the level, below 2^-1000
         FormulaTestCase.invalid(params={"n": 32.0, "r": 1e-12, "d1": 0.5, "d2": 0.5}),  # M_n(r) underflows to 0
+        FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 0.0, "d2": 0.4}),  # d1 <= 0
+        # the lower bound, outside the support
+        FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 2.0, "d2": 0.4}),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )
 
@@ -184,11 +206,5 @@ class IrwinHallDensityPresentation(FormulaPresentation, formula=IrwinHallDensity
         r"line on each of the recipes' intervals there. The uniform density, at $\param{n} = 1$, is left out, because "
         r"it is constant. The Bates density, of the mean of the $\param{n}$ uniform random variables, is this density "
         r"on a scaled x-axis.",
-    )
-    param_conditions = (
-        r"$\param{n} \ge 2$ is an integer",
-        r"$0 < \param{r} < \param{n}$",
-        *DENSITY_PARAM_CONDITIONS,
-        *SUPPORT_END_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsOrStretchesX()

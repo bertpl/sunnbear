@@ -1,6 +1,14 @@
 """This formula is Wilkinson's second polynomial of degree ``n``, with ``c`` moving its zeros by a common factor."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 
 from .helpers import DEGREE_1_NOTE, interval_by_parity_latex, is_valid_degree
@@ -11,6 +19,12 @@ HIGHEST_VALID_DEGREE = 40
 HIGHEST_SWEPT_DEGREE = 20
 # From this degree on, this formula's range of values exceeds the category's limit, `VALUE_RANGE_EXPONENT_LIMIT`.
 FIRST_DEGREE_BEYOND_VALUE_RANGE_LIMIT = 11
+
+
+class SecondWilkinsonPolynomialParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `SecondWilkinsonPolynomial`."""
+
+    N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 2 to 40"
 
 
 class SecondWilkinsonPolynomial(Formula):
@@ -42,6 +56,7 @@ class SecondWilkinsonPolynomial(Formula):
     name = "Second Wilkinson polynomial"
     stable_id = "q3zz7w4p"
     param_names = ("n",)
+    param_conditions = (SecondWilkinsonPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -81,12 +96,13 @@ class SecondWilkinsonPolynomial(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_degree(n):
-            return False
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SecondWilkinsonPolynomialParamConditions
+        if not (is_valid_degree(n) and n <= HIGHEST_VALID_DEGREE):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
         else:
-            return n <= HIGHEST_VALID_DEGREE
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # c = 1 halves the zeros, to 0.25 and 0.125
@@ -114,5 +130,4 @@ class SecondWilkinsonPolynomialPresentation(FormulaPresentation, formula=SecondW
         "far from 0 as the one above it."
     )
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (r"$\param{n}$ is an integer from 2 to 40",)
     effect_of_c = ScalesX()

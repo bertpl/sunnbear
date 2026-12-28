@@ -206,7 +206,7 @@ def test_param_conditions_give_opposite_signs_at_both_bounds(formula_number, r_o
     ]
 
     # --- act --------------------------
-    accepted_on_grid = [t for t in grid if formula.is_param_tuple_valid(*t)]
+    accepted_on_grid = [t for t in grid if formula.check_param_tuple_validity(*t)]
 
     # --- assert -----------------------
     assert 0 < len(accepted_on_grid) < len(grid)

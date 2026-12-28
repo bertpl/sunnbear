@@ -7,14 +7,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0
+
+
+class RickerWaveletParamConditions(ParamConditionsEnum):
+    """`RickerWaveletParamConditions` holds the conditions on the parameters of `RickerWavelet`."""
+
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
+    AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
+        r"$\param{b} \le 26$ at $\param{d} = 0$, because the wavelet is only about $10^{-144}$ at $\x = 26$, and some "
+        "solvers square the function's values"
+    )
 
 
 class RickerWavelet(Formula):
@@ -41,6 +54,7 @@ class RickerWavelet(Formula):
     name = "Ricker wavelet"
     stable_id = "d6ioyamm"
     param_names = ("d", "a", "b")
+    param_conditions = (RickerWaveletParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -109,12 +123,17 @@ class RickerWavelet(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if a < b and (d != 0.0 or b <= HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0):
-            return self._has_opposite_signs_at_bounds(d, a, b)
+    def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RickerWaveletParamConditions
+        if not a < b:
+            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+        elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
+            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(d, a, b):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "a": 0.0, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the hump's top
@@ -159,11 +178,5 @@ class RickerWaveletPresentation(FormulaPresentation, formula=RickerWavelet):
         every_root_moves_by_c_note(),
         r"$1 - \x^2$ is computed as $(1 - \x)(1 + \x)$, so that the function keeps full precision next to the "
         r"wavelet's own roots, $-1$ and 1.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{b}$",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
-        r"$\param{b} \le 26$ at $\param{d} = 0$, because the wavelet is only about $10^{-144}$ at $\x = 26$, and some "
-        "solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

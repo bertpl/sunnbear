@@ -3,18 +3,25 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityParamConditions,
+    check_density_param_tuple_validity,
     density_difference,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     offset_from_root,
@@ -44,6 +51,7 @@ class SkewNormalDensity(Formula):
     name = "Skew normal density"
     stable_id = "gy45z2zy"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (DensityParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -78,14 +86,13 @@ class SkewNormalDensity(Formula):
             is_mode_at_origin=False,
         )
 
-    def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        log_density_at_root = skew_normal_log_density(r, alpha)
-        return is_distribution_param_tuple_valid(
+    def check_param_tuple_validity(self, alpha: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        return check_density_param_tuple_validity(
             self._compiled_formula(),
             (alpha, r, d1, d2),
             interval=self.interval_bounds(alpha, r, d1, d2),
-            log_density_at_root=log_density_at_root,
+            log_density_at_root=skew_normal_log_density(r, alpha),
         )
 
     test_cases = (
@@ -108,6 +115,8 @@ class SkewNormalDensity(Formula):
         ),
         FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
+        # the density at the root, below 2^-1000
+        FormulaTestCase.invalid(params={"alpha": 50.0, "r": -1.5, "d1": 1.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -150,5 +159,4 @@ class SkewNormalDensityPresentation(FormulaPresentation, formula=SkewNormalDensi
         r"$\param{alpha}$ ends at $10^{1.5}$, where the left flank's level falls below $2^{-1000}$ for most "
         r"$\param{r}$.",
     )
-    param_conditions = DENSITY_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

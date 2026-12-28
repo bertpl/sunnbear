@@ -6,12 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class LineWithRipplesParamConditions(ParamConditionsEnum):
+    """`LineWithRipplesParamConditions` holds the conditions on the parameters of `LineWithRipples`."""
+
+    W_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
+    S_IS_POSITIVE = r"$\param{s} > 0$"
 
 
 class LineWithRipples(Formula):
@@ -44,6 +55,7 @@ class LineWithRipples(Formula):
     name = "Line with ripples"
     stable_id = "wp1o40m2"
     param_names = ("w", "s")
+    param_conditions = (LineWithRipplesParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
@@ -89,11 +101,17 @@ class LineWithRipples(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, w: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LineWithRipplesParamConditions
         # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w*sin(s*x)``, which lies between ``-w`` and ``w``.
-        return 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and s > 0.0
+        if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+        elif not s > 0.0:
+            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # the sine is 1, 0 and -1 at these 3 values of x
@@ -140,9 +158,5 @@ class LineWithRipplesPresentation(FormulaPresentation, formula=LineWithRipples):
         r"below $\frac{1}{\param{s}}$.",
         'The formula "Log-periodic swings" also scales a line by the exponential of a wave, but its swings get faster '
         "toward the root, so that formula looks the same at every scale.",
-    )
-    param_conditions = (
-        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
-        r"$\param{s} > 0$",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the ripples in place.")

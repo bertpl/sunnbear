@@ -2,13 +2,19 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
 
 # The sweep ends at the highest degree within the category's limit on the range of values, `VALUE_RANGE_EXPONENT_LIMIT`.
 HIGHEST_SWEPT_DEGREE = 23
+
+
+class LaguerrePolynomialParamConditions(ParamConditionsEnum):
+    """`LaguerrePolynomialParamConditions` holds the conditions on the parameters of `LaguerrePolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class LaguerrePolynomial(Formula):
@@ -43,6 +49,7 @@ class LaguerrePolynomial(Formula):
     name = "Laguerre polynomial"
     stable_id = "s0gukqie"
     param_names = ("n",)
+    param_conditions = (LaguerrePolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -86,9 +93,13 @@ class LaguerrePolynomial(Formula):
         """
         return (degree_sweep_within_value_range_limit(HIGHEST_SWEPT_DEGREE),)
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_degree(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LaguerrePolynomialParamConditions
+        if not is_valid_degree(n):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=-0.5),  # L_2(u) = (u^2 - 4*u + 2)/2
@@ -114,5 +125,4 @@ class LaguerrePolynomialPresentation(FormulaPresentation, formula=LaguerrePolyno
     )
     summary = "The Laguerre polynomial, whose lowest roots lie close together and whose highest roots lie far apart."
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

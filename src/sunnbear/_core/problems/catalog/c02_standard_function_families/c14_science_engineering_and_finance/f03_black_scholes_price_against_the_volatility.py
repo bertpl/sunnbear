@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, black_scholes_price
@@ -16,6 +18,17 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # Next to the lower bound, f is about ``-P(r)``, and Ridders' method, one of the solvers, squares f. So ``P(r)`` must be
 # above the square root of ``10^-HIGHEST_N_DECADES_OF_FUNCTION_VALUES``, which keeps that square from underflowing.
 _LOWEST_PRICE_AT_ROOT = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class BlackScholesPriceAgainstTheVolatilityParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `BlackScholesPriceAgainstTheVolatility`."""
+
+    K_IS_POSITIVE = r"$\param{k} > 0$"
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval"
+    PRICE_AT_ROOT_IS_LARGE_ENOUGH = r"$\fn{P}(\param{r}) > 10^{-150}$"
+    PRICE_AT_ROOT_IS_BELOW_PRICE_AT_UPPER_BOUND = (
+        r"$\fn{P}(\param{r}) < \fn{P}(\param{b})$ in float64, where $\fn{P}$ rounds to 1 at a high volatility"
+    )
 
 
 class BlackScholesPriceAgainstTheVolatility(Formula):
@@ -51,6 +64,7 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
     name = "Black-Scholes price against the volatility"
     stable_id = "w4y4lido"
     param_names = ("k", "r", "b")
+    param_conditions = (BlackScholesPriceAgainstTheVolatilityParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, b: float) -> float:
@@ -64,8 +78,8 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe of ``k`` from 1/64 to 2, ``r`` from 1/32 to 4 and ``b`` from 1 to 2^30.
 
-        `is_param_tuple_valid` drops the tuples with ``r >= b``, and those with a price at the root so low that its
-        square would underflow.
+        `check_param_tuple_validity` drops the tuples with ``r >= b``, and those with a price at the root so low that
+        its square would underflow.
         """
         return (
             ParamSubsetGrid(
@@ -82,12 +96,21 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, k: float, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if k > 0.0 and 0.0 < r < b:
-            return _LOWEST_PRICE_AT_ROOT < black_scholes_price(r, k) < black_scholes_price(b, k)
+    def check_param_tuple_validity(self, k: float, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BlackScholesPriceAgainstTheVolatilityParamConditions
+        if not k > 0.0:
+            return ParamTupleValidity.invalid(conditions.K_IS_POSITIVE)
+        elif not 0.0 < r < b:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+
+        price_at_root = black_scholes_price(r, k)
+        if not price_at_root > _LOWEST_PRICE_AT_ROOT:
+            return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
+        elif not price_at_root < black_scholes_price(b, k):
+            return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_BELOW_PRICE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"k": 0.5, "r": 1.0, "b": 8.0}, x=1.0, c=0.0, expected=0.0),
@@ -157,11 +180,5 @@ class BlackScholesPriceAgainstTheVolatilityPresentation(
         r"$\param{k} = 0$ is left out, because $\fn{P}(\x)$ is then $2 \normalcdf{\frac{\x}{2}} - 1$, a normal CDF.",
         r"Next to the lower bound, the function is close to $-\fn{P}(\param{r})$. Ridders' method squares function "
         r"values, so $\fn{P}(\param{r})$ has a lower limit that keeps the square from underflowing to 0.",
-    )
-    param_conditions = (
-        r"$\param{k} > 0$",
-        r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\fn{P}(\param{r}) > 10^{-150}$",
-        r"$\fn{P}(\param{r}) < \fn{P}(\param{b})$ in float64, where $\fn{P}$ rounds to 1 at a high volatility",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -10,9 +10,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_first_kind_difference
@@ -28,6 +30,16 @@ from .helpers import (
 _LOWEST_D2 = 2.0**-53
 # This is K(1/2), the value of the integral at the root for d = 1/2.
 _K_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
+
+
+class CompleteEllipticIntegralOfTheFirstKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `CompleteEllipticIntegralOfTheFirstKind`."""
+
+    UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY = (
+        r"$2^{-53} \le \param{d2} < \param{d}$, so that the root lies left of the upper bound, and the upper bound is "
+        r"not rounded to 1, where $\fn{K}$ is infinite"
+    )
+    ROOT_LIES_RIGHT_OF_LOWER_BOUND = r"$\param{a} < 1 - \param{d}$, so that the root lies right of the lower bound"
 
 
 class CompleteEllipticIntegralOfTheFirstKind(Formula):
@@ -63,6 +75,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
     name = "Complete elliptic integral of the 1st kind"
     stable_id = "og14r4e6"
     param_names = ("d", "d2", "a")
+    param_conditions = (CompleteEllipticIntegralOfTheFirstKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d2: float, a: float) -> float:
@@ -123,9 +136,15 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, d2: float, a: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return _LOWEST_D2 <= d2 < d and a < 1.0 - d
+    def check_param_tuple_validity(self, d: float, d2: float, a: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CompleteEllipticIntegralOfTheFirstKindParamConditions
+        if not _LOWEST_D2 <= d2 < d:
+            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
+        elif not a < 1.0 - d:
+            return ParamTupleValidity.invalid(conditions.ROOT_LIES_RIGHT_OF_LOWER_BOUND)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "d2": 0.125, "a": -2.0}, x=0.5, c=0.0, expected=0.0),
@@ -204,10 +223,5 @@ class CompleteEllipticIntegralOfTheFirstKindPresentation(
         COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
         r"Next to the root, the formula computes $f$ as the integral of the derivative of $\fn{K}$ from the root, so "
         r"that it never subtracts 2 nearly equal values of $\fn{K}$.",
-    )
-    param_conditions = (
-        r"$2^{-53} \le \param{d2} < \param{d}$, so that the root lies left of the upper bound, and the upper bound is "
-        r"not rounded to 1, where $\fn{K}$ is infinite",
-        r"$\param{a} < 1 - \param{d}$, so that the root lies right of the lower bound",
     )
     effect_of_c = ShiftsOrStretchesX()

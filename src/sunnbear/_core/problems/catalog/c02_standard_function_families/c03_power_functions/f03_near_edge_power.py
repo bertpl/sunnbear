@@ -4,15 +4,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
 
 LOWEST_LOG10_POWER = -2.0
+
+
+class NearEdgePowerParamConditions(ParamConditionsEnum):
+    """`NearEdgePowerParamConditions` holds the conditions on the parameters of `NearEdgePower`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
+    D_IS_NOT_NEGATIVE = r"$\param{d} \ge 0$"
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval"
 
 
 class NearEdgePower(Formula):
@@ -36,6 +46,7 @@ class NearEdgePower(Formula):
     name = "Near-edge power"
     stable_id = "df7hgnzq"
     param_names = ("p", "d")
+    param_conditions = (NearEdgePowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -81,12 +92,17 @@ class NearEdgePower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if p > 0.0 and d >= 0.0:
-            return d**p < 0.5
+    def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = NearEdgePowerParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE)
+        elif not d >= 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE)
+        elif not d**p < 0.5:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 0.5, "d": 0.0}, x=0.25, c=0.0, expected=0.0),  # the root, at 0.5^(1/p)
@@ -114,9 +130,4 @@ class NearEdgePowerPresentation(FormulaPresentation, formula=NearEdgePower):
     expression = r"\x^{\param{p}} - 0.5 + \c"
     interval = r"[\param{d}, 1]"
     summary = r"A power on an interval that starts at or near the edge of its domain, $\x = 0$."
-    param_conditions = (
-        r"$\param{p} > 0$",
-        r"$\param{d} \ge 0$",
-        r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
-    )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

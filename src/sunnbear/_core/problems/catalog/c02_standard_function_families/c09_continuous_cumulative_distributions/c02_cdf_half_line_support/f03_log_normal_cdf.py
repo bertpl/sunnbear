@@ -3,23 +3,31 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+    CdfParamConditions,
+    CdfSupportEndParamConditions,
+    check_cdf_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     log_normal_cdf,
@@ -36,6 +44,12 @@ from .helpers import (
 )
 
 
+class LogNormalCdfParamConditions(ParamConditionsEnum):
+    """`LogNormalCdfParamConditions` holds the conditions on the parameters of `LogNormalCDF`."""
+
+    SIGMA_IS_POSITIVE = r"$\param{sigma} > 0$"
+
+
 class LogNormalCDF(Formula):
     """`LogNormalCDF` is ``F(u) - F(r)``, with ``F(u) = Phi(log(u)/sigma)``, the log-normal CDF with median 1.
 
@@ -48,6 +62,7 @@ class LogNormalCDF(Formula):
     name = "Log-normal CDF"
     stable_id = "bxem09gc"
     param_names = ("sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (LogNormalCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -92,12 +107,13 @@ class LogNormalCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, sigma: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, sigma: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogNormalCdfParamConditions
         if not sigma > 0.0:
-            return False
+            return ParamTupleValidity.invalid(conditions.SIGMA_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_cdf_param_tuple_validity(
                 self._compiled_formula(),
                 (sigma, r, d1, d2),
                 interval=self.interval_bounds(sigma, r, d1, d2),
@@ -120,6 +136,9 @@ class LogNormalCDF(Formula):
         FormulaTestCase.invalid(
             params={"sigma": 0.1, "r": 100.0, "d1": 0.1, "d2": 0.1}
         ),  # the density at the root below 2^-1000
+        FormulaTestCase.invalid(params={"sigma": 0.5, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound, rounded to the root
+        FormulaTestCase.invalid(params={"sigma": 0.5, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"sigma": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -162,5 +181,4 @@ class LogNormalCDFPresentation(FormulaPresentation, formula=LogNormalCDF):
         r"keeps full precision next to the root.",
         CDF_SUPPORT_END_NOTE,
     )
-    param_conditions = (r"$\param{sigma} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class InverseSineParamConditions(ParamConditionsEnum):
+    """`InverseSineParamConditions` holds the conditions on the parameters of `InverseSine`."""
+
+    D_IS_IN_RANGE = r"$0 \le \param{d} < 1$"
 
 
 class InverseSine(Formula):
@@ -38,6 +46,7 @@ class InverseSine(Formula):
     name = "Inverse sine"
     stable_id = "ni2mffaf"
     param_names = ("d",)
+    param_conditions = (InverseSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -71,9 +80,13 @@ class InverseSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 <= d < 1.0
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = InverseSineParamConditions
+        if not 0.0 <= d < 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.0}, x=0.0, c=0.0, expected=0.0),  # the root at c = 0
@@ -105,5 +118,4 @@ class InverseSinePresentation(FormulaPresentation, formula=InverseSine):
         r"The inverse sine, steep next to both bounds for a small $\param{d}$, because both bounds then lie close "
         r"to the edges of its domain, where its slope is infinite."
     )
-    param_conditions = (r"$0 \le \param{d} < 1$",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

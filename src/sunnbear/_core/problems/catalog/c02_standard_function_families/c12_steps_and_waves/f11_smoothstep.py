@@ -6,13 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class SmoothstepParamConditions(ParamConditionsEnum):
+    """`SmoothstepParamConditions` holds the conditions on the parameters of `Smoothstep`."""
+
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    B_IS_AT_LEAST_ONE_HALF = r"$\param{b} \ge \frac{1}{2}$"
+    D_IS_IN_RANGE = r"$0 < \param{d} \le \frac{1}{2}$"
 
 
 class Smoothstep(Formula):
@@ -42,6 +52,7 @@ class Smoothstep(Formula):
     name = "Smoothstep"
     stable_id = "w1qy348c"
     param_names = ("n", "b", "d")
+    param_conditions = (SmoothstepParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, b: float, d: float) -> float:
@@ -127,9 +138,17 @@ class Smoothstep(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, b: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 0.0 and n == math.floor(n) and b >= 0.5 and 0.0 < d <= 0.5
+    def check_param_tuple_validity(self, n: float, b: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SmoothstepParamConditions
+        if not (n >= 0.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+        elif not b >= 0.5:
+            return ParamTupleValidity.invalid(conditions.B_IS_AT_LEAST_ONE_HALF)
+        elif not 0.0 < d <= 0.5:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "b": 4.0, "d": 0.5}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -186,10 +205,5 @@ class SmoothstepPresentation(FormulaPresentation, formula=Smoothstep):
             r"Between 0 and 1, the sum is the polynomial of degree $2 \param{n} + 1$ whose first $\param{n}$ "
             r"derivatives vanish at $\tmp{t} = 0$ and $\tmp{t} = 1$; at order 1 it is $3 \tmp{t}^2 - 2 \tmp{t}^3$."
         ),
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 0",
-        r"$\param{b} \ge \frac{1}{2}$",
-        r"$0 < \param{d} \le \frac{1}{2}$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda b: b)

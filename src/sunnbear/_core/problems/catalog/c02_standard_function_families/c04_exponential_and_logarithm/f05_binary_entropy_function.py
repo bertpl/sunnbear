@@ -13,12 +13,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import log_position_ratio
+
+
+class BinaryEntropyParamConditions(ParamConditionsEnum):
+    """`BinaryEntropyParamConditions` holds the conditions on the parameters of `BinaryEntropyFunction`."""
+
+    ROOT_LIES_LEFT_OF_MAXIMUM = r"$\param{d} > 0$, so that the root lies left of the maximum"
+    ROOT_IS_INSIDE_INTERVAL = r"$0 \le \param{a} < \frac{1}{2} - \param{d}$, so that the root lies inside the interval"
 
 
 class BinaryEntropyFunction(Formula):
@@ -54,6 +63,7 @@ class BinaryEntropyFunction(Formula):
     name = "Binary entropy function"
     stable_id = "rpbr2lmn"
     param_names = ("d", "a")
+    param_conditions = (BinaryEntropyParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
@@ -100,9 +110,15 @@ class BinaryEntropyFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d > 0.0 and 0.0 <= a < 0.5 - d
+    def check_param_tuple_validity(self, d: float, a: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BinaryEntropyParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.ROOT_LIES_LEFT_OF_MAXIMUM)
+        elif not 0.0 <= a < 0.5 - d:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "a": 0.0}, x=0.25, c=0.0, expected=0.0),
@@ -165,9 +181,5 @@ class BinaryEntropyFunctionPresentation(FormulaPresentation, formula=BinaryEntro
         r"$f$ is computed as $$\Delta \ln\left(\frac{1 - \tmp{r}}{\tmp{r}}\right) - \tmp{u} "
         r"\ln\left(\frac{\tmp{u}}{\tmp{r}}\right) - (1 - \tmp{u}) \ln\left(\frac{1 - \tmp{u}}{1 - \tmp{r}}\right),$$ "
         r"in which every term is 0 at the root.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$, so that the root lies left of the maximum",
-        r"$0 \le \param{a} < \frac{1}{2} - \param{d}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsOrStretchesX()

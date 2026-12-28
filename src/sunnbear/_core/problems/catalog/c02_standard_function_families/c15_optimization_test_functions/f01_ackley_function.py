@@ -6,12 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class AckleyParamConditions(ParamConditionsEnum):
+    """`AckleyParamConditions` holds the conditions on the parameters of `AckleyFunction`."""
+
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+    F_IS_POSITIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval"
 
 
 class AckleyFunction(Formula):
@@ -45,6 +55,7 @@ class AckleyFunction(Formula):
     name = "Ackley function"
     stable_id = "kkura03j"
     param_names = ("d", "b")
+    param_conditions = (AckleyParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -105,12 +116,17 @@ class AckleyFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if d > 0.0 and b > 0.0:
-            return self._has_opposite_signs_at_bounds(d, b)
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = AckleyParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        elif not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+        elif not self._has_opposite_signs_at_bounds(d, b):
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "b": 4.0}, x=0.0, c=0.0, expected=-1.0),  # the cusp
@@ -163,10 +179,5 @@ class AckleyFunctionPresentation(FormulaPresentation, formula=AckleyFunction):
         r"The function was published to test minimizers. Its lowest value is 0, at the cusp, so without a level it "
         r"would have no sign change.",
         r"The function is the same on both sides of its cusp, so the interval covers only 1 side.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$",
-        r"$\param{b} > 0$",
-        r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

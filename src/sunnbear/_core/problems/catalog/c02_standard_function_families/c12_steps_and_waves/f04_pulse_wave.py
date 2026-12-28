@@ -6,12 +6,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class PulseWaveParamConditions(ParamConditionsEnum):
+    """`PulseWaveParamConditions` holds the conditions on the parameters of `PulseWave`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    D_IS_IN_RANGE = r"$0 < \param{d} \le \frac{1}{2}$"
 
 
 class PulseWave(Formula):
@@ -37,6 +46,7 @@ class PulseWave(Formula):
     name = "Pulse wave"
     stable_id = "eil1jyon"
     param_names = ("n", "d")
+    param_conditions = (PulseWaveParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -82,9 +92,15 @@ class PulseWave(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n) and 0.0 < d <= 0.5
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = PulseWaveParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not 0.0 < d <= 0.5:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": 0.25}, x=0.125, c=0.0, expected=0.75),  # a high part
@@ -131,5 +147,4 @@ class PulseWavePresentation(FormulaPresentation, formula=PulseWave):
         "The pulse wave with zero mean, whose sign changes at many jumps of alternating direction, where it has "
         "no root, between 2 levels."
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 1", r"$0 < \param{d} \le \frac{1}{2}$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

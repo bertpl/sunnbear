@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class LogarithmParamConditions(ParamConditionsEnum):
+    """`LogarithmParamConditions` holds the conditions on the parameters of `Logarithm`."""
+
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
 
 
 class Logarithm(Formula):
@@ -36,6 +44,7 @@ class Logarithm(Formula):
     name = "Logarithm"
     stable_id = "llglhpa8"
     param_names = ("d",)
+    param_conditions = (LogarithmParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -58,9 +67,13 @@ class Logarithm(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d < 1.0
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogarithmParamConditions
+        if not 0.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.01}, x=0.1, c=0.0, expected=0.0),  # the root at c = 0, at sqrt(d)
@@ -87,5 +100,4 @@ class LogarithmPresentation(FormulaPresentation, formula=Logarithm):
         r"The logarithm, steep next to the lower bound and flat over most of the interval for a small "
         r"$\param{d}$."
     )
-    param_conditions = (r"$0 < \param{d} < 1$",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

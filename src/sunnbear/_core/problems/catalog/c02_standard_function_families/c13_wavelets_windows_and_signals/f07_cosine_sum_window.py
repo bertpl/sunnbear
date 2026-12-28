@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
@@ -28,6 +30,20 @@ _COEFFICIENTS_PER_WINDOW = (
 # w0 - w1 + w2 - w3 + w4. The values come from exact decimal arithmetic: in float64, the sum is about -2e-17 for windows
 # 2 and 3, which end at exactly 0.
 _VALUE_AT_ENDS_PER_WINDOW = (0.0, 0.0, 0.0, 6e-5, 3.628e-4, 128.0 / 18608.0, 0.08, -4.21051e-4)
+
+
+class CosineSumWindowParamConditions(ParamConditionsEnum):
+    """`CosineSumWindowParamConditions` holds the conditions on the parameters of `CosineSumWindow`."""
+
+    WINDOW_IS_INTEGER_IN_RANGE = (
+        r"$\param{window}$ is an integer from 1 to 8, because each of these values stands for 1 window"
+    )
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 beyond its ends"
+    INTERVAL_REACHES_END_OF_WINDOW = r"$\param{b} \ge \frac{1}{2}$, so that the interval reaches the end of the window"
+    LEVEL_LIES_ABOVE_WINDOW_AT_UPPER_BOUND = (
+        r"at $\param{b} = \frac{1}{2}$, $\param{d} > \fn{W}\left(\frac{1}{2}\right)$, so that $f$ has opposite signs "
+        r"at both bounds"
+    )
 
 
 class CosineSumWindow(Formula):
@@ -69,6 +85,7 @@ class CosineSumWindow(Formula):
     name = "Cosine-sum window"
     stable_id = "qh0r486a"
     param_names = ("window", "d", "b")
+    param_conditions = (CosineSumWindowParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, window: float, d: float, b: float) -> float:
@@ -154,13 +171,19 @@ class CosineSumWindow(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, window: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_window_number_valid = 1.0 <= window <= len(_COEFFICIENTS_PER_WINDOW) and window == math.floor(window)
-        if is_window_number_valid and 0.0 < d < 1.0 and b >= 0.5:
-            return self._has_opposite_signs_at_bounds(window, d, b)
+    def check_param_tuple_validity(self, window: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CosineSumWindowParamConditions
+        if not (1.0 <= window <= len(_COEFFICIENTS_PER_WINDOW) and window == math.floor(window)):
+            return ParamTupleValidity.invalid(conditions.WINDOW_IS_INTEGER_IN_RANGE)
+        elif not 0.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        elif not b >= 0.5:
+            return ParamTupleValidity.invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
+        elif not self._has_opposite_signs_at_bounds(window, d, b):
+            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_ABOVE_WINDOW_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"window": 1.0, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the center
@@ -257,12 +280,5 @@ class CosineSumWindowPresentation(FormulaPresentation, formula=CosineSumWindow):
             r"keeps full precision next to the end of the window, where the cosines nearly cancel."
         ),
         r"The window is even, so the interval starts at 0 and leaves out the mirror image of the root.",
-    )
-    param_conditions = (
-        r"$\param{window}$ is an integer from 1 to 8, because each of these values stands for 1 window",
-        r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 beyond its ends",
-        r"$\param{b} \ge \frac{1}{2}$, so that the interval reaches the end of the window",
-        r"at $\param{b} = \frac{1}{2}$, $\param{d} > \fn{W}\left(\frac{1}{2}\right)$, so that $f$ has opposite signs "
-        r"at both bounds",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

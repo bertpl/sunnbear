@@ -3,27 +3,42 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+    CdfParamConditions,
+    CdfSupportEndParamConditions,
+    check_cdf_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import logit_normal_cdf_difference, logit_normal_log_normalized_density
 
 from .helpers import TwoEndedRecipeKind
+
+
+class LogitNormalCdfParamConditions(ParamConditionsEnum):
+    """`LogitNormalCdfParamConditions` holds the conditions on the parameters of `LogitNormalCDF`."""
+
+    SIGMA_IS_POSITIVE = r"$\param{sigma} > 0$"
+    R_IS_BETWEEN_0_AND_1 = r"$0 < \param{r} < 1$"
 
 
 class LogitNormalCDF(Formula):
@@ -37,6 +52,7 @@ class LogitNormalCDF(Formula):
     name = "Logit-normal CDF"
     stable_id = "t6uhm5xq"
     param_names = ("mu", "sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (LogitNormalCdfParamConditions, CdfParamConditions, CdfSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, mu: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -72,12 +88,15 @@ class LogitNormalCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, mu: float, sigma: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (sigma > 0.0 and 0.0 < r < 1.0):
-            return False
+    def check_param_tuple_validity(self, mu: float, sigma: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogitNormalCdfParamConditions
+        if not sigma > 0.0:
+            return ParamTupleValidity.invalid(conditions.SIGMA_IS_POSITIVE)
+        elif not 0.0 < r < 1.0:
+            return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_1)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_cdf_param_tuple_validity(
                 self._compiled_formula(),
                 (mu, sigma, r, d1, d2),
                 interval=self.interval_bounds(mu, sigma, r, d1, d2),
@@ -118,6 +137,11 @@ class LogitNormalCDF(Formula):
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),  # r >= 1
         # the density at the root, at z = (ln(1e-4/(1 - 1e-4)) - 3)/0.0625, about -195, below 2^-1000
         FormulaTestCase.invalid(params={"mu": 3.0, "sigma": 0.0625, "r": 1e-4, "d1": 0.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
+        # the lower bound, rounded to the root
+        FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 1e-20, "d2": 0.5}),
+        # the lower bound, outside the support
+        FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 2.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
@@ -170,11 +194,5 @@ class LogitNormalCDFPresentation(FormulaPresentation, formula=LogitNormalCDF):
         CDF_SUPPORT_END_NOTE,
         r"The root lies in the lower half of the support: replacing $\param{mu}$ by $-\param{mu}$ gives the mirror "
         r"images in the upper half.",
-    )
-    param_conditions = (
-        r"$\param{sigma} > 0$",
-        r"$0 < \param{r} < 1$",
-        *CDF_PARAM_CONDITIONS,
-        *CDF_SUPPORT_END_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsOrStretchesX()

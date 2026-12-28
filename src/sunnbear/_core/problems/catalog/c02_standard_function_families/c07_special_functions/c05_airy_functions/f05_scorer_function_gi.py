@@ -5,11 +5,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -19,10 +21,26 @@ from sunnbear._core.utils.math_functions import (
     scorer_gi_extremum_left_of_maximum,
 )
 
-from .parameter_limits import VALID_N_ROOTS_CONDITION, is_valid_n_roots
+from .parameter_limits import AiryRootCountParamConditions, is_valid_n_roots
 
 # `_X_OF_MAXIMUM` is the location of the highest point of Gi, the rightmost zero of Gi', which mpmath computed.
 _X_OF_MAXIMUM = 0.609075417073051
+
+
+class ScorerFunctionGiParamConditions(ParamConditionsEnum):
+    """`ScorerFunctionGiParamConditions` holds the conditions on the parameters of `ScorerFunctionGi`."""
+
+    AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds"
+    )
+    D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL = (
+        r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
+        r"inside the interval"
+    )
+    AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{d} > 0$, $\fn{\mathrm{Gi}}$ is above the level at the lower bound, so that $f$ has opposite "
+        r"signs at both bounds; $\param{n}$ is then even"
+    )
 
 
 class ScorerFunctionGi(Formula):
@@ -59,6 +77,7 @@ class ScorerFunctionGi(Formula):
     name = "Scorer function Gi"
     stable_id = "w2ugxvw0"
     param_names = ("n", "d", "b")
+    param_conditions = (AiryRootCountParamConditions, ScorerFunctionGiParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, b: float) -> float:
@@ -147,17 +166,25 @@ class ScorerFunctionGi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ScorerFunctionGiParamConditions
         if not is_valid_n_roots(n):
-            return False
-        elif d == 0.0:
-            return n % 2.0 == 1.0 and b > 0.0
-        elif d > 0.0 and _X_OF_MAXIMUM + d < b:
-            lower_bound, _ = self.interval_bounds(n, d, b)
-            return self.parametrized_fun(lower_bound, 0.0, n, d, b) > 0.0
+            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+
+        if d == 0.0:
+            if n % 2.0 == 1.0 and b > 0.0:
+                return ParamTupleValidity.valid()
+            else:
+                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+        elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
         else:
-            return False
+            lower_bound, _ = self.interval_bounds(n, d, b)
+            if self.parametrized_fun(lower_bound, 0.0, n, d, b) > 0.0:
+                return ParamTupleValidity.valid()
+            else:
+                return ParamTupleValidity.invalid(conditions.AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -233,13 +260,5 @@ class ScorerFunctionGiPresentation(FormulaPresentation, formula=ScorerFunctionGi
         r"For $\param{d} > 0$, the formula computes the difference next to the rightmost root as a series in "
         r"$\Delta$. For a large $\tmp{r}$, it subtracts 2 series in $\frac{1}{\x}$ term by term instead. Both ways "
         r"keep full precision there.",
-    )
-    param_conditions = (
-        VALID_N_ROOTS_CONDITION,
-        r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds",
-        r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
-        r"inside the interval",
-        r"for $\param{d} > 0$, $\fn{\mathrm{Gi}}$ is above the level at the lower bound, so that $f$ has opposite "
-        r"signs at both bounds; $\param{n}$ is then even",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

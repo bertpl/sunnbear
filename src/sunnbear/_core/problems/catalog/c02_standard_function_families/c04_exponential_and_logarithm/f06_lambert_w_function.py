@@ -6,13 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import LOWEST_X_OF_LAMBERT_W, lambert_w_minus_level
+
+
+class LambertWParamConditions(ParamConditionsEnum):
+    """`LambertWParamConditions` holds the conditions on the parameters of `LambertWFunction`."""
+
+    D_IS_NOT_0 = r"$\param{d} \ne 0$, because the root would lie at the lower bound"
+    B_IS_NEGATIVE_ON_2ND_BRANCH = (
+        r"$\param{b} < 0$ for $\param{d} < 0$, because the 2nd branch goes to minus infinity at 0"
+    )
+    ROOT_IS_INSIDE_INTERVAL = (
+        r"$(\param{d} - 1) e^{\param{d} - 1} < \param{b}$, so that the root lies inside the interval"
+    )
 
 
 class LambertWFunction(Formula):
@@ -50,6 +64,7 @@ class LambertWFunction(Formula):
     name = "Lambert W function"
     stable_id = "xlj4d0tj"
     param_names = ("d", "b")
+    param_conditions = (LambertWParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -129,14 +144,20 @@ class LambertWFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if d > 0.0 or (d < 0.0 and b < 0.0):
-            # The root lies inside the interval exactly when the function has opposite signs at both bounds. Comparing
-            # the signs is safe for a large d, for which the root (d - 1)*exp(d - 1) overflows.
-            return self._has_opposite_signs_at_bounds(d, b)
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LambertWParamConditions
+        if d == 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_0)
+        elif d < 0.0 and b >= 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_NEGATIVE_ON_2ND_BRANCH)
+
+        # The root lies inside the interval exactly when the function has opposite signs at both bounds. Comparing the
+        # signs is safe for a large d, for which the root (d - 1)*exp(d - 1) overflows.
+        if not self._has_opposite_signs_at_bounds(d, b):
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "b": 4.0}, x=0.0, c=0.0, expected=0.0),  # the root of W itself
@@ -209,10 +230,5 @@ class LambertWFunctionPresentation(FormulaPresentation, formula=LambertWFunction
         r"than the distance to the next float.",
         r"Next to the root, the formula solves an equation for the difference between $\fn{W}(\x)$ and the level, so "
         r"that $f$ keeps full precision there.",
-    )
-    param_conditions = (
-        r"$\param{d} \ne 0$, because the root would lie at the lower bound",
-        r"$\param{b} < 0$ for $\param{d} < 0$, because the 2nd branch goes to minus infinity at 0",
-        r"$(\param{d} - 1) e^{\param{d} - 1} < \param{b}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

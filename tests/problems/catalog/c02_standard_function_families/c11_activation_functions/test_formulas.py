@@ -98,7 +98,7 @@ def test_formula_agrees_with_mpmath(formula_number):
 
     # --- act / assert -----------------
     for recipe in formula.recipes():
-        tuples = [t for t in recipe.tuples() if formula.is_param_tuple_valid(*t)]
+        tuples = [t for t in recipe.tuples() if formula.check_param_tuple_validity(*t)]
         for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
             candidate = formula.build_candidate(param_values)
             *alpha_values, x0, a, b = param_values

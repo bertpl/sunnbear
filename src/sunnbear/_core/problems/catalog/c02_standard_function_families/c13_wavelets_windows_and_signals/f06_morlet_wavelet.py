@@ -7,13 +7,26 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0
+
+
+class MorletWaveletParamConditions(ParamConditionsEnum):
+    """`MorletWaveletParamConditions` holds the conditions on the parameters of `MorletWavelet`."""
+
+    OMEGA_D_AND_B_ARE_IN_RANGE = r"$\param{omega} > 0$, $\param{d} < 1$ and $\param{b} > 0$"
+    F_IS_NEGATIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
+        r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ at $\x = 26$, and "
+        "some solvers square the function's values"
+    )
 
 
 class MorletWavelet(Formula):
@@ -42,6 +55,7 @@ class MorletWavelet(Formula):
     name = "Morlet wavelet"
     stable_id = "octjtkw9"
     param_names = ("omega", "d", "b")
+    param_conditions = (MorletWaveletParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, omega: float, d: float, b: float) -> float:
@@ -56,8 +70,8 @@ class MorletWavelet(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the zeros of the wave, and a level above 0.
 
-        - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 26, at ``d = 0``. `is_param_tuple_valid` rejects the
-          tuples whose cosine is positive at ``b``, about half of them.
+        - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 26, at ``d = 0``. `check_param_tuple_validity` rejects
+          the tuples whose cosine is positive at ``b``, about half of them.
         - A level above 0: ``omega`` from 5 to 50, ``d`` from 0.05 to 0.95 and ``b`` from 2 to 2^30, where the
           difficulty peaks.
         """
@@ -88,12 +102,17 @@ class MorletWavelet(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, omega: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if omega > 0.0 and d < 1.0 and b > 0.0 and (d != 0.0 or b <= HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0):
-            return self._has_opposite_signs_at_bounds(omega, d, b)
+    def check_param_tuple_validity(self, omega: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = MorletWaveletParamConditions
+        if not (omega > 0.0 and d < 1.0 and b > 0.0):
+            return ParamTupleValidity.invalid(conditions.OMEGA_D_AND_B_ARE_IN_RANGE)
+        elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
+            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(omega, d, b):
+            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"omega": 5.0, "d": 0.25, "b": 2.0}, x=0.0, c=0.0, expected=0.75),  # the top
@@ -149,11 +168,5 @@ class MorletWaveletPresentation(FormulaPresentation, formula=MorletWavelet):
         r"part of that product, without the constant and without the term $e^{-\param{omega}^2/2}$, which is below "
         r"$10^{-5}$ for $\param{omega} \ge 5$.",
         every_root_moves_by_c_note(),
-    )
-    param_conditions = (
-        r"$\param{omega} > 0$, $\param{d} < 1$ and $\param{b} > 0$",
-        r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$",
-        r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ at $\x = 26$, and "
-        "some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

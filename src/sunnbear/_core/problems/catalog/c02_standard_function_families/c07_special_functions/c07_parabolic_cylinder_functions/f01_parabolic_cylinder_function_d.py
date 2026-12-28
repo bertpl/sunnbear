@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import dd_sub_float, two_sum
@@ -24,6 +26,20 @@ _HIGHEST_ORDER = 40.0
 # Some solvers square the function's values, and the square of a value below `_LOWEST_ABS_FUNCTION_VALUE` could
 # underflow.
 _LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class ParabolicCylinderFunctionDParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ParabolicCylinderFunctionD`."""
+
+    NU_IS_IN_VERIFIED_RANGE = (
+        r"$-30 \le \param{nu} \le 40$, the range on which the computation of $D_{\param{nu}}$ is verified"
+    )
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and $|f| \ge 10^{-150}$ at both bounds for $\c = 0$, "
+        "because some solvers square the function's values"
+    )
 
 
 class ParabolicCylinderFunctionD(Formula):
@@ -61,6 +77,7 @@ class ParabolicCylinderFunctionD(Formula):
     name = "Parabolic cylinder function D"
     stable_id = "ipqaa2x7"
     param_names = ("nu", "d", "a", "b")
+    param_conditions = (ParabolicCylinderFunctionDParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, d: float, a: float, b: float) -> float:
@@ -126,17 +143,26 @@ class ParabolicCylinderFunctionD(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_level_valid = d == 0.0 or d >= _LOWEST_ABS_FUNCTION_VALUE
-        if not (_LOWEST_ORDER <= nu <= _HIGHEST_ORDER and is_level_valid and a < b):
-            return False
-        elif self._has_opposite_signs_at_bounds(nu, d, a, b):
+    def check_param_tuple_validity(self, nu: float, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ParabolicCylinderFunctionDParamConditions
+        if not _LOWEST_ORDER <= nu <= _HIGHEST_ORDER:
+            return ParamTupleValidity.invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
+        elif not a < b:
+            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+        elif not self._has_opposite_signs_at_bounds(nu, d, a, b):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+
+        if d == 0.0:
             abs_value_at_a = abs(self.parametrized_fun(a, 0.0, nu, d, a, b))
             abs_value_at_b = abs(self.parametrized_fun(b, 0.0, nu, d, a, b))
-            return d > 0.0 or min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE
+            smallest_abs_value = min(abs_value_at_a, abs_value_at_b)
         else:
-            return False
+            smallest_abs_value = d
+        if not smallest_abs_value >= _LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # D_1(x) = x*exp(-x^2/4)
@@ -229,12 +255,5 @@ class ParabolicCylinderFunctionDPresentation(FormulaPresentation, formula=Parabo
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and the level is subtracted from a value of "
         r"$D_{\param{nu}}$ that has more correct digits than a float holds. $f$ therefore has the right sign even at "
         "the floats next to a root.",
-    )
-    param_conditions = (
-        r"$-30 \le \param{nu} \le 40$, the range on which the computation of $D_{\param{nu}}$ is verified",
-        r"$\param{a} < \param{b}$",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
-        r"$\param{d} \ge 10^{-150}$, or $\param{d} = 0$ and $|f| \ge 10^{-150}$ at both bounds for $\c = 0$, "
-        "because some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

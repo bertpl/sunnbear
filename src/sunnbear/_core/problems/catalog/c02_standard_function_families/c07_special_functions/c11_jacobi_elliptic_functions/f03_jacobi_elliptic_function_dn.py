@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_dn_difference, jacobi_quarter_period, offset_from_root
@@ -21,6 +23,31 @@ from .helpers import (
     LOWEST_M1,
     QUARTER_PERIOD_AT_ONE_HALF,
 )
+
+
+class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `JacobiEllipticFunctionDn`."""
+
+    M1_IS_IN_RANGE = (
+        r"$2^{-700} \le \param{m1} \le \frac{1}{2}$: at $\frac{1}{2}$, the function is already close to a cosine wave "
+        r"around a constant, so that a larger $\param{m1}$ would hardly change its form, only its height; at "
+        r"$2^{-700}$, its lowest value is only about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that "
+        r"square a function value would fail in float64"
+    )
+    N_IS_INTEGER_IN_RANGE = (
+        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
+        r"at every $\x$"
+    )
+    D2_IS_BETWEEN_0_AND_1 = (
+        r"$0 < \param{d2} < 1$, so that the last crest in the interval is the one at $2 \param{n} K$"
+    )
+    FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT = (
+        r"$0 < |\param{d}| < K$, so that the first root lies between the crest at 0 and the lowest point at $K$"
+    )
+    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+        r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$: the upper bound lies "
+        r"farther from its nearest crest than the first root from the crest at 0"
+    )
 
 
 class JacobiEllipticFunctionDn(Formula):
@@ -59,6 +86,7 @@ class JacobiEllipticFunctionDn(Formula):
     name = "Jacobi elliptic function dn"
     stable_id = "d2svby6q"
     param_names = ("m1", "n", "d", "d2")
+    param_conditions = (JacobiEllipticFunctionDnParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d2: float) -> float:
@@ -141,16 +169,24 @@ class JacobiEllipticFunctionDn(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, m1: float, n: float, d: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)
-        is_first_root_valid = 0.0 < abs(d) < jacobi_quarter_period(m1)
-        if not (LOWEST_M1 <= m1 <= 0.5 and is_n_valid and 0.0 < d2 < 1.0 and is_first_root_valid):
-            return False
+    def check_param_tuple_validity(self, m1: float, n: float, d: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = JacobiEllipticFunctionDnParamConditions
+        if not LOWEST_M1 <= m1 <= 0.5:
+            return ParamTupleValidity.invalid(conditions.M1_IS_IN_RANGE)
+        elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not 0.0 < d2 < 1.0:
+            return ParamTupleValidity.invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+        elif not 0.0 < abs(d) < jacobi_quarter_period(m1):
+            return ParamTupleValidity.invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
+
+        params = (m1, n, d, d2)
+        a, b = self.interval_bounds(*params)
+        if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            params = (m1, n, d, d2)
-            a, b = self.interval_bounds(*params)
-            return self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params)
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # the first root, at c = 0 and shifted
@@ -248,17 +284,5 @@ class JacobiEllipticFunctionDnPresentation(FormulaPresentation, formula=JacobiEl
         r"The formula computes the difference of the 2 values of $\fn{\mathrm{dn}}$ as a product with factors that are "
         r"0 at the roots, by the addition theorem of $\fn{\mathrm{dn}}$, and holds $K$ to about 32 digits. So $f$ "
         r"keeps full precision next to every root, also many periods away from 0.",
-    )
-    param_conditions = (
-        r"$2^{-700} \le \param{m1} \le \frac{1}{2}$: at $\frac{1}{2}$, the function is already close to a cosine wave "
-        r"around a constant, so that a larger $\param{m1}$ would hardly change its form, only its height; at "
-        r"$2^{-700}$, its lowest value is only about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that "
-        r"square a function value would fail in float64",
-        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
-        r"at every $\x$",
-        r"$0 < \param{d2} < 1$, so that the last crest in the interval is the one at $2 \param{n} K$",
-        r"$0 < |\param{d}| < K$, so that the first root lies between the crest at 0 and the lowest point at $K$",
-        r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$: the upper bound lies "
-        r"farther from its nearest crest than the first root from the crest at 0",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -9,10 +9,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, tiny_linear_term
@@ -28,6 +30,16 @@ _LOWEST_G = -1e10
 # the interval's upper bound at every ``c`` that keeps the root inside the interval, so f does not underflow there.
 _HIGHEST_P = 100.0
 _HIGHEST_B = 100.0
+
+
+class SelfRootParamConditions(ParamConditionsEnum):
+    """`SelfRootParamConditions` holds the conditions on the parameters of `SelfRootFunction`."""
+
+    P_AND_B_ARE_IN_RANGE = (
+        r"$0 < \param{p} \le 100$ and $0 < \param{b} \le 100$, so that, at $\param{z0} = 1$, $f$ does not "
+        r"underflow at the interval's upper bound"
+    )
+    Z0_IS_0_OR_1 = r"$\param{z0}$ is 0 or 1"
 
 
 class SelfRootFunction(Formula):
@@ -63,6 +75,7 @@ class SelfRootFunction(Formula):
     name = "Self-root function"
     stable_id = "hbr76js9"
     param_names = ("p", "z0", "b")
+    param_conditions = (SelfRootParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, z0: float, b: float) -> float:
@@ -132,9 +145,15 @@ class SelfRootFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, z0: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < p <= _HIGHEST_P and z0 in (0.0, 1.0) and 0.0 < b <= _HIGHEST_B
+    def check_param_tuple_validity(self, p: float, z0: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SelfRootParamConditions
+        if not (0.0 < p <= _HIGHEST_P and 0.0 < b <= _HIGHEST_B):
+            return ParamTupleValidity.invalid(conditions.P_AND_B_ARE_IN_RANGE)
+        elif z0 not in (0.0, 1.0):
+            return ParamTupleValidity.invalid(conditions.Z0_IS_0_OR_1)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at p = 1 and z0 = 0, f is (1/2)^2 at x = 1/2 and -(1/2)^(-2) at x = -1/2
@@ -211,10 +230,5 @@ class SelfRootFunctionPresentation(FormulaPresentation, formula=SelfRootFunction
         r"At $\param{z0} = 1$ and $\tmp{u} > -1$, the formula computes $\fn{g}(1 + \tmp{u}) - 1$ as "
         r"$$\exp\left(v \, e^{-\param{p} v}\right) - 1, \quad v = \ln(1 + \tmp{u}),$$ with $\exp(\cdot) - 1$ and "
         r"$\ln(1 + \tmp{u})$ each computed by a single function, so that $f$ keeps full precision next to its root.",
-    )
-    param_conditions = (
-        r"$0 < \param{p} \le 100$ and $0 < \param{b} \le 100$, so that, at $\param{z0} = 1$, $f$ does not "
-        r"underflow at the interval's upper bound",
-        r"$\param{z0}$ is 0 or 1",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda b: b)

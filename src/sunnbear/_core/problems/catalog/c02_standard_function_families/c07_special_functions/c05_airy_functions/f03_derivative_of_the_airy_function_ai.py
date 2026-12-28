@@ -5,11 +5,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -19,7 +21,28 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+
+
+class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `DerivativeOfTheAiryFunctionAi`."""
+
+    AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{r} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds"
+    )
+    AT_R_0_VALUES_ARE_SQUARABLE = (
+        r"for $\param{r} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
+        r"$-5 \cdot 10^{-149}$ at 64, and further right these squares would soon underflow"
+    )
+    AT_OTHER_R_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{r} \ne 0$, $\param{n}$ is even and $0 < \param{r} < \param{b}$, so that $f$ has opposite signs "
+        r"at both bounds"
+    )
+    AT_OTHER_R_VALUES_ARE_SQUARABLE = (
+        r"for $\param{r} \ne 0$, $\param{r} \le 64$, because $f$ approaches $-\operatorname{Ai'}(\param{r})$ on the "
+        r"right, and for a larger $\param{r}$ the square of this value, which some solvers compute, would soon "
+        r"underflow"
+    )
 
 
 class DerivativeOfTheAiryFunctionAi(Formula):
@@ -62,6 +85,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
     name = "Derivative of the Airy function Ai"
     stable_id = "cky24cbr"
     param_names = ("n", "r", "b")
+    param_conditions = (AiryRootCountParamConditions, DerivativeOfTheAiryFunctionAiParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, b: float) -> float:
@@ -150,14 +174,25 @@ class DerivativeOfTheAiryFunctionAi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DerivativeOfTheAiryFunctionAiParamConditions
         if not is_valid_n_roots(n):
-            return False
-        elif r == 0.0:
-            return n % 2.0 == 1.0 and 0.0 < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
+            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+
+        if r == 0.0:
+            if not (n % 2.0 == 1.0 and b > 0.0):
+                return ParamTupleValidity.invalid(conditions.AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
+                return ParamTupleValidity.invalid(conditions.AT_R_0_VALUES_ARE_SQUARABLE)
+            else:
+                return ParamTupleValidity.valid()
+        elif not (n % 2.0 == 0.0 and 0.0 < r < b):
+            return ParamTupleValidity.invalid(conditions.AT_OTHER_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
+        elif r > HIGHEST_X_WITH_SQUARABLE_VALUES:
+            return ParamTupleValidity.invalid(conditions.AT_OTHER_R_VALUES_ARE_SQUARABLE)
         else:
-            return n % 2.0 == 0.0 and 0.0 < r <= HIGHEST_X_WITH_SQUARABLE_VALUES and r < b
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -228,16 +263,5 @@ class DerivativeOfTheAiryFunctionAiPresentation(FormulaPresentation, formula=Der
         offset_from_root_note(r"\param{r}", root_name="the rightmost root"),
         r"For $\param{r} > 0$, the formula sums the Taylor series of $\operatorname{Ai'}$ about $\param{r}$ next to "
         r"the rightmost root, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        VALID_N_ROOTS_CONDITION,
-        r"for $\param{r} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds",
-        r"for $\param{r} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
-        r"$-5 \cdot 10^{-149}$ at 64, and further right these squares would soon underflow",
-        r"for $\param{r} \ne 0$, $\param{n}$ is even and $0 < \param{r} < \param{b}$, so that $f$ has opposite signs "
-        r"at both bounds",
-        r"for $\param{r} \ne 0$, $\param{r} \le 64$, because $f$ approaches $-\operatorname{Ai'}(\param{r})$ on the "
-        r"right, and for a larger $\param{r}$ the square of this value, which some solvers compute, would soon "
-        r"underflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

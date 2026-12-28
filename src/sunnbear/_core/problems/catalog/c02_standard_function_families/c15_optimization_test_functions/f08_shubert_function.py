@@ -7,10 +7,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DD_PI, DoubleDouble
@@ -22,6 +24,19 @@ _X_OF_LOWEST_MINIMUM = -1.425128428319761
 
 # `_DD_TWO_PI` is 2*pi as a double-double, so that subtracting many periods from an offset keeps the offset's digits.
 _DD_TWO_PI = DoubleDouble(2.0 * DD_PI.hi, 2.0 * DD_PI.lo)
+
+
+class ShubertParamConditions(ParamConditionsEnum):
+    """`ShubertParamConditions` holds the conditions on the parameters of `ShubertFunction`."""
+
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    D2_IS_SHORTER_THAN_PERIOD = (
+        r"$0 < \param{d2} < 2 \pi$, so that the interval reaches less than 1 period beyond the last whole one"
+    )
+    F_IS_POSITIVE_AT_UPPER_BOUND = (
+        r"$f$ is positive at the upper bound, for $\c = 0$, so that $f$ changes sign on the interval"
+    )
 
 
 class ShubertFunction(Formula):
@@ -55,6 +70,7 @@ class ShubertFunction(Formula):
     name = "Shubert function"
     stable_id = "zwdrnitt"
     param_names = ("n", "d", "d2")
+    param_conditions = (ShubertParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, d2: float) -> float:
@@ -146,12 +162,19 @@ class ShubertFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 0.0 and n == math.floor(n) and d > 0.0 and 0.0 < d2 < 2.0 * math.pi:
-            return self._has_opposite_signs_at_bounds(n, d, d2)
+    def check_param_tuple_validity(self, n: float, d: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ShubertParamConditions
+        if not (n >= 0.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+        elif not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        elif not 0.0 < d2 < 2.0 * math.pi:
+            return ParamTupleValidity.invalid(conditions.D2_IS_SHORTER_THAN_PERIOD)
+        elif not self._has_opposite_signs_at_bounds(n, d, d2):
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -242,11 +265,5 @@ class ShubertFunctionPresentation(FormulaPresentation, formula=ShubertFunction):
         r"$i \sin(\phi_i) \Delta_i$ grow with $\Delta$. This subtraction is computed with about 32 digits.",
         r"The function is used to test minimizers. At $\c = 0$, the interval starts at a lowest minimum, so $f$ is "
         r"$-\param{d}$ at the lower bound.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 0",
-        r"$\param{d} > 0$",
-        r"$0 < \param{d2} < 2 \pi$, so that the interval reaches less than 1 period beyond the last whole one",
-        r"$f$ is positive at the upper bound, for $\c = 0$, so that $f$ changes sign on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

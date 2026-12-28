@@ -6,11 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class ColebrookEquationParamConditions(ParamConditionsEnum):
+    """`ColebrookEquationParamConditions` holds the conditions on the parameters of `ColebrookEquation`."""
+
+    EPS_IS_NOT_NEGATIVE_AND_RE_IS_POSITIVE = r"$\param{eps} \ge 0$ and $\param{Re} > 0$"
+    BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
+    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+        r"$f(\param{a}, 0) > 0$ and $f(\param{b}, 0) < 0$, so that the root lies inside the interval"
+    )
 
 
 class ColebrookEquation(Formula):
@@ -42,6 +54,7 @@ class ColebrookEquation(Formula):
     name = "Colebrook equation"
     stable_id = "avsiqs6s"
     param_names = ("eps", "Re", "a", "b")
+    param_conditions = (ColebrookEquationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, eps: float, Re: float, a: float, b: float) -> float:  # noqa: N803
@@ -93,12 +106,17 @@ class ColebrookEquation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, eps: float, Re: float, a: float, b: float) -> bool:  # noqa: N803
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if eps >= 0.0 and Re > 0.0 and 0.0 < a < b:
-            return self._has_opposite_signs_at_bounds(eps, Re, a, b)
+    def check_param_tuple_validity(self, eps: float, Re: float, a: float, b: float) -> ParamTupleValidity:  # noqa: N803
+        """Check the conditions in `param_conditions`."""
+        conditions = ColebrookEquationParamConditions
+        if not (eps >= 0.0 and Re > 0.0):
+            return ParamTupleValidity.invalid(conditions.EPS_IS_NOT_NEGATIVE_AND_RE_IS_POSITIVE)
+        elif not 0.0 < a < b:
+            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
+        elif not self._has_opposite_signs_at_bounds(eps, Re, a, b):
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at eps = 0 and Re = 251, the logarithm is that of 0.01/sqrt(x)
@@ -159,10 +177,5 @@ class ColebrookEquationPresentation(FormulaPresentation, formula=ColebrookEquati
         r"The usual chart of friction factors, the Moody chart, goes from $\param{eps} = 0$, a perfectly smooth pipe, "
         r"to 0.05, and up to $\param{Re} = 10^8$. The recipes stay on that chart.",
         r"$\c$ shifts the curve along the x-axis, so the root moves by $\c$ and stays at the same point of the curve.",
-    )
-    param_conditions = (
-        r"$\param{eps} \ge 0$ and $\param{Re} > 0$",
-        r"$0 < \param{a} < \param{b}$",
-        r"$f(\param{a}, 0) > 0$ and $f(\param{b}, 0) < 0$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

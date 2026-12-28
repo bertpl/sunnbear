@@ -6,12 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class FloorParamConditions(ParamConditionsEnum):
+    """`FloorParamConditions` holds the conditions on the parameters of `FloorFunction`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
 
 
 class FloorFunction(Formula):
@@ -40,6 +48,7 @@ class FloorFunction(Formula):
     name = "Floor function"
     stable_id = "p55n6j3l"
     param_names = ("n",)
+    param_conditions = (FloorParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -66,9 +75,13 @@ class FloorFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = FloorParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=0.5),  # beyond the step of the sign change
@@ -101,5 +114,4 @@ class FloorFunctionPresentation(FormulaPresentation, formula=FloorFunction):
         "The floor function, a staircase of steps of height 1 that changes sign at 1 step, where it has no root, "
         "and is close to a line across many steps."
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 1",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: n)

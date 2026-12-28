@@ -1,9 +1,15 @@
 """This formula is softsign minus its value at the root, ``softsign(x - c - x0) - softsign(-x0)``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import activation_recipes
+
+
+class SoftsignParamConditions(ParamConditionsEnum):
+    """`SoftsignParamConditions` holds the conditions on the parameters of `Softsign`."""
+
+    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
 
 
 class Softsign(Formula):
@@ -38,6 +44,7 @@ class Softsign(Formula):
     name = "Softsign"
     stable_id = "azfp2z7d"
     param_names = ("x0", "a", "b")
+    param_conditions = (SoftsignParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -59,9 +66,13 @@ class Softsign(Formula):
         """
         return activation_recipes(n_tuples_right_of_origin=88, n_tuples_left_of_origin=88, n_tuples_at_origin=63)
 
-    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return a < 0.0 < b
+    def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SoftsignParamConditions
+        if not a < 0.0 < b:
+            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
@@ -107,5 +118,4 @@ class SoftsignPresentation(FormulaPresentation, formula=Softsign):
         r"exactly, so the numerator is $u$ itself; where the signs differ, $y |y_r|$ and $-y_r |y|$ both have the sign "
         r"of $u$, and the numerator loses no precision.",
     )
-    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

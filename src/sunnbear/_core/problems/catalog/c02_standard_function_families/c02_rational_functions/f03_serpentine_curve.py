@@ -5,13 +5,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
+
+
+class SerpentineCurveParamConditions(ParamConditionsEnum):
+    """`SerpentineCurveParamConditions` holds the conditions on the parameters of `SerpentineCurve`."""
+
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
+    OTHER_ROOT_IS_OUTSIDE_INTERVAL = (
+        r"for $\param{r} \ne 0$, the function's other root, which lies at $\frac{1}{\param{r}}$ for $\c = 0$, lies "
+        "outside the interval"
+    )
 
 
 class SerpentineCurve(Formula):
@@ -37,6 +49,7 @@ class SerpentineCurve(Formula):
     name = "Serpentine curve"
     stable_id = "b66t1ajb"
     param_names = ("r", "d1", "d2")
+    param_conditions = (SerpentineCurveParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -100,16 +113,17 @@ class SerpentineCurve(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SerpentineCurveParamConditions
         if not (d1 > 0.0 and d2 > 0.0):
-            return False
-        elif r == 0.0:
-            return True
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+
+        lower, upper = self.interval_bounds(r, d1, d2)
+        if r != 0.0 and lower <= 1.0 / r <= upper:
+            return ParamTupleValidity.invalid(conditions.OTHER_ROOT_IS_OUTSIDE_INTERVAL)
         else:
-            lower, upper = self.interval_bounds(r, d1, d2)
-            other_root = 1.0 / r
-            return other_root < lower or other_root > upper
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 4.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0),
@@ -152,10 +166,5 @@ class SerpentineCurvePresentation(FormulaPresentation, formula=SerpentineCurve):
         offset_from_root_note(r"\param{r}"),
         r"With $u = \param{r} + \Delta$, $f$ is computed as $$\frac{\Delta (1 - \param{r} u)}{(1 + u^2) (1 + "
         r"\param{r}^2)},$$ which loses no precision to cancellation next to the root.",
-    )
-    param_conditions = (
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"for $\param{r} \ne 0$, the function's other root, which lies at $\frac{1}{\param{r}}$ for $\c = 0$, lies "
-        "outside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

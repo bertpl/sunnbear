@@ -6,11 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class VolterraParamConditions(ParamConditionsEnum):
+    """`VolterraParamConditions` holds the conditions on the parameters of `VolterraFunction`."""
+
+    FUNCTION_CHANGES_SIGN_ON_INTERVAL = (
+        r"$0 < \param{d} < -\fn{V}\left(\frac{1}{2}\right) \approx 0.0084106$, so that the function changes "
+        "sign on the interval"
+    )
 
 
 class VolterraFunction(Formula):
@@ -50,6 +61,7 @@ class VolterraFunction(Formula):
     name = "Volterra function"
     stable_id = "kpsop7hk"
     param_names = ("d",)
+    param_conditions = (VolterraParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -117,11 +129,15 @@ class VolterraFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = VolterraParamConditions
         # at d = 0, f is V(x - c) itself
         value_at_one_half = self.bind_xc_fun((0.0,))(0.5, 0.0)
-        return 0.0 < d < -value_at_one_half
+        if not 0.0 < d < -value_at_one_half:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_CHANGES_SIGN_ON_INTERVAL)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 2.0**-10}, x=0.0, c=0.0, expected=2.0**-10),  # 0 lies on the set
@@ -201,12 +217,6 @@ class VolterraFunctionPresentation(FormulaPresentation, formula=VolterraFunction
             r"The construction stops after 20 steps, where the removed intervals are $4^{-20} = 2^{-40}$ long, the "
             r"resolution of bisection's 40 halvings; a later step only adds bumps less than $2^{-80}$ deep, too "
             r"shallow to hold a root at any of the formula's levels, the smallest of which is $2^{-60}$."
-        ),
-    )
-    param_conditions = (
-        (
-            r"$0 < \param{d} < -\fn{V}\left(\frac{1}{2}\right) \approx 0.0084106$, so that the function changes "
-            "sign on the interval"
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

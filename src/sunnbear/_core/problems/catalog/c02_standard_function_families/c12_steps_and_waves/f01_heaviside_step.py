@@ -4,11 +4,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class HeavisideStepParamConditions(ParamConditionsEnum):
+    """`HeavisideStepParamConditions` holds the conditions on the parameters of `HeavisideStep`."""
+
+    D_IS_IN_RANGE = r"$0 < \param{d} \le \frac{1}{2}$"
 
 
 class HeavisideStep(Formula):
@@ -36,6 +44,7 @@ class HeavisideStep(Formula):
     name = "Heaviside step"
     stable_id = "kmja1jd6"
     param_names = ("d",)
+    param_conditions = (HeavisideStepParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -64,9 +73,13 @@ class HeavisideStep(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d <= 0.5
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HeavisideStepParamConditions
+        if not 0.0 < d <= 0.5:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25}, x=0.5, c=0.0, expected=0.75),  # beyond the step
@@ -100,5 +113,4 @@ class HeavisideStepPresentation(FormulaPresentation, formula=HeavisideStep):
     )
     interval = "[-1, 1]"
     summary = "The Heaviside step, which changes sign at the step, where it has no root, between 2 levels."
-    param_conditions = (r"$0 < \param{d} \le \frac{1}{2}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

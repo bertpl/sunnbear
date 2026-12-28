@@ -6,12 +6,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class RiemannNonDifferentiableParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `RiemannNonDifferentiableFunction`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    D_IS_NOT_NEGATIVE_AND_BELOW_VALUE_AT_ONE_HALF = (
+        r"$0 \le \param{d} < \fn{R}(\frac{1}{2}) = \sum_{j=0}^{\lfloor (\param{n} - 1)/2 \rfloor} "
+        r"\frac{1}{(2 j + 1)^2}$, so that $f$ changes sign across the interval at $\c = 0$"
+    )
 
 
 class RiemannNonDifferentiableFunction(Formula):
@@ -43,6 +55,7 @@ class RiemannNonDifferentiableFunction(Formula):
     name = "Riemann non-differentiable function"
     stable_id = "wkfmxd5j"
     param_names = ("n", "d")
+    param_conditions = (RiemannNonDifferentiableParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -91,13 +104,17 @@ class RiemannNonDifferentiableFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n) and d >= 0.0:
-            value_at_one_half = sum(1.0 / (k * k) for k in range(1, int(n) + 1, 2))
-            return d < value_at_one_half
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RiemannNonDifferentiableParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+
+        value_at_one_half = sum(1.0 / (k * k) for k in range(1, int(n) + 1, 2))
+        if not 0.0 <= d < value_at_one_half:
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_BELOW_VALUE_AT_ONE_HALF)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 64.0, "d": 0.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0
@@ -132,12 +149,5 @@ class RiemannNonDifferentiableFunctionPresentation(FormulaPresentation, formula=
         "A partial sum of Riemann's non-differentiable function: sines whose frequency grows as the square of the "
         "term's index, so that the function is rough at every scale down to its highest frequency, with 1 root "
         r"at $\x = \c$ at the level 0 and possibly several at a positive level."
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        (
-            r"$0 \le \param{d} < \fn{R}(\frac{1}{2}) = \sum_{j=0}^{\lfloor (\param{n} - 1)/2 \rfloor} "
-            r"\frac{1}{(2 j + 1)^2}$, so that $f$ changes sign across the interval at $\c = 0$"
-        ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

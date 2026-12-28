@@ -13,9 +13,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
@@ -30,6 +32,18 @@ _HIGHEST_ORDER = 100.0
 # the function's values, and the square of a value below `_LOWEST_LEVEL` could
 # underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class ModifiedBesselFunctionOfTheSecondKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ModifiedBesselFunctionOfTheSecondKind`."""
+
+    NU_IS_IN_VERIFIED_RANGE = (
+        r"$0 \le \param{nu} \le 100$, because the computation of $K_{\param{nu}}$ is verified only up to order 100"
+    )
+    ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
+        r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it"
+    )
+    LEVEL_IS_SQUARABLE = r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values"
 
 
 class ModifiedBesselFunctionOfTheSecondKind(Formula):
@@ -58,6 +72,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     name = "Modified Bessel function of the 2nd kind"
     stable_id = "p9rneq62"
     param_names = ("nu", "r", "a", "b")
+    param_conditions = (ModifiedBesselFunctionOfTheSecondKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, a: float, b: float) -> float:
@@ -130,12 +145,17 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < a < r < b):
-            return False
+    def check_param_tuple_validity(self, nu: float, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ModifiedBesselFunctionOfTheSecondKindParamConditions
+        if not 0.0 <= nu <= _HIGHEST_ORDER:
+            return ParamTupleValidity.invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
+        elif not 0.0 < a < r < b:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+        elif not bessel_kv(nu, r) >= _LOWEST_LEVEL:
+            return ParamTupleValidity.invalid(conditions.LEVEL_IS_SQUARABLE)
         else:
-            return bessel_kv(nu, r) >= _LOWEST_LEVEL
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # K_(1/2)(x) = sqrt(pi/(2*x))*exp(-x)
@@ -214,10 +234,5 @@ class ModifiedBesselFunctionOfTheSecondKindPresentation(
         r"its constant term, so that it keeps full precision there.",
         r"The recipes take no order above 50, because the difficulty of the test problems hardly rises beyond an order "
         r"of about 40.",
-    )
-    param_conditions = (
-        r"$0 \le \param{nu} \le 100$, because the computation of $K_{\param{nu}}$ is verified only up to order 100",
-        r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it",
-        r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()

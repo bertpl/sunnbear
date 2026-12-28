@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -11,11 +10,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
+    DensityParamConditions,
+    DensityPoleParamConditions,
+    DensitySupportEndParamConditions,
+    check_density_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
     power_limit_at_end,
 )
@@ -23,11 +24,25 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import weibull_log_density, weibull_log_density_ratio
 
 from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSITY_WITH_POLES, half_line_recipes
+
+
+class WeibullDensityParamConditions(ParamConditionsEnum):
+    """`WeibullDensityParamConditions` holds the conditions on the parameters of `WeibullDensity`."""
+
+    K_IS_POSITIVE = r"$\param{k} > 0$"
 
 
 class WeibullDensity(Formula):
@@ -41,6 +56,12 @@ class WeibullDensity(Formula):
     name = "Weibull density"
     stable_id = "ulij34mb"
     param_names = ("k", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (
+        WeibullDensityParamConditions,
+        DensityParamConditions,
+        DensitySupportEndParamConditions,
+        DensityPoleParamConditions,
+    )
 
     @staticmethod
     def parametrized_fun(x: float, c: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -72,12 +93,13 @@ class WeibullDensity(Formula):
             remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,
         )
 
-    def is_param_tuple_valid(self, k: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, k: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WeibullDensityParamConditions
         if not k > 0.0:
-            return False
+            return ParamTupleValidity.invalid(conditions.K_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_density_param_tuple_validity(
                 self._compiled_formula(),
                 (k, r, d1, d2),
                 interval=self.interval_bounds(k, r, d1, d2),
@@ -108,6 +130,9 @@ class WeibullDensity(Formula):
         FormulaTestCase.invalid(params={"k": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.0}),  # the bound on the pole at 0
         FormulaTestCase.invalid(params={"k": 2.0, "r": 0.3, "d1": 0.5, "d2": 4.0}),  # the 2nd root, near 1.2, inside
         FormulaTestCase.invalid(params={"k": 2.0, "r": 30.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
+        FormulaTestCase.invalid(params={"k": 2.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound, outside the support
+        FormulaTestCase.invalid(params={"k": 2.0, "r": 1.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -155,5 +180,4 @@ class WeibullDensityPresentation(FormulaPresentation, formula=WeibullDensity):
         r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, the Rayleigh density at "
         r"$\param{k} = 2$.",
     )
-    param_conditions = (r"$\param{k} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

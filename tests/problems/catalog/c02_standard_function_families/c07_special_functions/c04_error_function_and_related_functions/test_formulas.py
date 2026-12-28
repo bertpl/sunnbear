@@ -61,7 +61,7 @@ def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c):
 
     # --- act / assert -----------------
     for recipe in formula.recipes():
-        tuples = [t for t in recipe.tuples() if formula.is_param_tuple_valid(*t)]
+        tuples = [t for t in recipe.tuples() if formula.check_param_tuple_validity(*t)]
         for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
             candidate = formula.build_candidate(param_values)
             a, b, r = candidate.a, candidate.b, param_values[0]
@@ -87,11 +87,11 @@ def test_param_conditions_leave_1_root_in_the_interval(formula_number, mpmath_fu
     recipe_tuples = [t for recipe in formula.recipes() for t in recipe.tuples()]
 
     # --- act --------------------------
-    accepted_on_grid = [t for t in grid if formula.is_param_tuple_valid(*t)]
+    accepted_on_grid = [t for t in grid if formula.check_param_tuple_validity(*t)]
 
     # --- assert -----------------------
     assert len(accepted_on_grid) > 0
-    assert all(formula.is_param_tuple_valid(*t) for t in recipe_tuples)
+    assert all(formula.check_param_tuple_validity(*t) for t in recipe_tuples)
     for r, d1, d2 in accepted_on_grid:
         f = formula.bind_xc_fun((r, d1, d2))
         n = 400

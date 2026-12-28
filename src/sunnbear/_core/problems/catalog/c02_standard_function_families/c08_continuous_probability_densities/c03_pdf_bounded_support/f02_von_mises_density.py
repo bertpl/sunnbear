@@ -3,24 +3,37 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
-    PERIODIC_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityParamConditions,
+    PeriodicDensityParamConditions,
+    check_density_param_tuple_validity,
     density_difference,
     interval_around_root,
-    is_distribution_param_tuple_valid,
-    is_periodic_root_and_interval_valid,
     log_density_ratio_note,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root, von_mises_log_density, von_mises_log_density_ratio
 
 from .helpers import periodic_recipes
+
+
+class VonMisesDensityParamConditions(ParamConditionsEnum):
+    """`VonMisesDensityParamConditions` holds the conditions on the parameters of `VonMisesDensity`."""
+
+    KAPPA_IS_POSITIVE = r"$\param{kappa} > 0$"
 
 
 class VonMisesDensity(Formula):
@@ -34,6 +47,7 @@ class VonMisesDensity(Formula):
     name = "Von Mises density"
     stable_id = "wcc0egrq"
     param_names = ("kappa", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (VonMisesDensityParamConditions, PeriodicDensityParamConditions, DensityParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, kappa: float, r: float, d1: float, d2: float) -> float:
@@ -58,12 +72,17 @@ class VonMisesDensity(Formula):
             remark="The hardest test problems have a narrow peak and a root far from it.",
         )
 
-    def is_param_tuple_valid(self, kappa: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (kappa > 0.0 and is_periodic_root_and_interval_valid(r, d1, d2)):
-            return False
+    def check_param_tuple_validity(self, kappa: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = VonMisesDensityParamConditions
+        if not kappa > 0.0:
+            return ParamTupleValidity.invalid(conditions.KAPPA_IS_POSITIVE)
+        elif not 0.0 < r < math.pi:
+            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
+        elif not (d1 + d2) * r < math.tau:
+            return ParamTupleValidity.invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_density_param_tuple_validity(
                 self._compiled_formula(),
                 (kappa, r, d1, d2),
                 interval=self.interval_bounds(kappa, r, d1, d2),
@@ -95,6 +114,8 @@ class VonMisesDensity(Formula):
         FormulaTestCase.invalid(params={"kappa": 2.0, "r": 1.0, "d1": 0.5, "d2": 7.0}),
         # the level exp(-2*kappa*sin(1.5)^2), below 2^-1000 at kappa = 1000
         FormulaTestCase.invalid(params={"kappa": 1000.0, "r": 3.0, "d1": 0.01, "d2": 0.01}),
+        FormulaTestCase.invalid(params={"kappa": 2.0, "r": 4.0, "d1": 0.5, "d2": 0.5}),  # r > pi
+        FormulaTestCase.invalid(params={"kappa": 2.0, "r": 1.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -132,5 +153,4 @@ class VonMisesDensityPresentation(FormulaPresentation, formula=VonMisesDensity):
         r"The recipes split where the lower bound lies on the mode, $\x = 0$: the interval ends before the mode, "
         r"$\param{d1} \le 1$, or extends past it.",
     )
-    param_conditions = (r"$\param{kappa} > 0$", *PERIODIC_PARAM_CONDITIONS, *DENSITY_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

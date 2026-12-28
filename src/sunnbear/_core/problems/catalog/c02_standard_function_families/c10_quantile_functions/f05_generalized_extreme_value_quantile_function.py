@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -17,6 +19,20 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
+
+
+class GeneralizedExtremeValueQuantileParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `GeneralizedExtremeValueQuantileFunction`."""
+
+    LOWER_BOUND_LIES_BELOW_UPPER_BOUND = r"$\param{d1} + \param{d2} < 1$"
+    FUNCTION_IS_FINITE_AT_LOWER_BOUND = (
+        r"$\param{d1} > 0$, or $\param{d1} = 0$ for $\param{xi} > 0$, because for any other $\param{xi}$, $\fn{Q}$ is "
+        "infinite at 0"
+    )
+    FUNCTION_IS_FINITE_AT_UPPER_BOUND = (
+        r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1, or $\param{d2} = 0$ for "
+        r"$\param{xi} < 0$, because for any other $\param{xi}$, $\fn{Q}$ is infinite at 1"
+    )
 
 
 class GeneralizedExtremeValueQuantileFunction(Formula):
@@ -52,6 +68,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
     name = "Generalized extreme value quantile function"
     stable_id = "nfkxb6y5"
     param_names = ("xi", "d1", "d2")
+    param_conditions = (GeneralizedExtremeValueQuantileParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, d1: float, d2: float) -> float:
@@ -116,11 +133,17 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, xi: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_finite_at_lower_bound = d1 > 0.0 or (d1 == 0.0 and xi > 0.0)
-        is_finite_at_upper_bound = d2 >= 2.0**-53 or (d2 == 0.0 and xi < 0.0)
-        return is_finite_at_lower_bound and is_finite_at_upper_bound and d1 < 1.0 - d2
+    def check_param_tuple_validity(self, xi: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GeneralizedExtremeValueQuantileParamConditions
+        if not d1 < 1.0 - d2:
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
+        elif not (d1 > 0.0 or (d1 == 0.0 and xi > 0.0)):
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_FINITE_AT_LOWER_BOUND)
+        elif not (d2 >= 2.0**-53 or (d2 == 0.0 and xi < 0.0)):
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_FINITE_AT_UPPER_BOUND)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # at xi = 1, Q(x) = -1/log(x) - 1, so Q(0) = -1, Q(1/4) = 1/(2*log(2)) - 1 and Q(1/2) = 1/log(2) - 1
@@ -199,12 +222,5 @@ class GeneralizedExtremeValueQuantileFunctionPresentation(
         r"For $\param{xi} > 0$, the upper bound stays at least $2^{-30}$ away from the pole at 1. Closer to it, the "
         r"function values for the largest $\param{xi}$ exceed every value of $\c$ that the search for the range of "
         r"$\c$ tries.",
-    )
-    param_conditions = (
-        r"$\param{d1} + \param{d2} < 1$",
-        r"$\param{d1} > 0$, or $\param{d1} = 0$ for $\param{xi} > 0$, because for any other $\param{xi}$, $\fn{Q}$ is "
-        "infinite at 0",
-        r"$\param{d2} \ge 2^{-53}$, so that the upper bound does not round to 1, or $\param{d2} = 0$ for "
-        r"$\param{xi} < 0$, because for any other $\param{xi}$, $\fn{Q}$ is infinite at 1",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

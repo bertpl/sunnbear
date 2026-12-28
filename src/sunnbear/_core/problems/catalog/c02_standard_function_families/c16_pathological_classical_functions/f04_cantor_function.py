@@ -6,12 +6,29 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class CantorParamConditions(ParamConditionsEnum):
+    """`CantorParamConditions` holds the conditions on the parameters of `CantorFunction`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    Y0_IS_0_OR_VALUE_OF_A_PLATEAU = (
+        r"$\param{y0} \ge 0$ and $2^{\param{n}} \param{y0}$ is an integer, so that $\param{y0}$ is 0 or the "
+        "value of a plateau"
+    )
+    D_IS_POSITIVE_AND_LEVEL_IS_AT_MOST_ONE_HALF = r"$\param{d} > 0$ and $\param{y0} + \param{d} \le \frac{1}{2}$"
+    LEVEL_IS_NOT_VALUE_OF_A_PLATEAU = (
+        r"$2^{\param{n}} \param{d}$ is not an integer, so that the level $\param{y0} + \param{d}$ is not the "
+        "value of a plateau"
+    )
 
 
 class CantorFunction(Formula):
@@ -49,6 +66,7 @@ class CantorFunction(Formula):
     name = "Cantor function"
     stable_id = "l08f9pik"
     param_names = ("n", "y0", "d")
+    param_conditions = (CantorParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, y0: float, d: float) -> float:
@@ -110,9 +128,9 @@ class CantorFunction(Formula):
             - The core solver configs' evaluation counts rise ever more slowly toward a small ``d``, so the sweep ends
               at 10^-10.
 
-        - The subsets: 500 pairs at ``y0 = 0`` and 200 at ``y0 = 1/4``, each of ``n`` from 1 to 25 and ``d`` on the
-          grid of its sweep, so that the subsets hold every number of steps at every level. After 1 step, 1/4 is not
-          the value of a plateau, so `is_param_tuple_valid` drops the subset's 8 pairs at ``y0 = 1/4`` and ``n = 1``.
+        - The subsets: 500 pairs at ``y0 = 0`` and 200 at ``y0 = 1/4``, each of ``n`` from 1 to 25 and ``d`` on the grid
+          of its sweep, so that the subsets hold every number of steps at every level. After 1 step, 1/4 is not the
+          value of a plateau, so `check_param_tuple_validity` drops the subset's 8 pairs at ``y0 = 1/4`` and ``n = 1``.
         """
         return (
             ParamProductGrid(
@@ -163,16 +181,22 @@ class CantorFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, y0: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n) and y0 >= 0.0 and d > 0.0 and d <= 0.5 - y0:
-            # 2^n*y0 and 2^n*d are exact, and so is 0.5 - y0 once y0 is a plateau's value or 0
-            plateau_denominator = 2.0**n
-            is_y0_a_plateau_value_or_0 = y0 * plateau_denominator == math.floor(y0 * plateau_denominator)
-            is_level_a_plateau_value = d * plateau_denominator == math.floor(d * plateau_denominator)
-            return is_y0_a_plateau_value_or_0 and not is_level_a_plateau_value
+    def check_param_tuple_validity(self, n: float, y0: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CantorParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+
+        # 2^n*y0 and 2^n*d are exact, and so is 0.5 - y0 once y0 is a plateau's value or 0
+        plateau_denominator = 2.0**n
+        if not (y0 >= 0.0 and y0 * plateau_denominator == math.floor(y0 * plateau_denominator)):
+            return ParamTupleValidity.invalid(conditions.Y0_IS_0_OR_VALUE_OF_A_PLATEAU)
+        elif not 0.0 < d <= 0.5 - y0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE_AND_LEVEL_IS_AT_MOST_ONE_HALF)
+        elif d * plateau_denominator == math.floor(d * plateau_denominator):
+            return ParamTupleValidity.invalid(conditions.LEVEL_IS_NOT_VALUE_OF_A_PLATEAU)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "y0": 0.0, "d": 0.3}, x=0.25, c=0.0, expected=0.375 - 0.3),
@@ -242,18 +266,6 @@ class CantorFunctionPresentation(FormulaPresentation, formula=CantorFunction):
             "tiny linear term would have to pick an x-value of the plateau as the root, a choice that would decide "
             r"how hard the test problem is. $\param{y0}$ is 0 or the value of a plateau, and the level "
             r"$\param{y0} + \param{d}$ lies $\param{d}$ above it."
-        ),
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        (
-            r"$\param{y0} \ge 0$ and $2^{\param{n}} \param{y0}$ is an integer, so that $\param{y0}$ is 0 or the "
-            "value of a plateau"
-        ),
-        r"$\param{d} > 0$ and $\param{y0} + \param{d} \le \frac{1}{2}$",
-        (
-            r"$2^{\param{n}} \param{d}$ is not an integer, so that the level $\param{y0} + \param{d}$ is not the "
-            "value of a plateau"
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -7,8 +7,10 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, two_sum
@@ -28,6 +30,24 @@ from .helpers import (
 
 # This is sigma(1) for `Q1_OF_SQUARE_LATTICE`.
 _VALUE_AT_1_OF_SQUARE_LATTICE = 2.0**2.25 * math.sqrt(math.pi) * math.exp(0.125 * math.pi) / math.gamma(0.25) ** 2
+
+
+class WeierstrassSigmaParamConditions(ParamConditionsEnum):
+    """`WeierstrassSigmaParamConditions` holds the conditions on the parameters of `WeierstrassSigmaFunction`."""
+
+    N1_AND_N2_ARE_INTEGERS_IN_RANGE = (
+        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $2 \param{n1} + \param{n2} \le 2^{36}$, so "
+        r"that $\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\sigma}$"
+    )
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING = (
+        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
+    )
+    FUNCTION_VALUES_ARE_DIVISIBLE = (
+        r"$\frac{|\fn{\zeta}(1)|}{2} \x^2 \le 300$ at both bounds, so that the factor $e^{\fn{\zeta}(1) \x^2 / 2}$ "
+        r"stays between $e^{-300}$ and $e^{300}$ and solvers can divide 2 function values. This excludes a "
+        r"$\param{q1}$ close to 0"
+    )
 
 
 class WeierstrassSigmaFunction(Formula):
@@ -64,6 +84,7 @@ class WeierstrassSigmaFunction(Formula):
     name = "Weierstrass sigma function"
     stable_id = "xuwaucwp"
     param_names = ("n1", "n2", "q1", "d1", "d2")
+    param_conditions = (WeierstrassSigmaParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, n2: float, q1: float, d1: float, d2: float) -> float:
@@ -145,19 +166,26 @@ class WeierstrassSigmaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n1: float, n2: float, q1: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        are_counts_valid = (
+    def check_param_tuple_validity(self, n1: float, n2: float, q1: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WeierstrassSigmaParamConditions
+        if not (
             min(n1, n2) >= 0.0 and 2.0 * n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)
-        )
-        if not (are_counts_valid and 0.0 < q1 < 1.0 and 0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return False
+        ):
+            return ParamTupleValidity.invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
+        elif not 0.0 < q1 < 1.0:
+            return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+        elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
+            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_SHORTER_THAN_ROOT_SPACING)
+
+        # The limit of the exponent comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
+        # ``g = zeta(1)*x^2/2``. The exponent is largest in magnitude at the bound further from 0.
+        a, b = self.interval_bounds(n1, n2, q1, d1, d2)
+        half_of_zeta_at_1 = 0.5 * weierstrass_zeta(DoubleDouble(1.0, 0.0), q1)
+        if not abs(half_of_zeta_at_1) * max(a * a, b * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_DIVISIBLE)
         else:
-            # The limit of the exponent comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)``
-            # with ``g = zeta(1)*x^2/2``. The exponent is largest in magnitude at the bound further from 0.
-            a, b = self.interval_bounds(n1, n2, q1, d1, d2)
-            half_of_zeta_at_1 = 0.5 * weierstrass_zeta(DoubleDouble(1.0, 0.0), q1)
-            return abs(half_of_zeta_at_1) * max(a * a, b * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -252,14 +280,5 @@ class WeierstrassSigmaFunctionPresentation(FormulaPresentation, formula=Weierstr
         r"positive for a $\param{q1}$ above about 0.81, and negative below it.",
         every_root_moves_by_c_note(),
         r"The formula computes $\x - \c$ without rounding it, so that $f$ keeps full precision next to every root.",
-    )
-    param_conditions = (
-        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $2 \param{n1} + \param{n2} \le 2^{36}$, so "
-        r"that $\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\sigma}$",
-        r"$0 < \param{q1} < 1$",
-        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval",
-        r"$\frac{|\fn{\zeta}(1)|}{2} \x^2 \le 300$ at both bounds, so that the factor $e^{\fn{\zeta}(1) \x^2 / 2}$ "
-        r"stays between $e^{-300}$ and $e^{300}$ and solvers can divide 2 function values. This excludes a "
-        r"$\param{q1}$ close to 0",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

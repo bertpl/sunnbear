@@ -6,13 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, tiny_linear_term
+
+
+class NonAnalyticSmoothParamConditions(ParamConditionsEnum):
+    """`NonAnalyticSmoothParamConditions` holds the conditions on the parameters of `NonAnalyticSmoothFunction`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
+    ROOT_IS_INSIDE_INTERVAL = r"$0 \le \param{d} < e^{-1}$, so that the root lies inside the interval"
 
 
 class NonAnalyticSmoothFunction(Formula):
@@ -45,6 +54,7 @@ class NonAnalyticSmoothFunction(Formula):
     name = "Non-analytic smooth function"
     stable_id = "zxb42klc"
     param_names = ("p", "d")
+    param_conditions = (NonAnalyticSmoothParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -120,9 +130,15 @@ class NonAnalyticSmoothFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0 and 0.0 <= d < math.exp(-1.0)
+    def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = NonAnalyticSmoothParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE)
+        elif not 0.0 <= d < math.exp(-1.0):
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0, "d": 0.0}, x=0.5, c=0.0, expected=0.5 * math.exp(-4.0)),
@@ -186,9 +202,5 @@ class NonAnalyticSmoothFunctionPresentation(FormulaPresentation, formula=NonAnal
             r"At $\param{p} = 2$, the function before the level and the tiny linear term is Cauchy's flat "
             r"function in its odd form, $\tmp{u} \, e^{-\tmp{u}^{-2}}$."
         ),
-    )
-    param_conditions = (
-        r"$\param{p} > 0$",
-        r"$0 \le \param{d} < e^{-1}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

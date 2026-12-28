@@ -326,7 +326,7 @@ def test_condition_on_the_size_of_the_values_agrees_with_a_dense_search(formula_
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act --------------------------
-    is_valid = formula.is_param_tuple_valid(*param_values)
+    is_valid = bool(formula.check_param_tuple_validity(*param_values))
     highest_abs_value, lowest_abs_value_at_bounds = _extreme_abs_values_over_the_c_range(
         formula.build_candidate(param_values)
     )

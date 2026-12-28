@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import logistic
 
@@ -12,6 +12,16 @@ from .helpers import (
     HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
     activation_recipes,
 )
+
+
+class SwishParamConditions(ParamConditionsEnum):
+    """`SwishParamConditions` holds the conditions on the parameters of `Swish`."""
+
+    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+        r"root that the function has for $\param{x0} > 0$"
+    )
 
 
 class Swish(Formula):
@@ -45,6 +55,7 @@ class Swish(Formula):
     name = "Swish"
     stable_id = "rlw0tfv0"
     param_names = ("x0", "a", "b")
+    param_conditions = (SwishParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -67,12 +78,15 @@ class Swish(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SwishParamConditions
         if not a < 0.0 < b:
-            return False
+            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+        elif not self._has_opposite_signs_at_bounds(x0, a, b):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(x0, a, b)
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
@@ -127,10 +141,5 @@ class SwishPresentation(FormulaPresentation, formula=Swish):
         r"The factor $e^{-u} - 1$ is computed by $\operatorname{expm1}$, not by subtracting 1 from a value close to 1, "
         r"so it keeps full precision next to the root; $\logistic{\x}$ is computed from the exponential of an argument "
         r"of at most 0, so it never overflows.",
-    )
-    param_conditions = (
-        r"$\param{a} < 0 < \param{b}$",
-        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
-        r"root that the function has for $\param{x0} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -1,6 +1,6 @@
 """This formula is a line plus an odd power, ``m*x + (1 - m)*x^p + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_power, power_axis, slope_recipes
@@ -8,6 +8,12 @@ from .helpers import is_valid_power, power_axis, slope_recipes
 # ``LOWEST_POWER`` is the lowest power ``p`` of the formula; every valid power is odd. With ``p = 1`` the function is
 # the line ``x + c`` for every ``m``, so ``p = 1`` is not a valid power.
 LOWEST_POWER = 3
+
+
+class LinearPlusOddPowerParamConditions(ParamConditionsEnum):
+    """`LinearPlusOddPowerParamConditions` holds the conditions on the parameters of `LinearPlusOddPower`."""
+
+    P_IS_ODD_AND_AT_LEAST_3 = r"$\param{p}$ is an odd integer of at least 3"
 
 
 class LinearPlusOddPower(Formula):
@@ -33,6 +39,7 @@ class LinearPlusOddPower(Formula):
     name = "Linear plus odd power"
     stable_id = "vw8fwpgk"
     param_names = ("p", "m")
+    param_conditions = (LinearPlusOddPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, m: float) -> float:
@@ -47,9 +54,13 @@ class LinearPlusOddPower(Formula):
         """Return the recipes that combine every odd power with every slope."""
         return slope_recipes(power_axis(LOWEST_POWER))
 
-    def is_param_tuple_valid(self, p: float, m: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_power(p, LOWEST_POWER)
+    def check_param_tuple_validity(self, p: float, m: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LinearPlusOddPowerParamConditions
+        if not is_valid_power(p, LOWEST_POWER):
+            return ParamTupleValidity.invalid(conditions.P_IS_ODD_AND_AT_LEAST_3)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 3.0, "m": 0.5}, x=0.5, c=0.0, expected=0.3125),  # 0.25 + 0.5*0.125
@@ -76,5 +87,4 @@ class LinearPlusOddPowerPresentation(FormulaPresentation, formula=LinearPlusOddP
     expression = r"\param{m} \x + (1 - \param{m}) \x^{\param{p}} + \c"
     interval = "[-1, 1]"
     summary = r"A line combined with an odd power, with 1 root or, for a negative $\param{m}$, up to 3."
-    param_conditions = (r"$\param{p}$ is an odd integer of at least 3",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

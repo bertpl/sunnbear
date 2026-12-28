@@ -2,10 +2,25 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import HARDER_WHEN_WIDER_REMARK, LOG10_STEP, activation_recipes
+
+
+class ExponentialLinearUnitParamConditions(ParamConditionsEnum):
+    """`ExponentialLinearUnitParamConditions` holds the conditions on the parameters of `ExponentialLinearUnit`."""
+
+    ALPHA_IS_POSITIVE = r"$\param{alpha} > 0$"
+    ZERO_LIES_BETWEEN_A_AND_B = r"$\param{a} < 0 < \param{b}$"
 
 
 class ExponentialLinearUnit(Formula):
@@ -42,6 +57,7 @@ class ExponentialLinearUnit(Formula):
     name = "Exponential linear unit"
     stable_id = "ey5paoqr"
     param_names = ("alpha", "x0", "a", "b")
+    param_conditions = (ExponentialLinearUnitParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, x0: float, a: float, b: float) -> float:
@@ -87,9 +103,15 @@ class ExponentialLinearUnit(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return alpha > 0.0 and a < 0.0 < b
+    def check_param_tuple_validity(self, alpha: float, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ExponentialLinearUnitParamConditions
+        if not alpha > 0.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
+        elif not a < 0.0 < b:
+            return ParamTupleValidity.invalid(conditions.ZERO_LIES_BETWEEN_A_AND_B)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # the root, at c, on each piece
@@ -160,5 +182,4 @@ class ExponentialLinearUnitPresentation(FormulaPresentation, formula=Exponential
         r"The scaled exponential linear unit (SELU) is this function at $\param{alpha} = 1.6733$, scaled by a factor "
         r"of 1.0507.",
     )
-    param_conditions = (r"$\param{alpha} > 0$", r"$\param{a} < 0 < \param{b}$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

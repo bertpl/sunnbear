@@ -6,12 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class LineTimesSteppedExponentialParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LineTimesSteppedExponential`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    S_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE = (
+        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
 
 
 class LineTimesSteppedExponential(Formula):
@@ -33,6 +44,7 @@ class LineTimesSteppedExponential(Formula):
     name = "Line times stepped exponential"
     stable_id = "gqslj172"
     param_names = ("n", "s")
+    param_conditions = (LineTimesSteppedExponentialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, s: float) -> float:
@@ -79,11 +91,18 @@ class LineTimesSteppedExponential(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LineTimesSteppedExponentialParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+
         # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, applied to f's factor ``exp(g)``: its
         # exponent ``g = s*floor(n*x + 1/2)/n`` lies between ``-s`` and ``s`` on the interval.
-        return n >= 1.0 and n == math.floor(n) and 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+        if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUES_ARE_DIVISIBLE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.25, c=0.0, expected=0.25),  # x lies on the step around 0
@@ -133,9 +152,5 @@ class LineTimesSteppedExponentialPresentation(FormulaPresentation, formula=LineT
         r"The jumps lie at $\x = \frac{k + 1/2}{\param{n}}$ for whole numbers $k$: $2 \param{n}$ of them in the "
         "interval, none at a bound or at the midpoint.",
         r"The exponential is always positive, so $f$ changes sign only at its root $\x = \c$.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the steps in place.")

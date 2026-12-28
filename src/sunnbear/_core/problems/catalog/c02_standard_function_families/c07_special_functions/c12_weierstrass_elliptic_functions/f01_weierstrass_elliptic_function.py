@@ -9,10 +9,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import (
@@ -36,6 +38,30 @@ from .helpers import (
 _SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
 # This is p(1), the value at the lowest point, for `Q1_OF_SQUARE_LATTICE`.
 _LOWEST_VALUE_OF_SQUARE_LATTICE = math.gamma(0.25) ** 4 / (32.0 * math.pi)
+
+
+class WeierstrassEllipticParamConditions(ParamConditionsEnum):
+    """`WeierstrassEllipticParamConditions` holds the conditions on the parameters of `WeierstrassEllipticFunction`."""
+
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    N_IS_INTEGER_IN_RANGE = (
+        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that $\x$ stays below $2^{50}$, up to which the formula can "
+        r"compute $\fn{\wp}$"
+    )
+    FIRST_ROOT_LIES_BETWEEN_POLE_AND_LOWEST_POINT = (
+        r"$0 < |\param{d}| < 1$, so that the first root lies between the pole at 0 and the lowest point at 1"
+    )
+    LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT = (
+        r"$0 < \param{d1} < \tmp{r}$, so that the lower bound lies between the pole at 0 and the first root"
+    )
+    F_IS_NEGATIVE_AT_UPPER_BOUND = (
+        r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that $f$ is negative at the upper bound, for $\c = 0$"
+    )
+    VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
+        r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
+        r"a smaller value could underflow. So for a tiny $\param{q1}$, the root lies close to a pole, not in the flat "
+        r"part of a valley"
+    )
 
 
 class WeierstrassEllipticFunction(Formula):
@@ -81,6 +107,7 @@ class WeierstrassEllipticFunction(Formula):
     name = "Weierstrass elliptic function ℘"
     stable_id = "pzxrf19q"
     param_names = ("q1", "n", "d", "d1", "d2")
+    param_conditions = (WeierstrassEllipticParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q1: float, n: float, d: float, d1: float, d2: float) -> float:
@@ -188,23 +215,34 @@ class WeierstrassEllipticFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q1: float, n: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)
+    def check_param_tuple_validity(self, q1: float, n: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WeierstrassEllipticParamConditions
+        if not 0.0 < q1 < 1.0:
+            return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+        elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not 0.0 < abs(d) < 1.0:
+            return ParamTupleValidity.invalid(conditions.FIRST_ROOT_LIES_BETWEEN_POLE_AND_LOWEST_POINT)
+
         if d > 0.0:
             r = d
         else:
             r = 1.0 + d
-        is_root_valid = 0.0 < abs(d) < 1.0 and 0.0 < d1 < r
-        if not (0.0 < q1 < 1.0 and is_n_valid and is_root_valid and 0.0 < d2 < 2.0):
-            return False
+        if not 0.0 < d1 < r:
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT)
+
+        params = (q1, n, d, d1, d2)
+        _, upper_bound = self.interval_bounds(*params)
+        if not (0.0 < d2 < 2.0 and self.parametrized_fun(upper_bound, 0.0, *params) < 0.0):
+            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
+
+        # checking the lowest point at 1 is enough, because the function has the period 2
+        value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
+        if not value_at_lowest_point <= -_SMALLEST_DEPTH:
+            return ParamTupleValidity.invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
-            params = (q1, n, d, d1, d2)
-            _, upper_bound = self.interval_bounds(*params)
-            # checking the lowest point at 1 is enough, because the function has the period 2
-            value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
-            value_at_upper_bound = self.parametrized_fun(upper_bound, 0.0, *params)
-            return value_at_upper_bound < 0.0 and value_at_lowest_point <= -_SMALLEST_DEPTH
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -277,6 +315,8 @@ class WeierstrassEllipticFunction(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 3.0}),
         # the function falls too little below 0
         FormulaTestCase.invalid(params={"q1": 0.005, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
+        # q1 so small that the valleys are too flat
+        FormulaTestCase.invalid(params={"q1": 0.01, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"q1": 0.5, "n": 2.0, "d": 0.5, "d1": 0.125, "d2": 1.25}, expected=(0.125, 5.25)
         ),
@@ -350,17 +390,6 @@ class WeierstrassEllipticFunctionPresentation(FormulaPresentation, formula=Weier
         argument_moved_off_poles_note(r"\tmp{u}"),
         r"The formula computes the difference of the 2 values of $\fn{\wp}$ as a product with a factor that is 0 at "
         r"the root, so that $f$ keeps full precision next to every root, also close to a lowest point.",
-    )
-    param_conditions = (
-        r"$0 < \param{q1} < 1$",
-        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that $\x$ stays below $2^{50}$, up to which the formula can "
-        r"compute $\fn{\wp}$",
-        r"$0 < |\param{d}| < 1$, so that the first root lies between the pole at 0 and the lowest point at 1",
-        r"$0 < \param{d1} < \tmp{r}$, so that the lower bound lies between the pole at 0 and the first root",
-        r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that $f$ is negative at the upper bound, for $\c = 0$",
-        r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
-        r"a smaller value could underflow. So for a tiny $\param{q1}$, the root lies close to a pole, not in the flat "
-        r"part of a valley",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

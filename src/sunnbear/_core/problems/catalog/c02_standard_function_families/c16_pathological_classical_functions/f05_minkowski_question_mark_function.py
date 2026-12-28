@@ -6,12 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import tiny_linear_term
+
+
+class MinkowskiQuestionMarkParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `MinkowskiQuestionMarkFunction`."""
+
+    D_IS_IN_RANGE = (
+        r"$2^{-511} \le \param{d} \le \frac{1}{2}$, so that the root $\fn{?}^{-1}(\param{d})$ is at least "
+        r"$2^{-9}$"
+    )
 
 
 class MinkowskiQuestionMarkFunction(Formula):
@@ -59,6 +70,7 @@ class MinkowskiQuestionMarkFunction(Formula):
     name = "Minkowski question-mark function"
     stable_id = "j8bv0hhf"
     param_names = ("d",)
+    param_conditions = (MinkowskiQuestionMarkParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -169,9 +181,13 @@ class MinkowskiQuestionMarkFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 2.0**-511 <= d <= 0.5
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = MinkowskiQuestionMarkParamConditions
+        if not 2.0**-511 <= d <= 0.5:
+            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.1}, x=1.0 / 3.0, c=0.0, expected=0.25 - 0.1),  # ?(1/3)
@@ -232,12 +248,6 @@ class MinkowskiQuestionMarkFunctionPresentation(FormulaPresentation, formula=Min
         (
             r"$\fn{?}$ maps the quadratic irrationals onto the rationals that are not dyadic, such as "
             r"$\fn{?}\left(\frac{\sqrt{5} - 1}{2}\right) = \frac{2}{3}$."
-        ),
-    )
-    param_conditions = (
-        (
-            r"$2^{-511} \le \param{d} \le \frac{1}{2}$, so that the root $\fn{?}^{-1}(\param{d})$ is at least "
-            r"$2^{-9}$"
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -17,6 +19,16 @@ from sunnbear._core.utils.math_functions import (
     signed_power,
     tiny_linear_term,
 )
+
+
+class SignedPowerTanhParamConditions(ParamConditionsEnum):
+    """`SignedPowerTanhParamConditions` holds the conditions on the parameters of `SignedPowerTanh`."""
+
+    P_IS_ABOVE_1 = r"$\param{p} > 1$"
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+    POWER_IS_FINITE = (
+        r"$(2 \, \param{b})^{\param{p}} \le 10^{300}$, so that $|\tmp{u}|^{\param{p}}$ stays finite on the interval"
+    )
 
 
 class SignedPowerTanh(Formula):
@@ -39,6 +51,7 @@ class SignedPowerTanh(Formula):
     name = "Signed-power tanh"
     stable_id = "cbya9qj8"
     param_names = ("p", "b")
+    param_conditions = (SignedPowerTanhParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, b: float) -> float:
@@ -81,14 +94,20 @@ class SignedPowerTanh(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if p > 1.0 and b > 0.0:
-            # While the root lies on the interval, ``abs(u)`` is at most ``2*b``. The limit of ``abs(u)^p`` comes
-            # from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, for the size of a value, so that it does not overflow.
-            return p * math.log10(2.0 * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+    def check_param_tuple_validity(self, p: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SignedPowerTanhParamConditions
+        if not p > 1.0:
+            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+        elif not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+
+        # While the root lies on the interval, ``abs(u)`` is at most ``2*b``. The limit of ``abs(u)^p`` comes from
+        # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, for the size of a value, so that it does not overflow.
+        if not p * math.log10(2.0 * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.POWER_IS_FINITE)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 3.0, "b": 4.0}, x=0.5, c=0.0, expected=math.tanh(0.125), rtol=1e-14),
@@ -133,10 +152,5 @@ class SignedPowerTanhPresentation(FormulaPresentation, formula=SignedPowerTanh):
         r"The flat ends start at about $|\tmp{u}| = 1$, so $\param{b}$ sets how much of them the interval holds.",
         r"Next to the root, $\signedpower{\tmp{u}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
         r"function is $\tinylinearterm{\tmp{u}}$ alone there.",
-    )
-    param_conditions = (
-        r"$\param{p} > 1$",
-        r"$\param{b} > 0$",
-        r"$(2 \, \param{b})^{\param{p}} \le 10^{300}$, so that $|\tmp{u}|^{\param{p}}$ stays finite on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

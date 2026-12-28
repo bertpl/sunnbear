@@ -6,12 +6,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class TriangleWaveParamConditions(ParamConditionsEnum):
+    """`TriangleWaveParamConditions` holds the conditions on the parameters of `TriangleWave`."""
+
+    D_IS_BETWEEN_MINUS_1_AND_1 = r"$-1 < \param{d} < 1$"
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+    WAVE_LIES_BELOW_LEVEL_AT_UPPER_BOUND = (
+        r"the triangle wave lies below $\param{d}$ at $\param{b}$, so that the function changes sign on the interval"
+    )
 
 
 class TriangleWave(Formula):
@@ -37,6 +49,7 @@ class TriangleWave(Formula):
     name = "Triangle wave"
     stable_id = "qe9q30s5"
     param_names = ("d", "b")
+    param_conditions = (TriangleWaveParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -56,7 +69,7 @@ class TriangleWave(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: all pairs ``(d, b)`` with ``b`` below 2, and a subset of the pairs with ``b`` up to 2^30.
 
-        In both, `is_param_tuple_valid` drops the pairs whose wave lies at or above the level at ``b``.
+        In both, `check_param_tuple_validity` drops the pairs whose wave lies at or above the level at ``b``.
 
         - The pairs with ``b`` below 2: the interval holds 1 root, on the line before its kink at 1. At a few pairs, the
           wave equals the level at ``b`` except for a rounding error, so a 2nd root lies almost on the upper bound. A
@@ -85,12 +98,17 @@ class TriangleWave(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if -1.0 < d < 1.0 and b > 0.0:
-            return self.parametrized_fun(b, 0.0, d, b) < 0.0
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TriangleWaveParamConditions
+        if not -1.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_MINUS_1_AND_1)
+        elif not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+        elif not self.parametrized_fun(b, 0.0, d, b) < 0.0:
+            return ParamTupleValidity.invalid(conditions.WAVE_LIES_BELOW_LEVEL_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "b": 3.0}, x=0.0, c=0.0, expected=0.5),  # the maximum at 0
@@ -140,10 +158,5 @@ class TriangleWavePresentation(FormulaPresentation, formula=TriangleWave):
         r"minima, of value $-1$, where $\x - \c$ is an odd integer.",
         r"The formula subtracts the level $\param{d}$ from 1 first, so that it loses no precision to cancellation next "
         "to a root.",
-    )
-    param_conditions = (
-        r"$-1 < \param{d} < 1$",
-        r"$\param{b} > 0$",
-        r"the triangle wave lies below $\param{d}$ at $\param{b}$, so that the function changes sign on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

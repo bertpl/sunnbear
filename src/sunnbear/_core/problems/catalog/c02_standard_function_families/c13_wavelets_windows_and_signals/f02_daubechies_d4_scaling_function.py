@@ -6,15 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import daubechies_d4_scaling_function
 
 from .helpers import SCALING_FUNCTION_EVALUATION_NOTE, SCALING_FUNCTION_NOTE
+
+
+class DaubechiesD4ScalingParamConditions(ParamConditionsEnum):
+    """`DaubechiesD4ScalingParamConditions` holds the conditions on the parameters of `DaubechiesD4ScalingFunction`."""
+
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS = (
+        r"$\param{d}$ lies strictly between $\varphi(\param{a})$ and $\varphi(\param{b})$, so that $f$ has opposite "
+        r"signs at the 2 bounds at $\c = 0$"
+    )
 
 
 class DaubechiesD4ScalingFunction(Formula):
@@ -44,6 +56,7 @@ class DaubechiesD4ScalingFunction(Formula):
     name = "Daubechies D4 scaling function"
     stable_id = "tdbbpthh"
     param_names = ("d", "a", "b")
+    param_conditions = (DaubechiesD4ScalingParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -60,7 +73,7 @@ class DaubechiesD4ScalingFunction(Formula):
         Both take the levels from 0.05 to 1.35, just below the peak, in steps of 0.05.
 
         - The rise: from ``a = 0`` to ``b`` = 0.9 or 1, just before the peak or at it. At ``b = 0.9``,
-          `is_param_tuple_valid` rejects the highest levels, which lie above ``phi(0.9)``.
+          `check_param_tuple_validity` rejects the highest levels, which lie above ``phi(0.9)``.
         - The fall: 130 pairs of ``d`` and ``b``, with ``b`` from 2 to 2^30, at ``a = 1``, the peak.
         """
         return (
@@ -86,12 +99,15 @@ class DaubechiesD4ScalingFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DaubechiesD4ScalingParamConditions
         if not a < b:
-            return False
+            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+        elif not self._has_opposite_signs_at_bounds(d, a, b):
+            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return self._has_opposite_signs_at_bounds(d, a, b)
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -133,10 +149,5 @@ class DaubechiesD4ScalingFunctionPresentation(FormulaPresentation, formula=Daube
         SCALING_FUNCTION_EVALUATION_NOTE,
         r"$\varphi$ rises to its peak at $\x = 1$ and falls to its minimum at $\x = 2$. It is rough: its Hölder "
         r"exponent is about 0.55. At a few levels, $f$ therefore has several roots next to each other.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{b}$",
-        r"$\param{d}$ lies strictly between $\varphi(\param{a})$ and $\varphi(\param{b})$, so that $f$ has opposite "
-        r"signs at the 2 bounds at $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

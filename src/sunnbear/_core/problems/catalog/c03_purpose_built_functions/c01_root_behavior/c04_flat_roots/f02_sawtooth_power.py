@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import (
@@ -23,6 +25,17 @@ from sunnbear._core.utils.math_functions import (
 # at a power up to `_HIGHEST_POWER`. The formula limits ``abs(f)`` itself, because ``abs(h)`` is largest on a
 # tooth inside the interval, where the search for the c-range does not check ``abs(f)``.
 _HIGHEST_POWER = math.log(HIGHEST_ABS_FUNCTION_VALUE) / math.log(2.5)
+
+
+class SawtoothPowerParamConditions(ParamConditionsEnum):
+    """`SawtoothPowerParamConditions` holds the conditions on the parameters of `SawtoothPower`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    P_IS_ABOVE_1 = r"$\param{p} > 1$, so that the roots are flat"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$2.5^{\param{p}} \le 10^{150}$, where 2.5 is an upper bound of $|\tmp{h}|$: some solvers square the "
+        r"function's values, so $|f|$ must stay at or below $10^{150}$ for every $\c$ of the benchmark"
+    )
 
 
 class SawtoothPower(Formula):
@@ -52,6 +65,7 @@ class SawtoothPower(Formula):
     name = "Sawtooth power"
     stable_id = "j0p1km5i"
     param_names = ("n", "p")
+    param_conditions = (SawtoothPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, p: float) -> float:
@@ -94,9 +108,17 @@ class SawtoothPower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, p: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n) and 1.0 < p <= _HIGHEST_POWER
+    def check_param_tuple_validity(self, n: float, p: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SawtoothPowerParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not p > 1.0:
+            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+        elif not p <= _HIGHEST_POWER:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=0.125, c=0.0, expected=0.140625),  # h = 1/8 + 1/4
@@ -152,11 +174,5 @@ class SawtoothPowerPresentation(FormulaPresentation, formula=SawtoothPower):
         r"published function is $8 f$, apart from $\tinylinearterm{\tmp{h}}$.",
         r"Next to a root, $\signedpower{\tmp{h}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the function "
         r"is $\tinylinearterm{\tmp{h}}$ alone there.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$\param{p} > 1$, so that the roots are flat",
-        r"$2.5^{\param{p}} \le 10^{150}$, where 2.5 is an upper bound of $|\tmp{h}|$: some solvers square the "
-        r"function's values, so $|f|$ must stay at or below $10^{150}$ for every $\c$ of the benchmark",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the sawtooth along the y-axis before it is raised to the power.")

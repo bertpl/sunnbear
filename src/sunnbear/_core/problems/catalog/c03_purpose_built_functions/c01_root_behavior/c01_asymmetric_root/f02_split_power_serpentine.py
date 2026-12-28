@@ -10,9 +10,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -26,6 +28,16 @@ from sunnbear._core.utils.math_functions import (
 # infinity, the computed f is exactly 0. The limit is half of `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as a limit
 # for the size of a value, because ``t`` is squared.
 _MAX_LOG10_ABS_T = HIGHEST_N_DECADES_OF_FUNCTION_VALUES / 2.0
+
+
+class SplitPowerSerpentineParamConditions(ParamConditionsEnum):
+    """`SplitPowerSerpentineParamConditions` holds the conditions on the parameters of `SplitPowerSerpentine`."""
+
+    Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS = r"$-1 < \param{q_neg} < \param{q_pos}$"
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+    SQUARE_OF_T_IS_FINITE = (
+        r"$(2 \, \param{b})^{1 + \param{q_pos}} \le 10^{150}$, so that $\tmp{t}^2$ stays finite on the interval"
+    )
 
 
 class SplitPowerSerpentine(Formula):
@@ -51,6 +63,7 @@ class SplitPowerSerpentine(Formula):
     name = "Split-power serpentine"
     stable_id = "qk1p315f"
     param_names = ("q_pos", "q_neg", "b")
+    param_conditions = (SplitPowerSerpentineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float, b: float) -> float:
@@ -95,14 +108,20 @@ class SplitPowerSerpentine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q_pos: float, q_neg: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if -1.0 < q_neg < q_pos and b > 0.0:
-            # While the root lies on the interval, ``abs(u)`` is at most ``2*b``, and ``1 + q_pos`` is the larger of the
-            # 2 powers, so this bounds ``abs(t)`` on both sides of the root.
-            return (1.0 + q_pos) * math.log10(2.0 * b) <= _MAX_LOG10_ABS_T
+    def check_param_tuple_validity(self, q_pos: float, q_neg: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SplitPowerSerpentineParamConditions
+        if not -1.0 < q_neg < q_pos:
+            return ParamTupleValidity.invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
+        elif not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+
+        # While the root lies on the interval, ``abs(u)`` is at most ``2*b``, and ``1 + q_pos`` is the larger of the 2
+        # powers, so this bounds ``abs(t)`` on both sides of the root.
+        if not (1.0 + q_pos) * math.log10(2.0 * b) <= _MAX_LOG10_ABS_T:
+            return ParamTupleValidity.invalid(conditions.SQUARE_OF_T_IS_FINITE)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=1.0, c=0.0, expected=0.5),  # the maximum
@@ -173,10 +192,5 @@ class SplitPowerSerpentinePresentation(FormulaPresentation, formula=SplitPowerSe
         "alone there.",
         r"A larger power left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
-    )
-    param_conditions = (
-        r"$-1 < \param{q_neg} < \param{q_pos}$",
-        r"$\param{b} > 0$",
-        r"$(2 \, \param{b})^{1 + \param{q_pos}} \le 10^{150}$, so that $\tmp{t}^2$ stays finite on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

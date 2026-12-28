@@ -3,7 +3,14 @@
 import pytest
 
 from sunnbear._core.inspection import FormulaInspection, RecipeKind
-from sunnbear._core.problems.core import Formula, FormulaRegistry, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaRegistry,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+)
 from sunnbear._core.problems.presentation import (
     CurveShiftsPerUnitOfC,
     FormulaLatex,
@@ -14,6 +21,10 @@ from sunnbear._core.problems.presentation import (
 )
 from tests.problems.helpers.example_formulas import ExampleCubic
 from tests.problems.helpers.presentations import define_presentation
+
+
+class _LineParamConditions(ParamConditionsEnum):
+    N_IS_NOT_0 = r"$\param{n} \ne 0$"
 
 
 @pytest.fixture
@@ -101,13 +112,13 @@ def test_inspection_gives_the_stable_id(line_cls, monkeypatch, stable_id):
 def test_inspection_gives_the_rendered_latex_and_texts(line_cls):
     """Every text of the inspection has the parameters' symbols in place of their placeholders."""
     # --- arrange ----------------------
+    line_cls.param_conditions = (_LineParamConditions,)
     define_presentation(
         line_cls,
         param_presentations=(ParamPresentation("n", latex_symbol=r"\nu", meaning=r"The divisor, $\param{n}$."),),
         expression=r"\x - \c / \param{n}",
         summary=r"A line, shifted by $\c / \param{n}$.",
         notes=(r"A note on $\param{n}$.",),
-        param_conditions=(r"$\param{n} \ne 0$",),
     )
 
     # --- act --------------------------
@@ -123,7 +134,7 @@ def test_inspection_gives_the_rendered_latex_and_texts(line_cls):
     assert inspection.latex_with_values((2.0,)).expression == r"\x - \c / \prm{n}{2}"
     assert inspection.summary == r"A line, shifted by $\c / \prm{n}{\nu}$."
     assert inspection.notes == (r"A note on $\prm{n}{\nu}$.",)
-    assert inspection.param_conditions == (r"$\prm{n}{\nu} \ne 0$",)
+    assert inspection.param_condition_notes == (r"$\prm{n}{\nu} \ne 0$",)
 
 
 def test_inspection_describes_each_recipe():

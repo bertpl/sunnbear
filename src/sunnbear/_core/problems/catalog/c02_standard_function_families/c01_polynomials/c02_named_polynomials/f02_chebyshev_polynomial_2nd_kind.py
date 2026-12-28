@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
@@ -12,6 +12,12 @@ from .helpers import (
     is_valid_degree,
     jacobi_interval_bounds,
 )
+
+
+class ChebyshevSecondKindPolynomialParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ChebyshevSecondKindPolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class ChebyshevSecondKindPolynomial(Formula):
@@ -39,6 +45,7 @@ class ChebyshevSecondKindPolynomial(Formula):
     name = "Chebyshev polynomial (2nd kind)"
     stable_id = "cga36z37"
     param_names = ("n",)
+    param_conditions = (ChebyshevSecondKindPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -73,9 +80,13 @@ class ChebyshevSecondKindPolynomial(Formula):
         """Return the recipe of `chebyshev_legendre_recipe`, which sweeps the degree on a logarithmic scale."""
         return (chebyshev_legendre_recipe(),)
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_degree(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ChebyshevSecondKindPolynomialParamConditions
+        if not is_valid_degree(n):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.75, c=0.0, expected=1.25),  # U_2(u) = 4*u^2 - 1
@@ -108,5 +119,4 @@ class ChebyshevSecondKindPolynomialPresentation(FormulaPresentation, formula=Che
         r"\param{n}^2$."
     )
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

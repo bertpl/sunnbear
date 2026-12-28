@@ -5,11 +5,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -19,12 +21,37 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
 
 # `_X_OF_MAXIMUM` is the location of the last crest of Ai, which is its highest point and the rightmost zero of Ai'.
 # mpmath computed it. It is a constant because each evaluation of the formula with a level uses it, and
 # `airy_ai_derivative_zero` would run Newton's method each time.
 _X_OF_MAXIMUM = -1.018792971647471
+
+
+class AiryFunctionAiParamConditions(ParamConditionsEnum):
+    """`AiryFunctionAiParamConditions` holds the conditions on the parameters of `AiryFunctionAi`."""
+
+    AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > \xi_0$, so that $f$ has opposite signs at both "
+        r"bounds"
+    )
+    AT_LEVEL_0_VALUES_ARE_SQUARABLE = (
+        r"for $\param{d} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
+        r"$6 \cdot 10^{-150}$ at 64, and further right these squares would soon underflow"
+    )
+    D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL = (
+        r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
+        r"inside the interval"
+    )
+    AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{d} > 0$, $\operatorname{Ai}$ is above the level at the lower bound, so that $f$ has opposite "
+        r"signs at both bounds; $\param{n}$ is then even"
+    )
+    D_IS_NOT_TOO_LARGE = (
+        r"$\param{d} \le 64$, because $f$ approaches $-\operatorname{Ai}(\tmp{r})$ on the right, and for a larger "
+        r"$\param{d}$ the square of this value, which some solvers compute, would soon underflow"
+    )
 
 
 class AiryFunctionAi(Formula):
@@ -67,6 +94,7 @@ class AiryFunctionAi(Formula):
     name = "Airy function Ai"
     stable_id = "ivvlqp9o"
     param_names = ("n", "d", "b")
+    param_conditions = (AiryRootCountParamConditions, AiryFunctionAiParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, b: float) -> float:
@@ -149,16 +177,27 @@ class AiryFunctionAi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = AiryFunctionAiParamConditions
         if not is_valid_n_roots(n):
-            return False
-        elif d == 0.0:
-            return n % 2.0 == 1.0 and _X_OF_MAXIMUM < b <= HIGHEST_X_WITH_SQUARABLE_VALUES
-        elif 0.0 < d <= HIGHEST_X_WITH_SQUARABLE_VALUES and _X_OF_MAXIMUM + d < b:
-            return self._has_opposite_signs_at_bounds(n, d, b)
+            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+
+        if d == 0.0:
+            if not (n % 2.0 == 1.0 and b > _X_OF_MAXIMUM):
+                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
+                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUES_ARE_SQUARABLE)
+            else:
+                return ParamTupleValidity.valid()
+        elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
+        elif d > HIGHEST_X_WITH_SQUARABLE_VALUES:
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_TOO_LARGE)
+        elif not self._has_opposite_signs_at_bounds(n, d, b):
+            return ParamTupleValidity.invalid(conditions.AT_OTHER_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -235,18 +274,5 @@ class AiryFunctionAiPresentation(FormulaPresentation, formula=AiryFunctionAi):
         offset_from_root_note(r"\tmp{r}", root_name="the rightmost root"),
         r"For $\param{d} > 0$, the formula sums the Taylor series of $\operatorname{Ai}$ about $\tmp{r}$ next to the "
         r"rightmost root, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        VALID_N_ROOTS_CONDITION,
-        r"for $\param{d} = 0$, $\param{n}$ is odd and $\param{b} > \xi_0$, so that $f$ has opposite signs at both "
-        r"bounds",
-        r"for $\param{d} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
-        r"$6 \cdot 10^{-150}$ at 64, and further right these squares would soon underflow",
-        r"$\param{d} \ge 0$; for $\param{d} > 0$, $\xi_0 + \param{d} < \param{b}$, so that the rightmost root lies "
-        r"inside the interval",
-        r"for $\param{d} > 0$, $\operatorname{Ai}$ is above the level at the lower bound, so that $f$ has opposite "
-        r"signs at both bounds; $\param{n}$ is then even",
-        r"$\param{d} \le 64$, because $f$ approaches $-\operatorname{Ai}(\tmp{r})$ on the right, and for a larger "
-        r"$\param{d}$ the square of this value, which some solvers compute, would soon underflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

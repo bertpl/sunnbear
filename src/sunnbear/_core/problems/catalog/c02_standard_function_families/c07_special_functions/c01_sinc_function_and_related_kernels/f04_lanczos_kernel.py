@@ -7,15 +7,32 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_lanczos_kernel
+
+
+class LanczosKernelParamConditions(ParamConditionsEnum):
+    """`LanczosKernelParamConditions` holds the conditions on the parameters of `LanczosKernel`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    ROOT_IS_INSIDE_KERNEL_AND_INTERVAL = (
+        r"$0 < \tmp{r_0} < \min(\param{n}, \param{n} + \param{d})$, so that the root lies inside the kernel and inside "
+        r"the interval"
+    )
+    F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+        r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$; if the interval reaches "
+        r"beyond the kernel, where $\fn{L}$ is 0, this requires a level $\fn{L}(\tmp{r_0})$ above 0, so $f$ has no "
+        r"root beyond the kernel"
+    )
 
 
 class LanczosKernel(Formula):
@@ -56,6 +73,7 @@ class LanczosKernel(Formula):
     name = "Lanczos kernel"
     stable_id = "dzlian8m"
     param_names = ("n", "r", "d")
+    param_conditions = (LanczosKernelParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, d: float) -> float:
@@ -144,16 +162,22 @@ class LanczosKernel(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, r: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LanczosKernelParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+
         if r > 0.0:
             r0 = r
         else:
             r0 = n + r
-        if n >= 1.0 and n == math.floor(n) and 0.0 < r0 < min(n, n + d):
-            return self._has_opposite_signs_at_bounds(n, r, d)
+        if not 0.0 < r0 < min(n, n + d):
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_KERNEL_AND_INTERVAL)
+        elif not self._has_opposite_signs_at_bounds(n, r, d):
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # L_1(x) = sinc(x)^2, which is 4/pi^2 at the root 1/2
@@ -248,13 +272,5 @@ class LanczosKernelPresentation(FormulaPresentation, formula=LanczosKernel):
         r"The 2 values of $\fn{L}$ are computed and subtracted with about 32 digits, so that $f$ is not exactly 0 at "
         r"the floats next to a root, even where the kernel is nearly flat: close to the top of the hump, and close to "
         r"the end of the kernel.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$0 < \tmp{r_0} < \min(\param{n}, \param{n} + \param{d})$, so that the root lies inside the kernel and inside "
-        r"the interval",
-        r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$; if the interval reaches "
-        r"beyond the kernel, where $\fn{L}$ is 0, this requires a level $\fn{L}(\tmp{r_0})$ above 0, so $f$ has no "
-        r"root beyond the kernel",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

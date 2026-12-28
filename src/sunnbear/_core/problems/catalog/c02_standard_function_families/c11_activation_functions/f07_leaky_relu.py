@@ -4,12 +4,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import split_slope
+
+
+class LeakyReLUParamConditions(ParamConditionsEnum):
+    """`LeakyReLUParamConditions` holds the conditions on the parameters of `LeakyReLU`."""
+
+    W_IS_POSITIVE = r"$\param{w} > 0$"
 
 
 class LeakyReLU(Formula):
@@ -37,6 +45,7 @@ class LeakyReLU(Formula):
     name = "Leaky ReLU"
     stable_id = "wu101jmc"
     param_names = ("w",)
+    param_conditions = (LeakyReLUParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float) -> float:
@@ -67,9 +76,13 @@ class LeakyReLU(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return w > 0.0
+    def check_param_tuple_validity(self, w: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LeakyReLUParamConditions
+        if not w > 0.0:
+            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"w": 1.0}, x=0.5, c=0.0, expected=1.0),  # right of the root, slope 2
@@ -105,5 +118,4 @@ class LeakyReLUPresentation(FormulaPresentation, formula=LeakyReLU):
         r"A steeper slope left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{w}$ is positive.",
     )
-    param_conditions = (r"$\param{w} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

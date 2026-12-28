@@ -5,12 +5,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
+
+
+class ReLUParamConditions(ParamConditionsEnum):
+    """`ReLUParamConditions` holds the conditions on the parameters of `ReLU`."""
+
+    ROOT_LIES_ON_LINE_INSIDE_INTERVAL = r"$0 < \param{d} < 1$, so that the root lies on the line, inside the interval"
+    INTERVAL_HOLDS_FLAT_PART = r"$\param{d1} > 0$, so that the interval holds a flat part"
 
 
 class ReLU(Formula):
@@ -37,6 +46,7 @@ class ReLU(Formula):
     name = "ReLU"
     stable_id = "wunuml8w"
     param_names = ("d", "d1")
+    param_conditions = (ReLUParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float) -> float:
@@ -80,9 +90,15 @@ class ReLU(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, d1: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d < 1.0 and d1 > 0.0
+    def check_param_tuple_validity(self, d: float, d1: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ReLUParamConditions
+        if not 0.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.ROOT_LIES_ON_LINE_INSIDE_INTERVAL)
+        elif not d1 > 0.0:
+            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_FLAT_PART)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=-1.0, c=0.0, expected=-0.25),  # the flat part
@@ -130,9 +146,5 @@ class ReLUPresentation(FormulaPresentation, formula=ReLU):
         r"$-\param{d}$.",
         r"At $\c = 0$, the line's part of the interval always has length 1, because only the ratio of the lengths of "
         r"the 2 parts matters: scaling $\x$, the interval and $\param{d}$ by the same factor only scales $f$.",
-    )
-    param_conditions = (
-        r"$0 < \param{d} < 1$, so that the root lies on the line, inside the interval",
-        r"$\param{d1} > 0$, so that the interval holds a flat part",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

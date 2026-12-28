@@ -3,16 +3,17 @@
 import pytest
 
 from sunnbear._core.problems.core import Formula, ParamAxis, ParamProductGrid, ParamRecipe
-from tests.problems.helpers.example_formulas import ExampleCubic
+from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPowerParamConditions
 
 
-def _define_formula(declared_param_names: object):
-    """Define and return a formula of 1 parameter, with the given `param_names`."""
+def _define_formula(declared_param_names: object = ("p1",), declared_param_conditions: object = ()):
+    """Define and return a formula of 1 parameter, with the given `param_names` and `param_conditions`."""
 
     class LineThroughOrigin(Formula):
         number = (99, 990)
         name = "Line through origin"
         param_names = declared_param_names
+        param_conditions = declared_param_conditions
         jit = False
 
         @staticmethod
@@ -53,6 +54,22 @@ def test_invalid_param_names_are_rejected(declared_param_names, error, match):
     # --- act / assert -----------------
     with pytest.raises(error, match=match):
         _define_formula(declared_param_names)
+
+
+@pytest.mark.usefixtures("isolated_formula_registry")
+@pytest.mark.parametrize(
+    "declared_param_conditions",
+    [
+        ExampleOddPowerParamConditions,  # the parentheses around 1 enum lack the comma
+        (ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER,),  # a member, not its enum
+        (r"$\param{p1} > 0$",),
+    ],
+)
+def test_invalid_param_conditions_are_rejected(declared_param_conditions):
+    """`param_conditions` that is not a tuple of subclasses of `ParamConditionsEnum` is rejected."""
+    # --- act / assert -----------------
+    with pytest.raises(TypeError, match="must be a tuple of subclasses of ParamConditionsEnum"):
+        _define_formula(declared_param_conditions=declared_param_conditions)
 
 
 @pytest.mark.parametrize(

@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
@@ -17,6 +19,19 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # In the recipes, the values of ``p`` grow by a factor of 2^0.5 and are rounded to whole numbers, so that the power 6 of
 # the Lennard-Jones potential is one of them.
 _POWER_AXIS = ParamAxis("p", 1.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
+
+
+class LennardJonesAndMiePotentialsParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LennardJonesAndMiePotentials`."""
+
+    P_IS_POSITIVE_INTEGER = r"$\param{p}$ is an integer of at least 1"
+    BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
+    VALUES_ON_TAIL_ARE_SQUARABLE = (
+        r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be as small as $\param{b}^{-\param{p}}$ at the "
+        r"upper bound, and some solvers square the function's values; at $\param{b} = 2^{40}$, $\param{p}$ is "
+        "therefore at most 12"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
 
 
 class LennardJonesAndMiePotentials(Formula):
@@ -60,6 +75,7 @@ class LennardJonesAndMiePotentials(Formula):
     name = "Lennard-Jones and Mie potentials"
     stable_id = "uxp2xl5f"
     param_names = ("p", "d", "a", "b")
+    param_conditions = (LennardJonesAndMiePotentialsParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float, a: float, b: float) -> float:
@@ -79,9 +95,9 @@ class LennardJonesAndMiePotentials(Formula):
         - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.5. The lower bound has to lie between the
           function's 2 roots, and its place between them hardly matters for the difficulty.
 
-        The upper bound lies up to 2^40. `is_param_tuple_valid` drops the tuples whose root lies outside the interval,
-        and those for which ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows only a
-        smaller upper bound.
+        The upper bound lies up to 2^40. `check_param_tuple_validity` drops the tuples whose root lies outside the
+        interval, and those for which ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows
+        only a smaller upper bound.
         """
         return (
             ParamSubsetGrid(
@@ -124,16 +140,21 @@ class LennardJonesAndMiePotentials(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (p >= 1.0 and p == math.floor(p) and 0.0 < a < b):
-            return False
-        elif 2.0 * p * math.log10(b) > HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            # On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so ``b^(-2*p)`` must not
-            # underflow.
-            return False
+    def check_param_tuple_validity(self, p: float, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LennardJonesAndMiePotentialsParamConditions
+        if not (p >= 1.0 and p == math.floor(p)):
+            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_INTEGER)
+        elif not 0.0 < a < b:
+            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
+
+        # On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so ``b^(-2*p)`` must not underflow.
+        if not 2.0 * p * math.log10(b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.VALUES_ON_TAIL_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(p, d, a, b):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(p, d, a, b)
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 6.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=1.0, c=0.0, expected=0.0),
@@ -196,13 +217,5 @@ class LennardJonesAndMiePotentialsPresentation(FormulaPresentation, formula=Lenn
         r"second.",
         r"The potential $\tmp{u}^{-2 \param{p}} - \tmp{u}^{-\param{p}}$ has its minimum, $-\frac{1}{4}$, at $\tmp{u} = "
         r"2^{1/\param{p}}$.",
-    )
-    param_conditions = (
-        r"$\param{p}$ is an integer of at least 1",
-        r"$0 < \param{a} < \param{b}$",
-        r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be as small as $\param{b}^{-\param{p}}$ at the "
-        r"upper bound, and some solvers square the function's values; at $\param{b} = 2^{40}$, $\param{p}$ is "
-        "therefore at most 12",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
     )
     effect_of_c = ScalesX()

@@ -12,12 +12,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import exponential_integral_ei, exponential_integral_ei_difference
+
+
+class LogarithmicIntegralLiParamConditions(ParamConditionsEnum):
+    """`LogarithmicIntegralLiParamConditions` holds the conditions on the parameters of `LogarithmicIntegralLi`."""
+
+    LOWER_BOUND_LIES_BETWEEN_SINGULARITY_AND_ROOT = (
+        r"$0 < \param{d1} < \param{d}$, so that the lower bound lies between the singularity and the root"
+    )
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{b} > 1 + \param{d}$, so that the root lies inside the interval"
 
 
 class LogarithmicIntegralLi(Formula):
@@ -52,6 +63,7 @@ class LogarithmicIntegralLi(Formula):
     name = "Logarithmic integral li"
     stable_id = "khchez35"
     param_names = ("d", "d1", "b")
+    param_conditions = (LogarithmicIntegralLiParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float, b: float) -> float:
@@ -106,12 +118,18 @@ class LogarithmicIntegralLi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, d1: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
+    def check_param_tuple_validity(self, d: float, d1: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`.
 
         The rounded positions are compared, so that a tuple whose lower bound rounds to the singularity is not valid.
         """
-        return 1.0 < 1.0 + d1 < 1.0 + d < b
+        conditions = LogarithmicIntegralLiParamConditions
+        if not 1.0 < 1.0 + d1 < 1.0 + d:
+            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_SINGULARITY_AND_ROOT)
+        elif not 1.0 + d < b:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=2.0, c=0.0, expected=0.0),
@@ -181,9 +199,5 @@ class LogarithmicIntegralLiPresentation(FormulaPresentation, formula=Logarithmic
         r"$\operatorname{Ei}$ the exponential integral. Next to the root, it integrates the derivative $\frac{e^t}{t}$ "
         r"of $\operatorname{Ei}$ from $\ln(1 + \param{d})$ to $\ln(1 + \param{d}) + \ln\left(1 + \frac{\Delta}{1 + "
         r"\param{d}}\right)$, so that the difference of the 2 values keeps full precision.",
-    )
-    param_conditions = (
-        r"$0 < \param{d1} < \param{d}$, so that the lower bound lies between the singularity and the root",
-        r"$\param{b} > 1 + \param{d}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsOrStretchesX()

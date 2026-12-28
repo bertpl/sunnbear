@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
@@ -18,6 +20,13 @@ from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_p
 # lies just below the largest float64 value, about 1.8e308, so that the rounding of ``-beta*log(abs(u))`` never lets
 # the power overflow.
 LOG_LARGEST_PHASE = math.log(1.7e308)
+
+
+class ChirpParamConditions(ParamConditionsEnum):
+    """`ChirpParamConditions` holds the conditions on the parameters of `Chirp`."""
+
+    ALPHA_IS_NOT_NEGATIVE = r"$\param{alpha} \ge 0$"
+    BETA_IS_POSITIVE = r"$\param{beta} > 0$"
 
 
 class Chirp(Formula):
@@ -59,6 +68,7 @@ class Chirp(Formula):
     name = "Chirp"
     stable_id = "zejpc6zf"
     param_names = ("alpha", "beta")
+    param_conditions = (ChirpParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float) -> float:
@@ -122,9 +132,15 @@ class Chirp(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return alpha >= 0.0 and beta > 0.0
+    def check_param_tuple_validity(self, alpha: float, beta: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ChirpParamConditions
+        if not alpha >= 0.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_NOT_NEGATIVE)
+        elif not beta > 0.0:
+            return ParamTupleValidity.invalid(conditions.BETA_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 2.0, "beta": 1.0}, x=0.1, c=0.0, expected=0.01 * math.sin(10.0)),
@@ -199,5 +215,4 @@ class ChirpPresentation(FormulaPresentation, formula=Chirp):
             r"changes sign as if at a single root."
         ),
     )
-    param_conditions = (r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -7,13 +7,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class RectifiedSineWaveParamConditions(ParamConditionsEnum):
+    """`RectifiedSineWaveParamConditions` holds the conditions on the parameters of `RectifiedSineWave`."""
+
+    W_IS_IN_RANGE = r"$0 \le \param{w} \le 1$"
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    LEVEL_LIES_BETWEEN_KINKS_AND_CRESTS = (
+        r"$0 < \param{d} < 1$, so that the level lies between the kinks and the crests"
+    )
 
 
 class RectifiedSineWave(Formula):
@@ -42,6 +54,7 @@ class RectifiedSineWave(Formula):
     name = "Rectified sine wave"
     stable_id = "dzdsnliu"
     param_names = ("w", "n", "d")
+    param_conditions = (RectifiedSineWaveParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, n: float, d: float) -> float:
@@ -105,9 +118,17 @@ class RectifiedSineWave(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 <= w <= 1.0 and n >= 0.0 and n == math.floor(n) and 0.0 < d < 1.0
+    def check_param_tuple_validity(self, w: float, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RectifiedSineWaveParamConditions
+        if not 0.0 <= w <= 1.0:
+            return ParamTupleValidity.invalid(conditions.W_IS_IN_RANGE)
+        elif not (n >= 0.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+        elif not 0.0 < d < 1.0:
+            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_KINKS_AND_CRESTS)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"w": 0.5, "n": 1.0, "d": 0.25}, x=0.5 * math.pi, c=0.0, expected=0.75),  # a crest
@@ -163,10 +184,5 @@ class RectifiedSineWavePresentation(FormulaPresentation, formula=RectifiedSineWa
         r"The recipes hold only these 2 forms, because a wave with $\param{w}$ between 0 and 1 has no name of its own.",
         r"The half-wave form has $2 \param{n} + 1$ roots, and the full-wave form $4 \param{n} + 3$.",
         every_root_moves_by_c_note(),
-    )
-    param_conditions = (
-        r"$0 \le \param{w} \le 1$",
-        r"$\param{n}$ is an integer of at least 0",
-        r"$0 < \param{d} < 1$, so that the level lies between the kinks and the crests",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

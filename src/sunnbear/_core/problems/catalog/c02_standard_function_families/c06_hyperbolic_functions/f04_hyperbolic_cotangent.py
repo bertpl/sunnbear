@@ -13,9 +13,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
@@ -23,6 +25,16 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # Right of the root, ``abs(f)`` is at most about ``2*exp(g)`` with ``g = -2*r``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
 # also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r`` is at most half of it.
 _HIGHEST_R = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class HyperbolicCotangentParamConditions(ParamConditionsEnum):
+    """`HyperbolicCotangentParamConditions` holds the conditions on the parameters of `HyperbolicCotangent`."""
+
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{r} \le 150$, because $f$ is at most about $2 e^{-2 \param{r}}$ in size right of the root, and some "
+        "solvers square the function's values"
+    )
 
 
 class HyperbolicCotangent(Formula):
@@ -48,6 +60,7 @@ class HyperbolicCotangent(Formula):
     name = "Hyperbolic cotangent"
     stable_id = "l8ektvbj"
     param_names = ("r", "a", "b")
+    param_conditions = (HyperbolicCotangentParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
@@ -75,7 +88,7 @@ class HyperbolicCotangent(Formula):
         """Return 2 recipes: a root next to the pole, and a root where the function has nearly leveled off.
 
         - Next to the pole: ``r`` from 2^-15 to 1, ``a`` from 2^-30 to 1/4 and ``b`` from 2 to 2^40.
-          `is_param_tuple_valid` drops the tuples whose root does not lie above ``a``.
+          `check_param_tuple_validity` drops the tuples whose root does not lie above ``a``.
         - Nearly level: ``r`` from 2 to 2^7, ``a`` from 2^-30 to 1 and ``b`` from 2^8 to 2^40. The next power of 2
           for ``r`` would exceed its limit, `_HIGHEST_R`.
         """
@@ -106,9 +119,15 @@ class HyperbolicCotangent(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < a < r < b and r <= _HIGHEST_R
+    def check_param_tuple_validity(self, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolicCotangentParamConditions
+        if not 0.0 < a < r < b:
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        elif not r <= _HIGHEST_R:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.valid()
 
     # coth(log(t)) is (t^2 + 1)/(t^2 - 1): 13/5 at t = 3/2, 5/3 at t = 2, and 5/4 at t = 3
     test_cases = (
@@ -169,10 +188,5 @@ class HyperbolicCotangentPresentation(FormulaPresentation, formula=HyperbolicCot
         shifted_or_stretched_position_and_offsets_note(),
         r"$f$ is computed as $$-\frac{\sinh(\Delta)}{\sinh(\tmp{u}) \sinh(\param{r})},$$ which equals the difference "
         r"of the 2 hyperbolic cotangents and keeps full precision next to the root, where that difference cancels.",
-    )
-    param_conditions = (
-        r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{r} \le 150$, because $f$ is at most about $2 e^{-2 \param{r}}$ in size right of the root, and some "
-        "solvers square the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()

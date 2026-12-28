@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
@@ -25,6 +27,26 @@ _HIGHEST_BETA = 20.0
 # without being close to a root. Some solvers square the function's values, and the square of a value below
 # `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
 _LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class KummerFunctionMParamConditions(ParamConditionsEnum):
+    """`KummerFunctionMParamConditions` holds the conditions on the parameters of `KummerFunctionM`."""
+
+    ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE = (
+        r"$-25 \le \param{alpha} \le 20$ and $10^{-12} \le \param{beta} \le 20$, the range on which the computation of "
+        "$M$ is verified"
+    )
+    FUNCTION_IS_NO_POLYNOMIAL = (
+        r"$\param{alpha}$ is not 0 or a negative integer, where $M$ is a polynomial, which does not grow like an "
+        "exponential"
+    )
+    D_IS_NOT_NEGATIVE = r"$\param{d} \ge 0$"
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
+    AT_LEVEL_0_VALUE_AT_LOWER_BOUND_IS_SQUARABLE = (
+        r"$|f| \ge 10^{-150}$ at the lower bound for $\param{d} = 0$ and $\c = 0$, because some solvers square the "
+        "function's values"
+    )
 
 
 class KummerFunctionM(Formula):
@@ -62,6 +84,7 @@ class KummerFunctionM(Formula):
     name = "Kummer function M"
     stable_id = "q4b8ojho"
     param_names = ("alpha", "beta", "d", "a", "b")
+    param_conditions = (KummerFunctionMParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, d: float, a: float, b: float) -> float:
@@ -145,18 +168,25 @@ class KummerFunctionM(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_polynomial = alpha <= 0.0 and alpha == math.floor(alpha)
-        is_alpha_valid = _LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and not is_polynomial
-        if not (is_alpha_valid and _LOWEST_BETA <= beta <= _HIGHEST_BETA and d >= 0.0 and a < b):
-            return False
+    def check_param_tuple_validity(self, alpha: float, beta: float, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = KummerFunctionMParamConditions
+        if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and _LOWEST_BETA <= beta <= _HIGHEST_BETA):
+            return ParamTupleValidity.invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
+        elif alpha <= 0.0 and alpha == math.floor(alpha):
+            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
+        elif not d >= 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE)
+        elif not a < b:
+            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+        elif not self._has_opposite_signs_at_bounds(alpha, beta, d, a, b):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+
+        abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
+        if d == 0.0 and abs_value_at_a < _LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
         else:
-            abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
-            if d > 0.0 or abs_value_at_a >= _LOWEST_ABS_FUNCTION_VALUE:
-                return self._has_opposite_signs_at_bounds(alpha, beta, d, a, b)
-            else:
-                return False
+            return ParamTupleValidity.valid()
 
     test_cases = (
         # M(alpha, beta, 0) = 1
@@ -270,16 +300,5 @@ class KummerFunctionMPresentation(FormulaPresentation, formula=KummerFunctionM):
         every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and the level is subtracted from a value of $M$ with "
         r"more correct digits than a float holds, so that $f$ is not 0 on a band around a root.",
-    )
-    param_conditions = (
-        r"$-25 \le \param{alpha} \le 20$ and $10^{-12} \le \param{beta} \le 20$, the range on which the computation of "
-        "$M$ is verified",
-        r"$\param{alpha}$ is not 0 or a negative integer, where $M$ is a polynomial, which does not grow like an "
-        "exponential",
-        r"$\param{d} \ge 0$",
-        r"$\param{a} < \param{b}$",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
-        r"$|f| \ge 10^{-150}$ at the lower bound for $\param{d} = 0$ and $\c = 0$, because some solvers square the "
-        "function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

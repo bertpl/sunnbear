@@ -6,12 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class SineParamConditions(ParamConditionsEnum):
+    """`SineParamConditions` holds the conditions on the parameters of `Sine`."""
+
+    B_IS_POSITIVE = r"$\param{b} > 0$"
 
 
 class Sine(Formula):
@@ -36,6 +44,7 @@ class Sine(Formula):
     name = "Sine"
     stable_id = "orv86wpn"
     param_names = ("b",)
+    param_conditions = (SineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -72,9 +81,13 @@ class Sine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return b > 0.0
+    def check_param_tuple_validity(self, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SineParamConditions
+        if not b > 0.0:
+            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 3.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0
@@ -98,5 +111,4 @@ class SinePresentation(FormulaPresentation, formula=Sine):
     expression = r"\sin\left(\frac{\pi}{2} \x - \c\right)"
     interval = r"[-\param{b}, \param{b}]"
     summary = "The sine, from nearly a line on a narrow interval to many roots at equal distances on a wide one."
-    param_conditions = (r"$\param{b} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=2.0 / math.pi)

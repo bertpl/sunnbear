@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
@@ -12,6 +12,12 @@ from .helpers import (
     is_valid_degree,
     jacobi_interval_bounds,
 )
+
+
+class ChebyshevFirstKindPolynomialParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ChebyshevFirstKindPolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class ChebyshevFirstKindPolynomial(Formula):
@@ -39,6 +45,7 @@ class ChebyshevFirstKindPolynomial(Formula):
     name = "Chebyshev polynomial (1st kind)"
     stable_id = "q0jnucnn"
     param_names = ("n",)
+    param_conditions = (ChebyshevFirstKindPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -60,9 +67,13 @@ class ChebyshevFirstKindPolynomial(Formula):
         """Return the recipe of `chebyshev_legendre_recipe`, which sweeps the degree on a logarithmic scale."""
         return (chebyshev_legendre_recipe(),)
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_degree(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ChebyshevFirstKindPolynomialParamConditions
+        if not is_valid_degree(n):
+            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=-0.5),  # T_2(x) = 2*x^2 - 1
@@ -92,5 +103,4 @@ class ChebyshevFirstKindPolynomialPresentation(FormulaPresentation, formula=Cheb
         r"On $[-1, 1]$, $\cos(\param{n} \arccos(\x))$ is the Chebyshev polynomial of the 1st kind, "
         r"$T_{\param{n}}(\x)$.",
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

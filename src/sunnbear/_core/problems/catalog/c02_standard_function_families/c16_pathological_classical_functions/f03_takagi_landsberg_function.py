@@ -6,13 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
     ParamTable,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class TakagiLandsbergParamConditions(ParamConditionsEnum):
+    """`TakagiLandsbergParamConditions` holds the conditions on the parameters of `TakagiLandsbergFunction`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    R_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{r}$ is an integer of at least 2"
+    ALPHA_IS_POSITIVE = r"$\param{alpha} > 0$"
+    D_IS_BETWEEN_0_AND_ONE_HALF = (
+        r"$0 < \param{d} < \frac{1}{2}$, so that $f$ changes sign across the interval at $\c = 0$, since "
+        r"$\fn{T}(0) = 0$ and $\fn{T}(\frac{1}{2}) \ge \frac{1}{2}$"
+    )
 
 
 class TakagiLandsbergFunction(Formula):
@@ -66,6 +80,7 @@ class TakagiLandsbergFunction(Formula):
     name = "Takagi-Landsberg function"
     stable_id = "kyeq8xtg"
     param_names = ("n", "r", "alpha", "d")
+    param_conditions = (TakagiLandsbergParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, alpha: float, d: float) -> float:
@@ -155,9 +170,19 @@ class TakagiLandsbergFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, alpha: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n) and r >= 2.0 and r == math.floor(r) and alpha > 0.0 and 0.0 < d < 0.5
+    def check_param_tuple_validity(self, n: float, r: float, alpha: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TakagiLandsbergParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not (r >= 2.0 and r == math.floor(r)):
+            return ParamTupleValidity.invalid(conditions.R_IS_INTEGER_OF_AT_LEAST_2)
+        elif not alpha > 0.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
+        elif not 0.0 < d < 0.5:
+            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_ONE_HALF)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "r": 2.0, "alpha": 1.0, "d": 0.25}, x=0.1, c=0.0, expected=-0.15),
@@ -231,15 +256,6 @@ class TakagiLandsbergFunctionPresentation(FormulaPresentation, formula=TakagiLan
         (
             r"The sweep of $\param{r}$ fixes the level at $\param{d} = 10^{-0.5}$, an irrational value, so that no "
             r"root lies at an x-value where every term after some index is 0, such as 0.3 in base 10."
-        ),
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$\param{r}$ is an integer of at least 2",
-        r"$\param{alpha} > 0$",
-        (
-            r"$0 < \param{d} < \frac{1}{2}$, so that $f$ changes sign across the interval at $\c = 0$, since "
-            r"$\fn{T}(0) = 0$ and $\fn{T}(\frac{1}{2}) \ge \frac{1}{2}$"
         ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

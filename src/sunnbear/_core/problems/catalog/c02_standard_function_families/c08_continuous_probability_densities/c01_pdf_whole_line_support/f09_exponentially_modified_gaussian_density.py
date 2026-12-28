@@ -3,18 +3,26 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityParamConditions,
+    check_density_param_tuple_validity,
     density_difference,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     exponentially_modified_gaussian_log_density,
@@ -28,6 +36,12 @@ from .helpers import (
     WholeLineSideSpec,
     whole_line_recipes,
 )
+
+
+class ExponentiallyModifiedGaussianDensityParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ExponentiallyModifiedGaussianDensity`."""
+
+    LAMBDA_IS_POSITIVE = r"$\param{lambda_} > 0$"
 
 
 class ExponentiallyModifiedGaussianDensity(Formula):
@@ -44,6 +58,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     name = "Exponentially modified Gaussian density"
     stable_id = "nwq05184"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (ExponentiallyModifiedGaussianDensityParamConditions, DensityParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -78,17 +93,17 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             is_mode_at_origin=False,
         )
 
-    def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, lambda_: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ExponentiallyModifiedGaussianDensityParamConditions
         if not lambda_ > 0.0:
-            return False
+            return ParamTupleValidity.invalid(conditions.LAMBDA_IS_POSITIVE)
         else:
-            log_density_at_root = exponentially_modified_gaussian_log_density(r, lambda_)
-            return is_distribution_param_tuple_valid(
+            return check_density_param_tuple_validity(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
-                log_density_at_root=log_density_at_root,
+                log_density_at_root=exponentially_modified_gaussian_log_density(r, lambda_),
             )
 
     test_cases = (
@@ -104,6 +119,8 @@ class ExponentiallyModifiedGaussianDensity(Formula):
         FormulaTestCase.invalid(params={"lambda_": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5}),
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 6.0}),  # the 2nd root, inside
+        # the density at the root, below 2^-1000
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1000.0, "d1": 1.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -150,5 +167,4 @@ class ExponentiallyModifiedGaussianDensityPresentation(
         r"\param{lambda_}$.",
         r"The recipes split at the origin $\x - \c = 0$, not at the mode, which moves with $\param{lambda_}$.",
     )
-    param_conditions = (r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

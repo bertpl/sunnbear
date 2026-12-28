@@ -15,9 +15,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
@@ -25,6 +27,23 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `_X_OF_MAXIMUM` is the x-value of the maximum of ``F``, the positive solution of ``x = 3*(1 - exp(-x))``, accurate to
 # 1 unit in the last place.
 _X_OF_MAXIMUM = 2.821439372122079
+
+
+class PlancksLawParamConditions(ParamConditionsEnum):
+    """`PlancksLawParamConditions` holds the conditions on the parameters of `PlancksLaw`."""
+
+    D1_IS_AT_MOST_1 = r"$\param{d1} \le 1$, because a frequency can't be below 0"
+    ROOT_IS_INSIDE_INTERVAL = (
+        r"$\tmp{m} (1 - \param{d1}) < \tmp{r} < \tmp{m} + \param{d2}$, so that the root lies inside the interval"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f$ has opposite signs at both bounds, for $\c = 0$, so that the interval doesn't hold the 2nd point of the "
+        r"curve with the value $\fn{F}(\tmp{r})$, on the other side of the maximum"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{d} \le 300$, because $\fn{F}(\tmp{r})$ is then at least about $10^{-124}$, and some solvers square "
+        "the function's values"
+    )
 
 
 class PlancksLaw(Formula):
@@ -57,6 +76,7 @@ class PlancksLaw(Formula):
     name = "Planck's law"
     stable_id = "tq41vuqo"
     param_names = ("d", "d1", "d2")
+    param_conditions = (PlancksLawParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, d1: float, d2: float) -> float:
@@ -91,8 +111,8 @@ class PlancksLaw(Formula):
           a lower bound further right of the maximum hardly changes the difficulty.
         - On the rise: ``d`` from -2.7 to -0.2 and ``d2`` from 0 to 2, with the lower bound at the frequency 0.
 
-        `is_param_tuple_valid` drops the tuples whose root lies outside the interval, and those whose interval holds
-        both points at which ``F`` takes the value ``F(m + d)``.
+        `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those whose interval
+        holds both points at which ``F`` takes the value ``F(m + d)``.
         """
         return (
             ParamSubsetGrid(
@@ -143,20 +163,23 @@ class PlancksLaw(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = PlancksLawParamConditions
+        if not d1 <= 1.0:
+            return ParamTupleValidity.invalid(conditions.D1_IS_AT_MOST_1)
+        elif not (_X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d and d < d2):
+            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+
         # The limit of ``d`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` with
         # ``g = -d``: right of a root at the distance ``d`` beyond the maximum, ``abs(f)`` is at most ``F(r)``, which
         # falls about as fast as ``exp(-d)``.
-        if (
-            d1 <= 1.0
-            and _X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d
-            and d < d2
-            and d <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-        ):
-            return self._has_opposite_signs_at_bounds(d, d1, d2)
+        if not d <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(d, d1, d2):
+            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.valid()
 
     # d = 1 - _X_OF_MAXIMUM puts the root at exactly 1, and d = 4 - _X_OF_MAXIMUM at exactly 4
     test_cases = (
@@ -266,14 +289,6 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
         r"Next to the root, $f$ is computed as $$\fn{F}(\tmp{r}) \left(e^{D} - 1\right),$$ with $$D = 3 \ln\left(1 + "
         r"\frac{\Delta}{\tmp{r}}\right) - \ln\left(1 + \frac{e^{\Delta} - 1}{1 - e^{-\tmp{r}}}\right).$$ $D$ equals "
         r"$\ln(\fn{F}(\tmp{u})) - \ln(\fn{F}(\tmp{r}))$, so 2 nearly equal values of $\fn{F}$ are never subtracted.",
-    )
-    param_conditions = (
-        r"$\param{d1} \le 1$, because a frequency can't be below 0",
-        r"$\tmp{m} (1 - \param{d1}) < \tmp{r} < \tmp{m} + \param{d2}$, so that the root lies inside the interval",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$, so that the interval doesn't hold the 2nd point of the "
-        r"curve with the value $\fn{F}(\tmp{r})$, on the other side of the maximum",
-        r"$\param{d} \le 300$, because $\fn{F}(\tmp{r})$ is then at least about $10^{-124}$, and some solvers square "
-        "the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()
 

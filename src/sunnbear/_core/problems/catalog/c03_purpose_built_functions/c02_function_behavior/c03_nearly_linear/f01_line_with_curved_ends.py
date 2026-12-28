@@ -4,11 +4,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class LineWithCurvedEndsParamConditions(ParamConditionsEnum):
+    """`LineWithCurvedEndsParamConditions` holds the conditions on the parameters of `LineWithCurvedEnds`."""
+
+    P_IS_AT_LEAST_1 = r"$\param{p} \ge 1$"
+    ALPHA_IS_IN_RANGE = r"$0 \le \param{alpha} \le 1$"
+    W_IS_POSITIVE = r"$\param{w} > 0$"
+    D_IS_POSITIVE = r"$\param{d} > 0$"
 
 
 class LineWithCurvedEnds(Formula):
@@ -34,6 +45,7 @@ class LineWithCurvedEnds(Formula):
     name = "Line with curved ends"
     stable_id = "ao046di8"
     param_names = ("p", "alpha", "w", "d")
+    param_conditions = (LineWithCurvedEndsParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, alpha: float, w: float, d: float) -> float:
@@ -84,9 +96,19 @@ class LineWithCurvedEnds(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, alpha: float, w: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p >= 1.0 and 0.0 <= alpha <= 1.0 and w > 0.0 and d > 0.0
+    def check_param_tuple_validity(self, p: float, alpha: float, w: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LineWithCurvedEndsParamConditions
+        if not p >= 1.0:
+            return ParamTupleValidity.invalid(conditions.P_IS_AT_LEAST_1)
+        elif not 0.0 <= alpha <= 1.0:
+            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+        elif not w > 0.0:
+            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE)
+        elif not d > 0.0:
+            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0, "alpha": 0.5, "w": 1.0, "d": 1.0}, x=0.25, c=0.25, expected=0.0),
@@ -144,11 +166,5 @@ class LineWithCurvedEndsPresentation(FormulaPresentation, formula=LineWithCurved
         r"A value of $\param{alpha}$ above 1 would give the mirror image, with $\x$, $f$ and $\c$ negated, of the "
         r"test problem with $1 / \param{alpha}$ in place of $\param{alpha}$ and $\param{alpha} \param{w}$ in place "
         r"of $\param{w}$.",
-    )
-    param_conditions = (
-        r"$\param{p} \ge 1$",
-        r"$0 \le \param{alpha} \le 1$",
-        r"$\param{w} > 0$",
-        r"$\param{d} > 0$",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=-1.0)

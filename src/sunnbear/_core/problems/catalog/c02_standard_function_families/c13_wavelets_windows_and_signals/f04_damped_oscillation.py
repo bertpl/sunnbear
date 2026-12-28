@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
@@ -17,6 +19,17 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, so that neither the waves' amplitude nor the product
 # of 2 amplitudes underflows.
 _MAX_N_DECADES_OF_DECAY = HIGHEST_N_DECADES_OF_FUNCTION_VALUES / 2.0
+
+
+class DampedOscillationParamConditions(ParamConditionsEnum):
+    """`DampedOscillationParamConditions` holds the conditions on the parameters of `DampedOscillation`."""
+
+    ZETA_D_AND_B_ARE_IN_RANGE = r"$\param{zeta} > 0$, $\param{d} < 1$ and $\param{b} > 0$"
+    F_IS_NEGATIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    WAVES_DO_NOT_FADE_TOO_FAR = (
+        r"$\param{zeta} \param{b} \le 150 \ln(10)$, so that the waves fade by no more than a factor of $10^{150}$, and "
+        r"a solver that multiplies or divides 2 function values stays within the range of floating-point numbers"
+    )
 
 
 class DampedOscillation(Formula):
@@ -38,6 +51,7 @@ class DampedOscillation(Formula):
     name = "Damped oscillation"
     stable_id = "ukz4ddcp"
     param_names = ("zeta", "d", "b")
+    param_conditions = (DampedOscillationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, zeta: float, d: float, b: float) -> float:
@@ -52,8 +66,8 @@ class DampedOscillation(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the zeros of the wave, and a level above 0.
 
-        `is_param_tuple_valid` rejects a large part of the tuples: those with f positive at the upper bound, and those
-        whose waves fade too far.
+        `check_param_tuple_validity` rejects a large part of the tuples: those with f positive at the upper bound, and
+        those whose waves fade too far.
 
         - The zeros: 330 pairs of ``zeta`` from 2^-20 to 1 and ``b`` from 2 to 2^30, at ``d = 0``. ``b`` grows
           in small steps, factors of 2^0.1, so that enough pairs remain: about half of the pairs are invalid, because
@@ -93,12 +107,17 @@ class DampedOscillation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, zeta: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (zeta > 0.0 and d < 1.0 and b > 0.0 and zeta * b <= _MAX_N_DECADES_OF_DECAY * math.log(10.0)):
-            return False
+    def check_param_tuple_validity(self, zeta: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DampedOscillationParamConditions
+        if not (zeta > 0.0 and d < 1.0 and b > 0.0):
+            return ParamTupleValidity.invalid(conditions.ZETA_D_AND_B_ARE_IN_RANGE)
+        elif not zeta * b <= _MAX_N_DECADES_OF_DECAY * math.log(10.0):
+            return ParamTupleValidity.invalid(conditions.WAVES_DO_NOT_FADE_TOO_FAR)
+        elif not self.parametrized_fun(b, 0.0, zeta, d, b) < 0.0:
+            return ParamTupleValidity.invalid(conditions.F_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
-            return self.parametrized_fun(b, 0.0, zeta, d, b) < 0.0
+            return ParamTupleValidity.valid()
 
     test_cases = (
         FormulaTestCase.value(params={"zeta": 0.5, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),
@@ -144,11 +163,5 @@ class DampedOscillationPresentation(FormulaPresentation, formula=DampedOscillati
         r"with $\tmp{u} = v + \pi$, $f$ equals "
         r"$-e^{-\param{zeta} \pi} \left(e^{-\param{zeta} v} \cos(v) - d_2\right)$, where the level "
         r"$d_2 = -\param{d} e^{\param{zeta} \pi}$ lies above 0.",
-    )
-    param_conditions = (
-        r"$\param{zeta} > 0$, $\param{d} < 1$ and $\param{b} > 0$",
-        r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$",
-        r"$\param{zeta} \param{b} \le 150 \ln(10)$, so that the waves fade by no more than a factor of $10^{150}$, and "
-        r"a solver that multiplies or divides 2 function values stays within the range of floating-point numbers",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

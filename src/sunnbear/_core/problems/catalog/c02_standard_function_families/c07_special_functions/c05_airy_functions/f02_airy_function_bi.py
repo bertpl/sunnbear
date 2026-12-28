@@ -5,11 +5,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -19,7 +21,22 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+
+
+class AiryFunctionBiParamConditions(ParamConditionsEnum):
+    """`AiryFunctionBiParamConditions` holds the conditions on the parameters of `AiryFunctionBi`."""
+
+    N_IS_NOT_0 = (
+        r"$\param{n} \ge 1$, because an interval with 0 roots of $\operatorname{Bi}$ would have to start at a crest or "
+        r"trough right of $\xi_1$, and $\operatorname{Bi}$ has none there"
+    )
+    AT_R_0_N_IS_ODD = r"for $\param{r} = 0$, $\param{n}$ is odd, so that $f$ is negative at the lower bound"
+    F_IS_POSITIVE_AT_UPPER_BOUND = r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ at "
+        r"64, and further right these squares would soon overflow"
+    )
 
 
 class AiryFunctionBi(Formula):
@@ -60,6 +77,7 @@ class AiryFunctionBi(Formula):
     name = "Airy function Bi"
     stable_id = "r5k1b3qr"
     param_names = ("n", "r", "b")
+    param_conditions = (AiryRootCountParamConditions, AiryFunctionBiParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, b: float) -> float:
@@ -123,12 +141,21 @@ class AiryFunctionBi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_n_roots(n) or n == 0.0 or not 0.0 <= r < b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return False
+    def check_param_tuple_validity(self, n: float, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = AiryFunctionBiParamConditions
+        if not is_valid_n_roots(n):
+            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+        elif n == 0.0:
+            return ParamTupleValidity.invalid(conditions.N_IS_NOT_0)
+        elif not 0.0 <= r < b:
+            return ParamTupleValidity.invalid(conditions.F_IS_POSITIVE_AT_UPPER_BOUND)
+        elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
+            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif r == 0.0 and n % 2.0 == 0.0:
+            return ParamTupleValidity.invalid(conditions.AT_R_0_N_IS_ODD)
         else:
-            return r > 0.0 or n % 2.0 == 1.0
+            return ParamTupleValidity.valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -199,14 +226,5 @@ class AiryFunctionBiPresentation(FormulaPresentation, formula=AiryFunctionBi):
         offset_from_root_note(r"\param{r}"),
         r"For $\param{r} > 0$, the formula sums the Taylor series of $\operatorname{Bi}$ about $\param{r}$ next to the "
         r"root, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        VALID_N_ROOTS_CONDITION,
-        r"$\param{n} \ge 1$, because an interval with 0 roots of $\operatorname{Bi}$ would have to start at a crest or "
-        r"trough right of $\xi_1$, and $\operatorname{Bi}$ has none there",
-        r"for $\param{r} = 0$, $\param{n}$ is odd, so that $f$ is negative at the lower bound",
-        r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound",
-        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ at "
-        r"64, and further right these squares would soon overflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

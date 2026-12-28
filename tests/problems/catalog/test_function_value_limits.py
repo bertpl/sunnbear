@@ -97,6 +97,6 @@ def test_a_formula_with_large_values_inside_the_interval_limits_them_itself(
     highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range_or_rejection_reason(candidate))
 
     # --- assert -----------------------
-    assert formula.is_param_tuple_valid(*last_valid_params)
-    assert not formula.is_param_tuple_valid(*first_invalid_params)
+    assert formula.check_param_tuple_validity(*last_valid_params)
+    assert not formula.check_param_tuple_validity(*first_invalid_params)
     assert highest_at_bounds < highest_inside <= HIGHEST_ABS_FUNCTION_VALUE

@@ -26,6 +26,7 @@ from typing import ClassVar
 import numba
 
 from .identity import ProblemId
+from .param_tuple_validity import ParamConditionsEnum, ParamTupleValidity
 from .param_values import DEDUP_DIGITS, deduplicate_param_tuples
 from .recipes import ParamRecipe
 from .registry import FormulaRegistry
@@ -56,6 +57,10 @@ class Formula(FormulaTaxonomyNode, ABC):
         param_names: The names of the formula's parameters, in tuple-position order, such as ``("alpha", "b")``. Every
             recipe and every hook signature is validated against them, and they label ids and reports. Empty for a
             formula without parameters.
+        param_conditions: The enums with the conditions on the formula's parameters that `check_param_tuple_validity`
+            checks, as a tuple of `ParamConditionsEnum` classes. The formula's own enum stands right above its class;
+            a formula that shares conditions with other formulas points to their shared enum too. The catalog shows the
+            notes of all members, in this order. Empty for a formula that accepts every parameter tuple.
         jit: Whether `parametrized_fun` is numba-compiled (default) — set
             False for formulas numba cannot compile.
         test_cases: The formula's own test cases (`FormulaTestCase`), which
@@ -65,6 +70,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
     stable_id: ClassVar[str | None] = None
     param_names: ClassVar[tuple[str, ...]] = ()
+    param_conditions: ClassVar[tuple[type[ParamConditionsEnum], ...]] = ()
     jit: ClassVar[bool] = True
     test_cases: ClassVar[tuple[FormulaTestCase, ...]] = ()
     # populated lazily per concrete class by _compiled_formula (annotation only — no value,
@@ -78,7 +84,8 @@ class Formula(FormulaTaxonomyNode, ABC):
         machinery records the new class's abstract methods.
 
         Raises:
-            TypeError: If `param_names` is not a tuple, as when the parentheses around 1 name lack the comma.
+            TypeError: If `param_names` or `param_conditions` is not a tuple, as when the parentheses around 1 item lack
+                the comma, or if `param_conditions` holds anything else than subclasses of `ParamConditionsEnum`.
             ValueError: If a name in `param_names` is not a Python identifier, as the signatures of the hooks need.
         """
         super().__init_subclass__(**kwargs)
@@ -90,6 +97,14 @@ class Formula(FormulaTaxonomyNode, ABC):
         for name in cls.param_names:
             if not name.isidentifier():
                 raise ValueError(f"A formula parameter's name must be a Python identifier (got {name!r}).")
+        if not isinstance(cls.param_conditions, tuple) or not all(
+            isinstance(conditions, type) and issubclass(conditions, ParamConditionsEnum)
+            for conditions in cls.param_conditions
+        ):
+            raise TypeError(
+                f"{cls.__name__} declares param_conditions as {cls.param_conditions!r}; it must be a tuple of "
+                "subclasses of ParamConditionsEnum."
+            )
         is_concrete = not any(
             getattr(getattr(cls, name), "__isabstractmethod__", False) for name in Formula.__abstractmethods__
         )
@@ -131,16 +146,16 @@ class Formula(FormulaTaxonomyNode, ABC):
         first recipe is kept (see `build_all_candidates`).
         """
 
-    def is_param_tuple_valid(self, *params: float) -> bool:
-        """Accept or reject a parameter tuple up front (default: accept all).
+    def check_param_tuple_validity(self, *params: float) -> ParamTupleValidity:
+        """Accept a parameter tuple, or reject it and name the condition that it violates (default: accept all).
 
         This default is generic over arity; an override must name its
-        parameters, as for `parametrized_fun`. A formula that overrides this method also states, in its
-        presentation's `param_conditions`, the conditions that the override checks.
+        parameters, as for `parametrized_fun`. An override has 1 ``if`` per condition, and returns only conditions from
+        the enums in `param_conditions`.
 
         An override can call `_has_opposite_signs_at_bounds`, after checking that ``f`` is defined at both bounds.
         """
-        return True
+        return ParamTupleValidity.valid()
 
     # --------------------------------------------------------------------------
     #  Framework-owned assembly
@@ -257,14 +272,14 @@ class Formula(FormulaTaxonomyNode, ABC):
         Raises:
             ValueError: If a recipe disagrees with `param_names`, if
                 `param_names` disagrees with `parametrized_fun`'s signature, or
-                if no candidate survives `is_param_tuple_valid`.
+                if no candidate survives `check_param_tuple_validity`.
         """
         recipes = self.recipes()
         self._validate_recipes(recipes)
         self._validate_param_name_consistency()
 
         param_tuples = (p for recipe in recipes for p in recipe.tuples()) if recipes else iter([()])
-        valid_tuples = (param_values for param_values in param_tuples if self.is_param_tuple_valid(*param_values))
+        valid_tuples = (param_values for param_values in param_tuples if self.check_param_tuple_validity(*param_values))
         candidates = [
             self.build_candidate(param_values) for param_values in deduplicate_param_tuples(valid_tuples, digits)
         ]
@@ -272,7 +287,7 @@ class Formula(FormulaTaxonomyNode, ABC):
         if not candidates:
             raise ValueError(
                 f"Formula {type(self).__name__} produced no candidates: every parameter tuple was "
-                "rejected by is_param_tuple_valid. A formula that contributes nothing is a bug."
+                "rejected by check_param_tuple_validity. A formula that contributes nothing is a bug."
             )
         return tuple(candidates)
 
@@ -309,7 +324,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
         Independent of the recipes: this catches drift between the declaration
         (`param_names`) and the implementations — `parametrized_fun`, `interval_bounds`,
-        and `is_param_tuple_valid` when overridden. Those hooks must name their
+        and `check_param_tuple_validity` when overridden. Those hooks must name their
         parameters rather than take ``*params``; see `_declared_hook_param_names`
         for why that is required rather than merely conventional.
 
@@ -323,8 +338,8 @@ class Formula(FormulaTaxonomyNode, ABC):
             ("parametrized_fun", cls.parametrized_fun, 2),  # after (x, c)
             ("interval_bounds", cls.interval_bounds, 1),  # after self
         ]
-        if cls.is_param_tuple_valid is not Formula.is_param_tuple_valid:
-            hooks.append(("is_param_tuple_valid", cls.is_param_tuple_valid, 1))  # after self
+        if cls.check_param_tuple_validity is not Formula.check_param_tuple_validity:
+            hooks.append(("check_param_tuple_validity", cls.check_param_tuple_validity, 1))  # after self
         for hook, fun, n_leading in hooks:
             signature_names = _declared_hook_param_names(fun, cls.__name__, hook, n_leading)
             if signature_names != self.param_names:
