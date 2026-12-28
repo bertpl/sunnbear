@@ -146,19 +146,19 @@ class ParabolicCylinderFunctionV(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ParabolicCylinderFunctionVParamConditions
         if not _LOWEST_ORDER <= alpha <= _HIGHEST_ORDER:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_VERIFIED_RANGE)
 
         # ``alpha % 2`` lies above 1 only strictly between an odd integer and the next even one
         if not (alpha < 0.0 or alpha % 2.0 > 1.0):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_HAS_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_HAS_ROOT)
         elif not a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(alpha, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif not abs(self.parametrized_fun(a, 0.0, alpha, a, b)) >= _LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # V(3/2, x) = sqrt(2/pi)*x*exp(x^2/4)

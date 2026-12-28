@@ -144,17 +144,17 @@ class LennardJonesAndMiePotentials(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LennardJonesAndMiePotentialsParamConditions
         if not (p >= 1.0 and p == math.floor(p)):
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_INTEGER)
         elif not 0.0 < a < b:
-            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
 
         # On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so ``b^(-2*p)`` must not underflow.
         if not 2.0 * p * math.log10(b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.VALUES_ON_TAIL_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUES_ON_TAIL_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(p, d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 6.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=1.0, c=0.0, expected=0.0),

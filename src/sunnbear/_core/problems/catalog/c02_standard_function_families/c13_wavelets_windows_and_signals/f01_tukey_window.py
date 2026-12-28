@@ -108,13 +108,13 @@ class TukeyWindow(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = TukeyWindowParamConditions
         if not 0.0 < alpha <= 1.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         elif not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
         elif not b >= 0.5:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 0.5, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the flat top

@@ -110,11 +110,11 @@ class SignedPowerTopologistsSine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SignedPowerTopologistsSineParamConditions
         if not (p > 0.0 and p != 1.0):
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
         elif not (k >= 1.0 and k == int(k)):
-            return ParamTupleValidity.invalid(conditions.K_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.K_IS_POSITIVE_INTEGER)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at the 1st maximum, x = 2/pi, the sine's argument is pi/2 - c: at c = pi/3, g = sin(pi/6) = 1/2

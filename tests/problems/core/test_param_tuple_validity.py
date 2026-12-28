@@ -15,7 +15,7 @@ class _ExampleParamConditions(ParamConditionsEnum):
 def test_valid_result_is_true_and_names_no_condition():
     """The result for a valid tuple is True as a `bool`, without a violated condition."""
     # --- act --------------------------
-    validity = ParamTupleValidity.valid()
+    validity = ParamTupleValidity.new_valid()
 
     # --- assert -----------------------
     assert bool(validity) is True
@@ -25,7 +25,7 @@ def test_valid_result_is_true_and_names_no_condition():
 def test_invalid_result_is_false_and_names_the_condition():
     """The result for an invalid tuple is False as a `bool`, and gives the condition with its note."""
     # --- act --------------------------
-    validity = ParamTupleValidity.invalid(_ExampleParamConditions.B_IS_POSITIVE)
+    validity = ParamTupleValidity.new_invalid(_ExampleParamConditions.B_IS_POSITIVE)
 
     # --- assert -----------------------
     assert bool(validity) is False

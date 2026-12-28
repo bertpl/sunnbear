@@ -194,17 +194,17 @@ class Secant(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SecantParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_ABOVE_VALLEY_BOTTOMS)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_VALLEY_BOTTOMS)
 
         # In exact arithmetic, the root lies below the upper bound exactly when (1 + d)*sin(d2) < 1. Comparing the
         # floats also rejects a d so large, or a d2 so small, that the root or the upper bound rounds to the pole.
         upper_bound = 0.5 * math.pi - d2
         if not (d2 > 0.0 and smallest_positive_root_of_secant_minus_level(d) < upper_bound < 0.5 * math.pi):
-            return ParamTupleValidity.invalid(conditions.ROOT_NEXT_TO_UPPER_BOUND_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_NEXT_TO_UPPER_BOUND_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # At d = 1, the level is 2 and the root is pi/3, which lies pi/6 from the pole at pi/2.
     test_cases = (

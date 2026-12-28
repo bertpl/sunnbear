@@ -131,13 +131,13 @@ class JacobiPolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = JacobiPolynomialParamConditions
         if not is_valid_degree(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_BETA_INCLUSIVE_UPPER_LIMIT:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         elif not ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT < beta <= ALPHA_BETA_INCLUSIVE_UPPER_LIMIT:
-            return ParamTupleValidity.invalid(conditions.BETA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Legendre's P_2(0.5)

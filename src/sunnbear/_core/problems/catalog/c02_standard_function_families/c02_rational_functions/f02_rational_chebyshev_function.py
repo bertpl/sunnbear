@@ -109,14 +109,14 @@ class RationalChebyshevFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = RationalChebyshevFunctionParamConditions
         if not (n >= 1.0 and n % 2.0 == 1.0):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_POSITIVE)
 
         # the root at k = n is tan(pi/2 - pi/(4*n))^2, which equals 1/tan(pi/(4*n))^2
         last_root = 1.0 / math.tan(math.pi / (4.0 * n)) ** 2
         if not b > last_root:
-            return ParamTupleValidity.invalid(conditions.B_IS_BEYOND_LAST_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_BEYOND_LAST_ROOT)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "b": 4.0}, x=3.0, c=0.0, expected=0.5),  # (3 - 1)/(3 + 1)

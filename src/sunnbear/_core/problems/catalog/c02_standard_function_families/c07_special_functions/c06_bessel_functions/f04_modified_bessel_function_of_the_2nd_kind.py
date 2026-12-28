@@ -149,13 +149,13 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ModifiedBesselFunctionOfTheSecondKindParamConditions
         if not 0.0 <= nu <= _HIGHEST_ORDER:
-            return ParamTupleValidity.invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
         elif not 0.0 < a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not bessel_kv(nu, r) >= _LOWEST_LEVEL:
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # K_(1/2)(x) = sqrt(pi/(2*x))*exp(-x)

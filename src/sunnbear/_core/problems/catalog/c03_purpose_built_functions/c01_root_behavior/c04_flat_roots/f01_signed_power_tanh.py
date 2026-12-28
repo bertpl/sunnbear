@@ -98,16 +98,16 @@ class SignedPowerTanh(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SignedPowerTanhParamConditions
         if not p > 1.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
         elif not b > 0.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
 
         # While the root lies on the interval, ``abs(u)`` is at most ``2*b``. The limit of ``abs(u)^p`` comes from
         # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, for the size of a value, so that it does not overflow.
         if not p * math.log10(2.0 * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.POWER_IS_FINITE)
+            return ParamTupleValidity.new_invalid(conditions.POWER_IS_FINITE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 3.0, "b": 4.0}, x=0.5, c=0.0, expected=math.tanh(0.125), rtol=1e-14),

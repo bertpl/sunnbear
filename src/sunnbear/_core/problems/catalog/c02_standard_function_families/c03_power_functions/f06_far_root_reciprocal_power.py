@@ -89,11 +89,11 @@ class FarRootReciprocalPower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = FarRootReciprocalPowerParamConditions
         if not p > 0.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
         elif not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 1.0, "d": 0.01}, x=0.1, c=0.0, expected=0.0),  # the root, at sqrt(d)

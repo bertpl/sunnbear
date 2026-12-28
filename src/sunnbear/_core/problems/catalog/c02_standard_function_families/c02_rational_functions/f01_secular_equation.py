@@ -136,15 +136,15 @@ class SecularEquation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SecularEquationParamConditions
         if not (n >= 2.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not w > 0.0:
-            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE)
         elif not (0.0 < a < b < n - 1.0 and a != math.floor(a) and b != math.floor(b)):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_LIE_BETWEEN_OUTER_POLES_AND_NOT_ON_A_POLE)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_BETWEEN_OUTER_POLES_AND_NOT_ON_A_POLE)
         elif not self._has_opposite_signs_at_bounds(n, w, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at x = 1/2, the terms of the poles at 0 and 1 cancel

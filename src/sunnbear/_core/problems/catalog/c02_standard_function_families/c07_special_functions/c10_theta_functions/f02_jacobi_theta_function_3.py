@@ -185,25 +185,25 @@ class JacobiThetaFunction3(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = JacobiThetaFunction3ParamConditions
         if not 0.0 < q1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < abs(d) < 0.5 * math.pi:
-            return ParamTupleValidity.invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
+            return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
         elif not 0.0 < d2 < 1.0:
-            return ParamTupleValidity.invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
 
         params = (q1, n, d, d2)
         _, upper_bound = self.interval_bounds(*params)
         if not self.parametrized_fun(upper_bound, 0.0, *params) < 0.0:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
 
         # checking the first lowest point is enough, because the function has the period pi
         value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)
         if not value_at_lowest_point <= -_SMALLEST_DEPTH:
-            return ParamTupleValidity.invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.5}, x=0.5, c=0.0, expected=0.0),

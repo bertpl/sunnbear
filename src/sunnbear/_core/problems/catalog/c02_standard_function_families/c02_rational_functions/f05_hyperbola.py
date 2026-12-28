@@ -120,11 +120,11 @@ class Hyperbola(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HyperbolaParamConditions
         if not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.POLE_LIES_LEFT_OF_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.POLE_LIES_LEFT_OF_INTERVAL)
         elif not b > 0.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "b": 8.0}, x=2.0, c=0.0, expected=1.0),  # w = 1/2

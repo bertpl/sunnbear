@@ -110,11 +110,11 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CompleteEllipticIntegralOfTheSecondKindParamConditions
         if not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_LEFT_OF_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_LEFT_OF_UPPER_BOUND)
         elif not a < 1.0 - d:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_RIGHT_OF_LOWER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_RIGHT_OF_LOWER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "a": -2.0}, x=0.5, c=0.0, expected=0.0),

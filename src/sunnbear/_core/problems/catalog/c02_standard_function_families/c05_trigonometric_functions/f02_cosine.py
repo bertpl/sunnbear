@@ -85,9 +85,9 @@ class Cosine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CosineParamConditions
         if not 0.0 < d <= 1.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0}, x=1.0, c=0.0, expected=0.0),  # the root at d, an inflection point

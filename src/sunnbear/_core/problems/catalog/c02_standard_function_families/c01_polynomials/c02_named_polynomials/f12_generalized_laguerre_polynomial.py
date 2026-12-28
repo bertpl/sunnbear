@@ -127,13 +127,13 @@ class GeneralizedLaguerrePolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GeneralizedLaguerrePolynomialParamConditions
         if not (is_valid_degree(n) and n % 2.0 == 1.0):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
         elif not alpha > -1.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_ABOVE_MINUS_1)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_ABOVE_MINUS_1)
         elif not reach >= 1.0:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_ALL_ROOTS)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ALL_ROOTS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # L_3^(1)(u) = 4 - 6*u + 2*u^2 - u^3/6, and its value at 0 is 4

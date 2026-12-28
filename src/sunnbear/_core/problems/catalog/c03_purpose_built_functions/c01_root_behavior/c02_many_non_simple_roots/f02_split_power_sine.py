@@ -97,11 +97,11 @@ class SplitPowerSine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SplitPowerSineParamConditions
         if not is_valid_root_count(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
         elif not -1.0 < q_neg < q_pos:
-            return ParamTupleValidity.invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
+            return ParamTupleValidity.new_invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # a positive maximum, where g = 1

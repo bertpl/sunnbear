@@ -150,9 +150,9 @@ class FejerKernel(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = FejerKernelParamConditions
         if not (2.0 <= n <= _HIGHEST_N and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 <= m <= _HIGHEST_M and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.M_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M_IS_INTEGER_IN_RANGE)
 
         if n % 2.0 == 1.0:
             # F_n is 1/n^2 at the upper bound
@@ -161,9 +161,9 @@ class FejerKernel(Formula):
             # F_n is 0 at the upper bound, below every level
             is_kernel_below_level_at_upper_bound = True
         if not (0.0 < d < 1.0 and is_kernel_below_level_at_upper_bound):
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # F_2(x) = (1 + cos(x))/2, with a peak at 0 and a zero at pi

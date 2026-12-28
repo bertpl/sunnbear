@@ -158,15 +158,15 @@ class ExponentialIntegralEn(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ExponentialIntegralEnParamConditions
         if not (1.0 <= n <= _HIGHEST_ORDER and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 <= a < r < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
         elif n == 1.0 and a == 0.0:
-            return ParamTupleValidity.invalid(conditions.AT_N_1_A_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.AT_N_1_A_IS_POSITIVE)
         elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # E_1(1) = 0.21938393439552029 and E_1(2) = 0.04890051070806112; n*E_(n+1)(x) = exp(-x) - x*E_n(x) gives the values
     # of the higher orders.

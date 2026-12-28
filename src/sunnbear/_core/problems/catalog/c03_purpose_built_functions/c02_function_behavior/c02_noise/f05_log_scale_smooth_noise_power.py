@@ -102,11 +102,11 @@ class LogScaleSmoothNoisePower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogScaleSmoothNoisePowerParamConditions
         if not 0.0 < w <= _HIGHEST_W:
-            return ParamTupleValidity.invalid(conditions.W_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_IN_RANGE)
         elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
-            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # At abs(u) = 1, f is 1 or -1 at every power.

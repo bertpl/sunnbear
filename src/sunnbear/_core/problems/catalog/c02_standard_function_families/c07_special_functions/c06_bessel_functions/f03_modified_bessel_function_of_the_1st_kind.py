@@ -118,13 +118,13 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ModifiedBesselFunctionOfTheFirstKindParamConditions
         if not 0.0 <= nu <= _HIGHEST_ORDER:
-            return ParamTupleValidity.invalid(conditions.NU_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
         elif not 0.0 < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not bessel_iv(nu, r) >= _LOWEST_LEVEL:
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # I_(1/2)(x) = sqrt(2/(pi*x))*sinh(x)

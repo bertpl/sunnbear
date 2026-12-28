@@ -126,13 +126,13 @@ class LogisticSigmoid(Formula):
         # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` of f with
         # ``g = r``: on the left tail, f is about ``exp(r)*(exp(x - c - r) - 1)``.
         if not r >= -HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not r <= 0.0:
-            return ParamTupleValidity.invalid(conditions.R_IS_NOT_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_POSITIVE)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=0.5, c=0.5, expected=0.0),  # the root

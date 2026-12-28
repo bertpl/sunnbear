@@ -162,13 +162,13 @@ class StyblinskiTangFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = StyblinskiTangFunctionParamConditions
         if n not in (1.0, 2.0):
-            return ParamTupleValidity.invalid(conditions.N_IS_1_OR_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_1_OR_2)
         elif not b > _X_OF_LOWEST_MINIMUM:
-            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM)
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "d": 0.25, "b": 4.0}, x=_X_OF_LOWEST_MINIMUM, c=0.0, expected=-0.25),

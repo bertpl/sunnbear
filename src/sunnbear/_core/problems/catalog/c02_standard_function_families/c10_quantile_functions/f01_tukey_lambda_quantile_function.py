@@ -128,15 +128,15 @@ class TukeyLambdaQuantileFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = TukeyLambdaQuantileFunctionParamConditions
         if lambda_ in (0.0, 1.0, 2.0):
-            return ParamTupleValidity.invalid(conditions.LAMBDA_IS_NOT_0_1_OR_2)
+            return ParamTupleValidity.new_invalid(conditions.LAMBDA_IS_NOT_0_1_OR_2)
         elif not (d1 >= 0.0 and d2 >= 0.0 and d1 < 1.0 - d2):
-            return ParamTupleValidity.invalid(
+            return ParamTupleValidity.new_invalid(
                 conditions.DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_LIES_BELOW_UPPER_BOUND
             )
         elif lambda_ < 0.0 and not (d1 > 0.0 and d2 >= 2.0**-53):
-            return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_LAMBDA_NO_BOUND_LIES_ON_POLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_LAMBDA_NO_BOUND_LIES_ON_POLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at lambda = 1/2, Q(x) = 2*(sqrt(x) - sqrt(1 - x))

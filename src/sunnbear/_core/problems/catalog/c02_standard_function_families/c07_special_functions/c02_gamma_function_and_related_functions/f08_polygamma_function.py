@@ -220,21 +220,21 @@ class PolygammaFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = PolygammaFunctionParamConditions
         if not (1.0 <= n <= HIGHEST_POLYGAMMA_ORDER and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 <= m <= _HIGHEST_M and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.M_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M_IS_INTEGER_IN_RANGE)
         elif not (d > 0.0 and (m == 0.0 or d < 1.0)):
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         elif not -m + d < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not (r > 0.0 or (-1.0 < r < 0.0 and b < 0.0)):
-            return ParamTupleValidity.invalid(
+            return ParamTupleValidity.new_invalid(
                 conditions.ROOT_LIES_RIGHT_OF_0_OR_BETWEEN_MINUS_1_AND_0_IN_INTERVAL_ENDING_LEFT_OF_0
             )
         elif not self._has_opposite_signs_at_bounds(n, m, r, d, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # psi'(1) = pi^2/6 and psi'(1/2) = pi^2/2

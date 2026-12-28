@@ -114,13 +114,13 @@ class Polylogarithm(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = PolylogarithmParamConditions
         if not -1.0 <= s <= 4.0:
-            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
         elif not 0.0 < d1 <= _HIGHEST_D1:
-            return ParamTupleValidity.invalid(conditions.D1_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_IN_RANGE)
         elif not (0.0 <= d2 < 1.0 and (d2 > 0.0 or s > 1.0)):
-            return ParamTupleValidity.invalid(conditions.D2_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"s": 1.5, "d1": 8.0, "d2": 0.0}, x=0.0, c=0.0, expected=0.0),

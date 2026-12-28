@@ -195,17 +195,17 @@ class AssociatedLegendrePolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = AssociatedLegendrePolynomialParamConditions
         if not (n >= 1.0 and n % 2.0 == 1.0):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_POSITIVE)
         elif not (m >= 1.0 and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.M_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.M_IS_POSITIVE_INTEGER)
         elif not (0.0 < d1 < 1.0 and 0.0 < d2 < 1.0):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_LIE_INSIDE_DOMAIN)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_INSIDE_DOMAIN)
         elif not 0.5 * m * math.log10(min(d1, d2)) >= _LOWEST_LOG10_OF_DISTANCE_POWER:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(n, m, d1, d2):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # N*P_2^1(u) = sqrt(15)/2*u*sqrt(1 - u^2)

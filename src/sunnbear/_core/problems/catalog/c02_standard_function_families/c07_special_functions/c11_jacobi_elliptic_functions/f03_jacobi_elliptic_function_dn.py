@@ -173,20 +173,20 @@ class JacobiEllipticFunctionDn(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = JacobiEllipticFunctionDnParamConditions
         if not LOWEST_M1 <= m1 <= 0.5:
-            return ParamTupleValidity.invalid(conditions.M1_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < d2 < 1.0:
-            return ParamTupleValidity.invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
         elif not 0.0 < abs(d) < jacobi_quarter_period(m1):
-            return ParamTupleValidity.invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
+            return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
 
         params = (m1, n, d, d2)
         a, b = self.interval_bounds(*params)
         if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # the first root, at c = 0 and shifted

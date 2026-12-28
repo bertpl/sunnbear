@@ -113,13 +113,13 @@ class DampedOscillation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DampedOscillationParamConditions
         if not (zeta > 0.0 and d < 1.0 and b > 0.0):
-            return ParamTupleValidity.invalid(conditions.ZETA_D_AND_B_ARE_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ZETA_D_AND_B_ARE_IN_RANGE)
         elif not zeta * b <= _MAX_N_DECADES_OF_DECAY * math.log(10.0):
-            return ParamTupleValidity.invalid(conditions.WAVES_DO_NOT_FADE_TOO_FAR)
+            return ParamTupleValidity.new_invalid(conditions.WAVES_DO_NOT_FADE_TOO_FAR)
         elif not self.parametrized_fun(b, 0.0, zeta, d, b) < 0.0:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"zeta": 0.5, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),

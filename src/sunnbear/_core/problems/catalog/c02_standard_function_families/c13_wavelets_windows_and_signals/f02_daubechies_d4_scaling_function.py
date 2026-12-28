@@ -103,11 +103,11 @@ class DaubechiesD4ScalingFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DaubechiesD4ScalingFunctionParamConditions
         if not a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

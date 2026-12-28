@@ -96,13 +96,13 @@ class NearEdgePower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = NearEdgePowerParamConditions
         if not p > 0.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
         elif not d >= 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE)
         elif not d**p < 0.5:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 0.5, "d": 0.0}, x=0.25, c=0.0, expected=0.0),  # the root, at 0.5^(1/p)

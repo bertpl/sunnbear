@@ -101,11 +101,11 @@ class DiodeInSeriesWithAResistor(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DiodeInSeriesWithAResistorParamConditions
         if not s > 0.0:
-            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
         elif d == 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_0)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_0)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"s": 2.0, "d": 1.0}, x=0.0, c=0.0, expected=-1.0),  # at the lower bound, -d

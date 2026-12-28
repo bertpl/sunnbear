@@ -103,11 +103,11 @@ class GumbelQuantileFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GumbelQuantileFunctionParamConditions
         if not (d1 > 0.0 and d1 < 1.0 - d2):
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
         elif not d2 >= 2.0**-53:
-            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_DOES_NOT_ROUND_TO_1)
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_DOES_NOT_ROUND_TO_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # Q(2^-n) is -log(n*log(2)), so Q(1/2) - Q(2^-n) is log(n)
     test_cases = (

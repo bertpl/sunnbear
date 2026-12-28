@@ -169,17 +169,17 @@ class MichalewiczFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = MichalewiczFunctionParamConditions
         if not (m >= 1.0 and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.M_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.M_IS_POSITIVE_INTEGER)
         elif not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         elif not 0.0 <= d1 <= _X_OF_FIRST_VALLEY_CENTER:
-            return ParamTupleValidity.invalid(conditions.D1_IS_NOT_NEGATIVE_AND_INTERVAL_STARTS_AT_0_OR_ABOVE)
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_NOT_NEGATIVE_AND_INTERVAL_STARTS_AT_0_OR_ABOVE)
         elif not d2 >= 0.0:
-            return ParamTupleValidity.invalid(conditions.D2_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_NOT_NEGATIVE)
         elif not self._has_opposite_signs_at_bounds(m, d, d1, d2):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at the center of the valley, the power is 1 for every m

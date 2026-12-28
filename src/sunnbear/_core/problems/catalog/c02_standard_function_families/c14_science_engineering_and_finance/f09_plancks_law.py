@@ -167,19 +167,19 @@ class PlancksLaw(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = PlancksLawParamConditions
         if not d1 <= 1.0:
-            return ParamTupleValidity.invalid(conditions.D1_IS_AT_MOST_1)
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_AT_MOST_1)
         elif not (_X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d and d < d2):
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
         # The limit of ``d`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` with
         # ``g = -d``: right of a root at the distance ``d`` beyond the maximum, ``abs(f)`` is at most ``F(r)``, which
         # falls about as fast as ``exp(-d)``.
         if not d <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(d, d1, d2):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # d = 1 - _X_OF_MAXIMUM puts the root at exactly 1, and d = 4 - _X_OF_MAXIMUM at exactly 4
     test_cases = (

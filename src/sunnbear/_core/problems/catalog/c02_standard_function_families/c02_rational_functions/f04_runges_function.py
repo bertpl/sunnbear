@@ -121,11 +121,11 @@ class RungesFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = RungesFunctionParamConditions
         if not 0.0 < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND)
         elif not -1.0 < d1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_BOTH_ROOTS)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_BOTH_ROOTS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # F is 1 at 0, 1/2 at 1/5 and -1/5, 1/5 at 2/5, and 1/26 at 1
     test_cases = (

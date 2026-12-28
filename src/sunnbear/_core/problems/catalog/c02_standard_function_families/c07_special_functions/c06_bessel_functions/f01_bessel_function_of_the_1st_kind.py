@@ -166,9 +166,9 @@ class BesselFunctionOfTheFirstKind(Formula):
         # the checks below read the zero and the extremum after the `m`-th, so the tables must hold the index m + 1 too
         is_m_in_range = is_bessel_j_index_in_tables(m) and is_bessel_j_index_in_tables(m + 1.0)
         if not (is_bessel_j_order_in_tables(nu) and is_m_in_range):
-            return ParamTupleValidity.invalid(conditions.NU_AND_M_ARE_IN_TABLES)
+            return ParamTupleValidity.new_invalid(conditions.NU_AND_M_ARE_IN_TABLES)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
 
         lower, upper = self.interval_bounds(nu, m, d, d1, d2)
         if d == 0.0:
@@ -177,15 +177,15 @@ class BesselFunctionOfTheFirstKind(Formula):
             else:
                 previous_zero = bessel_j_zero(nu, m - 1.0)
             if previous_zero < lower and upper < bessel_j_zero(nu, m + 1.0):
-                return ParamTupleValidity.valid()
+                return ParamTupleValidity.new_valid()
             else:
-                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_INTERVAL_LIES_BETWEEN_NEIGHBORING_ZEROS)
+                return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_INTERVAL_LIES_BETWEEN_NEIGHBORING_ZEROS)
         else:
             is_root_inside = -d1 < d < d2
             if is_root_inside and bessel_j_extremum(nu, m) <= lower and upper <= bessel_j_extremum(nu, m + 1.0):
-                return ParamTupleValidity.valid()
+                return ParamTupleValidity.new_valid()
             else:
-                return ParamTupleValidity.invalid(
+                return ParamTupleValidity.new_invalid(
                     conditions.AT_NONZERO_LEVELS_FUNCTION_IS_MONOTONIC_ON_INTERVAL_WITH_ROOT
                 )
 

@@ -96,11 +96,11 @@ class PulseWave(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = PulseWaveParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not 0.0 < d <= 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": 0.25}, x=0.125, c=0.0, expected=0.75),  # a high part

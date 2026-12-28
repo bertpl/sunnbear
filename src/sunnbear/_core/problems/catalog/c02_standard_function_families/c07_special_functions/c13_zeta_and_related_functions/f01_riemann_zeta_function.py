@@ -224,9 +224,9 @@ class RiemannZetaFunction(Formula):
         conditions = RiemannZetaFunctionParamConditions
         lower, upper = self.interval_bounds(x0, d, d1, d2)
         if not (x0 == 1.0 or (x0 < 0.0 and x0 % 2.0 == 0.0)):
-            return ParamTupleValidity.invalid(conditions.X0_IS_1_OR_NEGATIVE_EVEN_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.X0_IS_1_OR_NEGATIVE_EVEN_INTEGER)
         elif not lower < x0 + d < upper:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif x0 == 1.0:
             return self._check_param_tuple_validity_at_x0_1(d, d1, lower=lower, upper=upper)
         else:
@@ -292,13 +292,13 @@ class RiemannZetaFunction(Formula):
         else:
             is_on_1_side_of_pole = lower > 1.0
         if not is_on_1_side_of_pole:
-            return ParamTupleValidity.invalid(conditions.AT_X0_1_INTERVAL_LIES_ON_1_SIDE_OF_POLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_LIES_ON_1_SIDE_OF_POLE)
         elif not d1 >= _LOWEST_D1_FROM_POLE:
-            return ParamTupleValidity.invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
         elif not d <= _HIGHEST_D:
-            return ParamTupleValidity.invalid(conditions.AT_X0_1_FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     def _check_param_tuple_validity_at_negative_x0(
         self, x0: float, d: float, d1: float, d2: float, *, lower: float, upper: float
@@ -306,18 +306,18 @@ class RiemannZetaFunction(Formula):
         """Check the conditions that apply only at a negative ``x0``; the root must lie inside ``[lower, upper]``."""
         conditions = RiemannZetaFunctionParamConditions
         if d != 0.0:
-            return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_X0_D_IS_0)
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_D_IS_0)
         elif not upper < 1.0:
-            return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_X0_INTERVAL_ENDS_LEFT_OF_POLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_INTERVAL_ENDS_LEFT_OF_POLE)
 
         # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
         # ``|f|`` only at the bounds.
         if not self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(x0, d, d1, d2):
-            return ParamTupleValidity.invalid(conditions.AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     @staticmethod
     def _highest_possible_abs_value(lower: float) -> float:

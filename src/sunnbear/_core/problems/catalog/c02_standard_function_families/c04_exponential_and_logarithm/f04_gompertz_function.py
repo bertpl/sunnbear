@@ -103,9 +103,9 @@ class GompertzFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GompertzFunctionParamConditions
         if not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": 0.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c

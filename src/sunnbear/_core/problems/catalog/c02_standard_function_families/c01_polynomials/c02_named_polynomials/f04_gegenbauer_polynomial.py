@@ -122,11 +122,11 @@ class GegenbauerPolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GegenbauerPolynomialParamConditions
         if not is_valid_degree(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not ALPHA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_INCLUSIVE_UPPER_LIMIT:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=0.5, c=0.0, expected=-0.5),  # T_2(0.5)

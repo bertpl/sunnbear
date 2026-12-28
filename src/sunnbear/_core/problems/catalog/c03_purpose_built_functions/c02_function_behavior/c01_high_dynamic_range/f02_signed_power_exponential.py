@@ -148,13 +148,13 @@ class SignedPowerExponential(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SignedPowerExponentialParamConditions
         if not p > 1.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
         elif not z0 >= 0.0:
-            return ParamTupleValidity.invalid(conditions.Z0_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.Z0_IS_NOT_NEGATIVE)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # f is 0 at the root, at z0 = 0 and at z0 = 1

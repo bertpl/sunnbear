@@ -124,15 +124,15 @@ class SineIntegralSi(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SineIntegralSiParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not d > -0.5 * math.pi:
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_ABOVE_VALUE_AT_LOWER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_VALUE_AT_LOWER_BOUND)
 
         _, x_last_crest = self.interval_bounds(n, d)
         if not d < sine_integral_minus_half_pi(x_last_crest):
-            return ParamTupleValidity.invalid(conditions.LAST_CREST_LIES_ABOVE_LEVEL)
+            return ParamTupleValidity.new_invalid(conditions.LAST_CREST_LIES_ABOVE_LEVEL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": -0.5}, x=0.0, c=0.0, expected=0.5 - 0.5 * math.pi, rtol=1e-15),

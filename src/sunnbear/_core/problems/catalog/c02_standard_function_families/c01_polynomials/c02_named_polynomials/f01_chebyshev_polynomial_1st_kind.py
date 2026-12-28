@@ -71,9 +71,9 @@ class ChebyshevFirstKindPolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ChebyshevFirstKindPolynomialParamConditions
         if not is_valid_degree(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=-0.5),  # T_2(x) = 2*x^2 - 1

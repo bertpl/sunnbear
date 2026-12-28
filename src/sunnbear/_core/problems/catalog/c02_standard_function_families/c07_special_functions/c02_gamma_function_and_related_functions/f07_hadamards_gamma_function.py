@@ -135,17 +135,17 @@ class HadamardsGammaFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HadamardsGammaFunctionParamConditions
         if not a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
         # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too small
         # there
         level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
         if not level >= _LOWEST_LEVEL:
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=3.0, c=0.0, expected=0.0),

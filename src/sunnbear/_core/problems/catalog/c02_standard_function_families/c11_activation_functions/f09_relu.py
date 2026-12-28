@@ -94,11 +94,11 @@ class ReLU(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ReLUParamConditions
         if not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_ON_LINE_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_ON_LINE_INSIDE_INTERVAL)
         elif not d1 > 0.0:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_FLAT_PART)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_FLAT_PART)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "d1": 2.0}, x=-1.0, c=0.0, expected=-0.25),  # the flat part

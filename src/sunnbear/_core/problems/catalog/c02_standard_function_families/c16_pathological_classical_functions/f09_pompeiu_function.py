@@ -117,14 +117,14 @@ class PompeiuFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = PompeiuFunctionParamConditions
         if not p > 1.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
 
         # at d = 0, f is P(x - c) itself
         pompeiu = self.bind_xc_fun((p, 0.0))
         if not pompeiu(0.0, 0.0) < d < pompeiu(1.0, 0.0):
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at p = 60, every term but the first weighs at most 2^-60, so P(u) is cbrt(u - 1/2) to within 1e-18

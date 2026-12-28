@@ -125,13 +125,13 @@ class LineWithDiscontinuousRoot(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LineWithDiscontinuousRootParamConditions
         if not 0.0 <= alpha <= 1.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         elif not 0.0 <= beta <= 1.0:
-            return ParamTupleValidity.invalid(conditions.BETA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_IN_RANGE)
         elif not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 0.5, "beta": 0.25, "d": 0.5}, x=0.5, c=0.0, expected=1.0),

@@ -181,23 +181,23 @@ class AiryFunctionAi(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = AiryFunctionAiParamConditions
         if not is_valid_n_roots(n):
-            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
 
         if d == 0.0:
             if not (n % 2.0 == 1.0 and b > _X_OF_MAXIMUM):
-                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+                return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
             elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
-                return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
+                return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
             else:
-                return ParamTupleValidity.valid()
+                return ParamTupleValidity.new_valid()
         elif not (d > 0.0 and _X_OF_MAXIMUM + d < b):
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_RIGHTMOST_ROOT_IS_INSIDE_INTERVAL)
         elif d > HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_TOO_LARGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_TOO_LARGE)
         elif not self._has_opposite_signs_at_bounds(n, d, b):
-            return ParamTupleValidity.invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_LEVELS_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

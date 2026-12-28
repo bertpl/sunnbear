@@ -133,13 +133,13 @@ class JacobiEllipticFunctionSn(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = JacobiEllipticFunctionSnParamConditions
         if not 0.0 < m1 <= 0.5:
-            return ParamTupleValidity.invalid(conditions.M1_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
         elif not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),

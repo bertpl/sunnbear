@@ -116,11 +116,11 @@ class BinaryEntropyFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BinaryEntropyFunctionParamConditions
         if not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_LEFT_OF_MAXIMUM)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_LEFT_OF_MAXIMUM)
         elif not 0.0 <= a < 0.5 - d:
-            return ParamTupleValidity.invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "a": 0.0}, x=0.25, c=0.0, expected=0.0),

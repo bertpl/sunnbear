@@ -116,13 +116,13 @@ class InverseTangent(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = InverseTangentParamConditions
         if not b > 0.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
         elif not 0.0 < d < 2.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_2)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_2)
         elif not abs(d - 1.0) < (2.0 / math.pi) * math.atan(b):
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 1.0, "d": 1.0}, x=0.5, c=0.5, expected=0.0),  # the root, at x = c

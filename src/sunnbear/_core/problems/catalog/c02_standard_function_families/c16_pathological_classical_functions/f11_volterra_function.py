@@ -135,9 +135,9 @@ class VolterraFunction(Formula):
         # at d = 0, f is V(x - c) itself
         value_at_one_half = self.bind_xc_fun((0.0,))(0.5, 0.0)
         if not 0.0 < d < -value_at_one_half:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_CHANGES_SIGN_ON_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_CHANGES_SIGN_ON_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 2.0**-10}, x=0.0, c=0.0, expected=2.0**-10),  # 0 lies on the set

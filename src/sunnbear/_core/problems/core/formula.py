@@ -158,7 +158,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
         An override can call `_has_opposite_signs_at_bounds`, after checking that ``f`` is defined at both bounds.
         """
-        return ParamTupleValidity.valid()
+        return ParamTupleValidity.new_valid()
 
     # --------------------------------------------------------------------------
     #  Framework-owned assembly

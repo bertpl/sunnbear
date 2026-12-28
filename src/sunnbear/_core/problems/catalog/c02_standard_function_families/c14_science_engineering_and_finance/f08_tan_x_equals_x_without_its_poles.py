@@ -115,13 +115,13 @@ class TanXEqualsXWithoutItsPoles(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = TanXEqualsXWithoutItsPolesParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not a < 2.0 * math.pi * n + d:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
         elif not self._has_opposite_signs_at_bounds(a, n, d):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"a": -1.0, "n": 0.0, "d": 3.0}, x=0.0, c=0.0, expected=0.0),  # the triple root

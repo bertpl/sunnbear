@@ -98,13 +98,13 @@ class LogPeriodicSwings(Formula):
         # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)``
         # with ``g = log_amplitude*cos(beta*ln(abs(u)))``, which lies between ``-log_amplitude`` and ``log_amplitude``.
         if not 0.0 < log_amplitude <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(
+            return ParamTupleValidity.new_invalid(
                 conditions.LOG_AMPLITUDE_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
             )
         elif not beta > 0.0:
-            return ParamTupleValidity.invalid(conditions.BETA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

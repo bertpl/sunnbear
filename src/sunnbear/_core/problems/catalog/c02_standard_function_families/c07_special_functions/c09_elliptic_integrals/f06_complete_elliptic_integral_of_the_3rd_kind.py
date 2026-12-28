@@ -164,13 +164,13 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CompleteEllipticIntegralOfTheThirdKindParamConditions
         if not _LOWEST_N1 <= n1 <= _HIGHEST_N1:
-            return ParamTupleValidity.invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
         elif not _LOWEST_D2 <= d2 < d:
-            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
         elif not _LOWEST_A <= a < 1.0 - d:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_LEFT_OF_ROOT_AND_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_LEFT_OF_ROOT_AND_IN_VERIFIED_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n1": 0.5, "d": 0.5, "d2": 0.125, "a": -2.0}, x=0.5, c=0.0, expected=0.0),

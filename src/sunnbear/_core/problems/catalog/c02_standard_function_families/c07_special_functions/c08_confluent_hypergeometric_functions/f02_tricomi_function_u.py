@@ -159,17 +159,17 @@ class TricomiFunctionU(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = TricomiFunctionUParamConditions
         if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and beta <= _HIGHEST_BETA):
-            return ParamTupleValidity.invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
         elif alpha <= 0.0 and alpha == math.floor(alpha):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
         elif not beta >= 1.0:
-            return ParamTupleValidity.invalid(conditions.BETA_IS_AT_LEAST_1)
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_AT_LEAST_1)
         elif not 0.0 < a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL)
         elif not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

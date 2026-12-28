@@ -114,7 +114,7 @@ class RecursiveWobble2(Formula):
             return validity_of_n_and_q
 
         if p == 1.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_NOT_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_NOT_1)
 
         # A solver that divides 1 value of f by another, such as Ridders' method, overflows once 2 values lie more than
         # about 308 decades apart. So the values of f may span at most HIGHEST_N_DECADES_OF_FUNCTION_VALUES decades.
@@ -124,9 +124,9 @@ class RecursiveWobble2(Formula):
         # - f = sign(g)*abs(g)^p multiplies the decades that g spans by p.
         a, b = self.interval_bounds(n, q, p)
         if not (p > 0.0 and p * math.log10((b - a) * q ** (n - 1.0)) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES):
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

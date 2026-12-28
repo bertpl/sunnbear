@@ -137,13 +137,13 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GeneralizedExtremeValueQuantileFunctionParamConditions
         if not d1 < 1.0 - d2:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
         elif not (d1 > 0.0 or (d1 == 0.0 and xi > 0.0)):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_FINITE_AT_LOWER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_FINITE_AT_LOWER_BOUND)
         elif not (d2 >= 2.0**-53 or (d2 == 0.0 and xi < 0.0)):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_FINITE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_FINITE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at xi = 1, Q(x) = -1/log(x) - 1, so Q(0) = -1, Q(1/4) = 1/(2*log(2)) - 1 and Q(1/2) = 1/log(2) - 1

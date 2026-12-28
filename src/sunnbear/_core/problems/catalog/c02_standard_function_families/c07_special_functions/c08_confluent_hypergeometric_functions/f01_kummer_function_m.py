@@ -172,21 +172,21 @@ class KummerFunctionM(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = KummerFunctionMParamConditions
         if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and _LOWEST_BETA <= beta <= _HIGHEST_BETA):
-            return ParamTupleValidity.invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
         elif alpha <= 0.0 and alpha == math.floor(alpha):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
         elif not d >= 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE)
         elif not a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(alpha, beta, d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
 
         abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
         if d == 0.0 and abs_value_at_a < _LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # M(alpha, beta, 0) = 1

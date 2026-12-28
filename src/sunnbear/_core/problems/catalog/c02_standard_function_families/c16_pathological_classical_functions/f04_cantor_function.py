@@ -185,18 +185,18 @@ class CantorFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CantorFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
 
         # 2^n*y0 and 2^n*d are exact, and so is 0.5 - y0 once y0 is a plateau's value or 0
         plateau_denominator = 2.0**n
         if not (y0 >= 0.0 and y0 * plateau_denominator == math.floor(y0 * plateau_denominator)):
-            return ParamTupleValidity.invalid(conditions.Y0_IS_0_OR_VALUE_OF_A_PLATEAU)
+            return ParamTupleValidity.new_invalid(conditions.Y0_IS_0_OR_VALUE_OF_A_PLATEAU)
         elif not 0.0 < d <= 0.5 - y0:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE_AND_LEVEL_IS_AT_MOST_ONE_HALF)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE_AND_LEVEL_IS_AT_MOST_ONE_HALF)
         elif d * plateau_denominator == math.floor(d * plateau_denominator):
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_NOT_VALUE_OF_A_PLATEAU)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_NOT_VALUE_OF_A_PLATEAU)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "y0": 0.0, "d": 0.3}, x=0.25, c=0.0, expected=0.375 - 0.3),

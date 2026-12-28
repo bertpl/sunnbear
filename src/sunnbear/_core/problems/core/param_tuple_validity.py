@@ -47,7 +47,7 @@ class ParamConditionsEnum(Enum):
 class ParamTupleValidity:
     """`ParamTupleValidity` says whether a parameter tuple is valid and, if not, which condition the tuple violates.
 
-    As a `bool`, a `ParamTupleValidity` is True for a valid tuple. Build one with `valid` or `invalid`.
+    As a `bool`, a `ParamTupleValidity` is True for a valid tuple. Build one with `new_valid` or `new_invalid`.
 
     Attributes:
         violated_condition: The condition that the tuple violates, or None for a valid tuple. A tuple that violates
@@ -64,11 +64,11 @@ class ParamTupleValidity:
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
-    def valid(cls) -> "ParamTupleValidity":
+    def new_valid(cls) -> "ParamTupleValidity":
         """Return the result for a valid parameter tuple."""
         return cls(None)
 
     @classmethod
-    def invalid(cls, violated_condition: ParamConditionsEnum) -> "ParamTupleValidity":
+    def new_invalid(cls, violated_condition: ParamConditionsEnum) -> "ParamTupleValidity":
         """Return the result for a parameter tuple that violates `violated_condition`."""
         return cls(violated_condition)

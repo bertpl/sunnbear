@@ -85,9 +85,9 @@ class Sine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SineParamConditions
         if not b > 0.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 3.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0

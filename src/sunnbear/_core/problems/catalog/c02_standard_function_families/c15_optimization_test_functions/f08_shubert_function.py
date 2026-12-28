@@ -166,15 +166,15 @@ class ShubertFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ShubertFunctionParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         elif not 0.0 < d2 < 2.0 * math.pi:
-            return ParamTupleValidity.invalid(conditions.D2_IS_POSITIVE_AND_SHORTER_THAN_PERIOD)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_POSITIVE_AND_SHORTER_THAN_PERIOD)
         elif not self._has_opposite_signs_at_bounds(n, d, d2):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

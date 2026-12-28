@@ -166,18 +166,18 @@ class MorsePotential(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = MorsePotentialParamConditions
         if not a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not a >= _LOWEST_A:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
 
         # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = -r``.
         if not r <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # F(-log(t)) is t^2 - 2*t: -3/4 at t = 1/2, and 0 at t = 2
     test_cases = (

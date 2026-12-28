@@ -101,9 +101,9 @@ class ExampleOddPower(Formula):
     def check_param_tuple_validity(self, p1: float) -> ParamTupleValidity:
         """Require ``p1`` to be an odd integer, because an even power has no sign change on the interval."""
         if not (p1 == int(p1) and int(p1) % 2 == 1):
-            return ParamTupleValidity.invalid(ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER)
+            return ParamTupleValidity.new_invalid(ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p1": 3.0}, x=2.0, c=8.0, expected=0.0),  # 2^3 - 8, a root

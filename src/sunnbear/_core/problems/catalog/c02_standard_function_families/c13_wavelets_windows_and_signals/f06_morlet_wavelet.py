@@ -108,13 +108,13 @@ class MorletWavelet(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = MorletWaveletParamConditions
         if not (omega > 0.0 and d < 1.0 and b > 0.0):
-            return ParamTupleValidity.invalid(conditions.OMEGA_D_AND_B_ARE_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.OMEGA_D_AND_B_ARE_IN_RANGE)
         elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
-            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(omega, d, b):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"omega": 5.0, "d": 0.25, "b": 2.0}, x=0.0, c=0.0, expected=0.75),  # the top

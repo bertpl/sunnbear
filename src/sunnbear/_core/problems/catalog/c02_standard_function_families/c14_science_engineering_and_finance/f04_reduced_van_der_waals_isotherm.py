@@ -137,13 +137,13 @@ class ReducedVanDerWaalsIsotherm(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ReducedVanDerWaalsIsothermParamConditions
         if not T > 0.0:
-            return ParamTupleValidity.invalid(conditions.T_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.T_IS_POSITIVE)
         elif not (_VOLUME_OF_POLE < a < b and 1.0 + d > _VOLUME_OF_POLE):
-            return ParamTupleValidity.invalid(conditions.ROOT_AND_BOUNDS_LIE_RIGHT_OF_POLE)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_AND_BOUNDS_LIE_RIGHT_OF_POLE)
         elif not self._has_opposite_signs_at_bounds(T, d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"T": 1.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=1.0, c=0.0, expected=0.0),

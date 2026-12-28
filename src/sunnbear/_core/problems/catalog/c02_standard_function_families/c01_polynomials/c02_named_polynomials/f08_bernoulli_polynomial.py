@@ -151,11 +151,11 @@ class BernoulliPolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BernoulliPolynomialParamConditions
         if not (is_valid_degree(n) and n <= HIGHEST_VALID_DEGREE and int(n) % 2 == 1):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_INTEGER_IN_RANGE)
         elif not (a < 0.5 < b and a + b == 1.0):
-            return ParamTupleValidity.invalid(conditions.INTERVAL_IS_CENTERED_AT_ONE_HALF)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_IS_CENTERED_AT_ONE_HALF)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # B_3(u) = u^3 - 1.5*u^2 + 0.5*u

@@ -139,9 +139,9 @@ class GammaFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GammaFunctionParamConditions
         if not (n == round(n) and 0 <= n < len(EXTREMUM_LOCATIONS)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < abs(d) < width:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_0_AND_WITHIN_WIDTH)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_0_AND_WITHIN_WIDTH)
 
         lower, upper = self.interval_bounds(n, d, width)
         if n == 0.0:
@@ -149,9 +149,9 @@ class GammaFunction(Formula):
         else:
             has_pole_in_interval = lower <= -n or upper >= 1.0 - n
         if has_pole_in_interval:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_NO_POLE)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_NO_POLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

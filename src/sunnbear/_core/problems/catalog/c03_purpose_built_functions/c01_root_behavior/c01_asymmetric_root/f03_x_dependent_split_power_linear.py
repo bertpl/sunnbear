@@ -89,9 +89,9 @@ class XDependentSplitPowerLinear(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = XDependentSplitPowerLinearParamConditions
         if not 0.0 < s <= _HIGHEST_S:
-            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at x = 0 both powers are 1, so f is u: -1/2 at c = 1/2

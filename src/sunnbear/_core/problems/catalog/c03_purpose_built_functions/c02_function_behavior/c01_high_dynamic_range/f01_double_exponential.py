@@ -161,11 +161,11 @@ class DoubleExponential(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DoubleExponentialParamConditions
         if not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not r >= _LOWEST_ROOT:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root

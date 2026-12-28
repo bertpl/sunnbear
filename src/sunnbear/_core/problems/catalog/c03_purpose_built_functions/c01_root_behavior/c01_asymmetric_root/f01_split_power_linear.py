@@ -112,9 +112,9 @@ class SplitPowerLinear(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SplitPowerLinearParamConditions
         if not -1.0 < q_neg < q_pos:
-            return ParamTupleValidity.invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
+            return ParamTupleValidity.new_invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0}, x=0.5, c=0.0, expected=0.25),  # right: u^2

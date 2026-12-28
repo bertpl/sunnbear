@@ -97,9 +97,9 @@ class LaguerrePolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LaguerrePolynomialParamConditions
         if not is_valid_degree(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=1.0, c=0.0, expected=-0.5),  # L_2(u) = (u^2 - 4*u + 2)/2

@@ -110,13 +110,13 @@ class ColebrookEquation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ColebrookEquationParamConditions
         if not (eps >= 0.0 and Re > 0.0):
-            return ParamTupleValidity.invalid(conditions.EPS_IS_NOT_NEGATIVE_AND_RE_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.EPS_IS_NOT_NEGATIVE_AND_RE_IS_POSITIVE)
         elif not 0.0 < a < b:
-            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
         elif not self._has_opposite_signs_at_bounds(eps, Re, a, b):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at eps = 0 and Re = 251, the logarithm is that of 0.01/sqrt(x)

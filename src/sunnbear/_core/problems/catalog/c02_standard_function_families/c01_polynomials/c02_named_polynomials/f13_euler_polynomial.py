@@ -140,13 +140,13 @@ class EulerPolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = EulerPolynomialParamConditions
         if not is_valid_degree(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not a <= 0.5 < b:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_MIDDLE_OF_WAVES)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_MIDDLE_OF_WAVES)
         elif not self._has_opposite_signs_at_bounds(n, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # E_2(u) = u^2 - u, times pi^3/8, and E_3(u) = u^3 - 1.5*u^2 + 0.25, times pi^4/24
     test_cases = (

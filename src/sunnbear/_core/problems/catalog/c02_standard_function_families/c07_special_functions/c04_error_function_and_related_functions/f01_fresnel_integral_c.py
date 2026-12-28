@@ -136,7 +136,7 @@ class FresnelIntegralC(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = FresnelIntegralCParamConditions
         if not (0.0 <= r < _X_OF_FIRST_MINIMUM and d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
 
         lower, upper = self.interval_bounds(r, d1, d2)
         is_level_crossed_only_at_r = is_fresnel_integral_level_crossed_only_at_r(
@@ -149,11 +149,11 @@ class FresnelIntegralC(Formula):
             x_of_second_maximum=_X_OF_SECOND_MAXIMUM,
         )
         if r <= _X_OF_FIRST_MAXIMUM and not is_level_crossed_only_at_r:
-            return ParamTupleValidity.invalid(conditions.ROOT_UP_TO_FIRST_MAXIMUM_IS_ONLY_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_UP_TO_FIRST_MAXIMUM_IS_ONLY_ROOT)
         elif not is_level_crossed_only_at_r:
-            return ParamTupleValidity.invalid(conditions.ROOT_BEYOND_FIRST_MAXIMUM_IS_ONLY_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_BEYOND_FIRST_MAXIMUM_IS_ONLY_ROOT)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

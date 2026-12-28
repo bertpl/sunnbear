@@ -114,11 +114,11 @@ class FarEdgePower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = FarEdgePowerParamConditions
         if not (p > 0.0 and p != 1.0):
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
         elif not d > 1.0:
-            return ParamTupleValidity.invalid(conditions.EDGE_LIES_RIGHT_OF_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.EDGE_LIES_RIGHT_OF_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 0.5, "d": 2.0}, x=0.0, c=0.0, expected=0.0),  # the root

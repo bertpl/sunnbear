@@ -92,9 +92,9 @@ class SignedPower1(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SignedPower1ParamConditions
         if not p > 0.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0}, x=0.5, c=0.0, expected=0.25),

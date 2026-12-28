@@ -140,11 +140,11 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CompleteEllipticIntegralOfTheFirstKindParamConditions
         if not _LOWEST_D2 <= d2 < d:
-            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
         elif not a < 1.0 - d:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_RIGHT_OF_LOWER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_RIGHT_OF_LOWER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "d2": 0.125, "a": -2.0}, x=0.5, c=0.0, expected=0.0),

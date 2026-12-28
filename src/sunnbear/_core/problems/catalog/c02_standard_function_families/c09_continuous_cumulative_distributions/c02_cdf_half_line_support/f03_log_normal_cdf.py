@@ -111,7 +111,7 @@ class LogNormalCDF(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogNormalCDFParamConditions
         if not sigma > 0.0:
-            return ParamTupleValidity.invalid(conditions.SIGMA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.SIGMA_IS_POSITIVE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

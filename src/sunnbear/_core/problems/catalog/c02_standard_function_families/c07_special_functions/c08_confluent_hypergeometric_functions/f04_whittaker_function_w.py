@@ -128,20 +128,20 @@ class WhittakerFunctionW(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = WhittakerFunctionWParamConditions
         if not 0.0 <= mu <= _HIGHEST_MU:
-            return ParamTupleValidity.invalid(conditions.MU_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.MU_IS_IN_VERIFIED_RANGE)
         elif not mu + 0.5 < kappa <= _HIGHEST_KAPPA:
-            return ParamTupleValidity.invalid(conditions.KAPPA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.KAPPA_IS_IN_RANGE)
         elif not 0.0 < a < b:
-            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
         elif not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
 
         abs_value_at_a = abs(self.parametrized_fun(a, 0.0, kappa, mu, a, b))
         abs_value_at_b = abs(self.parametrized_fun(b, 0.0, kappa, mu, a, b))
         if not min(abs_value_at_a, abs_value_at_b) >= _LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # W_(2,1/2)(x) = x*(x - 2)*exp(-x/2)

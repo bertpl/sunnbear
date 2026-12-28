@@ -147,11 +147,11 @@ class ParabolicCylinderFunctionD(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ParabolicCylinderFunctionDParamConditions
         if not _LOWEST_ORDER <= nu <= _HIGHEST_ORDER:
-            return ParamTupleValidity.invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_VERIFIED_RANGE)
         elif not a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(nu, d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
 
         if d == 0.0:
             abs_value_at_a = abs(self.parametrized_fun(a, 0.0, nu, d, a, b))
@@ -160,9 +160,9 @@ class ParabolicCylinderFunctionD(Formula):
         else:
             smallest_abs_value = d
         if not smallest_abs_value >= _LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # D_1(x) = x*exp(-x^2/4)

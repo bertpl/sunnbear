@@ -108,13 +108,13 @@ class LevyFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LevyFunctionParamConditions
         if not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         elif not b > 1.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_ABOVE_1)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_ABOVE_1)
         elif not self._has_opposite_signs_at_bounds(d, b):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "b": 9.0}, x=1.0, c=0.0, expected=-0.5),  # the minimum

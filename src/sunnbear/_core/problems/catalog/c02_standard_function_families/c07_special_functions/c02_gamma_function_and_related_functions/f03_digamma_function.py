@@ -144,18 +144,18 @@ class DigammaFunction(Formula):
         if not (
             min(n1, n2) >= 0.0 and n1 + n2 <= _HIGHEST_N1_PLUS_N2 and n1 == math.floor(n1) and n2 == math.floor(n2)
         ):
-            return ParamTupleValidity.invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
         elif not (d1 > 0.0 and (n1 + n2 == 0.0 or d1 < 1.0)):
-            return ParamTupleValidity.invalid(conditions.D1_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_IN_RANGE)
         elif not (d2 > 0.0 and (n2 == 0.0 or d2 < 1.0)):
-            return ParamTupleValidity.invalid(conditions.D2_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_IN_RANGE)
 
         params = (n1, n2, d1, d2)
         a, b = self.interval_bounds(*params)
         if not self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # psi(1) is minus Euler's constant

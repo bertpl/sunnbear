@@ -138,11 +138,11 @@ class KeplersEquation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = KeplersEquationParamConditions
         if not 0.0 <= q <= 1.0:
-            return ParamTupleValidity.invalid(conditions.Q_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.Q_IS_IN_RANGE)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q": 0.5, "r": 1.0, "d1": 1.0, "d2": 4.0}, x=1.0, c=0.0, expected=0.0),

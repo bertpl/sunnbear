@@ -142,13 +142,13 @@ class JacobiThetaFunction1(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = JacobiThetaFunction1ParamConditions
         if not 0.0 < q <= _HIGHEST_Q:
-            return ParamTupleValidity.invalid(conditions.Q_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.Q_IS_IN_RANGE)
         elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 < d1 < math.pi and 0.0 < d2 < math.pi):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),

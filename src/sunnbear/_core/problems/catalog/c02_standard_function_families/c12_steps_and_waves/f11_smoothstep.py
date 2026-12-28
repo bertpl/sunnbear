@@ -142,13 +142,13 @@ class Smoothstep(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SmoothstepParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not b >= 0.5:
-            return ParamTupleValidity.invalid(conditions.B_IS_AT_LEAST_ONE_HALF)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_AT_LEAST_ONE_HALF)
         elif not 0.0 < d <= 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "b": 4.0, "d": 0.5}, x=0.0, c=0.0, expected=0.0),  # the root

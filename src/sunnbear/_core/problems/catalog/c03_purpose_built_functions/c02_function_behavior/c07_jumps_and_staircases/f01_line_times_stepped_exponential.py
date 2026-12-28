@@ -95,14 +95,14 @@ class LineTimesSteppedExponential(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LineTimesSteppedExponentialParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
 
         # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, applied to f's factor ``exp(g)``: its
         # exponent ``g = s*floor(n*x + 1/2)/n`` lies between ``-s`` and ``s`` on the interval.
         if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "s": 2.0}, x=0.25, c=0.0, expected=0.25),  # x lies on the step around 0

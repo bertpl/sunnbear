@@ -114,9 +114,9 @@ class IrwinHallDensity(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = IrwinHallDensityParamConditions
         if not (n >= 2.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not 0.0 < r < n:
-            return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_N)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_BETWEEN_0_AND_N)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

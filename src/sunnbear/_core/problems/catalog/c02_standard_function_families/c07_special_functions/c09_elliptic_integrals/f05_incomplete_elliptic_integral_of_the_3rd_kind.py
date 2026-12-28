@@ -204,20 +204,20 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = IncompleteEllipticIntegralOfTheThirdKindParamConditions
         if k not in (0.0, 1.0):
-            return ParamTupleValidity.invalid(conditions.K_IS_0_OR_1)
+            return ParamTupleValidity.new_invalid(conditions.K_IS_0_OR_1)
         elif not _LOWEST_M1 <= m1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.M1_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_VERIFIED_RANGE)
         elif not _LOWEST_N1 <= n1 <= _HIGHEST_N1:
-            return ParamTupleValidity.invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
 
         r = 0.5 * math.pi * k + d
         lower_bound, upper_bound = self.interval_bounds(k, m1, n1, d, d1, d2)
         if not lower_bound < r < upper_bound:
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY)
         elif not max(abs(d), d1, d2) <= _HIGHEST_DISTANCE:
-            return ParamTupleValidity.invalid(conditions.D_AND_DISTANCES_ARE_NOT_TOO_LARGE)
+            return ParamTupleValidity.new_invalid(conditions.D_AND_DISTANCES_ARE_NOT_TOO_LARGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

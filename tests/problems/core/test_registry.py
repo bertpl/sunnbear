@@ -300,7 +300,7 @@ def test_declared_params_must_match_interval_bounds_signature():
 def test_declared_params_must_match_overridden_validity_hook_signature():
     # --- arrange ----------------------
     cls = _formula_cls(980, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
-    cls.check_param_tuple_validity = lambda self, other: ParamTupleValidity.valid()
+    cls.check_param_tuple_validity = lambda self, other: ParamTupleValidity.new_valid()
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="check_param_tuple_validity takes"):
@@ -340,7 +340,7 @@ def test_varargs_overridden_validity_hook_is_rejected():
     """The base default legitimately takes *params, so only overrides are checked."""
     # --- arrange ----------------------
     cls = _formula_cls(983, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
-    cls.check_param_tuple_validity = lambda self, *params: ParamTupleValidity.valid()
+    cls.check_param_tuple_validity = lambda self, *params: ParamTupleValidity.new_valid()
 
     # --- act / assert -----------------
     with pytest.raises(TypeError, match="check_param_tuple_validity must name its parameters"):
@@ -371,7 +371,7 @@ def test_declared_params_without_recipes_is_rejected():
 def test_formula_yielding_no_candidates_is_rejected():
     # --- arrange ----------------------
     cls = _formula_cls(985, ("p1",), (ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0),)),))
-    cls.check_param_tuple_validity = lambda self, p1: ParamTupleValidity.invalid(
+    cls.check_param_tuple_validity = lambda self, p1: ParamTupleValidity.new_invalid(
         ExampleOddPowerParamConditions.P1_IS_ODD_INTEGER
     )
 

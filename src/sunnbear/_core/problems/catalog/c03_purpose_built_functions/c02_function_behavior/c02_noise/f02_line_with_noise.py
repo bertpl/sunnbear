@@ -104,15 +104,15 @@ class LineWithNoise(Formula):
         # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w1*centered_uniform_noise(x)``, which lies between ``-w1`` and ``w1``.
         if not 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(
+            return ParamTupleValidity.new_invalid(
                 conditions.W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
             )
         elif not w2 >= 0.0:
-            return ParamTupleValidity.invalid(conditions.W2_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.W2_IS_NOT_NEGATIVE)
         elif not w1 + w2 > 0.0:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NO_STRAIGHT_LINE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_STRAIGHT_LINE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

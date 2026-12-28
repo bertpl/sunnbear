@@ -126,18 +126,18 @@ class NormalizedSincFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = NormalizedSincFunctionParamConditions
         if not (n >= 0.0 and n == round(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
 
         if n == 0.0:
             lowest_d = 0.0
         else:
             lowest_d = -0.5
         if not lowest_d < d < 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         elif n > 0.0 and d > 0.0 and abs(sinc(n + d)) >= abs(sinc(n + 0.5)):
-            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_1_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_1_ROOT)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": 0.0}, x=2.0, c=0.0, expected=0.0),  # the zero at n

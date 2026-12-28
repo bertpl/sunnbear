@@ -84,11 +84,11 @@ class GeneralizedTopologistsSine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GeneralizedTopologistsSineParamConditions
         if not (p > 0.0 and p != 1.0):
-            return ParamTupleValidity.invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
         elif not (k >= 1.0 and k == int(k)):
-            return ParamTupleValidity.invalid(conditions.K_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.K_IS_POSITIVE_INTEGER)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at p = 2 and x = sqrt(2/pi), x^(-p) = pi/2, so the sine's argument is pi/2 - c: at c = pi/3, f = sin(pi/6)

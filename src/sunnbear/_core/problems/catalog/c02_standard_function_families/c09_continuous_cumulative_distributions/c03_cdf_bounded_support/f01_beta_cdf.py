@@ -102,9 +102,9 @@ class BetaCDF(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BetaCDFParamConditions
         if not (alpha > 0.0 and beta > 0.0):
-            return ParamTupleValidity.invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
         elif not 0.0 < r < 1.0:
-            return ParamTupleValidity.invalid(conditions.R_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_BETWEEN_0_AND_1)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

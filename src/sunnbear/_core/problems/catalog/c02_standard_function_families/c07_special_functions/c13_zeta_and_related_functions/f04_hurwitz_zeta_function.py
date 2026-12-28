@@ -198,7 +198,7 @@ class HurwitzZetaFunction(Formula):
         """
         conditions = HurwitzZetaFunctionParamConditions
         if not q > 0.0:
-            return ParamTupleValidity.invalid(conditions.Q_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.Q_IS_POSITIVE)
 
         lower, upper = self.interval_bounds(q, d, d1, d2)
         if d > 0.0:
@@ -206,19 +206,19 @@ class HurwitzZetaFunction(Formula):
         else:
             is_pole_outside = upper < 1.0
         if not (d1 < d < d2 and is_pole_outside):
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not d1 > _LOWEST_D1:
-            return ParamTupleValidity.invalid(conditions.D1_IS_NOT_TOO_LOW)
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_NOT_TOO_LOW)
 
         if d > 0.0:
             abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
             if not _LOWEST_ABS_VALUE_AT_UPPER_BOUND <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+                return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
 
         if not self._has_opposite_signs_at_bounds(q, d, d1, d2):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # zeta(2, 1/2) = pi^2/2 and zeta(4, 1/2) = pi^4/6

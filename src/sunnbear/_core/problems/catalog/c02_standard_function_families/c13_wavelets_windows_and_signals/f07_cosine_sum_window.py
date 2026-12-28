@@ -175,15 +175,15 @@ class CosineSumWindow(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CosineSumWindowParamConditions
         if not (1.0 <= window <= len(_COEFFICIENTS_PER_WINDOW) and window == math.floor(window)):
-            return ParamTupleValidity.invalid(conditions.WINDOW_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.WINDOW_IS_INTEGER_IN_RANGE)
         elif not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
         elif not b >= 0.5:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
         elif not self._has_opposite_signs_at_bounds(window, d, b):
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_ABOVE_WINDOW_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_WINDOW_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"window": 1.0, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the center

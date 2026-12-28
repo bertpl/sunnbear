@@ -121,13 +121,13 @@ class ErrorFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ErrorFunctionParamConditions
         if not r >= 0.0:
-            return ParamTupleValidity.invalid(conditions.R_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE)
         elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0),

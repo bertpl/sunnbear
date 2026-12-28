@@ -95,9 +95,9 @@ class IrwinHallCDF(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = IrwinHallCDFParamConditions
         if not (n >= 2.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         elif not 0.0 < r <= 0.5 * n:
-            return ParamTupleValidity.invalid(conditions.ROOT_LIES_IN_LOWER_HALF_OF_SUPPORT)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_IN_LOWER_HALF_OF_SUPPORT)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

@@ -127,13 +127,13 @@ class RickerWavelet(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = RickerWaveletParamConditions
         if not a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
-            return ParamTupleValidity.invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25, "a": 0.0, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the hump's top

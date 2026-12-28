@@ -73,9 +73,9 @@ class LinearPlusEvenPower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LinearPlusEvenPowerParamConditions
         if not is_valid_power(p, LOWEST_POWER):
-            return ParamTupleValidity.invalid(conditions.P_IS_EVEN_AND_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_EVEN_AND_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0, "w": 0.5}, x=0.5, c=0.0, expected=0.125),  # 0.5 + 0.5*(0.25 - 1)

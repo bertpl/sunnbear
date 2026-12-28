@@ -108,13 +108,13 @@ class RiemannNonDifferentiableFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = RiemannNonDifferentiableFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
 
         value_at_one_half = sum(1.0 / (k * k) for k in range(1, int(n) + 1, 2))
         if not 0.0 <= d < value_at_one_half:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_BELOW_VALUE_AT_ONE_HALF)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_BELOW_VALUE_AT_ONE_HALF)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 64.0, "d": 0.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0

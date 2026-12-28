@@ -148,16 +148,16 @@ class LambertWFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LambertWFunctionParamConditions
         if d == 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_0)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_0)
         elif d < 0.0 and b >= 0.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_NEGATIVE_ON_2ND_BRANCH)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_NEGATIVE_ON_2ND_BRANCH)
 
         # The root lies inside the interval exactly when the function has opposite signs at both bounds. Comparing the
         # signs is safe for a large d, for which the root (d - 1)*exp(d - 1) overflows.
         if not self._has_opposite_signs_at_bounds(d, b):
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "b": 4.0}, x=0.0, c=0.0, expected=0.0),  # the root of W itself

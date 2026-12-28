@@ -147,17 +147,17 @@ class AiryFunctionBi(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = AiryFunctionBiParamConditions
         if not is_valid_n_roots(n):
-            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
         elif n == 0.0:
-            return ParamTupleValidity.invalid(conditions.N_IS_NOT_0)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NOT_0)
         elif not 0.0 <= r < b:
-            return ParamTupleValidity.invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif r == 0.0 and n % 2.0 == 0.0:
-            return ParamTupleValidity.invalid(conditions.AT_R_0_N_IS_ODD)
+            return ParamTupleValidity.new_invalid(conditions.AT_R_0_N_IS_ODD)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

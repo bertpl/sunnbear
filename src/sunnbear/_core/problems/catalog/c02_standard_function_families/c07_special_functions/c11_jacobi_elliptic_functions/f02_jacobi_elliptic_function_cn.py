@@ -152,13 +152,13 @@ class JacobiEllipticFunctionCn(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = JacobiEllipticFunctionCnParamConditions
         if not LOWEST_M1 <= m1 <= 0.5:
-            return ParamTupleValidity.invalid(conditions.M1_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # cn(0) = 1, on a crest

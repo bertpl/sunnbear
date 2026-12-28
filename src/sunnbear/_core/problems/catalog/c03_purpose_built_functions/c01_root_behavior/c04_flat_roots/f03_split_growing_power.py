@@ -143,11 +143,11 @@ class SplitGrowingPower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SplitGrowingPowerParamConditions
         if not (w > 0.0 and d > 0.0):
-            return ParamTupleValidity.invalid(conditions.W_AND_D_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.W_AND_D_ARE_POSITIVE)
         elif not 0.0 < alpha <= 1.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at abs(u) = 1/2 and d = 1, v is ln(3)

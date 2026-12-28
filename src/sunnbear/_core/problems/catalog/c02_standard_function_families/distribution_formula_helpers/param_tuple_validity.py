@@ -69,21 +69,21 @@ def check_distribution_param_tuple_validity(
     a, b = interval
     is_bound_on_pole = (has_pole_at_lower_end and a == support[0]) or (has_pole_at_upper_end and b == support[1])
     if not (d1 > 0.0 and d2 > 0.0):
-        return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+        return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
     elif is_periodic and not 0.0 < r < math.pi:
-        return ParamTupleValidity.invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
+        return ParamTupleValidity.new_invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
     elif is_periodic and not (d1 + d2) * r < math.tau:
-        return ParamTupleValidity.invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
+        return ParamTupleValidity.new_invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
     elif not (support[0] <= a and b <= support[1]):
-        return ParamTupleValidity.invalid(support_end_conditions.INTERVAL_LIES_INSIDE_SUPPORT)
+        return ParamTupleValidity.new_invalid(support_end_conditions.INTERVAL_LIES_INSIDE_SUPPORT)
     elif is_bound_on_pole:
-        return ParamTupleValidity.invalid(DensityPoleParamConditions.NO_BOUND_LIES_ON_POLE)
+        return ParamTupleValidity.new_invalid(DensityPoleParamConditions.NO_BOUND_LIES_ON_POLE)
     elif not log_density_at_root >= LOWEST_LOG_DENSITY_AT_ROOT:
-        return ParamTupleValidity.invalid(conditions.DENSITY_AT_ROOT_IS_LARGE_ENOUGH)
+        return ParamTupleValidity.new_invalid(conditions.DENSITY_AT_ROOT_IS_LARGE_ENOUGH)
     elif not _has_opposite_signs_at_bounds(compiled_formula, param_values, interval):
-        return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+        return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
     else:
-        return ParamTupleValidity.valid()
+        return ParamTupleValidity.new_valid()
 
 
 # ==================================================================================================

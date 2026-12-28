@@ -127,15 +127,15 @@ class DawsonFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DawsonFunctionParamConditions
         if not (r >= 0.0 and d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
 
         lower, upper = self.interval_bounds(r, d1, d2)
         if r <= _X_OF_MAXIMUM and dawson_function(upper) <= dawson_function(r):
-            return ParamTupleValidity.invalid(conditions.ROOT_UP_TO_MAXIMUM_IS_ONLY_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_UP_TO_MAXIMUM_IS_ONLY_ROOT)
         elif r > _X_OF_MAXIMUM and dawson_function(lower) <= dawson_function(r):
-            return ParamTupleValidity.invalid(conditions.ROOT_BEYOND_MAXIMUM_IS_ONLY_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_BEYOND_MAXIMUM_IS_ONLY_ROOT)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

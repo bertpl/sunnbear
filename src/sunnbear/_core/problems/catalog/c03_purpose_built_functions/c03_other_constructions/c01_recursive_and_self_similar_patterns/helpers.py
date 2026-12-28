@@ -40,13 +40,13 @@ def check_recursive_wobble_param_tuple_validity(n: float, q: float) -> ParamTupl
     """Check the conditions in `RecursiveWobbleParamConditions`."""
     conditions = RecursiveWobbleParamConditions
     if not (n >= 1.0 and n == round(n)):
-        return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+        return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
     elif not q >= 2.0:
-        return ParamTupleValidity.invalid(conditions.Q_IS_AT_LEAST_2)
+        return ParamTupleValidity.new_invalid(conditions.Q_IS_AT_LEAST_2)
     elif not q ** (n - 1.0) <= _HIGHEST_SCALE:
-        return ParamTupleValidity.invalid(conditions.LARGEST_SCALE_IS_NOT_TOO_LARGE)
+        return ParamTupleValidity.new_invalid(conditions.LARGEST_SCALE_IS_NOT_TOO_LARGE)
     else:
-        return ParamTupleValidity.valid()
+        return ParamTupleValidity.new_valid()
 
 
 # ==================================================================================================

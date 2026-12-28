@@ -104,13 +104,13 @@ class SchwefelFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SchwefelFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
 
         _, upper_bound = self.interval_bounds(n, d)
         if not 0.0 < d < upper_bound:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE_AND_BELOW_VALUE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE_AND_BELOW_VALUE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": 1.0}, x=0.0, c=0.0, expected=-1.0),  # the lower bound

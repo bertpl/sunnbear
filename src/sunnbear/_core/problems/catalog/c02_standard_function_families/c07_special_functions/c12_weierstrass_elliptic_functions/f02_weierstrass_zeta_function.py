@@ -149,18 +149,18 @@ class WeierstrassZetaFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = WeierstrassZetaFunctionParamConditions
         if not (min(n1, n2) >= 0.0 and n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)):
-            return ParamTupleValidity.invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
         elif not 0.0 < q1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD)
 
         params = (n1, n2, q1, d1, d2)
         a, b = self.interval_bounds(*params)
         if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # zeta(1) = pi/4 for a square lattice

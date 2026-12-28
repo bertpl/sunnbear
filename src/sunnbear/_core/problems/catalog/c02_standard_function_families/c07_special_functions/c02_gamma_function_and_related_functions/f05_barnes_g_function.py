@@ -112,9 +112,9 @@ class BarnesGFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BarnesGFunctionParamConditions
         if not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not (0.0 < d1 < 1.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_IN_RANGE)
 
         # ``|f|`` can be largest at a peak inside the interval, where the search for the c-range does not check it.
         #
@@ -132,11 +132,11 @@ class BarnesGFunction(Formula):
         value_on_left = dd_barnes_g_function(DoubleDouble(math.floor(a - 1.0) + 1.0 / 3.0, 0.0)).hi
         value_on_right = dd_barnes_g_function(DoubleDouble(b + 1.0, 0.0)).hi
         if not max(abs(value_on_left), abs(value_on_right)) <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(n, d1, d2):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 0.0, "d1": 0.5, "d2": 8.0}, x=0.0, c=0.0, expected=0.0),

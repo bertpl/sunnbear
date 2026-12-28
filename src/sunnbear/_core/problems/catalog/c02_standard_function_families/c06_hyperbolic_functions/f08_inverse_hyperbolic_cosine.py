@@ -70,9 +70,9 @@ class InverseHyperbolicCosine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = InverseHyperbolicCosineParamConditions
         if not b > 1.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_ABOVE_1)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_ABOVE_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 17.0}, x=3.0, c=0.0, expected=0.0),  # the root, at sqrt((b + 1)/2)

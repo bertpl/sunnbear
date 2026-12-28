@@ -119,11 +119,11 @@ class SelfPowerFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SelfPowerFunctionParamConditions
         if not 0.0 < d1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.D1_IS_POSITIVE_AND_INTERVAL_LIES_INSIDE_DOMAIN)
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_POSITIVE_AND_INTERVAL_LIES_INSIDE_DOMAIN)
         elif not d2 > 0.0:
-            return ParamTupleValidity.invalid(conditions.D2_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d1": 0.5, "d2": 1.5}, x=0.0, c=0.0, expected=0.0),  # the root

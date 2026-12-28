@@ -219,30 +219,32 @@ class WeierstrassEllipticFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = WeierstrassEllipticFunctionParamConditions
         if not 0.0 < q1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < abs(d) < 1.0:
-            return ParamTupleValidity.invalid(conditions.FIRST_ROOT_LIES_BETWEEN_POLE_AND_LOWEST_POINT)
+            return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_POLE_AND_LOWEST_POINT)
 
         if d > 0.0:
             r = d
         else:
             r = 1.0 + d
         if not 0.0 < d1 < r:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ROOT)
 
         params = (q1, n, d, d1, d2)
         _, upper_bound = self.interval_bounds(*params)
         if not (0.0 < d2 < 2.0 and self.parametrized_fun(upper_bound, 0.0, *params) < 0.0):
-            return ParamTupleValidity.invalid(conditions.D2_IS_BETWEEN_0_AND_2_AND_FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(
+                conditions.D2_IS_BETWEEN_0_AND_2_AND_FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND
+            )
 
         # checking the lowest point at 1 is enough, because the function has the period 2
         value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
         if not value_at_lowest_point <= -_SMALLEST_DEPTH:
-            return ParamTupleValidity.invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

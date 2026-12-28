@@ -99,9 +99,9 @@ class HermitePolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HermitePolynomialParamConditions
         if not is_valid_degree(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # h_2(u) = (4*u^2 - 2)/sqrt(8*sqrt(pi))

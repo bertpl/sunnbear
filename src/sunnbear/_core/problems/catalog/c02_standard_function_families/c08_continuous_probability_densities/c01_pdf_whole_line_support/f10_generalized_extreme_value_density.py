@@ -159,9 +159,9 @@ class GeneralizedExtremeValueDensity(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GeneralizedExtremeValueDensityParamConditions
         if not xi > -1.0:
-            return ParamTupleValidity.invalid(conditions.XI_IS_ABOVE_MINUS_1)
+            return ParamTupleValidity.new_invalid(conditions.XI_IS_ABOVE_MINUS_1)
         elif not 1.0 + xi * r > 0.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_SUPPORT)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_SUPPORT)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

@@ -112,13 +112,13 @@ class SawtoothPower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SawtoothPowerParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not p > 1.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_ABOVE_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
         elif not p <= _HIGHEST_POWER:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "p": 2.0}, x=0.125, c=0.0, expected=0.140625),  # h = 1/8 + 1/4

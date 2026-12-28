@@ -125,11 +125,11 @@ class HyperbolicCotangent(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HyperbolicCotangentParamConditions
         if not 0.0 < a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # coth(log(t)) is (t^2 + 1)/(t^2 - 1): 13/5 at t = 3/2, 5/3 at t = 2, and 5/4 at t = 3
     test_cases = (

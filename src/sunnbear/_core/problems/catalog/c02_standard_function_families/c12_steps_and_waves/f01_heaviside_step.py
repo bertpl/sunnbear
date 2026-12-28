@@ -77,9 +77,9 @@ class HeavisideStep(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HeavisideStepParamConditions
         if not 0.0 < d <= 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.25}, x=0.5, c=0.0, expected=0.75),  # beyond the step

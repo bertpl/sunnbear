@@ -117,11 +117,11 @@ class XDependentSplitPowerSine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = XDependentSplitPowerSineParamConditions
         if not is_valid_root_count(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
         elif not 0.0 < s <= _HIGHEST_S:
-            return ParamTupleValidity.invalid(conditions.S_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at x = 0 both powers are 1, so f is g: sin(pi/6) = 1/2 at c = -pi/6

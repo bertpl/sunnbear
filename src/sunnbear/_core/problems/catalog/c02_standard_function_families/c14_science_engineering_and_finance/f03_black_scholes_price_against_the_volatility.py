@@ -100,17 +100,17 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BlackScholesPriceAgainstTheVolatilityParamConditions
         if not k > 0.0:
-            return ParamTupleValidity.invalid(conditions.K_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.K_IS_POSITIVE)
         elif not 0.0 < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
         price_at_root = black_scholes_price(r, k)
         if not price_at_root > _LOWEST_PRICE_AT_ROOT:
-            return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
+            return ParamTupleValidity.new_invalid(conditions.PRICE_AT_ROOT_IS_LARGE_ENOUGH)
         elif not price_at_root < black_scholes_price(b, k):
-            return ParamTupleValidity.invalid(conditions.PRICE_AT_ROOT_IS_BELOW_PRICE_AT_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.PRICE_AT_ROOT_IS_BELOW_PRICE_AT_UPPER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"k": 0.5, "r": 1.0, "b": 8.0}, x=1.0, c=0.0, expected=0.0),

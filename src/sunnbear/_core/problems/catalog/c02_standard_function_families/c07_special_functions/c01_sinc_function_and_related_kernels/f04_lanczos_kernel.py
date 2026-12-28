@@ -166,18 +166,18 @@ class LanczosKernel(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LanczosKernelParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
 
         if r > 0.0:
             r0 = r
         else:
             r0 = n + r
         if not 0.0 < r0 < min(n, n + d):
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_KERNEL_AND_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_KERNEL_AND_INTERVAL)
         elif not self._has_opposite_signs_at_bounds(n, r, d):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # L_1(x) = sinc(x)^2, which is 4/pi^2 at the root 1/2

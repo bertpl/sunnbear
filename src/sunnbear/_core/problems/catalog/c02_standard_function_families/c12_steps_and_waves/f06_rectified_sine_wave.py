@@ -122,13 +122,13 @@ class RectifiedSineWave(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = RectifiedSineWaveParamConditions
         if not 0.0 <= w <= 1.0:
-            return ParamTupleValidity.invalid(conditions.W_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_IN_RANGE)
         elif not (n >= 0.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
         elif not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_KINKS_AND_CRESTS)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_BETWEEN_KINKS_AND_CRESTS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"w": 0.5, "n": 1.0, "d": 0.25}, x=0.5 * math.pi, c=0.0, expected=0.75),  # a crest

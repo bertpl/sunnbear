@@ -110,9 +110,9 @@ class StirlingsApproximation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = StirlingsApproximationParamConditions
         if not 0.0 < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 1.0, "b": 8.0}, x=1.0, c=0.0, expected=0.0),

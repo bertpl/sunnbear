@@ -85,7 +85,7 @@ class StudentsTCDF(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = StudentsTCDFParamConditions
         if not nu > 0.0:
-            return ParamTupleValidity.invalid(conditions.NU_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_POSITIVE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

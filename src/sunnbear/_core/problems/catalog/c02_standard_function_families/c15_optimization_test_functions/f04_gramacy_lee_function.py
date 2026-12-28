@@ -104,11 +104,11 @@ class GramacyLeeFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GramacyLeeFunctionParamConditions
         if not 0.0 <= a < b:
-            return ParamTupleValidity.invalid(conditions.BOUNDS_ARE_NOT_NEGATIVE_AND_ORDERED)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_NOT_NEGATIVE_AND_ORDERED)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "a": 0.5, "b": 2.5}, x=0.5, c=0.0, expected=-0.4375),  # the sine is 0

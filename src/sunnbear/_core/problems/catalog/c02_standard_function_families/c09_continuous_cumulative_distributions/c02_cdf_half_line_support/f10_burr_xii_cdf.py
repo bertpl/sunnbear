@@ -148,7 +148,7 @@ class BurrXIICDF(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BurrXIICDFParamConditions
         if not (beta > 0.0 and k > 0.0):
-            return ParamTupleValidity.invalid(conditions.BETA_AND_K_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.BETA_AND_K_ARE_POSITIVE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

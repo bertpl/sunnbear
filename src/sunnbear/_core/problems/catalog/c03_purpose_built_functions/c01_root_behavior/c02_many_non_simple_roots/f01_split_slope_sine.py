@@ -79,11 +79,11 @@ class SplitSlopeSine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SplitSlopeSineParamConditions
         if not is_valid_root_count(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
         elif not w > 0.0:
-            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 3.0, "w": 1.0}, x=1.0 / 3.0, c=0.0, expected=2.0),  # a positive maximum

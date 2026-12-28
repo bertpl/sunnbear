@@ -134,11 +134,11 @@ class ChebyshevFilterGain(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ChebyshevFilterGainParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not self.parametrized_fun(2.0, 0.0, n, 0.0) < d < self.parametrized_fun(0.0, 0.0, n, 0.0):
-            return ParamTupleValidity.invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 3.0, "d": 0.5}, x=0.0, c=0.0, expected=0.5),  # T_3(0) = 0

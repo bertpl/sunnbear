@@ -131,11 +131,11 @@ class RachfordRiceEquation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = RachfordRiceEquationParamConditions
         if not 0.0 < r < 1.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not (K1 > 1.0 and 0.0 < K2 < 1.0):
-            return ParamTupleValidity.invalid(conditions.POLES_LIE_ON_BOTH_SIDES_OF_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.POLES_LIE_ON_BOTH_SIDES_OF_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at K1 = 2 and K2 = 1/2, f is (r + c - x)/((1 + x)*(2 - x))

@@ -172,20 +172,20 @@ class WeierstrassSigmaFunction(Formula):
         if not (
             min(n1, n2) >= 0.0 and 2.0 * n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)
         ):
-            return ParamTupleValidity.invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
         elif not 0.0 < q1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
 
         # The limit of the exponent comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = zeta(1)*x^2/2``. The exponent is largest in magnitude at the bound further from 0.
         a, b = self.interval_bounds(n1, n2, q1, d1, d2)
         half_of_zeta_at_1 = 0.5 * weierstrass_zeta(DoubleDouble(1.0, 0.0), q1)
         if not abs(half_of_zeta_at_1) * max(a * a, b * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

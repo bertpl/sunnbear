@@ -110,11 +110,11 @@ class LogitFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogitFunctionParamConditions
         if not (d1 > 0.0 and d1 < 1.0 - d2):
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_UPPER_BOUND)
         elif not d2 >= 2.0**-53:
-            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_DOES_NOT_ROUND_TO_1)
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_DOES_NOT_ROUND_TO_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # Q(1/(1 + s)) is -log(s), so Q(1/4) is -log(3), and Q(2^-100) is -100*log(2) to within 2^-100
     test_cases = (

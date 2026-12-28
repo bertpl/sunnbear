@@ -57,9 +57,9 @@ class LinearPlusSumOfOddPowers(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LinearPlusSumOfOddPowersParamConditions
         if not is_valid_term_count(n):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # O_2(0.5) = (0.125 + 0.03125)/2 = 0.078125

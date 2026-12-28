@@ -107,11 +107,11 @@ class LineWithRipples(Formula):
         # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w*sin(s*x)``, which lies between ``-w`` and ``w``.
         if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         elif not s > 0.0:
-            return ParamTupleValidity.invalid(conditions.S_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # the sine is 1, 0 and -1 at these 3 values of x

@@ -108,11 +108,11 @@ class WeierstrassFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = WeierstrassFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not alpha > 0.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # W(0) is the sum of the weights, 3^(-k/2) for k from 0 to 25

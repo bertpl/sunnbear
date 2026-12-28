@@ -112,16 +112,16 @@ class SplitPowerSerpentine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SplitPowerSerpentineParamConditions
         if not -1.0 < q_neg < q_pos:
-            return ParamTupleValidity.invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
+            return ParamTupleValidity.new_invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
         elif not b > 0.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
 
         # While the root lies on the interval, ``abs(u)`` is at most ``2*b``, and ``1 + q_pos`` is the larger of the 2
         # powers, so the condition below bounds ``abs(t)`` on both sides of the root.
         if not (1.0 + q_pos) * math.log10(2.0 * b) <= _MAX_LOG10_ABS_T:
-            return ParamTupleValidity.invalid(conditions.SQUARE_OF_T_IS_FINITE)
+            return ParamTupleValidity.new_invalid(conditions.SQUARE_OF_T_IS_FINITE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0, "b": 4.0}, x=1.0, c=0.0, expected=0.5),  # the maximum

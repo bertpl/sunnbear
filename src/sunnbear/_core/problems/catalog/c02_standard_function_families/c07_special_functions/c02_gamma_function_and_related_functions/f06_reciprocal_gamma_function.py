@@ -136,7 +136,7 @@ class ReciprocalGammaFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ReciprocalGammaFunctionParamConditions
         if not a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
 
         # ``|f|`` can be largest on a wave inside the interval, where the search for the c-range does not check it.
         #
@@ -152,11 +152,11 @@ class ReciprocalGammaFunction(Formula):
         abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
         abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
         if not (abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL):
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.0, "a": -0.5, "b": 4.0}, x=0.0, c=0.0, expected=0.0),

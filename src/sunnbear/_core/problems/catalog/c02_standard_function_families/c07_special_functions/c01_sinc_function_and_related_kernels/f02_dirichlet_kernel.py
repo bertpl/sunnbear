@@ -129,9 +129,9 @@ class DirichletKernel(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DirichletKernelParamConditions
         if not (3.0 <= n <= _HIGHEST_N and n % 2.0 == 1.0):
-            return ParamTupleValidity.invalid(conditions.N_IS_ODD_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_INTEGER_IN_RANGE)
         elif not (0.0 <= m <= _HIGHEST_M and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.M_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.M_IS_INTEGER_IN_RANGE)
 
         if n % 4.0 == 1.0:
             # D_n is 1/n at the upper bound
@@ -140,9 +140,9 @@ class DirichletKernel(Formula):
             # D_n is -1/n at the upper bound, below every level
             is_kernel_below_level_at_upper_bound = True
         if not (0.0 <= d < 1.0 and is_kernel_below_level_at_upper_bound):
-            return ParamTupleValidity.invalid(conditions.LEVEL_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # D_3(x) = (1 + 2*cos(x))/3, with a peak at 0 and a zero at 2*pi/3

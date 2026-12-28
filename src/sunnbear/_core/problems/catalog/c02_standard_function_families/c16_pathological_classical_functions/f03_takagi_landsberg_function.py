@@ -174,15 +174,15 @@ class TakagiLandsbergFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = TakagiLandsbergFunctionParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not (r >= 2.0 and r == math.floor(r)):
-            return ParamTupleValidity.invalid(conditions.R_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_INTEGER_OF_AT_LEAST_2)
         elif not alpha > 0.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_POSITIVE)
         elif not 0.0 < d < 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_ONE_HALF)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_ONE_HALF)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "r": 2.0, "alpha": 1.0, "d": 0.25}, x=0.1, c=0.0, expected=-0.15),

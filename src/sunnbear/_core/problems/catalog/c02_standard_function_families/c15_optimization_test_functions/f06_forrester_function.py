@@ -114,11 +114,11 @@ class ForresterFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ForresterFunctionParamConditions
         if not 0.0 <= a < b <= 1.0:
-            return ParamTupleValidity.invalid(conditions.BOUNDS_LIE_BETWEEN_0_AND_1_AND_ARE_ORDERED)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_BETWEEN_0_AND_1_AND_ARE_ORDERED)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.0, "a": 0.1, "b": 0.5}, x=1.0 / 3.0, c=0.0, expected=0.0, atol=0.0),

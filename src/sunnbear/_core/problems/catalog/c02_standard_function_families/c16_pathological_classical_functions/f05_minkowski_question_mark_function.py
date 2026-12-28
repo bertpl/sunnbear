@@ -185,9 +185,9 @@ class MinkowskiQuestionMarkFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = MinkowskiQuestionMarkFunctionParamConditions
         if not 2.0**-511 <= d <= 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.1}, x=1.0 / 3.0, c=0.0, expected=0.25 - 0.1),  # ?(1/3)

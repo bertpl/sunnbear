@@ -74,11 +74,11 @@ class OneSidedLinearPlusPower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = OneSidedLinearPlusPowerParamConditions
         if not (p == int(p) and p >= LOWEST_POWER):
-            return ParamTupleValidity.invalid(conditions.P_IS_INTEGER_OF_AT_LEAST_2)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_INTEGER_OF_AT_LEAST_2)
         elif not w >= 0.0:
-            return ParamTupleValidity.invalid(conditions.W_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_NOT_NEGATIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # 0.5/2 + 0.25/2 - 0.5

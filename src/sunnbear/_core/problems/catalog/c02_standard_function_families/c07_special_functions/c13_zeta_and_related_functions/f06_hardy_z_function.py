@@ -177,15 +177,15 @@ class HardyZFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HardyZFunctionParamConditions
         if not (t0 == 0.0 or (t0 >= _LOWEST_POSITIVE_T0 and t0 % 1.0 == 0.0)):
-            return ParamTupleValidity.invalid(conditions.T0_IS_0_OR_LARGE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.T0_IS_0_OR_LARGE_INTEGER)
         elif not _LOWEST_A <= a < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_NOT_TOO_LOW_AND_BELOW_B)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NOT_TOO_LOW_AND_BELOW_B)
         elif not t0 + b <= _HIGHEST_ARGUMENT_OF_Z:
-            return ParamTupleValidity.invalid(conditions.UPPER_BOUND_IS_IN_VERIFIED_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_IS_IN_VERIFIED_RANGE)
         elif not self._has_opposite_signs_at_bounds(t0, a, b, d):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Z is 0 at its first root, and Z(0) is zeta(1/2)

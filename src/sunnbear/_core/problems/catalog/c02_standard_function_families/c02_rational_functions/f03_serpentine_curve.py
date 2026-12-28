@@ -117,13 +117,13 @@ class SerpentineCurve(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SerpentineCurveParamConditions
         if not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
 
         lower, upper = self.interval_bounds(r, d1, d2)
         if r != 0.0 and lower <= 1.0 / r <= upper:
-            return ParamTupleValidity.invalid(conditions.OTHER_ROOT_IS_OUTSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.OTHER_ROOT_IS_OUTSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 4.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0),

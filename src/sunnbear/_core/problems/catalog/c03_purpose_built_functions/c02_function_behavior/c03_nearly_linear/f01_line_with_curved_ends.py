@@ -100,15 +100,15 @@ class LineWithCurvedEnds(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LineWithCurvedEndsParamConditions
         if not p >= 1.0:
-            return ParamTupleValidity.invalid(conditions.P_IS_AT_LEAST_1)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_AT_LEAST_1)
         elif not 0.0 <= alpha <= 1.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         elif not w > 0.0:
-            return ParamTupleValidity.invalid(conditions.W_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE)
         elif not d > 0.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0, "alpha": 0.5, "w": 1.0, "d": 1.0}, x=0.25, c=0.25, expected=0.0),

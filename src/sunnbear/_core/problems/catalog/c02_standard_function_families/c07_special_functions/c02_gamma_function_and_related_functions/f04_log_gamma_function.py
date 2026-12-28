@@ -198,21 +198,21 @@ class LogGammaFunction(Formula):
         conditions = LogGammaFunctionParamConditions
         highest_index = len(EXTREMUM_LOCATIONS) - 1
         if not (min(n, m) >= 0.0 and max(n, m) <= highest_index and n == math.floor(n) and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.N_AND_M_ARE_INTEGERS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_AND_M_ARE_INTEGERS_IN_RANGE)
         elif not 0.0 < abs(d) < width:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
         lower, upper = self.interval_bounds(n, m, d, width)
         if m > 0.0:
             # f is positive at the upper bound, because d < width, so f must be negative at the lower one
             if n == 0.0 and d > 0.0 and self.parametrized_fun(lower, 0.0, n, m, d, width) < 0.0:
-                return ParamTupleValidity.valid()
+                return ParamTupleValidity.new_valid()
             else:
-                return ParamTupleValidity.invalid(conditions.INTERVAL_WITH_POLES_HOLDS_SIGN_CHANGE)
+                return ParamTupleValidity.new_invalid(conditions.INTERVAL_WITH_POLES_HOLDS_SIGN_CHANGE)
         elif -n < lower and (n == 0.0 or upper < 1.0 - n):
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
         else:
-            return ParamTupleValidity.invalid(conditions.INTERVAL_HOLDS_M_POLES)
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_M_POLES)
 
     test_cases = (
         FormulaTestCase.value(

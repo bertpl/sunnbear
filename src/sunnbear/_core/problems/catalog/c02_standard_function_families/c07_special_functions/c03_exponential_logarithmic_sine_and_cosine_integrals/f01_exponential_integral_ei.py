@@ -181,9 +181,9 @@ class ExponentialIntegralEi(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ExponentialIntegralEiParamConditions
         if w not in (0.0, 1.0):
-            return ParamTupleValidity.invalid(conditions.W_IS_0_OR_1)
+            return ParamTupleValidity.new_invalid(conditions.W_IS_0_OR_1)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
 
         lower, upper = self.interval_bounds(w, r, d1, d2)
         if r < 0.0:
@@ -191,11 +191,13 @@ class ExponentialIntegralEi(Formula):
         else:
             is_on_1_side_of_singularity = lower > 0.0
         if not (is_on_1_side_of_singularity and lower >= _LOWEST_LOWER_BOUND):
-            return ParamTupleValidity.invalid(conditions.INTERVAL_LIES_ON_1_SIDE_OF_SINGULARITY_AND_NOT_TOO_FAR_LEFT)
+            return ParamTupleValidity.new_invalid(
+                conditions.INTERVAL_LIES_ON_1_SIDE_OF_SINGULARITY_AND_NOT_TOO_FAR_LEFT
+            )
         elif w == 0.0 and not (r >= 0.0 and exponential_integral_ei(lower) < 0.0 < exponential_integral_ei(upper)):
-            return ParamTupleValidity.invalid(conditions.AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI)
+            return ParamTupleValidity.new_invalid(conditions.AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"w": 1.0, "r": 2.0, "d1": 1.0, "d2": 1.0}, x=2.0, c=0.0, expected=0.0),

@@ -178,21 +178,21 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DerivativeOfTheAiryFunctionAiParamConditions
         if not is_valid_n_roots(n):
-            return ParamTupleValidity.invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
 
         if r == 0.0:
             if not (n % 2.0 == 1.0 and b > 0.0):
-                return ParamTupleValidity.invalid(conditions.AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+                return ParamTupleValidity.new_invalid(conditions.AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
             elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
-                return ParamTupleValidity.invalid(conditions.AT_R_0_FUNCTION_VALUES_ARE_SQUARABLE)
+                return ParamTupleValidity.new_invalid(conditions.AT_R_0_FUNCTION_VALUES_ARE_SQUARABLE)
             else:
-                return ParamTupleValidity.valid()
+                return ParamTupleValidity.new_valid()
         elif not (n % 2.0 == 0.0 and 0.0 < r < b):
-            return ParamTupleValidity.invalid(conditions.AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif r > HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.invalid(conditions.AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

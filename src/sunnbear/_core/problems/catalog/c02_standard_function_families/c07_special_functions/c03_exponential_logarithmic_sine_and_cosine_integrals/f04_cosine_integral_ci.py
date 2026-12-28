@@ -100,15 +100,15 @@ class CosineIntegralCi(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CosineIntegralCiParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
 
         _, x_last_crest = self.interval_bounds(n, a)
         if not 0.0 < a < x_last_crest:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_LAST_CREST)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_LAST_CREST)
         elif not cosine_integral(a) < 0.0:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Ci(1), Ci(pi/2) at the 1st crest, and Ci(3*pi/2) at the deepest of the troughs

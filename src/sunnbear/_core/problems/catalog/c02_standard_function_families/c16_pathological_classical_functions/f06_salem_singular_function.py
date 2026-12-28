@@ -157,11 +157,11 @@ class SalemSingularFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SalemSingularFunctionParamConditions
         if not 0.0 < q < 0.5:
-            return ParamTupleValidity.invalid(conditions.Q_IS_BETWEEN_0_AND_ONE_HALF)
+            return ParamTupleValidity.new_invalid(conditions.Q_IS_BETWEEN_0_AND_ONE_HALF)
         elif not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q": 0.25, "d": 0.5}, x=0.5, c=0.0, expected=0.25 - 0.5),  # L_q(1/2) = q

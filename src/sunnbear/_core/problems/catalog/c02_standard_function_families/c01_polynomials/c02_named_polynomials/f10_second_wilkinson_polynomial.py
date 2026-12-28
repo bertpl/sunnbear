@@ -100,9 +100,9 @@ class SecondWilkinsonPolynomial(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SecondWilkinsonPolynomialParamConditions
         if not (is_valid_degree(n) and n <= HIGHEST_VALID_DEGREE):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # c = 1 halves the zeros, to 0.25 and 0.125

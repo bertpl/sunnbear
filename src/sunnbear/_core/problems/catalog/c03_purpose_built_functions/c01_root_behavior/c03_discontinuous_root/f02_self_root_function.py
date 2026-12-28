@@ -149,11 +149,11 @@ class SelfRootFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SelfRootFunctionParamConditions
         if not (0.0 < p <= _HIGHEST_P and 0.0 < b <= _HIGHEST_B):
-            return ParamTupleValidity.invalid(conditions.P_AND_B_ARE_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.P_AND_B_ARE_IN_RANGE)
         elif z0 not in (0.0, 1.0):
-            return ParamTupleValidity.invalid(conditions.Z0_IS_0_OR_1)
+            return ParamTupleValidity.new_invalid(conditions.Z0_IS_0_OR_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at p = 1 and z0 = 0, f is (1/2)^2 at x = 1/2 and -(1/2)^(-2) at x = -1/2

@@ -125,11 +125,11 @@ class LogarithmicIntegralLi(Formula):
         """
         conditions = LogarithmicIntegralLiParamConditions
         if not 1.0 < 1.0 + d1 < 1.0 + d:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_SINGULARITY_AND_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_SINGULARITY_AND_ROOT)
         elif not 1.0 + d < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "d1": 0.25, "b": 4.0}, x=2.0, c=0.0, expected=0.0),

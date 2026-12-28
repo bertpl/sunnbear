@@ -58,9 +58,9 @@ class LinearPlusOddPower(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LinearPlusOddPowerParamConditions
         if not is_valid_power(p, LOWEST_POWER):
-            return ParamTupleValidity.invalid(conditions.P_IS_ODD_AND_AT_LEAST_3)
+            return ParamTupleValidity.new_invalid(conditions.P_IS_ODD_AND_AT_LEAST_3)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 3.0, "m": 0.5}, x=0.5, c=0.0, expected=0.3125),  # 0.25 + 0.5*0.125

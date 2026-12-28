@@ -144,11 +144,11 @@ class HyperbolicCosecant(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HyperbolicCosecantParamConditions
         if not 0.0 < a < r < b:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # csch(log(t)) is 2*t/(t^2 - 1): 12/5 at t = 3/2, 4/3 at t = 2, 3/4 at t = 3, and 12/35 at t = 6
     test_cases = (

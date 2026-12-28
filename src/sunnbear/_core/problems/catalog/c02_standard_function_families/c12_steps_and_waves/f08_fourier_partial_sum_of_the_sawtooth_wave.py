@@ -177,17 +177,17 @@ class SawtoothWaveFourierPartialSum(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = SawtoothWaveFourierPartialSumParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not (m >= 0.0 and m == math.floor(m)):
-            return ParamTupleValidity.invalid(conditions.M_IS_NON_NEGATIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.M_IS_NON_NEGATIVE_INTEGER)
         elif not 0.0 < d2 < 1.0:
-            return ParamTupleValidity.invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
         elif m == 0.0 and d2 >= 0.5:
-            return ParamTupleValidity.invalid(conditions.AT_M_0_LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
+            return ParamTupleValidity.new_invalid(conditions.AT_M_0_LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
         elif not (d >= 0.0 and self._has_opposite_signs_at_bounds(n, m, d, d2)):
-            return ParamTupleValidity.invalid(conditions.D_IS_NOT_NEGATIVE_AND_BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at n = 2, S(1/8) = (2/pi)*(sin(pi/4) + sin(pi/2)/2)

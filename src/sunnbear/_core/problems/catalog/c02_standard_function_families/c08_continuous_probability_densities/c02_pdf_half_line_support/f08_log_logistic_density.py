@@ -103,7 +103,7 @@ class LogLogisticDensity(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogLogisticDensityParamConditions
         if not beta > 0.0:
-            return ParamTupleValidity.invalid(conditions.BETA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

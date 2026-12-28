@@ -102,17 +102,17 @@ class LogUniformNoiseSteps(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogUniformNoiseStepsParamConditions
         if not 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT:
-            return ParamTupleValidity.invalid(conditions.N_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_IN_RANGE)
 
         # The limit of ``decades`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``10^g``:
         # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so the largest and the smallest g differ by
         # at most ``decades``.
         if not 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.invalid(
+            return ParamTupleValidity.new_invalid(
                 conditions.DECADES_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
             )
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(

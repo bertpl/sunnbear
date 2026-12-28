@@ -97,11 +97,11 @@ class LogPeriodicOscillation(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogPeriodicOscillationParamConditions
         if not alpha >= 0.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_NOT_NEGATIVE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_NOT_NEGATIVE)
         elif not beta > 0.0:
-            return ParamTupleValidity.invalid(conditions.BETA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 1.0, "beta": 4.0}, x=1.0, c=0.0, expected=1.0),  # the upper bound

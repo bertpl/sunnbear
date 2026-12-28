@@ -111,13 +111,13 @@ class BesselFunctionOfTheSecondKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BesselFunctionOfTheSecondKindParamConditions
         if not 0.0 <= nu <= _HIGHEST_ORDER:
-            return ParamTupleValidity.invalid(conditions.NU_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
         elif not (1.0 <= n <= _HIGHEST_N_CRESTS and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_INTEGER_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
         elif not 0.0 < a < bessel_yv_zero(nu, 1.0):
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ZERO)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ZERO)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Y_(1/2)(x) = -sqrt(2/(pi*x))*cos(x), whose zeros are the odd multiples of pi/2

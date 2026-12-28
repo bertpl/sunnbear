@@ -71,9 +71,9 @@ class Logarithm(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = LogarithmParamConditions
         if not 0.0 < d < 1.0:
-            return ParamTupleValidity.invalid(conditions.D_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.01}, x=0.1, c=0.0, expected=0.0),  # the root at c = 0, at sqrt(d)

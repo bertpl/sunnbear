@@ -116,13 +116,13 @@ class ButterworthFilterGain(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ButterworthFilterGainParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
-            return ParamTupleValidity.invalid(conditions.N_IS_POSITIVE_INTEGER)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not 0.0 < d <= 0.5:
-            return ParamTupleValidity.invalid(conditions.D_IS_IN_RANGE)
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
         elif not (1.0 / d**2 - 1.0) ** (1.0 / (2.0 * n)) < 2.0:
-            return ParamTupleValidity.invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "d": 0.5}, x=math.sqrt(3.0), c=0.0, expected=0.0),  # the root

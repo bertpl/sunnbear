@@ -165,21 +165,21 @@ class DirichletEtaFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = DirichletEtaFunctionParamConditions
         if not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0):
-            return ParamTupleValidity.invalid(conditions.SUM_IS_ACCURATE_NEXT_TO_ROOT)
+            return ParamTupleValidity.new_invalid(conditions.SUM_IS_ACCURATE_NEXT_TO_ROOT)
         elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.invalid(conditions.R_IS_NOT_TOO_LARGE)
+            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_TOO_LARGE)
 
         lower, _ = self.interval_bounds(r, d1, d2)
         if not lower >= _LOWEST_LOWER_BOUND:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_IS_NOT_TOO_LOW)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_NOT_TOO_LOW)
         elif lower < 0.0 and lower % 2.0 == 0.0:
-            return ParamTupleValidity.invalid(conditions.LOWER_BOUND_IS_NO_ZERO_OF_ETA)
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_NO_ZERO_OF_ETA)
         elif not self._has_opposite_signs_at_bounds(r, d1, d2):
-            return ParamTupleValidity.invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, x=-2.0, c=0.0, expected=0.0),

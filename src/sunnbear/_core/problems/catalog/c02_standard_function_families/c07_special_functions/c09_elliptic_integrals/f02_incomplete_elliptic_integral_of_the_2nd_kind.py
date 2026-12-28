@@ -150,13 +150,13 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = IncompleteEllipticIntegralOfTheSecondKindParamConditions
         if not 0.0 < m1 < 1.0:
-            return ParamTupleValidity.invalid(conditions.M1_IS_BETWEEN_0_AND_1)
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_BETWEEN_0_AND_1)
         elif n not in (0.0, 1.0):
-            return ParamTupleValidity.invalid(conditions.N_IS_0_OR_1)
+            return ParamTupleValidity.new_invalid(conditions.N_IS_0_OR_1)
         elif not (d1 > 0.0 and d2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.DISTANCES_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (

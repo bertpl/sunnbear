@@ -81,9 +81,9 @@ class HyperbolicCosine(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = HyperbolicCosineParamConditions
         if not b > 0.0:
-            return ParamTupleValidity.invalid(conditions.B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 2.0}, x=1.0, c=0.0, expected=0.0),  # the root, at x = b/2 + c

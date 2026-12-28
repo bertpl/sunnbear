@@ -109,7 +109,7 @@ class FDensity(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = FDensityParamConditions
         if not (nu1 > 0.0 and nu2 > 0.0):
-            return ParamTupleValidity.invalid(conditions.NU1_AND_NU2_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.NU1_AND_NU2_ARE_POSITIVE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

@@ -135,7 +135,7 @@ class BetaDensity(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = BetaDensityParamConditions
         if not (alpha > 0.0 and beta > 0.0):
-            return ParamTupleValidity.invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),

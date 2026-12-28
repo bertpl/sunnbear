@@ -107,11 +107,11 @@ class ExponentialLinearUnit(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = ExponentialLinearUnitParamConditions
         if not alpha > 0.0:
-            return ParamTupleValidity.invalid(conditions.ALPHA_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_POSITIVE)
         elif not a < 0.0 < b:
-            return ParamTupleValidity.invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
         else:
-            return ParamTupleValidity.valid()
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # the root, at c, on each piece
