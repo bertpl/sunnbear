@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
-    DensityRootNearOriginParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -32,7 +32,7 @@ class LaplaceDensity(Formula):
     name = "Laplace density"
     stable_id = "tpa1fwip"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions, DensityRootNearOriginParamConditions)
+    param_conditions = (DensityParamConditions, DensityRootAwayFromOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:

@@ -73,11 +73,11 @@ def _laplace_cdf_difference(r, y):
 
 def _gumbel_cdf_difference(r, y):
     """Return ``F(y) - F(r)`` of the standard Gumbel distribution, ``F(t) = exp(-e^-t)``."""
-    t_r, t_y = capped_exp_of_minus_y(r), capped_exp_of_minus_y(y)
-    if mpmath.exp(-t_r) <= 0.5:
-        return mpmath.exp(-t_y) - mpmath.exp(-t_r)
+    exp_of_minus_r, exp_of_minus_y = capped_exp_of_minus_y(r), capped_exp_of_minus_y(y)
+    if mpmath.exp(-exp_of_minus_r) <= 0.5:
+        return mpmath.exp(-exp_of_minus_y) - mpmath.exp(-exp_of_minus_r)
     else:
-        return mpmath.expm1(-t_y) - mpmath.expm1(-t_r)
+        return mpmath.expm1(-exp_of_minus_y) - mpmath.expm1(-exp_of_minus_r)
 
 
 def _generalized_normal_cdf_difference(r, y, beta):

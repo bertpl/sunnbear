@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
-    DensityRootNearOriginParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -32,7 +32,7 @@ class NormalDensity(Formula):
     name = "Normal density"
     stable_id = "aq8a4bsp"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions, DensityRootNearOriginParamConditions)
+    param_conditions = (DensityParamConditions, DensityRootAwayFromOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -112,7 +112,7 @@ class NormalDensityPresentation(FormulaPresentation, formula=NormalDensity):
         log_density_ratio_note(r"-\frac{1}{2} \Delta (2 \param{r} + \Delta)"),
         OFFSET_FROM_ROOT_NOTE,
         SYMMETRIC_DENSITY_NOTE,
-        r"$\param{r}$ ends at $-10^{1.5}$, a round exponent: from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ falls "
-        r"below $2^{-1000}$.",
+        r"$\param{r}$ ends at $-10^{1.5}$, because from $-10^{1.58}$ on, the level $\fn{p}(\param{r})$ falls below "
+        r"$2^{-1000}$.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

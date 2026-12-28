@@ -9,7 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
-    DensityRootNearOriginParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -32,7 +32,7 @@ class LogisticDensity(Formula):
     name = "Logistic density"
     stable_id = "kv8eb3om"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions, DensityRootNearOriginParamConditions)
+    param_conditions = (DensityParamConditions, DensityRootAwayFromOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -121,7 +121,7 @@ class LogisticDensityPresentation(FormulaPresentation, formula=LogisticDensity):
         r"e^{-|\param{r}|})\right)$. In the other form of $D$, the 2 terms after the 1 inside the logarithm are large "
         r"there: toward the mode, they cancel, and away from it, $\sinh$ overflows.",
         SYMMETRIC_DENSITY_NOTE,
-        r"$\param{r}$ ends at $-10^{2.5}$, a round exponent: from $-10^{2.85}$ on, the level $\fn{p}(\param{r})$ falls "
-        r"below $2^{-1000}$.",
+        r"$\param{r}$ ends at $-10^{2.5}$, because from $-10^{2.85}$ on, the level $\fn{p}(\param{r})$ falls below "
+        r"$2^{-1000}$.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

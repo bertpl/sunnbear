@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
-    LONGEST_INTERVAL_REMARK,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -110,7 +110,7 @@ class GeneralizedExtremeValueCDF(Formula):
                 summary=(
                     "The interval ranges from moderately wide to so wide that many of the functions look like a step. "
                     "Wider intervals are harder. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -124,7 +124,7 @@ class GeneralizedExtremeValueCDF(Formula):
                 summary=(
                     r"The root lies mostly right of the median, up to far out in a tail that nears 1 only as a power "
                     r"of $\x$. Wide intervals are harder. A root still further out hardly changes the difficulty. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -138,7 +138,7 @@ class GeneralizedExtremeValueCDF(Formula):
                 summary=(
                     "The root lies right of the median. The function nears 1 exponentially, or reaches it at a finite "
                     "point, which many of the intervals reach past. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -152,7 +152,7 @@ class GeneralizedExtremeValueCDF(Formula):
                 summary=(
                     "The root lies left of the median, up to far out in the left tail, where the function is extremely "
                     "close to 0. Wide intervals are harder. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
         )

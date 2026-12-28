@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
-    LONGEST_INTERVAL_REMARK,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -101,7 +101,7 @@ class GeneralizedExtremeValueDensity(Formula):
                 summary=(
                     r"The root lies on the right flank, up to far out in a tail that falls only as a power of $\x$. "
                     r"Wide intervals are harder. A root still further out hardly changes the difficulty. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -115,7 +115,7 @@ class GeneralizedExtremeValueDensity(Formula):
                 summary=(
                     "The root lies right of the density's origin. The tail falls exponentially, or the density ends "
                     "at a finite point, which many of the intervals reach past. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -129,7 +129,7 @@ class GeneralizedExtremeValueDensity(Formula):
                 summary=(
                     "The root lies left of the density's origin, up to far out in the left tail, where the density is "
                     "extremely small. Test problems get harder further out. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -143,7 +143,7 @@ class GeneralizedExtremeValueDensity(Formula):
                 summary=(
                     "The root lies right of the density's origin, and the interval reaches past it. About half of the "
                     "intervals hold the density's maximum. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -157,7 +157,7 @@ class GeneralizedExtremeValueDensity(Formula):
                 summary=(
                     "The root lies left of the density's origin, and the interval reaches past it. Most of the "
                     "intervals hold the density's maximum. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
         )

@@ -8,9 +8,9 @@ recipes come in 4 kinds per side, by their target empirical difficulty index (ED
   axis starts at ``|r| = 10^-6``: closer to 0, validation rejects the function as straight in float64, or its c-range as
   too narrow.
 - **body:** the root within 1 of the origin, on an interval up to about as wide as ``|r|``.
-- **tail:** the root further out, ``|r| > 1``, on intervals that reach up to ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL``
-  times ``|r|`` along that tail. There, the CDF is close to 0 or 1, except where the distribution's tails are very
-  heavy. On a wide interval, ``f`` is usually flat on 1 side of the root and curved on the other.
+- **tail:** the root further out, ``|r| > 1``, where the CDF is close to 0 or 1, except where the distribution's tails
+  are very heavy. The interval reaches up to ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL`` times ``|r|`` from the root, away
+  from the origin. On a wide interval, ``f`` is usually flat on 1 side of the root and curved on the other.
 - **step:** the root within 1 of the origin, on an interval that reaches up to ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL``
   times ``|r|`` on both sides. Over the widest intervals, the CDF looks like a step, except where the distribution's
   tails are very heavy: flat on both sides, with a rise much narrower than the interval.
@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
-    LONGEST_INTERVAL_REMARK,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
 )
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
@@ -44,7 +44,7 @@ HEAVY_TAILS_STEP_REMARK = (
 
 # These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
 # values (`ParamSubsetGrid.n_tuples` gives the limit), so the axes that span 3 decades or more step by
-# `LOG10_STEP_OF_WIDE_AXES`, and the distances that reach along a tail by `LOG10_STEP_OF_DISTANCES_ALONG_TAIL`.
+# `LOG10_STEP_OF_WIDE_AXES`, and the distances that reach along a tail step by `LOG10_STEP_OF_DISTANCES_ALONG_TAIL`.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_WIDE_AXES = 0.1
 LOG10_STEP_OF_DISTANCES_ALONG_TAIL = 0.2
@@ -175,12 +175,14 @@ def whole_line_recipes(
                 axes=(*shape_axes, tail_r_axis, tail_distance_axes["d1"], tail_distance_axes["d2"]),
                 n_tuples=spec.tuple_counts.tail,
                 summary=f"The root lies {root_position_text_of_tail}, where the CDF is nearly flat. {remarks.tail} "
-                f"{LONGEST_INTERVAL_REMARK}",
+                f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}",
             ),
             ParamSubsetGrid(
                 axes=(*shape_axes, body_and_step_r_axis, *step_distance_axes),
                 n_tuples=spec.tuple_counts.step,
-                summary=f"The root lies {side} of {origin_name}. {remarks.step} {LONGEST_INTERVAL_REMARK}",
+                summary=(
+                    f"The root lies {side} of {origin_name}. {remarks.step} {LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
+                ),
             ),
         ]
     return tuple(recipes)

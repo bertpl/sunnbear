@@ -5,7 +5,7 @@ import math
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
-    LONGEST_INTERVAL_REMARK,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
@@ -108,7 +108,7 @@ class BurrXIIDensity(Formula):
                 summary=(
                     "The Lomax density, the shifted form of the Pareto density, which only falls. The interval starts "
                     "at 0, and reaches up to extremely far into the tail. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -137,7 +137,7 @@ class BurrXIIDensity(Formula):
                 summary=(
                     r"The root lies mostly right of the maximum, up to far out in a tail that falls as a power of "
                     r"$\x$. Wide intervals are harder. A root still further out hardly changes the difficulty. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -152,7 +152,7 @@ class BurrXIIDensity(Formula):
                 summary=(
                     "The density only falls, in most test problems from a pole at 0. The interval starts right of the "
                     "pole, up to very close to it. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
         )

@@ -10,7 +10,7 @@ from .param_conditions import (
     CDFSupportEndParamConditions,
     DensityParamConditions,
     DensityPoleParamConditions,
-    DensityRootNearOriginParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     DensitySupportEndParamConditions,
     PeriodicDensityParamConditions,
 )
@@ -44,7 +44,7 @@ def check_distribution_param_tuple_validity(
 
     - `DensityParamConditions` or `CDFParamConditions`, for every formula;
     - `PeriodicDensityParamConditions`, for a density of a periodic distribution;
-    - `DensityRootNearOriginParamConditions`, for a density whose root can lie close to 0;
+    - `DensityRootAwayFromOriginParamConditions`, for a density whose root can lie close to 0;
     - `DensitySupportEndParamConditions` or `CDFSupportEndParamConditions`, for a support with an end;
     - `DensityPoleParamConditions`, for a density that can have a pole at a support end.
 
@@ -84,7 +84,7 @@ def check_distribution_param_tuple_validity(
     elif is_periodic and not (d1 + d2) * r < math.tau:
         return ParamTupleValidity.new_invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
     elif needs_root_away_from_origin and not abs(r) >= LOWEST_ABS_ROOT_NEAR_ORIGIN:
-        return ParamTupleValidity.new_invalid(DensityRootNearOriginParamConditions.ROOT_IS_AWAY_FROM_ORIGIN)
+        return ParamTupleValidity.new_invalid(DensityRootAwayFromOriginParamConditions.ROOT_IS_AWAY_FROM_ORIGIN)
     elif not (support[0] <= a and b <= support[1]):
         return ParamTupleValidity.new_invalid(support_end_conditions.INTERVAL_LIES_INSIDE_SUPPORT)
     elif is_bound_on_pole:

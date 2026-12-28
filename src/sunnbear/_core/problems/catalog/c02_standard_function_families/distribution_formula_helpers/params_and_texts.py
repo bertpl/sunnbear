@@ -72,9 +72,10 @@ HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK = (
     "Test problems get harder as the interval extends further into the tail."
 )
 
-# This is the closing sentence of the recipes whose intervals reach up to `HIGHEST_LOG10_DISTANCE_ALONG_TAIL`, except
-# where validation rejects most of the longest intervals, because they also hold a 2nd root.
-LONGEST_INTERVAL_REMARK = "For the longest intervals, the difficulty levels off."
+# This is the closing sentence of the summary of every recipe whose intervals reach up to
+# `HIGHEST_LOG10_DISTANCE_ALONG_TAIL`, except where validation rejects most of the widest intervals, because they also
+# hold a 2nd root.
+LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK = "For the widest intervals, the difficulty levels off."
 
 
 def log_density_ratio_note(

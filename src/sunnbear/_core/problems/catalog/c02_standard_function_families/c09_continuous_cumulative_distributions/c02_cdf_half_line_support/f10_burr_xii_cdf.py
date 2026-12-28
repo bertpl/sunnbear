@@ -6,7 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     CDF_SUPPORT_END_NOTE,
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
-    LONGEST_INTERVAL_REMARK,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
@@ -83,8 +83,8 @@ class BurrXIICDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes, 1 of each kind that the module `helpers` describes: body, lower tail, upper tail and step.
 
-        The recipes set their own ranges and steps of the distances, because `half_line_recipes` in the module `helpers`
-        fixes both per kind.
+        The recipes set their own ranges and steps of ``d1`` and ``d2``, because `half_line_recipes` in the module
+        `helpers` fixes those ranges and steps for each kind of recipe.
         """
         k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
@@ -128,7 +128,7 @@ class BurrXIICDF(Formula):
                 summary=(
                     r"The root mostly lies in the right tail, up to far out, where the function nears 1 as a power of "
                     r"$\x$. Wide intervals are harder. A root still further out hardly changes the difficulty. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -143,7 +143,7 @@ class BurrXIICDF(Formula):
                 summary=(
                     "The interval ranges from moderately wide to so wide that many of the functions look like a step. "
                     "Wider intervals are harder. "
-                    f"{LONGEST_INTERVAL_REMARK}"
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
         )

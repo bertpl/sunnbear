@@ -2,18 +2,18 @@
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
-    LONGEST_INTERVAL_REMARK,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
 )
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
-# These are the closing sentences of the 2 recipes' summaries, for a density that has a pole at the support's end at
+# These are sentences of the 2 recipes' summaries, for a density that has a pole at the support's end at
 # some values of its shape parameters.
 REMARK_AT_END_OF_DENSITY_WITH_POLES = (
     "Densities with a pole there are left out, and the flatter a density is there, the harder the test problems."
 )
 REMARK_INSIDE_OF_DENSITY_WITH_POLES = "That also allows densities with a pole at the support's lower end."
 
-# These are shared closing sentences of the densities' recipe summaries.
+# This is a shared sentence of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
 
 # These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
@@ -51,7 +51,7 @@ def half_line_recipes(
         n_tuples_inside: The number of tuples of the recipe with the bound inside.
         highest_log10_r_at_end: The exponent of the largest ``r`` with the bound at the end.
         highest_log10_r_inside: The exponent of the largest ``r`` with the bound inside.
-        remark_at_end: A sentence of the summary of the recipe with the bound at the end, such as on the
+        remark_at_end: One or more sentences of the summary of the recipe with the bound at the end, such as on the
             difficulty of its test problems.
         remark_inside: The same for the recipe with the bound inside.
     """
@@ -78,6 +78,6 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_inside,
-            summary=f"The interval starts inside the support. {remark_inside} {LONGEST_INTERVAL_REMARK}",
+            summary=f"The interval starts inside the support. {remark_inside} {LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}",
         ),
     )

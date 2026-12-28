@@ -177,7 +177,7 @@ class GammaDensityPresentation(FormulaPresentation, formula=GammaDensity):
         r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang density "
         r"at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby $\param{k}$ "
         r"lacks, so it has no recipe of its own.",
-        r"With the lower bound inside the support, $\param{r}$ ends at $10^{2.5}$: not much further out, the level "
-        r"$\fn{p}(\param{r})$ falls below $2^{-1000}$.",
+        r"With the lower bound inside the support, $\param{r}$ ends at $10^{2.5}$, because the level "
+        r"$\fn{p}(\param{r})$ falls below $2^{-1000}$ not much further out.",
     )
     effect_of_c = ShiftsOrStretchesX()
