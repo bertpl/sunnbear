@@ -3,7 +3,9 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -77,12 +79,12 @@ class GeneralizedExtremeValueCDF(Formula):
         The 2 recipes with a root above 0 split on the sign of ``xi``, because only a positive ``xi`` gives a tail that
         falls so slowly that the root can lie extremely far out in it.
 
-        The recipes have their own ranges, because the intervals of `whole_line_recipes` in the module `helpers` reach
-        less far from the root, which gives easier test problems.
+        The recipes have their own ranges, because `whole_line_recipes` in the module `helpers` gives every sign of
+        ``xi`` the same range of ``r``.
         """
         r_axis_near_origin = ParamAxis("r", -2.0, 0.0, 0.05, ParamNotation.POW10)
         d1_axis_up_to_origin = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
-        d2_axis_up_to_far_right = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
+        d2_axis_up_to_far_right = ParamAxis("d2", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
@@ -101,13 +103,14 @@ class GeneralizedExtremeValueCDF(Formula):
                 axes=(
                     ParamAxis("xi", -1.0, 10.0, 0.2),
                     r_axis_near_origin,
-                    ParamAxis("d1", 0.2, 12.0, 0.2, ParamNotation.POW10),
-                    ParamAxis("d2", 0.2, 12.0, 0.2, ParamNotation.POW10),
+                    ParamAxis("d1", 0.2, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
+                    ParamAxis("d2", 0.2, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
                 ),
                 n_tuples=110,
                 summary=(
                     "The interval ranges from moderately wide to so wide that many of the functions look like a step. "
-                    "Wider intervals are harder."
+                    "Wider intervals are harder. "
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -120,7 +123,8 @@ class GeneralizedExtremeValueCDF(Formula):
                 n_tuples=150,
                 summary=(
                     r"The root lies mostly right of the median, up to far out in a tail that nears 1 only as a power "
-                    r"of $\x$. Wide intervals are harder. A root still further out hardly changes the difficulty."
+                    r"of $\x$. Wide intervals are harder. A root still further out hardly changes the difficulty. "
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -133,20 +137,22 @@ class GeneralizedExtremeValueCDF(Formula):
                 n_tuples=120,
                 summary=(
                     "The root lies right of the median. The function nears 1 exponentially, or reaches it at a finite "
-                    "point, which many of the intervals reach past."
+                    "point, which many of the intervals reach past. "
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("xi", -1.0, 1.0, 0.05),
                     ParamAxis("r", -2.0, 2.0, 0.05, ParamNotation.NEG_POW10),
-                    ParamAxis("d1", -2.0, 12.0, 0.2, ParamNotation.POW10),
+                    ParamAxis("d1", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
                     ParamAxis("d2", -2.0, 1.0, 0.05, ParamNotation.POW10),
                 ),
                 n_tuples=130,
                 summary=(
                     "The root lies left of the median, up to far out in the left tail, where the function is extremely "
-                    "close to 0. Wide intervals are harder."
+                    "close to 0. Wide intervals are harder. "
+                    f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
         )

@@ -88,9 +88,10 @@ class GammaDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("k", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("k", -1.0, 5.0, 0.05, ParamNotation.POW2),),
-            n_tuples_at_end=200,
-            n_tuples_inside=200,
+            n_tuples_at_end=600,
+            n_tuples_inside=270,
             highest_log10_r_at_end=1.5,
+            highest_log10_r_inside=2.5,
             remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,
             remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,
         )
@@ -176,5 +177,7 @@ class GammaDensityPresentation(FormulaPresentation, formula=GammaDensity):
         r"Named cases on the axis of $\param{k}$: the exponential density at $\param{k} = 1$, and the Erlang density "
         r"at each integer $\param{k}$ that is a power of 2. The Erlang density adds no shape that a nearby $\param{k}$ "
         r"lacks, so it has no recipe of its own.",
+        r"With the lower bound inside the support, $\param{r}$ ends at $10^{2.5}$, because the level "
+        r"$\fn{p}(\param{r})$ falls below $2^{-1000}$ not much further out.",
     )
     effect_of_c = ShiftsOrStretchesX()

@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -35,7 +36,6 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import inverse_gaussian_log_density, inverse_gaussian_log_density_ratio
 
 from .helpers import (
-    EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
     HARDER_NEAR_NORMAL_BELL_REMARK,
     half_line_recipes,
 )
@@ -87,10 +87,10 @@ class InverseGaussianDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(lambda_axis,),
             shape_axes_inside=(lambda_axis,),
-            n_tuples_at_end=400,
-            n_tuples_inside=200,
+            n_tuples_at_end=1200,
+            n_tuples_inside=240,
             remark_at_end=HARDER_NEAR_NORMAL_BELL_REMARK,
-            remark_inside=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
+            remark_inside=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
         )
 
     def check_param_tuple_validity(self, lambda_: float, r: float, d1: float, d2: float) -> ParamTupleValidity:

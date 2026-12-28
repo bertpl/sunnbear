@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -25,6 +26,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
+    LOWEST_ABS_FUNCTION_VALUE,
     generalized_normal_log_density,
     generalized_normal_log_density_ratio,
     offset_from_root,
@@ -37,6 +39,10 @@ class GeneralizedNormalDensityParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `GeneralizedNormalDensity`."""
 
     BETA_IS_POSITIVE = r"$\param{beta} > 0$"
+    VALUES_NEAR_MODE_ARE_SQUARABLE = (
+        r"$|\param{r}|^{\param{beta}} \ge 10^{-150}$, because $|\param{r}|^{\param{beta}}$ is about the largest value "
+        r"that $f$ can reach between the root and the mode, and some solvers square the function's values"
+    )
 
 
 class GeneralizedNormalDensity(Formula):
@@ -56,7 +62,11 @@ class GeneralizedNormalDensity(Formula):
     name = "Generalized normal density"
     stable_id = "mvd3ehh0"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (GeneralizedNormalDensityParamConditions, DensityParamConditions)
+    param_conditions = (
+        GeneralizedNormalDensityParamConditions,
+        DensityParamConditions,
+        DensityRootAwayFromOriginParamConditions,
+    )
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -78,8 +88,8 @@ class GeneralizedNormalDensity(Formula):
         return whole_line_recipes(
             shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),),
             left=WholeLineSideSpec(
-                n_tuples_before_origin=300,
-                n_tuples_past_origin=900,
+                n_tuples_before_origin=260,
+                n_tuples_past_origin=770,
                 remark_before_origin=remark,
                 remark_past_origin=remark,
             ),
@@ -88,14 +98,18 @@ class GeneralizedNormalDensity(Formula):
     def check_param_tuple_validity(self, beta: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = GeneralizedNormalDensityParamConditions
+        log_density_at_root = generalized_normal_log_density(r, beta)  # -|r|^beta
         if not beta > 0.0:
             return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
+        elif not -log_density_at_root >= LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUES_NEAR_MODE_ARE_SQUARABLE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
-                log_density_at_root=generalized_normal_log_density(r, beta),
+                log_density_at_root=log_density_at_root,
+                needs_root_away_from_origin=True,
             )
 
     test_cases = (
@@ -117,6 +131,10 @@ class GeneralizedNormalDensity(Formula):
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"beta": 50.0, "r": -1.5, "d1": 1.0, "d2": 0.5}),
+        # |r|^beta = 10^-200, too small to be squared
+        FormulaTestCase.invalid(params={"beta": 200.0, "r": -0.1, "d1": 10.0, "d2": 0.5}),
+        # the root closer to 0 than 10^-6
+        FormulaTestCase.invalid(params={"beta": 3.0, "r": -9e-7, "d1": 1e6, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -155,6 +173,7 @@ class GeneralizedNormalDensityPresentation(FormulaPresentation, formula=Generali
         SYMMETRIC_DENSITY_NOTE,
         r"Named cases on the axis of $\param{beta}$: the Laplace density at 1 and the normal density at 2, each also a "
         r"formula of its own.",
-        r"$\param{beta}$ ends at $2^{8}$, which keeps the flat top in float64 for every $\param{r}$.",
+        r"$\param{beta}$ ends at $2^{8}$. There, the conditions allow only $|\param{r}|$ between about 0.26 and 1.03, "
+        r"a range that gets narrower as $\param{beta}$ grows.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

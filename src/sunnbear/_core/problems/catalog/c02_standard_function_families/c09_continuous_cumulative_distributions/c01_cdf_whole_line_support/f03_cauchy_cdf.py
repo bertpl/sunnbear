@@ -48,7 +48,7 @@ class CauchyCDF(Formula):
         """Return the 4 recipes left of the median."""
         return whole_line_recipes(
             left=WholeLineSideSpec(
-                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=80, step=75),
                 remarks=WholeLineRecipeRemarks(tail="Test problems get harder with wider intervals."),
             ),
         )

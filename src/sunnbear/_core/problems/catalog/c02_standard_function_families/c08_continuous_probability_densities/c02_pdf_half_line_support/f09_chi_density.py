@@ -87,8 +87,8 @@ class ChiDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(k_axis,),
             shape_axes_inside=(k_axis,),
-            n_tuples_at_end=200,
-            n_tuples_inside=200,
+            n_tuples_at_end=580,
+            n_tuples_inside=350,
             highest_log10_r_at_end=1.0,
             highest_log10_r_inside=1.5,
             remark_at_end="The flatter the density is there, the harder the test problems.",
@@ -182,7 +182,7 @@ class ChiDensityPresentation(FormulaPresentation, formula=ChiDensity):
         r"Rayleigh density at 2, and the Maxwell density at 3.",
         r"$\param{k}$ takes no values below 1: a number of degrees of freedom is at least 1, and the gamma density "
         r"already covers the pole that such a value would give at the support's end.",
-        r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$: not much further out, the level "
-        r"$\fn{p}(\param{r})$ falls below $2^{-1000}$.",
+        r"With the lower bound inside the support, $\param{r}$ ends at $10^{1.5}$, because the level "
+        r"$\fn{p}(\param{r})$ falls below $2^{-1000}$ not much further out.",
     )
     effect_of_c = ShiftsOrStretchesX()

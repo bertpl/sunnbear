@@ -18,6 +18,10 @@ more often, and validation rejects it.
 
 from dataclasses import dataclass
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
+)
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
 # This is the presentation note of every symmetric density.
@@ -26,27 +30,28 @@ SYMMETRIC_DENSITY_NOTE = (
     "test problems."
 )
 
-# These are shared closing sentences of the densities' recipe summaries.
+# These are shared sentences of the densities' recipe summaries.
 HARDER_FURTHER_OUT_REMARK = "Test problems get harder further out in the tail."
 HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK = "Test problems get harder further out in the left tail."
 HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK = "Test problems get harder further out in the right tail."
-HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK = (
-    "Test problems get harder as the interval extends further into the tail."
-)
 MODE_RIGHT_OF_ORIGIN_REMARK = "The mode also lies right of the origin, so the root can lie on either flank."
 
-# These are the steps of the recipes' logarithmic axes. ``r`` steps finer than the others, because 1 step of
-# `LOG10_STEP` of ``r`` moves the test problems' diversity features by more than the distance between neighboring test
-# problems of the catalog.
-LOG10_STEP_OF_R = 0.02
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
+# values (`ParamSubsetGrid.n_tuples` gives the limit), so the distance from the root to the bound on the side
+# away from the origin, which spans by far the widest range, takes a coarser step.
 LOG10_STEP = 0.05
+LOG10_STEP_AWAY_FROM_ORIGIN = 0.2
+
+# This is the base-10 exponent of the smallest ``|r|``, the limit of
+# `DensityRootAwayFromOriginParamConditions.ROOT_IS_AWAY_FROM_ORIGIN`.
+LOWEST_LOG10_R = -6.0
 
 # These are the ranges of the base-10 exponents of the distances from the root to the bounds:
 # - away from the origin;
 # - toward the origin, with the interval ending before it;
 # - toward the origin, with the interval extending past it.
 # A distance of 1 toward the origin puts the bound on the origin.
-LOG10_RANGE_AWAY_FROM_ORIGIN = (-2.0, 2.0)
+LOG10_RANGE_AWAY_FROM_ORIGIN = (-2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL)
 LOG10_RANGE_TOWARD_ORIGIN_BEFORE = (-2.0, 0.0)
 LOG10_RANGE_TOWARD_ORIGIN_PAST = (0.05, 1.0)
 
@@ -61,11 +66,12 @@ class WholeLineSideSpec:
     Attributes:
         n_tuples_before_origin: The number of tuples of the recipe with the interval before the origin.
         n_tuples_past_origin: The number of tuples of the recipe with the interval past the origin.
-        remark_before_origin: The closing sentence of the summary of the recipe with the interval before the origin,
+        remark_before_origin: One or more sentences of the summary of the recipe with the interval before the origin,
             such as on the difficulty of its test problems.
         remark_past_origin: The same for the recipe with the interval past the origin.
         highest_log10_r: The exponent of the largest ``|r|``. A density whose level ``p(r)`` falls below ``2^-1000`` at
             a smaller ``|r|`` than the default's can pass a lower value, because validation rejects the tuples beyond.
+            A density whose level stays above ``2^-1000`` further out can pass a higher value.
     """
 
     n_tuples_before_origin: int
@@ -100,7 +106,7 @@ def whole_line_recipes(
         sides.append(("right", right, ParamNotation.POW10, "d2", "d1"))
     recipes: list[ParamRecipe] = []
     for side, spec, r_notation, away_name, toward_name in sides:
-        r_axis = ParamAxis("r", -1.0, spec.highest_log10_r, LOG10_STEP_OF_R, r_notation)
+        r_axis = ParamAxis("r", LOWEST_LOG10_R, spec.highest_log10_r, LOG10_STEP, r_notation)
         for toward_range, n_tuples, remark, reach_verb in (
             (
                 LOG10_RANGE_TOWARD_ORIGIN_BEFORE,
@@ -115,14 +121,16 @@ def whole_line_recipes(
             else:
                 summary_start = f"The root lies {side} of the density's origin, and the interval {reach_verb} past it."
             distance_axes = {
-                away_name: ParamAxis(away_name, *LOG10_RANGE_AWAY_FROM_ORIGIN, LOG10_STEP, ParamNotation.POW10),
+                away_name: ParamAxis(
+                    away_name, *LOG10_RANGE_AWAY_FROM_ORIGIN, LOG10_STEP_AWAY_FROM_ORIGIN, ParamNotation.POW10
+                ),
                 toward_name: ParamAxis(toward_name, *toward_range, LOG10_STEP, ParamNotation.POW10),
             }
             recipes.append(
                 ParamSubsetGrid(
                     axes=(*shape_axes, r_axis, distance_axes["d1"], distance_axes["d2"]),
                     n_tuples=n_tuples,
-                    summary=f"{summary_start} {remark}",
+                    summary=f"{summary_start} {remark} {LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}",
                 )
             )
     return tuple(recipes)

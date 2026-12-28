@@ -10,7 +10,8 @@ and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order
 
 The package holds:
 
-- the interval around the root, and the interval in a support with 2 ends;
+- the interval around the root, the largest distance from the root to a bound along a tail, and the interval in a
+  support with 2 ends;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the shared parameter conditions, and the check of a parameter tuple;
 - the shared parameters and presentation texts.
@@ -25,12 +26,13 @@ from .density_difference import (
     density_difference_off_support,
     power_limit_at_end,
 )
-from .interval_around_root import interval_around_root
+from .interval_around_root import HIGHEST_LOG10_DISTANCE_ALONG_TAIL, interval_around_root
 from .param_conditions import (
     CDFParamConditions,
     CDFSupportEndParamConditions,
     DensityParamConditions,
     DensityPoleParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     DensitySupportEndParamConditions,
     PeriodicDensityParamConditions,
 )
@@ -38,7 +40,9 @@ from .param_tuple_validity import check_distribution_param_tuple_validity
 from .params_and_texts import (
     CDF_DIFFERENCE_NOTE,
     CDF_SUPPORT_END_NOTE,
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -57,8 +61,11 @@ from .two_ended_support import (
 __all__ = [
     "CDF_DIFFERENCE_NOTE",
     "CDF_SUPPORT_END_NOTE",
+    "HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK",
     "HIGHEST_DENSITY_VALUE",
+    "HIGHEST_LOG10_DISTANCE_ALONG_TAIL",
     "INTERVAL_AROUND_ROOT_LATEX",
+    "LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK",
     "OFFSET_FROM_ROOT_NOTE",
     "ROOT_AND_DISTANCE_PARAM_NAMES",
     "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS",
@@ -71,6 +78,7 @@ __all__ = [
     "CDFSupportEndParamConditions",
     "DensityParamConditions",
     "DensityPoleParamConditions",
+    "DensityRootAwayFromOriginParamConditions",
     "DensitySupportEndParamConditions",
     "PeriodicDensityParamConditions",
     "check_distribution_param_tuple_validity",

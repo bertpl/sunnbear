@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -51,7 +52,7 @@ class SkewNormalDensity(Formula):
     name = "Skew normal density"
     stable_id = "gy45z2zy"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (DensityParamConditions,)
+    param_conditions = (DensityParamConditions, DensityRootAwayFromOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -72,14 +73,14 @@ class SkewNormalDensity(Formula):
         return whole_line_recipes(
             shape_axes=(ParamAxis("alpha", -1.0, 1.5, 0.02, ParamNotation.POW10),),
             left=WholeLineSideSpec(
-                n_tuples_before_origin=200,
-                n_tuples_past_origin=200,
+                n_tuples_before_origin=180,
+                n_tuples_past_origin=180,
                 remark_before_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
                 remark_past_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
             ),
             right=WholeLineSideSpec(
-                n_tuples_before_origin=200,
-                n_tuples_past_origin=200,
+                n_tuples_before_origin=250,
+                n_tuples_past_origin=180,
                 remark_before_origin=HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK,
                 remark_past_origin=MODE_RIGHT_OF_ORIGIN_REMARK,
             ),
@@ -93,6 +94,7 @@ class SkewNormalDensity(Formula):
             (alpha, r, d1, d2),
             interval=self.interval_bounds(alpha, r, d1, d2),
             log_density_at_root=skew_normal_log_density(r, alpha),
+            needs_root_away_from_origin=True,
         )
 
     test_cases = (
@@ -117,6 +119,8 @@ class SkewNormalDensity(Formula):
         FormulaTestCase.invalid(params={"alpha": 0.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 50.0, "r": -1.5, "d1": 1.0, "d2": 0.5}),
+        # the root closer to 0 than 10^-6
+        FormulaTestCase.invalid(params={"alpha": 2.0, "r": -9e-7, "d1": 1e6, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

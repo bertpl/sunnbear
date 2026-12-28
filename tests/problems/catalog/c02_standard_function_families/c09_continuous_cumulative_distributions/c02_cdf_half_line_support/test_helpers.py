@@ -24,12 +24,8 @@ def test_half_line_recipes_give_1_recipe_per_kind_with_its_distances():
     for recipe, kind in zip(recipes, HalfLineRecipeKind, strict=True):
         assert recipe.summary.startswith(kind.summary_start)
         for _, _, d1, d2 in recipe.tuples():
-            assert 10.0 ** kind.log10_range_of_d1[0] <= d1 <= 10.0 ** kind.log10_range_of_d1[1] * (1.0 + 1e-12)
-            assert (
-                10.0 ** kind.log10_range_of_d2[0] * (1.0 - 1e-12)
-                <= d2
-                <= 10.0 ** kind.log10_range_of_d2[1] * (1.0 + 1e-12)
-            )
+            assert 10.0**kind.d1_axis.start <= d1 <= 10.0**kind.d1_axis.stop * (1.0 + 1e-12)
+            assert 10.0**kind.d2_axis.start * (1.0 - 1e-12) <= d2 <= 10.0**kind.d2_axis.stop * (1.0 + 1e-12)
 
 
 def test_half_line_recipe_takes_its_own_step_of_r():

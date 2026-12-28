@@ -157,8 +157,11 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   the root; for the generalized normal and skew normal CDFs the left tail recipe, and for the exponentially modified
 #   Gaussian CDF the right tail recipe, keeps only part of its tuples.
 # - A CDF with half-line support (2.9.2) has 4 subsets: body, lower tail, upper tail and step, in that order. They share
-#   no tuple. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail and step
-#   recipes keep only part of their tuples.
+#   no tuple, except that the last 2 subsets of the inverse Gaussian CDF share 1, at ``lambda_ = 100`` and
+#   ``r = 10^0.1``.
+#
+#   Each keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail and step recipes
+#   keep only part of their tuples.
 # - A CDF with bounded support (2.9.3) and 2 support ends has 3 subsets: body, tail and step. A formula on the circle
 #   has 4 subsets: near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the
 #   shape parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the
@@ -331,32 +334,32 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 8, 1, 3), 200 + 90, id="cauchy_density"),
     pytest.param((2, 8, 1, 4), 200 + 90, id="logistic_density"),
     pytest.param((2, 8, 1, 5), 200 + 180, id="laplace_density"),
-    pytest.param((2, 8, 1, 6), 100 + 51 + 200 + 29, id="gumbel_density"),
-    pytest.param((2, 8, 1, 7), 188 + 168, id="generalized_normal_density"),
-    pytest.param((2, 8, 1, 8), 135 + 86 + 149 + 27, id="skew_normal_density"),
-    pytest.param((2, 8, 1, 9), 166 + 136 + 171 + 53, id="exponentially_modified_gaussian_density"),
+    pytest.param((2, 8, 1, 6), 150 + 51 + 170 + 40, id="gumbel_density"),
+    pytest.param((2, 8, 1, 7), 187 + 169, id="generalized_normal_density"),
+    pytest.param((2, 8, 1, 8), 151 + 135 + 123 + 47, id="skew_normal_density"),
+    pytest.param((2, 8, 1, 9), 163 + 153 + 159 + 55, id="exponentially_modified_gaussian_density"),
     pytest.param((2, 8, 1, 10), 150 + 73 + 98 + 23 + 38, id="generalized_extreme_value_density"),
-    pytest.param((2, 8, 2, 1), 131 + 184, id="gamma_density"),
-    pytest.param((2, 8, 2, 2), 83 + 179, id="chi_squared_density"),
-    pytest.param((2, 8, 2, 3), 158 + 156, id="log_normal_density"),
-    pytest.param((2, 8, 2, 4), 149 + 192, id="weibull_density"),
-    pytest.param((2, 8, 2, 5), 158 + 187, id="f_density"),
-    pytest.param((2, 8, 2, 6), 206 + 166, id="inverse_gaussian_density"),
-    pytest.param((2, 8, 2, 7), 204 + 184, id="inverse_gamma_density"),
-    pytest.param((2, 8, 2, 8), 152 + 179, id="log_logistic_density"),
-    pytest.param((2, 8, 2, 9), 140 + 179, id="chi_density"),
+    pytest.param((2, 8, 2, 1), 125 + 179, id="gamma_density"),
+    pytest.param((2, 8, 2, 2), 75 + 183, id="chi_squared_density"),
+    pytest.param((2, 8, 2, 3), 156 + 152, id="log_normal_density"),
+    pytest.param((2, 8, 2, 4), 142 + 187, id="weibull_density"),
+    pytest.param((2, 8, 2, 5), 153 + 178, id="f_density"),
+    pytest.param((2, 8, 2, 6), 206 + 163, id="inverse_gaussian_density"),
+    pytest.param((2, 8, 2, 7), 211 + 182, id="inverse_gamma_density"),
+    pytest.param((2, 8, 2, 8), 153 + 178, id="log_logistic_density"),
+    pytest.param((2, 8, 2, 9), 145 + 169, id="chi_density"),
     pytest.param((2, 8, 2, 10), 93 + 70 + 175 + 107 - 6, id="burr_xii_density"),
     pytest.param((2, 8, 3, 1), 88 + 182 + 94 + 94 + 92, id="beta_density"),
     pytest.param((2, 8, 3, 2), 171 + 303, id="von_mises_density"),
     pytest.param((2, 8, 3, 3), 169 + 143, id="logit_normal_density"),
     pytest.param((2, 8, 3, 4), 85 + 84 + 73, id="irwin_hall_density"),
     pytest.param((2, 8, 3, 5), 171 + 171, id="wrapped_cauchy_density"),
-    pytest.param((2, 9, 1, 1), 75 + 50 + 75 + 75, id="normal_cdf"),
+    pytest.param((2, 9, 1, 1), 75 + 50 + 80 + 75, id="normal_cdf"),
     pytest.param((2, 9, 1, 2), 100 + 66 + 100 + 100, id="student_s_t_cdf"),
-    pytest.param((2, 9, 1, 3), 75 + 50 + 75 + 75, id="cauchy_cdf"),
-    pytest.param((2, 9, 1, 4), 75 + 50 + 75 + 75, id="logistic_cdf"),
-    pytest.param((2, 9, 1, 5), 75 + 50 + 75 + 75, id="laplace_cdf"),
-    pytest.param((2, 9, 1, 6), 75 + 50 + 75 + 75 + 150 + 50 + 75 + 75, id="gumbel_cdf"),
+    pytest.param((2, 9, 1, 3), 75 + 50 + 80 + 75, id="cauchy_cdf"),
+    pytest.param((2, 9, 1, 4), 75 + 50 + 80 + 75, id="logistic_cdf"),
+    pytest.param((2, 9, 1, 5), 75 + 50 + 80 + 75, id="laplace_cdf"),
+    pytest.param((2, 9, 1, 6), 75 + 50 + 80 + 75 + 150 + 50 + 80 + 75, id="gumbel_cdf"),
     pytest.param((2, 9, 1, 7), 125 + 83 + 61 + 250, id="generalized_normal_cdf"),
     pytest.param((2, 9, 1, 8), 100 + 66 + 70 + 100 + 100 + 66 + 100 + 100, id="skew_normal_cdf"),
     pytest.param((2, 9, 1, 9), 100 + 66 + 100 + 100 + 100 + 66 + 196 + 100, id="exponentially_modified_gaussian_cdf"),
@@ -366,7 +369,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 9, 2, 3), 30 + 86 + 80 + 112, id="log_normal_cdf"),
     pytest.param((2, 9, 2, 4), 31 + 100 + 63 + 118, id="weibull_cdf"),
     pytest.param((2, 9, 2, 5), 41 + 120 + 120 + 127, id="f_cdf"),
-    pytest.param((2, 9, 2, 6), 30 + 81 + 80 + 121, id="inverse_gaussian_cdf"),
+    pytest.param((2, 9, 2, 6), 30 + 81 + 80 + 121 - 1, id="inverse_gaussian_cdf"),
     pytest.param((2, 9, 2, 7), 31 + 100 + 100 + 125, id="inverse_gamma_cdf"),
     pytest.param((2, 9, 2, 8), 31 + 100 + 100 + 121, id="log_logistic_cdf"),
     pytest.param((2, 9, 2, 9), 30 + 100 + 100 + 121, id="chi_cdf"),

@@ -7,12 +7,13 @@ lower bound lies at or above the support's end 0. The recipes come in 4 kinds, b
   which the CDF ranges from nearly straight to clearly curved. The empirical difficulty index (EDI) is typically the
   lowest of the 4 kinds.
 - **lower tail:** mostly where the CDF is close to 0, on an interval that reaches up to 10 times ``r`` above the root.
-- **upper tail:** mostly where the CDF is close to 1, on an interval that reaches up to 100 times ``r`` above the root:
-  there, the CDF is flat above the root and curved below it.
+- **upper tail:** mostly where the CDF is close to 1, on an interval that reaches up to
+  ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL`` times ``r`` above the root: there, the CDF is flat above the root and curved
+  below it.
 - **step:** ``r`` over a range that covers the CDF's rise for every shape, with shapes that concentrate the
-  distribution. The lower bound reaches down to the support's end and the upper bound up to ``10^8`` times ``r`` above
-  the root. Over a wide interval, the CDF looks like a step: flat on both sides, with a rise much narrower than the
-  interval.
+  distribution. The lower bound reaches down to the support's end and the upper bound up to
+  ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL`` times ``r`` above the root. Over a wide interval, the CDF looks like a step:
+  flat on both sides, with a rise much narrower than the interval.
 
   An interpolating solver lands on a plateau, and each evaluation shrinks the interval about as much as 1 step of
   bisection, until the interval shrinks to the rise. The EDI therefore grows with the logarithm of the ratio of the
@@ -36,9 +37,13 @@ or in the other tail.
 from dataclasses import dataclass
 from enum import Enum
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
+    LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
+)
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
-# These are shared closing sentences of the recipes' summaries.
+# These are shared sentences of the recipes' summaries.
 HARDER_FURTHER_OUT_REMARK = "Test problems get harder further out in the tail."
 HARDER_WHEN_INTERVAL_EXTENDS_BEYOND_ROOT_REMARK = (
     "Test problems get harder as the interval extends further beyond the root."
@@ -58,22 +63,20 @@ class HalfLineRecipeKind(Enum):
     A `ParamSubsetGrid` needs more tuples than its longest axis has values (`ParamSubsetGrid.n_tuples` gives the limit):
 
     - the body recipe, with few tuples, takes coarse steps of ``r`` and of the distances;
-    - the step recipe's ``d2``, the widest distance axis, takes a coarser step than the tails' distances.
+    - the distances that reach along the right tail span by far the widest range, so they take a coarser step.
     """
 
     BODY = (
-        (-2.0, -0.5),
-        (-2.0, -0.5),
-        0.25,
+        ParamAxis("d1", -2.0, -0.5, 0.25, ParamNotation.POW10),
+        ParamAxis("d2", -2.0, -0.5, 0.25, ParamNotation.POW10),
         0.2,
         "The root lies in the CDF's rise or in either tail. Over the narrow interval, the CDF ranges from nearly "
         "straight to clearly curved.",
         "",
     )
     LOWER_TAIL = (
-        (-2.0, 0.0),
-        (-2.0, 1.0),
-        0.05,
+        ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10),
+        ParamAxis("d2", -2.0, 1.0, 0.05, ParamNotation.POW10),
         0.1,
         "The root mostly lies in the left tail, up to far out, where the CDF is close to 0.",
         (
@@ -82,17 +85,15 @@ class HalfLineRecipeKind(Enum):
         ),
     )
     UPPER_TAIL = (
-        (-2.0, 0.0),
-        (-2.0, 2.0),
-        0.05,
+        ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10),
+        ParamAxis("d2", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
         0.1,
         "The root mostly lies in the right tail, up to far out, where the CDF is nearly flat.",
         HARDER_FURTHER_OUT_REMARK,
     )
     STEP = (
-        (-1.0, 0.0),
-        (0.1, 8.0),
-        0.1,
+        ParamAxis("d1", -1.0, 0.0, 0.1, ParamNotation.POW10),
+        ParamAxis("d2", 0.2, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
         0.01,
         "The root lies in the CDF's rise or in either tail. The interval ranges from moderately wide to so wide that "
         "the CDF looks like a step.",
@@ -101,20 +102,18 @@ class HalfLineRecipeKind(Enum):
 
     def __init__(
         self,
-        log10_range_of_d1: tuple[float, float],
-        log10_range_of_d2: tuple[float, float],
-        log10_step_of_distances: float,
+        d1_axis: ParamAxis,
+        d2_axis: ParamAxis,
         default_log10_step_of_r: float,
         summary_start: str,
         default_remark: str,
     ) -> None:
-        """Store the kind's distances and their step, its default step of ``r`` and its summary's 2 parts.
+        """Store the kind's axes of the distances, its default step of ``r`` and its summary's 2 parts.
 
         The 2nd part, `default_remark`, applies only where a formula's `HalfLineRecipeSpec` gives no remark.
         """
-        self.log10_range_of_d1 = log10_range_of_d1
-        self.log10_range_of_d2 = log10_range_of_d2
-        self.log10_step_of_distances = log10_step_of_distances
+        self.d1_axis = d1_axis
+        self.d2_axis = d2_axis
         self.default_log10_step_of_r = default_log10_step_of_r
         self.summary_start = summary_start
         self.default_remark = default_remark
@@ -126,12 +125,14 @@ class HalfLineRecipeKind(Enum):
         else:
             log10_step_of_r = spec.log10_step_of_r
         remark = self.default_remark if spec.remark is None else spec.remark
+        if self.d2_axis.stop == HIGHEST_LOG10_DISTANCE_ALONG_TAIL:
+            remark = f"{remark} {LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
         return ParamSubsetGrid(
             axes=(
                 *spec.shape_axes,
                 ParamAxis("r", *spec.log10_range_of_r, log10_step_of_r, ParamNotation.POW10),
-                ParamAxis("d1", *self.log10_range_of_d1, self.log10_step_of_distances, ParamNotation.POW10),
-                ParamAxis("d2", *self.log10_range_of_d2, self.log10_step_of_distances, ParamNotation.POW10),
+                self.d1_axis,
+                self.d2_axis,
             ),
             n_tuples=spec.n_tuples,
             summary=f"{self.summary_start} {remark}".rstrip(),
@@ -154,7 +155,7 @@ class HalfLineRecipeSpec:
             shapes concentrate the distribution needs a finer step, so that the CDF's rise holds several values of
             ``r``; a recipe whose range of ``r`` is not a whole number of the default steps takes a step that divides
             that range, because a `ParamAxis` must span a whole number of steps.
-        remark: The closing sentence of the recipe's summary, on its difficulty, or None for the kind's default.
+        remark: One or more sentences of the recipe's summary, on its difficulty, or None for the kind's default.
     """
 
     shape_axes: tuple[ParamAxis, ...]

@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     DensityParamConditions,
+    DensityRootAwayFromOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -31,7 +32,7 @@ class LaplaceDensity(Formula):
     name = "Laplace density"
     stable_id = "tpa1fwip"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions,)
+    param_conditions = (DensityParamConditions, DensityRootAwayFromOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -63,6 +64,7 @@ class LaplaceDensity(Formula):
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
             log_density_at_root=laplace_log_density(r),
+            needs_root_away_from_origin=True,
         )
 
     test_cases = (
@@ -84,6 +86,7 @@ class LaplaceDensity(Formula):
         FormulaTestCase.invalid(
             params={"r": -700.0, "d1": 0.0014285714285714286, "d2": 0.0014285714285714286}
         ),  # the level e^-700, below 2^-1000
+        FormulaTestCase.invalid(params={"r": -9e-7, "d1": 1e6, "d2": 0.5}),  # the root closer to 0 than 10^-6
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
