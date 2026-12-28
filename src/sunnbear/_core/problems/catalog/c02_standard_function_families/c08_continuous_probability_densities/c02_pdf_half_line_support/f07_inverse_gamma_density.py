@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -34,7 +35,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import inverse_gamma_log_density, inverse_gamma_log_density_ratio
 
-from .helpers import HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK, half_line_recipes
+from .helpers import half_line_recipes
 
 
 class InverseGammaDensityParamConditions(ParamConditionsEnum):

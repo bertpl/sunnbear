@@ -11,6 +11,8 @@ reference.
 
 import mpmath
 
+from .helpers import capped_exp_of_minus_y
+
 
 def _irwin_hall_log_density(y, n):
     """Return ``log M_n(y)`` of the Irwin-Hall density, from its sum of powers, or minus infinity outside ``(0, n)``."""
@@ -22,19 +24,10 @@ def _irwin_hall_log_density(y, n):
         return mpmath.log(total / mpmath.factorial(n - 1))
 
 
-def inner_exp_of_double_exponential(y):
-    """Return ``e^-y`` for a double exponential ``exp(-e^-y)``, with `y` raised to -1000 where it is lower.
-
-    Far in the left tail, mpmath has no room for the exponent of ``exp(-e^-y)``. At ``y = -1000``, the double
-    exponential is about ``10^(-10^434)`` already, so the raised `y` changes no digit of a difference.
-    """
-    return mpmath.exp(-max(y, -1000))
-
-
 def _generalized_extreme_value_log_density(y, xi):
     """Return ``log p(y)`` of the generalized extreme value density, or minus infinity outside its support."""
     if xi == 0:
-        return -y - inner_exp_of_double_exponential(y)
+        return -y - capped_exp_of_minus_y(y)
     elif 1 + xi * y <= 0:
         return mpmath.mpf("-inf")
     else:
@@ -48,7 +41,7 @@ MPMATH_LOG_DENSITIES = {
     "cauchy": lambda y: -mpmath.log(1 + y * y),
     "logistic": lambda y: -y - 2 * mpmath.log(1 + mpmath.exp(-y)),
     "laplace": lambda y: -abs(y),
-    "gumbel": lambda y: -y - inner_exp_of_double_exponential(y),
+    "gumbel": lambda y: -y - capped_exp_of_minus_y(y),
     "generalized_normal": lambda y, beta: -(abs(y) ** beta),
     "skew_normal": lambda y, alpha: -y * y / 2 + mpmath.log(mpmath.ncdf(alpha * y)),
     "exponentially_modified_gaussian": lambda y, lambda_: (

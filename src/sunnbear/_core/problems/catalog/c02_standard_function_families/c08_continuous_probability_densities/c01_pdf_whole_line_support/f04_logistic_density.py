@@ -8,8 +8,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    DensityNearOriginParamConditions,
     DensityParamConditions,
+    DensityRootNearOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -32,7 +32,7 @@ class LogisticDensity(Formula):
     name = "Logistic density"
     stable_id = "kv8eb3om"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions, DensityNearOriginParamConditions)
+    param_conditions = (DensityParamConditions, DensityRootNearOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -65,7 +65,7 @@ class LogisticDensity(Formula):
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
             log_density_at_root=logistic_log_density(r),
-            can_have_root_near_origin=True,
+            needs_root_away_from_origin=True,
         )
 
     test_cases = (

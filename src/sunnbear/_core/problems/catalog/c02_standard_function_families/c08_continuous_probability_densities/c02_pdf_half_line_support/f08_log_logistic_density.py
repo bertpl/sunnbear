@@ -98,7 +98,8 @@ class LogLogisticDensity(Formula):
             highest_log10_r_inside=4.0,
             remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,
             remark_inside=(
-                f"{REMARK_INSIDE_OF_DENSITY_WITH_POLES} A root still further out hardly changes the difficulty."
+                f"{REMARK_INSIDE_OF_DENSITY_WITH_POLES} "
+                "Moving the root further out than in these test problems hardly changes the difficulty."
             ),
         )
 

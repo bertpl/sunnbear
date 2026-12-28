@@ -10,7 +10,8 @@ and the 2 distances ``d1`` and ``d2`` from the root to the bounds, in that order
 
 The package holds:
 
-- the interval around the root, its longest reach along a tail, and the interval in a support with 2 ends;
+- the interval around the root, the largest distance from the root to a bound along a tail, and the interval in a
+  support with 2 ends;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
 - the shared parameter conditions, and the check of a parameter tuple;
 - the shared parameters and presentation texts.
@@ -29,9 +30,9 @@ from .interval_around_root import HIGHEST_LOG10_DISTANCE_ALONG_TAIL, interval_ar
 from .param_conditions import (
     CDFParamConditions,
     CDFSupportEndParamConditions,
-    DensityNearOriginParamConditions,
     DensityParamConditions,
     DensityPoleParamConditions,
+    DensityRootNearOriginParamConditions,
     DensitySupportEndParamConditions,
     PeriodicDensityParamConditions,
 )
@@ -39,6 +40,7 @@ from .param_tuple_validity import check_distribution_param_tuple_validity
 from .params_and_texts import (
     CDF_DIFFERENCE_NOTE,
     CDF_SUPPORT_END_NOTE,
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
     LONGEST_INTERVAL_REMARK,
     OFFSET_FROM_ROOT_NOTE,
@@ -59,6 +61,7 @@ from .two_ended_support import (
 __all__ = [
     "CDF_DIFFERENCE_NOTE",
     "CDF_SUPPORT_END_NOTE",
+    "HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK",
     "HIGHEST_DENSITY_VALUE",
     "HIGHEST_LOG10_DISTANCE_ALONG_TAIL",
     "INTERVAL_AROUND_ROOT_LATEX",
@@ -73,9 +76,9 @@ __all__ = [
     "SUPPORT_END_NOTE",
     "CDFParamConditions",
     "CDFSupportEndParamConditions",
-    "DensityNearOriginParamConditions",
     "DensityParamConditions",
     "DensityPoleParamConditions",
+    "DensityRootNearOriginParamConditions",
     "DensitySupportEndParamConditions",
     "PeriodicDensityParamConditions",
     "check_distribution_param_tuple_validity",

@@ -1,13 +1,14 @@
 """This formula is Student's t density minus its value at the root, ``p(x - c) - p(r)``."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    DensityNearOriginParamConditions,
     DensityParamConditions,
+    DensityRootNearOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -26,7 +27,6 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.math_functions import offset_from_root, students_t_log_density, students_t_log_density_ratio
 
 from .helpers import (
-    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     SYMMETRIC_DENSITY_NOTE,
     WholeLineSideSpec,
     whole_line_recipes,
@@ -50,7 +50,7 @@ class StudentsTDensity(Formula):
     name = "Student's t density"
     stable_id = "psia9eds"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (StudentsTDensityParamConditions, DensityParamConditions, DensityNearOriginParamConditions)
+    param_conditions = (StudentsTDensityParamConditions, DensityParamConditions, DensityRootNearOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -89,7 +89,7 @@ class StudentsTDensity(Formula):
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
                 log_density_at_root=students_t_log_density(r, nu),
-                can_have_root_near_origin=True,
+                needs_root_away_from_origin=True,
             )
 
     test_cases = (

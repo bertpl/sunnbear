@@ -20,8 +20,8 @@ class DensityParamConditions(ParamConditionsEnum):
     )
 
 
-class DensityNearOriginParamConditions(ParamConditionsEnum):
-    """`DensityNearOriginParamConditions` holds the extra condition of a density whose root can lie close to 0."""
+class DensityRootNearOriginParamConditions(ParamConditionsEnum):
+    """`DensityRootNearOriginParamConditions` holds the extra condition of a density whose root can lie close to 0."""
 
     ROOT_IS_AWAY_FROM_ORIGIN = (
         rf"$|\param{{r}}| \ge 10^{{-6}}$, so that the root lies away from 0, {c_range_too_narrow_reason()}"

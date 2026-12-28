@@ -3,6 +3,7 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -36,7 +37,6 @@ from sunnbear._core.utils.math_functions import log_normal_log_density, log_norm
 
 from .helpers import (
     HARDER_NEAR_NORMAL_BELL_REMARK,
-    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     half_line_recipes,
 )
 

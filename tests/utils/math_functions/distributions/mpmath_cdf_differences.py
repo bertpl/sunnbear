@@ -14,7 +14,7 @@ import math
 
 import mpmath
 
-from .mpmath_log_densities import inner_exp_of_double_exponential
+from .helpers import capped_exp_of_minus_y
 
 
 def _normal_cdf_difference(r, y):
@@ -73,7 +73,7 @@ def _laplace_cdf_difference(r, y):
 
 def _gumbel_cdf_difference(r, y):
     """Return ``F(y) - F(r)`` of the standard Gumbel distribution, ``F(t) = exp(-e^-t)``."""
-    t_r, t_y = inner_exp_of_double_exponential(r), inner_exp_of_double_exponential(y)
+    t_r, t_y = capped_exp_of_minus_y(r), capped_exp_of_minus_y(y)
     if mpmath.exp(-t_r) <= 0.5:
         return mpmath.exp(-t_y) - mpmath.exp(-t_r)
     else:
@@ -156,7 +156,7 @@ def _generalized_extreme_value_cdf_difference(r, y, xi):
     def t(z):
         """Return ``t(z) = (1 + xi*z)^(-1/xi)``; past an end of the support, it is infinite or 0, so ``F`` is 0 or 1."""
         if xi == 0:
-            return inner_exp_of_double_exponential(z)
+            return capped_exp_of_minus_y(z)
         elif 1 + xi * z > 0:
             return (1 + xi * z) ** (-1 / mpmath.mpf(xi))
         elif xi > 0:

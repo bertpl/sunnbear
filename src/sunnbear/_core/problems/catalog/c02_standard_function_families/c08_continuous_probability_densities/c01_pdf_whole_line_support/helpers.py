@@ -34,18 +34,16 @@ SYMMETRIC_DENSITY_NOTE = (
 HARDER_FURTHER_OUT_REMARK = "Test problems get harder further out in the tail."
 HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK = "Test problems get harder further out in the left tail."
 HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK = "Test problems get harder further out in the right tail."
-HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK = (
-    "Test problems get harder as the interval extends further into the tail."
-)
 MODE_RIGHT_OF_ORIGIN_REMARK = "The mode also lies right of the origin, so the root can lie on either flank."
 
-# These are the steps of the recipes' logarithmic axes. The distance away from the origin spans by far the widest range,
-# so it takes a coarser step.
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
+# values (`ParamSubsetGrid.n_tuples` gives the limit), so the distance away from the origin, which spans by far the
+# widest range, takes a coarser step.
 LOG10_STEP = 0.05
 LOG10_STEP_AWAY_FROM_ORIGIN = 0.2
 
 # This is the base-10 exponent of the smallest ``|r|``, the limit of
-# `DensityNearOriginParamConditions.ROOT_IS_AWAY_FROM_ORIGIN`.
+# `DensityRootNearOriginParamConditions.ROOT_IS_AWAY_FROM_ORIGIN`.
 LOWEST_LOG10_R = -6.0
 
 # These are the ranges of the base-10 exponents of the distances from the root to the bounds:
@@ -68,12 +66,12 @@ class WholeLineSideSpec:
     Attributes:
         n_tuples_before_origin: The number of tuples of the recipe with the interval before the origin.
         n_tuples_past_origin: The number of tuples of the recipe with the interval past the origin.
-        remark_before_origin: The closing sentence of the summary of the recipe with the interval before the origin,
+        remark_before_origin: A sentence of the summary of the recipe with the interval before the origin,
             such as on the difficulty of its test problems.
         remark_past_origin: The same for the recipe with the interval past the origin.
         highest_log10_r: The exponent of the largest ``|r|``. A density whose level ``p(r)`` falls below ``2^-1000`` at
-            a smaller ``|r|`` than the default's can pass a lower value, because validation rejects the tuples beyond,
-            and a density whose root can lie further out a higher one.
+            a smaller ``|r|`` than the default's can pass a lower value, because validation rejects the tuples beyond.
+            A density whose level stays above ``2^-1000`` further out can pass a higher value.
     """
 
     n_tuples_before_origin: int

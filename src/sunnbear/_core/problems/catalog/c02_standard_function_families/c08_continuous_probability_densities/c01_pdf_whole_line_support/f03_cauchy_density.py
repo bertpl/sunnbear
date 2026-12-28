@@ -1,13 +1,14 @@
 """This formula is the Cauchy density minus its value at the root, ``p(x - c) - p(r)``, with ``p(u) = 1/(1 + u^2)``."""
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    DensityNearOriginParamConditions,
     DensityParamConditions,
+    DensityRootNearOriginParamConditions,
     check_distribution_param_tuple_validity,
     interval_around_root,
 )
@@ -16,7 +17,6 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_density_difference, cauchy_log_density, offset_from_root
 
 from .helpers import (
-    HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
     SYMMETRIC_DENSITY_NOTE,
     WholeLineSideSpec,
     whole_line_recipes,
@@ -36,7 +36,7 @@ class CauchyDensity(Formula):
     name = "Cauchy density"
     stable_id = "n1v88l1p"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions, DensityNearOriginParamConditions)
+    param_conditions = (DensityParamConditions, DensityRootNearOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -51,7 +51,8 @@ class CauchyDensity(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
         remark = (
-            f"{HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK} A root still further out hardly changes the difficulty."
+            f"{HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK} "
+            "Moving the root further out than in these test problems hardly changes the difficulty."
         )
         return whole_line_recipes(
             left=WholeLineSideSpec(
@@ -70,7 +71,7 @@ class CauchyDensity(Formula):
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
             log_density_at_root=cauchy_log_density(r),
-            can_have_root_near_origin=True,
+            needs_root_away_from_origin=True,
         )
 
     test_cases = (

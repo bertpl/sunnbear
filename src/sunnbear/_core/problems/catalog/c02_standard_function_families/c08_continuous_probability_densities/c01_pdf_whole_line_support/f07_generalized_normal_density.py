@@ -8,8 +8,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    DensityNearOriginParamConditions,
     DensityParamConditions,
+    DensityRootNearOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -40,8 +40,8 @@ class GeneralizedNormalDensityParamConditions(ParamConditionsEnum):
 
     BETA_IS_POSITIVE = r"$\param{beta} > 0$"
     VALUES_NEAR_MODE_ARE_SQUARABLE = (
-        r"$|\param{r}|^{\param{beta}} \ge 10^{-150}$, because $f$ is at most about that large between the root and the "
-        r"mode, and some solvers square the function's values"
+        r"$|\param{r}|^{\param{beta}} \ge 10^{-150}$, because $|\param{r}|^{\param{beta}}$ is about the largest value "
+        r"that $f$ can reach between the root and the mode, and some solvers square the function's values"
     )
 
 
@@ -65,7 +65,7 @@ class GeneralizedNormalDensity(Formula):
     param_conditions = (
         GeneralizedNormalDensityParamConditions,
         DensityParamConditions,
-        DensityNearOriginParamConditions,
+        DensityRootNearOriginParamConditions,
     )
 
     @staticmethod
@@ -109,7 +109,7 @@ class GeneralizedNormalDensity(Formula):
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
                 log_density_at_root=log_density_at_root,
-                can_have_root_near_origin=True,
+                needs_root_away_from_origin=True,
             )
 
     test_cases = (

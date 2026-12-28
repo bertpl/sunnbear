@@ -8,12 +8,12 @@ recipes come in 4 kinds per side, by their target empirical difficulty index (ED
   axis starts at ``|r| = 10^-6``: closer to 0, validation rejects the function as straight in float64, or its c-range as
   too narrow.
 - **body:** the root within 1 of the origin, on an interval up to about as wide as ``|r|``.
-- **tail:** the root further out, ``|r| > 1``, on intervals that reach up to ``10^12`` times ``|r|`` along that tail.
-  There, the CDF is close to 0 or 1, except where the distribution's tails are very heavy. On a wide interval, ``f`` is
-  usually flat on 1 side of the root and curved on the other.
-- **step:** the root within 1 of the origin, on an interval that reaches up to ``10^12`` times ``|r|`` on both sides.
-  Over the widest intervals, the CDF looks like a step, except where the distribution's tails are very heavy: flat on
-  both sides, with a rise much narrower than the interval.
+- **tail:** the root further out, ``|r| > 1``, on intervals that reach up to ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL``
+  times ``|r|`` along that tail. There, the CDF is close to 0 or 1, except where the distribution's tails are very
+  heavy. On a wide interval, ``f`` is usually flat on 1 side of the root and curved on the other.
+- **step:** the root within 1 of the origin, on an interval that reaches up to ``10^HIGHEST_LOG10_DISTANCE_ALONG_TAIL``
+  times ``|r|`` on both sides. Over the widest intervals, the CDF looks like a step, except where the distribution's
+  tails are very heavy: flat on both sides, with a rise much narrower than the interval.
 
   An interpolating solver lands on a plateau, and each evaluation shrinks the interval about as much as 1 step of
   bisection, until the interval shrinks to the rise. The EDI therefore grows with the logarithm of the ratio of the
@@ -44,10 +44,10 @@ HEAVY_TAILS_STEP_REMARK = (
 
 # These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
 # values (`ParamSubsetGrid.n_tuples` gives the limit), so the axes that span 3 decades or more step by
-# `LOG10_STEP_OF_WIDE_AXES`, and the distances that reach along a tail by `LOG10_STEP_ALONG_TAIL`.
+# `LOG10_STEP_OF_WIDE_AXES`, and the distances that reach along a tail by `LOG10_STEP_OF_DISTANCES_ALONG_TAIL`.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_WIDE_AXES = 0.1
-LOG10_STEP_ALONG_TAIL = 0.2
+LOG10_STEP_OF_DISTANCES_ALONG_TAIL = 0.2
 
 # These are the ranges of the base-10 exponents of |r| and of the distances, per kind of recipe. The near-linear
 # recipe's |r| ends 1 step below the body's start, so that the 2 recipes, whose distance ranges overlap, share no tuple.
@@ -80,7 +80,7 @@ class WholeLineRecipeRemarks:
     Attributes:
         near_linear: The sentences on the interval and the CDF over it, which follow the one on the root's position.
         body: The same for the body recipe.
-        tail: The closing sentence, on the difficulty.
+        tail: The sentence on the difficulty.
         step: The sentences on the interval, the CDF over it and the difficulty.
         root_position_text_of_tail: The text between "The root lies" and ", where the CDF is nearly flat." in the tail
             recipe's summary, or None for a root even further from the origin than the body recipe's.
@@ -138,13 +138,16 @@ def whole_line_recipes(
         sides.append(("right", right, ParamNotation.POW10, "d2", "d1"))
     near_linear_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_NEAR_LINEAR)
     body_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_BODY)
-    step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP, log10_step=LOG10_STEP_ALONG_TAIL)
+    step_distance_axes = _distance_axes(*LOG10_RANGE_OF_DISTANCES_STEP, log10_step=LOG10_STEP_OF_DISTANCES_ALONG_TAIL)
     recipes: list[ParamRecipe] = []
     for side, spec, r_notation, away_name, toward_name in sides:
         remarks = spec.remarks
         tail_distance_axes = {
             away_name: ParamAxis(
-                away_name, *LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL, LOG10_STEP_ALONG_TAIL, ParamNotation.POW10
+                away_name,
+                *LOG10_RANGE_OF_DISTANCE_AWAY_FROM_ORIGIN_TAIL,
+                LOG10_STEP_OF_DISTANCES_ALONG_TAIL,
+                ParamNotation.POW10,
             ),
             toward_name: ParamAxis(
                 toward_name, *LOG10_RANGE_OF_DISTANCE_TOWARD_ORIGIN_TAIL, LOG10_STEP_OF_WIDE_AXES, ParamNotation.POW10

@@ -89,8 +89,8 @@ class BurrXIIDensity(Formula):
         With the bound at the support's end, ``beta`` is at least 1, so that the density has no pole on the bound.
         In the recipe next to the pole, ``beta`` is at most 1, and at ``beta = 1`` the density starts at a finite value.
 
-        `half_line_recipes` in the module `helpers` has no recipe next to the pole, and none for the densities that only
-        fall from a finite value.
+        The recipes are written out here, because `half_line_recipes` in the module `helpers` has no recipe next to the
+        pole, and none for the densities that only fall from a finite value.
         """
         k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_at_support_end = ParamAxis("d1", 1.0, 1.0, 1.0)

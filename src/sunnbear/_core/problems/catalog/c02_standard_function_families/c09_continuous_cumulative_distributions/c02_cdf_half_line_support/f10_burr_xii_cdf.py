@@ -83,7 +83,8 @@ class BurrXIICDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes, 1 of each kind that the module `helpers` describes: body, lower tail, upper tail and step.
 
-        They step finer in the distances than the recipes that `half_line_recipes` in the module `helpers` builds.
+        The recipes set their own ranges and steps of the distances, because `half_line_recipes` in the module `helpers`
+        fixes both per kind.
         """
         k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)

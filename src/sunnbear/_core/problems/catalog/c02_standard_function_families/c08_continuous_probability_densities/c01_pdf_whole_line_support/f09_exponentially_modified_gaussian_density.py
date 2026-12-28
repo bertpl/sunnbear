@@ -8,8 +8,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
-    DensityNearOriginParamConditions,
     DensityParamConditions,
+    DensityRootNearOriginParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
@@ -62,7 +62,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
     param_conditions = (
         ExponentiallyModifiedGaussianDensityParamConditions,
         DensityParamConditions,
-        DensityNearOriginParamConditions,
+        DensityRootNearOriginParamConditions,
     )
 
     @staticmethod
@@ -109,7 +109,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
                 log_density_at_root=exponentially_modified_gaussian_log_density(r, lambda_),
-                can_have_root_near_origin=True,
+                needs_root_away_from_origin=True,
             )
 
     test_cases = (

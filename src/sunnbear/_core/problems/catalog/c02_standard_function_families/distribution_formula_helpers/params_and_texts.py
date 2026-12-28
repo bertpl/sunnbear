@@ -67,7 +67,13 @@ CDF_DIFFERENCE_NOTE = (
 # This is the note of every CDF formula whose support has an end, on the values of F past an end.
 CDF_SUPPORT_END_NOTE = r"Past an end of its support, $\fn{F}$ is 0 below the support and 1 above it."
 
-# This is the closing sentence of every recipe whose intervals reach up to `HIGHEST_LOG10_DISTANCE_ALONG_TAIL`.
+# This is a shared sentence of the densities' recipe summaries.
+HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK = (
+    "Test problems get harder as the interval extends further into the tail."
+)
+
+# This is the closing sentence of the recipes whose intervals reach up to `HIGHEST_LOG10_DISTANCE_ALONG_TAIL`, except
+# where validation rejects most of the longest intervals, because they also hold a 2nd root.
 LONGEST_INTERVAL_REMARK = "For the longest intervals, the difficulty levels off."
 
 

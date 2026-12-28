@@ -157,8 +157,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   the root; for the generalized normal and skew normal CDFs the left tail recipe, and for the exponentially modified
 #   Gaussian CDF the right tail recipe, keeps only part of its tuples.
 # - A CDF with half-line support (2.9.2) has 4 subsets: body, lower tail, upper tail and step, in that order. They share
-#   no tuple, except that the last 2 subsets of the inverse Gaussian CDF share 1. Each keeps only its valid tuples, with
-#   a density of at least 2^-1000 at the root, so several tail and step recipes keep only part of their tuples.
+#   no tuple, except that the last 2 subsets of the inverse Gaussian CDF share 1, at ``lambda_ = 100`` and
+#   ``r = 10^0.1``. Each keeps only its valid tuples, with a density of at least 2^-1000 at the root, so several tail
+#   and step recipes keep only part of their tuples.
 # - A CDF with bounded support (2.9.3) and 2 support ends has 3 subsets: body, tail and step. A formula on the circle
 #   has 4 subsets: near-linear, body, tail and step. The subsets share no tuple, because the ranges of ``r`` or of the
 #   shape parameter of any 2 differ. Each keeps only its valid tuples: those with a density of at least 2^-1000 at the

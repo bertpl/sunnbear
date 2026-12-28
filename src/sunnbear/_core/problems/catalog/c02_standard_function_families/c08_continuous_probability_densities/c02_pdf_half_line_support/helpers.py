@@ -15,11 +15,9 @@ REMARK_INSIDE_OF_DENSITY_WITH_POLES = "That also allows densities with a pole at
 
 # These are shared closing sentences of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
-HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK = (
-    "Test problems get harder as the interval extends further into the tail."
-)
 
-# These are the steps of the recipes' logarithmic axes. ``d2`` spans by far the widest range, so it takes a coarser
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
+# values (`ParamSubsetGrid.n_tuples` gives the limit), so ``d2``, which spans by far the widest range, takes a coarser
 # step.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_D2 = 0.2
@@ -53,7 +51,7 @@ def half_line_recipes(
         n_tuples_inside: The number of tuples of the recipe with the bound inside.
         highest_log10_r_at_end: The exponent of the largest ``r`` with the bound at the end.
         highest_log10_r_inside: The exponent of the largest ``r`` with the bound inside.
-        remark_at_end: The closing sentence of the summary of the recipe with the bound at the end, such as on the
+        remark_at_end: A sentence of the summary of the recipe with the bound at the end, such as on the
             difficulty of its test problems.
         remark_inside: The same for the recipe with the bound inside.
     """
