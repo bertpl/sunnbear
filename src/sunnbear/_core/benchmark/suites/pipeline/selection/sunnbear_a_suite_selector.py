@@ -35,9 +35,9 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     """A `SunnbearASuiteSelector` selects the suites of the a-series, the largest one from all candidates."""
 
     series = SB_A_SERIES
-    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0, whose
-    # searches are as fast as those of 0.24.0. Another number of workers, or a max-div version with another speed, needs
-    # new constants.
+    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0. They also
+    # hold for max-div 0.24.0, the minimal version that sunnbear requires, because its searches are as fast. Another
+    # number of workers, or a max-div version with another speed, needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
@@ -55,8 +55,9 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     # For N candidates, a matrix with 16 bits per distance takes 2 * N * N bytes. max-div raises an error if that
     # exceeds the machine's memory: with 64 GiB, above about N = 185,000.
     #
-    # Without this setting, max-div stores the distances in a 32-bit matrix only while it takes at most half of the
-    # memory: with 64 GiB, up to about N = 93,000. For a larger pool, it computes them on demand, which is slower.
+    # Without this setting, max-div stores the distances in a 32-bit matrix only while that matrix takes at most half of
+    # the memory: with 64 GiB, up to about N = 93,000. For a larger pool, max-div computes the distances on demand,
+    # which is slower.
     #
     # With 16 bits, max-div rounds each distance slightly; the docstring of `DistanceStorageType` gives the precision.
     distance_storage_type_by_suite_size = MappingProxyType({1024: DistanceStorageType.FULL_MATRIX_16BIT})

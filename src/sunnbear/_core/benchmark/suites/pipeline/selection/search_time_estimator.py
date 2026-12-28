@@ -27,7 +27,7 @@ class SearchTimeEstimator:
     - for the selector class's `n_search_workers`;
     - on the maintainer's machine;
     - with the max-div version of their measurement, or another version whose searches are as fast;
-    - with the distance storage of their measurement, or another storage with which searches are as fast.
+    - with the distance storage type of their measurement, or another storage type with which searches are as fast.
 
     No other code reads the constants: the estimator computes every search time and iteration count of suite selection.
 
@@ -124,9 +124,8 @@ class SearchTimeConstantsByPoolSize:
     The time of 1 iteration of each worker is modeled as proportional to the number of candidates, at a time per
     candidate that depends on how max-div gets the distances between them.
 
-    Unless a search sets its storage type, max-div stores each distance that the objective reads in a matrix, as long as
-    all matrices together fit in half of the machine's memory. It computes the other distances on demand, which takes
-    longer.
+    By default, max-div stores the distances that the objective reads in matrices, as many as fit together in half of
+    the machine's memory. It computes the distances for which no matrix fits on demand, which takes longer.
 
     So the time per candidate is constant within a range of pool sizes, and rises where 1 matrix fewer fits.
 

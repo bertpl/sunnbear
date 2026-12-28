@@ -292,7 +292,9 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     "selection_size, storage_type_expected",
     [(64, DistanceStorageType.FULL_MATRIX_16BIT), (128, DistanceStorageType.AUTO)],
 )
-def test_a_search_stores_its_distances_as_its_suite_size_sets(monkeypatch, selection_size, storage_type_expected):
+def test_a_search_uses_the_storage_type_for_its_suite_size_or_lets_max_div_choose(
+    monkeypatch, selection_size, storage_type_expected
+):
     """With a storage type for suites of 64 only, the search for 64 uses it, and the search for 128 uses max-div's own
     choice."""
     # --- arrange ----------------------
@@ -324,7 +326,9 @@ def test_only_the_search_for_the_largest_suite_of_the_a_series_sets_a_storage_ty
     """The a-series stores the distances of its search for 1024 test problems with 16 bits, and no other search of a
     series sets a storage type."""
     # --- act / assert -----------------
-    assert {cls: dict(cls.distance_storage_type_by_suite_size) for cls in _SELECTOR_CLASSES} == {
+    assert {
+        selector_cls: dict(selector_cls.distance_storage_type_by_suite_size) for selector_cls in _SELECTOR_CLASSES
+    } == {
         SunnbearASuiteSelector: {1024: DistanceStorageType.FULL_MATRIX_16BIT},
         SunnbearBSuiteSelector: {},
         PublicationsSuiteSelector: {},

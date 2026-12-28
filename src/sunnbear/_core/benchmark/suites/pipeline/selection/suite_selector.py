@@ -178,7 +178,8 @@ class SuiteSelector(ABC):
             The ids of the selected candidates, in the order of `candidate_pool`.
 
         Raises:
-            ValueError: If `candidate_pool` holds fewer than `selection_size` candidates.
+            ValueError: If `candidate_pool` holds fewer than `selection_size` candidates, or if the distances that
+                max-div stores do not fit in the machine's memory.
             KeyError: If `iterations_per_worker_by_suite_size` holds no count for `selection_size`.
             PipelineStopError: If the selection does not hold `selection_size` candidates, as when a search
                 with items beyond the candidates leaves 1 of those items out and selects a candidate in its place.
