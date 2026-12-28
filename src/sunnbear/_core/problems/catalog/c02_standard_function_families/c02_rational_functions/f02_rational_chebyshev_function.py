@@ -6,12 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
+
+
+class RationalChebyshevFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `RationalChebyshevFunction`."""
+
+    N_IS_ODD_AND_POSITIVE = r"$\param{n}$ is an odd integer of at least 1, so that $f$ is negative at the lower bound"
+    B_IS_BEYOND_LAST_ROOT = (
+        r"$\param{b} > \tan\left(\frac{\pi}{4 \param{n}}\right)^{-2}$, so that the interval holds all roots"
+    )
 
 
 class RationalChebyshevFunction(Formula):
@@ -38,6 +49,7 @@ class RationalChebyshevFunction(Formula):
     name = "Rational Chebyshev function"
     stable_id = "ytjrjp93"
     param_names = ("n", "b")
+    param_conditions = (RationalChebyshevFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, b: float) -> float:
@@ -93,14 +105,18 @@ class RationalChebyshevFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n % 2.0 == 1.0:
-            # the root at k = n is tan(pi/2 - pi/(4*n))^2, which equals 1/tan(pi/(4*n))^2
-            last_root = 1.0 / math.tan(math.pi / (4.0 * n)) ** 2
-            return b > last_root
+    def check_param_tuple_validity(self, n: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RationalChebyshevFunctionParamConditions
+        if not (n >= 1.0 and n % 2.0 == 1.0):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_POSITIVE)
+
+        # the root at k = n is tan(pi/2 - pi/(4*n))^2, which equals 1/tan(pi/(4*n))^2
+        last_root = 1.0 / math.tan(math.pi / (4.0 * n)) ** 2
+        if not b > last_root:
+            return ParamTupleValidity.new_invalid(conditions.B_IS_BEYOND_LAST_ROOT)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "b": 4.0}, x=3.0, c=0.0, expected=0.5),  # (3 - 1)/(3 + 1)
@@ -149,9 +165,5 @@ class RationalChebyshevFunctionPresentation(FormulaPresentation, formula=Rationa
         r"\param{n}$.",
         r"$\c$ scales $\x$, so that the interval can start at 0, the lower end of the function's domain, for every "
         r"$\c$.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an odd integer of at least 1, so that $f$ is negative at the lower bound",
-        r"$\param{b} > \tan\left(\frac{\pi}{4 \param{n}}\right)^{-2}$, so that the interval holds all roots",
     )
     effect_of_c = ScalesX()

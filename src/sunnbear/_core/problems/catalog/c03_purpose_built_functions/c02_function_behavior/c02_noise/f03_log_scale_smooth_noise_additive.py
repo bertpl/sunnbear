@@ -4,9 +4,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -18,6 +20,13 @@ from sunnbear._core.utils.math_functions import (
 # The noise term lies within ``-w`` and ``w``, and the line is -1 and 1 at the bounds at ``c = 0``. Up to this ``w``,
 # f therefore keeps its signs at both bounds.
 _HIGHEST_W = 1.0
+
+
+class LogScaleSmoothNoiseAdditiveParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LogScaleSmoothNoiseAdditive`."""
+
+    W_IS_IN_RANGE = r"$0 < \param{w} \le 1$, so that $f$ keeps its signs at both bounds at $\c = 0$"
+    S_IS_IN_RANGE = r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise"
 
 
 class LogScaleSmoothNoiseAdditive(Formula):
@@ -42,6 +51,7 @@ class LogScaleSmoothNoiseAdditive(Formula):
     name = "Log-scale smooth noise - additive"
     stable_id = "oazvncd4"
     param_names = ("w", "s")
+    param_conditions = (LogScaleSmoothNoiseAdditiveParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
@@ -75,9 +85,15 @@ class LogScaleSmoothNoiseAdditive(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < w <= _HIGHEST_W and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
+    def check_param_tuple_validity(self, w: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogScaleSmoothNoiseAdditiveParamConditions
+        if not 0.0 < w <= _HIGHEST_W:
+            return ParamTupleValidity.new_invalid(conditions.W_IS_IN_RANGE)
+        elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # At abs(u) = 1, the noise is the noise value of the integer 0, at every s.
@@ -130,9 +146,5 @@ class LogScaleSmoothNoiseAdditivePresentation(FormulaPresentation, formula=LogSc
         r"times around $\x = \c$.",
         r"The noise keeps its size as $|\tmp{u}|$ shrinks, so the sign changes continue down to the smallest "
         r"$|\tmp{u}|$, and $f$ has no limit at $\x = \c$, where its value is 0.",
-    )
-    param_conditions = (
-        r"$0 < \param{w} \le 1$, so that $f$ keeps its signs at both bounds at $\c = 0$",
-        r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

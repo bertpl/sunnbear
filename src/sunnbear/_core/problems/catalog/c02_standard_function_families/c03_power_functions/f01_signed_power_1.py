@@ -1,10 +1,23 @@
 """This formula is a signed power of ``u = x - c/(1 + p)`` plus a tiny linear term, so its root moves with ``c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, signed_power, tiny_linear_term
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
+
+
+class SignedPower1ParamConditions(ParamConditionsEnum):
+    """`SignedPower1ParamConditions` holds the conditions on the parameters of `SignedPower1`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
 
 
 class SignedPower1(Formula):
@@ -44,6 +57,7 @@ class SignedPower1(Formula):
     name = "Signed power 1"
     stable_id = "v9k377y9"
     param_names = ("p",)
+    param_conditions = (SignedPower1ParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
@@ -74,9 +88,13 @@ class SignedPower1(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0
+    def check_param_tuple_validity(self, p: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SignedPower1ParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0}, x=0.5, c=0.0, expected=0.25),
@@ -111,5 +129,4 @@ class SignedPower1Presentation(FormulaPresentation, formula=SignedPower1):
         r"Next to the root, $\signedpower{\tmp{u}}{\param{p}}$ underflows to 0 for a large $\param{p}$, so the "
         r"function is $\tinylinearterm{\tmp{u}}$ alone there.",
     )
-    param_conditions = (r"$\param{p} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda p: 1.0 / (1.0 + p))

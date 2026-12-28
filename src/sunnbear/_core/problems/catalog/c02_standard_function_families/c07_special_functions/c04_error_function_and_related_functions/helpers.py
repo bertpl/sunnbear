@@ -18,12 +18,9 @@ def is_fresnel_integral_level_crossed_only_at_r(
     A Fresnel integral ``F`` is odd. On ``x > 0`` it rises to its first maximum, falls to its first minimum, and then
     ripples between those 2 values: each later maximum is lower, and each later minimum higher. The level is ``F(r)``.
 
-    For ``r`` at or after the first minimum, the function returns False, even where ``F`` crosses the level only at
-    ``r``.
-
     Args:
         fresnel_integral: The Fresnel integral ``F``.
-        r: The location of the root at ``c = 0``, at least 0.
+        r: The location of the root at ``c = 0``, at least 0 and below the first minimum.
         lower: The lower bound of the interval, below ``r``.
         upper: The upper bound of the interval, above ``r``.
         x_of_first_maximum: The location of the first maximum of ``F`` on ``x > 0``.
@@ -40,7 +37,7 @@ def is_fresnel_integral_level_crossed_only_at_r(
             return fresnel_integral(upper) > level
         else:
             return False
-    elif r < x_of_first_minimum:
+    else:
         # F also crosses the level on the rise, and lower must come after that crossing.
         if fresnel_integral(lower) <= level:
             return False
@@ -49,5 +46,3 @@ def is_fresnel_integral_level_crossed_only_at_r(
         else:
             # F crosses the level again after its first minimum, unless its second maximum lies below the level.
             return level > fresnel_integral(x_of_second_maximum)
-    else:
-        return False

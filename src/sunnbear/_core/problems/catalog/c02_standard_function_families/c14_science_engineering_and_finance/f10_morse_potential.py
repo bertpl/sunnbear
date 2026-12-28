@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root
@@ -17,6 +19,23 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # Far left of the minimum, the potential is about ``exp(-2*x)``. At -170, that is below 10^148, so it stays below
 # `HIGHEST_ABS_FUNCTION_VALUE`.
 _LOWEST_A = -170.0
+
+
+class MorsePotentialParamConditions(ParamConditionsEnum):
+    """`MorsePotentialParamConditions` holds the conditions on the parameters of `MorsePotential`."""
+
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{a} \ge -170$, so that $\fn{F}(\param{a})$ stays below $10^{150}$, because some solvers square the "
+        "function's values"
+    )
+    FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
+        r"$\param{r} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval doesn't hold the 2nd point of the "
+        "curve with the root's value"
+    )
 
 
 class MorsePotential(Formula):
@@ -52,6 +71,7 @@ class MorsePotential(Formula):
     name = "Morse potential"
     stable_id = "wqul46ze"
     param_names = ("r", "a", "b")
+    param_conditions = (MorsePotentialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
@@ -76,8 +96,8 @@ class MorsePotential(Formula):
         - On the steep side, with a long tail: ``r`` from -4 to -0.7, with the lower bound from -128 to -1 and the upper
           bound from 32 to 2^40.
 
-        `is_param_tuple_valid` drops the tuples whose root lies outside the interval, and those whose interval holds the
-        curve's 2nd point with the root's value.
+        `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those whose interval
+        holds the curve's 2nd point with the root's value.
         """
         return (
             ParamSubsetGrid(
@@ -142,14 +162,22 @@ class MorsePotential(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = MorsePotentialParamConditions
+        if not a < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        elif not a >= _LOWEST_A:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+
         # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = -r``.
-        if not (_LOWEST_A <= a < r < b and r <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES):
-            return False
+        if not r <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        elif not self._has_opposite_signs_at_bounds(r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(r, a, b)
+            return ParamTupleValidity.new_valid()
 
     # F(-log(t)) is t^2 - 2*t: -3/4 at t = 1/2, and 0 at t = 2
     test_cases = (
@@ -211,13 +239,5 @@ class MorsePotentialPresentation(FormulaPresentation, formula=MorsePotential):
         r"\operatorname{expm1}(-\param{r})\right),$$ where $\operatorname{expm1}(z)$ is $e^z - 1$, computed without "
         r"cancellation for a small $z$. Next to the root, the 2 terms of the sum have the same sign, so they don't "
         r"cancel.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{a} \ge -170$, so that $\fn{F}(\param{a})$ stays below $10^{150}$, because some solvers square the "
-        "function's values",
-        r"$\param{r} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
-        r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval doesn't hold the 2nd point of the "
-        "curve with the root's value",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

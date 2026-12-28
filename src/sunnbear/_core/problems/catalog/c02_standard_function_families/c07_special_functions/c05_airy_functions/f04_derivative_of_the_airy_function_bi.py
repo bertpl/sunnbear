@@ -5,11 +5,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -19,7 +21,22 @@ from sunnbear._core.utils.math_functions import (
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, VALID_N_ROOTS_CONDITION, is_valid_n_roots
+from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+
+
+class DerivativeOfTheAiryFunctionBiParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `DerivativeOfTheAiryFunctionBi`."""
+
+    FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND = (
+        r"$\param{n}$ is odd, or $\param{n} = 0$ and $\param{r} > 0$, so that $f$ is negative at the lower bound"
+    )
+    R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = (
+        r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "
+        r"64, and further right these squares would soon overflow"
+    )
 
 
 class DerivativeOfTheAiryFunctionBi(Formula):
@@ -62,6 +79,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
     name = "Derivative of the Airy function Bi"
     stable_id = "tpsqp0rp"
     param_names = ("n", "r", "b")
+    param_conditions = (AiryRootCountParamConditions, DerivativeOfTheAiryFunctionBiParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, b: float) -> float:
@@ -145,14 +163,19 @@ class DerivativeOfTheAiryFunctionBi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_n_roots(n) or not 0.0 <= r < b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return False
-        elif n == 0.0:
-            return r > 0.0
+    def check_param_tuple_validity(self, n: float, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DerivativeOfTheAiryFunctionBiParamConditions
+        if not is_valid_n_roots(n):
+            return ParamTupleValidity.new_invalid(AiryRootCountParamConditions.N_IS_INTEGER_IN_RANGE)
+        elif not (n % 2.0 == 1.0 or (n == 0.0 and r > 0.0)):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
+        elif not 0.0 <= r < b:
+            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
+        elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return n % 2.0 == 1.0
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -223,12 +246,5 @@ class DerivativeOfTheAiryFunctionBiPresentation(FormulaPresentation, formula=Der
         offset_from_root_note(r"\param{r}", root_name="the rightmost root"),
         r"For $\param{r} > 0$, the formula sums the Taylor series of $\operatorname{Bi'}$ about $\param{r}$ next to "
         r"the rightmost root, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        VALID_N_ROOTS_CONDITION,
-        r"$\param{n}$ is odd, or $\param{n} = 0$ and $\param{r} > 0$, so that $f$ is negative at the lower bound",
-        r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound",
-        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "
-        r"64, and further right these squares would soon overflow",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

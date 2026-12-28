@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, signed_power
@@ -18,13 +20,23 @@ from .helpers import (
     FAST_SHRINKING_WOBBLES_SENTENCE,
     RECURSIVE_WOBBLE_EXPRESSION,
     RECURSIVE_WOBBLE_NOTES,
-    RECURSIVE_WOBBLE_PARAM_CONDITIONS,
     RECURSIVE_WOBBLE_PARAM_PRESENTATIONS,
     RECURSIVE_WOBBLE_STEP_DEFINITIONS,
     SLOWLY_SHRINKING_WOBBLES_SENTENCE,
+    RecursiveWobbleParamConditions,
     apply_wobble_steps,
-    is_recursive_wobble_param_tuple_valid,
+    check_recursive_wobble_param_tuple_validity,
 )
+
+
+class RecursiveWobble2ParamConditions(ParamConditionsEnum):
+    """`RecursiveWobble2ParamConditions` holds the conditions on the parameters of `RecursiveWobble2`."""
+
+    P_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
+        r"$0 < \param{p}$ and $\param{p} \log_{10}(w \, \param{q}^{\param{n}-1}) \le 300$, with $w$ the width of the "
+        r"interval, so that the values of $f$ span at most about 300 decades"
+    )
+    P_IS_NOT_1 = r"$\param{p} \ne 1$"
 
 
 class RecursiveWobble2(Formula):
@@ -47,6 +59,7 @@ class RecursiveWobble2(Formula):
     name = "Recursive wobble 2"
     stable_id = "ltdteop3"
     param_names = ("n", "q", "p")
+    param_conditions = (RecursiveWobbleParamConditions, RecursiveWobble2ParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, q: float, p: float) -> float:
@@ -61,7 +74,7 @@ class RecursiveWobble2(Formula):
         """Return 3 recipes: 1 step, and more steps at a small and at a medium to large ``q``.
 
         - Every recipe sweeps ``p`` over the same values, below 1 for steep roots and above 1 for flat roots. The sweep
-          passes ``p = 1``, which `is_param_tuple_valid` drops.
+          passes ``p = 1``, which `check_param_tuple_validity` drops.
         - At ``n = 1`` the function does not depend on ``q``, so ``q`` has 1 value there.
         - At a medium to large ``q``, the wobbles fall below the solvers' tolerance after fewer steps than at a small
           ``q``, so ``n`` ends at 5 there and at 40 at a small ``q``.
@@ -93,19 +106,27 @@ class RecursiveWobble2(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, q: float, p: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if is_recursive_wobble_param_tuple_valid(n, q) and p > 0.0 and p != 1.0:
-            # A solver that divides 1 value of f by another, such as Ridders' method, overflows once 2 values lie more
-            # than about 308 decades apart. So the values of f may span at most HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-            # decades. They span about p*log10((b - a)*q^(n-1)) decades, because:
-            # - the largest abs(g) is at most b - a, the interval's width, while the center x = c lies on the interval;
-            # - away from the roots, the smallest abs(g) is about 1/q^(n-1), the size of the last step's wobble;
-            # - f = sign(g)*abs(g)^p multiplies the decades that g spans by p.
-            a, b = self.interval_bounds(n, q, p)
-            return p * math.log10((b - a) * q ** (n - 1.0)) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+    def check_param_tuple_validity(self, n: float, q: float, p: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RecursiveWobble2ParamConditions
+        validity_of_n_and_q = check_recursive_wobble_param_tuple_validity(n, q)
+        if not validity_of_n_and_q:
+            return validity_of_n_and_q
+
+        if p == 1.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_NOT_1)
+
+        # A solver that divides 1 value of f by another, such as Ridders' method, overflows once 2 values lie more than
+        # about 308 decades apart. So the values of f may span at most HIGHEST_N_DECADES_OF_FUNCTION_VALUES decades.
+        # They span about p*log10((b - a)*q^(n-1)) decades, because:
+        # - the largest abs(g) is at most b - a, the interval's width, while the center x = c lies on the interval;
+        # - away from the roots, the smallest abs(g) is about 1/q^(n-1), the size of the last step's wobble;
+        # - f = sign(g)*abs(g)^p multiplies the decades that g spans by p.
+        a, b = self.interval_bounds(n, q, p)
+        if not (p > 0.0 and p * math.log10((b - a) * q ** (n - 1.0)) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES):
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -163,11 +184,5 @@ class RecursiveWobble2Presentation(FormulaPresentation, formula=RecursiveWobble2
         r"by $\param{p}$.",
         r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only next to each root, on a "
         r"band far narrower than the solvers' tolerance, so $f$ needs no tiny linear term there.",
-    )
-    param_conditions = (
-        *RECURSIVE_WOBBLE_PARAM_CONDITIONS,
-        r"$0 < \param{p}$ and $\param{p} \log_{10}(w \, \param{q}^{\param{n}-1}) \le 300$, with $w$ the width of the "
-        r"interval, so that the values of $f$ span at most about 300 decades",
-        r"$\param{p} \ne 1$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

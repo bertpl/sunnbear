@@ -5,9 +5,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
@@ -16,6 +18,14 @@ from sunnbear._core.utils.math_functions import offset_from_root
 # the nearest float. Both are roots of 4*x^3 - 32*x + 5.
 _X_OF_LOWEST_MINIMUM = -2.903534027771177
 _X_OF_LOCAL_MAXIMUM = 0.1567312567803401
+
+
+class StyblinskiTangFunctionParamConditions(ParamConditionsEnum):
+    """`StyblinskiTangFunctionParamConditions` holds the conditions on the parameters of `StyblinskiTangFunction`."""
+
+    N_IS_1_OR_2 = r"$\param{n}$ is 1 or 2"
+    UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM = r"$\param{b} > \tmp{m}_1$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f(\tmp{m}_1, 0)$ and $f(\param{b}, 0)$ have opposite signs"
 
 
 class StyblinskiTangFunction(Formula):
@@ -49,6 +59,7 @@ class StyblinskiTangFunction(Formula):
     name = "Styblinski-Tang function"
     stable_id = "nq7iwg80"
     param_names = ("n", "d", "b")
+    param_conditions = (StyblinskiTangFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, b: float) -> float:
@@ -147,12 +158,17 @@ class StyblinskiTangFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n in (1.0, 2.0) and b > _X_OF_LOWEST_MINIMUM:
-            return self._has_opposite_signs_at_bounds(n, d, b)
+    def check_param_tuple_validity(self, n: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = StyblinskiTangFunctionParamConditions
+        if n not in (1.0, 2.0):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_1_OR_2)
+        elif not b > _X_OF_LOWEST_MINIMUM:
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_RIGHT_OF_LOWEST_MINIMUM)
+        elif not self._has_opposite_signs_at_bounds(n, d, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "d": 0.25, "b": 4.0}, x=_X_OF_LOWEST_MINIMUM, c=0.0, expected=-0.25),
@@ -223,10 +239,5 @@ class StyblinskiTangFunctionPresentation(FormulaPresentation, formula=Styblinski
         offset_from_root_note(r"\tmp{m}_{\param{n}}", root_name=r"the point $\tmp{m}_{\param{n}}$"),
         r"The function was published to test minimizers. At $\c = 0$, the interval starts at the lowest minimum, so "
         r"$f$ is negative at the lower bound.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is 1 or 2",
-        r"$\param{b} > \tmp{m}_1$",
-        r"$f(\tmp{m}_1, 0)$ and $f(\param{b}, 0)$ have opposite signs",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

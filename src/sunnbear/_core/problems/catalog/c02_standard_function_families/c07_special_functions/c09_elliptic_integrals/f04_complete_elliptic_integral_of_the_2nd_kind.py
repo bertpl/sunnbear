@@ -10,9 +10,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_second_kind_difference
@@ -23,6 +25,13 @@ from .helpers import (
     POSITION_IN_DOMAIN_UP_TO_1_LATEX,
     complementary_parameter_and_offset,
 )
+
+
+class CompleteEllipticIntegralOfTheSecondKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `CompleteEllipticIntegralOfTheSecondKind`."""
+
+    ROOT_LIES_LEFT_OF_UPPER_BOUND = r"$\param{d} > 0$, so that the root lies left of the upper bound"
+    ROOT_LIES_RIGHT_OF_LOWER_BOUND = r"$\param{a} < 1 - \param{d}$, so that the root lies right of the lower bound"
 
 
 class CompleteEllipticIntegralOfTheSecondKind(Formula):
@@ -57,6 +66,7 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
     name = "Complete elliptic integral of the 2nd kind"
     stable_id = "q8zpco6l"
     param_names = ("d", "a")
+    param_conditions = (CompleteEllipticIntegralOfTheSecondKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
@@ -96,9 +106,15 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d > 0.0 and a < 1.0 - d
+    def check_param_tuple_validity(self, d: float, a: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CompleteEllipticIntegralOfTheSecondKindParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_LEFT_OF_UPPER_BOUND)
+        elif not a < 1.0 - d:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_RIGHT_OF_LOWER_BOUND)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "a": -2.0}, x=0.5, c=0.0, expected=0.0),
@@ -162,9 +178,5 @@ class CompleteEllipticIntegralOfTheSecondKindPresentation(
         COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
         r"Next to the root, the formula computes $f$ as the integral of the derivative of $\fn{E}$ from the root, so "
         r"that it never subtracts 2 nearly equal values of $\fn{E}$.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$, so that the root lies left of the upper bound",
-        r"$\param{a} < 1 - \param{d}$, so that the root lies right of the lower bound",
     )
     effect_of_c = ShiftsOrStretchesX()

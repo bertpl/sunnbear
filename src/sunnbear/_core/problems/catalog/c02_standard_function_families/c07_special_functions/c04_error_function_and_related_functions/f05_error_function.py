@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import erf_difference, offset_from_root
@@ -18,6 +20,20 @@ from sunnbear._core.utils.math_functions import erf_difference, offset_from_root
 # root are at most that large. Some solvers square the function's values, and the square of a far smaller value would
 # underflow.
 _HIGHEST_R = 16.0
+
+
+class ErrorFunctionParamConditions(ParamConditionsEnum):
+    """`ErrorFunctionParamConditions` holds the conditions on the parameters of `ErrorFunction`."""
+
+    R_IS_NOT_NEGATIVE = (
+        r"$\param{r} \ge 0$, because a negative $\param{r}$ would give the mirror images of the same test problems: "
+        r"$\operatorname{erf}$ is odd"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{r} \le 16$, where $1 - \operatorname{erf}(\param{r})$ is about $10^{-113}$, because some solvers "
+        r"square the function's values, and the square of a far smaller value would underflow"
+    )
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
 
 class ErrorFunction(Formula):
@@ -44,6 +60,7 @@ class ErrorFunction(Formula):
     name = "Error function"
     stable_id = "w9zm5xqq"
     param_names = ("r", "d1", "d2")
+    param_conditions = (ErrorFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -100,9 +117,17 @@ class ErrorFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 <= r <= _HIGHEST_R and d1 > 0.0 and d2 > 0.0
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ErrorFunctionParamConditions
+        if not r >= 0.0:
+            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE)
+        elif not r <= _HIGHEST_R:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 0.0, "d1": 1.0, "d2": 4.0}, x=0.0, c=0.0, expected=0.0),
@@ -172,12 +197,5 @@ class ErrorFunctionPresentation(FormulaPresentation, formula=ErrorFunction):
         r"constant term $\operatorname{erf}(\param{r})$, so that it keeps full precision there. Elsewhere, it "
         r"subtracts 2 values of $1 - \operatorname{erf}$, because $\operatorname{erf}$ itself rounds to 1 for a "
         r"large $\x$.",
-    )
-    param_conditions = (
-        r"$\param{r} \ge 0$, because a negative $\param{r}$ would give the mirror images of the same test problems: "
-        r"$\operatorname{erf}$ is odd",
-        r"$\param{r} \le 16$, where $1 - \operatorname{erf}(\param{r})$ is about $10^{-113}$, because some solvers "
-        r"square the function's values, and the square of a far smaller value would underflow",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

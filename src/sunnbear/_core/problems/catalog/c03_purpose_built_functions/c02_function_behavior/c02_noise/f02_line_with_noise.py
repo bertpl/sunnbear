@@ -6,13 +6,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
+
+
+class LineWithNoiseParamConditions(ParamConditionsEnum):
+    """`LineWithNoiseParamConditions` holds the conditions on the parameters of `LineWithNoise`."""
+
+    W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
+        r"$0 \le \param{w1} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
+    W2_IS_NOT_NEGATIVE = r"$\param{w2} \ge 0$"
+    FUNCTION_IS_NO_STRAIGHT_LINE = r"$\param{w1}$ and $\param{w2}$ are not both 0, because $f$ is then a straight line"
 
 
 class LineWithNoise(Formula):
@@ -43,6 +55,7 @@ class LineWithNoise(Formula):
     name = "Line with noise"
     stable_id = "b18ubmgo"
     param_names = ("w1", "w2")
+    param_conditions = (LineWithNoiseParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w1: float, w2: float) -> float:
@@ -85,11 +98,21 @@ class LineWithNoise(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w1: float, w2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, w1: float, w2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LineWithNoiseParamConditions
         # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w1*centered_uniform_noise(x)``, which lies between ``-w1`` and ``w1``.
-        return 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and w2 >= 0.0 and w1 + w2 > 0.0
+        if not 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.new_invalid(
+                conditions.W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
+            )
+        elif not w2 >= 0.0:
+            return ParamTupleValidity.new_invalid(conditions.W2_IS_NOT_NEGATIVE)
+        elif not w1 + w2 > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_STRAIGHT_LINE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -144,10 +167,5 @@ class LineWithNoisePresentation(FormulaPresentation, formula=LineWithNoise):
         r"At a small $\param{w1}$, the random factor is about $1 + \param{w1} \centereduniformnoise{\x}$. The "
         r"exponential keeps the factor positive at a large $\param{w1}$ too, where the factor spans many orders of "
         "magnitude.",
-    )
-    param_conditions = (
-        r"$0 \le \param{w1} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
-        r"$\param{w2} \ge 0$",
-        r"$\param{w1}$ and $\param{w2}$ are not both 0, because $f$ is then a straight line",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the noise in place.")

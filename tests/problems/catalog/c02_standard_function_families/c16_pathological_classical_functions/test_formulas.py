@@ -151,8 +151,7 @@ def test_riemann_non_differentiable_function_at_level_0_has_1_root():
 
 @pytest.mark.parametrize("n", [1, 2, 3, 10, 1024, 4096])
 def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n):
-    """``R(1/2)`` is the sum of ``1/k^2`` over the odd ``k <= n``, and `is_param_tuple_valid` accepts every ``d`` below
-    it and no ``d`` at or above it."""
+    """``d`` is valid exactly below ``R(1/2)``, the sum of ``1/k^2`` over the odd ``k <= n``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 2))
     sum_over_odd_k = math.fsum(1.0 / (k * k) for k in range(1, n + 1, 2))
@@ -162,8 +161,8 @@ def test_riemann_non_differentiable_function_bounds_d_by_its_value_at_one_half(n
 
     # --- assert -----------------------
     assert value_at_one_half == pytest.approx(sum_over_odd_k, rel=1e-12, abs=0.0)
-    assert formula.is_param_tuple_valid(float(n), math.nextafter(sum_over_odd_k, 0.0))
-    assert not formula.is_param_tuple_valid(float(n), sum_over_odd_k)
+    assert formula.check_param_tuple_validity(float(n), math.nextafter(sum_over_odd_k, 0.0))
+    assert not formula.check_param_tuple_validity(float(n), sum_over_odd_k)
 
 
 # ==================================================================================================

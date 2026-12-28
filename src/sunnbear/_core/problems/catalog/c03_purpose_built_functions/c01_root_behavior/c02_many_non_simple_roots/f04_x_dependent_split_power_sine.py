@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
@@ -20,6 +22,17 @@ from .helpers import is_valid_root_count
 # ``exp(s)`` is large, that value falls quickly as ``abs(c)`` grows, so the c-range narrows as ``s`` grows. The limit
 # on ``s`` keeps that range wide enough to sample ``c``.
 _HIGHEST_S = 10.0
+
+
+class XDependentSplitPowerSineParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `XDependentSplitPowerSine`."""
+
+    N_IS_ODD_AND_AT_LEAST_3 = r"$\param{n}$ is an odd integer of at least 3"
+    S_IS_IN_RANGE = (
+        r"$0 < \param{s} \le 10$, so that the range of $\c$ stays wide enough: at the upper bound and $\param{n}$ = 3, "
+        r"7, 11, …, $|f|$ is $\cos(\c)^{e^{\param{s}}}$, which falls quickly as $|\c|$ grows when $e^{\param{s}}$ is "
+        "large"
+    )
 
 
 class XDependentSplitPowerSine(Formula):
@@ -49,6 +62,7 @@ class XDependentSplitPowerSine(Formula):
     name = "X-dependent split power - sine"
     stable_id = "ajtpeii7"
     param_names = ("n", "s")
+    param_conditions = (XDependentSplitPowerSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, s: float) -> float:
@@ -99,9 +113,15 @@ class XDependentSplitPowerSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_root_count(n) and 0.0 < s <= _HIGHEST_S
+    def check_param_tuple_validity(self, n: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = XDependentSplitPowerSineParamConditions
+        if not is_valid_root_count(n):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+        elif not 0.0 < s <= _HIGHEST_S:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at x = 0 both powers are 1, so f is g: sin(pi/6) = 1/2 at c = -pi/6
@@ -167,11 +187,5 @@ class XDependentSplitPowerSinePresentation(FormulaPresentation, formula=XDepende
         r"$\tinylinearterm{\tmp{g}}$ alone there.",
         r"A negative $\param{s}$ would exchange the powers of the negative and the positive half-waves and give test "
         r"problems of about the same difficulty, so $\param{s}$ is positive.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an odd integer of at least 3",
-        r"$0 < \param{s} \le 10$, so that the range of $\c$ stays wide enough: at the upper bound and $\param{n}$ = 3, "
-        r"7, 11, …, $|f|$ is $\cos(\c)^{e^{\param{s}}}$, which falls quickly as $|\c|$ grows when $e^{\param{s}}$ is "
-        "large",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the sine along the x-axis, and leaves the powers in place.")

@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import (
@@ -12,6 +12,12 @@ from .helpers import (
     is_valid_degree,
     jacobi_interval_bounds,
 )
+
+
+class LegendrePolynomialParamConditions(ParamConditionsEnum):
+    """`LegendrePolynomialParamConditions` holds the conditions on the parameters of `LegendrePolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class LegendrePolynomial(Formula):
@@ -39,6 +45,7 @@ class LegendrePolynomial(Formula):
     name = "Legendre polynomial"
     stable_id = "esx3vsc2"
     param_names = ("n",)
+    param_conditions = (LegendrePolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -64,9 +71,13 @@ class LegendrePolynomial(Formula):
         """Return the recipe of `chebyshev_legendre_recipe`, which sweeps the degree on a logarithmic scale."""
         return (chebyshev_legendre_recipe(remark="Test problems tend to get harder with more roots."),)
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_degree(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LegendrePolynomialParamConditions
+        if not is_valid_degree(n):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.5, c=0.0, expected=-0.125),  # P_2(u) = (3*u^2 - 1)/2
@@ -92,5 +103,4 @@ class LegendrePolynomialPresentation(FormulaPresentation, formula=LegendrePolyno
     interval = interval_by_parity_latex("[-1, 1]", r"\left[-\cos\left(\frac{2.5 \pi}{2 \param{n} + 1}\right), 1\right]")
     summary = r"The Legendre polynomial, whose amplitude grows with the distance from $\x = \c / \param{n}^2$."
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

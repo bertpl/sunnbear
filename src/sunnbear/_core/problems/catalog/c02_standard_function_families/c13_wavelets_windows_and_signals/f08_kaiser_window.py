@@ -6,12 +6,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import bessel_i0_scaled
+
+
+class KaiserWindowParamConditions(ParamConditionsEnum):
+    """`KaiserWindowParamConditions` holds the conditions on the parameters of `KaiserWindow`."""
+
+    BETA_IS_POSITIVE = r"$\param{beta} > 0$, because the window is a plain rectangle at $\param{beta} = 0$"
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 beyond its ends"
+    INTERVAL_REACHES_END_OF_WINDOW = r"$\param{b} \ge 1$, so that the interval reaches the end of the window"
+    LEVEL_LIES_ABOVE_WINDOW_AT_UPPER_BOUND = (
+        r"at $\param{b} = 1$, $\param{d} > \frac{1}{I_0(\param{beta})}$, so that $f$ has opposite signs at both bounds"
+    )
 
 
 class KaiserWindow(Formula):
@@ -46,6 +59,7 @@ class KaiserWindow(Formula):
     name = "Kaiser window"
     stable_id = "no9tuw5e"
     param_names = ("beta", "d", "b")
+    param_conditions = (KaiserWindowParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, d: float, b: float) -> float:
@@ -113,12 +127,19 @@ class KaiserWindow(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, beta: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if beta > 0.0 and 0.0 < d < 1.0 and b >= 1.0:
-            return self._has_opposite_signs_at_bounds(beta, d, b)
+    def check_param_tuple_validity(self, beta: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = KaiserWindowParamConditions
+        if not beta > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
+        elif not 0.0 < d < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        elif not b >= 1.0:
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_REACHES_END_OF_WINDOW)
+        elif not self._has_opposite_signs_at_bounds(beta, d, b):
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_WINDOW_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"beta": 4.0, "d": 0.25, "b": 4.0}, x=0.0, c=0.0, expected=0.75),  # the center
@@ -200,11 +221,5 @@ class KaiserWindowPresentation(FormulaPresentation, formula=KaiserWindow):
             r"precision next to the center of the window."
         ),
         r"The window is even, so the interval starts at 0 and leaves out the mirror image of the root.",
-    )
-    param_conditions = (
-        r"$\param{beta} > 0$, because the window is a plain rectangle at $\param{beta} = 0$",
-        r"$0 < \param{d} < 1$, because the window falls from 1 at its center to 0 beyond its ends",
-        r"$\param{b} \ge 1$, so that the interval reaches the end of the window",
-        r"at $\param{b} = 1$, $\param{d} > \frac{1}{I_0(\param{beta})}$, so that $f$ has opposite signs at both bounds",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,13 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsSinePhase
 from sunnbear._core.utils.math_functions import topologists_sine, topologists_sine_maximum_x
+
+
+class TanhTopologistsSineParamConditions(ParamConditionsEnum):
+    """`TanhTopologistsSineParamConditions` holds the conditions on the parameters of `TanhTopologistsSine`."""
+
+    S_IS_POSITIVE = r"$\param{s} > 0$"
+    K_IS_POSITIVE_INTEGER = r"$\param{k}$ is an integer of at least 1"
 
 
 class TanhTopologistsSine(Formula):
@@ -39,6 +48,7 @@ class TanhTopologistsSine(Formula):
     name = "Tanh - topologist's sine"
     stable_id = "uss6pkye"
     param_names = ("s", "k")
+    param_conditions = (TanhTopologistsSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float, k: float) -> float:
@@ -68,9 +78,15 @@ class TanhTopologistsSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, s: float, k: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return s > 0.0 and k >= 1.0 and k == int(k)
+    def check_param_tuple_validity(self, s: float, k: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TanhTopologistsSineParamConditions
+        if not s > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
+        elif not (k >= 1.0 and k == int(k)):
+            return ParamTupleValidity.new_invalid(conditions.K_IS_POSITIVE_INTEGER)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at the 1st maximum, x = 2/pi, the sine's argument is pi/2 - c: at c = pi/3, g = sin(pi/6) = 1/2
@@ -125,5 +141,4 @@ class TanhTopologistsSinePresentation(FormulaPresentation, formula=TanhTopologis
         r"Next to a root, $f$ is about $\param{s} \tmp{g}$, so float64 does not round it to 0 on an interval around "
         "the root, and it needs no tiny linear term.",
     )
-    param_conditions = (r"$\param{s} > 0$", r"$\param{k}$ is an integer of at least 1")
     effect_of_c = ShiftsSinePhase()

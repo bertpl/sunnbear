@@ -13,10 +13,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import exponential_integral_e_n_difference
@@ -26,6 +28,23 @@ _HIGHEST_ORDER = 32.0
 # `_HIGHEST_R` is the largest allowed root. ``E_n(r)``, the level that the formula subtracts, is about 1e-133 there.
 # Some solvers square the function's values, and the square of a far smaller value would underflow.
 _HIGHEST_R = 300.0
+
+
+class ExponentialIntegralEnParamConditions(ParamConditionsEnum):
+    """`ExponentialIntegralEnParamConditions` holds the conditions on the parameters of `ExponentialIntegralEn`."""
+
+    N_IS_INTEGER_IN_RANGE = (
+        r"$\param{n}$ is an integer from 1 to 32, the highest order for which the computation of $E_{\param{n}}$ is "
+        r"verified"
+    )
+    A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL = (
+        r"$0 \le \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    )
+    AT_N_1_A_IS_POSITIVE = r"$\param{a} > 0$ for $\param{n} = 1$, because $E_1$ is infinite at 0"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{r} \le 300$, where $E_{\param{n}}(\param{r})$ is about $10^{-133}$, because some solvers square the "
+        r"function's values, and the square of a far smaller value would underflow"
+    )
 
 
 class ExponentialIntegralEn(Formula):
@@ -60,6 +79,7 @@ class ExponentialIntegralEn(Formula):
     name = "Exponential integral E_n"
     stable_id = "ptgxr0d3"
     param_names = ("n", "r", "a", "b")
+    param_conditions = (ExponentialIntegralEnParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, a: float, b: float) -> float:
@@ -134,13 +154,19 @@ class ExponentialIntegralEn(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_order_valid = 1.0 <= n <= _HIGHEST_ORDER and n == math.floor(n)
-        if not (is_order_valid and 0.0 <= a < r < b and r <= _HIGHEST_R):
-            return False
+    def check_param_tuple_validity(self, n: float, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ExponentialIntegralEnParamConditions
+        if not (1.0 <= n <= _HIGHEST_ORDER and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not 0.0 <= a < r < b:
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
+        elif n == 1.0 and a == 0.0:
+            return ParamTupleValidity.new_invalid(conditions.AT_N_1_A_IS_POSITIVE)
+        elif not r <= _HIGHEST_R:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
         else:
-            return n > 1.0 or a > 0.0
+            return ParamTupleValidity.new_valid()
 
     # E_1(1) = 0.21938393439552029 and E_1(2) = 0.04890051070806112; n*E_(n+1)(x) = exp(-x) - x*E_n(x) gives the values
     # of the higher orders.
@@ -230,13 +256,5 @@ class ExponentialIntegralEnPresentation(FormulaPresentation, formula=Exponential
         r"the sum of the term-by-term differences of the power series of $E_{\param{n}}$ at $\tmp{u}$ and "
         r"$\param{r}$. Otherwise, it is the Taylor series of $E_{\param{n}}$ in powers of $\Delta$, without its "
         r"constant term.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer from 1 to 32, the highest order for which the computation of $E_{\param{n}}$ is "
-        r"verified",
-        r"$0 \le \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{a} > 0$ for $\param{n} = 1$, because $E_1$ is infinite at 0",
-        r"$\param{r} \le 300$, where $E_{\param{n}}(\param{r})$ is about $10^{-133}$, because some solvers square the "
-        r"function's values, and the square of a far smaller value would underflow",
     )
     effect_of_c = ShiftsOrStretchesX()

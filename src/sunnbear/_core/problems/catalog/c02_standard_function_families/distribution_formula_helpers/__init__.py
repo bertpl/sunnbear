@@ -12,7 +12,7 @@ The package holds:
 
 - the interval around the root, and the interval in a support with 2 ends;
 - the difference of 2 values of a density from their logarithms, also at and past a support end;
-- the checks of a parameter tuple;
+- the shared parameter conditions, and the check of a parameter tuple;
 - the shared parameters and presentation texts.
 
 For a support with an end, the package `shift_or_stretch_helpers` holds the map of ``x`` onto the distribution's own
@@ -26,13 +26,18 @@ from .density_difference import (
     power_limit_at_end,
 )
 from .interval_around_root import interval_around_root
-from .param_tuple_validity import is_distribution_param_tuple_valid
+from .param_conditions import (
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    DensityParamConditions,
+    DensityPoleParamConditions,
+    DensitySupportEndParamConditions,
+    PeriodicDensityParamConditions,
+)
+from .param_tuple_validity import check_distribution_param_tuple_validity
 from .params_and_texts import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
@@ -41,10 +46,8 @@ from .params_and_texts import (
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
     log_density_ratio_note,
 )
-from .periodic_support import PERIODIC_PARAM_CONDITIONS, is_periodic_root_and_interval_valid
 from .two_ended_support import (
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     interval_in_two_ended_support,
@@ -53,14 +56,10 @@ from .two_ended_support import (
 
 __all__ = [
     "CDF_DIFFERENCE_NOTE",
-    "CDF_PARAM_CONDITIONS",
     "CDF_SUPPORT_END_NOTE",
-    "CDF_SUPPORT_END_PARAM_CONDITIONS",
-    "DENSITY_PARAM_CONDITIONS",
     "HIGHEST_DENSITY_VALUE",
     "INTERVAL_AROUND_ROOT_LATEX",
     "OFFSET_FROM_ROOT_NOTE",
-    "PERIODIC_PARAM_CONDITIONS",
     "ROOT_AND_DISTANCE_PARAM_NAMES",
     "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS",
     "ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT",
@@ -68,14 +67,18 @@ __all__ = [
     "SHIFTS_OR_STRETCHES_X_NOTE",
     "SHIFTS_OR_STRETCHES_X_OFFSET_NOTE",
     "SUPPORT_END_NOTE",
-    "SUPPORT_END_PARAM_CONDITIONS",
+    "CDFParamConditions",
+    "CDFSupportEndParamConditions",
+    "DensityParamConditions",
+    "DensityPoleParamConditions",
+    "DensitySupportEndParamConditions",
+    "PeriodicDensityParamConditions",
+    "check_distribution_param_tuple_validity",
     "density_difference",
     "density_difference_off_support",
     "interval_around_root",
     "interval_in_two_ended_support",
     "interval_in_two_ended_support_latex",
-    "is_distribution_param_tuple_valid",
-    "is_periodic_root_and_interval_valid",
     "log_density_ratio_note",
     "power_limit_at_end",
 ]

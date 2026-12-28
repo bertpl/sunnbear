@@ -3,7 +3,15 @@
 import math
 from fractions import Fraction
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, is_valid_degree
@@ -43,6 +51,13 @@ DEGREE_RANGES_WITH_INTERVALS = (
 )
 
 
+class BernoulliPolynomialParamConditions(ParamConditionsEnum):
+    """`BernoulliPolynomialParamConditions` holds the conditions on the parameters of `BernoulliPolynomial`."""
+
+    N_IS_ODD_INTEGER_IN_RANGE = r"$\param{n}$ is an odd integer from 3 to 49"
+    INTERVAL_IS_CENTERED_AT_ONE_HALF = r"$\param{a} < 0.5 < \param{b}$ and $\param{a} + \param{b} = 1$"
+
+
 class BernoulliPolynomial(Formula):
     """`BernoulliPolynomial` is ``B_n(x - c)`` on ``[a, b]``, with ``B_n`` the Bernoulli polynomial of an odd degree.
 
@@ -75,6 +90,7 @@ class BernoulliPolynomial(Formula):
     name = "Bernoulli polynomial"
     stable_id = "p2juckhh"
     param_names = ("n", "a", "b")
+    param_conditions = (BernoulliPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, a: float, b: float) -> float:
@@ -131,12 +147,15 @@ class BernoulliPolynomial(Formula):
             for lowest_degree, highest_degree, a, b, summary in DEGREE_RANGES_WITH_INTERVALS
         )
 
-    def is_param_tuple_valid(self, n: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not is_valid_degree(n) or n > HIGHEST_VALID_DEGREE or int(n) % 2 == 0:
-            return False
+    def check_param_tuple_validity(self, n: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BernoulliPolynomialParamConditions
+        if not (is_valid_degree(n) and n <= HIGHEST_VALID_DEGREE and int(n) % 2 == 1):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_INTEGER_IN_RANGE)
+        elif not (a < 0.5 < b and a + b == 1.0):
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_IS_CENTERED_AT_ONE_HALF)
         else:
-            return a < 0.5 < b and a + b == 1.0
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # B_3(u) = u^3 - 1.5*u^2 + 0.5*u
@@ -192,8 +211,4 @@ class BernoulliPolynomialPresentation(FormulaPresentation, formula=BernoulliPoly
     interval = r"[\param{a}, \param{b}]"
     summary = "The Bernoulli polynomial of an odd degree, close to a sine between its outermost real roots."
     notes = (DEGREE_1_NOTE,)
-    param_conditions = (
-        r"$\param{n}$ is an odd integer from 3 to 49",
-        r"$\param{a} < 0.5 < \param{b}$ and $\param{a} + \param{b} = 1$",
-    )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

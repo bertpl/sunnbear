@@ -6,8 +6,10 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
@@ -26,6 +28,13 @@ ALPHA_EXCLUSIVE_LOWER_LIMIT = -0.5
 # zeros. A little above this ``alpha``, the lower bound no longer lies between them.
 ALPHA_INCLUSIVE_UPPER_LIMIT = 7.0
 ALPHA_STEP = 0.05
+
+
+class GegenbauerPolynomialParamConditions(ParamConditionsEnum):
+    """`GegenbauerPolynomialParamConditions` holds the conditions on the parameters of `GegenbauerPolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
+    ALPHA_IS_IN_RANGE = r"$-0.5 < \param{alpha} \le 7$"
 
 
 class GegenbauerPolynomial(Formula):
@@ -70,6 +79,7 @@ class GegenbauerPolynomial(Formula):
     name = "Gegenbauer polynomial"
     stable_id = "s650jh4g"
     param_names = ("n", "alpha")
+    param_conditions = (GegenbauerPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
@@ -108,12 +118,15 @@ class GegenbauerPolynomial(Formula):
         )
         return (ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis), n_tuples=500, summary=summary),)
 
-    def is_param_tuple_valid(self, n: float, alpha: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, alpha: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GegenbauerPolynomialParamConditions
         if not is_valid_degree(n):
-            return False
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        elif not ALPHA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_INCLUSIVE_UPPER_LIMIT:
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_RANGE)
         else:
-            return ALPHA_EXCLUSIVE_LOWER_LIMIT < alpha <= ALPHA_INCLUSIVE_UPPER_LIMIT
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "alpha": 0.0}, x=0.5, c=0.0, expected=-0.5),  # T_2(0.5)
@@ -155,9 +168,5 @@ class GegenbauerPolynomialPresentation(FormulaPresentation, formula=GegenbauerPo
         r"At $\param{alpha} = 0$, where $C^{(0)}_{\param{n}}$ is 0 everywhere, the function is the limit of the "
         r"expression as $\param{alpha} \to 0$: the Chebyshev polynomial of the 1st kind, "
         r"$T_{\param{n}}(\tmp{u})$.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 2",
-        r"$-0.5 < \param{alpha} \le 7$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 1.0 / (n * n))

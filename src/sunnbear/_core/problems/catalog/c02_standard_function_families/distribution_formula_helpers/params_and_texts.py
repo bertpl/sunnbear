@@ -36,38 +36,11 @@ ROOT_AND_DISTANCE_PARAM_PRESENTATIONS = (
 # This is the LaTeX form of the interval of `interval_around_root`.
 INTERVAL_AROUND_ROOT_LATEX = r"[\param{r} - \param{d1} |\param{r}|, \param{r} + \param{d2} |\param{r}|]"
 
-# This is the condition on the distances to the bounds of every density and CDF formula.
-_POSITIVE_DISTANCES_CONDITION = r"$\param{d1} > 0$ and $\param{d2} > 0$"
-
-# These are the conditions of `is_distribution_param_tuple_valid` for every density.
-DENSITY_PARAM_CONDITIONS = (
-    _POSITIVE_DISTANCES_CONDITION,
-    r"$\fn{p}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root",
-    r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval leaves out the 2nd root, at the same "
-    r"level on the density's other flank",
-)
-
-# These are the conditions of `is_distribution_param_tuple_valid` for every CDF. A CDF increases, so f has no 2nd root.
-# The conditions write the density as F', the CDF's derivative, so that a CDF formula's presentation need not define a
-# density function p.
-CDF_PARAM_CONDITIONS = (
-    _POSITIVE_DISTANCES_CONDITION,
-    r"the density at the root, $\fn{F}'(\param{r})$, is at least $2^{-1000}$, so that $f$ stays nonzero on both "
-    r"sides of the root",
-    r"$f$ has opposite signs at the 2 bounds at $\c = 0$",
-)
-
 # This is the note of every density and CDF formula on where its root lies.
 ROOT_MOVES_BY_C_NOTE = root_moves_by_c_note(r"\param{r}")
 
 # This is the note of every density and CDF formula that shifts x, on how it computes the offset of x from the root.
 OFFSET_FROM_ROOT_NOTE = offset_from_root_note(r"\param{r}")
-
-# These are the extra conditions, on top of `DENSITY_PARAM_CONDITIONS`, of a density whose support has an end.
-SUPPORT_END_PARAM_CONDITIONS = (
-    r"the interval lies inside the support of $\fn{p}$",
-    r"no bound lies on an end of the support where $\fn{p}$ has a pole",
-)
 
 # This is the note of every density and CDF formula that declares `ShiftsOrStretchesX`, on how c moves the function.
 SHIFTS_OR_STRETCHES_X_NOTE = shifts_or_stretches_x_note(domain_name="support")
@@ -90,9 +63,6 @@ CDF_DIFFERENCE_NOTE = (
     r"full precision; further from the root, as the difference of 2 tail probabilities on the root's side: of "
     r"$\fn{F}$ where $\fn{F}(\param{r}) \le 1/2$, and of $1 - \fn{F}$ otherwise."
 )
-
-# These are the extra conditions, on top of `CDF_PARAM_CONDITIONS`, of a CDF whose support has an end.
-CDF_SUPPORT_END_PARAM_CONDITIONS = (r"the interval lies inside the support of the distribution",)
 
 # This is the note of every CDF formula whose support has an end, on the values of F past an end.
 CDF_SUPPORT_END_NOTE = r"Past an end of its support, $\fn{F}$ is 0 below the support and 1 above it."

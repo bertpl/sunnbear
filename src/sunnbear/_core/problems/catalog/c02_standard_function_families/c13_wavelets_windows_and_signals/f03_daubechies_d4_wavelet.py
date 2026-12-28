@@ -6,15 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import daubechies_d4_wavelet
 
 from .helpers import SCALING_FUNCTION_EVALUATION_NOTE, SCALING_FUNCTION_NOTE
+
+
+class DaubechiesD4WaveletParamConditions(ParamConditionsEnum):
+    """`DaubechiesD4WaveletParamConditions` holds the conditions on the parameters of `DaubechiesD4Wavelet`."""
+
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS = (
+        r"$\param{d}$ lies strictly between $\fn{\psi}(\param{a})$ and $\fn{\psi}(\param{b})$, so that $f$ has "
+        r"opposite signs at the 2 bounds at $\c = 0$"
+    )
 
 
 class DaubechiesD4Wavelet(Formula):
@@ -48,6 +60,7 @@ class DaubechiesD4Wavelet(Formula):
     name = "Daubechies D4 wavelet"
     stable_id = "djpc85n9"
     param_names = ("d", "a", "b")
+    param_conditions = (DaubechiesD4WaveletParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -61,8 +74,8 @@ class DaubechiesD4Wavelet(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the root on the rise to the highest peak, and the root on the fall from it.
 
-        Both take levels in steps of 0.1, up to 1.6, just below the peak. `is_param_tuple_valid` rejects the levels that
-        do not lie between the wavelet's values at the bounds.
+        Both take levels in steps of 0.1, up to 1.6, just below the peak. `check_param_tuple_validity` rejects the
+        levels that do not lie between the wavelet's values at the bounds.
 
         - The rise: levels from -0.6, on the intervals from ``a`` = 0, 1/2 or 1 to ``b = 1.5``, the peak.
         - The fall: 130 pairs of ``d`` from -1.2, just above the minimum, and ``b`` from 2 to 2^30, with ``a = 1.5``,
@@ -92,12 +105,15 @@ class DaubechiesD4Wavelet(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DaubechiesD4WaveletParamConditions
         if not a < b:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
+        elif not self._has_opposite_signs_at_bounds(d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return self._has_opposite_signs_at_bounds(d, a, b)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -145,10 +161,5 @@ class DaubechiesD4WaveletPresentation(FormulaPresentation, formula=DaubechiesD4W
         r"$\fn{\psi}$ rises to its highest peak $\sqrt{3}$ at $\x = \frac{3}{2}$ and falls to its minimum at "
         r"$\x = 2$. It is rough: its Hölder exponent is about 0.55. At a few levels, $f$ therefore has several roots "
         r"next to each other.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{b}$",
-        r"$\param{d}$ lies strictly between $\fn{\psi}(\param{a})$ and $\fn{\psi}(\param{b})$, so that $f$ has "
-        r"opposite signs at the 2 bounds at $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

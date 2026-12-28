@@ -2,27 +2,42 @@
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import beta_cdf_difference, beta_log_normalized_density
 
 from .helpers import TwoEndedRecipeKind
+
+
+class BetaCDFParamConditions(ParamConditionsEnum):
+    """`BetaCDFParamConditions` holds the conditions on the parameters of `BetaCDF`."""
+
+    ALPHA_AND_BETA_ARE_POSITIVE = r"$\param{alpha} > 0$ and $\param{beta} > 0$"
+    R_IS_BETWEEN_0_AND_1 = r"$0 < \param{r} < 1$"
 
 
 class BetaCDF(Formula):
@@ -36,6 +51,7 @@ class BetaCDF(Formula):
     name = "Beta CDF"
     stable_id = "k15etkvk"
     param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (BetaCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -80,15 +96,21 @@ class BetaCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (alpha > 0.0 and beta > 0.0 and 0.0 < r < 1.0):
-            return False
+    def check_param_tuple_validity(
+        self, alpha: float, beta: float, r: float, d1: float, d2: float
+    ) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BetaCDFParamConditions
+        if not (alpha > 0.0 and beta > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
+        elif not 0.0 < r < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.R_IS_BETWEEN_0_AND_1)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (alpha, beta, r, d1, d2),
                 interval=self.interval_bounds(alpha, beta, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=beta_log_normalized_density(r, 1.0 - r, alpha, beta),
                 support=(0.0, 1.0),
             )
@@ -124,6 +146,9 @@ class BetaCDF(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 2.0, "r": 0.5, "d1": 1.5, "d2": 0.5}),
         # the density at the root, about r^999*1000, below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 1000.0, "beta": 1.0, "r": 0.25, "d1": 0.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
+        # the lower bound rounds to the root
+        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
@@ -181,11 +206,5 @@ class BetaCDFPresentation(FormulaPresentation, formula=BetaCDF):
         r"images in the upper half.",
         r"A bound may lie on an end of the support even where the density has a pole there, because the CDF is finite "
         r"at both ends.",
-    )
-    param_conditions = (
-        r"$\param{alpha} > 0$ and $\param{beta} > 0$",
-        r"$0 < \param{r} < 1$",
-        *CDF_PARAM_CONDITIONS,
-        *CDF_SUPPORT_END_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsOrStretchesX()

@@ -6,13 +6,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsSinePhase
 from sunnbear._core.utils.math_functions import topologists_sine, topologists_sine_maximum_x
+
+
+class GeneralizedTopologistsSineParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `GeneralizedTopologistsSine`."""
+
+    P_IS_POSITIVE_AND_NOT_1 = (
+        r"$\param{p} > 0$ and $\param{p} \ne 1$, because $\param{p} = 1$ gives the plain topologist's sine"
+    )
+    K_IS_POSITIVE_INTEGER = r"$\param{k}$ is an integer of at least 1"
 
 
 class GeneralizedTopologistsSine(Formula):
@@ -36,6 +47,7 @@ class GeneralizedTopologistsSine(Formula):
     name = "Generalized topologist's sine"
     stable_id = "jecffm7v"
     param_names = ("p", "k")
+    param_conditions = (GeneralizedTopologistsSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, k: float) -> float:
@@ -68,9 +80,15 @@ class GeneralizedTopologistsSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, k: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0 and p != 1.0 and k >= 1.0 and k == int(k)
+    def check_param_tuple_validity(self, p: float, k: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GeneralizedTopologistsSineParamConditions
+        if not (p > 0.0 and p != 1.0):
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
+        elif not (k >= 1.0 and k == int(k)):
+            return ParamTupleValidity.new_invalid(conditions.K_IS_POSITIVE_INTEGER)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at p = 2 and x = sqrt(2/pi), x^(-p) = pi/2, so the sine's argument is pi/2 - c: at c = pi/3, f = sin(pi/6)
@@ -126,9 +144,5 @@ class GeneralizedTopologistsSinePresentation(FormulaPresentation, formula=Genera
         r"$\param{p}$ and $\param{k}$.",
         r"This formula builds on the test problem “Ill-behaved function 10” of Oliveira and Takahashi (2021): at "
         r"$\param{p} = 1$ it is that problem's function, on another interval.",
-    )
-    param_conditions = (
-        r"$\param{p} > 0$ and $\param{p} \ne 1$, because $\param{p} = 1$ gives the plain topologist's sine",
-        r"$\param{k}$ is an integer of at least 1",
     )
     effect_of_c = ShiftsSinePhase()

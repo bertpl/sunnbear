@@ -4,16 +4,24 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     offset_from_root,
@@ -31,6 +39,12 @@ from .helpers import (
 )
 
 
+class StudentsTCDFParamConditions(ParamConditionsEnum):
+    """`StudentsTCDFParamConditions` holds the conditions on the parameters of `StudentsTCDF`."""
+
+    NU_IS_POSITIVE = r"$\param{nu} > 0$"
+
+
 class StudentsTCDF(Formula):
     """`StudentsTCDF` is ``F(x - c) - F(r)``, with ``F`` the CDF of Student's t distribution.
 
@@ -42,6 +56,7 @@ class StudentsTCDF(Formula):
     name = "Student's t CDF"
     stable_id = "a69f4xr7"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (StudentsTCDFParamConditions, CDFParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -66,15 +81,17 @@ class StudentsTCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, nu: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = StudentsTCDFParamConditions
         if not nu > 0.0:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=students_t_log_normalized_density(r, nu),
             )
 
@@ -94,6 +111,10 @@ class StudentsTCDF(Formula):
         ),
         FormulaTestCase.invalid(params={"nu": 0.0, "r": -1.0, "d1": 1.0, "d2": 1.5}),
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
+        # the density at the root is below 2^-1000
+        FormulaTestCase.invalid(params={"nu": 3.0, "r": 1e200, "d1": 0.5, "d2": 0.5}),
+        # the lower bound rounds to the root
+        FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -135,5 +156,4 @@ class StudentsTCDFPresentation(FormulaPresentation, formula=StudentsTCDF):
         r"The tail recipe's $|\param{r}|$ ends at $10^{1.5}$; from about $10^{0.5}$ on, the test problems' difficulty "
         r"hardly rises with $|\param{r}|$, except for light tails, at a large $\param{nu}$.",
     )
-    param_conditions = (r"$\param{nu} > 0$", *CDF_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -7,11 +7,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import (
@@ -30,6 +32,36 @@ _LOWEST_D1_FROM_POLE = -3.0
 # On the right, f approaches ``1 - zeta(1 + d)``, which is about -2^-481 at ``d = _HIGHEST_D``. Some solvers square
 # the function's values, and for a larger ``d``, the square would soon underflow.
 _HIGHEST_D = 480.0
+
+
+class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
+    """`RiemannZetaFunctionParamConditions` holds the conditions on the parameters of `RiemannZetaFunction`."""
+
+    X0_IS_1_OR_NEGATIVE_EVEN_INTEGER = r"$\param{x0}$ is 1 or a negative even integer"
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{d1} < \param{d} < \param{d2}$, so that the root lies inside the interval"
+    AT_X0_1_INTERVAL_LIES_ON_1_SIDE_OF_POLE = (
+        r"for $\param{x0} = 1$, $\param{d1}$, $\param{d}$ and $\param{d2}$ have the same sign, so that the interval "
+        r"lies on 1 side of the pole"
+    )
+    AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES = (
+        r"for $\param{x0} = 1$, $\param{d1} \ge -3$, so that the interval starts right of the waves"
+    )
+    AT_X0_1_FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"for $\param{x0} = 1$, $\param{d} \le 480$, because $f$ approaches $1 - \zeta(1 + \param{d})$ on the right, "
+        r"which is about $-2^{-481}$ at 480, and for a larger $\param{d}$ the square of this value, which some solvers "
+        r"compute, would soon underflow"
+    )
+    AT_NEGATIVE_X0_D_IS_0 = r"for $\param{x0} < 0$, $\param{d} = 0$, so that the root is one of the roots of $\zeta$"
+    AT_NEGATIVE_X0_INTERVAL_ENDS_LEFT_OF_POLE = (
+        r"for $\param{x0} < 0$, $\param{x0} + \param{d2} < 1$, so that the interval ends left of the pole"
+    )
+    AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"for $\param{x0} < 0$, $f$ has opposite signs at the 2 bounds at $\c = 0$"
+    )
+    AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"for $\param{x0} < 0$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers square the "
+        r"function's values"
+    )
 
 
 class RiemannZetaFunction(Formula):
@@ -82,6 +114,7 @@ class RiemannZetaFunction(Formula):
     name = "Riemann zeta function"
     stable_id = "co01x8tl"
     param_names = ("x0", "d", "d1", "d2")
+    param_conditions = (RiemannZetaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, d: float, d1: float, d2: float) -> float:
@@ -182,29 +215,22 @@ class RiemannZetaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, x0: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
+    def check_param_tuple_validity(self, x0: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`.
 
-        The rounded bounds are compared with the pole, so that a tuple with a bound that rounds to the pole is not
-        valid.
+        The rounded bounds are compared with the root and the pole, so that a tuple with a bound that rounds
+        to the root or to the pole is not valid.
         """
+        conditions = RiemannZetaFunctionParamConditions
         lower, upper = self.interval_bounds(x0, d, d1, d2)
-        if not d1 < d < d2:
-            return False
-        elif x0 == 1.0 and d < 0.0:
-            is_within_limits = d1 >= _LOWEST_D1_FROM_POLE and upper < 1.0
+        if not (x0 == 1.0 or (x0 < 0.0 and x0 % 2.0 == 0.0)):
+            return ParamTupleValidity.new_invalid(conditions.X0_IS_1_OR_NEGATIVE_EVEN_INTEGER)
+        elif not lower < x0 + d < upper:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif x0 == 1.0:
-            is_within_limits = lower > 1.0 and d <= _HIGHEST_D
-        elif x0 < 0.0 and x0 % 2.0 == 0.0 and d == 0.0 and upper < 1.0:
-            # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range
-            # checks ``|f|`` only at the bounds.
-            is_within_limits = self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE
+            return self._check_param_tuple_validity_at_x0_1(d, d1, lower=lower, upper=upper)
         else:
-            return False
-        if is_within_limits:
-            return self._has_opposite_signs_at_bounds(x0, d, d1, d2)
-        else:
-            return False
+            return self._check_param_tuple_validity_at_negative_x0(x0, d, d1, d2, lower=lower, upper=upper)
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -4.0, "d": 0.0, "d1": -1.0, "d2": 1.0}, x=-4.0, c=0.0, expected=0.0),
@@ -257,6 +283,42 @@ class RiemannZetaFunction(Formula):
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
+    @staticmethod
+    def _check_param_tuple_validity_at_x0_1(d: float, d1: float, *, lower: float, upper: float) -> ParamTupleValidity:
+        """Check the conditions that apply only at ``x0 = 1``; the root must lie inside ``[lower, upper]``."""
+        conditions = RiemannZetaFunctionParamConditions
+        if d < 0.0:
+            is_on_1_side_of_pole = upper < 1.0
+        else:
+            is_on_1_side_of_pole = lower > 1.0
+        if not is_on_1_side_of_pole:
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_LIES_ON_1_SIDE_OF_POLE)
+        elif not d1 >= _LOWEST_D1_FROM_POLE:
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
+        elif not d <= _HIGHEST_D:
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.new_valid()
+
+    def _check_param_tuple_validity_at_negative_x0(
+        self, x0: float, d: float, d1: float, d2: float, *, lower: float, upper: float
+    ) -> ParamTupleValidity:
+        """Check the conditions that apply only at a negative ``x0``; the root must lie inside ``[lower, upper]``."""
+        conditions = RiemannZetaFunctionParamConditions
+        if d != 0.0:
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_D_IS_0)
+        elif not upper < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_INTERVAL_ENDS_LEFT_OF_POLE)
+
+        # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
+        # ``|f|`` only at the bounds.
+        if not self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(x0, d, d1, d2):
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS)
+        else:
+            return ParamTupleValidity.new_valid()
+
     @staticmethod
     def _highest_possible_abs_value(lower: float) -> float:
         """Return an upper bound of ``|zeta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
@@ -333,21 +395,6 @@ class RiemannZetaFunctionPresentation(FormulaPresentation, formula=RiemannZetaFu
         r"For $\param{x0} = 1$, the formula subtracts the 2 values of $\zeta$ term by term in its Euler-Maclaurin sum. "
         r"Next to the root, it computes each of these differences in a form proportional to $\Delta$, so that $f$ "
         r"keeps full precision there, also where both values lie close to the limit 1.",
-    )
-    param_conditions = (
-        r"$\param{x0}$ is 1 or a negative even integer",
-        r"$\param{d1} < \param{d} < \param{d2}$, so that the root lies inside the interval",
-        r"for $\param{x0} = 1$, $\param{d1}$, $\param{d}$ and $\param{d2}$ have the same sign, so that the interval "
-        r"lies on 1 side of the pole",
-        r"for $\param{x0} = 1$, $\param{d1} \ge -3$, so that the interval starts right of the waves",
-        r"for $\param{x0} = 1$, $\param{d} \le 480$, because $f$ approaches $1 - \zeta(1 + \param{d})$ on the right, "
-        r"which is about $-2^{-481}$ at 480, and for a larger $\param{d}$ the square of this value, which some solvers "
-        r"compute, would soon underflow",
-        r"for $\param{x0} < 0$, $\param{d} = 0$, so that the root is one of the roots of $\zeta$",
-        r"for $\param{x0} < 0$, $\param{x0} + \param{d2} < 1$, so that the interval ends left of the pole",
-        r"for $\param{x0} < 0$, $f$ has opposite signs at the 2 bounds at $\c = 0$",
-        r"for $\param{x0} < 0$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers square the "
-        r"function's values",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_theta_1
@@ -19,6 +21,20 @@ from sunnbear._core.utils.math_functions import jacobi_theta_1
 _HIGHEST_Q = 0.99
 # `_HIGHEST_N_PERIODS` keeps x within the verified range of `jacobi_theta_1`.
 _HIGHEST_N_PERIODS = 2.0**36
+
+
+class JacobiThetaFunction1ParamConditions(ParamConditionsEnum):
+    """`JacobiThetaFunction1ParamConditions` holds the conditions on the parameters of `JacobiThetaFunction1`."""
+
+    Q_IS_IN_RANGE = (
+        r"$0 < \param{q} \le 0.99$, because at a nome of 0.99, the function next to its roots is already "
+        r"about $10^{106}$ times smaller than at its peaks, and at a nome much closer to 1, it would be so small that "
+        r"solvers fail in float64"
+    )
+    N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 0 to $2^{36}$"
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
+        r"$0 < \param{d1} < \pi$ and $0 < \param{d2} < \pi$, so that no further root lies in the interval"
+    )
 
 
 class JacobiThetaFunction1(Formula):
@@ -47,6 +63,7 @@ class JacobiThetaFunction1(Formula):
     name = "Jacobi theta function 1"
     stable_id = "ljkw7174"
     param_names = ("q", "n", "d1", "d2")
+    param_conditions = (JacobiThetaFunction1ParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q: float, n: float, d1: float, d2: float) -> float:
@@ -121,10 +138,17 @@ class JacobiThetaFunction1(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q: float, n: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)
-        return 0.0 < q <= _HIGHEST_Q and is_n_valid and 0.0 < d1 < math.pi and 0.0 < d2 < math.pi
+    def check_param_tuple_validity(self, q: float, n: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = JacobiThetaFunction1ParamConditions
+        if not 0.0 < q <= _HIGHEST_Q:
+            return ParamTupleValidity.new_invalid(conditions.Q_IS_IN_RANGE)
+        elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not (0.0 < d1 < math.pi and 0.0 < d2 < math.pi):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),
@@ -189,12 +213,5 @@ class JacobiThetaFunction1Presentation(FormulaPresentation, formula=JacobiThetaF
         r"the sum in the definition would cancel for a nome close to 1: with $L = -\ln(\param{q})$, "
         r"$$\fn{\vartheta_1}(\x) = \sqrt{\frac{\pi}{L}} \sum_{k=-\infty}^{\infty} (-1)^k "
         r"\exp\left(-\frac{\left(\x - \left(k + \frac{1}{2}\right) \pi\right)^2}{L}\right).$$",
-    )
-    param_conditions = (
-        r"$0 < \param{q} \le 0.99$, because at a nome of 0.99, the function next to its roots is already "
-        r"about $10^{106}$ times smaller than at its peaks, and at a nome much closer to 1, it would be so small that "
-        r"solvers fail in float64",
-        r"$\param{n}$ is an integer from 0 to $2^{36}$",
-        r"$0 < \param{d1} < \pi$ and $0 < \param{d2} < \pi$, so that no further root lies in the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

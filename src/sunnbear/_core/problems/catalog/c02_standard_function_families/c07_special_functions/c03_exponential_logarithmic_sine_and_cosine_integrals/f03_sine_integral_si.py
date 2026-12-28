@@ -7,14 +7,30 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sine_integral_minus_half_pi
+
+
+class SineIntegralSiParamConditions(ParamConditionsEnum):
+    """`SineIntegralSiParamConditions` holds the conditions on the parameters of `SineIntegralSi`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    LEVEL_LIES_ABOVE_VALUE_AT_LOWER_BOUND = (
+        r"$\param{d} > -\frac{\pi}{2}$, so that the level lies above $\operatorname{Si}(0) = 0$, the value at the "
+        "lower bound"
+    )
+    LAST_CREST_LIES_ABOVE_LEVEL = (
+        r"$\frac{\pi}{2} + \param{d} < \operatorname{Si}((2 \param{n} - 1) \pi)$, so that the last crest lies above "
+        "the level"
+    )
 
 
 class SineIntegralSi(Formula):
@@ -53,6 +69,7 @@ class SineIntegralSi(Formula):
     name = "Sine integral Si"
     stable_id = "or4sehpq"
     param_names = ("n", "d")
+    param_conditions = (SineIntegralSiParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -68,8 +85,8 @@ class SineIntegralSi(Formula):
 
         - Below the limit: ``d`` from -1.5 to -0.1, and ``n`` from 1 to 2^30.
         - The limit: ``d = 0``, and ``n`` from 1 to 2^30.
-        - Just above the limit: ``d`` from 2^-20 to 1/4, and ``n`` from 1 to 2^20. `is_param_tuple_valid` drops the
-          tuples whose last crest lies below the level.
+        - Just above the limit: ``d`` from 2^-20 to 1/4, and ``n`` from 1 to 2^20. `check_param_tuple_validity` drops
+          the tuples whose last crest lies below the level.
         """
         return (
             ParamSubsetGrid(
@@ -103,13 +120,19 @@ class SineIntegralSi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n):
-            _, x_last_crest = self.interval_bounds(n, d)
-            return -0.5 * math.pi < d < sine_integral_minus_half_pi(x_last_crest)
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SineIntegralSiParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not d > -0.5 * math.pi:
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_VALUE_AT_LOWER_BOUND)
+
+        _, x_last_crest = self.interval_bounds(n, d)
+        if not d < sine_integral_minus_half_pi(x_last_crest):
+            return ParamTupleValidity.new_invalid(conditions.LAST_CREST_LIES_ABOVE_LEVEL)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "d": -0.5}, x=0.0, c=0.0, expected=0.5 - 0.5 * math.pi, rtol=1e-15),
@@ -161,12 +184,5 @@ class SineIntegralSiPresentation(FormulaPresentation, formula=SineIntegralSi):
         r"roots at $\c = 0$.",
         r"The formula computes $\operatorname{Si}(\x) - \frac{\pi}{2}$ directly, without first computing "
         r"$\operatorname{Si}(\x)$, so that it keeps full precision for a level close to the limit $\frac{\pi}{2}$.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$\param{d} > -\frac{\pi}{2}$, so that the level lies above $\operatorname{Si}(0) = 0$, the value at the "
-        "lower bound",
-        r"$\frac{\pi}{2} + \param{d} < \operatorname{Si}((2 \param{n} - 1) \pi)$, so that the last crest lies above "
-        "the level",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

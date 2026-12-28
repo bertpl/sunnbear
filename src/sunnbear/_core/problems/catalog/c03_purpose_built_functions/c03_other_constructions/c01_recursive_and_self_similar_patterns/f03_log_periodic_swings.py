@@ -6,12 +6,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class LogPeriodicSwingsParamConditions(ParamConditionsEnum):
+    """`LogPeriodicSwingsParamConditions` holds the conditions on the parameters of `LogPeriodicSwings`."""
+
+    LOG_AMPLITUDE_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
+        r"$0 < \param{log_amplitude} \le 300$, so that the ratio of 2 function values neither underflows nor "
+        r"overflows"
+    )
+    BETA_IS_POSITIVE = r"$\param{beta} > 0$"
 
 
 class LogPeriodicSwings(Formula):
@@ -38,6 +50,7 @@ class LogPeriodicSwings(Formula):
     name = "Log-periodic swings"
     stable_id = "d2wmw1e7"
     param_names = ("log_amplitude", "beta")
+    param_conditions = (LogPeriodicSwingsParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, log_amplitude: float, beta: float) -> float:
@@ -79,12 +92,19 @@ class LogPeriodicSwings(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, log_amplitude: float, beta: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor
-        # ``exp(g)`` with ``g = log_amplitude*cos(beta*ln(abs(u)))``, which lies between ``-log_amplitude`` and
-        # ``log_amplitude``.
-        return 0.0 < log_amplitude <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and beta > 0.0
+    def check_param_tuple_validity(self, log_amplitude: float, beta: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogPeriodicSwingsParamConditions
+        # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)``
+        # with ``g = log_amplitude*cos(beta*ln(abs(u)))``, which lies between ``-log_amplitude`` and ``log_amplitude``.
+        if not 0.0 < log_amplitude <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.new_invalid(
+                conditions.LOG_AMPLITUDE_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
+            )
+        elif not beta > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -145,10 +165,5 @@ class LogPeriodicSwingsPresentation(FormulaPresentation, formula=LogPeriodicSwin
     notes = (
         r"The function is self-similar about its root: dividing $\tmp{u}$ by $e^{2 \pi / \param{beta}}$ divides $f$ by "
         r"the same factor, so zooming in by that factor shows the same curve.",
-    )
-    param_conditions = (
-        r"$0 < \param{log_amplitude} \le 300$, so that the ratio of 2 function values neither underflows nor "
-        r"overflows",
-        r"$\param{beta} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class HyperbolicCosineParamConditions(ParamConditionsEnum):
+    """`HyperbolicCosineParamConditions` holds the conditions on the parameters of `HyperbolicCosine`."""
+
+    B_IS_POSITIVE = r"$\param{b} > 0$"
 
 
 class HyperbolicCosine(Formula):
@@ -35,6 +43,7 @@ class HyperbolicCosine(Formula):
     name = "Hyperbolic cosine"
     stable_id = "fgex4dtq"
     param_names = ("b",)
+    param_conditions = (HyperbolicCosineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float) -> float:
@@ -68,9 +77,13 @@ class HyperbolicCosine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return b > 0.0
+    def check_param_tuple_validity(self, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolicCosineParamConditions
+        if not b > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 2.0}, x=1.0, c=0.0, expected=0.0),  # the root, at x = b/2 + c
@@ -100,5 +113,4 @@ class HyperbolicCosinePresentation(FormulaPresentation, formula=HyperbolicCosine
         r"With $u = \x - \c$ and $v = \frac{\param{b}}{2}$, $f$ is computed as $$2 \sinh\left(\frac{u + v}{2}\right) "
         r"\, \sinh\left(\frac{u - v}{2}\right),$$ which loses no precision to cancellation next to the root.",
     )
-    param_conditions = (r"$\param{b} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

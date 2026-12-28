@@ -6,11 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
+
+
+class SelfPowerFunctionParamConditions(ParamConditionsEnum):
+    """`SelfPowerFunctionParamConditions` holds the conditions on the parameters of `SelfPowerFunction`."""
+
+    D1_IS_POSITIVE_AND_INTERVAL_LIES_INSIDE_DOMAIN = (
+        r"$0 < \param{d1} < 1$, so that the interval lies inside the function's domain"
+    )
+    D2_IS_POSITIVE = r"$\param{d2} > 0$"
 
 
 class SelfPowerFunction(Formula):
@@ -35,6 +46,7 @@ class SelfPowerFunction(Formula):
     name = "Self-power function"
     stable_id = "w55qs2p7"
     param_names = ("d1", "d2")
+    param_conditions = (SelfPowerFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d1: float, d2: float) -> float:
@@ -103,9 +115,15 @@ class SelfPowerFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d1 < 1.0 and d2 > 0.0
+    def check_param_tuple_validity(self, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SelfPowerFunctionParamConditions
+        if not 0.0 < d1 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_POSITIVE_AND_INTERVAL_LIES_INSIDE_DOMAIN)
+        elif not d2 > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d1": 0.5, "d2": 1.5}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -165,9 +183,5 @@ class SelfPowerFunctionPresentation(FormulaPresentation, formula=SelfPowerFuncti
         r"root.",
         r"$f$ has its minimum at $\tmp{u} = 1/e - 1$. Left of it, $f$ rises back toward 0, which it reaches only at "
         r"the end of its domain, so $f$ has 1 root.",
-    )
-    param_conditions = (
-        r"$0 < \param{d1} < 1$, so that the interval lies inside the function's domain",
-        r"$\param{d2} > 0$",
     )
     effect_of_c = ShiftsOrStretchesX()

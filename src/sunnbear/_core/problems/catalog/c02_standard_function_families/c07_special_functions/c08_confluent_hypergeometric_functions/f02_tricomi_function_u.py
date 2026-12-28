@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_product
@@ -18,6 +20,27 @@ from sunnbear._core.utils.math_functions import dd_tricomi_u
 _LOWEST_ALPHA = -25.0
 _HIGHEST_ALPHA = 20.0
 _HIGHEST_BETA = 10.0
+
+
+class TricomiFunctionUParamConditions(ParamConditionsEnum):
+    """`TricomiFunctionUParamConditions` holds the conditions on the parameters of `TricomiFunctionU`."""
+
+    ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE = (
+        r"$-25 \le \param{alpha} \le 20$ and $\param{beta} \le 10$, the range on which the computation of $U$ is "
+        "verified"
+    )
+    FUNCTION_IS_NO_POLYNOMIAL = (
+        r"$\param{alpha}$ is not 0 or a negative integer, where $U$ is a polynomial, which has no singularity at 0"
+    )
+    BETA_IS_AT_LEAST_1 = (
+        r"$\param{beta} \ge 1$, because a lower $\param{beta}$ adds no new functions: "
+        r"$U(\param{alpha}, \param{beta}, \x) = \x^{1 - \param{beta}} U(\param{alpha} - \param{beta} + 1, "
+        r"2 - \param{beta}, \x)$ is a power of $\x$ times a $U$ whose second parameter is above 1"
+    )
+    ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL = (
+        r"$0 < \param{a} < \param{r} < \param{b}$, so that the interval holds the root and not the singularity"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
 class TricomiFunctionU(Formula):
@@ -61,6 +84,7 @@ class TricomiFunctionU(Formula):
     name = "Tricomi function U"
     stable_id = "pjqo2jyx"
     param_names = ("alpha", "beta", "r", "a", "b")
+    param_conditions = (TricomiFunctionUParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, a: float, b: float) -> float:
@@ -131,14 +155,21 @@ class TricomiFunctionU(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_polynomial = alpha <= 0.0 and alpha == math.floor(alpha)
-        is_alpha_valid = _LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and not is_polynomial
-        if is_alpha_valid and 1.0 <= beta <= _HIGHEST_BETA and 0.0 < a < r < b:
-            return self._has_opposite_signs_at_bounds(alpha, beta, r, a, b)
+    def check_param_tuple_validity(self, alpha: float, beta: float, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TricomiFunctionUParamConditions
+        if not (_LOWEST_ALPHA <= alpha <= _HIGHEST_ALPHA and beta <= _HIGHEST_BETA):
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_IN_VERIFIED_RANGE)
+        elif alpha <= 0.0 and alpha == math.floor(alpha):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
+        elif not beta >= 1.0:
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_AT_LEAST_1)
+        elif not 0.0 < a < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL)
+        elif not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -180,6 +211,9 @@ class TricomiFunctionU(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.0, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.5, "b": 64.0}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 64.0, "a": 0.125, "b": 64.0}),
+        # U falls and rises again, and equals U(r) a 2nd time inside the interval, so f has the same sign at both
+        # bounds
+        FormulaTestCase.invalid(params={"alpha": -1.5, "beta": 1.0, "r": 0.5, "a": 0.25, "b": 8.0}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 2.0, "beta": 3.0, "r": 0.5, "a": 0.125, "b": 64.0}, expected=(0.125, 64.0)
         ),
@@ -238,15 +272,5 @@ class TricomiFunctionUPresentation(FormulaPresentation, formula=TricomiFunctionU
         r"point of the curve for every $\c$. A shift could move the singularity at 0 into the interval.",
         r"Both values of $U$ are computed, and subtracted, with more correct digits than a float holds, so that $f$ is "
         "not 0 on a band around a root.",
-    )
-    param_conditions = (
-        r"$-25 \le \param{alpha} \le 20$ and $\param{beta} \le 10$, the range on which the computation of $U$ is "
-        "verified",
-        r"$\param{alpha}$ is not 0 or a negative integer, where $U$ is a polynomial, which has no singularity at 0",
-        r"$\param{beta} \ge 1$, because a lower $\param{beta}$ adds no new functions: "
-        r"$U(\param{alpha}, \param{beta}, \x) = \x^{1 - \param{beta}} U(\param{alpha} - \param{beta} + 1, "
-        r"2 - \param{beta}, \x)$ is a power of $\x$ times a $U$ whose second parameter is above 1",
-        r"$0 < \param{a} < \param{r} < \param{b}$, so that the interval holds the root and not the singularity",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
     )
     effect_of_c = ScalesX()

@@ -6,15 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY, ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY
+
+
+class ChebyshevFilterGainParamConditions(ParamConditionsEnum):
+    """`ChebyshevFilterGainParamConditions` holds the conditions on the parameters of `ChebyshevFilterGain`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS = (
+        r"$\param{d}$ lies between the function's values at $\x - \c = 2$ and at $\x - \c = 0$, before "
+        r"$\param{d}$ is subtracted, so that the function changes sign on the interval"
+    )
 
 
 class ChebyshevFilterGain(Formula):
@@ -49,6 +61,7 @@ class ChebyshevFilterGain(Formula):
     name = "Chebyshev filter gain"
     stable_id = "v5m87bn6"
     param_names = ("n", "d")
+    param_conditions = (ChebyshevFilterGainParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -117,12 +130,15 @@ class ChebyshevFilterGain(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n):
-            return self.parametrized_fun(2.0, 0.0, n, 0.0) < d < self.parametrized_fun(0.0, 0.0, n, 0.0)
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ChebyshevFilterGainParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not self.parametrized_fun(2.0, 0.0, n, 0.0) < d < self.parametrized_fun(0.0, 0.0, n, 0.0):
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_BETWEEN_VALUES_AT_BOUNDS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 3.0, "d": 0.5}, x=0.0, c=0.0, expected=0.5),  # T_3(0) = 0
@@ -163,12 +179,5 @@ class ChebyshevFilterGainPresentation(FormulaPresentation, formula=ChebyshevFilt
         r"For $u > 1$, where $|T_{\param{n}}(\x - \c)| = \cosh(\param{n} \operatorname{arcosh}(u))$, $f$ is computed "
         r"as $$\frac{2 v}{\sqrt{1 + 6 v^2 + v^4}} - \param{d}, \quad v = e^{-\param{n} \operatorname{arcosh}(u)}.$$ "
         r"Here, $v$ is at most 1, so no value overflows at a high order.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        (
-            r"$\param{d}$ lies between the function's values at $\x - \c = 2$ and at $\x - \c = 0$, before "
-            r"$\param{d}$ is subtracted, so that the function changes sign on the interval"
-        ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

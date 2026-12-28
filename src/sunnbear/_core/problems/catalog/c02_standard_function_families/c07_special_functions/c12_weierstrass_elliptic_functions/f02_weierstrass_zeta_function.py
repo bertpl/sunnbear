@@ -7,10 +7,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import weierstrass_zeta
@@ -24,6 +26,22 @@ from .helpers import (
     argument_moved_off_poles,
     argument_moved_off_poles_note,
 )
+
+
+class WeierstrassZetaFunctionParamConditions(ParamConditionsEnum):
+    """`WeierstrassZetaFunctionParamConditions` holds the conditions on the parameters of `WeierstrassZetaFunction`."""
+
+    N1_AND_N2_ARE_INTEGERS_IN_RANGE = (
+        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} \le 2^{36}$, so that "
+        r"$\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\zeta}$"
+    )
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD = r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$"
+    FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
+        r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$. In a period far from 0, a "
+        r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than the "
+        r"root's distance to that pole"
+    )
 
 
 class WeierstrassZetaFunction(Formula):
@@ -60,6 +78,7 @@ class WeierstrassZetaFunction(Formula):
     name = "Weierstrass zeta function"
     stable_id = "qskvbglv"
     param_names = ("n1", "n2", "q1", "d1", "d2")
+    param_conditions = (WeierstrassZetaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, n2: float, q1: float, d1: float, d2: float) -> float:
@@ -126,17 +145,22 @@ class WeierstrassZetaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n1: float, n2: float, q1: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        are_counts_valid = (
-            min(n1, n2) >= 0.0 and n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)
-        )
-        if not (are_counts_valid and 0.0 < q1 < 1.0 and 0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
-            return False
+    def check_param_tuple_validity(self, n1: float, n2: float, q1: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WeierstrassZetaFunctionParamConditions
+        if not (min(n1, n2) >= 0.0 and n1 + n2 <= HIGHEST_N_PERIODS and n1 == math.floor(n1) and n2 == math.floor(n2)):
+            return ParamTupleValidity.new_invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
+        elif not 0.0 < q1 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+        elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_PERIOD)
+
+        params = (n1, n2, q1, d1, d2)
+        a, b = self.interval_bounds(*params)
+        if not self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS)
         else:
-            params = (n1, n2, q1, d1, d2)
-            a, b = self.interval_bounds(*params)
-            return self.parametrized_fun(a, 0.0, *params) > 0.0 > self.parametrized_fun(b, 0.0, *params)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # zeta(1) = pi/4 for a square lattice
@@ -231,14 +255,5 @@ class WeierstrassZetaFunctionPresentation(FormulaPresentation, formula=Weierstra
         r"$f$ also changes sign at every pole, where it has no root.",
         every_root_moves_by_c_note(),
         argument_moved_off_poles_note(r"\x - \c"),
-    )
-    param_conditions = (
-        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} \le 2^{36}$, so that "
-        r"$\x$ stays below $2^{50}$, up to which the formula can compute $\fn{\zeta}$",
-        r"$0 < \param{q1} < 1$",
-        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$",
-        r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$. In a period far from 0, a "
-        r"root can lie extremely close to a pole, and $\param{d1}$ or $\param{d2}$ then has to be smaller than the "
-        r"root's distance to that pole",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

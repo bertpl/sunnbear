@@ -7,11 +7,13 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import dirichlet_kernel_minus_level
@@ -19,6 +21,17 @@ from sunnbear._core.utils.math_functions import dirichlet_kernel_minus_level
 # `_HIGHEST_N` and `_HIGHEST_M` keep n and x within the verified range of `dirichlet_kernel_minus_level`.
 _HIGHEST_N = 2.0**24
 _HIGHEST_M = 2.0**24
+
+
+class DirichletKernelParamConditions(ParamConditionsEnum):
+    """`DirichletKernelParamConditions` holds the conditions on the parameters of `DirichletKernel`."""
+
+    N_IS_ODD_INTEGER_IN_RANGE = r"$\param{n}$ is an odd integer from 3 to $2^{24}$"
+    M_IS_INTEGER_IN_RANGE = r"$\param{m}$ is an integer from 0 to $2^{24}$"
+    LEVEL_IS_IN_RANGE = (
+        r"$0 \le \param{d} < 1$, and $\param{d} > \frac{1}{\param{n}}$ if $\param{n} - 1$ is a multiple of 4: the "
+        r"kernel is then $\frac{1}{\param{n}}$ at the upper bound, and must lie below the level there"
+    )
 
 
 class DirichletKernel(Formula):
@@ -50,6 +63,7 @@ class DirichletKernel(Formula):
     name = "Dirichlet kernel"
     stable_id = "je3xr7hh"
     param_names = ("n", "m", "d")
+    param_conditions = (DirichletKernelParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, d: float) -> float:
@@ -111,18 +125,24 @@ class DirichletKernel(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, m: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 3.0 <= n <= _HIGHEST_N and n % 2.0 == 1.0
-        is_m_valid = 0.0 <= m <= _HIGHEST_M and m == math.floor(m)
-        if not (is_n_valid and is_m_valid and 0.0 <= d < 1.0):
-            return False
-        elif n % 4.0 == 1.0:
+    def check_param_tuple_validity(self, n: float, m: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DirichletKernelParamConditions
+        if not (3.0 <= n <= _HIGHEST_N and n % 2.0 == 1.0):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_INTEGER_IN_RANGE)
+        elif not (0.0 <= m <= _HIGHEST_M and m == math.floor(m)):
+            return ParamTupleValidity.new_invalid(conditions.M_IS_INTEGER_IN_RANGE)
+
+        if n % 4.0 == 1.0:
             # D_n is 1/n at the upper bound
-            return d > 1.0 / n
+            is_kernel_below_level_at_upper_bound = d > 1.0 / n
         else:
             # D_n is -1/n at the upper bound, below every level
-            return True
+            is_kernel_below_level_at_upper_bound = True
+        if not (0.0 <= d < 1.0 and is_kernel_below_level_at_upper_bound):
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # D_3(x) = (1 + 2*cos(x))/3, with a peak at 0 and a zero at 2*pi/3
@@ -190,11 +210,5 @@ class DirichletKernelPresentation(FormulaPresentation, formula=DirichletKernel):
         r"The quotient is computed from the offset of $\x - \c$ from the nearest peak, with about 32 digits, and "
         r"$\param{d}$ is subtracted before the result is rounded, so that the formula keeps full precision next to "
         r"every root.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an odd integer from 3 to $2^{24}$",
-        r"$\param{m}$ is an integer from 0 to $2^{24}$",
-        r"$0 \le \param{d} < 1$, and $\param{d} > \frac{1}{\param{n}}$ if $\param{n} - 1$ is a multiple of 4: the "
-        r"kernel is then $\frac{1}{\param{n}}$ at the upper bound, and must lie below the level there",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

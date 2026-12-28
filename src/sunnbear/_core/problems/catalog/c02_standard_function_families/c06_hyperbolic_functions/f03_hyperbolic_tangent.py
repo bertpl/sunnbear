@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
@@ -17,6 +19,14 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 # for ``x < c``, where the root lies in the lower tail of ``tanh``. Above it, ``tanh(x - c) + (1 - d)`` is accurate
 # to a few ulps of ``d`` next to the root, because ``abs(1 - d)`` is then below ``d``.
 MAX_D_FOR_EXP_EVALUATION = 0.5
+
+
+class HyperbolicTangentParamConditions(ParamConditionsEnum):
+    """`HyperbolicTangentParamConditions` holds the conditions on the parameters of `HyperbolicTangent`."""
+
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+    D_IS_BETWEEN_0_AND_2 = r"$0 < \param{d} < 2$"
+    ROOT_IS_INSIDE_INTERVAL = r"$|\param{d} - 1| < \tanh(\param{b})$, so that the root lies inside the interval"
 
 
 class HyperbolicTangent(Formula):
@@ -44,6 +54,7 @@ class HyperbolicTangent(Formula):
     name = "Hyperbolic tangent"
     stable_id = "bvtp6yps"
     param_names = ("b", "d")
+    param_conditions = (HyperbolicTangentParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, b: float, d: float) -> float:
@@ -96,12 +107,17 @@ class HyperbolicTangent(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, b: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if b > 0.0 and 0.0 < d < 2.0:
-            return abs(d - 1.0) < math.tanh(b)
+    def check_param_tuple_validity(self, b: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolicTangentParamConditions
+        if not b > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
+        elif not 0.0 < d < 2.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_2)
+        elif not abs(d - 1.0) < math.tanh(b):
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"b": 1.0, "d": 1.0}, x=0.5, c=0.5, expected=0.0),  # the root, at x = c
@@ -146,10 +162,5 @@ class HyperbolicTangentPresentation(FormulaPresentation, formula=HyperbolicTange
     notes = (
         r"For $\x < \c$ and $\param{d} \le 0.5$, $f$ is computed as $$\frac{2 e^{2 (\x - \c)}}{1 + e^{2 (\x - \c)}} - "
         r"\param{d},$$ which keeps full precision next to a root in the lower tail of $\tanh$.",
-    )
-    param_conditions = (
-        r"$\param{b} > 0$",
-        r"$0 < \param{d} < 2$",
-        r"$|\param{d} - 1| < \tanh(\param{b})$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

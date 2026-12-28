@@ -2,11 +2,21 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import normal_cdf, normal_cdf_difference
 
 from .helpers import EASIER_FURTHER_OUT_REMARK, HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK, activation_recipes
+
+
+class GaussianErrorLinearUnitParamConditions(ParamConditionsEnum):
+    """`GaussianErrorLinearUnitParamConditions` holds the conditions on the parameters of `GaussianErrorLinearUnit`."""
+
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+        r"root that the function has for $\param{x0} > 0$"
+    )
 
 
 class GaussianErrorLinearUnit(Formula):
@@ -37,6 +47,7 @@ class GaussianErrorLinearUnit(Formula):
     name = "Gaussian error linear unit"
     stable_id = "hxoaplx2"
     param_names = ("x0", "a", "b")
+    param_conditions = (GaussianErrorLinearUnitParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -68,12 +79,15 @@ class GaussianErrorLinearUnit(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GaussianErrorLinearUnitParamConditions
         if not a < 0.0 < b:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
+        elif not self._has_opposite_signs_at_bounds(x0, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(x0, a, b)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
@@ -128,10 +142,5 @@ class GaussianErrorLinearUnitPresentation(FormulaPresentation, formula=GaussianE
         r"Elsewhere, it is the difference of 2 tail probabilities, at $y_r$ and at $y_r + u$. The tail probability at "
         r"$\x$ is $\normalcdf{\x}$ for a negative $y_r$, and $1 - \normalcdf{\x}$ for a positive one. Those 2 values "
         r"then differ enough that little precision is lost.",
-    )
-    param_conditions = (
-        r"$\param{a} < 0 < \param{b}$",
-        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
-        r"root that the function has for $\param{x0} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

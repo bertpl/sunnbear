@@ -187,7 +187,7 @@ def test_serpentine_curve_param_conditions_leave_1_root_in_the_interval():
         signs_left = {math.copysign(1.0, f(r - share * d1, 0.0)) for share in shares}
         signs_right = {math.copysign(1.0, f(r + share * d2, 0.0)) for share in shares}
         has_sign_change_only_at_root = len(signs_left) == len(signs_right) == 1 and signs_left != signs_right
-        assert formula.is_param_tuple_valid(r, d1, d2) == has_sign_change_only_at_root, (r, d1, d2)
+        assert bool(formula.check_param_tuple_validity(r, d1, d2)) == has_sign_change_only_at_root, (r, d1, d2)
 
 
 # ==================================================================================================

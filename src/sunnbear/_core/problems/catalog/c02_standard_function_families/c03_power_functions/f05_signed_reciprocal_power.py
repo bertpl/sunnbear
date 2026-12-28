@@ -2,7 +2,14 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
@@ -13,6 +20,12 @@ from .helpers import FINE_LOG10_POWER_STEP, power_axis
 # The value is far below float64's largest value on purpose: a solver multiplies function values and their
 # differences, and a product of 3 differences of values of this size is still finite.
 MAX_ABS_VALUE = 1e100
+
+
+class SignedReciprocalPowerParamConditions(ParamConditionsEnum):
+    """`SignedReciprocalPowerParamConditions` holds the conditions on the parameters of `SignedReciprocalPower`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
 
 
 class SignedReciprocalPower(Formula):
@@ -37,6 +50,7 @@ class SignedReciprocalPower(Formula):
     name = "Signed reciprocal power"
     stable_id = "s2t1pn1w"
     param_names = ("p",)
+    param_conditions = (SignedReciprocalPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
@@ -78,9 +92,13 @@ class SignedReciprocalPower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0
+    def check_param_tuple_validity(self, p: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SignedReciprocalPowerParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 1.0}, x=0.5, c=0.0, expected=2.0),
@@ -111,5 +129,4 @@ class SignedReciprocalPowerPresentation(FormulaPresentation, formula=SignedRecip
     )
     interval = "[-1, 1]"
     summary = "A signed reciprocal power, whose sign change is a pole, not a root."
-    param_conditions = (r"$\param{p} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda p: 1.0 / (1.0 + p))

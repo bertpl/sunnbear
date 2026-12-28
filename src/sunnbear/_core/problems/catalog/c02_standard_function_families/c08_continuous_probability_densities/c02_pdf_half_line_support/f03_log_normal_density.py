@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -11,18 +10,27 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
+    DensityParamConditions,
+    DensitySupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import log_normal_log_density, log_normal_log_density_ratio
 
@@ -31,6 +39,12 @@ from .helpers import (
     HARDER_NEAR_NORMAL_BELL_REMARK,
     half_line_recipes,
 )
+
+
+class LogNormalDensityParamConditions(ParamConditionsEnum):
+    """`LogNormalDensityParamConditions` holds the conditions on the parameters of `LogNormalDensity`."""
+
+    SIGMA_IS_POSITIVE = r"$\param{sigma} > 0$"
 
 
 class LogNormalDensity(Formula):
@@ -44,6 +58,7 @@ class LogNormalDensity(Formula):
     name = "Log-normal density"
     stable_id = "rg4jqwhb"
     param_names = ("sigma", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (LogNormalDensityParamConditions, DensityParamConditions, DensitySupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, sigma: float, r: float, d1: float, d2: float) -> float:
@@ -74,12 +89,13 @@ class LogNormalDensity(Formula):
             remark_inside=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
         )
 
-    def is_param_tuple_valid(self, sigma: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, sigma: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogNormalDensityParamConditions
         if not sigma > 0.0:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.SIGMA_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (sigma, r, d1, d2),
                 interval=self.interval_bounds(sigma, r, d1, d2),
@@ -111,6 +127,9 @@ class LogNormalDensity(Formula):
             params={"sigma": 1.0, "r": 0.2, "d1": 0.5, "d2": 4.0}
         ),  # the 2nd root, near 0.68, inside
         FormulaTestCase.invalid(params={"sigma": 0.1, "r": 100.0, "d1": 0.1, "d2": 0.1}),  # the level, below 2^-1000
+        FormulaTestCase.invalid(params={"sigma": 1.0, "r": 2.0, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound lies outside the support
+        FormulaTestCase.invalid(params={"sigma": 1.0, "r": 2.0, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"sigma": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -154,5 +173,4 @@ class LogNormalDensityPresentation(FormulaPresentation, formula=LogNormalDensity
         r"is written as $v (2 \ln(\param{r}) + v)$, which keeps full precision next to the root, where $v$ is small.",
         r"The support's end is flat to all orders: $\fn{p}$ and each of its derivatives tend to 0 there.",
     )
-    param_conditions = (r"$\param{sigma} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

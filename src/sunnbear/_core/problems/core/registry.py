@@ -190,9 +190,11 @@ class FormulaRegistry:
                 f"Parameter names {list(parsed_problem_id.param_names)} do not match the parameters "
                 f"{list(formula.param_names)} of formula {formula.name} (id: {parsed_problem_id})."
             )
-        if not formula.is_param_tuple_valid(*parsed_problem_id.param_values):
+        validity = formula.check_param_tuple_validity(*parsed_problem_id.param_values)
+        if validity.violated_condition is not None:
             raise InvalidParamsError(
-                f"Parameter values are invalid for formula {formula.name} (id: {parsed_problem_id})."
+                f"Parameter values are invalid for formula {formula.name} (id: {parsed_problem_id}): they violate "
+                f"{validity.violated_condition.name}."
             )
         return formula.build_candidate(parsed_problem_id.param_values)
 

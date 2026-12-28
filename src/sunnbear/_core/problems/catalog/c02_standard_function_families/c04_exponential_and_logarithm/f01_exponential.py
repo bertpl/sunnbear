@@ -6,12 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamCoupledGrid,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class ExponentialParamConditions(ParamConditionsEnum):
+    """`ExponentialParamConditions` holds the conditions on the parameters of `Exponential`."""
+
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class Exponential(Formula):
@@ -34,6 +42,7 @@ class Exponential(Formula):
     name = "Exponential"
     stable_id = "s2g9wsoo"
     param_names = ("a", "b")
+    param_conditions = (ExponentialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, b: float) -> float:
@@ -76,9 +85,13 @@ class Exponential(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return a < 0.0 < b
+    def check_param_tuple_validity(self, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ExponentialParamConditions
+        if not a < 0.0 < b:
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at x = c
@@ -109,5 +122,4 @@ class ExponentialPresentation(FormulaPresentation, formula=Exponential):
         "The exponential function, nearly flat far below its root and steep far above it, on an interval that ranges "
         "from narrow to one that reaches far into either part or both."
     )
-    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

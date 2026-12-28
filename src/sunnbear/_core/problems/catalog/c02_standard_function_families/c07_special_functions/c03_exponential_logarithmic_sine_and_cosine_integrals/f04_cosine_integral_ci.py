@@ -6,13 +6,26 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.math_functions import cosine_integral
+
+
+class CosineIntegralCiParamConditions(ParamConditionsEnum):
+    """`CosineIntegralCiParamConditions` holds the conditions on the parameters of `CosineIntegralCi`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    LOWER_BOUND_LIES_BETWEEN_0_AND_LAST_CREST = r"$0 < \param{a} < \left(2 \param{n} - \frac{3}{2}\right) \pi$"
+    FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND = (
+        r"$\operatorname{Ci}(\param{a}) < 0$, so that $f$ has opposite signs at both bounds; the lower bound then lies "
+        "below the first root or in 1 of the troughs"
+    )
 
 
 class CosineIntegralCi(Formula):
@@ -44,6 +57,7 @@ class CosineIntegralCi(Formula):
     name = "Cosine integral Ci"
     stable_id = "x20efcaa"
     param_names = ("n", "a")
+    param_conditions = (CosineIntegralCiParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, a: float) -> float:
@@ -82,16 +96,19 @@ class CosineIntegralCi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, a: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n):
-            _, x_last_crest = self.interval_bounds(n, a)
-            if 0.0 < a < x_last_crest:
-                return cosine_integral(a) < 0.0
-            else:
-                return False
+    def check_param_tuple_validity(self, n: float, a: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CosineIntegralCiParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+
+        _, x_last_crest = self.interval_bounds(n, a)
+        if not 0.0 < a < x_last_crest:
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_0_AND_LAST_CREST)
+        elif not cosine_integral(a) < 0.0:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_LOWER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Ci(1), Ci(pi/2) at the 1st crest, and Ci(3*pi/2) at the deepest of the troughs
@@ -151,11 +168,5 @@ class CosineIntegralCiPresentation(FormulaPresentation, formula=CosineIntegralCi
         r"root at $\x = x_0$ moves to $\x = x_0 e^{\c / \param{n}}$ and stays at the same point of the curve.",
         r"$\c$ is divided by $\param{n}$, so that it moves the last waves, which lie near $\x = 2 \pi \param{n}$, by "
         r"about the same distance at every $\param{n}$.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$0 < \param{a} < \left(2 \param{n} - \frac{3}{2}\right) \pi$",
-        r"$\operatorname{Ci}(\param{a}) < 0$, so that $f$ has opposite signs at both bounds; the lower bound then lies "
-        "below the first root or in 1 of the troughs",
     )
     effect_of_c = ScalesX()

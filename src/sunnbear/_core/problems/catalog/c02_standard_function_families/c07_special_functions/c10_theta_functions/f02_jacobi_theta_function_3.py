@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -23,6 +25,29 @@ _HIGHEST_N_PERIODS = 2.0**36
 # At its lowest points, the formula lies at least this far below 0. Some solvers square a function value, and the
 # square of a smaller value could underflow.
 _SMALLEST_DEPTH = 1.0 / HIGHEST_ABS_FUNCTION_VALUE
+
+
+class JacobiThetaFunction3ParamConditions(ParamConditionsEnum):
+    """`JacobiThetaFunction3ParamConditions` holds the conditions on the parameters of `JacobiThetaFunction3`."""
+
+    Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$"
+    N_IS_INTEGER_IN_RANGE = (
+        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that $\x$ stays below $10^{12}$, up to which the "
+        r"computation of $\fn{\vartheta_3}$ is verified"
+    )
+    FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT = (
+        r"$0 < |\param{d}| < \frac{\pi}{2}$, so that the first root lies between a crest and the lowest point next to "
+        r"it"
+    )
+    D2_IS_BETWEEN_0_AND_1 = r"$0 < \param{d2} < 1$"
+    FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
+        r"$f$ is negative at the upper bound, for $\c = 0$: that bound lies further from its nearest crest than the "
+        r"first root from the crest at 0"
+    )
+    VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
+        r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
+        r"a smaller value could underflow. So for a tiny $\param{q1}$, the root cannot lie far down the side of a peak"
+    )
 
 
 class JacobiThetaFunction3(Formula):
@@ -59,6 +84,7 @@ class JacobiThetaFunction3(Formula):
     name = "Jacobi theta function 3"
     stable_id = "gzyy7khs"
     param_names = ("q1", "n", "d", "d2")
+    param_conditions = (JacobiThetaFunction3ParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q1: float, n: float, d: float, d2: float) -> float:
@@ -155,18 +181,29 @@ class JacobiThetaFunction3(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q1: float, n: float, d: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)
-        if not (0.0 < q1 < 1.0 and is_n_valid and 0.0 < abs(d) < 0.5 * math.pi and 0.0 < d2 < 1.0):
-            return False
+    def check_param_tuple_validity(self, q1: float, n: float, d: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = JacobiThetaFunction3ParamConditions
+        if not 0.0 < q1 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.Q1_IS_BETWEEN_0_AND_1)
+        elif not (0.0 <= n <= _HIGHEST_N_PERIODS and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not 0.0 < abs(d) < 0.5 * math.pi:
+            return ParamTupleValidity.new_invalid(conditions.FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT)
+        elif not 0.0 < d2 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+
+        params = (q1, n, d, d2)
+        _, upper_bound = self.interval_bounds(*params)
+        if not self.parametrized_fun(upper_bound, 0.0, *params) < 0.0:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
+
+        # checking the first lowest point is enough, because the function has the period pi
+        value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)
+        if not value_at_lowest_point <= -_SMALLEST_DEPTH:
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
         else:
-            params = (q1, n, d, d2)
-            _, upper_bound = self.interval_bounds(*params)
-            # checking the first lowest point is enough, because the function has the period pi
-            value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)
-            value_at_upper_bound = self.parametrized_fun(upper_bound, 0.0, *params)
-            return value_at_upper_bound < 0.0 and value_at_lowest_point <= -_SMALLEST_DEPTH
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d2": 0.5}, x=0.5, c=0.0, expected=0.0),
@@ -279,17 +316,5 @@ class JacobiThetaFunction3Presentation(FormulaPresentation, formula=JacobiThetaF
         r"With $s$ the distance of $\x - \c$ from the nearest crest, the formula writes each term of the difference of "
         r"the 2 values of $\fn{\vartheta_3}$ as a product with a factor that is 0 at $s = \tmp{r}$, so that $f$ keeps "
         r"full precision next to every root.",
-    )
-    param_conditions = (
-        r"$0 < \param{q1} < 1$",
-        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that $\x$ stays below $10^{12}$, up to which the "
-        r"computation of $\fn{\vartheta_3}$ is verified",
-        r"$0 < |\param{d}| < \frac{\pi}{2}$, so that the first root lies between a crest and the lowest point next to "
-        r"it",
-        r"$0 < \param{d2} < 1$",
-        r"$f$ is negative at the upper bound, for $\c = 0$: that bound lies further from its nearest crest than the "
-        r"first root from the crest at 0",
-        r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
-        r"a smaller value could underflow. So for a tiny $\param{q1}$, the root cannot lie far down the side of a peak",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

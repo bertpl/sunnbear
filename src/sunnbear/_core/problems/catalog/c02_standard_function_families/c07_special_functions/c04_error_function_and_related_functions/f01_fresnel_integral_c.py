@@ -7,10 +7,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import fresnel_integral_c, fresnel_integral_c_difference, offset_from_root
@@ -21,6 +23,21 @@ from .helpers import is_fresnel_integral_level_crossed_only_at_r
 _X_OF_FIRST_MAXIMUM = 1.0
 _X_OF_FIRST_MINIMUM = math.sqrt(3.0)
 _X_OF_SECOND_MAXIMUM = math.sqrt(5.0)
+
+
+class FresnelIntegralCParamConditions(ParamConditionsEnum):
+    """`FresnelIntegralCParamConditions` holds the conditions on the parameters of `FresnelIntegralC`."""
+
+    R_AND_DISTANCES_ARE_IN_RANGE = r"$0 \le \param{r} < \sqrt{3}$, $\param{d1} > 0$ and $\param{d2} > 0$"
+    ROOT_UP_TO_FIRST_MAXIMUM_IS_ONLY_ROOT = (
+        r"for $\param{r} \le 1$, either $\fn{C}(\param{r}) < \fn{C}(\sqrt{3})$, or the upper bound is at most "
+        r"$\sqrt{3}$ and $\fn{C}$ is above $\fn{C}(\param{r})$ at the upper bound, so that the interval holds 1 root"
+    )
+    ROOT_BEYOND_FIRST_MAXIMUM_IS_ONLY_ROOT = (
+        r"for $\param{r} > 1$, $\fn{C}$ is above $\fn{C}(\param{r})$ at the lower bound, and either "
+        r"$\fn{C}(\param{r}) > \fn{C}(\sqrt{5})$ or the upper bound is at most $\sqrt{3}$, so that the interval holds "
+        "1 root"
+    )
 
 
 class FresnelIntegralC(Formula):
@@ -53,6 +70,7 @@ class FresnelIntegralC(Formula):
     name = "Fresnel integral C"
     stable_id = "xds71yrd"
     param_names = ("r", "d1", "d2")
+    param_conditions = (FresnelIntegralCParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -114,21 +132,28 @@ class FresnelIntegralC(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (r >= 0.0 and d1 > 0.0 and d2 > 0.0):
-            return False
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = FresnelIntegralCParamConditions
+        if not (0.0 <= r < _X_OF_FIRST_MINIMUM and d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.R_AND_DISTANCES_ARE_IN_RANGE)
+
+        lower, upper = self.interval_bounds(r, d1, d2)
+        is_level_crossed_only_at_r = is_fresnel_integral_level_crossed_only_at_r(
+            fresnel_integral_c,
+            r,
+            lower,
+            upper,
+            x_of_first_maximum=_X_OF_FIRST_MAXIMUM,
+            x_of_first_minimum=_X_OF_FIRST_MINIMUM,
+            x_of_second_maximum=_X_OF_SECOND_MAXIMUM,
+        )
+        if r <= _X_OF_FIRST_MAXIMUM and not is_level_crossed_only_at_r:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_UP_TO_FIRST_MAXIMUM_IS_ONLY_ROOT)
+        elif not is_level_crossed_only_at_r:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_BEYOND_FIRST_MAXIMUM_IS_ONLY_ROOT)
         else:
-            lower, upper = self.interval_bounds(r, d1, d2)
-            return is_fresnel_integral_level_crossed_only_at_r(
-                fresnel_integral_c,
-                r,
-                lower,
-                upper,
-                x_of_first_maximum=_X_OF_FIRST_MAXIMUM,
-                x_of_first_minimum=_X_OF_FIRST_MINIMUM,
-                x_of_second_maximum=_X_OF_SECOND_MAXIMUM,
-            )
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -175,13 +200,5 @@ class FresnelIntegralCPresentation(FormulaPresentation, formula=FresnelIntegralC
         offset_from_root_note(r"\param{r}"),
         r"Next to the root, the formula sums the Taylor series of $\fn{C}$ about $\param{r}$ without its constant term "
         r"$\fn{C}(\param{r})$, so that it keeps full precision there.",
-    )
-    param_conditions = (
-        r"$0 \le \param{r} < \sqrt{3}$, $\param{d1} > 0$ and $\param{d2} > 0$",
-        r"for $\param{r} \le 1$, either $\fn{C}(\param{r}) < \fn{C}(\sqrt{3})$, or the upper bound is at most "
-        r"$\sqrt{3}$ and $\fn{C}$ is above $\fn{C}(\param{r})$ at the upper bound, so that the interval holds 1 root",
-        r"for $\param{r} > 1$, $\fn{C}$ is above $\fn{C}(\param{r})$ at the lower bound, and either "
-        r"$\fn{C}(\param{r}) > \fn{C}(\sqrt{5})$ or the upper bound is at most $\sqrt{3}$, so that the interval holds "
-        "1 root",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

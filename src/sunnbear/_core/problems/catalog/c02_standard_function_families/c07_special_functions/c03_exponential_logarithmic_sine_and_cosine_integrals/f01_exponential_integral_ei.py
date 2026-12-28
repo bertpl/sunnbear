@@ -6,10 +6,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import dd_sub_float, two_product
@@ -17,6 +19,18 @@ from sunnbear._core.utils.math_functions import exponential_integral_ei, exponen
 
 # Below -700, the interval would hold values of Ei close to underflowing float64.
 _LOWEST_LOWER_BOUND = -700.0
+
+
+class ExponentialIntegralEiParamConditions(ParamConditionsEnum):
+    """`ExponentialIntegralEiParamConditions` holds the conditions on the parameters of `ExponentialIntegralEi`."""
+
+    W_IS_0_OR_1 = r"$\param{w}$ is 0 or 1"
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
+    INTERVAL_LIES_ON_1_SIDE_OF_SINGULARITY_AND_NOT_TOO_FAR_LEFT = (
+        r"the interval lies on 1 side of the singularity at 0, and starts at $-700$ or higher, because further left, "
+        r"the values of $\operatorname{Ei}$ come close to underflowing to 0"
+    )
+    AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI = r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval"
 
 
 class ExponentialIntegralEi(Formula):
@@ -59,6 +73,7 @@ class ExponentialIntegralEi(Formula):
     name = "Exponential integral Ei"
     stable_id = "vyq2vot1"
     param_names = ("w", "r", "d1", "d2")
+    param_conditions = (ExponentialIntegralEiParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, r: float, d1: float, d2: float) -> float:
@@ -94,7 +109,7 @@ class ExponentialIntegralEi(Formula):
         - On the tail: ``r`` from -1 to -2^8, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises with
           ``d1``.
 
-        `is_param_tuple_valid` drops the tuples whose interval would reach the singularity.
+        `check_param_tuple_validity` drops the tuples whose interval would reach the singularity.
         """
         return (
             ParamProductGrid(
@@ -162,19 +177,27 @@ class ExponentialIntegralEi(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, w: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ExponentialIntegralEiParamConditions
+        if w not in (0.0, 1.0):
+            return ParamTupleValidity.new_invalid(conditions.W_IS_0_OR_1)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
+
         lower, upper = self.interval_bounds(w, r, d1, d2)
-        if not (w in (0.0, 1.0) and d1 > 0.0 and d2 > 0.0 and lower >= _LOWEST_LOWER_BOUND):
-            return False
-        elif r < 0.0:
-            return w == 1.0 and upper < 0.0
-        elif lower <= 0.0:
-            return False
-        elif w == 1.0:
-            return True
+        if r < 0.0:
+            is_on_1_side_of_singularity = upper < 0.0
         else:
-            return exponential_integral_ei(lower) < 0.0 < exponential_integral_ei(upper)
+            is_on_1_side_of_singularity = lower > 0.0
+        if not (is_on_1_side_of_singularity and lower >= _LOWEST_LOWER_BOUND):
+            return ParamTupleValidity.new_invalid(
+                conditions.INTERVAL_LIES_ON_1_SIDE_OF_SINGULARITY_AND_NOT_TOO_FAR_LEFT
+            )
+        elif w == 0.0 and not (r >= 0.0 and exponential_integral_ei(lower) < 0.0 < exponential_integral_ei(upper)):
+            return ParamTupleValidity.new_invalid(conditions.AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"w": 1.0, "r": 2.0, "d1": 1.0, "d2": 1.0}, x=2.0, c=0.0, expected=0.0),
@@ -263,12 +286,5 @@ class ExponentialIntegralEiPresentation(FormulaPresentation, formula=Exponential
         r"$\c$ scales $\x$ about the singularity at 0, so the singularity stays outside the interval. A shift of $\x$ "
         r"would move it inside: $\operatorname{Ei}$ goes to $-\infty$ on both sides of 0, so the function would keep "
         r"its sign at the bound next to the singularity.",
-    )
-    param_conditions = (
-        r"$\param{w}$ is 0 or 1",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
-        r"the interval lies on 1 side of the singularity at 0, and starts at $-700$ or higher, because further left, "
-        r"the values of $\operatorname{Ei}$ come close to underflowing to 0",
-        r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval",
     )
     effect_of_c = ScalesX()

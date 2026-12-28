@@ -13,9 +13,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
@@ -30,6 +32,14 @@ _HIGHEST_ORDER = 100.0
 # the function's values, and the square of a value below `_LOWEST_LEVEL` could
 # underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class ModifiedBesselFunctionOfTheFirstKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ModifiedBesselFunctionOfTheFirstKind`."""
+
+    NU_IS_IN_RANGE = r"$0 \le \param{nu} \le 100$"
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval"
+    LEVEL_IS_SQUARABLE = r"$I_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values"
 
 
 class ModifiedBesselFunctionOfTheFirstKind(Formula):
@@ -57,6 +67,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
     name = "Modified Bessel function of the 1st kind"
     stable_id = "ex4fo3a0"
     param_names = ("nu", "r", "b")
+    param_conditions = (ModifiedBesselFunctionOfTheFirstKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, b: float) -> float:
@@ -103,12 +114,17 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (0.0 <= nu <= _HIGHEST_ORDER and 0.0 < r < b):
-            return False
+    def check_param_tuple_validity(self, nu: float, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ModifiedBesselFunctionOfTheFirstKindParamConditions
+        if not 0.0 <= nu <= _HIGHEST_ORDER:
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
+        elif not 0.0 < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        elif not bessel_iv(nu, r) >= _LOWEST_LEVEL:
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
         else:
-            return bessel_iv(nu, r) >= _LOWEST_LEVEL
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # I_(1/2)(x) = sqrt(2/(pi*x))*sinh(x)
@@ -181,10 +197,5 @@ class ModifiedBesselFunctionOfTheFirstKindPresentation(
         r"its constant term, so that it keeps full precision there.",
         r"The recipes take no order above 50, because the difficulty of the test problems hardly rises beyond an order "
         r"of about 40.",
-    )
-    param_conditions = (
-        r"$0 \le \param{nu} \le 100$",
-        r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$I_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()

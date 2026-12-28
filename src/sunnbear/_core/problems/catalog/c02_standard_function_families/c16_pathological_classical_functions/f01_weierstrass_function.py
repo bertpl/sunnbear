@@ -6,11 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class WeierstrassFunctionParamConditions(ParamConditionsEnum):
+    """`WeierstrassFunctionParamConditions` holds the conditions on the parameters of `WeierstrassFunction`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    ALPHA_IS_POSITIVE = r"$\param{alpha} > 0$"
 
 
 class WeierstrassFunction(Formula):
@@ -36,6 +45,7 @@ class WeierstrassFunction(Formula):
     name = "Weierstrass function"
     stable_id = "f17lr33z"
     param_names = ("n", "alpha")
+    param_conditions = (WeierstrassFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float) -> float:
@@ -94,9 +104,15 @@ class WeierstrassFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, alpha: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n) and alpha > 0.0
+    def check_param_tuple_validity(self, n: float, alpha: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = WeierstrassFunctionParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not alpha > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # W(0) is the sum of the weights, 3^(-k/2) for k from 0 to 25
@@ -157,5 +173,4 @@ class WeierstrassFunctionPresentation(FormulaPresentation, formula=WeierstrassFu
             r"alternating signs, so for an even $\param{n}$ the slope there is 0 and the root is triple."
         ),
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 1", r"$\param{alpha} > 0$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -118,9 +118,9 @@ class FormulaInspection:
         return self._presentation.used_shared_function_presentations
 
     @property
-    def param_conditions(self) -> tuple[str, ...]:
-        """Return the conditions on the formula's parameters, 1 text per independent condition."""
-        return self._presentation.rendered_param_conditions
+    def param_condition_notes(self) -> tuple[str, ...]:
+        """Return the notes of the formula's parameter conditions, 1 text per condition."""
+        return self._presentation.rendered_param_condition_notes
 
     @property
     def recipe_descriptions(self) -> tuple[RecipeDescription, ...]:

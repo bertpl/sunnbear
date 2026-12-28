@@ -3,24 +3,26 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityParamConditions,
+    check_distribution_param_tuple_validity,
     density_difference,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
 )
 from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -28,6 +30,13 @@ from sunnbear._core.utils.math_functions import (
     generalized_extreme_value_log_density_ratio,
     offset_from_root,
 )
+
+
+class GeneralizedExtremeValueDensityParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `GeneralizedExtremeValueDensity`."""
+
+    XI_IS_ABOVE_MINUS_1 = r"$\param{xi} > -1$, because at $-1$ and below, the density no longer falls to 0 at its end"
+    ROOT_IS_INSIDE_SUPPORT = r"$1 + \param{xi} \param{r} > 0$, so that the root lies inside the support"
 
 
 class GeneralizedExtremeValueDensity(Formula):
@@ -47,6 +56,7 @@ class GeneralizedExtremeValueDensity(Formula):
     name = "Generalized extreme value density"
     stable_id = "d3hdrhec"
     param_names = ("xi", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (GeneralizedExtremeValueDensityParamConditions, DensityParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, xi: float, r: float, d1: float, d2: float) -> float:
@@ -145,16 +155,15 @@ class GeneralizedExtremeValueDensity(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, xi: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`.
-
-        A root outside the support has the log-density minus infinity, so the check that the level ``p(r)`` is at least
-        ``2^-1000`` rejects that root.
-        """
+    def check_param_tuple_validity(self, xi: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GeneralizedExtremeValueDensityParamConditions
         if not xi > -1.0:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.XI_IS_ABOVE_MINUS_1)
+        elif not 1.0 + xi * r > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_SUPPORT)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (xi, r, d1, d2),
                 interval=self.interval_bounds(xi, r, d1, d2),
@@ -256,10 +265,5 @@ class GeneralizedExtremeValueDensityPresentation(FormulaPresentation, formula=Ge
         ),
         r"At $\param{xi} = 0$, $w$ and $v$ take their limits $\param{r}$ and $\Delta$.",
         OFFSET_FROM_ROOT_NOTE,
-    )
-    param_conditions = (
-        r"$\param{xi} > -1$, because at $-1$ and below, the density no longer falls to 0 at its end",
-        r"$1 + \param{xi} \param{r} > 0$, so that the root lies inside the support",
-        *DENSITY_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

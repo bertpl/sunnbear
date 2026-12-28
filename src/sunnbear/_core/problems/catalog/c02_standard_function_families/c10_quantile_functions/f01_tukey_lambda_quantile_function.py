@@ -6,14 +6,31 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
+
+
+class TukeyLambdaQuantileFunctionParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `TukeyLambdaQuantileFunction`."""
+
+    LAMBDA_IS_NOT_0_1_OR_2 = (
+        r"$\param{lambda_}$ is not 0, where $\fn{Q}$ is undefined, and not 1 or 2, where $\fn{Q}$ is a line"
+    )
+    DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_LIES_BELOW_UPPER_BOUND = (
+        r"$\param{d1} \ge 0$, $\param{d2} \ge 0$ and $\param{d1} + \param{d2} < 1$"
+    )
+    AT_NEGATIVE_LAMBDA_NO_BOUND_LIES_ON_POLE = (
+        r"for $\param{lambda_} < 0$, $\param{d1} > 0$ and $\param{d2} \ge 2^{-53}$, so that no bound lies on a "
+        r"pole; $1 - 2^{-53}$ is the last float before 1"
+    )
 
 
 class TukeyLambdaQuantileFunction(Formula):
@@ -49,6 +66,7 @@ class TukeyLambdaQuantileFunction(Formula):
     name = "Tukey lambda quantile function"
     stable_id = "vqp7zabh"
     param_names = ("lambda_", "d1", "d2")
+    param_conditions = (TukeyLambdaQuantileFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, d1: float, d2: float) -> float:
@@ -106,14 +124,19 @@ class TukeyLambdaQuantileFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, lambda_: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, lambda_: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TukeyLambdaQuantileFunctionParamConditions
         if lambda_ in (0.0, 1.0, 2.0):
-            return False
-        elif lambda_ > 0.0:
-            return d1 >= 0.0 and d2 >= 0.0 and d1 < 1.0 - d2
+            return ParamTupleValidity.new_invalid(conditions.LAMBDA_IS_NOT_0_1_OR_2)
+        elif not (d1 >= 0.0 and d2 >= 0.0 and d1 < 1.0 - d2):
+            return ParamTupleValidity.new_invalid(
+                conditions.DISTANCES_ARE_NOT_NEGATIVE_AND_LOWER_BOUND_LIES_BELOW_UPPER_BOUND
+            )
+        elif lambda_ < 0.0 and not (d1 > 0.0 and d2 >= 2.0**-53):
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_LAMBDA_NO_BOUND_LIES_ON_POLE)
         else:
-            return d1 > 0.0 and d2 >= 2.0**-53 and d1 < 1.0 - d2
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at lambda = 1/2, Q(x) = 2*(sqrt(x) - sqrt(1 - x))
@@ -175,14 +198,6 @@ class TukeyLambdaQuantileFunctionPresentation(FormulaPresentation, formula=Tukey
         r"The flattest function has $\param{lambda_} = 2^{10}$, because for a slightly larger $\param{lambda_}$, "
         r"$\left(\frac{1}{2}\right)^{\param{lambda_}}$ underflows, and $\fn{Q}$ is then exactly 0 around "
         r"$\x = \frac{1}{2}$.",
-    )
-    param_conditions = (
-        r"$\param{lambda_}$ is not 0, where $\fn{Q}$ is undefined, and not 1 or 2, where $\fn{Q}$ is a line",
-        r"$\param{d1} \ge 0$, $\param{d2} \ge 0$ and $\param{d1} + \param{d2} < 1$",
-        (
-            r"for $\param{lambda_} < 0$, $\param{d1} > 0$ and $\param{d2} \ge 2^{-53}$, so that no bound lies on a "
-            r"pole; $1 - 2^{-53}$ is the last float before 1"
-        ),
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)
 

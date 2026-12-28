@@ -6,12 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class LineTimesExponentialParamConditions(ParamConditionsEnum):
+    """`LineTimesExponentialParamConditions` holds the conditions on the parameters of `LineTimesExponential`."""
+
+    S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
+        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
 
 
 class LineTimesExponential(Formula):
@@ -32,6 +42,7 @@ class LineTimesExponential(Formula):
     name = "Line times exponential"
     stable_id = "hrke4rba"
     param_names = ("s",)
+    param_conditions = (LineTimesExponentialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float) -> float:
@@ -69,11 +80,15 @@ class LineTimesExponential(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LineTimesExponentialParamConditions
         # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = s*x``, which lies between ``-s`` and ``s`` on the interval.
-        return 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+        if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"s": 2.0}, x=1.0, c=0.0, expected=math.exp(2.0), rtol=1e-14),
@@ -115,8 +130,5 @@ class LineTimesExponentialPresentation(FormulaPresentation, formula=LineTimesExp
         r'The formula is loosely related to the formula "Lambert W equation": with $v = \param{s} (\x - \c)$, $f$ '
         r"equals $\frac{\exp(\param{s} \c)}{\param{s}} \, v \exp(v)$, the left-hand side of the Lambert W equation. At "
         r"$\param{s} = 1$ and $\c = 0$, $f$ equals that formula with its parameters $d = 1$ and $b = 1$.",
-    )
-    param_conditions = (
-        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the exponential in place.")

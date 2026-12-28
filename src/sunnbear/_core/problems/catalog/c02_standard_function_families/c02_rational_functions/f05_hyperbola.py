@@ -4,11 +4,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
+
+
+class HyperbolaParamConditions(ParamConditionsEnum):
+    """`HyperbolaParamConditions` holds the conditions on the parameters of `Hyperbola`."""
+
+    POLE_LIES_LEFT_OF_INTERVAL = r"$\param{d} > 0$, so that the pole lies left of the interval"
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{b} > 0$, so that the root lies inside the interval, for $\c = 0$"
 
 
 class Hyperbola(Formula):
@@ -35,6 +44,7 @@ class Hyperbola(Formula):
     name = "Hyperbola"
     stable_id = "dn9rnjeg"
     param_names = ("d", "b")
+    param_conditions = (HyperbolaParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -106,9 +116,15 @@ class Hyperbola(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d > 0.0 and b > 0.0
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolaParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.POLE_LIES_LEFT_OF_INTERVAL)
+        elif not b > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 1.0, "b": 8.0}, x=2.0, c=0.0, expected=1.0),  # w = 1/2
@@ -161,9 +177,5 @@ class HyperbolaPresentation(FormulaPresentation, formula=Hyperbola):
         r"As $\param{d}$ grows from about $2^{23}$ to $2^{26}$ times the width of the interval, the test problems "
         r"become as easy as those of a straight line, so 1 recipe covers the middle of that narrow range in fine "
         r"steps.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$, so that the pole lies left of the interval",
-        r"$\param{b} > 0$, so that the root lies inside the interval, for $\c = 0$",
     )
     effect_of_c = OtherEffectOfC(sentence="Shifts the root along the x-axis, and leaves the pole in place.")

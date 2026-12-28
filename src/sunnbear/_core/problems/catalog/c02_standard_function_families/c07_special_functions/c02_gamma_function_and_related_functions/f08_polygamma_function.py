@@ -9,10 +9,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_add_float, dd_div, dd_mul, dd_mul_float, dd_sub, two_sum
@@ -24,6 +26,28 @@ from .extremum_locations_and_pole_offset import POLE_OFFSET
 _HIGHEST_M = 64
 # `_ZETA_3` is the value of the Riemann zeta function at 3, which gives psi'' in closed form in the test cases.
 _ZETA_3 = 1.2020569031595942
+
+
+class PolygammaFunctionParamConditions(ParamConditionsEnum):
+    """`PolygammaFunctionParamConditions` holds the conditions on the parameters of `PolygammaFunction`."""
+
+    N_IS_INTEGER_IN_RANGE = (
+        r"$\param{n}$ is an integer from 1 to 7: up to this order, $f$ is finite even at the float closest to a pole"
+    )
+    M_IS_INTEGER_IN_RANGE = (
+        r"$\param{m}$ is an integer from 0 to 64, because each further pole makes $f$ slower to evaluate"
+    )
+    D_IS_IN_RANGE = (
+        r"$\param{d} > 0$, and $\param{d} < 1$ if $\param{m} > 0$, so that no pole lies between $-\param{m}$ and the "
+        r"lower bound"
+    )
+    ROOT_IS_INSIDE_INTERVAL = (
+        r"$-\param{m} + \param{d} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    )
+    ROOT_LIES_RIGHT_OF_0_OR_BETWEEN_MINUS_1_AND_0_IN_INTERVAL_ENDING_LEFT_OF_0 = (
+        r"$\param{r} > 0$, or $-1 < \param{r} < 0$ and $\param{b} < 0$"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
 class PolygammaFunction(Formula):
@@ -70,6 +94,7 @@ class PolygammaFunction(Formula):
     name = "Polygamma function"
     stable_id = "wgh3xna3"
     param_names = ("n", "m", "r", "d", "b")
+    param_conditions = (PolygammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, r: float, d: float, b: float) -> float:
@@ -191,15 +216,25 @@ class PolygammaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, m: float, r: float, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_order_valid = 1.0 <= n <= HIGHEST_POLYGAMMA_ORDER and n == math.floor(n)
-        is_lower_bound_valid = 0.0 <= m <= _HIGHEST_M and m == math.floor(m) and d > 0.0 and (m == 0.0 or d < 1.0)
-        is_root_valid = -m + d < r < b and (r > 0.0 or (r > -1.0 and b < 0.0))
-        if is_order_valid and is_lower_bound_valid and is_root_valid:
-            return self._has_opposite_signs_at_bounds(n, m, r, d, b)
+    def check_param_tuple_validity(self, n: float, m: float, r: float, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = PolygammaFunctionParamConditions
+        if not (1.0 <= n <= HIGHEST_POLYGAMMA_ORDER and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not (0.0 <= m <= _HIGHEST_M and m == math.floor(m)):
+            return ParamTupleValidity.new_invalid(conditions.M_IS_INTEGER_IN_RANGE)
+        elif not (d > 0.0 and (m == 0.0 or d < 1.0)):
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
+        elif not -m + d < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        elif not (r > 0.0 or (-1.0 < r < 0.0 and b < 0.0)):
+            return ParamTupleValidity.new_invalid(
+                conditions.ROOT_LIES_RIGHT_OF_0_OR_BETWEEN_MINUS_1_AND_0_IN_INTERVAL_ENDING_LEFT_OF_0
+            )
+        elif not self._has_opposite_signs_at_bounds(n, m, r, d, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # psi'(1) = pi^2/6 and psi'(1/2) = pi^2/2
@@ -389,14 +424,5 @@ class PolygammaFunctionPresentation(FormulaPresentation, formula=PolygammaFuncti
         r"$\tmp{\delta}$ has 2 terms, because $2^{-60}$ alone would move the pole at 0 to a float.",
         r"The 2 values of $\fn{F}$ nearly cancel next to the root. They are computed and subtracted with about 80 "
         r"correct bits, so that $f$ stays accurate there.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer from 1 to 7: up to this order, $f$ is finite even at the float closest to a pole",
-        r"$\param{m}$ is an integer from 0 to 64, because each further pole makes $f$ slower to evaluate",
-        r"$\param{d} > 0$, and $\param{d} < 1$ if $\param{m} > 0$, so that no pole lies between $-\param{m}$ and the "
-        r"lower bound",
-        r"$-\param{m} + \param{d} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$\param{r} > 0$, or $-1 < \param{r} < 0$ and $\param{b} < 0$",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
     )
     effect_of_c = OtherEffectOfC(sentence="Stretches the function along the x-axis about a pole next to the interval.")

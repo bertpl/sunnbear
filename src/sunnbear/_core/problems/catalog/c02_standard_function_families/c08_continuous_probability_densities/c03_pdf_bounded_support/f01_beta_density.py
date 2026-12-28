@@ -3,19 +3,20 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS_IN_TWO_ENDED_SUPPORT,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
+    DensityParamConditions,
+    DensityPoleParamConditions,
+    DensitySupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_in_two_ended_support,
     interval_in_two_ended_support_latex,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
     power_limit_at_end,
 )
@@ -23,11 +24,25 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     position_in_two_ended_domain_latex,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import beta_log_density, beta_log_density_ratio
 
 from .helpers import two_ended_recipe
+
+
+class BetaDensityParamConditions(ParamConditionsEnum):
+    """`BetaDensityParamConditions` holds the conditions on the parameters of `BetaDensity`."""
+
+    ALPHA_AND_BETA_ARE_POSITIVE = r"$\param{alpha} > 0$ and $\param{beta} > 0$"
 
 
 class BetaDensity(Formula):
@@ -42,6 +57,12 @@ class BetaDensity(Formula):
     name = "Beta density"
     stable_id = "iyu92kl6"
     param_names = ("alpha", "beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (
+        BetaDensityParamConditions,
+        DensityParamConditions,
+        DensitySupportEndParamConditions,
+        DensityPoleParamConditions,
+    )
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -108,12 +129,15 @@ class BetaDensity(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(
+        self, alpha: float, beta: float, r: float, d1: float, d2: float
+    ) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BetaDensityParamConditions
         if not (alpha > 0.0 and beta > 0.0):
-            return False
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_AND_BETA_ARE_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (alpha, beta, r, d1, d2),
                 interval=self.interval_bounds(alpha, beta, r, d1, d2),
@@ -149,6 +173,9 @@ class BetaDensity(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 0.5, "r": 0.9, "d1": 0.1, "d2": 1.0}),  # pole on b
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.1, "d1": 0.5, "d2": 0.9}),  # 2nd root inside
         FormulaTestCase.invalid(params={"alpha": 30.0, "beta": 30.0, "r": 1e-12, "d1": 0.5, "d2": 0.01}),  # the level
+        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
+        # the lower bound lies outside the support
+        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 2.0, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 2.0, "beta": 4.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),
@@ -205,10 +232,5 @@ class BetaDensityPresentation(FormulaPresentation, formula=BetaDensity):
         r"The Wigner semicircle, at $\param{alpha} = \param{beta} = 3/2$, has an infinite slope at each end.",
         r"The PERT density with its mode at 1/4 lies at $\param{alpha} = 2$ and $\param{beta} = 4$; the symmetric PERT "
         r"density, at $\param{alpha} = \param{beta} = 3$, is not a named case.",
-    )
-    param_conditions = (
-        r"$\param{alpha} > 0$ and $\param{beta} > 0$",
-        *DENSITY_PARAM_CONDITIONS,
-        *SUPPORT_END_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsOrStretchesX()

@@ -5,15 +5,28 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
 
 from .helpers import is_valid_degree
+
+
+class GeneralizedLaguerrePolynomialParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `GeneralizedLaguerrePolynomial`."""
+
+    N_IS_ODD_AND_AT_LEAST_3 = (
+        r"$\param{n}$ is an odd integer of at least 3: for an even $\param{n}$, $f$ has the same sign at both bounds, "
+        r"and for $\param{n} = 1$ it is a straight line"
+    )
+    ALPHA_IS_ABOVE_MINUS_1 = r"$\param{alpha} > -1$, so that every root lies above 0"
+    INTERVAL_HOLDS_ALL_ROOTS = r"$\param{reach} \ge 1$, so that the interval holds every root"
 
 
 class GeneralizedLaguerrePolynomial(Formula):
@@ -48,6 +61,7 @@ class GeneralizedLaguerrePolynomial(Formula):
     name = "Generalized Laguerre polynomial"
     stable_id = "r5dweoce"
     param_names = ("n", "alpha", "reach")
+    param_conditions = (GeneralizedLaguerrePolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, alpha: float, reach: float) -> float:
@@ -109,9 +123,17 @@ class GeneralizedLaguerrePolynomial(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, alpha: float, reach: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_degree(n) and n % 2.0 == 1.0 and alpha > -1.0 and reach >= 1.0
+    def check_param_tuple_validity(self, n: float, alpha: float, reach: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GeneralizedLaguerrePolynomialParamConditions
+        if not (is_valid_degree(n) and n % 2.0 == 1.0):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+        elif not alpha > -1.0:
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_ABOVE_MINUS_1)
+        elif not reach >= 1.0:
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ALL_ROOTS)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # L_3^(1)(u) = 4 - 6*u + 2*u^2 - u^3/6, and its value at 0 is 4
@@ -171,11 +193,5 @@ class GeneralizedLaguerrePolynomialPresentation(FormulaPresentation, formula=Gen
         r"$f$ is computed from $\x - \c - \param{alpha}$, the offset of $\x$ from $\param{alpha} + \c$. That offset is "
         r"computed from the exact sum of $\param{alpha}$ and $\c$. For a large $\param{alpha}$, the offset is much "
         r"smaller than $\x$ next to the roots, so $f$ keeps its precision there.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an odd integer of at least 3: for an even $\param{n}$, $f$ has the same sign at both bounds, "
-        r"and for $\param{n} = 1$ it is a straight line",
-        r"$\param{alpha} > -1$, so that every root lies above 0",
-        r"$\param{reach} \ge 1$, so that the interval holds every root",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

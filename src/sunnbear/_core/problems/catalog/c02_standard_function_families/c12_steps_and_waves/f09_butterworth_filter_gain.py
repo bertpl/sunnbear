@@ -6,15 +6,28 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY, ROOT_IN_GAIN_STEP_OR_TAIL_SUMMARY
+
+
+class ButterworthFilterGainParamConditions(ParamConditionsEnum):
+    """`ButterworthFilterGainParamConditions` holds the conditions on the parameters of `ButterworthFilterGain`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    D_IS_IN_RANGE = r"$0 < \param{d} \le \frac{1}{2}$"
+    ROOT_IS_INSIDE_INTERVAL = (
+        r"$\left(\frac{1}{\param{d}^2} - 1\right)^{1 / (2 \param{n})} < 2$, so that the root lies inside the "
+        r"interval"
+    )
 
 
 class ButterworthFilterGain(Formula):
@@ -46,6 +59,7 @@ class ButterworthFilterGain(Formula):
     name = "Butterworth filter gain"
     stable_id = "vcfppi53"
     param_names = ("n", "d")
+    param_conditions = (ButterworthFilterGainParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float) -> float:
@@ -98,12 +112,17 @@ class ButterworthFilterGain(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 1.0 and n == math.floor(n) and 0.0 < d <= 0.5:
-            return (1.0 / d**2 - 1.0) ** (1.0 / (2.0 * n)) < 2.0
+    def check_param_tuple_validity(self, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ButterworthFilterGainParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not 0.0 < d <= 0.5:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
+        elif not (1.0 / d**2 - 1.0) ** (1.0 / (2.0 * n)) < 2.0:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 1.0, "d": 0.5}, x=math.sqrt(3.0), c=0.0, expected=0.0),  # the root
@@ -142,13 +161,5 @@ class ButterworthFilterGainPresentation(FormulaPresentation, formula=Butterworth
     notes = (
         r"For $|\x - \c| > 1$, $f$ is computed as $$\frac{|\x - \c|^{-\param{n}}}{\sqrt{1 + |\x - \c|^{-2 \param{n}}}} "
         r"- \param{d},$$ which keeps every power at or below 1, so that no value overflows at a high order.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$0 < \param{d} \le \frac{1}{2}$",
-        (
-            r"$\left(\frac{1}{\param{d}^2} - 1\right)^{1 / (2 \param{n})} < 2$, so that the root lies inside the "
-            r"interval"
-        ),
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

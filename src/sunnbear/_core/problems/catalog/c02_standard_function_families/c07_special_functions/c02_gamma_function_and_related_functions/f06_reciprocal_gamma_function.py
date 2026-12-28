@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
@@ -24,6 +26,17 @@ from sunnbear._core.utils.math_functions import (
 # without being close to a root. Some solvers square the function's values, and the square of a value below
 # `_LOWEST_ABS_VALUE_ON_TAIL` could underflow.
 _LOWEST_ABS_VALUE_ON_TAIL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class ReciprocalGammaFunctionParamConditions(ParamConditionsEnum):
+    """`ReciprocalGammaFunctionParamConditions` holds the conditions on the parameters of `ReciprocalGammaFunction`."""
+
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$|f| \le 10^{150}$, and $|f| \ge 10^{-150}$ at the upper bound, for every $\c$ of the benchmark, because "
+        "some solvers square the function's values"
+    )
 
 
 class ReciprocalGammaFunction(Formula):
@@ -51,6 +64,7 @@ class ReciprocalGammaFunction(Formula):
     name = "Reciprocal gamma function"
     stable_id = "t0xin9wp"
     param_names = ("d", "a", "b")
+    param_conditions = (ReciprocalGammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -118,28 +132,31 @@ class ReciprocalGammaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ReciprocalGammaFunctionParamConditions
         if not a < b:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
+
+        # ``|f|`` can be largest on a wave inside the interval, where the search for the c-range does not check it.
+        #
+        # The c-range ends where f no longer has opposite signs at the bounds, and f changes its sign at a bound once a
+        # root reaches it. ``c`` therefore moves ``x - c`` at most 1 further left among the waves left of 0 that are
+        # higher than the hump of 1.13, and at most 1 further right for ``d = 0``.
+        #
+        # So 2 values show whether f stays within the limits for every ``c``:
+        #
+        # - on the left, ``Gamma(2 - a)/pi + |d|``: ``|1/Gamma(y)|`` is ``|sin(pi*y)|*Gamma(1 - y)/pi``, so from
+        #   ``y = a - 1`` to 0 it is at most ``Gamma(2 - a)/pi``. Right of 0, it is at most 1.13;
+        # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
+        abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
+        abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
+        if not (abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            # ``|f|`` can be largest on a wave inside the interval, where the search for the c-range does not check it.
-            #
-            # The c-range ends where f no longer has opposite signs at the bounds, and f changes its sign at a bound
-            # once a root reaches it. ``c`` therefore moves ``x - c`` at most 1 further left among the waves left of 0
-            # that are higher than the hump of 1.13, and at most 1 further right for ``d = 0``.
-            #
-            # So 2 values show whether f stays within the limits for every ``c``:
-            #
-            # - on the left, ``Gamma(2 - a)/pi + |d|``: ``|1/Gamma(y)|`` is ``|sin(pi*y)|*Gamma(1 - y)/pi``, so from
-            #   ``y = a - 1`` to 0 it is at most ``Gamma(2 - a)/pi``. Right of 0, it is at most 1.13;
-            # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
-            abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
-            abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
-            if abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= _LOWEST_ABS_VALUE_ON_TAIL:
-                return self._has_opposite_signs_at_bounds(d, a, b)
-            else:
-                return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.0, "a": -0.5, "b": 4.0}, x=0.0, c=0.0, expected=0.0),
@@ -191,11 +208,5 @@ class ReciprocalGammaFunctionPresentation(FormulaPresentation, formula=Reciproca
         every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and the level is subtracted from a value of "
         r"$\frac{1}{\Gamma}$ with about 75 correct bits, so that $f$ keeps full precision next to every root.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{b}$",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
-        r"$|f| \le 10^{150}$, and $|f| \ge 10^{-150}$ at the upper bound, for every $\c$ of the benchmark, because "
-        "some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

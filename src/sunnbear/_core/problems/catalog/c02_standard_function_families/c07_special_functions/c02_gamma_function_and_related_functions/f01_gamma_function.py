@@ -7,14 +7,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import gamma_function_difference, offset_from_root
 
 from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS
+
+
+class GammaFunctionParamConditions(ParamConditionsEnum):
+    """`GammaFunctionParamConditions` holds the conditions on the parameters of `GammaFunction`."""
+
+    N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 0 to 16"
+    D_IS_NOT_0_AND_WITHIN_WIDTH = r"$0 < |\param{d}| < \param{width}$"
+    INTERVAL_HOLDS_NO_POLE = r"the interval holds no pole of $\Gamma$"
 
 
 class GammaFunction(Formula):
@@ -48,6 +58,7 @@ class GammaFunction(Formula):
     name = "Gamma function"
     stable_id = "wg356uwe"
     param_names = ("n", "d", "width")
+    param_conditions = (GammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, width: float) -> float:
@@ -124,16 +135,23 @@ class GammaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float, width: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (n == round(n) and 0 <= n < len(EXTREMUM_LOCATIONS) and 0.0 < abs(d) < width):
-            return False
+    def check_param_tuple_validity(self, n: float, d: float, width: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GammaFunctionParamConditions
+        if not (n == round(n) and 0 <= n < len(EXTREMUM_LOCATIONS)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not 0.0 < abs(d) < width:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_0_AND_WITHIN_WIDTH)
+
+        lower, upper = self.interval_bounds(n, d, width)
+        if n == 0.0:
+            has_pole_in_interval = lower <= 0.0
         else:
-            lower, upper = self.interval_bounds(n, d, width)
-            if n == 0.0:
-                return lower > 0.0
-            else:
-                return -n < lower and upper < 1.0 - n
+            has_pole_in_interval = lower <= -n or upper >= 1.0 - n
+        if has_pole_in_interval:
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_NO_POLE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(
@@ -200,10 +218,5 @@ class GammaFunctionPresentation(FormulaPresentation, formula=GammaFunction):
         offset_from_root_note(r"\tmp{r}"),
         r"The formula adds $\tmp{r}$ and $\Delta$ with about 106 bits, and subtracts the 2 values of $\Gamma$ with "
         r"about 75, so that it keeps full precision next to a root close to an extremum.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer from 0 to 16",
-        r"$0 < |\param{d}| < \param{width}$",
-        r"the interval holds no pole of $\Gamma$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

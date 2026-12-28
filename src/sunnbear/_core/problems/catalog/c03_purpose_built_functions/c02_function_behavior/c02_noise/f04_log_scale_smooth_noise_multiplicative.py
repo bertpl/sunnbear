@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -17,6 +19,15 @@ from sunnbear._core.utils.math_functions import (
     centered_uniform_noise,
     log_scale_smooth_noise,
 )
+
+
+class LogScaleSmoothNoiseMultiplicativeParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LogScaleSmoothNoiseMultiplicative`."""
+
+    W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
+        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    )
+    S_IS_IN_RANGE = r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise"
 
 
 class LogScaleSmoothNoiseMultiplicative(Formula):
@@ -49,6 +60,7 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
     name = "Log-scale smooth noise - multiplicative"
     stable_id = "j66ctlpm"
     param_names = ("w", "s")
+    param_conditions = (LogScaleSmoothNoiseMultiplicativeParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
@@ -90,11 +102,17 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, w: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogScaleSmoothNoiseMultiplicativeParamConditions
         # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
         # ``g = w*L(u, s)``, which lies between ``-w`` and ``w``.
-        return 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
+        if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # At abs(u) = 1, the noise is the noise value of the integer 0, at every s.
@@ -150,9 +168,5 @@ class LogScaleSmoothNoiseMultiplicativePresentation(FormulaPresentation, formula
         r"As $\x$ approaches the root, $|f|$ falls faster than $|\tmp{u}|$ where the noise falls, and more slowly "
         r"where the noise rises. From about $\param{w} \param{s} = 0.23$ on, $|f|$ can even rise where the noise "
         "rises.",
-    )
-    param_conditions = (
-        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows",
-        r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

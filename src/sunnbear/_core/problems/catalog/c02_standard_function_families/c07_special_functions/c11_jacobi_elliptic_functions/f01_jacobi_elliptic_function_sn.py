@@ -7,14 +7,29 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_quarter_period, jacobi_sn
 
 from .helpers import INCOMPLETE_INTEGRAL_DEFINITION, INCOMPLETE_INTEGRAL_NOTE, QUARTER_PERIOD_AT_ONE_HALF
+
+
+class JacobiEllipticFunctionSnParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `JacobiEllipticFunctionSn`."""
+
+    M1_IS_IN_RANGE = (
+        r"$0 < \param{m1} \le \frac{1}{2}$, because at $\frac{1}{2}$ the function is already close to "
+        r"a sine, so that a larger $\param{m1}$ would hardly change its form"
+    )
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
+        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
+    )
 
 
 class JacobiEllipticFunctionSn(Formula):
@@ -45,6 +60,7 @@ class JacobiEllipticFunctionSn(Formula):
     name = "Jacobi elliptic function sn"
     stable_id = "u6ztjppw"
     param_names = ("m1", "n", "d1", "d2")
+    param_conditions = (JacobiEllipticFunctionSnParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d1: float, d2: float) -> float:
@@ -113,10 +129,17 @@ class JacobiEllipticFunctionSn(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, m1: float, n: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = n >= 0.0 and n == math.floor(n)
-        return 0.0 < m1 <= 0.5 and is_n_valid and 0.0 < d1 < 2.0 and 0.0 < d2 < 2.0
+    def check_param_tuple_validity(self, m1: float, n: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = JacobiEllipticFunctionSnParamConditions
+        if not 0.0 < m1 <= 0.5:
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
+        elif not (n >= 0.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+        elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"m1": 0.5, "n": 0.0, "d1": 1.0, "d2": 1.0}, x=0.0, c=0.0, expected=0.0),
@@ -198,11 +221,5 @@ class JacobiEllipticFunctionSnPresentation(FormulaPresentation, formula=JacobiEl
         r"it has the same form, up to its sign, next to each of its other roots, however long the crests are.",
         r"The formula reduces $\x - \c$ to its offset from the nearest multiple of $K$, with $K$ held to about 32 "
         r"digits, so that it keeps full precision next to a root many periods away from 0.",
-    )
-    param_conditions = (
-        r"$0 < \param{m1} \le \frac{1}{2}$, because at $\frac{1}{2}$ the function is already close to "
-        r"a sine, so that a larger $\param{m1}$ would hardly change its form",
-        r"$\param{n}$ is an integer of at least 0",
-        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

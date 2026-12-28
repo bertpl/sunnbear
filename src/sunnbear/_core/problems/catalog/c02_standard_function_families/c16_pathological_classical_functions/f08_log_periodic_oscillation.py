@@ -6,12 +6,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import signed_power
+
+
+class LogPeriodicOscillationParamConditions(ParamConditionsEnum):
+    """`LogPeriodicOscillationParamConditions` holds the conditions on the parameters of `LogPeriodicOscillation`."""
+
+    ALPHA_IS_NOT_NEGATIVE = r"$\param{alpha} \ge 0$"
+    BETA_IS_POSITIVE = r"$\param{beta} > 0$"
 
 
 class LogPeriodicOscillation(Formula):
@@ -42,6 +51,7 @@ class LogPeriodicOscillation(Formula):
     name = "Log-periodic oscillation"
     stable_id = "d4bhc604"
     param_names = ("alpha", "beta")
+    param_conditions = (LogPeriodicOscillationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, beta: float) -> float:
@@ -83,9 +93,15 @@ class LogPeriodicOscillation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, beta: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return alpha >= 0.0 and beta > 0.0
+    def check_param_tuple_validity(self, alpha: float, beta: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogPeriodicOscillationParamConditions
+        if not alpha >= 0.0:
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_NOT_NEGATIVE)
+        elif not beta > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"alpha": 1.0, "beta": 4.0}, x=1.0, c=0.0, expected=1.0),  # the upper bound
@@ -158,5 +174,4 @@ class LogPeriodicOscillationPresentation(FormulaPresentation, formula=LogPeriodi
             r"of $\tmp{u} = 0$ lie farther from it than bisection resolves."
         ),
     )
-    param_conditions = (r"$\param{alpha} \ge 0$", r"$\param{beta} > 0$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

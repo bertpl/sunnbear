@@ -4,16 +4,24 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     generalized_normal_cdf_difference,
@@ -29,6 +37,12 @@ from .helpers import (
     WholeLineSideSpec,
     whole_line_recipes,
 )
+
+
+class GeneralizedNormalCDFParamConditions(ParamConditionsEnum):
+    """`GeneralizedNormalCDFParamConditions` holds the conditions on the parameters of `GeneralizedNormalCDF`."""
+
+    BETA_IS_POSITIVE = r"$\param{beta} > 0$"
 
 
 class GeneralizedNormalCDF(Formula):
@@ -48,6 +62,7 @@ class GeneralizedNormalCDF(Formula):
     name = "Generalized normal CDF"
     stable_id = "wo4aaczt"
     param_names = ("beta", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (GeneralizedNormalCDFParamConditions, CDFParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, r: float, d1: float, d2: float) -> float:
@@ -81,15 +96,17 @@ class GeneralizedNormalCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, beta: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, beta: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GeneralizedNormalCDFParamConditions
         if not beta > 0.0:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, r, d1, d2),
                 interval=self.interval_bounds(beta, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=generalized_normal_log_normalized_density(r, beta),
             )
 
@@ -115,6 +132,8 @@ class GeneralizedNormalCDF(Formula):
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, about e^-900, below 2^-1000
         FormulaTestCase.invalid(params={"beta": 2.0, "r": -30.0, "d1": 0.5, "d2": 0.5}),
+        # the lower bound rounds to the root
+        FormulaTestCase.invalid(params={"beta": 3.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -164,5 +183,4 @@ class GeneralizedNormalCDFPresentation(FormulaPresentation, formula=GeneralizedN
         r"density makes the CDF exactly straight in float64 next to the median; validation then rejects as straight "
         r"every near-linear test problem and most test problems of the body recipe.",
     )
-    param_conditions = (r"$\param{beta} > 0$", *CDF_PARAM_CONDITIONS)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,12 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import signed_power
+
+
+class SignedPowerExponentialParamConditions(ParamConditionsEnum):
+    """`SignedPowerExponentialParamConditions` holds the conditions on the parameters of `SignedPowerExponential`."""
+
+    P_IS_ABOVE_1 = r"$\param{p} > 1$, because $\param{p} = 1$ would give a plain exponential"
+    Z0_IS_NOT_NEGATIVE = r"$\param{z0} \ge 0$"
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
 
 class SignedPowerExponential(Formula):
@@ -36,6 +46,7 @@ class SignedPowerExponential(Formula):
     name = "Signed power exponential"
     stable_id = "g2ofu0la"
     param_names = ("p", "z0", "d1", "d2")
+    param_conditions = (SignedPowerExponentialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, z0: float, d1: float, d2: float) -> float:
@@ -67,8 +78,8 @@ class SignedPowerExponential(Formula):
           most, and more coarsely from 2 to 2^4.
         - The sweeps of ``d1`` in the recipes of a flat root and of a flat left tail stop at 10^6, because validation
           rejects the c-range as too narrow for a much longer tail.
-        - Of the sweeps of ``p``, 2 start at 1, because a sweep starts at a round value, and `is_param_tuple_valid`
-          drops the tuples with ``p = 1``.
+        - Of the sweeps of ``p``, 2 start at 1, because a sweep starts at a round value, and
+          `check_param_tuple_validity` drops the tuples with ``p = 1``.
         """
         tail_length_axis = ParamAxis("d1", -1.0, 6.0, 0.25, ParamNotation.POW10)
         return (
@@ -133,9 +144,17 @@ class SignedPowerExponential(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, z0: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 1.0 and z0 >= 0.0 and d1 > 0.0 and d2 > 0.0
+    def check_param_tuple_validity(self, p: float, z0: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SignedPowerExponentialParamConditions
+        if not p > 1.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
+        elif not z0 >= 0.0:
+            return ParamTupleValidity.new_invalid(conditions.Z0_IS_NOT_NEGATIVE)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # f is 0 at the root, at z0 = 0 and at z0 = 1
@@ -209,10 +228,5 @@ class SignedPowerExponentialPresentation(FormulaPresentation, formula=SignedPowe
         r"Up to $\param{p} = 2^4$, the largest power in the recipes, $f$ underflows to 0 only on a band of about "
         r"$10^{-20}$ on each side of a flat root. That band is far narrower than the solvers' tolerance, so $f$ needs "
         r"no tiny linear term there.",
-    )
-    param_conditions = (
-        r"$\param{p} > 1$, because $\param{p} = 1$ would give a plain exponential",
-        r"$\param{z0} \ge 0$",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda d1, d2: d1 + d2)

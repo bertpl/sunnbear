@@ -6,12 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class TangentAcrossPolesParamConditions(ParamConditionsEnum):
+    """`TangentAcrossPolesParamConditions` holds the conditions on the parameters of `TangentAcrossPoles`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
 
 
 class TangentAcrossPoles(Formula):
@@ -41,6 +49,7 @@ class TangentAcrossPoles(Formula):
     name = "Tangent across its poles"
     stable_id = "l1zqe55i"
     param_names = ("n",)
+    param_conditions = (TangentAcrossPolesParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -66,9 +75,13 @@ class TangentAcrossPoles(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TangentAcrossPolesParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0}, x=0.0, c=0.0, expected=0.0),  # the root at 0
@@ -101,5 +114,4 @@ class TangentAcrossPolesPresentation(FormulaPresentation, formula=TangentAcrossP
         "The tangent across its poles, whose sign changes alternate between roots and poles; a sign change at a "
         "pole holds no root."
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 1",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=2.0 / math.pi)

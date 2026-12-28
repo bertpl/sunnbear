@@ -7,15 +7,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     incomplete_elliptic_integral_first_kind_difference,
     offset_from_root,
 )
+
+
+class IncompleteEllipticIntegralOfTheFirstKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `IncompleteEllipticIntegralOfTheFirstKind`."""
+
+    M1_IS_BETWEEN_0_AND_1 = r"$0 < \param{m1} < 1$"
+    N_IS_0_OR_1 = r"$\param{n}$ is 0 or 1"
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
 
 class IncompleteEllipticIntegralOfTheFirstKind(Formula):
@@ -53,6 +63,7 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
     name = "Incomplete elliptic integral of the 1st kind"
     stable_id = "mpotkq7h"
     param_names = ("m1", "n", "d", "d1", "d2")
+    param_conditions = (IncompleteEllipticIntegralOfTheFirstKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d: float, d1: float, d2: float) -> float:
@@ -137,9 +148,17 @@ class IncompleteEllipticIntegralOfTheFirstKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, m1: float, n: float, d: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < m1 < 1.0 and n in (0.0, 1.0) and d1 > 0.0 and d2 > 0.0
+    def check_param_tuple_validity(self, m1: float, n: float, d: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = IncompleteEllipticIntegralOfTheFirstKindParamConditions
+        if not 0.0 < m1 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_BETWEEN_0_AND_1)
+        elif n not in (0.0, 1.0):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_0_OR_1)
+        elif not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -227,10 +246,5 @@ class IncompleteEllipticIntegralOfTheFirstKindPresentation(
         offset_from_root_note(r"\tmp{r}"),
         r"The addition theorem of $\fn{F}$ gives the difference of the 2 values of $\fn{F}$ as 1 value of $\fn{F}$. "
         r"The formula computes that value, so that $f$ keeps full precision next to the root.",
-    )
-    param_conditions = (
-        r"$0 < \param{m1} < 1$",
-        r"$\param{n}$ is 0 or 1",
-        r"$\param{d1} > 0$ and $\param{d2} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

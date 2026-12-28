@@ -5,12 +5,26 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import cauchy_density_difference, offset_from_root
+
+
+class RungesFunctionParamConditions(ParamConditionsEnum):
+    """`RungesFunctionParamConditions` holds the conditions on the parameters of `RungesFunction`."""
+
+    ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND = (
+        r"$0 < \param{r} < \param{b}$, so that the root lies right of the crest and inside the interval"
+    )
+    LOWER_BOUND_LIES_BETWEEN_BOTH_ROOTS = (
+        r"$-1 < \param{d1} < 1$, so that the lower bound lies left of the root and right of the function's 2nd root, "
+        r"which lies at $-\param{r}$ for $\c = 0$"
+    )
 
 
 class RungesFunction(Formula):
@@ -37,6 +51,7 @@ class RungesFunction(Formula):
     name = "Runge's function"
     stable_id = "as6jrx4s"
     param_names = ("r", "d1", "b")
+    param_conditions = (RungesFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, b: float) -> float:
@@ -102,9 +117,15 @@ class RungesFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < r < b and -1.0 < d1 < 1.0
+    def check_param_tuple_validity(self, r: float, d1: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RungesFunctionParamConditions
+        if not 0.0 < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_BETWEEN_CREST_AND_UPPER_BOUND)
+        elif not -1.0 < d1 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_BOTH_ROOTS)
+        else:
+            return ParamTupleValidity.new_valid()
 
     # F is 1 at 0, 1/2 at 1/5 and -1/5, 1/5 at 2/5, and 1/26 at 1
     test_cases = (
@@ -158,10 +179,5 @@ class RungesFunctionPresentation(FormulaPresentation, formula=RungesFunction):
         offset_from_root_note(r"\param{r}"),
         r"With $u = \param{r} + \Delta$, $f$ is computed as $$-\frac{25 \Delta (u + \param{r})}{(1 + 25 \param{r}^2) "
         r"(1 + 25 u^2)},$$ which loses no precision to cancellation next to the root.",
-    )
-    param_conditions = (
-        r"$0 < \param{r} < \param{b}$, so that the root lies right of the crest and inside the interval",
-        r"$-1 < \param{d1} < 1$, so that the lower bound lies left of the root and right of the function's 2nd root, "
-        r"which lies at $-\param{r}$ for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

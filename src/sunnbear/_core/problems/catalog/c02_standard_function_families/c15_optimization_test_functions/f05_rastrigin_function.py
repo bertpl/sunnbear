@@ -6,12 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class RastriginFunctionParamConditions(ParamConditionsEnum):
+    """`RastriginFunctionParamConditions` holds the conditions on the parameters of `RastriginFunction`."""
+
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+    FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval"
 
 
 class RastriginFunction(Formula):
@@ -36,6 +46,7 @@ class RastriginFunction(Formula):
     name = "Rastrigin function"
     stable_id = "oxcceini"
     param_names = ("d", "b")
+    param_conditions = (RastriginFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, b: float) -> float:
@@ -88,12 +99,17 @@ class RastriginFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if d > 0.0 and b > 0.0:
-            return self._has_opposite_signs_at_bounds(d, b)
+    def check_param_tuple_validity(self, d: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = RastriginFunctionParamConditions
+        if not d > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
+        elif not b > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
+        elif not self._has_opposite_signs_at_bounds(d, b):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "b": 4.0}, x=0.0, c=0.0, expected=-0.5),  # the minimum
@@ -134,10 +150,5 @@ class RastriginFunctionPresentation(FormulaPresentation, formula=RastriginFuncti
         r"The function was published to test minimizers. Its lowest value is 0, so without a level it would have no "
         r"sign change.",
         r"The function is the same on both sides of its minimum, so the interval covers only 1 side.",
-    )
-    param_conditions = (
-        r"$\param{d} > 0$",
-        r"$\param{b} > 0$",
-        r"$f(\param{b}, 0) > 0$, so that $f$ changes sign on the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -6,15 +6,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
 
 from .helpers import is_valid_root_count
+
+
+class SplitPowerSineParamConditions(ParamConditionsEnum):
+    """`SplitPowerSineParamConditions` holds the conditions on the parameters of `SplitPowerSine`."""
+
+    N_IS_ODD_AND_AT_LEAST_3 = r"$\param{n}$ is an odd integer of at least 3"
+    Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS = r"$-1 < \param{q_neg} < \param{q_pos}$"
 
 
 class SplitPowerSine(Formula):
@@ -39,6 +48,7 @@ class SplitPowerSine(Formula):
     name = "Split power - sine"
     stable_id = "uozd8x6l"
     param_names = ("n", "q_pos", "q_neg")
+    param_conditions = (SplitPowerSineParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, q_pos: float, q_neg: float) -> float:
@@ -83,9 +93,15 @@ class SplitPowerSine(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, q_pos: float, q_neg: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_root_count(n) and -1.0 < q_neg < q_pos
+    def check_param_tuple_validity(self, n: float, q_pos: float, q_neg: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SplitPowerSineParamConditions
+        if not is_valid_root_count(n):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_AT_LEAST_3)
+        elif not -1.0 < q_neg < q_pos:
+            return ParamTupleValidity.new_invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # a positive maximum, where g = 1
@@ -137,5 +153,4 @@ class SplitPowerSinePresentation(FormulaPresentation, formula=SplitPowerSine):
         r"A larger power on the negative half-waves gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
     )
-    param_conditions = (r"$\param{n}$ is an odd integer of at least 3", r"$-1 < \param{q_neg} < \param{q_pos}$")
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda n: 2.0 / (math.pi * n))

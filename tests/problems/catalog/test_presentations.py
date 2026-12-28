@@ -143,23 +143,6 @@ def test_formulas_declare_what_a_reader_sees():
     assert failing == []
 
 
-def test_formulas_declare_parameter_conditions_exactly_where_they_check_parameters():
-    """A shipped formula's presentation declares parameter conditions exactly when it overrides `is_param_tuple_valid`.
-
-    The test does not compare a condition's text with the code that checks it, because the text is prose for a reader.
-    """
-    # --- act --------------------------
-    failing = []
-    for formula in _SHIPPED_FORMULAS:
-        has_param_check = type(formula).is_param_tuple_valid is not Formula.is_param_tuple_valid
-        has_param_conditions = len(presentation_of_shipped_formula(formula).param_conditions) > 0
-        if has_param_check != has_param_conditions:
-            failing.append(formula.label)
-
-    # --- assert -----------------------
-    assert failing == []
-
-
 def test_categories_declare_their_descriptions():
     """A shipped category declares its description for a reader."""
     # --- act --------------------------

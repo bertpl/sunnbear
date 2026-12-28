@@ -5,12 +5,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import erfi_difference, offset_from_root
+
+
+class ImaginaryErrorFunctionParamConditions(ParamConditionsEnum):
+    """`ImaginaryErrorFunctionParamConditions` holds the conditions on the parameters of `ImaginaryErrorFunction`."""
+
+    DISTANCES_ARE_POSITIVE = r"$\param{d1} > 0$ and $\param{d2} > 0$"
 
 
 class ImaginaryErrorFunction(Formula):
@@ -36,6 +44,7 @@ class ImaginaryErrorFunction(Formula):
     name = "Imaginary error function"
     stable_id = "lsjuh0mv"
     param_names = ("r", "d1", "d2")
+    param_conditions = (ImaginaryErrorFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -81,9 +90,13 @@ class ImaginaryErrorFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return d1 > 0.0 and d2 > 0.0
+    def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ImaginaryErrorFunctionParamConditions
+        if not (d1 > 0.0 and d2 > 0.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     # the expected values other than 0 are mpmath's, at 40 digits
     test_cases = (
@@ -124,5 +137,4 @@ class ImaginaryErrorFunctionPresentation(FormulaPresentation, formula=ImaginaryE
         r"Next to the root, the formula sums the Taylor series of $\operatorname{erfi}$ about $\param{r}$ without its "
         r"constant term $\operatorname{erfi}(\param{r})$, so that it keeps full precision there.",
     )
-    param_conditions = (r"$\param{d1} > 0$ and $\param{d2} > 0$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

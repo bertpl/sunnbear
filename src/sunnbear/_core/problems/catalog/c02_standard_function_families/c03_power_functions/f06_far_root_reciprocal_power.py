@@ -6,13 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
+
+
+class FarRootReciprocalPowerParamConditions(ParamConditionsEnum):
+    """`FarRootReciprocalPowerParamConditions` holds the conditions on the parameters of `FarRootReciprocalPower`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
 
 
 class FarRootReciprocalPower(Formula):
@@ -38,6 +47,7 @@ class FarRootReciprocalPower(Formula):
     name = "Far-root reciprocal power"
     stable_id = "gka7o93y"
     param_names = ("p", "d")
+    param_conditions = (FarRootReciprocalPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -75,9 +85,15 @@ class FarRootReciprocalPower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0 and 0.0 < d < 1.0
+    def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = FarRootReciprocalPowerParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
+        elif not 0.0 < d < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 1.0, "d": 0.01}, x=0.1, c=0.0, expected=0.0),  # the root, at sqrt(d)
@@ -105,9 +121,5 @@ class FarRootReciprocalPowerPresentation(FormulaPresentation, formula=FarRootRec
     summary = (
         r"A reciprocal power on an interval that starts near its pole, $\x = 0$, scaled to 1 at the interval's "
         r"geometric middle, $\x = \sqrt{\param{d}}$, minus 1."
-    )
-    param_conditions = (
-        r"$\param{p} > 0$",
-        r"$0 < \param{d} < 1$",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

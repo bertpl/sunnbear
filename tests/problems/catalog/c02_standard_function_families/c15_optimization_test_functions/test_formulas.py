@@ -316,7 +316,7 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
     """At ``c = 0``, every test problem of the recipe changes sign `n_roots` times at x-values 1/400 apart."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    valid_param_tuples = [t for t in formula.recipes()[i_recipe].tuples() if formula.is_param_tuple_valid(*t)]
+    valid_param_tuples = [t for t in formula.recipes()[i_recipe].tuples() if formula.check_param_tuple_validity(*t)]
 
     # --- act / assert -----------------
     for candidate in (formula.build_candidate(param_values) for param_values in valid_param_tuples):

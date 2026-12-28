@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
@@ -23,6 +25,14 @@ from sunnbear._core.utils.math_functions import (
 # function's values, and the square of a value below `_LOWEST_LEVEL` could
 # underflow.
 _LOWEST_LEVEL = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class HadamardsGammaFunctionParamConditions(ParamConditionsEnum):
+    """`HadamardsGammaFunctionParamConditions` holds the conditions on the parameters of `HadamardsGammaFunction`."""
+
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
+    LEVEL_IS_SQUARABLE = r"$\fn{H}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values"
 
 
 class HadamardsGammaFunction(Formula):
@@ -58,6 +68,7 @@ class HadamardsGammaFunction(Formula):
     name = "Hadamard's gamma function"
     stable_id = "o4ghm3rs"
     param_names = ("r", "a", "b")
+    param_conditions = (HadamardsGammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
@@ -120,18 +131,21 @@ class HadamardsGammaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HadamardsGammaFunctionParamConditions
         if not a < r < b:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+
+        # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too small
+        # there
+        level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
+        if not level >= _LOWEST_LEVEL:
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too
-            # small there
-            level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
-            if level >= _LOWEST_LEVEL:
-                return self._has_opposite_signs_at_bounds(r, a, b)
-            else:
-                return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 3.0, "a": 1.0, "b": 5.0}, x=3.0, c=0.0, expected=0.0),
@@ -198,11 +212,6 @@ class HadamardsGammaFunctionPresentation(FormulaPresentation, formula=HadamardsG
         r"right of that bound that $\fn{H}$ overflows.",
         r"The 2 values of $\fn{H}$ are computed and subtracted with about 70 correct bits, so that $f$ keeps full "
         r"precision next to the root.",
-    )
-    param_conditions = (
-        r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
-        r"$\fn{H}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

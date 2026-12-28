@@ -68,7 +68,7 @@ def test_formula_agrees_with_mpmath(formula_number):
 
     # --- act / assert -----------------
     for recipe in formula.recipes():
-        tuples = [t for t in recipe.tuples() if formula.is_param_tuple_valid(*t)]
+        tuples = [t for t in recipe.tuples() if formula.check_param_tuple_validity(*t)]
         for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
             candidate = formula.build_candidate(param_values)
             *shape_values, r, _, _ = param_values
@@ -88,7 +88,7 @@ def test_formula_takes_the_cdf_limits_at_the_support_end_and_at_infinity(formula
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     cdf, cdf_complement = MPMATH_CDFS_AND_COMPLEMENTS[_DISTRIBUTIONS[formula_number]]
-    param_values = next(t for t in formula.recipes()[0].tuples() if formula.is_param_tuple_valid(*t))
+    param_values = next(t for t in formula.recipes()[0].tuples() if formula.check_param_tuple_validity(*t))
     candidate = formula.build_candidate(param_values)
     *shape_values, r, _, _ = param_values
     with mpmath.workdps(60):

@@ -7,15 +7,32 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root, scaled_euler_polynomial
 
 from .helpers import is_valid_degree
+
+
+class EulerPolynomialParamConditions(ParamConditionsEnum):
+    """`EulerPolynomialParamConditions` holds the conditions on the parameters of `EulerPolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = (
+        r"$\param{n}$ is an integer of at least 2, because the function is a straight line for $\param{n} = 1$"
+    )
+    INTERVAL_HOLDS_MIDDLE_OF_WAVES = (
+        r"$\param{a} \le 1/2 < \param{b}$, so that the interval holds the middle of the waves"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$, so that it changes sign an odd number "
+        "of times in the interval"
+    )
 
 
 class EulerPolynomial(Formula):
@@ -55,6 +72,7 @@ class EulerPolynomial(Formula):
     name = "Euler polynomial"
     stable_id = "cwymkzwo"
     param_names = ("n", "a", "b")
+    param_conditions = (EulerPolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, a: float, b: float) -> float:
@@ -77,7 +95,7 @@ class EulerPolynomial(Formula):
         that validation rejects. In the 2 recipes with both odd and even degrees, ``a`` therefore takes steps of 0.2, as
         does ``b`` in the 1st of them, so that 4 of 5 of these values are neither integers nor half-integers.
 
-        `is_param_tuple_valid` drops the tuples whose function has the same sign at both bounds.
+        `check_param_tuple_validity` drops the tuples whose function has the same sign at both bounds.
         """
         return (
             ParamSubsetGrid(
@@ -118,12 +136,17 @@ class EulerPolynomial(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if is_valid_degree(n) and a <= 0.5 < b:
-            return self._has_opposite_signs_at_bounds(n, a, b)
+    def check_param_tuple_validity(self, n: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = EulerPolynomialParamConditions
+        if not is_valid_degree(n):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        elif not a <= 0.5 < b:
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_MIDDLE_OF_WAVES)
+        elif not self._has_opposite_signs_at_bounds(n, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     # E_2(u) = u^2 - u, times pi^3/8, and E_3(u) = u^3 - 1.5*u^2 + 0.25, times pi^4/24
     test_cases = (
@@ -184,11 +207,5 @@ class EulerPolynomialPresentation(FormulaPresentation, formula=EulerPolynomial):
         r"computed from a Taylor series about a root for $0 \le \x \le 1$, and from there in steps of 1, with "
         r"$E_{\param{n}}(\x + 1) = 2 \x^{\param{n}} - E_{\param{n}}(\x)$. Far outside the waves, where the powers "
         r"hardly cancel, it is computed as their sum.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 2, because the function is a straight line for $\param{n} = 1$",
-        r"$\param{a} \le 1/2 < \param{b}$, so that the interval holds the middle of the waves",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$, so that it changes sign an odd number "
-        "of times in the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

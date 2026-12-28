@@ -7,10 +7,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub
@@ -20,6 +22,20 @@ from .extremum_locations_and_pole_offset import POLE_OFFSET
 
 # `_HIGHEST_N1_PLUS_N2` limits the interval to the range ``x > -100``, on which the tests verify `dd_digamma`.
 _HIGHEST_N1_PLUS_N2 = 99
+
+
+class DigammaFunctionParamConditions(ParamConditionsEnum):
+    """`DigammaFunctionParamConditions` holds the conditions on the parameters of `DigammaFunction`."""
+
+    N1_AND_N2_ARE_INTEGERS_IN_RANGE = (
+        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} < 100$, because the "
+        r"computation of $\psi$ is verified only right of $\x = -100$"
+    )
+    D1_IS_IN_RANGE = r"$\param{d1} > 0$, and $\param{d1} < 1$ if a pole lies in or right of the interval"
+    D2_IS_IN_RANGE = r"$\param{d2} > 0$, and $\param{d2} < 1$ if a pole lies right of the interval"
+    FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS = (
+        r"$f$ is negative at the lower bound and positive at the upper bound, for $\c = 0$"
+    )
 
 
 class DigammaFunction(Formula):
@@ -55,6 +71,7 @@ class DigammaFunction(Formula):
     name = "Digamma function"
     stable_id = "khw8v2jd"
     param_names = ("n1", "n2", "d1", "d2")
+    param_conditions = (DigammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, n2: float, d1: float, d2: float) -> float:
@@ -76,7 +93,7 @@ class DigammaFunction(Formula):
 
         Across poles, ``d1`` goes no higher than 1/4, because the 1st root lies closer to the pole left of it as ``n1``
         grows. At ``d1 = 1/4`` and ``n1 = 64``, the lower bound already lies right of that root, where the function is
-        positive, so `is_param_tuple_valid` drops those tuples.
+        positive, so `check_param_tuple_validity` drops those tuples.
         """
         return (
             ParamSubsetGrid(
@@ -121,19 +138,24 @@ class DigammaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n1: float, n2: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        are_counts_valid = (
+    def check_param_tuple_validity(self, n1: float, n2: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DigammaFunctionParamConditions
+        if not (
             min(n1, n2) >= 0.0 and n1 + n2 <= _HIGHEST_N1_PLUS_N2 and n1 == math.floor(n1) and n2 == math.floor(n2)
-        )
-        is_d1_valid = d1 > 0.0 and (n1 + n2 == 0.0 or d1 < 1.0)
-        is_d2_valid = d2 > 0.0 and (n2 == 0.0 or d2 < 1.0)
-        if not (are_counts_valid and is_d1_valid and is_d2_valid):
-            return False
+        ):
+            return ParamTupleValidity.new_invalid(conditions.N1_AND_N2_ARE_INTEGERS_IN_RANGE)
+        elif not (d1 > 0.0 and (n1 + n2 == 0.0 or d1 < 1.0)):
+            return ParamTupleValidity.new_invalid(conditions.D1_IS_IN_RANGE)
+        elif not (d2 > 0.0 and (n2 == 0.0 or d2 < 1.0)):
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_IN_RANGE)
+
+        params = (n1, n2, d1, d2)
+        a, b = self.interval_bounds(*params)
+        if not self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_THEN_POSITIVE_AT_BOUNDS)
         else:
-            params = (n1, n2, d1, d2)
-            a, b = self.interval_bounds(*params)
-            return self.parametrized_fun(a, 0.0, *params) < 0.0 < self.parametrized_fun(b, 0.0, *params)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # psi(1) is minus Euler's constant
@@ -224,12 +246,5 @@ class DigammaFunctionPresentation(FormulaPresentation, formula=DigammaFunction):
         r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$. "
         r"$\tmp{\delta}$ has 2 terms, because $2^{-60}$ alone would move the pole at 0 to a float.",
         every_root_moves_by_c_note(),
-    )
-    param_conditions = (
-        r"$\param{n1}$ and $\param{n2}$ are integers of at least 0, and $\param{n1} + \param{n2} < 100$, because the "
-        r"computation of $\psi$ is verified only right of $\x = -100$",
-        r"$\param{d1} > 0$, and $\param{d1} < 1$ if a pole lies in or right of the interval",
-        r"$\param{d2} > 0$, and $\param{d2} < 1$ if a pole lies right of the interval",
-        r"$f$ is negative at the lower bound and positive at the upper bound, for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

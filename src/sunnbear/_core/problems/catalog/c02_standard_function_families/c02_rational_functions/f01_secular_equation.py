@@ -6,15 +6,29 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 # The poles at 1, 2, ... lie this far right of those integers, so that no float lies on a pole.
 _POLE_OFFSET = 2.0**-60
+
+
+class SecularEquationParamConditions(ParamConditionsEnum):
+    """`SecularEquationParamConditions` holds the conditions on the parameters of `SecularEquation`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
+    W_IS_POSITIVE = r"$\param{w} > 0$"
+    BOUNDS_LIE_BETWEEN_OUTER_POLES_AND_NOT_ON_A_POLE = (
+        r"$0 < \param{a} < \param{b} < \param{n} - 1$, and neither $\param{a}$ nor $\param{b}$ is an integer, so that "
+        "no bound lies at a pole"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$ for $\c = 0$"
 
 
 class SecularEquation(Formula):
@@ -50,6 +64,7 @@ class SecularEquation(Formula):
     name = "Secular equation"
     stable_id = "wl1yxlq7"
     param_names = ("n", "w", "a", "b")
+    param_conditions = (SecularEquationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, w: float, a: float, b: float) -> float:
@@ -117,13 +132,19 @@ class SecularEquation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, w: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        has_bound_at_integer = a == math.floor(a) or b == math.floor(b)
-        if not (n == math.floor(n) and w > 0.0 and 0.0 < a < b < n - 1.0) or has_bound_at_integer:
-            return False
+    def check_param_tuple_validity(self, n: float, w: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SecularEquationParamConditions
+        if not (n >= 2.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        elif not w > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE)
+        elif not (0.0 < a < b < n - 1.0 and a != math.floor(a) and b != math.floor(b)):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_BETWEEN_OUTER_POLES_AND_NOT_ON_A_POLE)
+        elif not self._has_opposite_signs_at_bounds(n, w, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(n, w, a, b)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at x = 1/2, the terms of the poles at 0 and 1 cancel
@@ -180,12 +201,5 @@ class SecularEquationPresentation(FormulaPresentation, formula=SecularEquation):
         r"$\param{w}$.",
         r"$f$ also changes sign at every pole, where it has no root.",
         r"$\c$ adds to the value of $f$, because a shift of $\x$ would move the pole at 0 into the interval.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 2",
-        r"$\param{w} > 0$",
-        r"$0 < \param{a} < \param{b} < \param{n} - 1$, and neither $\param{a}$ nor $\param{b}$ is an integer, so that "
-        "no bound lies at a pole",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$ for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

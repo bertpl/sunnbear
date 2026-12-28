@@ -2,7 +2,7 @@
 
 import pytest
 
-from sunnbear._core.problems.core import Formula, ParamAxis, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import Formula, ParamAxis, ParamConditionsEnum, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import (
     DefinitionLatex,
     FormulaLatex,
@@ -40,6 +40,24 @@ def line_cls(isolated_formula_registry) -> type[Formula]:
             return (ParamProductGrid(axes=(ParamAxis("m", -1.0, 1.0, 1.0), ParamAxis("b", 1.0, 2.0, 1.0))),)
 
     return LineOnInterval
+
+
+class _LineParamConditions(ParamConditionsEnum):
+    """`_LineParamConditions` holds the line formula's own condition."""
+
+    M_IS_NOT_0 = r"$\param{m} \ne 0$"
+
+
+class _SharedParamConditions(ParamConditionsEnum):
+    """`_SharedParamConditions` stands for an enum that several formulas share."""
+
+    B_IS_POSITIVE = r"$\param{b} > 0$"
+
+
+class _UndefinedNameParamConditions(ParamConditionsEnum):
+    """`_UndefinedNameParamConditions` holds a condition whose note names an undefined temporary variable."""
+
+    U_IS_POSITIVE = r"$\tmp{u} > 0$"
 
 
 _LINE_EXPRESSION = r"\param{m} \x - \c"
@@ -157,7 +175,6 @@ def test_invalid_definitions_are_rejected(line_cls, definitions, expression, mes
     [
         ({"notes": (r"Here $\tmp{u}$ is undefined.",)}, "no earlier definition"),  # the note names an undefined name
         ({"summary": r"A function of $\param{}$."}, "no well-formed argument"),  # the summary breaks the notation
-        ({"param_conditions": (r"$\tmp{u} > 0$",)}, "no earlier definition"),  # the condition names an undefined name
     ],
 )
 def test_invalid_text_is_rejected(line_cls, texts, message):
@@ -338,9 +355,10 @@ def test_param_descriptions_hold_the_rendered_meanings(line_cls):
 # ==================================================================================================
 #  Texts for a reader
 # ==================================================================================================
-def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_conditions(line_cls):
-    """The texts for a reader are the meanings, then the summary, the notes and the parameter conditions."""
+def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_condition_notes(line_cls):
+    """The texts for a reader are the meanings, then the summary, the notes and the notes of the conditions."""
     # --- arrange ----------------------
+    line_cls.param_conditions = (_LineParamConditions, _SharedParamConditions)
     presentation = define_presentation(
         line_cls,
         param_presentations=(
@@ -351,14 +369,23 @@ def test_texts_for_a_reader_hold_the_meanings_summary_notes_and_parameter_condit
         interval=_LINE_INTERVAL,
         summary="A line.",
         notes=("A note.",),
-        param_conditions=(r"$\param{b} > 0$", r"$\param{m} \ne 0$"),
     )()
 
     # --- act --------------------------
     texts = presentation.texts_for_a_reader()
 
     # --- assert -----------------------
-    assert texts == ("The slope.", "A line.", "A note.", r"$\param{b} > 0$", r"$\param{m} \ne 0$")
+    assert texts == ("The slope.", "A line.", "A note.", r"$\param{m} \ne 0$", r"$\param{b} > 0$")
+
+
+def test_note_of_a_parameter_condition_with_an_undefined_name_is_rejected(line_cls):
+    """The note of a formula's parameter condition is checked like the presentation's own texts."""
+    # --- arrange ----------------------
+    line_cls.param_conditions = (_UndefinedNameParamConditions,)
+
+    # --- act / assert -----------------
+    with pytest.raises(ValueError, match="no earlier definition"):
+        define_presentation(line_cls, expression=_LINE_EXPRESSION, interval=_LINE_INTERVAL)
 
 
 # ==================================================================================================

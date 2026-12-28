@@ -6,13 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import annuity_value
+
+
+class AnnuityValueAgainstTheInterestRateParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `AnnuityValueAgainstTheInterestRate`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval"
 
 
 class AnnuityValueAgainstTheInterestRate(Formula):
@@ -40,6 +49,7 @@ class AnnuityValueAgainstTheInterestRate(Formula):
     name = "Annuity value against the interest rate"
     stable_id = "ytaa577d"
     param_names = ("n", "r", "b")
+    param_conditions = (AnnuityValueAgainstTheInterestRateParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, r: float, b: float) -> float:
@@ -53,8 +63,8 @@ class AnnuityValueAgainstTheInterestRate(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe of ``n`` from 2 to 1024, ``r`` from 10^-4 to 1 and ``b`` from 1 to 2^30.
 
-        `is_param_tuple_valid` drops the tuples with ``r >= b``. The widest intervals reach far beyond the interest rate
-        of any loan, because they give the hardest test problems.
+        `check_param_tuple_validity` drops the tuples with ``r >= b``. The widest intervals reach far beyond the
+        interest rate of any loan, because they give the hardest test problems.
         """
         return (
             ParamSubsetGrid(
@@ -71,9 +81,15 @@ class AnnuityValueAgainstTheInterestRate(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return n >= 1.0 and n == math.floor(n) and 0.0 < r < b
+    def check_param_tuple_validity(self, n: float, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = AnnuityValueAgainstTheInterestRateParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not 0.0 < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n": 2.0, "r": 1.0, "b": 4.0}, x=1.0, c=0.0, expected=0.0),
@@ -113,9 +129,5 @@ class AnnuityValueAgainstTheInterestRatePresentation(FormulaPresentation, formul
         "per period.",
         r"At an interest rate of 0, $\fn{F}$ takes its limit $\param{n}$. Next to a rate of 0, "
         r"$1 - (1 + \x)^{-\param{n}}$ is computed without cancellation.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

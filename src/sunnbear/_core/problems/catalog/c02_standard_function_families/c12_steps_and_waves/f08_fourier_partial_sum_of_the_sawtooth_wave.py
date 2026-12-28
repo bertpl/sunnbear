@@ -9,13 +9,33 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import argument_minus_sine, offset_from_root
+
+
+class SawtoothWaveFourierPartialSumParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `SawtoothWaveFourierPartialSum`."""
+
+    N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
+    M_IS_NON_NEGATIVE_INTEGER = r"$\param{m}$ is an integer of at least 0"
+    D2_IS_BETWEEN_0_AND_1 = (
+        r"$0 < \param{d2} < 1$, because $\fn{S}$ is 0 at both bounds for $\param{d2} = 0$ and $\param{d2} = 1$, and a "
+        r"larger $\param{d2}$ gives the interval of a smaller $\param{m}$, moved by whole periods"
+    )
+    AT_M_0_LOWER_BOUND_LIES_BELOW_UPPER_BOUND = (
+        r"for $\param{m} = 0$, $\param{d2} < \frac{1}{2}$, so that the lower bound lies below the upper bound"
+    )
+    D_IS_NOT_NEGATIVE_AND_BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$0 \le \param{d} < \fn{S}\left(\left|\frac{1}{2} - \param{d2}\right|\right)$, so that $f$ has opposite signs "
+        r"at both bounds for $\c = 0$; a negative level would give the same curves, turned by 180 degrees"
+    )
 
 
 class SawtoothWaveFourierPartialSum(Formula):
@@ -58,6 +78,7 @@ class SawtoothWaveFourierPartialSum(Formula):
     name = "Fourier partial sum of the sawtooth wave"
     stable_id = "xs2u7366"
     param_names = ("n", "m", "d", "d2")
+    param_conditions = (SawtoothWaveFourierPartialSumParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, d: float, d2: float) -> float:
@@ -152,20 +173,21 @@ class SawtoothWaveFourierPartialSum(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, m: float, d: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if (
-            n >= 1.0
-            and n == math.floor(n)
-            and m >= 0.0
-            and m == math.floor(m)
-            and d >= 0.0
-            and 0.0 < d2 < 1.0
-            and 2.0 * d2 < m + 1.0
-        ):
-            return self._has_opposite_signs_at_bounds(n, m, d, d2)
+    def check_param_tuple_validity(self, n: float, m: float, d: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SawtoothWaveFourierPartialSumParamConditions
+        if not (n >= 1.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
+        elif not (m >= 0.0 and m == math.floor(m)):
+            return ParamTupleValidity.new_invalid(conditions.M_IS_NON_NEGATIVE_INTEGER)
+        elif not 0.0 < d2 < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.D2_IS_BETWEEN_0_AND_1)
+        elif m == 0.0 and d2 >= 0.5:
+            return ParamTupleValidity.new_invalid(conditions.AT_M_0_LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
+        elif not (d >= 0.0 and self._has_opposite_signs_at_bounds(n, m, d, d2)):
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_NEGATIVE_AND_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at n = 2, S(1/8) = (2/pi)*(sin(pi/4) + sin(pi/2)/2)
@@ -269,15 +291,6 @@ class SawtoothWaveFourierPartialSumPresentation(FormulaPresentation, formula=Saw
         r"there, but their rounding errors would be larger than the function itself.",
         r"The recipes stop at about $2^{12}$ terms, because each evaluation computes 1 sine per term.",
         every_root_moves_by_c_note(),
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 1",
-        r"$\param{m}$ is an integer of at least 0",
-        r"$0 < \param{d2} < 1$, because $\fn{S}$ is 0 at both bounds for $\param{d2} = 0$ and $\param{d2} = 1$, and a "
-        r"larger $\param{d2}$ gives the interval of a smaller $\param{m}$, moved by whole periods",
-        r"for $\param{m} = 0$, $\param{d2} < \frac{1}{2}$, so that the lower bound lies below the upper bound",
-        r"$0 \le \param{d} < \fn{S}\left(\left|\frac{1}{2} - \param{d2}\right|\right)$, so that $f$ has opposite signs "
-        r"at both bounds for $\c = 0$; a negative level would give the same curves, turned by 180 degrees",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
 

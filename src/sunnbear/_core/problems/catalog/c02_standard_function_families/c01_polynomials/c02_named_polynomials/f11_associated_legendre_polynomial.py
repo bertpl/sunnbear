@@ -9,10 +9,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
@@ -24,6 +26,30 @@ from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VA
 # tuple is therefore valid only if the decimal logarithm of ``min(d1, d2)^(m/2)`` is at least minus half of
 # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
 _LOWEST_LOG10_OF_DISTANCE_POWER = -0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+
+
+class AssociatedLegendrePolynomialParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `AssociatedLegendrePolynomial`."""
+
+    N_IS_ODD_AND_POSITIVE = (
+        r"$\param{n}$ is an odd integer of at least 1, because for an even $\param{n}$ the function has the same sign "
+        r"next to both ends of the domain"
+    )
+    M_IS_POSITIVE_INTEGER = (
+        r"$\param{m}$ is an integer of at least 1, so that the function fades to 0 at both ends of the domain"
+    )
+    BOUNDS_LIE_INSIDE_DOMAIN = (
+        r"$0 < \param{d1} < 1$ and $0 < \param{d2} < 1$, so that both bounds lie inside the domain, on either side of "
+        r"the middle root"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\min(\param{d1}, \param{d2})^{\param{m}/2} \ge 10^{-150}$, because some solvers square the function's "
+        r"values, and the square of a much smaller value would underflow to 0; this power is a lower limit of the "
+        r"factor $(1 - \tmp{u}^2)^{\param{m}/2}$ of $f$ on the interval, for $\c = 0$"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f$ has opposite signs at the 2 bounds, for $\c = 0$, so that the interval holds an odd number of roots"
+    )
 
 
 class AssociatedLegendrePolynomial(Formula):
@@ -65,6 +91,7 @@ class AssociatedLegendrePolynomial(Formula):
     name = "Associated Legendre polynomial"
     stable_id = "tajcqnkn"
     param_names = ("n", "m", "d1", "d2")
+    param_conditions = (AssociatedLegendrePolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, d1: float, d2: float) -> float:
@@ -118,8 +145,8 @@ class AssociatedLegendrePolynomial(Formula):
         - Many roots: ``n`` from 3 to 1025, ``m`` from 1 to 20, and both distances from 2^-40 to 2^-4.
         - High orders: ``n`` from 3 to 65, ``m`` from 32 to 1024, and both distances from 0.05 to 0.95.
 
-        `is_param_tuple_valid` drops the tuples whose interval holds an even number of roots, and those whose bounds lie
-        too close to an end of the domain for their order.
+        `check_param_tuple_validity` drops the tuples whose interval holds an even number of roots, and those whose
+        bounds lie too close to an end of the domain for their order.
         """
         return (
             ParamSubsetGrid(
@@ -164,15 +191,21 @@ class AssociatedLegendrePolynomial(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, m: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if not (n >= 1.0 and n % 2.0 == 1.0 and m >= 1.0 and m == math.floor(m) and 0.0 < d1 < 1.0 and 0.0 < d2 < 1.0):
-            return False
-
-        if 0.5 * m * math.log10(min(d1, d2)) < _LOWEST_LOG10_OF_DISTANCE_POWER:
-            return False
+    def check_param_tuple_validity(self, n: float, m: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = AssociatedLegendrePolynomialParamConditions
+        if not (n >= 1.0 and n % 2.0 == 1.0):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_ODD_AND_POSITIVE)
+        elif not (m >= 1.0 and m == math.floor(m)):
+            return ParamTupleValidity.new_invalid(conditions.M_IS_POSITIVE_INTEGER)
+        elif not (0.0 < d1 < 1.0 and 0.0 < d2 < 1.0):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_INSIDE_DOMAIN)
+        elif not 0.5 * m * math.log10(min(d1, d2)) >= _LOWEST_LOG10_OF_DISTANCE_POWER:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(n, m, d1, d2):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(n, m, d1, d2)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # N*P_2^1(u) = sqrt(15)/2*u*sqrt(1 - u^2)
@@ -275,16 +308,5 @@ class AssociatedLegendrePolynomialPresentation(FormulaPresentation, formula=Asso
         r"$1 - \tmp{u}^2$ is computed as the product of $1 + \tmp{u}$ and $1 - \tmp{u}$. Next to an end of the "
         r"domain, where $f$ is close to 0, 1 of these 2 factors is small, and it is computed from the exact distance "
         r"of $\x$ to that end. The product therefore keeps full precision there.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an odd integer of at least 1, because for an even $\param{n}$ the function has the same sign "
-        r"next to both ends of the domain",
-        r"$\param{m}$ is an integer of at least 1, so that the function fades to 0 at both ends of the domain",
-        r"$0 < \param{d1} < 1$ and $0 < \param{d2} < 1$, so that both bounds lie inside the domain, on either side of "
-        r"the middle root",
-        r"$\min(\param{d1}, \param{d2})^{\param{m}/2} \ge 10^{-150}$, because some solvers square the function's "
-        r"values, and the square of a much smaller value would underflow to 0; this power is a lower limit of the "
-        r"factor $(1 - \tmp{u}^2)^{\param{m}/2}$ of $f$ on the interval, for $\c = 0$",
-        r"$f$ has opposite signs at the 2 bounds, for $\c = 0$, so that the interval holds an odd number of roots",
     )
     effect_of_c = ShiftsOrStretchesX()

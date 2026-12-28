@@ -13,13 +13,21 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import log_position_ratio
+
+
+class StirlingsApproximationParamConditions(ParamConditionsEnum):
+    """`StirlingsApproximationParamConditions` holds the conditions on the parameters of `StirlingsApproximation`."""
+
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval"
 
 
 class StirlingsApproximation(Formula):
@@ -46,6 +54,7 @@ class StirlingsApproximation(Formula):
     name = "Stirling's approximation"
     stable_id = "a7vaowg9"
     param_names = ("r", "b")
+    param_conditions = (StirlingsApproximationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, b: float) -> float:
@@ -97,9 +106,13 @@ class StirlingsApproximation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < r < b
+    def check_param_tuple_validity(self, r: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = StirlingsApproximationParamConditions
+        if not 0.0 < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"r": 1.0, "b": 8.0}, x=1.0, c=0.0, expected=0.0),
@@ -161,5 +174,4 @@ class StirlingsApproximationPresentation(FormulaPresentation, formula=StirlingsA
         r"+ \Delta (\ln(\param{r}) - 1).$$ A single function computes the ratio minus 1 from this logarithm, so that "
         r"the difference keeps full precision next to the root.",
     )
-    param_conditions = (r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval",)
     effect_of_c = ShiftsOrStretchesX()

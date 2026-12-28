@@ -6,15 +6,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import split_power, tiny_linear_term
 
 # ``exp(s*x)`` stays below 10^44 and its reciprocal above 10^-44 on the interval, far from overflow and underflow.
 _HIGHEST_S = 100.0
+
+
+class XDependentSplitPowerLinearParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `XDependentSplitPowerLinear`."""
+
+    S_IS_IN_RANGE = r"$0 < \param{s} \le 100$, so that $f$ stays far from overflow and underflow"
 
 
 class XDependentSplitPowerLinear(Formula):
@@ -44,6 +52,7 @@ class XDependentSplitPowerLinear(Formula):
     name = "X-dependent split power - linear"
     stable_id = "n9vnj3l3"
     param_names = ("s",)
+    param_conditions = (XDependentSplitPowerLinearParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float) -> float:
@@ -76,9 +85,13 @@ class XDependentSplitPowerLinear(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < s <= _HIGHEST_S
+    def check_param_tuple_validity(self, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = XDependentSplitPowerLinearParamConditions
+        if not 0.0 < s <= _HIGHEST_S:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at x = 0 both powers are 1, so f is u: -1/2 at c = 1/2
@@ -130,5 +143,4 @@ class XDependentSplitPowerLinearPresentation(FormulaPresentation, formula=XDepen
         r"1, $|f|$ there would then shrink quickly as the root approaches that bound, and the calibrated range of $\c$ "
         r"would narrow. So $\param{s}$ is positive.",
     )
-    param_conditions = (r"$0 < \param{s} \le 100$, so that $f$ stays far from overflow and underflow",)
     effect_of_c = OtherEffectOfC(sentence="Shifts the line along the x-axis, and leaves the powers in place.")

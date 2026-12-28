@@ -7,14 +7,24 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import argument_minus_sine
+
+
+class TanXEqualsXWithoutItsPolesParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `TanXEqualsXWithoutItsPoles`."""
+
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    LOWER_BOUND_LIES_BELOW_UPPER_BOUND = r"$\param{a} < 2 \pi \param{n} + \param{d}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at the 2 bounds, for $\c = 0$"
 
 
 class TanXEqualsXWithoutItsPoles(Formula):
@@ -45,6 +55,7 @@ class TanXEqualsXWithoutItsPoles(Formula):
     name = "tan(x) = x without its poles"
     stable_id = "ok106srk"
     param_names = ("a", "n", "d")
+    param_conditions = (TanXEqualsXWithoutItsPolesParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, a: float, n: float, d: float) -> float:
@@ -100,12 +111,17 @@ class TanXEqualsXWithoutItsPoles(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, a: float, n: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 0.0 and n == math.floor(n) and a < 2.0 * math.pi * n + d:
-            return self._has_opposite_signs_at_bounds(a, n, d)
+    def check_param_tuple_validity(self, a: float, n: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = TanXEqualsXWithoutItsPolesParamConditions
+        if not (n >= 0.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+        elif not a < 2.0 * math.pi * n + d:
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
+        elif not self._has_opposite_signs_at_bounds(a, n, d):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"a": -1.0, "n": 0.0, "d": 3.0}, x=0.0, c=0.0, expected=0.0),  # the triple root
@@ -169,10 +185,5 @@ class TanXEqualsXWithoutItsPolesPresentation(FormulaPresentation, formula=TanXEq
         r"Next to its triple root, $\fn{F}(\x)$ is computed as $$2 \x \sin^2\left(\frac{\x}{2}\right) - (\x - "
         r"\sin(\x)),$$ with $\x - \sin(\x)$ from its Taylor series, so that the function keeps full precision there. "
         r"The 2 terms of $\sin(\x) - \x \cos(\x)$ would cancel.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 0",
-        r"$\param{a} < 2 \pi \param{n} + \param{d}$",
-        r"$f$ has opposite signs at the 2 bounds, for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

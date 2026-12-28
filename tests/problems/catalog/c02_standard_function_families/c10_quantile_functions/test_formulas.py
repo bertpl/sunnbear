@@ -124,7 +124,7 @@ def test_param_conditions_accept_only_finite_values_of_opposite_sign_at_the_boun
     ]
 
     # --- act --------------------------
-    accepted_on_grid = [t for t in grid if formula.is_param_tuple_valid(*t)]
+    accepted_on_grid = [t for t in grid if formula.check_param_tuple_validity(*t)]
 
     # --- assert -----------------------
     assert 0 < len(accepted_on_grid) < len(grid)

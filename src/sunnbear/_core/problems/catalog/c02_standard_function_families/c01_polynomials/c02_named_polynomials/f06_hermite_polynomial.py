@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import DEGREE_1_NOTE, degree_sweep_within_value_range_limit, interval_by_parity_latex, is_valid_degree
@@ -12,6 +12,12 @@ HIGHEST_SWEPT_DEGREE = 45
 # The lower bound of an even degree's interval uses this factor: ``2^(-1/3)`` times the mean of 2.338 and 4.088, the
 # absolute values of the first 2 zeros of the Airy function Ai.
 LOWEST_ZEROS_AIRY_FACTOR = 2.55
+
+
+class HermitePolynomialParamConditions(ParamConditionsEnum):
+    """`HermitePolynomialParamConditions` holds the conditions on the parameters of `HermitePolynomial`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class HermitePolynomial(Formula):
@@ -45,6 +51,7 @@ class HermitePolynomial(Formula):
     name = "Hermite polynomial"
     stable_id = "b4ckkj3v"
     param_names = ("n",)
+    param_conditions = (HermitePolynomialParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float) -> float:
@@ -88,9 +95,13 @@ class HermitePolynomial(Formula):
         """
         return (degree_sweep_within_value_range_limit(HIGHEST_SWEPT_DEGREE),)
 
-    def is_param_tuple_valid(self, n: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_degree(n)
+    def check_param_tuple_validity(self, n: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HermitePolynomialParamConditions
+        if not is_valid_degree(n):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # h_2(u) = (4*u^2 - 2)/sqrt(8*sqrt(pi))
@@ -125,5 +136,4 @@ class HermitePolynomialPresentation(FormulaPresentation, formula=HermitePolynomi
         DEGREE_1_NOTE,
         r"$H_{\param{n}}$ is the physicists' Hermite polynomial, orthogonal under the weight $e^{-\x^2}$.",
     )
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

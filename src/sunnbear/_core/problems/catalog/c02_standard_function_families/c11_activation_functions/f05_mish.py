@@ -2,7 +2,7 @@
 
 import math
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus, softplus_difference
 
@@ -12,6 +12,16 @@ from .helpers import (
     HARDER_WHEN_WIDER_TO_THE_LEFT_REMARK,
     activation_recipes,
 )
+
+
+class MishParamConditions(ParamConditionsEnum):
+    """`MishParamConditions` holds the conditions on the parameters of `Mish`."""
+
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = (
+        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
+        r"root that the function has for $\param{x0} > 0$"
+    )
 
 
 class Mish(Formula):
@@ -44,6 +54,7 @@ class Mish(Formula):
     name = "Mish"
     stable_id = "y9wjq0s4"
     param_names = ("x0", "a", "b")
+    param_conditions = (MishParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -76,12 +87,15 @@ class Mish(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = MishParamConditions
         if not a < 0.0 < b:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
+        elif not self._has_opposite_signs_at_bounds(x0, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return self._has_opposite_signs_at_bounds(x0, a, b)
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
@@ -140,10 +154,5 @@ class MishPresentation(FormulaPresentation, formula=Mish):
         r"Where the logarithm's argument falls below 1/2, far left of the root, $d$ is the direct difference of the 2 "
         r"values of $\fn{s}$, which then differ by more than $\ln(2)$. $\fn{s}$ is computed as $\max(\x, 0) + \ln(1 + "
         r"e^{-|\x|})$, from the exponential of an argument of at most 0, so it never overflows.",
-    )
-    param_conditions = (
-        r"$\param{a} < 0 < \param{b}$",
-        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs, so that the interval leaves out the 2nd "
-        r"root that the function has for $\param{x0} > 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

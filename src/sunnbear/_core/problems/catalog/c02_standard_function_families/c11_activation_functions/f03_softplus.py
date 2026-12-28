@@ -6,12 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import softplus_difference
+
+
+class SoftplusParamConditions(ParamConditionsEnum):
+    """`SoftplusParamConditions` holds the conditions on the parameters of `Softplus`."""
+
+    A_IS_NEGATIVE_AND_B_IS_POSITIVE = r"$\param{a} < 0 < \param{b}$"
 
 
 class Softplus(Formula):
@@ -38,6 +46,7 @@ class Softplus(Formula):
     name = "Softplus"
     stable_id = "iphoimd4"
     param_names = ("x0", "a", "b")
+    param_conditions = (SoftplusParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, x0: float, a: float, b: float) -> float:
@@ -88,9 +97,13 @@ class Softplus(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, x0: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return a < 0.0 < b
+    def check_param_tuple_validity(self, x0: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SoftplusParamConditions
+        if not a < 0.0 < b:
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NEGATIVE_AND_B_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"x0": -1.0, "a": -1.0, "b": 1.0}, x=0.0, c=0.0, expected=0.0),  # the root, at c
@@ -151,5 +164,4 @@ class SoftplusPresentation(FormulaPresentation, formula=Softplus):
         r"e^{-(y_r + u)}) - \ln(1 + e^{-y_r})$$ for $y_r \ge 0$, and as the direct difference of the 2 values of "
         r"softplus for $y_r < 0$.",
     )
-    param_conditions = (r"$\param{a} < 0 < \param{b}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -122,6 +122,6 @@ def test_parabolic_cylinder_function_v_is_above_0_at_the_rejected_orders_from_0_
     lowest_value = min(candidate.xc_fun(float(x), 0.0) for x in np.linspace(candidate.a, candidate.b, 361))
 
     # --- assert -----------------------
-    assert formula.is_param_tuple_valid(1.5, -8.0, 8.0)
-    assert not formula.is_param_tuple_valid(alpha, -8.0, 8.0)
+    assert formula.check_param_tuple_validity(1.5, -8.0, 8.0)
+    assert not formula.check_param_tuple_validity(alpha, -8.0, 8.0)
     assert lowest_value > 0.0

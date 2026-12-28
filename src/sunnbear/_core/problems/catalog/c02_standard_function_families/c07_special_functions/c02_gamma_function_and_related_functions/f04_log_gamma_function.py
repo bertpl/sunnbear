@@ -10,16 +10,30 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import dd_log_abs_gamma
 
 from .extremum_locations_and_pole_offset import EXTREMUM_LOCATIONS, POLE_OFFSET
+
+
+class LogGammaFunctionParamConditions(ParamConditionsEnum):
+    """`LogGammaFunctionParamConditions` holds the conditions on the parameters of `LogGammaFunction`."""
+
+    N_AND_M_ARE_INTEGERS_IN_RANGE = r"$\param{n}$ and $\param{m}$ are integers from 0 to 16"
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < |\param{d}| < \param{width}$, so that the root lies inside the interval"
+    INTERVAL_HOLDS_M_POLES = r"the interval holds exactly $\param{m}$ poles"
+    INTERVAL_WITH_POLES_HOLDS_SIGN_CHANGE = (
+        r"if $\param{m} > 0$, then $\param{n} = 0$ and $\param{d} > 0$, and $f$ is negative at the lower bound, for "
+        r"$\c = 0$"
+    )
 
 
 class LogGammaFunction(Formula):
@@ -64,6 +78,7 @@ class LogGammaFunction(Formula):
     name = "Log-gamma function"
     stable_id = "ejnu5xnn"
     param_names = ("n", "m", "d", "width")
+    param_conditions = (LogGammaFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, m: float, d: float, width: float) -> float:
@@ -178,22 +193,26 @@ class LogGammaFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, m: float, d: float, width: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, n: float, m: float, d: float, width: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogGammaFunctionParamConditions
         highest_index = len(EXTREMUM_LOCATIONS) - 1
-        are_indices_valid = (
-            min(n, m) >= 0.0 and max(n, m) <= highest_index and n == math.floor(n) and m == math.floor(m)
-        )
-        can_hold_m_poles = m == 0.0 or (n == 0.0 and d > 0.0)
-        if not (are_indices_valid and can_hold_m_poles and 0.0 < abs(d) < width):
-            return False
-        else:
-            lower, upper = self.interval_bounds(n, m, d, width)
-            if m > 0.0:
-                # f is positive at the upper bound, because d < width, so f must be negative at the lower one
-                return self.parametrized_fun(lower, 0.0, n, m, d, width) < 0.0
+        if not (min(n, m) >= 0.0 and max(n, m) <= highest_index and n == math.floor(n) and m == math.floor(m)):
+            return ParamTupleValidity.new_invalid(conditions.N_AND_M_ARE_INTEGERS_IN_RANGE)
+        elif not 0.0 < abs(d) < width:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+
+        lower, upper = self.interval_bounds(n, m, d, width)
+        if m > 0.0:
+            # f is positive at the upper bound, because d < width, so f must be negative at the lower one
+            if n == 0.0 and d > 0.0 and self.parametrized_fun(lower, 0.0, n, m, d, width) < 0.0:
+                return ParamTupleValidity.new_valid()
             else:
-                return -n < lower and (n == 0.0 or upper < 1.0 - n)
+                return ParamTupleValidity.new_invalid(conditions.INTERVAL_WITH_POLES_HOLDS_SIGN_CHANGE)
+        elif -n < lower and (n == 0.0 or upper < 1.0 - n):
+            return ParamTupleValidity.new_valid()
+        else:
+            return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_M_POLES)
 
     test_cases = (
         FormulaTestCase.value(
@@ -334,13 +353,6 @@ class LogGammaFunctionPresentation(FormulaPresentation, formula=LogGammaFunction
         r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$.",
         r"The 2 logarithms are computed and subtracted with about 75 bits, so that $f$ keeps full precision next to a "
         r"root close to an extremum.",
-    )
-    param_conditions = (
-        r"$\param{n}$ and $\param{m}$ are integers from 0 to 16",
-        r"$0 < |\param{d}| < \param{width}$, so that the root lies inside the interval",
-        r"the interval holds exactly $\param{m}$ poles",
-        r"if $\param{m} > 0$, then $\param{n} = 0$ and $\param{d} > 0$, and $f$ is negative at the lower bound, for "
-        r"$\c = 0$",
     )
     effect_of_c = OtherEffectOfC(
         sentence=(

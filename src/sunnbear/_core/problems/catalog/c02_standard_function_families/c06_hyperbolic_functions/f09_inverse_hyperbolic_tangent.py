@@ -6,11 +6,19 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class InverseHyperbolicTangentParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `InverseHyperbolicTangent`."""
+
+    D_IS_BETWEEN_0_AND_1 = r"$0 < \param{d} < 1$"
 
 
 class InverseHyperbolicTangent(Formula):
@@ -35,6 +43,7 @@ class InverseHyperbolicTangent(Formula):
     name = "Inverse hyperbolic tangent"
     stable_id = "iwy0jm6k"
     param_names = ("d",)
+    param_conditions = (InverseHyperbolicTangentParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float) -> float:
@@ -57,9 +66,13 @@ class InverseHyperbolicTangent(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < d < 1.0
+    def check_param_tuple_validity(self, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = InverseHyperbolicTangentParamConditions
+        if not 0.0 < d < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_BETWEEN_0_AND_1)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.1}, x=0.0, c=0.0, expected=0.0),  # the root at c = 0
@@ -91,5 +104,4 @@ class InverseHyperbolicTangentPresentation(FormulaPresentation, formula=InverseH
         r"The inverse hyperbolic tangent, steep next to both bounds for a small $\param{d}$, because both bounds "
         r"then lie close to the poles of $\operatorname{artanh}$."
     )
-    param_conditions = (r"$0 < \param{d} < 1$",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

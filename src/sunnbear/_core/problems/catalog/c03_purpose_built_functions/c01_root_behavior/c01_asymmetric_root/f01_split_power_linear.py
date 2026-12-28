@@ -4,12 +4,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE, split_power, tiny_linear_term
+
+
+class SplitPowerLinearParamConditions(ParamConditionsEnum):
+    """`SplitPowerLinearParamConditions` holds the conditions on the parameters of `SplitPowerLinear`."""
+
+    Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS = r"$-1 < \param{q_neg} < \param{q_pos}$"
 
 
 class SplitPowerLinear(Formula):
@@ -38,6 +46,7 @@ class SplitPowerLinear(Formula):
     name = "Split power - linear"
     stable_id = "qz8i5olm"
     param_names = ("q_pos", "q_neg")
+    param_conditions = (SplitPowerLinearParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, q_pos: float, q_neg: float) -> float:
@@ -99,9 +108,13 @@ class SplitPowerLinear(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, q_pos: float, q_neg: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return -1.0 < q_neg < q_pos
+    def check_param_tuple_validity(self, q_pos: float, q_neg: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SplitPowerLinearParamConditions
+        if not -1.0 < q_neg < q_pos:
+            return ParamTupleValidity.new_invalid(conditions.Q_NEG_LIES_BETWEEN_MINUS_1_AND_Q_POS)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"q_pos": 1.0, "q_neg": 0.0}, x=0.5, c=0.0, expected=0.25),  # right: u^2
@@ -156,5 +169,4 @@ class SplitPowerLinearPresentation(FormulaPresentation, formula=SplitPowerLinear
         r"A larger power left of the root gives the mirror image, with $\x$, $f$ and $\c$ negated, so "
         r"$\param{q_neg} < \param{q_pos}$.",
     )
-    param_conditions = (r"$-1 < \param{q_neg} < \param{q_pos}$",)
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=lambda q_pos: 1.0 / (2.0 + q_pos))

@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.math_functions import bessel_yv, bessel_yv_zero
@@ -17,6 +19,16 @@ from sunnbear._core.utils.math_functions import bessel_yv, bessel_yv_zero
 _HIGHEST_ORDER = 20.0
 # `_HIGHEST_N_CRESTS` keeps x below 1e12, up to which `bessel_yv` is verified.
 _HIGHEST_N_CRESTS = 2.0**36
+
+
+class BesselFunctionOfTheSecondKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `BesselFunctionOfTheSecondKind`."""
+
+    NU_IS_IN_RANGE = r"$0 \le \param{nu} \le 20$"
+    N_IS_INTEGER_IN_RANGE = r"$\param{n}$ is an integer from 1 to $2^{36}$"
+    LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ZERO = (
+        r"$0 < \param{a} < y_{\param{nu},1}$, so that the lower bound lies between the pole and the first zero"
+    )
 
 
 class BesselFunctionOfTheSecondKind(Formula):
@@ -50,6 +62,7 @@ class BesselFunctionOfTheSecondKind(Formula):
     name = "Bessel function of the 2nd kind"
     stable_id = "i34fr5uc"
     param_names = ("nu", "n", "a")
+    param_conditions = (BesselFunctionOfTheSecondKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, n: float, a: float) -> float:
@@ -94,14 +107,17 @@ class BesselFunctionOfTheSecondKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, nu: float, n: float, a: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_order_valid = 0.0 <= nu <= _HIGHEST_ORDER
-        is_n_valid = 1.0 <= n <= _HIGHEST_N_CRESTS and n == math.floor(n)
-        if is_order_valid and is_n_valid:
-            return 0.0 < a < bessel_yv_zero(nu, 1.0)
+    def check_param_tuple_validity(self, nu: float, n: float, a: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BesselFunctionOfTheSecondKindParamConditions
+        if not 0.0 <= nu <= _HIGHEST_ORDER:
+            return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
+        elif not (1.0 <= n <= _HIGHEST_N_CRESTS and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not 0.0 < a < bessel_yv_zero(nu, 1.0):
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BETWEEN_POLE_AND_FIRST_ZERO)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Y_(1/2)(x) = -sqrt(2/(pi*x))*cos(x), whose zeros are the odd multiples of pi/2
@@ -165,10 +181,5 @@ class BesselFunctionOfTheSecondKindPresentation(FormulaPresentation, formula=Bes
         r"The formula scales $\x$ by a factor that depends on $\c$, so that the pole at 0 never moves into the "
         r"interval. The division of $\c$ by $\param{n}$ gives $\c$ about the same effect on the last waves of every "
         "interval.",
-    )
-    param_conditions = (
-        r"$0 \le \param{nu} \le 20$",
-        r"$\param{n}$ is an integer from 1 to $2^{36}$",
-        r"$0 < \param{a} < y_{\param{nu},1}$, so that the lower bound lies between the pole and the first zero",
     )
     effect_of_c = ScalesX()

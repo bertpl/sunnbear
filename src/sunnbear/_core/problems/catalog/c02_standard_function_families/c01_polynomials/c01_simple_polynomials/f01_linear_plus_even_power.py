@@ -4,9 +4,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
@@ -14,6 +16,12 @@ from .helpers import is_valid_power, power_axis, weight_recipes
 
 # ``LOWEST_POWER`` is the lowest power ``p`` of the formula; every valid power is even.
 LOWEST_POWER = 2
+
+
+class LinearPlusEvenPowerParamConditions(ParamConditionsEnum):
+    """`LinearPlusEvenPowerParamConditions` holds the conditions on the parameters of `LinearPlusEvenPower`."""
+
+    P_IS_EVEN_AND_POSITIVE = r"$\param{p}$ is an even integer of at least 2"
 
 
 class LinearPlusEvenPower(Formula):
@@ -35,6 +43,7 @@ class LinearPlusEvenPower(Formula):
     name = "Linear plus even power"
     stable_id = "egaps9ao"
     param_names = ("p", "w")
+    param_conditions = (LinearPlusEvenPowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, w: float) -> float:
@@ -60,9 +69,13 @@ class LinearPlusEvenPower(Formula):
         )
         return (*weight_recipes(power_axis(LOWEST_POWER), power_term_name="even power"), nearly_linear_recipe)
 
-    def is_param_tuple_valid(self, p: float, w: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_power(p, LOWEST_POWER)
+    def check_param_tuple_validity(self, p: float, w: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LinearPlusEvenPowerParamConditions
+        if not is_valid_power(p, LOWEST_POWER):
+            return ParamTupleValidity.new_invalid(conditions.P_IS_EVEN_AND_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0, "w": 0.5}, x=0.5, c=0.0, expected=0.125),  # 0.5 + 0.5*(0.25 - 1)
@@ -88,5 +101,4 @@ class LinearPlusEvenPowerPresentation(FormulaPresentation, formula=LinearPlusEve
     expression = r"\x + \param{w} (\x^{\param{p}} - 1) + \c"
     interval = "[-1, 1]"
     summary = "A line bent by an even power, with 1 root."
-    param_conditions = (r"$\param{p}$ is an even integer of at least 2",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

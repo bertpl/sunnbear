@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -11,11 +10,13 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
+    DensityParamConditions,
+    DensityPoleParamConditions,
+    DensitySupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
     power_limit_at_end,
 )
@@ -23,11 +24,26 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_str
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe, ParamRounding
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamRounding,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import f_distribution_log_density, f_distribution_log_density_ratio
 
 from .helpers import REMARK_AT_END_OF_DENSITY_WITH_POLES, REMARK_INSIDE_OF_DENSITY_WITH_POLES, half_line_recipes
+
+
+class FDensityParamConditions(ParamConditionsEnum):
+    """`FDensityParamConditions` holds the conditions on the parameters of `FDensity`."""
+
+    NU1_AND_NU2_ARE_POSITIVE = r"$\param{nu1} > 0$ and $\param{nu2} > 0$"
 
 
 class FDensity(Formula):
@@ -42,6 +58,12 @@ class FDensity(Formula):
     name = "F density"
     stable_id = "uyvemkz5"
     param_names = ("nu1", "nu2", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (
+        FDensityParamConditions,
+        DensityParamConditions,
+        DensitySupportEndParamConditions,
+        DensityPoleParamConditions,
+    )
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu1: float, nu2: float, r: float, d1: float, d2: float) -> float:
@@ -83,12 +105,13 @@ class FDensity(Formula):
             remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,
         )
 
-    def is_param_tuple_valid(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, nu1: float, nu2: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = FDensityParamConditions
         if not (nu1 > 0.0 and nu2 > 0.0):
-            return False
+            return ParamTupleValidity.new_invalid(conditions.NU1_AND_NU2_ARE_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (nu1, nu2, r, d1, d2),
                 interval=self.interval_bounds(nu1, nu2, r, d1, d2),
@@ -125,6 +148,9 @@ class FDensity(Formula):
         FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 4.0, "r": 0.1, "d1": 0.5, "d2": 9.0}),
         # the level, below 2^-1000
         FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 100.0, "r": 1e10, "d1": 0.1, "d2": 0.1}),
+        FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 4.0, "r": 0.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound lies outside the support
+        FormulaTestCase.invalid(params={"nu1": 4.0, "nu2": 4.0, "r": 0.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"nu1": 4.0, "nu2": 4.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)
         ),
@@ -186,10 +212,5 @@ class FDensityPresentation(FormulaPresentation, formula=FDensity):
         r"The beta prime density is this density on a scaled $\x$-axis, with exponents $\param{nu1}/2$ and "
         r"$\param{nu2}/2$; the beta prime density has no formula of its own, since its non-integer exponents add no "
         r"variety that the gamma, Weibull and log-logistic densities lack.",
-    )
-    param_conditions = (
-        r"$\param{nu1} > 0$ and $\param{nu2} > 0$",
-        *DENSITY_PARAM_CONDITIONS,
-        *SUPPORT_END_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsOrStretchesX()

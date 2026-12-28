@@ -4,13 +4,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import power_axis
+
+
+class NearPolePowerParamConditions(ParamConditionsEnum):
+    """`NearPolePowerParamConditions` holds the conditions on the parameters of `NearPolePower`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
+    D_IS_POSITIVE = r"$\param{d} > 0$"
+    ROOT_IS_INSIDE_INTERVAL = r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval"
 
 
 class NearPolePower(Formula):
@@ -37,6 +47,7 @@ class NearPolePower(Formula):
     name = "Near-pole power"
     stable_id = "cyhw5fvk"
     param_names = ("p", "d")
+    param_conditions = (NearPolePowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -50,7 +61,8 @@ class NearPolePower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the recipe of a spread subset of the pairs of ``p`` from 10^-2 to 10^6 and ``d`` from 10^-12 to 10^-1.
 
-        `is_param_tuple_valid` drops the pairs of a low ``p`` and a large ``d``, whose root lies outside the interval.
+        `check_param_tuple_validity` drops the pairs of a low ``p`` and a large ``d``, whose root lies outside the
+        interval.
         """
         return (
             ParamSubsetGrid(
@@ -66,12 +78,17 @@ class NearPolePower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if p > 0.0 and d > 0.0:
-            return d**p < 0.5
+    def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = NearPolePowerParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
+        elif not d > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
+        elif not d**p < 0.5:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 1.0, "d": 0.1}, x=0.2, c=0.0, expected=0.0),  # the root, at d*2^(1/p)
@@ -97,9 +114,4 @@ class NearPolePowerPresentation(FormulaPresentation, formula=NearPolePower):
     expression = r"\left(\frac{\param{d}}{\x}\right)^{\param{p}} - 0.5 + \c"
     interval = r"[\param{d}, 1]"
     summary = r"A reciprocal power on an interval that starts near its pole, $\x = 0$."
-    param_conditions = (
-        r"$\param{p} > 0$",
-        r"$\param{d} > 0$",
-        r"$\param{d}^{\param{p}} < 0.5$, so that the root lies inside the interval",
-    )
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

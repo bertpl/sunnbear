@@ -1,12 +1,18 @@
 """This formula is a line plus the mean ``E_n(x)`` of ``n`` even powers from 2, ``x + w*(E_n(x) - 1) + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamRecipe
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamConditionsEnum, ParamRecipe, ParamTupleValidity
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import is_valid_term_count, term_count_axis, weight_recipes
 
 # ``LOWEST_POWER`` is the lowest power of the sum.
 LOWEST_POWER = 2
+
+
+class LinearPlusSumOfEvenPowersParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LinearPlusSumOfEvenPowers`."""
+
+    N_IS_INTEGER_OF_AT_LEAST_2 = r"$\param{n}$ is an integer of at least 2"
 
 
 class LinearPlusSumOfEvenPowers(Formula):
@@ -25,6 +31,7 @@ class LinearPlusSumOfEvenPowers(Formula):
     name = "Linear plus sum of even powers"
     stable_id = "ag0e1m4j"
     param_names = ("n", "w")
+    param_conditions = (LinearPlusSumOfEvenPowersParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, w: float) -> float:
@@ -46,9 +53,13 @@ class LinearPlusSumOfEvenPowers(Formula):
         """Return the recipes that combine every number of terms with every weight."""
         return weight_recipes(term_count_axis(LOWEST_POWER), power_term_name="even powers")
 
-    def is_param_tuple_valid(self, n: float, w: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_valid_term_count(n)
+    def check_param_tuple_validity(self, n: float, w: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LinearPlusSumOfEvenPowersParamConditions
+        if not is_valid_term_count(n):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_OF_AT_LEAST_2)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # E_2(0.5) = (0.25 + 0.0625)/2 = 0.15625
@@ -74,5 +85,4 @@ class LinearPlusSumOfEvenPowersPresentation(FormulaPresentation, formula=LinearP
     expression = r"\x + \param{w} \left(\frac{1}{\param{n}} \sum_{k=1}^{\param{n}} \x^{2k} - 1\right) + \c"
     interval = "[-1, 1]"
     summary = "A line bent by a sum of even powers, with 1 root."
-    param_conditions = (r"$\param{n}$ is an integer of at least 2",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

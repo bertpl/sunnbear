@@ -6,14 +6,27 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
+
+
+class FarEdgePowerParamConditions(ParamConditionsEnum):
+    """`FarEdgePowerParamConditions` holds the conditions on the parameters of `FarEdgePower`."""
+
+    P_IS_POSITIVE_AND_NOT_1 = (
+        r"$\param{p} > 0$ and $\param{p} \ne 1$, because at $\param{p} = 1$, $f$ is the straight line $\tmp{u}$"
+    )
+    EDGE_LIES_RIGHT_OF_INTERVAL = (
+        r"$\param{d} > 1$, so that at $\c = 0$ the edge of the domain lies right of the interval"
+    )
 
 
 class FarEdgePower(Formula):
@@ -47,6 +60,7 @@ class FarEdgePower(Formula):
     name = "Far-edge power"
     stable_id = "ic6t1mw2"
     param_names = ("p", "d")
+    param_conditions = (FarEdgePowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float, d: float) -> float:
@@ -96,9 +110,15 @@ class FarEdgePower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0 and p != 1.0 and d > 1.0
+    def check_param_tuple_validity(self, p: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = FarEdgePowerParamConditions
+        if not (p > 0.0 and p != 1.0):
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE_AND_NOT_1)
+        elif not d > 1.0:
+            return ParamTupleValidity.new_invalid(conditions.EDGE_LIES_RIGHT_OF_INTERVAL)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 0.5, "d": 2.0}, x=0.0, c=0.0, expected=0.0),  # the root
@@ -151,9 +171,5 @@ class FarEdgePowerPresentation(FormulaPresentation, formula=FarEdgePower):
         r"The formula computes $f$ as $$-\frac{\param{d}}{\param{p}} \left(\exp\left(\param{p} \ln\left(1 - "
         r"\frac{\tmp{u}}{\param{d}}\right)\right) - 1\right),$$ with $\exp(\cdot) - 1$ and $\ln(1 + \cdot)$ each "
         r"computed by a single function, so that $f$ keeps full precision next to its root.",
-    )
-    param_conditions = (
-        r"$\param{p} > 0$ and $\param{p} \ne 1$, because at $\param{p} = 1$, $f$ is the straight line $\tmp{u}$",
-        r"$\param{d} > 1$, so that at $\c = 0$ the edge of the domain lies right of the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

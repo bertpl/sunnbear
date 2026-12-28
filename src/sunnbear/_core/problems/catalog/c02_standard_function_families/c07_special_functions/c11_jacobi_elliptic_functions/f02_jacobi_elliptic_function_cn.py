@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import jacobi_cn, jacobi_quarter_period
@@ -21,6 +23,23 @@ from .helpers import (
     LOWEST_M1,
     QUARTER_PERIOD_AT_ONE_HALF,
 )
+
+
+class JacobiEllipticFunctionCnParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `JacobiEllipticFunctionCn`."""
+
+    M1_IS_IN_RANGE = (
+        r"$2^{-700} \le \param{m1} \le \frac{1}{2}$: at $\frac{1}{2}$, the function is already close to a cosine, so "
+        r"that a larger $\param{m1}$ would hardly change its form; at $2^{-700}$, its slope at the roots is only about "
+        r"$10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would fail in float64"
+    )
+    N_IS_INTEGER_IN_RANGE = (
+        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
+        r"at every $\x$"
+    )
+    DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
+        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval"
+    )
 
 
 class JacobiEllipticFunctionCn(Formula):
@@ -52,6 +71,7 @@ class JacobiEllipticFunctionCn(Formula):
     name = "Jacobi elliptic function cn"
     stable_id = "bo1crce1"
     param_names = ("m1", "n", "d1", "d2")
+    param_conditions = (JacobiEllipticFunctionCnParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, m1: float, n: float, d1: float, d2: float) -> float:
@@ -128,10 +148,17 @@ class JacobiEllipticFunctionCn(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, m1: float, n: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_n_valid = 0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)
-        return LOWEST_M1 <= m1 <= 0.5 and is_n_valid and 0.0 < d1 < 2.0 and 0.0 < d2 < 2.0
+    def check_param_tuple_validity(self, m1: float, n: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = JacobiEllipticFunctionCnParamConditions
+        if not LOWEST_M1 <= m1 <= 0.5:
+            return ParamTupleValidity.new_invalid(conditions.M1_IS_IN_RANGE)
+        elif not (0.0 <= n <= HIGHEST_N_PERIODS and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_INTEGER_IN_RANGE)
+        elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
+            return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # cn(0) = 1, on a crest
@@ -217,13 +244,5 @@ class JacobiEllipticFunctionCnPresentation(FormulaPresentation, formula=JacobiEl
         every_root_moves_by_c_note(),
         r"The formula reduces $\x - \c$ to its offset from the nearest multiple of $K$, with $K$ held to about 32 "
         r"digits, so that it keeps full precision next to a root many periods away from 0.",
-    )
-    param_conditions = (
-        r"$2^{-700} \le \param{m1} \le \frac{1}{2}$: at $\frac{1}{2}$, the function is already close to a cosine, so "
-        r"that a larger $\param{m1}$ would hardly change its form; at $2^{-700}$, its slope at the roots is only about "
-        r"$10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would fail in float64",
-        r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
-        r"at every $\x$",
-        r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no further root lies in the interval",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

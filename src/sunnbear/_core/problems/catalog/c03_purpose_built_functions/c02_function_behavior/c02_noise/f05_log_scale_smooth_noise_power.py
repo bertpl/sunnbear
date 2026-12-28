@@ -6,9 +6,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
@@ -21,6 +23,13 @@ from sunnbear._core.utils.math_functions import (
 # The power ``exp(w*L(u, s))`` lies within ``exp(-w)`` and ``exp(w)``. From about ``w = 3.5`` on, the largest powers
 # make f underflow to 0 at x-values away from the root, which a solver would take for roots.
 _HIGHEST_W = 3.0
+
+
+class LogScaleSmoothNoisePowerParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `LogScaleSmoothNoisePower`."""
+
+    W_IS_IN_RANGE = r"$0 < \param{w} \le 3$, so that $f$ does not underflow to 0 away from the root"
+    S_IS_IN_RANGE = r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise"
 
 
 class LogScaleSmoothNoisePower(Formula):
@@ -48,6 +57,7 @@ class LogScaleSmoothNoisePower(Formula):
     name = "Log-scale smooth noise - power"
     stable_id = "jkn8g37j"
     param_names = ("w", "s")
+    param_conditions = (LogScaleSmoothNoisePowerParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, w: float, s: float) -> float:
@@ -88,9 +98,15 @@ class LogScaleSmoothNoisePower(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, w: float, s: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < w <= _HIGHEST_W and 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY
+    def check_param_tuple_validity(self, w: float, s: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = LogScaleSmoothNoisePowerParamConditions
+        if not 0.0 < w <= _HIGHEST_W:
+            return ParamTupleValidity.new_invalid(conditions.W_IS_IN_RANGE)
+        elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # At abs(u) = 1, f is 1 or -1 at every power.
@@ -158,9 +174,5 @@ class LogScaleSmoothNoisePowerPresentation(FormulaPresentation, formula=LogScale
     notes = (
         r"Where the power $\tmp{p}$ is above 1, the root looks flat at that scale, and where it is below 1, the root "
         "looks steep.",
-    )
-    param_conditions = (
-        r"$0 < \param{w} \le 3$, so that $f$ does not underflow to 0 away from the root",
-        r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

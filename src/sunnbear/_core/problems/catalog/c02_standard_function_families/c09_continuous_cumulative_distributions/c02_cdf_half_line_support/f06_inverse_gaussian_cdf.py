@@ -4,23 +4,31 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     inverse_gaussian_cdf,
@@ -37,6 +45,12 @@ from .helpers import (
 )
 
 
+class InverseGaussianCDFParamConditions(ParamConditionsEnum):
+    """`InverseGaussianCDFParamConditions` holds the conditions on the parameters of `InverseGaussianCDF`."""
+
+    LAMBDA_IS_POSITIVE = r"$\param{lambda_} > 0$"
+
+
 class InverseGaussianCDF(Formula):
     """`InverseGaussianCDF` is ``F(u) - F(r)``, with ``F`` the CDF of the inverse Gaussian distribution with mean 1.
 
@@ -49,6 +63,7 @@ class InverseGaussianCDF(Formula):
     name = "Inverse Gaussian CDF"
     stable_id = "t2tza2k7"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (InverseGaussianCDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -95,15 +110,17 @@ class InverseGaussianCDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, lambda_: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = InverseGaussianCDFParamConditions
         if not lambda_ > 0.0:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.LAMBDA_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=inverse_gaussian_log_normalized_density(r, lambda_),
                 support=(0.0, math.inf),
             )
@@ -127,6 +144,9 @@ class InverseGaussianCDF(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.0, "d1": 1.5, "d2": 0.5}),  # the lower bound below 0
         # the density at the root below 2^-1000
         FormulaTestCase.invalid(params={"lambda_": 1000.0, "r": 10.0, "d1": 0.1, "d2": 0.1}),
+        FormulaTestCase.invalid(params={"lambda_": 2.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound rounds to the root
+        FormulaTestCase.invalid(params={"lambda_": 2.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -172,5 +192,4 @@ class InverseGaussianCDFPresentation(FormulaPresentation, formula=InverseGaussia
         SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
         CDF_SUPPORT_END_NOTE,
     )
-    param_conditions = (r"$\param{lambda_} > 0$", *CDF_PARAM_CONDITIONS, *CDF_SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

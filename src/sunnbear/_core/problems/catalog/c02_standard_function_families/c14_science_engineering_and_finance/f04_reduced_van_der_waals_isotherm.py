@@ -7,15 +7,25 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
 
 _VOLUME_OF_POLE = 1.0 / 3.0
+
+
+class ReducedVanDerWaalsIsothermParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ReducedVanDerWaalsIsotherm`."""
+
+    T_IS_POSITIVE = r"$\param{T} > 0$"
+    ROOT_AND_BOUNDS_LIE_RIGHT_OF_POLE = r"$\frac{1}{3} < \param{a} < \param{b}$, and $1 + \param{d} > \frac{1}{3}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
 
 
 class ReducedVanDerWaalsIsotherm(Formula):
@@ -52,6 +62,7 @@ class ReducedVanDerWaalsIsotherm(Formula):
     name = "Reduced van der Waals isotherm"
     stable_id = "s347iu3o"
     param_names = ("T", "d", "a", "b")
+    param_conditions = (ReducedVanDerWaalsIsothermParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, T: float, d: float, a: float, b: float) -> float:  # noqa: N803
@@ -122,12 +133,17 @@ class ReducedVanDerWaalsIsotherm(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, T: float, d: float, a: float, b: float) -> bool:  # noqa: N803
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if T > 0.0 and 1.0 + d > _VOLUME_OF_POLE and _VOLUME_OF_POLE < a < b:
-            return self._has_opposite_signs_at_bounds(T, d, a, b)
+    def check_param_tuple_validity(self, T: float, d: float, a: float, b: float) -> ParamTupleValidity:  # noqa: N803
+        """Check the conditions in `param_conditions`."""
+        conditions = ReducedVanDerWaalsIsothermParamConditions
+        if not T > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.T_IS_POSITIVE)
+        elif not (_VOLUME_OF_POLE < a < b and 1.0 + d > _VOLUME_OF_POLE):
+            return ParamTupleValidity.new_invalid(conditions.ROOT_AND_BOUNDS_LIE_RIGHT_OF_POLE)
+        elif not self._has_opposite_signs_at_bounds(T, d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"T": 1.0, "d": 0.0, "a": 0.5, "b": 4.0}, x=1.0, c=0.0, expected=0.0),
@@ -214,10 +230,5 @@ class ReducedVanDerWaalsIsothermPresentation(FormulaPresentation, formula=Reduce
         r"keeps full precision next to the root, also at the triple root.",
         r"$\fn{P}$ has a pole at $\x = \frac{1}{3}$, the volume of the molecules themselves, so $\param{a}$ and the "
         r"root lie to the right of the pole.",
-    )
-    param_conditions = (
-        r"$\param{T} > 0$",
-        r"$\frac{1}{3} < \param{a} < \param{b}$, and $1 + \param{d} > \frac{1}{3}$",
-        r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

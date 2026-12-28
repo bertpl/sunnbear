@@ -6,13 +6,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import sinc
+
+
+class GramacyLeeFunctionParamConditions(ParamConditionsEnum):
+    """`GramacyLeeFunctionParamConditions` holds the conditions on the parameters of `GramacyLeeFunction`."""
+
+    BOUNDS_ARE_NOT_NEGATIVE_AND_ORDERED = r"$0 \le \param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs"
 
 
 class GramacyLeeFunction(Formula):
@@ -37,6 +46,7 @@ class GramacyLeeFunction(Formula):
     name = "Gramacy-Lee function"
     stable_id = "iyyewpo9"
     param_names = ("d", "a", "b")
+    param_conditions = (GramacyLeeFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -90,12 +100,15 @@ class GramacyLeeFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if 0.0 <= a < b:
-            return self._has_opposite_signs_at_bounds(d, a, b)
+    def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = GramacyLeeFunctionParamConditions
+        if not 0.0 <= a < b:
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_NOT_NEGATIVE_AND_ORDERED)
+        elif not self._has_opposite_signs_at_bounds(d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.5, "a": 0.5, "b": 2.5}, x=0.5, c=0.0, expected=-0.4375),  # the sine is 0
@@ -135,9 +148,5 @@ class GramacyLeeFunctionPresentation(FormulaPresentation, formula=GramacyLeeFunc
         r"$\operatorname{sinc}(t) = \frac{\sin(\pi t)}{\pi t}$, so that it takes its limit $5 \pi$ at $\tmp{u} = 0$.",
         "The function was published as an example for models of computer experiments, and is also used to test "
         "minimizers. Its usual interval is $[0.5, 2.5]$.",
-    )
-    param_conditions = (
-        r"$0 \le \param{a} < \param{b}$",
-        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

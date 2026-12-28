@@ -1,10 +1,23 @@
 """This formula is a signed power shifted up or down by ``c``, ``sign(x)*abs(x)^p + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamProductGrid, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamConditionsEnum,
+    ParamProductGrid,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import signed_power
 
 from .helpers import FINE_LOG10_POWER_STEP, power_axis
+
+
+class SignedPower2ParamConditions(ParamConditionsEnum):
+    """`SignedPower2ParamConditions` holds the conditions on the parameters of `SignedPower2`."""
+
+    P_IS_POSITIVE = r"$\param{p} > 0$"
 
 
 class SignedPower2(Formula):
@@ -29,6 +42,7 @@ class SignedPower2(Formula):
     name = "Signed power 2"
     stable_id = "r8am86mt"
     param_names = ("p",)
+    param_conditions = (SignedPower2ParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, p: float) -> float:
@@ -58,9 +72,13 @@ class SignedPower2(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, p: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return p > 0.0
+    def check_param_tuple_validity(self, p: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SignedPower2ParamConditions
+        if not p > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.P_IS_POSITIVE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"p": 2.0}, x=0.5, c=0.0, expected=0.25),
@@ -86,5 +104,4 @@ class SignedPower2Presentation(FormulaPresentation, formula=SignedPower2):
         r"A signed power whose root lies $|\c|^{1/\param{p}}$ from $\x = 0$, where the slope is infinite for "
         r"$\param{p} < 1$ and zero for $\param{p} > 1$."
     )
-    param_conditions = (r"$\param{p} > 0$",)
     effect_of_c = ShiftsXOrY(y_shift_per_unit_of_c=1.0)

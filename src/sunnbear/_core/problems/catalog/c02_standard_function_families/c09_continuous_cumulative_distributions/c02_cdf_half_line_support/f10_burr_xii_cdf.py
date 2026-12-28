@@ -3,17 +3,17 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    CDF_PARAM_CONDITIONS,
     CDF_SUPPORT_END_NOTE,
-    CDF_SUPPORT_END_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
+    CDFParamConditions,
+    CDFSupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
@@ -23,9 +23,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
@@ -34,6 +36,12 @@ from sunnbear._core.utils.math_functions import (
     burr_xii_cdf_difference,
     burr_xii_log_normalized_density,
 )
+
+
+class BurrXIICDFParamConditions(ParamConditionsEnum):
+    """`BurrXIICDFParamConditions` holds the conditions on the parameters of `BurrXIICDF`."""
+
+    BETA_AND_K_ARE_POSITIVE = r"$\param{beta} > 0$ and $\param{k} > 0$"
 
 
 class BurrXIICDF(Formula):
@@ -50,6 +58,7 @@ class BurrXIICDF(Formula):
     name = "Burr XII CDF"
     stable_id = "l75dae6s"
     param_names = ("beta", "k", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (BurrXIICDFParamConditions, CDFParamConditions, CDFSupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, beta: float, k: float, r: float, d1: float, d2: float) -> float:
@@ -135,15 +144,17 @@ class BurrXIICDF(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, beta: float, k: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, beta: float, k: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = BurrXIICDFParamConditions
         if not (beta > 0.0 and k > 0.0):
-            return False
+            return ParamTupleValidity.new_invalid(conditions.BETA_AND_K_ARE_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (beta, k, r, d1, d2),
                 interval=self.interval_bounds(beta, k, r, d1, d2),
+                is_cdf=True,
                 log_density_at_root=burr_xii_log_normalized_density(r, beta, k),
                 support=(0.0, math.inf),
             )
@@ -228,10 +239,5 @@ class BurrXIICDFPresentation(FormulaPresentation, formula=BurrXIICDF):
         r"at the parameter values of the recipes.",
         CDF_SUPPORT_END_NOTE,
         r"At $\param{beta} = 1$, $\fn{F}(\x)$ is $1 - (1 + \x)^{-\param{k}}$, the CDF of the Lomax distribution.",
-    )
-    param_conditions = (
-        r"$\param{beta} > 0$ and $\param{k} > 0$",
-        *CDF_PARAM_CONDITIONS,
-        *CDF_SUPPORT_END_PARAM_CONDITIONS,
     )
     effect_of_c = ShiftsOrStretchesX()

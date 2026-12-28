@@ -10,9 +10,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import complete_elliptic_integral_third_kind_difference
@@ -39,6 +41,23 @@ _LOWEST_A = -1e60
 # For n = m, Pi is E(m)/(1 - m), with E the complete elliptic integral of the 2nd kind (DLMF 19.6.2). This is
 # E(1/2)/(1/2), the value of Pi at the root for n1 = d = 1/2.
 _COMPLETE_INTEGRAL_AT_ONE_HALF = 2.0 * E_AT_ONE_HALF
+
+
+class CompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `CompleteEllipticIntegralOfTheThirdKind`."""
+
+    N1_IS_IN_VERIFIED_RANGE = (
+        r"$10^{-100} \le \param{n1} \le 10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified; at "
+        r"$\param{n1} = 0$, $\fn{\Pi}$ is infinite"
+    )
+    UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY = (
+        r"$2^{-53} \le \param{d2} < \param{d}$, so that the root lies left of the upper bound, and the upper bound is "
+        r"not rounded to 1, where $\fn{\Pi}$ is infinite"
+    )
+    LOWER_BOUND_LIES_LEFT_OF_ROOT_AND_IN_VERIFIED_RANGE = (
+        r"$-10^{60} \le \param{a} < 1 - \param{d}$, so that the root lies right of the lower bound, and $1 - \tmp{u}$ "
+        r"stays between $10^{-100}$ and $10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified"
+    )
 
 
 class CompleteEllipticIntegralOfTheThirdKind(Formula):
@@ -77,6 +96,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
     name = "Complete elliptic integral of the 3rd kind"
     stable_id = "lfp0m1qv"
     param_names = ("n1", "d", "d2", "a")
+    param_conditions = (CompleteEllipticIntegralOfTheThirdKindParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n1: float, d: float, d2: float, a: float) -> float:
@@ -140,9 +160,17 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n1: float, d: float, d2: float, a: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return _LOWEST_N1 <= n1 <= _HIGHEST_N1 and _LOWEST_D2 <= d2 < d and _LOWEST_A <= a < 1.0 - d
+    def check_param_tuple_validity(self, n1: float, d: float, d2: float, a: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = CompleteEllipticIntegralOfTheThirdKindParamConditions
+        if not _LOWEST_N1 <= n1 <= _HIGHEST_N1:
+            return ParamTupleValidity.new_invalid(conditions.N1_IS_IN_VERIFIED_RANGE)
+        elif not _LOWEST_D2 <= d2 < d:
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
+        elif not _LOWEST_A <= a < 1.0 - d:
+            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_LEFT_OF_ROOT_AND_IN_VERIFIED_RANGE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"n1": 0.5, "d": 0.5, "d2": 0.125, "a": -2.0}, x=0.5, c=0.0, expected=0.0),
@@ -241,13 +269,5 @@ class CompleteEllipticIntegralOfTheThirdKindPresentation(
         COMPLEMENTARY_PARAMETER_AND_OFFSET_NOTE,
         r"The formula computes $f$ as the product of the offset $\tmp{u} - \tmp{r}$ and the integral of a positive "
         r"function, so that it never subtracts 2 nearly equal values of $\fn{\Pi}$.",
-    )
-    param_conditions = (
-        r"$10^{-100} \le \param{n1} \le 10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified; at "
-        r"$\param{n1} = 0$, $\fn{\Pi}$ is infinite",
-        r"$2^{-53} \le \param{d2} < \param{d}$, so that the root lies left of the upper bound, and the upper bound is "
-        r"not rounded to 1, where $\fn{\Pi}$ is infinite",
-        r"$-10^{60} \le \param{a} < 1 - \param{d}$, so that the root lies right of the lower bound, and $1 - \tmp{u}$ "
-        r"stays between $10^{-100}$ and $10^{100}$, the range for which the computation of $\fn{\Pi}$ is verified",
     )
     effect_of_c = ShiftsOrStretchesX()

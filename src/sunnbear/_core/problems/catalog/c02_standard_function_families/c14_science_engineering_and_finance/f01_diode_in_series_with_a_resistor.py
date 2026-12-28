@@ -6,11 +6,20 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
+
+
+class DiodeInSeriesWithAResistorParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `DiodeInSeriesWithAResistor`."""
+
+    S_IS_POSITIVE = r"$\param{s} > 0$"
+    D_IS_NOT_0 = r"$\param{d} \ne 0$"
 
 
 class DiodeInSeriesWithAResistor(Formula):
@@ -44,6 +53,7 @@ class DiodeInSeriesWithAResistor(Formula):
     name = "Diode in series with a resistor"
     stable_id = "xavrdmno"
     param_names = ("s", "d")
+    param_conditions = (DiodeInSeriesWithAResistorParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, s: float, d: float) -> float:
@@ -87,9 +97,15 @@ class DiodeInSeriesWithAResistor(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, s: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return s > 0.0 and d != 0.0
+    def check_param_tuple_validity(self, s: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = DiodeInSeriesWithAResistorParamConditions
+        if not s > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
+        elif d == 0.0:
+            return ParamTupleValidity.new_invalid(conditions.D_IS_NOT_0)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"s": 2.0, "d": 1.0}, x=0.0, c=0.0, expected=-1.0),  # at the lower bound, -d
@@ -144,9 +160,5 @@ class DiodeInSeriesWithAResistorPresentation(FormulaPresentation, formula=DiodeI
         r"$\param{s} = \frac{R I_0}{V_T}$ and $\param{d} = \frac{V_S}{R I_0}$.",
         "The voltage over the diode lies between 0 and the supply voltage, so these are the bounds of the interval.",
         r"$e^{\param{s} \tmp{u}} - 1$ is computed without cancellation next to $\tmp{u} = 0$.",
-    )
-    param_conditions = (
-        r"$\param{s} > 0$",
-        r"$\param{d} \ne 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

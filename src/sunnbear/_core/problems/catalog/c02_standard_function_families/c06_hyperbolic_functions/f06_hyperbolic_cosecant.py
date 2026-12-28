@@ -13,9 +13,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, csch
@@ -31,6 +33,18 @@ _HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 #
 # Further out than this distance, the 2 values differ by more than a factor 2, so their difference loses at most 1 bit.
 _HIGHEST_ABS_OFFSET_OF_PRODUCT_FORM = 1.0
+
+
+class HyperbolicCosecantParamConditions(ParamConditionsEnum):
+    """`HyperbolicCosecantParamConditions` holds the conditions on the parameters of `HyperbolicCosecant`."""
+
+    ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL = (
+        r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it"
+    )
+    FUNCTION_VALUES_ARE_SQUARABLE = (
+        r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
+        "of the root, and some solvers square the function's values"
+    )
 
 
 class HyperbolicCosecant(Formula):
@@ -56,6 +70,7 @@ class HyperbolicCosecant(Formula):
     name = "Hyperbolic cosecant"
     stable_id = "ns2qsi7d"
     param_names = ("r", "a", "b")
+    param_conditions = (HyperbolicCosecantParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, a: float, b: float) -> float:
@@ -83,8 +98,8 @@ class HyperbolicCosecant(Formula):
           ``r`` would exceed its limit, `_HIGHEST_R`.
         - Narrow intervals: ``r`` from 1/4 to 4, ``a`` from 1/16 to 2 and ``b`` from 2 to 8.
 
-        `is_param_tuple_valid` drops the tuples whose root does not lie between ``a`` and ``b``. ``b`` ends at 2^40 next
-        to the pole and on the tail, because the difficulty levels off there.
+        `check_param_tuple_validity` drops the tuples whose root does not lie between ``a`` and ``b``. ``b`` ends at
+        2^40 next to the pole and on the tail, because the difficulty levels off there.
         """
         return (
             ParamSubsetGrid(
@@ -125,9 +140,15 @@ class HyperbolicCosecant(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < a < r < b and r <= _HIGHEST_R
+    def check_param_tuple_validity(self, r: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HyperbolicCosecantParamConditions
+        if not 0.0 < a < r < b:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
+        elif not r <= _HIGHEST_R:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        else:
+            return ParamTupleValidity.new_valid()
 
     # csch(log(t)) is 2*t/(t^2 - 1): 12/5 at t = 3/2, 4/3 at t = 2, 3/4 at t = 3, and 12/35 at t = 6
     test_cases = (
@@ -200,10 +221,5 @@ class HyperbolicCosecantPresentation(FormulaPresentation, formula=HyperbolicCose
         r"equals the difference of the 2 hyperbolic cosecants and keeps full precision next to the root, where that "
         r"difference cancels. Further from the root, $f$ is computed as the difference, because $\cosh$ and $\sinh$ "
         r"overflow far from the root.",
-    )
-    param_conditions = (
-        r"$0 < \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval, and the pole outside it",
-        r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
-        "of the root, and some solvers square the function's values",
     )
     effect_of_c = ShiftsOrStretchesX()

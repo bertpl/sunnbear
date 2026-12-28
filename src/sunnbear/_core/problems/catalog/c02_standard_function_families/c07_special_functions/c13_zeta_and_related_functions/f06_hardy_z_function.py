@@ -5,10 +5,12 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import dd_add_float, two_sum
@@ -27,6 +29,24 @@ _LOWEST_POSITIVE_T0 = 60.0
 _LOWEST_A = -5.0
 # `hardy_z_minus_level` is verified up to this value.
 _HIGHEST_ARGUMENT_OF_Z = 2.0**21
+
+
+class HardyZFunctionParamConditions(ParamConditionsEnum):
+    """`HardyZFunctionParamConditions` holds the conditions on the parameters of `HardyZFunction`."""
+
+    T0_IS_0_OR_LARGE_INTEGER = (
+        r"$\param{t0} = 0$, or $\param{t0}$ is a whole number of at least 60, because with $\param{t0}$ between 0 and "
+        r"60, $t$ can lie below 50, where the rounding error of $Z$ is larger than its change over many neighboring "
+        r"floats of $\x$ next to a root"
+    )
+    A_IS_NOT_TOO_LOW_AND_BELOW_B = (
+        r"$-5 \le \param{a} < \param{b}$; the limit of $-5$ keeps $\param{t0} + \x$ above 50 for "
+        r"$\param{t0} \ge 60$"
+    )
+    UPPER_BOUND_IS_IN_VERIFIED_RANGE = (
+        r"$\param{t0} + \param{b} \le 2^{21}$, the range for which the computation of $Z$ is verified"
+    )
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
 
 class HardyZFunction(Formula):
@@ -63,6 +83,7 @@ class HardyZFunction(Formula):
     name = "Hardy Z function"
     stable_id = "mvutowjq"
     param_names = ("t0", "a", "b", "d")
+    param_conditions = (HardyZFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, t0: float, a: float, b: float, d: float) -> float:
@@ -152,13 +173,19 @@ class HardyZFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, t0: float, a: float, b: float, d: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        is_t0_valid = t0 == 0.0 or (t0 >= _LOWEST_POSITIVE_T0 and t0 % 1.0 == 0.0)
-        if is_t0_valid and _LOWEST_A <= a < b and t0 + b <= _HIGHEST_ARGUMENT_OF_Z:
-            return self._has_opposite_signs_at_bounds(t0, a, b, d)
+    def check_param_tuple_validity(self, t0: float, a: float, b: float, d: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = HardyZFunctionParamConditions
+        if not (t0 == 0.0 or (t0 >= _LOWEST_POSITIVE_T0 and t0 % 1.0 == 0.0)):
+            return ParamTupleValidity.new_invalid(conditions.T0_IS_0_OR_LARGE_INTEGER)
+        elif not _LOWEST_A <= a < b:
+            return ParamTupleValidity.new_invalid(conditions.A_IS_NOT_TOO_LOW_AND_BELOW_B)
+        elif not t0 + b <= _HIGHEST_ARGUMENT_OF_Z:
+            return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_IS_IN_VERIFIED_RANGE)
+        elif not self._has_opposite_signs_at_bounds(t0, a, b, d):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # Z is 0 at its first root, and Z(0) is zeta(1/2)
@@ -225,14 +252,5 @@ class HardyZFunctionPresentation(FormulaPresentation, formula=HardyZFunction):
         r"$Z$ is a sum of cosines, and next to a root they nearly cancel. From $t = 50$ on, the formula therefore "
         r"computes them with about twice the digits of a float where $|f| < 0.001$. It also sums "
         r"$\param{t0} + \x - \c$ with twice the digits, so that $f$ differs between neighboring floats of $\x$.",
-    )
-    param_conditions = (
-        r"$\param{t0} = 0$, or $\param{t0}$ is a whole number of at least 60, because with $\param{t0}$ between 0 and "
-        r"60, $t$ can lie below 50, where the rounding error of $Z$ is larger than its change over many neighboring "
-        r"floats of $\x$ next to a root",
-        r"$-5 \le \param{a} < \param{b}$; the limit of $-5$ keeps $\param{t0} + \x$ above 50 for "
-        r"$\param{t0} \ge 60$",
-        r"$\param{t0} + \param{b} \le 2^{21}$, the range for which the computation of $Z$ is verified",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

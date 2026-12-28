@@ -5,12 +5,23 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import offset_from_root
+
+
+class RachfordRiceEquationParamConditions(ParamConditionsEnum):
+    """`RachfordRiceEquationParamConditions` holds the conditions on the parameters of `RachfordRiceEquation`."""
+
+    ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < 1$, so that the root lies inside the interval"
+    POLES_LIE_ON_BOTH_SIDES_OF_INTERVAL = (
+        r"$\param{K1} > 1$ and $0 < \param{K2} < 1$, so that 1 pole lies on each side of the interval"
+    )
 
 
 class RachfordRiceEquation(Formula):
@@ -50,6 +61,7 @@ class RachfordRiceEquation(Formula):
     name = "Rachford-Rice equation"
     stable_id = "lvlqjtcx"
     param_names = ("r", "K1", "K2")
+    param_conditions = (RachfordRiceEquationParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, K1: float, K2: float) -> float:  # noqa: N803
@@ -115,9 +127,15 @@ class RachfordRiceEquation(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, r: float, K1: float, K2: float) -> bool:  # noqa: N803
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return 0.0 < r < 1.0 and K1 > 1.0 and 0.0 < K2 < 1.0
+    def check_param_tuple_validity(self, r: float, K1: float, K2: float) -> ParamTupleValidity:  # noqa: N803
+        """Check the conditions in `param_conditions`."""
+        conditions = RachfordRiceEquationParamConditions
+        if not 0.0 < r < 1.0:
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
+        elif not (K1 > 1.0 and 0.0 < K2 < 1.0):
+            return ParamTupleValidity.new_invalid(conditions.POLES_LIE_ON_BOTH_SIDES_OF_INTERVAL)
+        else:
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # at K1 = 2 and K2 = 1/2, f is (r + c - x)/((1 + x)*(2 - x))
@@ -200,10 +218,6 @@ class RachfordRiceEquationPresentation(FormulaPresentation, formula=RachfordRice
         r"{(1 + \x (\param{K1} - 1)) ((1 - \x) + \x \param{K2})},$$ because the 2 terms of the sum cancel next to the "
         r"root. The factor $(1 - \x) + \x \param{K2}$ equals $1 + \x (\param{K2} - 1)$, and keeps full precision next "
         r"to $\x = 1$ also for a small $\param{K2}$.",
-    )
-    param_conditions = (
-        r"$0 < \param{r} < 1$, so that the root lies inside the interval",
-        r"$\param{K1} > 1$ and $0 < \param{K2} < 1$, so that 1 pole lies on each side of the interval",
     )
     effect_of_c = OtherEffectOfC(
         sentence="Changes the shares of the 2 components, which moves the root and leaves both poles in place."

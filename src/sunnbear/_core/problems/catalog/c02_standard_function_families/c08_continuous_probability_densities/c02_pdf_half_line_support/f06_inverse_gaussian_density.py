@@ -3,7 +3,6 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
-    DENSITY_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -11,18 +10,27 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     SHIFTS_OR_STRETCHES_X_NOTE,
     SHIFTS_OR_STRETCHES_X_OFFSET_NOTE,
     SUPPORT_END_NOTE,
-    SUPPORT_END_PARAM_CONDITIONS,
+    DensityParamConditions,
+    DensitySupportEndParamConditions,
+    check_distribution_param_tuple_validity,
     density_difference,
     density_difference_off_support,
     interval_around_root,
-    is_distribution_param_tuple_valid,
     log_density_ratio_note,
 )
 from sunnbear._core.problems.catalog.c02_standard_function_families.shift_or_stretch_helpers import (
     HALF_LINE_POSITION_LATEX,
     shifted_or_stretched_position_and_offsets,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamConditionsEnum,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import inverse_gaussian_log_density, inverse_gaussian_log_density_ratio
 
@@ -31,6 +39,12 @@ from .helpers import (
     HARDER_NEAR_NORMAL_BELL_REMARK,
     half_line_recipes,
 )
+
+
+class InverseGaussianDensityParamConditions(ParamConditionsEnum):
+    """`InverseGaussianDensityParamConditions` holds the conditions on the parameters of `InverseGaussianDensity`."""
+
+    LAMBDA_IS_POSITIVE = r"$\param{lambda_} > 0$"
 
 
 class InverseGaussianDensity(Formula):
@@ -45,6 +59,7 @@ class InverseGaussianDensity(Formula):
     name = "Inverse Gaussian density"
     stable_id = "vqw2arx2"
     param_names = ("lambda_", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (InverseGaussianDensityParamConditions, DensityParamConditions, DensitySupportEndParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, lambda_: float, r: float, d1: float, d2: float) -> float:
@@ -78,12 +93,13 @@ class InverseGaussianDensity(Formula):
             remark_inside=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
         )
 
-    def is_param_tuple_valid(self, lambda_: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, lambda_: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = InverseGaussianDensityParamConditions
         if not lambda_ > 0.0:
-            return False
+            return ParamTupleValidity.new_invalid(conditions.LAMBDA_IS_POSITIVE)
         else:
-            return is_distribution_param_tuple_valid(
+            return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
                 (lambda_, r, d1, d2),
                 interval=self.interval_bounds(lambda_, r, d1, d2),
@@ -115,6 +131,9 @@ class InverseGaussianDensity(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 0.1, "d1": 0.5, "d2": 20.0}),
         # the level, near e^-5000, below 2^-1000
         FormulaTestCase.invalid(params={"lambda_": 10.0, "r": 1000.0, "d1": 0.1, "d2": 0.1}),
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
+        # the lower bound lies outside the support
+        FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
@@ -162,5 +181,4 @@ class InverseGaussianDensityPresentation(FormulaPresentation, formula=InverseGau
         r"form of $D$ keeps full precision.",
         r"$\fn{p}$ is flat to all orders at the support's end: its value and all its derivatives tend to 0.",
     )
-    param_conditions = (r"$\param{lambda_} > 0$", *DENSITY_PARAM_CONDITIONS, *SUPPORT_END_PARAM_CONDITIONS)
     effect_of_c = ShiftsOrStretchesX()

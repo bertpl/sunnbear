@@ -7,9 +7,11 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import two_sum
@@ -22,6 +24,24 @@ _HIGHEST_ORDER = 30.0
 # without being close to a root. Some solvers square the function's values, and the square of a value below
 # `_LOWEST_ABS_FUNCTION_VALUE` could underflow.
 _LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+
+
+class ParabolicCylinderFunctionVParamConditions(ParamConditionsEnum):
+    """This enum holds the conditions on the parameters of `ParabolicCylinderFunctionV`."""
+
+    ALPHA_IS_IN_VERIFIED_RANGE = (
+        r"$-40 \le \param{alpha} \le 30$, the range on which the computation of $V$ is verified"
+    )
+    FUNCTION_HAS_ROOT = (
+        r"if $\param{alpha} \ge 0$, it lies strictly between an odd integer and the next even one, such as between 1 "
+        r"and 2 or between 3 and 4: the function then has 1 root, and at every other $\param{alpha} \ge 0$, integers "
+        "included, the function is above 0 everywhere"
+    )
+    A_IS_BELOW_B = r"$\param{a} < \param{b}$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
+    VALUE_AT_LOWER_BOUND_IS_SQUARABLE = (
+        r"$|f| \ge 10^{-150}$ at the lower bound, for $\c = 0$, because some solvers square the function's values"
+    )
 
 
 class ParabolicCylinderFunctionV(Formula):
@@ -58,6 +78,7 @@ class ParabolicCylinderFunctionV(Formula):
     name = "Parabolic cylinder function V"
     stable_id = "vmdtw9gq"
     param_names = ("alpha", "a", "b")
+    param_conditions = (ParabolicCylinderFunctionVParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, a: float, b: float) -> float:
@@ -121,16 +142,23 @@ class ParabolicCylinderFunctionV(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, alpha: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
+    def check_param_tuple_validity(self, alpha: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ParabolicCylinderFunctionVParamConditions
+        if not _LOWEST_ORDER <= alpha <= _HIGHEST_ORDER:
+            return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_IN_VERIFIED_RANGE)
+
         # ``alpha % 2`` lies above 1 only strictly between an odd integer and the next even one
-        has_root = alpha < 0.0 or alpha % 2.0 > 1.0
-        if not (_LOWEST_ORDER <= alpha <= _HIGHEST_ORDER and has_root and a < b):
-            return False
-        elif self._has_opposite_signs_at_bounds(alpha, a, b):
-            return abs(self.parametrized_fun(a, 0.0, alpha, a, b)) >= _LOWEST_ABS_FUNCTION_VALUE
+        if not (alpha < 0.0 or alpha % 2.0 > 1.0):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_HAS_ROOT)
+        elif not a < b:
+            return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
+        elif not self._has_opposite_signs_at_bounds(alpha, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+        elif not abs(self.parametrized_fun(a, 0.0, alpha, a, b)) >= _LOWEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_LOWER_BOUND_IS_SQUARABLE)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         # V(3/2, x) = sqrt(2/pi)*x*exp(x^2/4)
@@ -200,14 +228,5 @@ class ParabolicCylinderFunctionVPresentation(FormulaPresentation, formula=Parabo
         every_root_moves_by_c_note(),
         r"$\x - \c$ is computed exactly, as the sum of 2 floats, and $V$ with more correct digits than a float holds. "
         r"$f$ therefore has the right sign even at the floats next to a root.",
-    )
-    param_conditions = (
-        r"$-40 \le \param{alpha} \le 30$, the range on which the computation of $V$ is verified",
-        r"if $\param{alpha} \ge 0$, it lies strictly between an odd integer and the next even one, such as between 1 "
-        r"and 2 or between 3 and 4: the function then has 1 root, and at every other $\param{alpha} \ge 0$, integers "
-        "included, the function is above 0 everywhere",
-        r"$\param{a} < \param{b}$",
-        r"$f$ has opposite signs at both bounds, for $\c = 0$",
-        r"$|f| \ge 10^{-150}$ at the lower bound, for $\c = 0$, because some solvers square the function's values",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

@@ -7,13 +7,22 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import offset_from_root
+
+
+class ForresterFunctionParamConditions(ParamConditionsEnum):
+    """`ForresterFunctionParamConditions` holds the conditions on the parameters of `ForresterFunction`."""
+
+    BOUNDS_LIE_BETWEEN_0_AND_1_AND_ARE_ORDERED = r"$0 \le \param{a} < \param{b} \le 1$"
+    BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs"
 
 
 class ForresterFunction(Formula):
@@ -44,6 +53,7 @@ class ForresterFunction(Formula):
     name = "Forrester function"
     stable_id = "tw9p81mz"
     param_names = ("d", "a", "b")
+    param_conditions = (ForresterFunctionParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float, b: float) -> float:
@@ -100,12 +110,15 @@ class ForresterFunction(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, d: float, a: float, b: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if 0.0 <= a < b <= 1.0:
-            return self._has_opposite_signs_at_bounds(d, a, b)
+    def check_param_tuple_validity(self, d: float, a: float, b: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = ForresterFunctionParamConditions
+        if not 0.0 <= a < b <= 1.0:
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_BETWEEN_0_AND_1_AND_ARE_ORDERED)
+        elif not self._has_opposite_signs_at_bounds(d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     test_cases = (
         FormulaTestCase.value(params={"d": 0.0, "a": 0.1, "b": 0.5}, x=1.0 / 3.0, c=0.0, expected=0.0, atol=0.0),
@@ -156,9 +169,5 @@ class ForresterFunctionPresentation(FormulaPresentation, formula=ForresterFuncti
         r"looks like a function with a triple root, which solvers approach slowly. So the test problems get harder as "
         r"$\param{d}$ gets closer to 0.",
         r"The function was published to test minimizers on $[0, 1]$.",
-    )
-    param_conditions = (
-        r"$0 \le \param{a} < \param{b} \le 1$",
-        r"$f(\param{a}, 0)$ and $f(\param{b}, 0)$ have opposite signs",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

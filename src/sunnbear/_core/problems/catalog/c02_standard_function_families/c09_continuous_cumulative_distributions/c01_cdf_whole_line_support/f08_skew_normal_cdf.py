@@ -4,16 +4,23 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_DIFFERENCE_NOTE,
-    CDF_PARAM_CONDITIONS,
     INTERVAL_AROUND_ROOT_LATEX,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    CDFParamConditions,
+    check_distribution_param_tuple_validity,
     interval_around_root,
-    is_distribution_param_tuple_valid,
 )
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamNotation, ParamRecipe
+from sunnbear._core.problems.core import (
+    Formula,
+    FormulaTestCase,
+    ParamAxis,
+    ParamNotation,
+    ParamRecipe,
+    ParamTupleValidity,
+)
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     offset_from_root,
@@ -37,6 +44,7 @@ class SkewNormalCDF(Formula):
     name = "Skew normal CDF"
     stable_id = "g77el4zs"
     param_names = ("alpha", *ROOT_AND_DISTANCE_PARAM_NAMES)
+    param_conditions = (CDFParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, alpha: float, r: float, d1: float, d2: float) -> float:
@@ -73,12 +81,13 @@ class SkewNormalCDF(Formula):
             origin_name="the origin",
         )
 
-    def is_param_tuple_valid(self, alpha: float, r: float, d1: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        return is_distribution_param_tuple_valid(
+    def check_param_tuple_validity(self, alpha: float, r: float, d1: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        return check_distribution_param_tuple_validity(
             self._compiled_formula(),
             (alpha, r, d1, d2),
             interval=self.interval_bounds(alpha, r, d1, d2),
+            is_cdf=True,
             log_density_at_root=skew_normal_log_normalized_density(r, alpha),
         )
 
@@ -103,6 +112,8 @@ class SkewNormalCDF(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         # the density at the root, about e^-800*Phi(-40), below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 1.0, "r": -40.0, "d1": 0.5, "d2": 0.5}),
+        # the lower bound rounds to the root
+        FormulaTestCase.invalid(params={"alpha": 2.0, "r": -1.5, "d1": 1e-20, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"alpha": 2.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -142,5 +153,4 @@ class SkewNormalCDFPresentation(FormulaPresentation, formula=SkewNormalCDF):
         r"of its own.",
         r"The recipes split at the origin $\x - \c = 0$, not at the median, which moves with $\param{alpha}$.",
     )
-    param_conditions = CDF_PARAM_CONDITIONS
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

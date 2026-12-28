@@ -8,13 +8,26 @@ from sunnbear._core.problems.core import (
     Formula,
     FormulaTestCase,
     ParamAxis,
+    ParamConditionsEnum,
     ParamNotation,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
+    ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import offset_from_root
+
+
+class SecantParamConditions(ParamConditionsEnum):
+    """`SecantParamConditions` holds the conditions on the parameters of `Secant`."""
+
+    N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
+    LEVEL_LIES_ABOVE_VALLEY_BOTTOMS = r"$\param{d} > 0$, so that the level lies above the bottom of the valleys"
+    ROOT_NEXT_TO_UPPER_BOUND_IS_INSIDE_INTERVAL = (
+        r"$0 < \param{d2} < \frac{\pi}{2}$ and $(1 + \param{d}) \sin(\param{d2}) < 1$, so that the root next to the "
+        "upper bound lies inside the interval"
+    )
 
 
 class Secant(Formula):
@@ -46,6 +59,7 @@ class Secant(Formula):
     name = "Secant"
     stable_id = "hzcrpnm2"
     param_names = ("n", "d", "d2")
+    param_conditions = (SecantParamConditions,)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, d2: float) -> float:
@@ -110,8 +124,8 @@ class Secant(Formula):
         gets too narrow for a valid test problem.
 
         ``d`` stops at 2^25, where the root lies only about 2^-25 from the pole, because the upper bound has to lie
-        between the root and the pole. `is_param_tuple_valid` drops the tuples whose root does not lie below the upper
-        bound.
+        between the root and the pole. `check_param_tuple_validity` drops the tuples whose root does not lie below the
+        upper bound.
         """
         return (
             ParamSubsetGrid(
@@ -176,15 +190,21 @@ class Secant(Formula):
             ),
         )
 
-    def is_param_tuple_valid(self, n: float, d: float, d2: float) -> bool:
-        """Check the parameter conditions listed in the presentation's `param_conditions`."""
-        if n >= 0.0 and n == math.floor(n) and d > 0.0 and d2 > 0.0:
-            # In exact arithmetic, the root lies below the upper bound exactly when (1 + d)*sin(d2) < 1. Comparing the
-            # floats also rejects a d so large, or a d2 so small, that the root or the upper bound rounds to the pole.
-            upper_bound = 0.5 * math.pi - d2
-            return smallest_positive_root_of_secant_minus_level(d) < upper_bound < 0.5 * math.pi
+    def check_param_tuple_validity(self, n: float, d: float, d2: float) -> ParamTupleValidity:
+        """Check the conditions in `param_conditions`."""
+        conditions = SecantParamConditions
+        if not (n >= 0.0 and n == math.floor(n)):
+            return ParamTupleValidity.new_invalid(conditions.N_IS_NON_NEGATIVE_INTEGER)
+        elif not d > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_VALLEY_BOTTOMS)
+
+        # In exact arithmetic, the root lies below the upper bound exactly when (1 + d)*sin(d2) < 1. Comparing the
+        # floats also rejects a d so large, or a d2 so small, that the root or the upper bound rounds to the pole.
+        upper_bound = 0.5 * math.pi - d2
+        if not (d2 > 0.0 and smallest_positive_root_of_secant_minus_level(d) < upper_bound < 0.5 * math.pi):
+            return ParamTupleValidity.new_invalid(conditions.ROOT_NEXT_TO_UPPER_BOUND_IS_INSIDE_INTERVAL)
         else:
-            return False
+            return ParamTupleValidity.new_valid()
 
     # At d = 1, the level is 2 and the root is pi/3, which lies pi/6 from the pole at pi/2.
     test_cases = (
@@ -292,11 +312,5 @@ class SecantPresentation(FormulaPresentation, formula=Secant):
         r"the root inside the interval gets too narrow.",
         r"The recipes take no $\param{d}$ above $2^{25}$, at which the root lies only about $2^{-25}$ from the pole, "
         r"because the upper bound has to lie between the root and the pole.",
-    )
-    param_conditions = (
-        r"$\param{n}$ is an integer of at least 0",
-        r"$\param{d} > 0$, so that the level lies above the bottom of the valleys",
-        r"$0 < \param{d2} < \frac{\pi}{2}$ and $(1 + \param{d}) \sin(\param{d2}) < 1$, so that the root next to the "
-        "upper bound lies inside the interval",
     )
     effect_of_c = ShiftsOrStretchesX()
