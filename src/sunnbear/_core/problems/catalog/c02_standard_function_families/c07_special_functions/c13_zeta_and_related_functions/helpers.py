@@ -1,4 +1,4 @@
-"""This module holds the lowest valid distances of a root and of a bound from the pole of a zeta function at 1."""
+"""This module holds the lowest valid distances of a root and of an interval bound from a zeta function's pole at 1."""
 
 # At this distance of the root from the pole, a bound between them still leaves a wide enough range of ``c``.
 LOWEST_DISTANCE_OF_ROOT_FROM_POLE = 2.0**-20

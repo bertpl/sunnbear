@@ -1,4 +1,4 @@
-"""`cosine_and_sine_of_double_double` agrees with mpmath for small and large angles, and next to zeros of either value."""
+"""`cosine_and_sine_of_double_double` agrees with mpmath for small and large angles, and next to zeros of its values."""
 
 import random
 from fractions import Fraction

@@ -12,8 +12,8 @@ from .double_double import DD_TWO_PI, DoubleDouble
 def cosine_and_sine_of_double_double(angle: DoubleDouble) -> tuple[float, float]:
     """Return the cosine and the sine of `angle`, in this order, each with an absolute error of about 1e-16.
 
-    The error stays that small for an angle up to about 1e15. Next to a zero of the cosine or of the sine, the error of
-    that value is about 1e-16 times its magnitude, plus about 1e-32 times the angle.
+    The error stays that small for an angle up to about 1e15. Where the cosine or the sine is close to 0, the error of
+    that cosine or sine is smaller: about 1e-16 times the magnitude of the result, plus about 1e-32 times the angle.
     """
     # subtract the multiple of 2*pi nearest to the angle, as a double-double
     n_turns = math.floor(angle.hi / DD_TWO_PI.hi + 0.5)

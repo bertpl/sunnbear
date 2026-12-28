@@ -114,10 +114,8 @@ class RiemannZetaFunction(Formula):
     - for ``x0 = 1``, `hurwitz_zeta_difference` with ``q = 1``, where the Hurwitz zeta function is ``zeta``, subtracts
       the 2 values term by term in their Euler-Maclaurin sum. That function takes both the distance to the pole and the
       offset from the root, so that f also keeps its precision next to the pole;
-    - for ``x0 < 0``, ``zeta(x0)`` is 0, and `riemann_zeta_of_sum` uses the reflection formula. That function
-      computes the factor ``sin(pi*u/2)`` of the reflection formula from ``u = x0 + offset``, with
-      ``offset = x - c - x0``. It keeps the sum ``x0 + offset`` as a double-double, so that the sum is not rounded to a
-      float64.
+    - for ``x0 < 0``, ``zeta(x0)`` is 0, and `riemann_zeta_of_sum` computes ``zeta(u)`` from ``x0`` and the offset
+      ``x - c - x0``, so that f keeps its precision also where ``x0 + offset`` would round to ``x0``.
 
     References:
         - NIST Digital Library of Mathematical Functions, §25.2 for the definition, and §25.4 for the reflection

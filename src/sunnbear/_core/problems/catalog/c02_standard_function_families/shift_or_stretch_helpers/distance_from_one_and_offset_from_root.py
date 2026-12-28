@@ -28,7 +28,8 @@ def distance_from_one_and_offset_from_root(x: float, c: float, d: float) -> tupl
 
     Args:
         x: The x-value.
-        c: The shift of the root. It shifts x, except where it has the sign of ``d``: there, it stretches x about 1.
+        c: The signed distance over which the root moves. ``c`` shifts x, except where ``c`` has the sign of ``d``:
+            there, ``c`` stretches x about 1.
         d: The signed distance from 1 to the root at ``c = 0``; it is not 0.
     """
     # offset_from_root adds c to the rounded 1 + d exactly, and subtracting `root_at_c_0.lo` corrects for the rounding

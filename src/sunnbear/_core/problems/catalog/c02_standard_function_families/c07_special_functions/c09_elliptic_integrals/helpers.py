@@ -10,8 +10,7 @@ import math
 # it.
 E_AT_ONE_HALF = math.pi**1.5 / math.gamma(0.25) ** 2 + math.gamma(0.25) ** 2 / (8.0 * math.sqrt(math.pi))
 
-# This is the LaTeX of u. The root 1 - d lies left of 1, so the formulas pass -d to
-# `distance_from_one_and_offset_from_root`, which returns u - 1 and u - (1 - d), and negate both.
+# This is the LaTeX of u.
 POSITION_IN_DOMAIN_UP_TO_1_LATEX = (
     r"\begin{cases} 1 - \frac{\param{d}}{\param{d} - \c} (1 - \x) & \text{for}\: \c < 0 \\ \x - \c & "
     r"\text{for}\: \c \ge 0 \end{cases}"

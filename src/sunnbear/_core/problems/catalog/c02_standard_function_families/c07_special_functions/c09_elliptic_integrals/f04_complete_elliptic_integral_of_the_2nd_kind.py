@@ -71,6 +71,8 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
     @staticmethod
     def parametrized_fun(x: float, c: float, d: float, a: float) -> float:
         """Evaluate ``E(u) - E(1 - d)`` from ``1 - u`` and its offset from ``d``."""
+        # The root 1 - d lies left of 1, so its signed distance from 1 is -d. The difference function takes 1 - u and
+        # its offset from d, which are the negatives of the 2 results.
         u_minus_1, offset = distance_from_one_and_offset_from_root(x, c, -d)
         return complete_elliptic_integral_second_kind_difference(-u_minus_1, -offset, d)
 

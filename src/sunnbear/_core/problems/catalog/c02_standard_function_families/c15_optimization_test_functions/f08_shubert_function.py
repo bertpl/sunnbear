@@ -91,7 +91,7 @@ class ShubertFunction(Formula):
         offset = offset_from_root(x, c, _X_OF_LOWEST_MINIMUM)
         # F has the period 2*pi, so the offset can be measured from the lowest minimum that is nearest to x. This keeps
         # the offset small, because the rounding errors of the sum below grow with the offset.
-        # `DD_TWO_PI` holds 2*pi as a double-double, so that subtracting many periods keeps the offset's digits.
+        # `DD_TWO_PI` is a double-double, so that subtracting many periods keeps the offset's digits.
         offset = nearest_multiple_index_and_offset(offset, DD_TWO_PI)[1].hi
         # Between the minimum and x, the i-th cosine changes by -2*cos(phase)*sin(angle/2)^2 - sin(phase)*sin(angle),
         # with the loop's `phase` and `angle`. Next to the minimum, the 5 terms i*sin(phase)*sin(angle) would cancel.

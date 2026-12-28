@@ -40,8 +40,8 @@ def test_distance_and_offset_agree_with_exact_fractions(d, c):
 
     # --- act / assert -----------------
     for x in x_values:
-        exact_distance_from_1 = (Fraction(x) - 1) * stretch_factor - shift
-        exact_offset_from_root = exact_distance_from_1 - Fraction(d)
-        distance_from_1, offset_from_root = distance_from_one_and_offset_from_root(x, c, d)
-        assert distance_from_1 == pytest.approx(float(exact_distance_from_1), rel=2e-15, abs=0.0), x
+        exact_distance_from_one = (Fraction(x) - 1) * stretch_factor - shift
+        exact_offset_from_root = exact_distance_from_one - Fraction(d)
+        distance_from_one, offset_from_root = distance_from_one_and_offset_from_root(x, c, d)
+        assert distance_from_one == pytest.approx(float(exact_distance_from_one), rel=2e-15, abs=0.0), x
         assert offset_from_root == pytest.approx(float(exact_offset_from_root), rel=2e-15, abs=0.0), x
