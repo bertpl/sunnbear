@@ -621,7 +621,7 @@ wheels = [
 
 [[package]]
 name = "max-div"
-version = "0.23.0"
+version = "0.24.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -632,9 +632,9 @@ dependencies = [
     { name = "scipy" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/fd/97f49e4c9120084b5724cfe9e746ae2b3f5353811d0902a4527d139bb196/max_div-0.23.0.tar.gz", hash = "sha256:fb4a5aa2934dab1ea573f8a9295e036616fb5a64765309190eb7989f8a95be31", size = 285454, upload-time = "2026-12-12T16:40:23.38Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ce/29/738eaddd89e14e8ecc3163fa5780647af28fe1c8e37dad0dc85ff3775021/max_div-0.24.0.tar.gz", hash = "sha256:e0fe41f953268f8d78b98e78dc2f5664a9042a2d27039b61e640016cd8ca238b", size = 293745, upload-time = "2026-12-28T22:38:48.81Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/cf/629cc0285c2462c1abdc82cf5ae7d64182189b2a28b81d09fcd47b128817/max_div-0.23.0-py3-none-any.whl", hash = "sha256:64f67a17fe39f596ef0a6fe0f72ece752e266a18e0149da30951bc9c0c236f10", size = 414012, upload-time = "2026-12-12T16:40:21.662Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/8e/e5f78629fb157aee5af252b244e1b5ecb9ed6d13b350d3ffd161a26a850d/max_div-0.24.0-py3-none-any.whl", hash = "sha256:797a56618f43ca7c2b2832701292d15e3d659aca605f09a524c1ec2a3dcb03eb", size = 425167, upload-time = "2026-12-28T22:38:47.102Z" },
 ]
 
 [[package]]
@@ -1485,7 +1485,7 @@ requires-dist = [
     { name = "matplotlib", marker = "python_full_version == '3.13.*'", specifier = ">=3.10.7" },
     { name = "matplotlib", marker = "python_full_version == '3.14.*'", specifier = ">=3.10.7" },
     { name = "matplotlib", marker = "python_full_version >= '3.15'", specifier = ">=3.11.2" },
-    { name = "max-div", specifier = ">=0.23.0" },
+    { name = "max-div", specifier = ">=0.24.0" },
     { name = "mpl-composite", marker = "python_full_version < '3.15'", specifier = ">=0.1.2" },
     { name = "mpl-composite", marker = "python_full_version >= '3.15'", specifier = ">=0.1.4" },
     { name = "numba", marker = "python_full_version == '3.12.*'", specifier = ">=0.60.0" },

@@ -9,7 +9,10 @@
   estimator has constants for exactly the suite sizes of its series;
 - a selector of the a-series records each suite's EDI bins with its test problems per bin, and turns the bins into
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
-- its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota;
+- its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota, also when
+  max-div stores the distances with 16 bits;
+- a search stores its distances as `distance_storage_type_by_suite_size` sets for its suite size, and lets max-div
+  choose for any other size; only the search for the a-series' suite of 1024 sets a storage type;
 - a selection repeated with the same arguments selects the same suite;
 - the score of the a-series is the geometric mean separation under the formula-scaled L1 distance, and the score of
   the pub-series holds the separations under the L1 distance and those of the EDIs;
@@ -23,6 +26,7 @@
 
 import numpy as np
 import pytest
+from max_div.solver import DistanceStorageType
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES
 from sunnbear._core.benchmark.suites.pipeline.selection import (
@@ -161,10 +165,14 @@ def test_the_bin_constraints_hold_1_per_quota_and_1_per_bin_with_candidates_of_a
 
 
 @pytest.mark.only_with_numba_jit
-def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bin_holds_its_quota():
+@pytest.mark.parametrize("storage_type", [DistanceStorageType.AUTO, DistanceStorageType.FULL_MATRIX_16BIT])
+def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bin_holds_its_quota(
+    monkeypatch, storage_type
+):
     """max-div's suite of 64 holds 1 test problem in each single bin, and 2 in each bin that is merged with a bin
     without candidates, so every merged bin holds its quota of 2."""
     # --- arrange ----------------------
+    monkeypatch.setattr(SunnbearASuiteSelector, "distance_storage_type_by_suite_size", {64: storage_type})
     n_candidates_per_bin = [3] * 64
     for empty_bin, pair_neighbor in ((0, 1), (7, 6), (63, 62)):
         n_candidates_per_bin[empty_bin], n_candidates_per_bin[pair_neighbor] = 0, 6
@@ -277,6 +285,49 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     ) == ("sb-16a", 28, SunnbearASuiteSelector.n_search_workers, iterations_per_worker)
     assert search_timing.measured_sec > 0
     assert search_timing.modeled_sec == pytest.approx(0.5 + 28 * 1e-5 * iterations_per_worker)
+
+
+@pytest.mark.parametrize(
+    "selection_size, storage_type_expected",
+    [(64, DistanceStorageType.FULL_MATRIX_16BIT), (128, DistanceStorageType.AUTO)],
+)
+def test_a_search_stores_its_distances_as_its_suite_size_sets(monkeypatch, selection_size, storage_type_expected):
+    """With a storage type for suites of 64 only, the search for 64 uses it, and the search for 128 uses max-div's own
+    choice."""
+    # --- arrange ----------------------
+    storage_types = []
+
+    class RecordingSolverBuilder(FirstItemsSolverBuilder):
+        """A `RecordingSolverBuilder` records the storage type that it gets."""
+
+        def with_distance_storage(self, storage_type):
+            """Record `storage_type`, and return the builder."""
+            storage_types.append(storage_type)
+            return self
+
+    monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, RecordingSolverBuilder)
+    monkeypatch.setattr(
+        SunnbearASuiteSelector, "distance_storage_type_by_suite_size", {64: DistanceStorageType.FULL_MATRIX_16BIT}
+    )
+
+    # --- act --------------------------
+    _a_series_selector(seed=1).select_diverse_problem_ids(
+        _example_pool([5.0] * 128, seed=5), selection_size=selection_size
+    )
+
+    # --- assert -----------------------
+    assert storage_types == [storage_type_expected]
+
+
+def test_only_the_search_for_the_largest_suite_of_the_a_series_sets_a_storage_type():
+    """The a-series stores the distances of its search for 1024 test problems with 16 bits, and no other search of a
+    series sets a storage type."""
+    # --- act / assert -----------------
+    assert {cls: dict(cls.distance_storage_type_by_suite_size) for cls in _SELECTOR_CLASSES} == {
+        SunnbearASuiteSelector: {1024: DistanceStorageType.FULL_MATRIX_16BIT},
+        SunnbearBSuiteSelector: {},
+        PublicationsSuiteSelector: {},
+    }
 
 
 @pytest.mark.parametrize(

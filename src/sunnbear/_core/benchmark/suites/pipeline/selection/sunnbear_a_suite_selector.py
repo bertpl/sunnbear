@@ -15,6 +15,7 @@ from types import MappingProxyType
 
 from max_div import Constraint, MaxDivProblem
 from max_div.metrics import DiversityMetric
+from max_div.solver import DistanceStorageType
 
 from sunnbear._core.benchmark.suites.benchmark_suite import SB_A_SERIES
 
@@ -34,18 +35,16 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     """A `SunnbearASuiteSelector` selects the suites of the a-series, the largest one from all candidates."""
 
     series = SB_A_SERIES
-    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0, so a
-    # change to either needs new constants.
+    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0, whose
+    # searches are as fast as those of 0.24.0. Another number of workers, or a max-div version with another speed, needs
+    # new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # max-div stores the distances of a pool of N candidates in a matrix of N * N values of 4 bytes, while
-                # the matrix takes at most half of the machine's 64 GiB: up to about N = 93,000.
-                1024: SearchTimeConstantsByPoolSize(
-                    SearchTimeConstants(max_n_candidates=93_000, setup_sec=37.0, sec_per_candidate=1.6e-7),
-                    SearchTimeConstants(setup_sec=37.0, sec_per_candidate=4.6e-7),
-                ),
+                # These constants were measured with 32 bits per stored distance. They serve as the estimate for 16
+                # bits, with which max-div's searches are about as fast.
+                1024: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=37.0, sec_per_candidate=1.6e-7)),
                 512: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.8, sec_per_candidate=5.8e-7)),
                 256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.6, sec_per_candidate=9.6e-7)),
                 128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.5, sec_per_candidate=1.7e-6)),
@@ -53,6 +52,10 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
             }
         )
     )
+    # For N candidates, a matrix with 16 bits per distance takes 2 * N * N bytes, so 150,000 candidates fit in 64 GiB. A
+    # 32-bit matrix takes twice as much, and max-div would compute the distances of a large pool on demand, which is
+    # slower. If the 16-bit matrix does not fit in the machine's memory, max-div raises an error.
+    distance_storage_type_by_suite_size = MappingProxyType({1024: DistanceStorageType.FULL_MATRIX_16BIT})
 
     # --------------------------------------------------------------------------
     #  Helpers
