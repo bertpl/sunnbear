@@ -25,7 +25,7 @@ class SecantParamConditions(ParamConditionsEnum):
 
     N_IS_NON_NEGATIVE_INTEGER = r"$\param{n}$ is an integer of at least 0"
     NUMBER_OF_POLES_IS_LIMITED = rf"$\param{{n}} \le 2^{{20}} + 1$, {c_range_too_narrow_reason()}"
-    LEVEL_LIES_ABOVE_VALLEY_BOTTOMS = (
+    LEVEL_IS_AWAY_FROM_VALLEY_BOTTOMS = (
         r"$\param{d} \ge 2^{-40}$, so that the level lies above the bottom of the valleys, "
         rf"{c_range_too_narrow_reason()}"
     )
@@ -206,7 +206,7 @@ class Secant(Formula):
         elif not n <= 2.0**20 + 1.0:
             return ParamTupleValidity.new_invalid(conditions.NUMBER_OF_POLES_IS_LIMITED)
         elif not d >= 2.0**-40:
-            return ParamTupleValidity.new_invalid(conditions.LEVEL_LIES_ABOVE_VALLEY_BOTTOMS)
+            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_AWAY_FROM_VALLEY_BOTTOMS)
 
         # In exact arithmetic, the root lies below the upper bound exactly when (1 + d)*sin(d2) < 1. Comparing the
         # floats also rejects a d so large, or a d2 so small, that the root or the upper bound rounds to the pole.

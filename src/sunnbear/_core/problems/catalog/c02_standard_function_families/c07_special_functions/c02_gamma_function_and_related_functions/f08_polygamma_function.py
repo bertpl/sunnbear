@@ -129,7 +129,7 @@ class PolygammaFunction(Formula):
         - Between 2 poles, for an even ``n``: ``m = 1``, with ``r`` from -1 to 0. Both ends of ``r`` are poles, so they
           are invalid. The recipe is small, because its test problems are far easier than those of the other recipes.
 
-        The recipes across poles share the same ``m``, and have ``b`` up to 2^40.
+        The recipes across poles share the same values of ``m``, and have ``b`` up to 2^40.
 
         ``d`` starts at 2^-30, or at 2^-20 between 2 poles, where the lower bound lies extremely close to the pole left
         of it, and ends between 1/16 and 1/2. In the other invalid tuples, the root lies outside the interval, or the

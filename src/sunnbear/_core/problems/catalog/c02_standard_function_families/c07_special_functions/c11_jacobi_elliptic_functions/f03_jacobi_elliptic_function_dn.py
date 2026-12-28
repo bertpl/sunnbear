@@ -24,8 +24,8 @@ from .helpers import (
     QUARTER_PERIOD_AT_ONE_HALF,
 )
 
-# Closer to a crest or to a lowest point, a tiny change of ``c`` already changes the number of roots in the interval, so
-# the range of ``c`` is too narrow for a valid test problem.
+# Closer than this to a crest or to a lowest point, a tiny change of ``c`` already changes the number of roots in the
+# interval, so the range of ``c`` is too narrow for a valid test problem.
 _LOWEST_DISTANCE_FROM_CREST_AND_LOWEST_POINT = 2.0**-20
 
 
@@ -66,7 +66,7 @@ class JacobiEllipticFunctionDn(Formula):
     - ``n`` is the number of periods between the first crest, at 0, and the last one, an integer from 0 to 2^36.
     - ``d`` places the first root ``r``, between the crest at 0 and the lowest point at ``K``: ``r = d`` for ``d > 0``,
       and ``r = K + d`` for ``d < 0``. A root extremely close to either point then keeps its exact distance to that
-      point.
+      point. The root lies at least 2^-20 from both points.
     - ``d2`` is the distance from the last crest to the upper bound, in periods.
 
     The function crosses the level ``dn(r)`` at the distance ``r`` on each side of every crest. A tuple is valid only if

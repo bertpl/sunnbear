@@ -95,8 +95,8 @@ class LennardJonesAndMiePotentials(Formula):
         - On the tail: ``d`` from -1/8 to -2^-30, with the lower bound at 1.5. The lower bound has to lie between the
           function's 2 roots, and its place between them hardly matters for the difficulty.
 
-        In the first 2 recipes, the lower bound runs from the pole at 0 to the potential's zero at 1. In every recipe,
-        ``p`` runs from 1 to 64, and the upper bound lies up to 2^40.
+        In the recipes of the zero and on the wall, the lower bound runs from the pole at 0 to the potential's zero at
+        1. In every recipe, ``p`` runs from 1 to 64, and the upper bound lies up to 2^40.
 
         `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those for which
         ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows only a smaller upper bound.

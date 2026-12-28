@@ -61,9 +61,10 @@ class GeneralizedLaguerrePolynomial(Formula):
     The polynomial is divided by its value at 0, which is the binomial coefficient of ``n + alpha`` over ``n``. For a
     large ``alpha``, this value can exceed 10^150, which is too large for a solver that squares f.
 
-    The division makes the waves between the roots low for a large ``alpha`` at a high degree. At a still higher degree,
-    they would underflow, and f would be exactly 0 on a wide band around its roots, so such a tuple is not valid. A
-    tuple is not valid either if the function exceeds 10^150 at the upper bound.
+    The division makes the waves between the roots low for a large ``alpha`` at a high degree.
+
+    A tuple is valid only when the value at 0 is at most 10^300, because the waves would otherwise be too low for a
+    solver that squares f. For the same reason, the function is at most 10^150 in magnitude at the upper bound.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -208,8 +209,8 @@ class GeneralizedLaguerrePolynomial(Formula):
         """Return ``1/sqrt(L_n^(alpha)(0))``, the typical height of the waves between the roots.
 
         It is the root mean square of f under the density proportional to ``x^alpha*exp(-x)``, which is large where the
-        roots lie. That follows from the norm of ``L_n^(alpha)`` (DLMF, Table 18.3.1). The lowest wave is at most a few
-        times lower at the degrees of the recipes.
+        roots lie. That follows from the norm of ``L_n^(alpha)`` (DLMF, Table 18.3.1). At the degrees of the recipes,
+        the lowest wave is at most a few times lower than this height.
         """
         value_at_0 = math.prod((alpha + k) / k for k in range(1, int(n) + 1))
         return value_at_0**-0.5

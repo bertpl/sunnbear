@@ -56,12 +56,12 @@ from sunnbear._core.utils.math_functions.special_functions.nearest_multiple impo
 
 # The accuracy of the difference of the incomplete integral is verified for m1 and n1 in this range, which lies just
 # inside the range of float64.
-_INCOMPLETE_LOWEST_M1_OR_N1 = 1e-300
-_INCOMPLETE_HIGHEST_N1 = 1e300
+_LOWEST_M1_OR_N1_OF_INCOMPLETE_INTEGRAL = 1e-300
+_HIGHEST_N1_OF_INCOMPLETE_INTEGRAL = 1e300
 # The accuracy of the difference of the complete integral is verified for m1 and n1 in this range. Within it, no product
 # of the quadrature overflows or underflows.
-_COMPLETE_LOWEST_M1_OR_N1 = 1e-100
-_COMPLETE_HIGHEST_M1_OR_N1 = 1e100
+_LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL = 1e-100
+_HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL = 1e100
 # Up to this |phi| and |offset|, float64 holds the index of the multiple of pi/2 nearest to an angle exactly.
 _HIGHEST_ABS_ANGLE = 2.0**50
 _DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
@@ -107,8 +107,8 @@ def incomplete_elliptic_integral_third_kind_difference(offset: float, phi: float
     if not (
         abs(offset) <= _HIGHEST_ABS_ANGLE
         and abs(phi) <= _HIGHEST_ABS_ANGLE
-        and _INCOMPLETE_LOWEST_M1_OR_N1 <= m1 <= 1.0
-        and _INCOMPLETE_LOWEST_M1_OR_N1 <= n1 <= _INCOMPLETE_HIGHEST_N1
+        and _LOWEST_M1_OR_N1_OF_INCOMPLETE_INTEGRAL <= m1 <= 1.0
+        and _LOWEST_M1_OR_N1_OF_INCOMPLETE_INTEGRAL <= n1 <= _HIGHEST_N1_OF_INCOMPLETE_INTEGRAL
     ):
         return math.nan
     # t_start and t_end are phi and phi + offset, measured from multiple i of pi/2
@@ -157,9 +157,9 @@ def complete_elliptic_integral_third_kind_difference(m1: float, offset: float, m
     or NaN.
     """
     if not (
-        _COMPLETE_LOWEST_M1_OR_N1 <= m1 <= _COMPLETE_HIGHEST_M1_OR_N1
-        and _COMPLETE_LOWEST_M1_OR_N1 <= m1_at_root <= _COMPLETE_HIGHEST_M1_OR_N1
-        and _COMPLETE_LOWEST_M1_OR_N1 <= n1 <= _COMPLETE_HIGHEST_M1_OR_N1
+        _LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL <= m1 <= _HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL
+        and _LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL <= m1_at_root <= _HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL
+        and _LOWEST_M1_OR_N1_OF_COMPLETE_INTEGRAL <= n1 <= _HIGHEST_M1_OR_N1_OF_COMPLETE_INTEGRAL
         and math.isfinite(offset)
     ):
         return math.nan
@@ -225,7 +225,7 @@ def _integral_around_multiple_of_half_pi(
 def _integral_over_nonnegative_angles(
     t_near: float, t_far: float, length: float, m1: float, n1: float, first_factor: float, second_factor: float
 ) -> float:
-    """Return the integral of the integrand of ``Pi`` over angles from ``t_near`` to ``t_far``, times the 2 factors.
+    """Return the integral of ``Pi``'s integrand from ``t_near`` to ``t_far``, times ``first_factor*second_factor``.
 
     The integrand is ``1/((cos(t)^2 + n1*sin(t)^2)*sqrt(cos(t)^2 + m1*sin(t)^2))``, and ``m1`` can be above 1. The
     angles satisfy ``0 <= t_near <= t_far < pi/2``, and ``length`` is ``t_far - t_near``.

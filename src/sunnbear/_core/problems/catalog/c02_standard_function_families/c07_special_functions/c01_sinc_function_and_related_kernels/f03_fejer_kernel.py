@@ -17,7 +17,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import fejer_kernel_minus_level
 
-# For an n above `_HIGHEST_N`, the peaks are so narrow that the range of c is too small, first for a level close to 1.
+# For an n above `_HIGHEST_N`, the peaks are so narrow that the range of c is too small. As n rises, this happens first
+# for a level close to 1.
 _HIGHEST_N = 2.0**20
 # `_HIGHEST_M` keeps x within the verified range of `fejer_kernel_minus_level`.
 _HIGHEST_M = 2.0**24

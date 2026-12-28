@@ -48,7 +48,8 @@ def dd_kummer_m(a: DoubleDouble, b: DoubleDouble, x: DoubleDouble) -> DoubleDoub
     next to a zero of ``M``: there, the error is at most the effect on ``M`` of a relative change of 1e-19 in `x`.
 
     For `a` from -30 to -25, the terms of the power series cancel more. The relative error is then below 1e-15, and next
-    to a zero, the relative change in `x` is at most 1e-16, about the spacing of float64.
+    to a zero, the error is at most the effect on ``M`` of a relative change of 1e-16 in `x`, about the spacing of
+    float64.
     """
     if abs(x.hi) > _EXPANSION_MIN_ABS_X:
         is_accurate, value = _kummer_m_by_large_argument_expansion(a, b, x)

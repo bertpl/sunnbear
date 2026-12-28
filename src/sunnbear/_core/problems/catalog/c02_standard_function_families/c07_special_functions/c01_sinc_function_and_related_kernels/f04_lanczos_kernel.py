@@ -59,8 +59,9 @@ class LanczosKernel(Formula):
       before that end.
 
     A tuple is valid only when the root lies inside the kernel and inside the interval, at least
-    `_LOWEST_DISTANCE_FROM_TOP` from the top of the hump, and the function has opposite signs at both bounds. ``r0`` is
-    rounded to float64, so for a negative ``r`` close to 0, ``n + r`` can round to ``n``, which is not valid.
+    `_LOWEST_DISTANCE_FROM_TOP` from the top of the hump, and the function has opposite signs at both bounds.
+
+    ``r0`` is rounded to float64, so for a negative ``r`` close to 0, ``n + r`` can round to ``n``, which is not valid.
 
     Beyond the kernel, ``L_n`` is 0, so the function is ``-L_n(r0)``. An interval that reaches beyond the kernel
     therefore needs a level ``L_n(r0)`` above 0, so the root lies on the central hump, or on a wave above 0: between an

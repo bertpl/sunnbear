@@ -39,7 +39,7 @@ class JacobiEllipticFunctionCnParamConditions(ParamConditionsEnum):
     )
     DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no root lies on a bound, and no further root "
-        r"in the interval"
+        r"lies in the interval"
     )
 
 
@@ -89,8 +89,8 @@ class JacobiEllipticFunctionCn(Formula):
 
         - 1 root: ``n = 0``.
         - Many roots: ``n`` from 1 to 2^30.
-        - Waves up to a row of pulses: ``m1`` from 2^-40, where the function is a row of pulses, to 1. At 1/2, it is
-          close to a cosine, and 1 is not valid.
+        - Waves up to a row of pulses: ``m1`` from 2^-40 to 1. At 2^-40, the function is a row of pulses, and at 1/2,
+          the function is close to a cosine. The end 1 is not valid.
         - Pulses far apart: ``m1`` from 2^-700 to 2^-40.
 
         In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid.

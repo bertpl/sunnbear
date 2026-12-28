@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import two_product
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE, dd_whittaker_w
+from sunnbear._core.utils.math_functions import dd_whittaker_w
 
 # `_HIGHEST_KAPPA` and `_HIGHEST_MU` are the highest parameters for which `dd_whittaker_w` is verified.
 _HIGHEST_KAPPA = 30.0
@@ -58,7 +58,7 @@ class WhittakerFunctionW(Formula):
     - ``b`` is the upper bound of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds, and its size there lies between
-    `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`. That limits ``b`` to about 700 for a low
+    `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`. This condition limits ``b`` to about 700 for a low
     ``kappa``, and to more for a higher one.
 
     ``c`` scales x, so that the start of the domain at 0 never moves into the interval. A root at ``x0`` moves to
@@ -136,12 +136,9 @@ class WhittakerFunctionW(Formula):
         elif not 0.0 < a < b:
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
 
-        for bound in (a, b):
-            # where the computation of W overflows, the value is NaN, and the comparison is False
-            abs_value = abs(self.parametrized_fun(bound, 0.0, kappa, mu, a, b))
-            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value <= HIGHEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
-        if not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
+        if not self._has_squarable_values_at_bounds(kappa, mu, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()

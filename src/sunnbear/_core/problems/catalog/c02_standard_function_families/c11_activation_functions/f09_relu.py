@@ -64,10 +64,10 @@ class ReLU(Formula):
         """Return 2 recipes: the root next to the bend, and the root further up the line.
 
         - Next to the bend: ``d`` from 2^-40 to 2^-5, with ``d1`` from 2^-10 to 2^30.
-        - Further up the line: ``d`` from 0.05 to 1, with ``d1`` from 2^2 to 2^40. The 1st recipe covers the levels
-          near 0, and `check_param_tuple_validity` drops the tuples with ``d = 1``. ``d1`` starts above 1, because
-          candidate validation rejects the function as linear where ``d`` is 0.25 or more and the flat part is at most
-          as long as the line.
+        - Further up the line: ``d`` from 0.05 to 1, with ``d1`` from 2^2 to 2^40. The recipe next to the bend
+          covers the levels near 0, and `check_param_tuple_validity` drops the tuples with ``d = 1``. ``d1`` starts
+          above 1, because candidate validation rejects the function as linear where ``d`` is 0.25 or more and the flat
+          part is at most as long as the line.
         """
         return (
             ParamSubsetGrid(

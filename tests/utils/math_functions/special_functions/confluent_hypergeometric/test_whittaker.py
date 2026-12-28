@@ -20,9 +20,17 @@ _HIGHEST_MU = 10
 
 
 @pytest.mark.parametrize(
-    "function, mpmath_function", [(dd_whittaker_m, mpmath.whitm), (dd_whittaker_w, mpmath.whitw)], ids=["M", "W"]
+    "function, mpmath_function, lowest_x, highest_x",
+    [
+        (dd_whittaker_m, mpmath.whitm, 2.0**-45, 1.0),
+        (dd_whittaker_m, mpmath.whitm, 1.0, 25.0),
+        (dd_whittaker_m, mpmath.whitm, 25.0, 690.0),
+        (dd_whittaker_w, mpmath.whitw, 2.0**-45, 1.0),
+        (dd_whittaker_w, mpmath.whitw, 1.0, 25.0),
+        (dd_whittaker_w, mpmath.whitw, 25.0, 690.0),
+        (dd_whittaker_w, mpmath.whitw, 690.0, 800.0),
+    ],
 )
-@pytest.mark.parametrize("lowest_x, highest_x", [(2.0**-45, 1.0), (1.0, 25.0), (25.0, 690.0)])
 def test_functions_agree_with_mpmath(function, mpmath_function, lowest_x, highest_x):
     """Each function has a relative error below 1e-17 in each range of `x`, for random parameters."""
     # --- arrange ----------------------
@@ -40,24 +48,6 @@ def test_functions_agree_with_mpmath(function, mpmath_function, lowest_x, highes
         for kappa, mu, x in arguments:
             exact = mpmath_function(kappa, mu, to_mpmath(x))
             assert abs(to_mpmath(function(kappa, mu, x)) / exact - 1) <= 1e-17, (kappa, mu, x)
-
-
-def test_dd_whittaker_w_agrees_with_mpmath_on_the_far_tail():
-    """`dd_whittaker_w` has a relative error below 1e-17 up to ``x = 800``, for random parameters."""
-    # --- arrange ----------------------
-    rng = random.Random(800)
-
-    # --- act / assert -----------------
-    with mpmath.workdps(_MPMATH_DIGITS):
-        for _ in range(_N_RANDOM_ARGUMENTS):
-            kappa, mu, x = (
-                rng.uniform(0.0, _HIGHEST_KAPPA),
-                rng.randint(0, 4 * _HIGHEST_MU) / 4,
-                rng.uniform(690.0, 800.0),
-            )
-            exact = mpmath.whitw(kappa, mu, x)
-            result = dd_whittaker_w(kappa, mu, DoubleDouble(x, 0.0))
-            assert abs(to_mpmath(result) / exact - 1) <= 1e-17, (kappa, mu, x)
 
 
 def test_dd_whittaker_m_agrees_with_mpmath_until_kummers_function_overflows():

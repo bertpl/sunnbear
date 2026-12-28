@@ -24,7 +24,7 @@ from .helpers import ROOT_WHERE_QUANTILE_IS_MEAN_OF_BOUND_VALUES_NOTE
 class GeneralizedExtremeValueQuantileFunctionParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `GeneralizedExtremeValueQuantileFunction`."""
 
-    SHAPE_IS_AT_MOST_3 = (
+    XI_IS_AT_MOST_3 = (
         r"$\param{xi} \le 3$, because for a larger $\param{xi}$, the values of $f$ next to the pole at 1 exceed every "
         r"value of $\c$ that the search for the range of $\c$ tries"
     )
@@ -145,7 +145,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = GeneralizedExtremeValueQuantileFunctionParamConditions
         if not xi <= 3.0:
-            return ParamTupleValidity.new_invalid(conditions.SHAPE_IS_AT_MOST_3)
+            return ParamTupleValidity.new_invalid(conditions.XI_IS_AT_MOST_3)
         elif not d1 < 1.0 - d2:
             return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_LIES_BELOW_UPPER_BOUND)
         elif not (d1 > 0.0 or (d1 == 0.0 and xi > 0.0)):

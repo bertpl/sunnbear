@@ -25,6 +25,8 @@ from typing import ClassVar
 
 import numba
 
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE
+
 from .identity import ProblemId
 from .param_tuple_validity import ParamConditionsEnum, ParamTupleValidity
 from .param_values import DEDUP_DIGITS, deduplicate_param_tuples
@@ -373,6 +375,22 @@ class Formula(FormulaTaxonomyNode, ABC):
             return False
         # the product of the 2 values can underflow to 0 or overflow, so each sign is compared on its own
         return value_at_a < 0.0 < value_at_b or value_at_b < 0.0 < value_at_a
+
+    def _has_squarable_values_at_bounds(self, *params: float) -> bool:
+        """Return whether ``abs(f)`` is neither too small nor too large to be squared at both bounds, at ``c = 0``.
+
+        The limits are `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`. The result is False where ``f`` is
+        infinite or NaN at a bound, or raises `OverflowError` there.
+        """
+        for bound in self.interval_bounds(*params):
+            try:
+                abs_value = abs(self.parametrized_fun(bound, 0.0, *params))
+            except OverflowError:
+                return False
+            # a NaN makes the comparison False
+            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value <= HIGHEST_ABS_FUNCTION_VALUE:
+                return False
+        return True
 
 
 def _declared_hook_param_names(fun: "Callable[..., object]", owner: str, hook: str, n_leading: int) -> tuple[str, ...]:

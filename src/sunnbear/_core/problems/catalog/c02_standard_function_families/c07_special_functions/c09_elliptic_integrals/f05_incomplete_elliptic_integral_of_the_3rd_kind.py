@@ -23,8 +23,8 @@ from sunnbear._core.utils.math_functions import (
 # Below `_LOWEST_M1` and above `_HIGHEST_N1`, `incomplete_elliptic_integral_third_kind_difference` returns NaN.
 _LOWEST_M1 = 1e-300
 _HIGHEST_N1 = 1e300
-# The steps at the odd multiples of pi/2 are about ``sqrt(n1)`` wide. At this limit, that is 1e-15, about 5 times the
-# distance between 2 floats at pi/2. A step that lies between 2 floats would be a jump in float64.
+# The steps at the odd multiples of pi/2 are about ``sqrt(n1)`` wide. At `_LOWEST_N1`, the width is 1e-15, about 5
+# times the distance between 2 floats at pi/2. A step that lies between 2 floats would be a jump in float64.
 _LOWEST_N1 = 1e-30
 # `incomplete_elliptic_integral_third_kind_difference` also returns NaN for a root, or an offset from the root, above
 # 2^50 in magnitude.
@@ -87,7 +87,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
     Every interval holds 1 root, because ``Pi`` always rises.
 
     A tuple is valid only when ``|f|`` is at least `LOWEST_ABS_FUNCTION_VALUE` at both bounds. For an extremely large
-    ``n1``, ``Pi`` rises less than that between 2 steps.
+    ``n1``, ``Pi`` rises by less than `LOWEST_ABS_FUNCTION_VALUE` between 2 steps.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 

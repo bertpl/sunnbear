@@ -29,8 +29,10 @@ from .helpers import (
 # `complete_elliptic_integral_third_kind_difference` is verified for `n1` up to this value; above it, the function
 # returns NaN.
 _HIGHEST_N1 = 1e100
+# For a smaller `n1`, the range of c gets too narrow for a valid test problem if the upper bound lies extremely close
+# to 1.
 _LOWEST_N1 = 2.0**-30
-# `_LOWEST_D` is the smallest distance from the root to the singularity at 1.
+# For a root closer to the singularity at 1 than this, the range of c is too narrow for a valid test problem.
 _LOWEST_D = 2.0**-20
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
@@ -51,11 +53,11 @@ class CompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnum)
     N1_IS_AT_MOST_HIGHEST_VERIFIED_VALUE = (
         r"$\param{n1} \le 10^{100}$, the highest value for which the computation of $\fn{\Pi}$ is verified"
     )
-    N1_LIES_AWAY_FROM_0 = (
+    N1_IS_AWAY_FROM_0 = (
         rf"$\param{{n1}} \ge 2^{{-30}}$, {c_range_too_narrow_reason()} if the upper bound lies extremely close to 1; "
         r"at $\param{n1} = 0$, $\fn{\Pi}$ is infinite"
     )
-    ROOT_LIES_AWAY_FROM_SINGULARITY = (
+    ROOT_IS_AWAY_FROM_SINGULARITY = (
         r"$\param{d} \ge 2^{-20}$, so that the root lies away from the singularity at 1, and the upper bound fits "
         f"between them, {c_range_too_narrow_reason()}"
     )
@@ -126,8 +128,8 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
         - A singularity and a long slow rise: the same values of ``d`` and ``d2``, with ``n1`` from 2^-30 to 1 and ``a``
           from -4 down to -2^40.
         - On the slow rise: ``d`` from 2 to 2^30 and ``d2 = 1/2``, with ``n1`` from 2^-30 to 2^20 and ``a`` from -4 down
-          to -2^60. The difficulty depends mostly on how far ``a`` lies to the left. It falls as ``n1`` grows above 1,
-          and from a ``d`` of about 2^25 on, as ``d`` grows.
+          to -2^60. The difficulty depends mostly on how far ``a`` lies to the left. The difficulty falls as ``n1``
+          grows above 1, and as ``d`` grows above about 2^25.
         """
         return (
             ParamSubsetGrid(
@@ -178,9 +180,9 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
         if not n1 <= _HIGHEST_N1:
             return ParamTupleValidity.new_invalid(conditions.N1_IS_AT_MOST_HIGHEST_VERIFIED_VALUE)
         elif not n1 >= _LOWEST_N1:
-            return ParamTupleValidity.new_invalid(conditions.N1_LIES_AWAY_FROM_0)
+            return ParamTupleValidity.new_invalid(conditions.N1_IS_AWAY_FROM_0)
         elif not d >= _LOWEST_D:
-            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_AWAY_FROM_SINGULARITY)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_SINGULARITY)
         elif not _LOWEST_D2 <= d2 < d:
             return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
         elif not _LOWEST_A <= a < 1.0 - d:

@@ -67,8 +67,10 @@ class WeierstrassZetaFunction(Formula):
     about 0.81. So the further a period lies from 0, the closer its root lies to 1 of its 2 poles.
 
     A tuple is valid only when the function is positive at the lower bound and negative at the upper bound. In a period
-    far from 0, ``d1`` or ``d2`` then has to be smaller than the distance from the root to its nearest pole. The
-    interval ends at most 2^36 periods from 0, and at most 100 times its own width.
+    far from 0, ``d1`` or ``d2`` then has to be smaller than the distance from the root to its nearest pole.
+
+    The interval ends at most 2^36 periods from 0, and its upper bound is at most
+    `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` times its width.
 
     ``c`` shifts x, so every root and every pole moves by ``c``.
 
@@ -145,7 +147,7 @@ class WeierstrassZetaFunction(Formula):
                 ),
                 n_tuples=340,
                 summary=(
-                    "The interval holds from 1 to about a million poles, with 1 root between each 2 neighboring poles. "
+                    "The interval holds from 1 to about 1 million poles, with 1 root between each 2 neighboring poles. "
                     "More poles are harder, up to some thousands, from where on the difficulty levels off."
                 ),
             ),

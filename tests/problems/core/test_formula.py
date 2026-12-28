@@ -1,4 +1,7 @@
-"""A formula checks its parameter names at class definition, and checks the signs of ``f`` at the interval's bounds."""
+"""A formula checks its parameter names at class definition, and checks the signs and the size of ``f`` at the
+interval's bounds."""
+
+import math
 
 import pytest
 
@@ -91,3 +94,34 @@ def test_has_opposite_signs_at_bounds(monkeypatch, p1, bounds, expected):
 
     # --- act / assert -----------------
     assert ExampleCubic()._has_opposite_signs_at_bounds(p1) is expected
+
+
+@pytest.mark.parametrize(
+    "bounds, expected",
+    [
+        ((-2.0, 2.0), True),
+        ((-1e-49, 1e49), True),  # x^3 is -1e-147 and 1e147
+        ((-1e-51, 2.0), False),  # too small at the lower bound
+        ((-2.0, 1e-51), False),  # too small at the upper bound
+        ((-1e51, 2.0), False),  # too large at the lower bound
+        ((-2.0, 1e51), False),  # too large at the upper bound
+        ((-2.0, math.nan), False),
+    ],
+)
+def test_has_squarable_values_at_bounds(monkeypatch, bounds, expected):
+    """`_has_squarable_values_at_bounds` holds only where ``abs(f)`` lies within its limits at both bounds."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(ExampleCubic, "interval_bounds", lambda self, p1: bounds)
+
+    # --- act / assert -----------------
+    assert ExampleCubic()._has_squarable_values_at_bounds(0.0) is expected
+
+
+def test_values_at_bounds_are_not_squarable_where_f_overflows(monkeypatch):
+    """`_has_squarable_values_at_bounds` is False where ``f`` raises `OverflowError` at a bound."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(ExampleCubic, "interval_bounds", lambda self, p1: (1.0, 1000.0))
+    monkeypatch.setattr(ExampleCubic, "parametrized_fun", staticmethod(lambda x, c, p1: math.exp(x)))
+
+    # --- act / assert -----------------
+    assert ExampleCubic()._has_squarable_values_at_bounds(0.0) is False

@@ -59,8 +59,8 @@ class WeierstrassEllipticFunctionParamConditions(ParamConditionsEnum):
         r"$0 < \param{d1} < \tmp{r}$, so that the lower bound lies between the pole at 0 and the first root"
     )
     D2_IS_BETWEEN_0_AND_2_AND_FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
-        r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that the upper bound lies further from the 2 poles next to it than "
-        r"a root does, and $f$ is negative there, for $\c = 0$"
+        r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that the upper bound lies further than $\tmp{r}$ from both "
+        r"poles next to it, where $f$ is negative, for $\c = 0$"
     )
     VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
         r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
@@ -87,7 +87,7 @@ class WeierstrassEllipticFunction(Formula):
       negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the pole at 0 and the lowest point at 1. For ``d > 0``, the root lies at a
       distance ``d`` right of the pole: ``r = d``. For ``d < 0``, it lies at a distance ``-d`` left of the lowest point:
-      ``r = 1 + d``.
+      ``r = 1 + d``. The root lies at least 2^-20 from both the pole and the lowest point.
     - ``d1`` is the lower bound, so also its distance to the pole at 0.
     - ``d2`` is the distance from the last pole to the upper bound. At 1, the interval ends at a lowest point.
 
@@ -143,11 +143,14 @@ class WeierstrassEllipticFunction(Formula):
         - Across poles: ``n`` from 1 to 2^20, with ``q1`` from 2^-20 to 1/4 and ``d`` from 2^-20 to 1.
 
         ``d1`` goes down to 2^-30, and to 2^-20 in the recipes next to the lowest point and across poles. ``d2`` goes
-        from 0 to 2 in the first 2 recipes, and is 1 in the others.
+        from 0 to 2 in the recipes next to a pole and in a wide valley, and is 1 in the others.
 
         The ends 0 and 1 of ``q1`` are not valid, nor are the ends 0 and 2 of ``d2``. Many other tuples are not valid
-        either, because the lower bound does not lie left of the root, because ``d = 1`` puts the root at the
-        lowest point, or because a tiny ``q1`` makes the valley so flat that the formula hardly falls below 0.
+        either, for 1 of 3 reasons:
+
+        - the lower bound does not lie left of the root;
+        - ``d = 1`` puts the root at the lowest point;
+        - a tiny ``q1`` makes the valley so flat that the formula hardly falls below 0.
         """
         return (
             ParamSubsetGrid(

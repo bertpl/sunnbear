@@ -15,11 +15,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import two_sum
-from sunnbear._core.utils.math_functions import (
-    HIGHEST_ABS_FUNCTION_VALUE,
-    LOWEST_ABS_FUNCTION_VALUE,
-    dd_parabolic_cylinder_v,
-)
+from sunnbear._core.utils.math_functions import dd_parabolic_cylinder_v
 
 # `dd_parabolic_cylinder_v` is verified for the orders from `_LOWEST_ORDER` to `_HIGHEST_ORDER`.
 _LOWEST_ORDER = -40.0
@@ -40,7 +36,7 @@ class ParabolicCylinderFunctionVParamConditions(ParamConditionsEnum):
     )
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
+    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
         r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
         "values"
     )
@@ -155,13 +151,8 @@ class ParabolicCylinderFunctionV(Formula):
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(alpha, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
-
-        abs_values_at_bounds = [abs(self.parametrized_fun(bound, 0.0, alpha, a, b)) for bound in (a, b)]
-        if not (
-            min(abs_values_at_bounds) >= LOWEST_ABS_FUNCTION_VALUE
-            and max(abs_values_at_bounds) <= HIGHEST_ABS_FUNCTION_VALUE
-        ):
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_squarable_values_at_bounds(alpha, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

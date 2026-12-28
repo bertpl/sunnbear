@@ -29,7 +29,7 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_ORDER` is the largest order for which `bessel_kv` is verified; above it, `bessel_kv` returns NaN.
 _HIGHEST_ORDER = 100.0
-# `_LOWEST_R` is the smallest distance from the root to the pole at 0.
+# For a root closer to the pole at 0 than this, the range of c is too narrow for a valid test problem.
 _LOWEST_R = 2.0**-20
 
 
@@ -105,8 +105,10 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         at the lower bound by a large factor.
 
         At a high order, ``a`` goes no lower than 2^-10, because the function rises so steeply toward the pole that
-        ``abs(f)`` at the lower bound soon exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and such tuples are invalid. For the
-        same reason, ``nu`` goes no higher than 50 there. Every recipe still holds some invalid tuples for that reason.
+        ``abs(f)`` at the lower bound soon exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and such tuples are invalid.
+
+        For the same reason, ``nu`` goes no higher than 50 there. Every recipe still holds some invalid tuples for that
+        reason.
         """
         return (
             ParamSubsetGrid(

@@ -78,7 +78,7 @@ class AiryFunctionAi(Formula):
       trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``. Each
       ``xi_n`` is a zero of ``Ai'``.
     - ``d`` is the distance from the last crest to the rightmost root at ``c = 0``. This distance sets the level
-      ``Ai(r)``. For ``d = 0``, the formula subtracts no level.
+      ``Ai(r)``. For ``d = 0``, the formula subtracts no level. A nonzero ``d`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:

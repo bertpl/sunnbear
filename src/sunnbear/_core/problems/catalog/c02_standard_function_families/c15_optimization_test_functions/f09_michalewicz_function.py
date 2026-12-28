@@ -36,7 +36,7 @@ class MichalewiczFunctionParamConditions(ParamConditionsEnum):
 
     M_IS_POSITIVE_INTEGER = r"$\param{m}$ is an integer of at least 1"
     VALLEYS_ARE_WIDE_ENOUGH = (
-        rf"$\param{{m}} \le 2^{{40}}$, so that the valleys are not narrower, {c_range_too_narrow_reason()}"
+        rf"$\param{{m}} \le 2^{{40}}$, so that the valleys are wide enough, {c_range_too_narrow_reason()}"
     )
     D_IS_POSITIVE = r"$\param{d} > 0$"
     D1_IS_NOT_NEGATIVE_AND_INTERVAL_STARTS_AT_0_OR_ABOVE = (
@@ -44,7 +44,7 @@ class MichalewiczFunctionParamConditions(ParamConditionsEnum):
     )
     D2_IS_NOT_NEGATIVE = r"$\param{d2} \ge 0$"
     INTERVAL_IS_NARROW_ENOUGH = (
-        rf"$\param{{d2}} \le 2^{{20}}$, so that the interval is not wider, {c_range_too_narrow_reason()}"
+        rf"$\param{{d2}} \le 2^{{20}}$, so that the interval is narrow enough, {c_range_too_narrow_reason()}"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f(\tmp{v} - \param{d1}, 0)$ and $f(\tmp{v} + \param{d2}, 0)$ have opposite signs, so 1 of the bounds lies "
@@ -71,7 +71,7 @@ class MichalewiczFunction(Formula):
       10.
     - ``d`` is how far the level ``-d`` lies below 0, the value of the flat part.
     - ``d1`` and ``d2`` are the distances from ``v`` to the bounds of the interval. A tuple is valid only when f has
-      opposite signs at the 2 bounds, at ``c = 0``.
+      opposite signs at the 2 bounds, at ``c = 0``. ``d2`` is at most 2^20.
 
     ``c`` shifts x, so the center of the first valley lies at ``x = v + c``.
 

@@ -136,7 +136,8 @@ class LambertWFunction(Formula):
                 summary=(
                     "The root lies next to the start of the 2nd branch, where the slope is infinite, and the interval "
                     "ends extremely close to the singularity at 0. A root still closer to the start is easier to find. "
-                    "An upper bound still closer to 0 changes nothing, down to $-2^{-1074}$, the float next to 0."
+                    "The difficulty stays the same for an upper bound still closer to 0, up to $-2^{-1074}$, the float "
+                    "next to 0."
                 ),
             ),
             ParamSubsetGrid(
@@ -148,7 +149,8 @@ class LambertWFunction(Formula):
                 summary=(
                     "The root lies further along the 2nd branch, which falls to minus infinity at 0. Test problems get "
                     "harder as the interval ends closer to 0. The difficulty levels off for a root still further "
-                    "along, and for an upper bound still closer to 0, down to $-2^{-1074}$, the float next to 0."
+                    "along the branch, and for an upper bound still closer to 0, up to $-2^{-1074}$, the float next "
+                    "to 0."
                 ),
             ),
         )

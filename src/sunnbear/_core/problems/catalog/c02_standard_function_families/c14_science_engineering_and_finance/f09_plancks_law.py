@@ -63,9 +63,11 @@ class PlancksLaw(Formula):
     maximum at ``m = 2.8214...``, and then falls about as fast as ``exp(-u)``.
 
     - ``d`` is the distance from the maximum to the root, at ``c = 0``: positive for a root right of the maximum, and
-      negative for one left of it. ``d`` is above ``-m``, so that the root lies right of the frequency 0, and at least
-      2^-20 from 0. ``d`` is at most 300, because some solvers square the function's values: at ``d = 300``, ``F`` is
-      about 10^-124 at the root.
+      negative for one left of it. ``d`` is above ``-m``, so that the root lies right of the frequency 0. ``abs(d)`` is
+      at least 2^-20.
+
+      ``d`` is at most 300, because some solvers square the function's values: at ``d = 300``, ``F`` is about 10^-124
+      at the root.
     - ``d1`` is the distance from the maximum to the lower bound, as a multiple of ``m``. It is at most 1, where the
       lower bound is the frequency 0. For a negative ``d1``, the interval starts right of the maximum.
     - ``d2`` is the distance from the maximum to the upper bound.

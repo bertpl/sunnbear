@@ -65,8 +65,8 @@ class KummerFunctionM(Formula):
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds, and is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` in size there. That limits ``b`` to between about 250
-    and 450 for most parameters.
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there. This condition limits ``b`` to between about 250 and 450 for most
+    parameters.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.
@@ -162,7 +162,7 @@ class KummerFunctionM(Formula):
                 summary=(
                     "The function is almost constant on a plateau, in some test problems an extremely wide one, and "
                     "then falls steeply toward minus infinity at the right end of the interval. The difficulty hardly "
-                    "depends on where that fall starts."
+                    "depends on where the function starts to fall."
                 ),
             ),
         )

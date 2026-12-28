@@ -69,8 +69,8 @@ class TangentAcrossPoles(Formula):
             ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 30.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),),
                 summary=(
-                    "From 1 to about a billion roots, which alternate with poles. Test problems are harder when "
-                    "the signs at the bounds force a solver toward a pole, where there is no root."
+                    "The interval holds from 1 to about 1 billion roots, which alternate with poles. Test problems are "
+                    "harder when the signs at the bounds force a solver toward a pole, where there is no root."
                 ),
             ),
         )

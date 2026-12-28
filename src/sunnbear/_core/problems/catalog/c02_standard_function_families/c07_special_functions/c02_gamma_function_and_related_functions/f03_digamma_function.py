@@ -63,9 +63,10 @@ class DigammaFunction(Formula):
     - ``d2`` is the distance from the upper bound to the pole left of it.
 
     A tuple is valid only when the function is negative at the lower bound and positive at the upper bound, so the
-    interval holds ``n1 + 1`` roots. There are at most `_HIGHEST_N1_PLUS_N2` poles in and right of the interval. ``d1``
-    is at least `_LOWEST_D1`, and no bound lies further from 0 than `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` times the
-    interval's width.
+    interval holds ``n1 + 1`` roots.
+
+    There are at most `_HIGHEST_N1_PLUS_N2` poles in and right of the interval. ``d1`` is at least `_LOWEST_D1`, and no
+    bound lies further from 0 than `MAX_VALID_INTERVAL_BOUND_TO_WIDTH_RATIO` times the interval's width.
 
     ``c`` shifts x. The function goes from infinity to minus infinity at a pole, so a shift that moves a pole across a
     bound changes the sign at that bound.

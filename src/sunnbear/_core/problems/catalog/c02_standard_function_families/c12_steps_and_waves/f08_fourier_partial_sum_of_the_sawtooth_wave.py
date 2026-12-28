@@ -99,7 +99,7 @@ class SawtoothWaveFourierPartialSum(Formula):
         - 1 climb with the root at its center: ``m = 0`` and ``d = 0``, with ``n`` from 1 to 2^12 and ``d2`` from 2^-20
           to 1/4.
         - 1 climb with a root above its center: ``m = 0``, with ``n`` from 1 to 2^12, ``d`` from 0.05 to 1 and ``d2``
-          from 0 to 0.5. The 1st recipe covers the levels near 0.
+          from 0 to 0.5. The recipe with the root at the center covers the levels near 0.
         - Many climbs: ``n`` from 1 to 2^12, ``m`` from 1 to 2^30, ``d`` from 0 to 1 and ``d2`` from 0 to 0.5.
         - 1 falling line, at an odd ``n``: ``m = 1``, with ``n`` from 3 to 2^12 + 1, ``d`` from 0 to 1 and ``d2`` from
           0.5 to 1.

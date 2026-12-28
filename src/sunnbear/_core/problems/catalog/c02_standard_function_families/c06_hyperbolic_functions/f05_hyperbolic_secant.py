@@ -20,6 +20,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root, sech
 
+# For a root closer to the crest than this, the range of c is too small.
+_LOWEST_R = 2.0**-20
 # For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(g)`` with ``g = -r``.
 # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r``
 # is at most that value.
@@ -152,7 +154,7 @@ class HyperbolicSecant(Formula):
         conditions = HyperbolicSecantParamConditions
         if not (0.0 < r < b and -1.0 < d1 < 1.0):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ONLY_ROOT_AT_R)
-        elif not r >= 2.0**-20:
+        elif not r >= _LOWEST_R:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_CREST)
         elif not r <= _HIGHEST_R:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)

@@ -84,8 +84,8 @@ class ScorerFunctionHi(Formula):
         - On the growth, with an interval that reaches far to the left, where ``Hi`` rises slowly: the same ``r`` and
           ``b``, with ``a`` from -2^40 to -16.
 
-        ``r`` goes no lower than -2^30, because the test problems get easier from about -2^20 on: the root then lies
-        less extremely close to the upper bound, compared with the interval's width.
+        ``r`` goes no lower than -2^30, because the test problems get easier from about -2^20 on: the distance
+        from the root to the upper bound is then less extremely small compared with the interval's width.
         """
         r_left_of_0_axis = ParamAxis("r", -2.0, 30.0, 0.5, ParamNotation.NEG_POW2)
         r_on_growth_axis = ParamAxis("r", 0.0, 64.0, 1.0)

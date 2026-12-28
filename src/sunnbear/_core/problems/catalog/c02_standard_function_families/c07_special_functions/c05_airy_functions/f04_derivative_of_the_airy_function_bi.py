@@ -66,7 +66,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
         right of all roots of ``Bi'``;
       - for ``n = 0``, the lower bound is ``xi_0 = 0``.
     - ``r`` is the location of the rightmost root at ``c = 0``, which sets the level ``Bi'(r)``. For ``r = 0``, the
-      formula subtracts no level.
+      formula subtracts no level. For ``n = 0``, ``r`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds. For ``r < b``, the function is positive

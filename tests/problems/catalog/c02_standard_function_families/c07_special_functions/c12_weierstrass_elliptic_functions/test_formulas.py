@@ -60,7 +60,8 @@ def _sigma_function_reference(x: float, c: float, _n1: float, _n2: float, q1: fl
 def _highest_relative_error(formula_number: tuple[int, ...], x: float) -> float:
     """Return 1e-12, or for the sigma function far from 0, the relative accuracy of `weierstrass_sigma`.
 
-    That accuracy is 5e-12 at ``|x| = 42``, and its error grows in proportion to ``x^2``, as the exponent of ``sigma``.
+    The relative error of `weierstrass_sigma` is at most 5e-12 at ``|x| = 42``, and grows in proportion to ``x^2``, as
+    the exponent of ``sigma`` does.
     """
     if formula_number == _SIGMA_FUNCTION_NUMBER:
         return max(1e-12, 5e-12 * (x / 42.0) ** 2)

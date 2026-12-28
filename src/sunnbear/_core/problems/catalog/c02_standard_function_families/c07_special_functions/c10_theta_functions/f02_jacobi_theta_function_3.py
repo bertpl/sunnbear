@@ -22,8 +22,8 @@ from sunnbear._core.utils.math_functions import (
 
 # `_HIGHEST_N_PERIODS` keeps x below 1e12, up to which `jacobi_theta_3_difference` is verified.
 _HIGHEST_N_PERIODS = 2.0**36
-# Closer to a crest or to a lowest point, a tiny change of ``c`` already changes the number of roots in the interval, so
-# the range of ``c`` is too narrow for a valid test problem.
+# Closer than this to a crest or to a lowest point, a tiny change of ``c`` already changes the number of roots in the
+# interval, so the range of ``c`` is too narrow for a valid test problem.
 _LOWEST_DISTANCE_FROM_CREST_AND_LOWEST_POINT = 2.0**-20
 
 
@@ -68,7 +68,7 @@ class JacobiThetaFunction3(Formula):
       only if the function is negative at the upper bound, so the interval holds ``2*n + 1`` roots.
     - ``d`` places the first root between the crest at 0 and the lowest point at ``pi/2``. For ``d > 0``, the root lies
       at a distance ``d`` right of the crest: ``r = d``. For ``d < 0``, it lies at a distance ``-d`` left of the lowest
-      point: ``r = pi/2 + d``.
+      point: ``r = pi/2 + d``. The root lies at least 2^-20 from both points.
     - ``d2`` is the distance from the last crest to the upper bound, in periods of length ``pi``. At 1/2, the interval
       ends at a lowest point.
 
@@ -112,7 +112,8 @@ class JacobiThetaFunction3(Formula):
         - Many narrow peaks: ``n`` from 1 to 2^30, with ``q1`` from 2^-30 to 1/8 and ``d`` from 2^-15 to 1. ``q1`` goes
           no lower, because narrower peaks far from 0 are hardly wider than the spacing of the floats.
 
-        In the first 2 recipes, ``d2`` goes from 0 to 1, and both ends are not valid. In the others, it is 1/2.
+        In the recipes of wide peaks and of narrow peaks around 1 root, ``d2`` goes from 0 to 1, and both ends are not
+        valid. In the others, it is 1/2.
 
         In the recipes of narrow peaks, a large ``d`` is not valid for a small ``q1``, because the root would lie so far
         down the side of a peak that the formula hardly falls below 0.

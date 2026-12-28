@@ -2,7 +2,8 @@
 
 The checks run in sequence, cheapest first, and a candidate is rejected by its first failed check:
 
-1. the bound-to-width ratio check, in `check1_bound_to_width_ratio`, which rejects an interval that lies far from 0;
+1. the bound-to-width ratio check, `exceeds_max_valid_interval_bound_to_width_ratio`, which rejects an interval that
+   lies far from 0;
 2. c-range calibration, in `check2_c_range_calibration`, which finds the range within which the benchmark samples
    ``c``, and rejects a candidate for which it finds none;
 3. the check of the function values inside the interval, in `check3_function_values_inside_interval`, which rejects a

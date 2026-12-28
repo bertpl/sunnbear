@@ -25,7 +25,7 @@ from .helpers import (
     complementary_parameter_and_offset,
 )
 
-# `_LOWEST_D` is the smallest distance from the root to the singularity at 1.
+# For a root closer to the singularity at 1 than this, the range of c is too narrow for a valid test problem.
 _LOWEST_D = 2.0**-20
 # `_LOWEST_D2` is the distance from 1 to the next float below it. A smaller `d2` can round the upper bound to 1, where
 # the function is infinite.
@@ -37,7 +37,7 @@ _K_AT_ONE_HALF = math.gamma(0.25) ** 2 / (4.0 * math.sqrt(math.pi))
 class CompleteEllipticIntegralOfTheFirstKindParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `CompleteEllipticIntegralOfTheFirstKind`."""
 
-    ROOT_LIES_AWAY_FROM_SINGULARITY = (
+    ROOT_IS_AWAY_FROM_SINGULARITY = (
         r"$\param{d} \ge 2^{-20}$, so that the root lies away from the singularity at 1, and the upper bound fits "
         f"between them, {c_range_too_narrow_reason()}"
     )
@@ -148,7 +148,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
         """Check the conditions in `param_conditions`."""
         conditions = CompleteEllipticIntegralOfTheFirstKindParamConditions
         if not d >= _LOWEST_D:
-            return ParamTupleValidity.new_invalid(conditions.ROOT_LIES_AWAY_FROM_SINGULARITY)
+            return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_SINGULARITY)
         elif not _LOWEST_D2 <= d2 < d:
             return ParamTupleValidity.new_invalid(conditions.UPPER_BOUND_LIES_BETWEEN_ROOT_AND_SINGULARITY)
         elif not a < 1.0 - d:

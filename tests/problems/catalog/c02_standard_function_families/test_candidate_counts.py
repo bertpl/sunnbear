@@ -49,8 +49,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   and the formulas whose recipes generate no tuple with degree 1.
 # - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose function has
 #   opposite signs at the 2 bounds, and whose values there are neither too small nor too large to be squared.
-# - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps the tuples whose lowest root lies above 0, and whose waves and
-#   value at the upper bound can be squared.
+# - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps the tuples whose lowest root lies above 0, whose waves are not too
+#   low to be squared, and whose value at the upper bound is not too large to be squared.
 # - `SecularEquation` (2.2.1) keeps 126, 98 and 208 tuples of its 3 recipes, whose function has opposite signs at the 2
 #   bounds.
 # - `RationalChebyshevFunction` (2.2.2) keeps the 151 and 147 tuples whose interval holds every root.
@@ -100,8 +100,8 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   singularity, and 118 of 170 further from it.
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
-# - `ExponentialIntegralEn` (2.7.3.5) keeps the tuples whose lower bound lies below the root. The last 2 recipes share 2
-#   tuples, at ``r = 8``.
+# - `ExponentialIntegralEn` (2.7.3.5) keeps the tuples whose lower bound lies below the root. The recipes on the decay
+#   and on the tail share 2 tuples, at ``r = 8``.
 # - `AiryFunctionAi` (2.7.5.1) and `AiryFunctionBi` (2.7.5.2) keep every tuple without a level. Of the tuples with a
 #   level, they keep those whose root lies inside the interval; for Ai, the value at the lower bound must also lie above
 #   the level.
@@ -414,7 +414,6 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 14, 8), 9 + 150 + 190, id="tan_x_equals_x_without_its_poles"),
     pytest.param((2, 14, 9), 89 + 48 + 131 + 45, id="plancks_law"),
     pytest.param((2, 14, 10), 79 + 123 + 90 + 52 + 73, id="morse_potential"),
-    # the recipes of similar and of unlike components share 2 tuples, both at K1 = 2 and K2 = 1/2
     pytest.param((2, 14, 11), 101 + 127 + 117, id="rachford_rice_equation"),
     pytest.param((2, 15, 1), 150 + 149 + 241, id="ackley_function"),
     pytest.param((2, 15, 2), 200 + 207, id="schwefel_function"),
@@ -423,8 +422,6 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 15, 5), 150 + 82 + 150, id="rastrigin_function"),
     pytest.param((2, 15, 6), 20 + 150 + 96, id="forrester_function"),
     pytest.param((2, 15, 7), 130 + 54 + 128, id="levy_function"),
-    # at d = 1, the recipe of a few periods shares 2 tuples with a recipe of low levels, at n = 1, and 2 tuples with the
-    # recipe of many periods, at n = 32
     pytest.param((2, 15, 8), 65 + 62 + 73 + 96, id="shubert_function"),
     pytest.param((2, 15, 9), 88 + 139 + 104 + 141 - 1, id="michalewicz_function"),
     pytest.param((2, 15, 10), 80 + 120 + 80 + 68 + 89, id="styblinski_tang_function"),

@@ -61,7 +61,7 @@ class ScorerFunctionGi(Formula):
     - ``n`` is the number of roots of ``Gi`` in the interval. For ``n > 0``, the lower bound ``xi_n`` is the crest or
       trough just left of the ``n``-th root, counted from the right. For ``n = 0``, the lower bound is ``xi_0``.
     - ``d`` is the distance from the highest point to the rightmost root at ``c = 0``. This distance sets the level
-      ``Gi(r)``. For ``d = 0``, the formula subtracts no level.
+      ``Gi(r)``. For ``d = 0``, the formula subtracts no level. A nonzero ``d`` is at least 2^-20.
     - ``b`` is the upper bound.
 
     A tuple is valid only when the function has opposite signs at both bounds:
@@ -114,8 +114,9 @@ class ScorerFunctionGi(Formula):
         - A level across the waves and the tail: ``n`` from 2 to 2^30 and ``d`` from 1/4 to 2^20, with ``b`` from 32 to
           2^40.
 
-        In the last 2 recipes, ``d`` goes no higher, because the test problems get easier from about 2^20 on: the
-        root then lies less extremely close to the lower bound, compared with the interval's width.
+        In the recipes with a level on the tail, and across the waves and the tail, ``d`` goes no higher, because the
+        test problems get easier from about 2^20 on: the distance from the lower bound to the root is then less
+        extremely small compared with the interval's width.
         """
         no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)

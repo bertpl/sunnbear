@@ -80,8 +80,10 @@ class LambertWEquation(Formula):
         - Further up: ``d`` from 2 to 100, and ``b`` from 10 to 10^3.
 
         No value of a parameter stands out as the one to hold fixed, so each recipe is a spread subset of the pairs of
-        ``d`` and ``b``. `check_param_tuple_validity` drops the pairs with ``d - 1 >= b``, which put the root outside
-        the interval, and those with a ``b`` at which the function is too large.
+        ``d`` and ``b``.
+
+        `check_param_tuple_validity` drops the pairs with ``d - 1 >= b``, which put the root outside the interval, and
+        those with a ``b`` at which the function is too large.
         """
         return (
             ParamSubsetGrid(

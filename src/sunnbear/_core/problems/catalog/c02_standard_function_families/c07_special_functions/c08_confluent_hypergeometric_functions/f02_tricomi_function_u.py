@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_product
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE, dd_tricomi_u
+from sunnbear._core.utils.math_functions import dd_tricomi_u
 
 # `dd_tricomi_u` is verified for ``abs(alpha)`` up to `_HIGHEST_ABS_ALPHA` and ``beta`` up to `_HIGHEST_BETA`.
 _HIGHEST_ABS_ALPHA = 30.0
@@ -174,12 +174,9 @@ class TricomiFunctionU(Formula):
         elif not 0.0 < a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL)
 
-        for bound in (a, b):
-            # where U overflows, the value is infinite or NaN, and the comparison is False
-            abs_value = abs(self.parametrized_fun(bound, 0.0, alpha, beta, r, a, b))
-            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value <= HIGHEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
-        if not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
+        if not self._has_squarable_values_at_bounds(alpha, beta, r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        elif not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()

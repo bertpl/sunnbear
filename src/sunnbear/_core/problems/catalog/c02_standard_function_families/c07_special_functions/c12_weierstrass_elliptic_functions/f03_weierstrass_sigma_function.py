@@ -42,7 +42,7 @@ class WeierstrassSigmaFunctionParamConditions(ParamConditionsEnum):
     Q1_IS_BETWEEN_0_AND_1 = r"$0 < \param{q1} < 1$, because the nome $1 - \param{q1}$ lies between 0 and 1"
     DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING = (
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no root lies on a bound, and no further root "
-        r"in the interval"
+        r"lies in the interval"
     )
     FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
         r"$\frac{|\fn{\zeta}(1)|}{2} \x^2 \le 300$ at both bounds, so that the factor $e^{\fn{\zeta}(1) \x^2 / 2}$ "
@@ -106,9 +106,10 @@ class WeierstrassSigmaFunction(Formula):
         - A root further out: ``n1 = 0``, with ``n2`` from 1 to 20 and ``q1`` from 0.4 to 1.
         - Several roots: ``n1`` from 1 to 20, with ``n2`` from 0 to 20 and ``q1`` from 0.5 to 1.
 
-        In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid, nor is the end 1 of ``q1``. In every
-        recipe except the one with wide waves around the root at 0, many other tuples are not valid either, because the
-        height of the waves spans too many orders of magnitude.
+        In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid, nor is the end 1 of ``q1``.
+
+        In every recipe except the one with wide waves around the root at 0, many other tuples are not valid either,
+        because the height of the waves spans too many orders of magnitude.
         """
         return (
             ParamSubsetGrid(

@@ -35,7 +35,7 @@ class ExponentialIntegralEiParamConditions(ParamConditionsEnum):
         r"the values of $\operatorname{Ei}$ come close to underflowing to 0"
     )
     AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI = r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
+    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
         r"$f \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values"
     )
 
@@ -59,8 +59,10 @@ class ExponentialIntegralEi(Formula):
 
     A tuple is valid only when the interval lies on 1 side of the singularity, where ``Ei`` is monotonic, and starts at
     `_LOWEST_LOWER_BOUND` or higher. At the upper bound, the function must be at most `HIGHEST_ABS_FUNCTION_VALUE`,
-    which it passes near ``x = 350``. At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is
-    not valid: it would put the root where no parameter gives it.
+    which it passes near ``x = 350``.
+
+    At ``w = 0``, the interval must hold the zero of ``Ei``. Another value of ``w`` is not valid: it would put the root
+    where no parameter gives it.
 
     ``c`` scales x about the singularity, so ``c`` multiplies the root by ``exp(c)``, and the singularity stays outside
     the interval. A shift of x would move the singularity into the interval: ``Ei`` goes to minus infinity on both
@@ -208,7 +210,7 @@ class ExponentialIntegralEi(Formula):
         elif w == 0.0 and not (r >= 0.0 and exponential_integral_ei(lower) < 0.0 < exponential_integral_ei(upper)):
             return ParamTupleValidity.new_invalid(conditions.AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI)
         elif not self.parametrized_fun(upper, 0.0, w, r, d1, d2) <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 

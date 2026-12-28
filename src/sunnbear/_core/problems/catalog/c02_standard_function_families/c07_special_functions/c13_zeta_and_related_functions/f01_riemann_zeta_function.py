@@ -99,7 +99,8 @@ class RiemannZetaFunction(Formula):
       is 0.
     - ``d1`` and ``d2`` are the signed distances from ``x0`` to the lower and the upper bound.
 
-    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole.
+    A tuple is valid only when f has opposite signs at the 2 bounds, and the interval lies on 1 side of the pole. For
+    ``x0 = 1``, the root lies at least 2^-20 from the pole, and each bound at least 2^-30.
 
     For ``x0 < 0``, the interval holds ``x0`` and can hold many other roots. The other conditions limit the function's
     values and, for ``x0 = 1``, keep the interval right of the waves.
@@ -153,11 +154,13 @@ class RiemannZetaFunction(Formula):
         """Return 5 recipes: 2 around the roots of ``zeta``, 1 left of the pole, and 2 right of it.
 
         - A root between 2 waves: ``x0`` at the even integers nearest to ``-2^(1 + 0.5*i)`` for ``i`` from 0 to 14, so
-          from -2 to -256, with both bounds 0 to 2 from it. A bound at 0 lies on the root and is not valid,
-          and a bound at 2 is valid only where it does not lie on the next root. The tuples with a wave higher than
-          `HIGHEST_ABS_FUNCTION_VALUE` in the interval are not valid either.
-        - Many roots across the waves: ``x0 = -2``, with ``d1`` from -120 to -0.5, and ``d2`` from 0.1 to 3, where the
-          upper bound lies on the pole and is not valid.
+          from -2 to -256, with both bounds 0 to 2 from it.
+
+          A bound at the distance 0 lies on the root and is not valid, and a bound at the distance 2 is valid only where
+          it does not lie on the next root. The tuples with a wave higher than `HIGHEST_ABS_FUNCTION_VALUE` in the
+          interval are not valid either.
+        - Many roots across the waves: ``x0 = -2``, with ``d1`` from -120 to -0.5, and ``d2`` from 0.1 to 3. At
+          ``d2 = 3``, the upper bound lies on the pole and is not valid.
         - Left of the pole: ``d`` from -1 to -2^-20, with ``d1`` from -3 to -1, and ``d2`` from -1/8 to -2^-30.
         - Right of the pole, next to it: ``d`` from 2^-20 to 1/2, with ``d1`` from 2^-30 to 1/4, and ``d2`` from 1 to
           2^40.

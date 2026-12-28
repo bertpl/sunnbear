@@ -45,6 +45,9 @@ class FarRootReciprocalPower(Formula):
     - ``p`` is the power, any value above 0.
     - ``d`` is the distance from the pole to the lower bound of the interval, between 0 and 1.
 
+    A tuple is valid only when ``d^(-p/2)``, about the function's value at the lower bound, is at most
+    `_HIGHEST_VALUE_AT_LOWER_BOUND`.
+
     Replacing ``sqrt(d)`` in the formula by another root ``r`` gives ``(r/sqrt(d))^p`` times the function at
     ``c = 1 - (sqrt(d)/r)^p``, so the formula has no parameter for the root's position.
 
