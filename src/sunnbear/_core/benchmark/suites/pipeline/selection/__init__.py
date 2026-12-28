@@ -33,7 +33,7 @@ from .difficulty_tier import DifficultyTier
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import FormulaScaledL1Distance
 from .publications_suite_selector import PublicationsSuiteSelector
-from .search_time_estimator import IterationTime, SearchTimeConstants, SearchTimeEstimator
+from .search_time_estimator import SearchTimeConstants, SearchTimeConstantsByPoolSize, SearchTimeEstimator
 from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails

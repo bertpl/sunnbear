@@ -24,7 +24,11 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 
 from .candidate_pool import CandidatePool
-from .search_time_estimator import IterationTime, SearchTimeConstants, SearchTimeEstimator
+from .search_time_estimator import (
+    SearchTimeConstants,
+    SearchTimeConstantsByPoolSize,
+    SearchTimeEstimator,
+)
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
 
@@ -49,22 +53,10 @@ class PublicationsSuiteSelector(SuiteSelector):
             {
                 # Every pool of this series is far smaller than the size at which max-div's distance matrices no longer
                 # fit in memory, so 1 value per suite size is enough.
-                512: SearchTimeConstants(
-                    setup_sec=3.7,
-                    iteration_times=(IterationTime(sec_per_candidate=6.4e-7),),
-                ),
-                256: SearchTimeConstants(
-                    setup_sec=3.5,
-                    iteration_times=(IterationTime(sec_per_candidate=1.3e-6),),
-                ),
-                128: SearchTimeConstants(
-                    setup_sec=3.5,
-                    iteration_times=(IterationTime(sec_per_candidate=2.2e-6),),
-                ),
-                64: SearchTimeConstants(
-                    setup_sec=3.6,
-                    iteration_times=(IterationTime(sec_per_candidate=3.6e-6),),
-                ),
+                512: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.7, sec_per_candidate=6.4e-7)),
+                256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.5, sec_per_candidate=1.3e-6)),
+                128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.5, sec_per_candidate=2.2e-6)),
+                64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.6, sec_per_candidate=3.6e-6)),
             }
         )
     )

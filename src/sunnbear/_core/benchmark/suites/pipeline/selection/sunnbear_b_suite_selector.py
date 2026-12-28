@@ -50,7 +50,11 @@ from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import formula_scaled_l1_distance
-from .search_time_estimator import IterationTime, SearchTimeConstants, SearchTimeEstimator
+from .search_time_estimator import (
+    SearchTimeConstants,
+    SearchTimeConstantsByPoolSize,
+    SearchTimeEstimator,
+)
 from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
@@ -94,30 +98,15 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
                 # The objective reads 2 distances. For N candidates, max-div stores each in a matrix of N * N values
                 # of 4 bytes, while all matrices together take at most half of the machine's 64 GiB. Both matrices fit
                 # up to about N = 66,000, and 1 of them up to about N = 93,000.
-                1024: SearchTimeConstants(
-                    setup_sec=41.0,
-                    iteration_times=(
-                        IterationTime(max_n_candidates=66_000, sec_per_candidate=2.4e-7),
-                        IterationTime(max_n_candidates=93_000, sec_per_candidate=3.8e-7),
-                        IterationTime(sec_per_candidate=7.0e-7),
-                    ),
+                1024: SearchTimeConstantsByPoolSize(
+                    SearchTimeConstants(max_n_candidates=66_000, setup_sec=41.0, sec_per_candidate=2.4e-7),
+                    SearchTimeConstants(max_n_candidates=93_000, setup_sec=41.0, sec_per_candidate=3.8e-7),
+                    SearchTimeConstants(setup_sec=41.0, sec_per_candidate=7.0e-7),
                 ),
-                512: SearchTimeConstants(
-                    setup_sec=4.2,
-                    iteration_times=(IterationTime(sec_per_candidate=8.5e-7),),
-                ),
-                256: SearchTimeConstants(
-                    setup_sec=4.0,
-                    iteration_times=(IterationTime(sec_per_candidate=1.4e-6),),
-                ),
-                128: SearchTimeConstants(
-                    setup_sec=3.7,
-                    iteration_times=(IterationTime(sec_per_candidate=2.4e-6),),
-                ),
-                64: SearchTimeConstants(
-                    setup_sec=3.7,
-                    iteration_times=(IterationTime(sec_per_candidate=4.2e-6),),
-                ),
+                512: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=4.2, sec_per_candidate=8.5e-7)),
+                256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=4.0, sec_per_candidate=1.4e-6)),
+                128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.7, sec_per_candidate=2.4e-6)),
+                64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.7, sec_per_candidate=4.2e-6)),
             }
         )
     )

@@ -27,9 +27,9 @@ import pytest
 from sunnbear._core.benchmark.suites.benchmark_suite import BUILT_IN_SERIES
 from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
-    IterationTime,
     PublicationsSuiteSelector,
     SearchTimeConstants,
+    SearchTimeConstantsByPoolSize,
     SearchTimeEstimator,
     SuiteEdiBinInfo,
     SuiteSeparationInfo,
@@ -251,7 +251,7 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size={
-            16: SearchTimeConstants(setup_sec=0.5, iteration_times=(IterationTime(sec_per_candidate=1e-5),))
+            16: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=0.5, sec_per_candidate=1e-5))
         }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
@@ -321,9 +321,9 @@ def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     # --- arrange ----------------------
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size={
-            256: SearchTimeConstants(setup_sec=1.0, iteration_times=(IterationTime(sec_per_candidate=2.5e-8),)),
-            128: SearchTimeConstants(setup_sec=1.0, iteration_times=(IterationTime(sec_per_candidate=4e-7),)),
-            64: SearchTimeConstants(setup_sec=1.0, iteration_times=(IterationTime(sec_per_candidate=8e-7),)),
+            256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=2.5e-8)),
+            128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=4e-7)),
+            64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=8e-7)),
         }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
