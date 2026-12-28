@@ -42,8 +42,8 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # These constants were measured with 32 bits per stored distance. They serve as the estimate for 16
-                # bits, with which max-div's searches are about as fast.
+                # The constants for 1024 were measured with 32 bits per stored distance. The search stores 16 bits per
+                # distance, and max-div is about as fast with 16 bits as with 32.
                 1024: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=37.0, sec_per_candidate=1.6e-7)),
                 512: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.8, sec_per_candidate=5.8e-7)),
                 256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.6, sec_per_candidate=9.6e-7)),
@@ -52,9 +52,13 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
             }
         )
     )
-    # For N candidates, a matrix with 16 bits per distance takes 2 * N * N bytes, so 150,000 candidates fit in 64 GiB. A
-    # 32-bit matrix takes twice as much, and max-div would compute the distances of a large pool on demand, which is
-    # slower. If the 16-bit matrix does not fit in the machine's memory, max-div raises an error.
+    # For N candidates, a matrix with 16 bits per distance takes 2 * N * N bytes. max-div raises an error if that
+    # exceeds the machine's memory: with 64 GiB, above about N = 185,000.
+    #
+    # Without this setting, max-div stores the distances in a 32-bit matrix only while it takes at most half of the
+    # memory: with 64 GiB, up to about N = 93,000. For a larger pool, it computes them on demand, which is slower.
+    #
+    # With 16 bits, max-div rounds each distance slightly; the docstring of `DistanceStorageType` gives the precision.
     distance_storage_type_by_suite_size = MappingProxyType({1024: DistanceStorageType.FULL_MATRIX_16BIT})
 
     # --------------------------------------------------------------------------

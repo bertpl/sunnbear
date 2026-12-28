@@ -11,8 +11,9 @@
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota, also when
   max-div stores the distances with 16 bits;
-- a search stores its distances as `distance_storage_type_by_suite_size` sets for its suite size, and lets max-div
-  choose for any other size; only the search for the a-series' suite of 1024 sets a storage type;
+- a search uses the storage type that `distance_storage_type_by_suite_size` holds for its suite size, and lets max-div
+  choose one if the mapping does not hold that size; only the search for the a-series' suite of 1024 sets a storage
+  type;
 - a selection repeated with the same arguments selects the same suite;
 - the score of the a-series is the geometric mean separation under the formula-scaled L1 distance, and the score of
   the pub-series holds the separations under the L1 distance and those of the EDIs;
@@ -170,7 +171,7 @@ def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bi
     monkeypatch, storage_type
 ):
     """max-div's suite of 64 holds 1 test problem in each single bin, and 2 in each bin that is merged with a bin
-    without candidates, so every merged bin holds its quota of 2."""
+    without candidates, so every merged bin holds its quota of 2, also when the distances are stored with 16 bits."""
     # --- arrange ----------------------
     monkeypatch.setattr(SunnbearASuiteSelector, "distance_storage_type_by_suite_size", {64: storage_type})
     n_candidates_per_bin = [3] * 64

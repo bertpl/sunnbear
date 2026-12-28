@@ -89,7 +89,7 @@ class SuiteSelector(ABC):
         min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
             the smaller suites do not get only a few seconds.
         distance_storage_type_by_suite_size: How max-div stores the distances in the search of each suite size. For a
-            size that the mapping does not hold, max-div chooses the storage by the machine's memory.
+            size that the mapping does not hold, max-div chooses the storage type by the machine's memory.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
