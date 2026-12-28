@@ -67,6 +67,9 @@ CDF_DIFFERENCE_NOTE = (
 # This is the note of every CDF formula whose support has an end, on the values of F past an end.
 CDF_SUPPORT_END_NOTE = r"Past an end of its support, $\fn{F}$ is 0 below the support and 1 above it."
 
+# This is the closing sentence of every recipe whose intervals reach up to `HIGHEST_LOG10_DISTANCE_ALONG_TAIL`.
+LONGEST_INTERVAL_REMARK = "For the longest intervals, the difficulty levels off."
+
 
 def log_density_ratio_note(
     log_density_ratio_latex: str, *, symbol_definitions: tuple[tuple[str, str], ...] = ()

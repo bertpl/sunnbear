@@ -34,7 +34,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import inverse_gamma_log_density, inverse_gamma_log_density_ratio
 
-from .helpers import EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK, half_line_recipes
+from .helpers import HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK, half_line_recipes
 
 
 class InverseGammaDensityParamConditions(ParamConditionsEnum):
@@ -82,12 +82,12 @@ class InverseGammaDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(alpha_axis,),
             shape_axes_inside=(alpha_axis,),
-            n_tuples_at_end=400,
-            n_tuples_inside=200,
+            n_tuples_at_end=890,
+            n_tuples_inside=240,
             remark_at_end=(
                 "The density is flat there, and the closer the root lies to that end, the harder the test problems."
             ),
-            remark_inside=EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK,
+            remark_inside=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
         )
 
     def check_param_tuple_validity(self, alpha: float, r: float, d1: float, d2: float) -> ParamTupleValidity:

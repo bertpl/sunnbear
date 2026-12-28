@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityNearOriginParamConditions,
     DensityParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
@@ -49,7 +50,7 @@ class StudentsTDensity(Formula):
     name = "Student's t density"
     stable_id = "psia9eds"
     param_names = ("nu", *ROOT_AND_DISTANCE_PARAM_NAMES)
-    param_conditions = (StudentsTDensityParamConditions, DensityParamConditions)
+    param_conditions = (StudentsTDensityParamConditions, DensityParamConditions, DensityNearOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, nu: float, r: float, d1: float, d2: float) -> float:
@@ -88,6 +89,7 @@ class StudentsTDensity(Formula):
                 (nu, r, d1, d2),
                 interval=self.interval_bounds(nu, r, d1, d2),
                 log_density_at_root=students_t_log_density(r, nu),
+                can_have_root_near_origin=True,
             )
 
     test_cases = (
@@ -107,6 +109,8 @@ class StudentsTDensity(Formula):
         FormulaTestCase.invalid(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"nu": 3.0, "r": 1e200, "d1": 0.5, "d2": 0.5}),
+        # the root closer to 0 than 10^-6
+        FormulaTestCase.invalid(params={"nu": 3.0, "r": -9e-7, "d1": 1e6, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"nu": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

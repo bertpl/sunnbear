@@ -6,6 +6,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityNearOriginParamConditions,
     DensityParamConditions,
     check_distribution_param_tuple_validity,
     interval_around_root,
@@ -35,7 +36,7 @@ class CauchyDensity(Formula):
     name = "Cauchy density"
     stable_id = "n1v88l1p"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions,)
+    param_conditions = (DensityParamConditions, DensityNearOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -49,12 +50,16 @@ class CauchyDensity(Formula):
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return the 2 recipes of the left flank."""
+        remark = (
+            f"{HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK} A root still further out hardly changes the difficulty."
+        )
         return whole_line_recipes(
             left=WholeLineSideSpec(
                 n_tuples_before_origin=200,
                 n_tuples_past_origin=300,
-                remark_before_origin=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
-                remark_past_origin=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
+                remark_before_origin=remark,
+                remark_past_origin=remark,
+                highest_log10_r=3.0,
             ),
         )
 
@@ -65,6 +70,7 @@ class CauchyDensity(Formula):
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
             log_density_at_root=cauchy_log_density(r),
+            can_have_root_near_origin=True,
         )
 
     test_cases = (
@@ -75,6 +81,7 @@ class CauchyDensity(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.invalid(params={"r": 1e200, "d1": 1.0, "d2": 0.5}),  # the density at the root is below 2^-1000
+        FormulaTestCase.invalid(params={"r": -9e-7, "d1": 1e6, "d2": 0.5}),  # the root closer to 0 than 10^-6
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

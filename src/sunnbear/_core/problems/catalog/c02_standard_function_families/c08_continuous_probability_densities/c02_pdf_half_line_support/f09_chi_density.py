@@ -87,8 +87,8 @@ class ChiDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(k_axis,),
             shape_axes_inside=(k_axis,),
-            n_tuples_at_end=200,
-            n_tuples_inside=200,
+            n_tuples_at_end=580,
+            n_tuples_inside=350,
             highest_log10_r_at_end=1.0,
             highest_log10_r_inside=1.5,
             remark_at_end="The flatter the density is there, the harder the test problems.",

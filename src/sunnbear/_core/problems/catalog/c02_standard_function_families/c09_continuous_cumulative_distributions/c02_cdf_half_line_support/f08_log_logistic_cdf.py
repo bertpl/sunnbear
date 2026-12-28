@@ -97,9 +97,12 @@ class LogLogisticCDF(Formula):
             ),
             upper_tail=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("beta", -1.0, 4.0, 0.1, ParamNotation.POW2),),
-                log10_range_of_r=(0.1, 3.0),
+                log10_range_of_r=(0.1, 4.0),
                 n_tuples=100,
-                remark=HARDER_WHEN_INTERVAL_EXTENDS_BEYOND_ROOT_REMARK,
+                remark=(
+                    f"{HARDER_WHEN_INTERVAL_EXTENDS_BEYOND_ROOT_REMARK} "
+                    "A root still further out hardly changes the difficulty."
+                ),
             ),
             step=HalfLineRecipeSpec(
                 shape_axes=(ParamAxis("beta", 4.0, 7.0, 0.1, ParamNotation.POW2),),

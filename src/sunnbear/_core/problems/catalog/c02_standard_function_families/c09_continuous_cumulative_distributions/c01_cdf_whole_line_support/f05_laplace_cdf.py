@@ -46,7 +46,7 @@ class LaplaceCDF(Formula):
         """Return the 4 recipes left of the median; a presentation note gives where the tail recipe ends."""
         return whole_line_recipes(
             left=WholeLineSideSpec(
-                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=80, step=75),
                 highest_log10_r_of_tail=2.0,
             ),
         )

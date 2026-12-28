@@ -44,11 +44,11 @@ class GumbelCDF(Formula):
         """Return the 4 recipes on each side of the origin; a presentation note gives where the 2 tail recipes end."""
         return whole_line_recipes(
             left=WholeLineSideSpec(
-                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=75, step=75),
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=75, body=50, tail=80, step=75),
                 highest_log10_r_of_tail=0.8,
             ),
             right=WholeLineSideSpec(
-                tuple_counts=WholeLineRecipeTupleCounts(near_linear=150, body=50, tail=75, step=75),
+                tuple_counts=WholeLineRecipeTupleCounts(near_linear=150, body=50, tail=80, step=75),
                 highest_log10_r_of_tail=2.0,
             ),
             origin_name="the origin",

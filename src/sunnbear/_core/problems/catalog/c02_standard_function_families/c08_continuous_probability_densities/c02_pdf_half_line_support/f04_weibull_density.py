@@ -87,8 +87,8 @@ class WeibullDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("k", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("k", -1.0, 5.0, 0.05, ParamNotation.POW2),),
-            n_tuples_at_end=200,
-            n_tuples_inside=300,
+            n_tuples_at_end=680,
+            n_tuples_inside=450,
             remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,
             remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,
         )

@@ -3,7 +3,9 @@
 import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
+    LONGEST_INTERVAL_REMARK,
     OFFSET_FROM_ROOT_NOTE,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
@@ -79,14 +81,14 @@ class GeneralizedExtremeValueDensity(Formula):
         ``xi``, because only a positive ``xi`` gives a tail that falls so slowly that the root can lie extremely far out
         in it.
 
-        The recipes have their own ranges, because the intervals of `whole_line_recipes` in the module `helpers` reach
-        less far from the root, which gives easier test problems.
+        The recipes have their own ranges, because `whole_line_recipes` in the module `helpers` gives every sign of
+        ``xi`` the same range of ``r``.
         """
         xi_axis = ParamAxis("xi", -1.0, 1.0, 0.05)
         r_axis_right_of_origin = ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10)
         d1_axis_up_to_origin = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
-        d2_axis_up_to_far_right = ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10)
-        d1_axis_up_to_far_left = ParamAxis("d1", -2.0, 12.0, 0.2, ParamNotation.POW10)
+        d2_axis_up_to_far_right = ParamAxis("d2", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10)
+        d1_axis_up_to_far_left = ParamAxis("d1", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10)
         return (
             ParamSubsetGrid(
                 axes=(
@@ -98,7 +100,8 @@ class GeneralizedExtremeValueDensity(Formula):
                 n_tuples=150,
                 summary=(
                     r"The root lies on the right flank, up to far out in a tail that falls only as a power of $\x$. "
-                    r"Wide intervals are harder. A root still further out hardly changes the difficulty."
+                    r"Wide intervals are harder. A root still further out hardly changes the difficulty. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -111,7 +114,8 @@ class GeneralizedExtremeValueDensity(Formula):
                 n_tuples=180,
                 summary=(
                     "The root lies right of the density's origin. The tail falls exponentially, or the density ends "
-                    "at a finite point, which many of the intervals reach past."
+                    "at a finite point, which many of the intervals reach past. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -124,7 +128,8 @@ class GeneralizedExtremeValueDensity(Formula):
                 n_tuples=180,
                 summary=(
                     "The root lies left of the density's origin, up to far out in the left tail, where the density is "
-                    "extremely small. Test problems get harder further out."
+                    "extremely small. Test problems get harder further out. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -137,7 +142,8 @@ class GeneralizedExtremeValueDensity(Formula):
                 n_tuples=120,
                 summary=(
                     "The root lies right of the density's origin, and the interval reaches past it. About half of the "
-                    "intervals hold the density's maximum."
+                    "intervals hold the density's maximum. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -150,7 +156,8 @@ class GeneralizedExtremeValueDensity(Formula):
                 n_tuples=200,
                 summary=(
                     "The root lies left of the density's origin, and the interval reaches past it. Most of the "
-                    "intervals hold the density's maximum."
+                    "intervals hold the density's maximum. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
         )

@@ -8,6 +8,7 @@ from sunnbear._core.problems.core import ParamTupleValidity
 from .param_conditions import (
     CDFParamConditions,
     CDFSupportEndParamConditions,
+    DensityNearOriginParamConditions,
     DensityParamConditions,
     DensityPoleParamConditions,
     DensitySupportEndParamConditions,
@@ -19,6 +20,10 @@ from .param_conditions import (
 # p(r) times a small factor, so the bound keeps f nonzero on both sides of the root.
 LOWEST_LOG_DENSITY_AT_ROOT = -1000.0 * math.log(2.0)
 
+# For a root closer to 0 than this, candidate validation finds no usable range of ``c``: the bound toward 0 then lies so
+# close to the root that a tiny ``c`` moves the root out of the interval.
+LOWEST_ABS_ROOT_NEAR_ORIGIN = 1e-6
+
 
 def check_distribution_param_tuple_validity(
     compiled_formula: Callable[..., float],
@@ -28,6 +33,7 @@ def check_distribution_param_tuple_validity(
     log_density_at_root: float,
     is_cdf: bool = False,
     is_periodic: bool = False,
+    can_have_root_near_origin: bool = False,
     support: tuple[float, float] = (-math.inf, math.inf),
     has_pole_at_lower_end: bool = False,
     has_pole_at_upper_end: bool = False,
@@ -38,6 +44,7 @@ def check_distribution_param_tuple_validity(
 
     - `DensityParamConditions` or `CDFParamConditions`, for every formula;
     - `PeriodicDensityParamConditions`, for a density of a periodic distribution;
+    - `DensityNearOriginParamConditions`, for a density whose root can lie close to 0;
     - `DensitySupportEndParamConditions` or `CDFSupportEndParamConditions`, for a support with an end;
     - `DensityPoleParamConditions`, for a density that can have a pole at a support end.
 
@@ -54,6 +61,7 @@ def check_distribution_param_tuple_validity(
             `has_pole_at_upper_end` False, because the CDF is finite at a pole of the density.
         is_periodic: Whether the formula is a density of a periodic distribution. Its mode must then lie at 0, and its
             period must be ``2*pi``.
+        can_have_root_near_origin: Whether the formula is a density whose recipes put the root close to 0.
         support: The distribution's support ``(lower end, upper end)``.
         has_pole_at_lower_end: Whether the density has a pole at the support's lower end.
         has_pole_at_upper_end: The same at the support's upper end.
@@ -74,6 +82,8 @@ def check_distribution_param_tuple_validity(
         return ParamTupleValidity.new_invalid(PeriodicDensityParamConditions.ROOT_LIES_ON_FALLING_FLANK)
     elif is_periodic and not (d1 + d2) * r < math.tau:
         return ParamTupleValidity.new_invalid(PeriodicDensityParamConditions.INTERVAL_IS_SHORTER_THAN_PERIOD)
+    elif can_have_root_near_origin and not abs(r) >= LOWEST_ABS_ROOT_NEAR_ORIGIN:
+        return ParamTupleValidity.new_invalid(DensityNearOriginParamConditions.ROOT_IS_AWAY_FROM_ORIGIN)
     elif not (support[0] <= a and b <= support[1]):
         return ParamTupleValidity.new_invalid(support_end_conditions.INTERVAL_LIES_INSIDE_SUPPORT)
     elif is_bound_on_pole:

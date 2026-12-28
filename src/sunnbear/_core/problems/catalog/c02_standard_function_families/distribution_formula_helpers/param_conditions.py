@@ -1,5 +1,6 @@
 """This module holds the parameter conditions that the density and the CDF formulas share."""
 
+from sunnbear._core.problems.catalog.presentation_notes import c_range_too_narrow_reason
 from sunnbear._core.problems.core import ParamConditionsEnum
 
 
@@ -16,6 +17,14 @@ class DensityParamConditions(ParamConditionsEnum):
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval leaves out the 2nd root, at the "
         r"same level on the density's other flank"
+    )
+
+
+class DensityNearOriginParamConditions(ParamConditionsEnum):
+    """`DensityNearOriginParamConditions` holds the extra condition of a density whose root can lie close to 0."""
+
+    ROOT_IS_AWAY_FROM_ORIGIN = (
+        rf"$|\param{{r}}| \ge 10^{{-6}}$, so that the root lies away from 0, {c_range_too_narrow_reason()}"
     )
 
 

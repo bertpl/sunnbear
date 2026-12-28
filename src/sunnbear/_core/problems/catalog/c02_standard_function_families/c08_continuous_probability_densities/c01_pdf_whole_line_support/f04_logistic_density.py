@@ -8,6 +8,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
+    DensityNearOriginParamConditions,
     DensityParamConditions,
     check_distribution_param_tuple_validity,
     density_difference,
@@ -31,7 +32,7 @@ class LogisticDensity(Formula):
     name = "Logistic density"
     stable_id = "kv8eb3om"
     param_names = ROOT_AND_DISTANCE_PARAM_NAMES
-    param_conditions = (DensityParamConditions,)
+    param_conditions = (DensityParamConditions, DensityNearOriginParamConditions)
 
     @staticmethod
     def parametrized_fun(x: float, c: float, r: float, d1: float, d2: float) -> float:
@@ -53,6 +54,7 @@ class LogisticDensity(Formula):
                 n_tuples_past_origin=300,
                 remark_before_origin=HARDER_FURTHER_OUT_REMARK,
                 remark_past_origin=HARDER_FURTHER_OUT_REMARK,
+                highest_log10_r=2.5,
             ),
         )
 
@@ -63,6 +65,7 @@ class LogisticDensity(Formula):
             (r, d1, d2),
             interval=self.interval_bounds(r, d1, d2),
             log_density_at_root=logistic_log_density(r),
+            can_have_root_near_origin=True,
         )
 
     test_cases = (
@@ -86,6 +89,7 @@ class LogisticDensity(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": -0.5, "d2": 1.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.invalid(params={"r": 1000.0, "d1": 1.0, "d2": 0.5}),  # the density at the root is below 2^-1000
+        FormulaTestCase.invalid(params={"r": -9e-7, "d1": 1e6, "d2": 0.5}),  # the root closer to 0 than 10^-6
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 
@@ -117,5 +121,7 @@ class LogisticDensityPresentation(FormulaPresentation, formula=LogisticDensity):
         r"e^{-|\param{r}|})\right)$. In the other form of $D$, the 2 terms after the 1 inside the logarithm are large "
         r"there: toward the mode, they cancel, and away from it, $\sinh$ overflows.",
         SYMMETRIC_DENSITY_NOTE,
+        r"$\param{r}$ ends at $-10^{2.5}$, a round exponent: from $-10^{2.85}$ on, the level $\fn{p}(\param{r})$ falls "
+        r"below $2^{-1000}$.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)

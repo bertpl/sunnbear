@@ -4,7 +4,9 @@ import math
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
     CDF_SUPPORT_END_NOTE,
+    HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     INTERVAL_AROUND_ROOT_LATEX,
+    LONGEST_INTERVAL_REMARK,
     ROOT_AND_DISTANCE_PARAM_NAMES,
     ROOT_AND_DISTANCE_PARAM_PRESENTATIONS,
     ROOT_MOVES_BY_C_NOTE,
@@ -81,8 +83,7 @@ class BurrXIICDF(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes, 1 of each kind that the module `helpers` describes: body, lower tail, upper tail and step.
 
-        The recipes have their own ranges, because the upper bounds of `half_line_recipes` in the module `helpers` reach
-        less far into the tail, which gives easier test problems.
+        They step finer in the distances than the recipes that `half_line_recipes` in the module `helpers` builds.
         """
         k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
@@ -120,12 +121,13 @@ class BurrXIICDF(Formula):
                     k_axis,
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
                     d1_axis_up_to_support_end,
-                    ParamAxis("d2", -2.0, 12.0, 0.2, ParamNotation.POW10),
+                    ParamAxis("d2", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
                 ),
                 n_tuples=250,
                 summary=(
                     r"The root mostly lies in the right tail, up to far out, where the function nears 1 as a power of "
-                    r"$\x$. Wide intervals are harder. A root still further out hardly changes the difficulty."
+                    r"$\x$. Wide intervals are harder. A root still further out hardly changes the difficulty. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
             ParamSubsetGrid(
@@ -134,12 +136,13 @@ class BurrXIICDF(Formula):
                     k_axis,
                     ParamAxis("r", -1.0, 1.0, 0.05, ParamNotation.POW10),
                     ParamAxis("d1", -1.0, 0.0, 0.05, ParamNotation.POW10),
-                    ParamAxis("d2", 0.0, 12.0, 0.2, ParamNotation.POW10),
+                    ParamAxis("d2", 0.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10),
                 ),
                 n_tuples=140,
                 summary=(
                     "The interval ranges from moderately wide to so wide that many of the functions look like a step. "
-                    "Wider intervals are harder."
+                    "Wider intervals are harder. "
+                    f"{LONGEST_INTERVAL_REMARK}"
                 ),
             ),
         )

@@ -1,5 +1,9 @@
 """This module holds the shared recipes of the densities with half-line support."""
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
+    LONGEST_INTERVAL_REMARK,
+)
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
 
 # These are the closing sentences of the 2 recipes' summaries, for a density that has a pole at the support's end at
@@ -11,18 +15,20 @@ REMARK_INSIDE_OF_DENSITY_WITH_POLES = "That also allows densities with a pole at
 
 # These are shared closing sentences of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
-EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK = (
-    "Test problems are mostly easier than with an interval that starts at the support's lower end."
+HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK = (
+    "Test problems get harder as the interval extends further into the tail."
 )
 
-# This is the step of the recipes' logarithmic axes.
+# These are the steps of the recipes' logarithmic axes. ``d2`` spans by far the widest range, so it takes a coarser
+# step.
 LOG10_STEP = 0.05
+LOG10_STEP_OF_D2 = 0.2
 
 # These are the ranges of the base-10 exponents of the distances from the root to the bounds:
 # - of d2, to the upper bound;
 # - of d1, to a lower bound inside the support; this range ends 1 step before d1 = 1, which puts the bound on the
 #   support's end.
-LOG10_RANGE_OF_D2 = (-2.0, 2.0)
+LOG10_RANGE_OF_D2 = (-2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL)
 LOG10_RANGE_OF_D1_INSIDE = (-2.0, -0.05)
 
 
@@ -51,7 +57,7 @@ def half_line_recipes(
             difficulty of its test problems.
         remark_inside: The same for the recipe with the bound inside.
     """
-    d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2, LOG10_STEP, ParamNotation.POW10)
+    d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2, LOG10_STEP_OF_D2, ParamNotation.POW10)
     return (
         ParamSubsetGrid(
             axes=(
@@ -61,7 +67,10 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_at_end,
-            summary=f"The interval starts at the support's lower end. {remark_at_end}",
+            summary=(
+                f"The interval starts at the support's lower end. {remark_at_end} An interval that also holds the 2nd "
+                "root, on the density's other flank, is left out."
+            ),
         ),
         ParamSubsetGrid(
             axes=(
@@ -71,6 +80,6 @@ def half_line_recipes(
                 d2_axis,
             ),
             n_tuples=n_tuples_inside,
-            summary=f"The interval starts inside the support. {remark_inside}",
+            summary=f"The interval starts inside the support. {remark_inside} {LONGEST_INTERVAL_REMARK}",
         ),
     )
