@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Require snuffled == 0.2.2
+- Require max-div ≥ 0.24.0, and use 16-bit distance storage for suite selection of `sb-1024a`
 - Move "Split slope - linear" to the activation functions (cat. 2) as "Leaky ReLU", which changes the ids of its test problems and of those of 3 other formulas
 - Merge the subcategories of the zeta functions and the polylogarithm, which changes the ids of the test problems of the Riemann zeta function and the Clausen function
 - Renumber 12 formulas of the standard function families (cat. 2), which changes the ids of their test problems

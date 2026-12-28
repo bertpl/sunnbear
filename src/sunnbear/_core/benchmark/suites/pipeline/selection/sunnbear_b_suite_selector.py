@@ -89,8 +89,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     """
 
     series = SB_B_SERIES
-    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0, so a
-    # change to either needs new constants.
+    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0. They also
+    # hold for max-div 0.24.0, the minimal version that sunnbear requires, because its searches are as fast. Another
+    # number of workers, or a max-div version with another speed, needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(

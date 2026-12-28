@@ -30,6 +30,7 @@ import time
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping, Sequence
+from types import MappingProxyType
 from typing import ClassVar
 
 import numpy as np
@@ -41,7 +42,7 @@ from max_div import (
     Verbosity,
     iterations,
 )
-from max_div.solver import ParallelSolvingWarning
+from max_div.solver import DistanceStorageType, ParallelSolvingWarning
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteSeries
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
@@ -87,12 +88,15 @@ class SuiteSelector(ABC):
             among them this class's `n_search_workers`.
         min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
             the smaller suites do not get only a few seconds.
+        distance_storage_type_by_suite_size: How max-div stores the distances in the search of each suite size. For a
+            size that the mapping does not hold, max-div chooses the storage type by the machine's memory.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
     n_search_workers: ClassVar[int]
     search_time_estimator: ClassVar[SearchTimeEstimator]
     min_search_share_of_series_hours: ClassVar[float] = 0.01
+    distance_storage_type_by_suite_size: ClassVar[Mapping[int, DistanceStorageType]] = MappingProxyType({})
 
     def __init__(
         self,
@@ -174,7 +178,8 @@ class SuiteSelector(ABC):
             The ids of the selected candidates, in the order of `candidate_pool`.
 
         Raises:
-            ValueError: If `candidate_pool` holds fewer than `selection_size` candidates.
+            ValueError: If `candidate_pool` holds fewer than `selection_size` candidates, or if the distances that
+                max-div stores do not fit in the machine's memory.
             KeyError: If `iterations_per_worker_by_suite_size` holds no count for `selection_size`.
             PipelineStopError: If the selection does not hold `selection_size` candidates, as when a search
                 with items beyond the candidates leaves 1 of those items out and selects a candidate in its place.
@@ -200,6 +205,9 @@ class SuiteSelector(ABC):
                 solver = (
                     ParallelMaxDivSolverBuilder(max_div_problem)
                     .with_seed(self.seed)
+                    .with_distance_storage(
+                        self.distance_storage_type_by_suite_size.get(selection_size, DistanceStorageType.AUTO)
+                    )
                     .with_workers(iterations(iterations_per_worker), n_workers=self.n_search_workers)
                     .build()
                 )

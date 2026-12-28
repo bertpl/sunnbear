@@ -19,6 +19,10 @@ class FirstItemsSolverBuilder:
         """Return the builder, which ignores the seed."""
         return self
 
+    def with_distance_storage(self, storage_type: object) -> "FirstItemsSolverBuilder":
+        """Return the builder, which ignores the storage type."""
+        return self
+
     def with_workers(self, target_duration: object, n_workers: int) -> "FirstItemsSolverBuilder":
         """Return the builder, which ignores the iterations and the workers."""
         return self

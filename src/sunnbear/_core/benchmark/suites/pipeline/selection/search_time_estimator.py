@@ -26,7 +26,8 @@ class SearchTimeEstimator:
 
     - for the selector class's `n_search_workers`;
     - on the maintainer's machine;
-    - with the max-div version of their measurement.
+    - with the max-div version of their measurement, or another version whose searches are as fast;
+    - with the distance storage type of their measurement, or another storage type with which searches are as fast.
 
     No other code reads the constants: the estimator computes every search time and iteration count of suite selection.
 
@@ -123,15 +124,20 @@ class SearchTimeConstantsByPoolSize:
     The time of 1 iteration of each worker is modeled as proportional to the number of candidates, at a time per
     candidate that depends on how max-div gets the distances between them.
 
-    max-div stores each distance that the objective reads in a matrix, while all matrices together fit in half of the
-    machine's memory. It computes the other distances on demand, which takes longer. So the time per candidate is
-    constant within a range of pool sizes, and rises where 1 matrix fewer fits.
+    By default, max-div stores the distances that the objective reads in matrices, as many as fit together in half of
+    the machine's memory. It computes the distances for which no matrix fits on demand, which takes longer.
+
+    So the time per candidate is constant within a range of pool sizes, and rises where 1 matrix fewer fits.
 
     The bounds of the ranges are constants of the maintainer's machine, not read from the machine that runs the search,
     so that the iterations of a search, and with them its suite, do not depend on the machine.
 
-    The search of a smaller suite selects among the members of the next larger suite, so its pool has a fixed size, and
-    1 `SearchTimeConstants` measured at that size is enough.
+    One `SearchTimeConstants` is enough for:
+
+    - the search of a smaller suite, which selects among the members of the next larger suite, so its pool has a fixed
+      size;
+    - a search for which `SuiteSelector.distance_storage_type_by_suite_size` sets a storage type that keeps all
+      distances in a matrix, because its time per candidate is then the same at every pool size.
     """
 
     def __init__(self, *constants_per_range: "SearchTimeConstants") -> None:
