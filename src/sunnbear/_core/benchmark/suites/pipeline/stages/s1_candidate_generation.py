@@ -22,6 +22,7 @@ class CandidateGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
     """`CandidateGenerationStage` adds every candidate of every given formula, with its interval bounds."""
 
     stage_id = PipelineStageId.CANDIDATE_GENERATION
+    needs_worker_pool = False
 
     def __init__(self, formulas: Sequence[Formula]) -> None:
         """Create the stage for `formulas`, the corpus of the pipeline run."""

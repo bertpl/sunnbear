@@ -52,7 +52,7 @@ def run_pipeline(
     """Run every stage of the benchmark suite pipeline on `formulas`, into the workspace directory `workspace_dir`.
 
     Every stage is recomputed, and its manifest replaces that of an earlier run. The stages share 1 `WorkerPool`, whose
-    workers start only when a stage first runs tasks in it.
+    workers run only during the stages that need them, as `run_stages` describes.
 
     Args:
         workspace_dir: The directory for the manifests of the stages, and the build details and suite detailed results
@@ -115,9 +115,15 @@ def run_stages(
     Each stage runs on the state accessor that the state creates for it, so `stages` must follow the run order of
     `PipelineStageId`, starting at its first member; the list may stop before its last member.
 
-    Every stage receives `worker_pool`, in which it may run tasks, and its manifest records the pool's number of
-    workers. A `worker_pool` with more than 1 worker must be inside its ``with`` block, which `run_stages` does not
-    open.
+    Every stage receives `worker_pool`, and its manifest records the pool's number of workers. Before each stage,
+    `run_stages` starts the pool's workers if the stage's `needs_worker_pool` is true, and stops them otherwise. As a
+    result:
+
+    - consecutive stages that need the pool share its worker processes;
+    - no idle workers hold memory during a stage that does not need the pool.
+
+    `run_stages` does not stop the workers after the last stage, or when a stage raises. A `worker_pool` with more than
+    1 worker must therefore be inside its ``with`` block, whose end stops the workers.
 
     A stage that raises `PipelineStopError` stops the run: it writes no manifest, and the stages after it do not run.
 
@@ -139,6 +145,10 @@ def run_stages(
     manifests: list[PipelineStageManifest] = []
     stop: PipelineStop | None = None
     for stage in stages:
+        if stage.needs_worker_pool:
+            worker_pool.start_workers()
+        else:
+            worker_pool.stop_workers()
         n_candidates_in = state.n_remaining_candidates
         started_at = datetime.datetime.now(datetime.UTC)
         t_start = time.perf_counter()

@@ -70,6 +70,7 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     """
 
     stage_id = PipelineStageId.SUITE_SELECTION
+    needs_worker_pool = False
 
     def __init__(self, *, selection_hours_per_series_id: Mapping[str, float]) -> None:
         """Create the stage, which gives each series the hours of `selection_hours_per_series_id`, keyed by `series_id`.
@@ -99,8 +100,8 @@ class SuiteSelectionStage(PipelineStage[SuiteSelectionStateAccessor]):
     ) -> None:
         """Store the tiers and the EDI bin mapping, select the suites, drop the other candidates, and store the details.
 
-        max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the pool's
-        workers stay idle. The stage reports on its searches:
+        max-div starts its own worker processes, whose number does not depend on `worker_pool`, so the stage does not
+        need the pool. The stage reports on its searches:
 
         - before each search, it logs the search's start, with its expected end, in the progress file and to stdout;
         - after each search, it reports its progress to `progress_tracker` in modeled seconds, and logs the search's

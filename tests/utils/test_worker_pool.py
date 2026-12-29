@@ -5,7 +5,7 @@ With 2 or more workers, the tasks run in worker processes that:
 
 - start when the first tasks run;
 - run the pool's worker initializer before their first task;
-- serve every later call of `run` in the same with block.
+- serve every later call of `run` until the pool stops its workers, after which the pool can start new ones.
 """
 
 import multiprocessing
@@ -119,14 +119,42 @@ def test_a_failing_task_raises_its_exception(n_workers):
         list(worker_pool.run({0: ProcessIdTask(), 1: FailingTask()}))
 
 
-def test_a_pool_with_workers_runs_no_task_outside_its_with_block():
-    """A pool with 2 workers raises `RuntimeError` when it runs tasks outside its with block."""
+def test_a_pool_with_workers_runs_no_task_before_its_workers_are_started():
+    """A pool with 2 workers raises `RuntimeError` when it runs tasks before `start_workers`."""
     # --- arrange ----------------------
     worker_pool = WorkerPool(n_workers=2)
 
     # --- act / assert -----------------
-    with pytest.raises(RuntimeError, match="inside its with block"):
+    with pytest.raises(RuntimeError, match="only while its workers are started"):
         list(worker_pool.run({0: ProcessIdTask()}))
+
+
+def test_a_pool_stops_its_workers_and_starts_new_ones():
+    """`stop_workers` ends the worker processes, and `run` then raises `RuntimeError` until `start_workers`."""
+    # --- act / assert -----------------
+    with WorkerPool(n_workers=2) as worker_pool:
+        list(worker_pool.run({0: ProcessIdTask()}))
+
+        worker_pool.stop_workers()
+        assert not multiprocessing.active_children()
+        with pytest.raises(RuntimeError, match="only while its workers are started"):
+            list(worker_pool.run({0: ProcessIdTask()}))
+
+        worker_pool.start_workers()
+        [(_, process_id)] = list(worker_pool.run({0: ProcessIdTask()}))
+        assert process_id in {process.pid for process in multiprocessing.active_children()}
+
+
+def test_starting_started_workers_keeps_their_processes():
+    """Calling `start_workers` again keeps the worker processes that are already running."""
+    # --- act / assert -----------------
+    with WorkerPool(n_workers=2) as worker_pool:
+        list(worker_pool.run({0: ProcessIdTask()}))
+        processes = multiprocessing.active_children()
+        worker_pool.start_workers()
+        list(worker_pool.run({0: ProcessIdTask()}))
+        assert set(processes) <= set(multiprocessing.active_children())
+    assert not multiprocessing.active_children()
 
 
 # ==================================================================================================

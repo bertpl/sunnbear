@@ -8,9 +8,12 @@
 - the progress file records each finished stage and the stage that stopped the run, and each finished stage's
   manifest reaches `on_stage_finished` before the next stage starts;
 - a stage that runs tasks in the worker pool gives the same information with 1 or 2 workers;
+- the pool's workers run only during the stages that need them;
 - a run whose every stage finishes writes the suite detailed results of each series into the workspace.
 """
 
+import multiprocessing
+import os
 from dataclasses import dataclass
 
 import pytest
@@ -32,6 +35,7 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     CandidateValidationStateAccessor,
     CharacterizationStateAccessor,
     IntervalBounds,
+    PipelineStateAccessor,
 )
 from sunnbear._core.problems.core import CRange
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -46,6 +50,7 @@ class _ExampleGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
     """`_ExampleGenerationStage` adds 3 example candidates."""
 
     stage_id = PipelineStageId.CANDIDATE_GENERATION
+    needs_worker_pool = False
 
     def run(
         self,
@@ -73,6 +78,7 @@ class _ExampleValidationStage(PipelineStage[CandidateValidationStateAccessor]):
     """`_ExampleValidationStage` rejects the first candidate, and stores a c-range from tasks for the others."""
 
     stage_id = PipelineStageId.CANDIDATE_VALIDATION
+    needs_worker_pool = True
 
     @property
     def parameters(self) -> dict[str, int]:
@@ -103,6 +109,7 @@ class _ExampleStoppingStage(PipelineStage[CharacterizationStateAccessor]):
     """`_ExampleStoppingStage` stops the run, as a stage does when its candidates cannot give a valid result."""
 
     stage_id = PipelineStageId.CHARACTERIZATION
+    needs_worker_pool = False
 
     def run(
         self,
@@ -113,6 +120,44 @@ class _ExampleStoppingStage(PipelineStage[CharacterizationStateAccessor]):
     ) -> None:
         """Raise `PipelineStopError`, which names the number of candidates."""
         raise PipelineStopError(f"{len(state_accessor.remaining_problem_ids)} candidates are too few.")
+
+
+@dataclass(frozen=True)
+class _ExampleProcessIdTask:
+    """`_ExampleProcessIdTask` returns the id of the process that runs it."""
+
+    def run(self) -> int:
+        """Return the id of this process."""
+        return os.getpid()
+
+
+class _ExampleWorkerRecordingStage(ExampleStage):
+    """An `_ExampleWorkerRecordingStage` records the worker processes at its start, and runs a task if it needs them.
+
+    Attributes:
+        worker_process_ids_at_start: The ids of the worker processes that were running when the stage started.
+        task_process_id: The id of the process that ran the stage's task; ``None`` if the stage needs no worker pool.
+    """
+
+    def __init__(self, stage_id: PipelineStageId, *, needs_worker_pool: bool) -> None:
+        """Create the stage of `stage_id` for the example candidates."""
+        super().__init__(stage_id, _PROBLEM_IDS)
+        self.needs_worker_pool = needs_worker_pool
+        self.worker_process_ids_at_start: set[int | None] = set()
+        self.task_process_id: int | None = None
+
+    def run(
+        self,
+        state_accessor: PipelineStateAccessor,
+        *,
+        worker_pool: WorkerPool,
+        progress_tracker: PipelineProgressTracker,
+    ) -> None:
+        """Record the worker processes, run the task, and write the stage's example information."""
+        self.worker_process_ids_at_start = {process.pid for process in multiprocessing.active_children()}
+        if self.needs_worker_pool:
+            [(_, self.task_process_id)] = worker_pool.run({0: _ExampleProcessIdTask()})
+        super().run(state_accessor, worker_pool=worker_pool, progress_tracker=progress_tracker)
 
 
 def test_the_stages_run_in_order_and_their_manifests_are_written(tmp_path):
@@ -241,6 +286,29 @@ def test_a_stage_that_runs_tasks_in_the_worker_pool_gives_the_same_information_w
     c_ranges = [result.build_details.c_ranges() for result in results]
     assert c_ranges[0] == c_ranges[1]
     assert (in_process_result.manifests[-1].n_workers, worker_processes_result.manifests[-1].n_workers) == (1, 2)
+
+
+def test_the_workers_run_only_during_the_stages_that_need_them(tmp_path):
+    """The workers keep running between 2 stages that need the worker pool, and stop before a stage that does not."""
+    # --- arrange ----------------------
+    stages = [
+        _ExampleWorkerRecordingStage(stage_id, needs_worker_pool=needs_worker_pool)
+        for stage_id, needs_worker_pool in zip(PipelineStageId, [False, True, True, False, True], strict=True)
+    ]
+
+    # --- act --------------------------
+    with WorkerPool(n_workers=2) as worker_pool:
+        run_stages(PipelineWorkspace(tmp_path), stages, worker_pool=worker_pool)
+
+    # --- assert -----------------------
+    _, first_stage_needing_pool, second_stage_needing_pool, stage_not_needing_pool, last_stage_needing_pool = stages
+    # `start_workers` starts no process: a worker process starts only when a stage runs a task. A stage that needs the
+    # pool therefore sees a worker process at its start only if an earlier stage left it running.
+    assert first_stage_needing_pool.worker_process_ids_at_start == set()
+    assert second_stage_needing_pool.worker_process_ids_at_start == {first_stage_needing_pool.task_process_id}
+    assert stage_not_needing_pool.worker_process_ids_at_start == set()
+    assert last_stage_needing_pool.worker_process_ids_at_start == set()
+    assert last_stage_needing_pool.task_process_id not in {None, os.getpid()}
 
 
 def test_a_run_whose_every_stage_finishes_writes_the_suite_detailed_results(tmp_path):

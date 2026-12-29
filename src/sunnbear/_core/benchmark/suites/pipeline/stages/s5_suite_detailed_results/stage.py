@@ -27,6 +27,7 @@ class SuiteDetailedResultsStage(PipelineStage[SuiteDetailedResultsStateAccessor]
     """
 
     stage_id = PipelineStageId.SUITE_DETAILED_RESULTS
+    needs_worker_pool = True
 
     def __init__(self, mc_size: MCTuplesSize) -> None:
         """Create the stage, which solves each test problem `mc_size` times per core solver config."""
