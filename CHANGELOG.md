@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Require max-div ≥ 0.24.1, and use 16-bit distance storage for suite selection of `sb-1024b`
+
 ### Deprecated
 
 ### Removed

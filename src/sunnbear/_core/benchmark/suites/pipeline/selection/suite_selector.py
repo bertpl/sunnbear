@@ -30,7 +30,6 @@ import time
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping, Sequence
-from types import MappingProxyType
 from typing import ClassVar
 
 import numpy as np
@@ -42,7 +41,7 @@ from max_div import (
     Verbosity,
     iterations,
 )
-from max_div.solver import DistanceStorageType, ParallelSolvingWarning
+from max_div.solver import ParallelSolvingWarning
 
 from sunnbear._core.benchmark.suites.benchmark_suite import BenchmarkSuiteSeries
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineStopError
@@ -72,6 +71,7 @@ class SuiteSelector(ABC):
     - `build_series_candidate_pool`, to narrow the series' candidates;
     - `compute_diversity_score` and `_build_suite_selection_details`, when its max-div problem holds items beyond the
       candidates, or its suites record more than the base details;
+    - `_set_distance_storage`, to set how max-div stores the distances of the series' searches;
     - `_select_largest_suite_details`, to change how its largest suite is selected; a search among other candidates
       than those that `build_series_candidate_pool` keeps also needs an override of
       `count_search_candidates_by_suite_size`.
@@ -88,15 +88,12 @@ class SuiteSelector(ABC):
             among them this class's `n_search_workers`.
         min_search_share_of_series_hours: Each search's minimum share of the series' hours, so that the searches of
             the smaller suites do not get only a few seconds.
-        distance_storage_type_by_suite_size: How max-div stores the distances in the search of each suite size. For a
-            size that the mapping does not hold, max-div chooses the storage type by the machine's memory.
     """
 
     series: ClassVar[BenchmarkSuiteSeries]
     n_search_workers: ClassVar[int]
     search_time_estimator: ClassVar[SearchTimeEstimator]
     min_search_share_of_series_hours: ClassVar[float] = 0.01
-    distance_storage_type_by_suite_size: ClassVar[Mapping[int, DistanceStorageType]] = MappingProxyType({})
 
     def __init__(
         self,
@@ -203,11 +200,10 @@ class SuiteSelector(ABC):
                 # most machines have cores, on purpose.
                 warnings.simplefilter("ignore", ParallelSolvingWarning)
                 solver = (
-                    ParallelMaxDivSolverBuilder(max_div_problem)
-                    .with_seed(self.seed)
-                    .with_distance_storage(
-                        self.distance_storage_type_by_suite_size.get(selection_size, DistanceStorageType.AUTO)
+                    self._set_distance_storage(
+                        ParallelMaxDivSolverBuilder(max_div_problem), max_div_problem, suite_size=selection_size
                     )
+                    .with_seed(self.seed)
                     .with_workers(iterations(iterations_per_worker), n_workers=self.n_search_workers)
                     .build()
                 )
@@ -413,3 +409,24 @@ class SuiteSelector(ABC):
         selection hold all of them, because `select_diverse_problem_ids` stops the pipeline when a selection does not
         hold exactly `k` candidates.
         """
+
+    def _set_distance_storage(
+        self, solver_builder: ParallelMaxDivSolverBuilder, max_div_problem: MaxDivProblem, *, suite_size: int
+    ) -> ParallelMaxDivSolverBuilder:
+        """Return `solver_builder` with the storage of the series' distances set; by default, max-div chooses it.
+
+        Without a setting, max-div stores the distances of a metric in a matrix with 32 bits per distance, as long as
+        all such matrices together take at most half of the machine's memory. It computes the distances of a
+        metric on demand if the matrix of that metric would exceed this limit.
+
+        A subclass overrides this method for each search whose 32-bit matrices may together take more than half of the
+        machine's memory. The constants of `SearchTimeEstimator` hold for every pool size only if the pool size has no
+        effect on whether max-div reads the distances from a matrix or computes them on demand.
+
+        Args:
+            solver_builder: The builder of the search's solver.
+            max_div_problem: The search's problem, as `_build_max_div_problem` returns it; it holds the search's
+                distance metrics.
+            suite_size: The size of the suite that the search selects.
+        """
+        return solver_builder

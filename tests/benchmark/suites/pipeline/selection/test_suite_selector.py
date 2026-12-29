@@ -11,9 +11,8 @@
   constraints: 1 per quota, and 1 more per bin of a merged bin that holds candidates;
 - its suite holds 1 test problem in every bin that holds a candidate, and each merged bin holds its quota, also when
   max-div stores the distances with 16 bits;
-- a search uses the storage type that `distance_storage_type_by_suite_size` holds for its suite size, and lets max-div
-  choose one if the mapping does not hold that size; only the search for the a-series' suite of 1024 sets a storage
-  type;
+- the a-series' search for its suite of 1024 stores the distances with 16 bits, and the other searches of the a-series
+  and the pub-series leave the storage to max-div;
 - a selection repeated with the same arguments selects the same suite;
 - the score of the a-series is the geometric mean separation under the formula-scaled L1 distance, and the score of
   the pub-series holds the separations under the L1 distance and those of the EDIs;
@@ -34,7 +33,6 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     CandidatePool,
     PublicationsSuiteSelector,
     SearchTimeConstants,
-    SearchTimeConstantsByPoolSize,
     SearchTimeEstimator,
     SuiteEdiBinInfo,
     SuiteSeparationInfo,
@@ -55,6 +53,7 @@ from tests.benchmark.suites.pipeline.example_states import (
 from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import (
     PARALLEL_SOLVER_BUILDER_PATH,
     FirstItemsSolverBuilder,
+    record_distance_storage_calls,
 )
 
 _ITERATIONS_PER_WORKER_BY_SUITE_SIZE = EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE
@@ -173,7 +172,13 @@ def test_a_suite_holds_1_test_problem_per_bin_with_candidates_and_each_merged_bi
     """max-div's suite of 64 holds 1 test problem in each single bin, and 2 in each bin that is merged with a bin
     without candidates, so every merged bin holds its quota of 2, also when the distances are stored with 16 bits."""
     # --- arrange ----------------------
-    monkeypatch.setattr(SunnbearASuiteSelector, "distance_storage_type_by_suite_size", {64: storage_type})
+    monkeypatch.setattr(
+        SunnbearASuiteSelector,
+        "_set_distance_storage",
+        lambda _self, solver_builder, _max_div_problem, *, suite_size: solver_builder.with_distance_storage(
+            storage_type
+        ),
+    )
     n_candidates_per_bin = [3] * 64
     for empty_bin, pair_neighbor in ((0, 1), (7, 6), (63, 62)):
         n_candidates_per_bin[empty_bin], n_candidates_per_bin[pair_neighbor] = 0, 6
@@ -259,9 +264,7 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     # --- arrange ----------------------
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, FirstItemsSolverBuilder)
     search_time_estimator = SearchTimeEstimator(
-        constants_by_suite_size={
-            16: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=0.5, sec_per_candidate=1e-5))
-        }
+        constants_by_suite_size={16: SearchTimeConstants(setup_sec=0.5, sec_per_candidate=1e-5)}
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
     pool = _example_pool([5.0] * 28, seed=5)
@@ -289,50 +292,28 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
 
 
 @pytest.mark.parametrize(
-    "selection_size, storage_type_expected",
-    [(64, DistanceStorageType.FULL_MATRIX_16BIT), (128, DistanceStorageType.AUTO)],
+    "selector_cls, suite_size, calls_expected",
+    [
+        pytest.param(SunnbearASuiteSelector, 1024, [(DistanceStorageType.FULL_MATRIX_16BIT, {})], id="a_series_1024"),
+        pytest.param(SunnbearASuiteSelector, 512, [], id="a_series_512"),
+        pytest.param(PublicationsSuiteSelector, 512, [], id="pub_series_512"),
+    ],
 )
-def test_a_search_uses_the_storage_type_for_its_suite_size_or_lets_max_div_choose(
-    monkeypatch, selection_size, storage_type_expected
+def test_only_the_search_for_1024_sets_how_the_distances_are_stored(
+    monkeypatch, selector_cls, suite_size, calls_expected
 ):
-    """With a storage type for suites of 64 only, the search for 64 uses it, and the search for 128 uses max-div's own
-    choice."""
+    """The a-series stores the distances of its search for 1024 test problems with 16 bits; its search for 512
+    and the pub-series' search for 512 leave the storage to max-div."""
     # --- arrange ----------------------
-    storage_types = []
-
-    class RecordingSolverBuilder(FirstItemsSolverBuilder):
-        """A `RecordingSolverBuilder` records the storage type that it gets."""
-
-        def with_distance_storage(self, storage_type):
-            """Record `storage_type`, and return the builder."""
-            storage_types.append(storage_type)
-            return self
-
-    monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, RecordingSolverBuilder)
-    monkeypatch.setattr(
-        SunnbearASuiteSelector, "distance_storage_type_by_suite_size", {64: DistanceStorageType.FULL_MATRIX_16BIT}
-    )
+    calls = record_distance_storage_calls(monkeypatch)
+    selector = _SELECTOR_BUILDERS[selector_cls]()
+    selector.iterations_per_worker_by_suite_size = {suite_size: 1}
 
     # --- act --------------------------
-    _a_series_selector(seed=1).select_diverse_problem_ids(
-        _example_pool([5.0] * 128, seed=5), selection_size=selection_size
-    )
+    selector.select_diverse_problem_ids(_example_pool([5.0] * suite_size, seed=5), selection_size=suite_size)
 
     # --- assert -----------------------
-    assert storage_types == [storage_type_expected]
-
-
-def test_only_the_search_for_the_largest_suite_of_the_a_series_sets_a_storage_type():
-    """The a-series stores the distances of its search for 1024 test problems with 16 bits, and no other search of a
-    series sets a storage type."""
-    # --- act / assert -----------------
-    assert {
-        selector_cls: dict(selector_cls.distance_storage_type_by_suite_size) for selector_cls in _SELECTOR_CLASSES
-    } == {
-        SunnbearASuiteSelector: {1024: DistanceStorageType.FULL_MATRIX_16BIT},
-        SunnbearBSuiteSelector: {},
-        PublicationsSuiteSelector: {},
-    }
+    assert calls == calls_expected
 
 
 @pytest.mark.parametrize(
@@ -377,9 +358,9 @@ def test_each_search_targets_at_least_its_minimum_search_time(monkeypatch):
     # --- arrange ----------------------
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size={
-            256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=2.5e-8)),
-            128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=4e-7)),
-            64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=1.0, sec_per_candidate=8e-7)),
+            256: SearchTimeConstants(setup_sec=1.0, sec_per_candidate=2.5e-8),
+            128: SearchTimeConstants(setup_sec=1.0, sec_per_candidate=4e-7),
+            64: SearchTimeConstants(setup_sec=1.0, sec_per_candidate=8e-7),
         }
     )
     monkeypatch.setattr(SunnbearASuiteSelector, "search_time_estimator", search_time_estimator)
