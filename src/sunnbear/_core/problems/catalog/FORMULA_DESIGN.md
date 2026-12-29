@@ -36,7 +36,7 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 - **The steps and the limits of a sweep are round,** such as 0.05, 10^-3 or 2^-40, not 0.23 or 10^2.4.
 - **The exponent of a limit in powers of 2 or 10 is preferably round to about 1 significant digit,** such as 2^30 or 10^-8, not 2^28. 10^1.5, 10^2.5 and an exponent of 15 are fine too.
   - If the difficulty levels off, the range ends at a round value near that point. A range may go a bit beyond that point to reach a round value: 5 to 10% near-duplicates are fine, 50% are too many.
-  - Only a hard limit justifies a less round end, such as a function that breaks down beyond 10^12.
+  - Only a technical limit justifies a less round end, such as a function that breaks down beyond 10^12.
 - **If a round step doesn't divide the range, the range is extended at 1 end,** to a round value that the steps reach. Either end can move. Prefer an end:
   - where the extension adds no invalid parameter values;
   - where the parameter's effect, such as on the difficulty of the test problems, levels off. This is often the upper end.
