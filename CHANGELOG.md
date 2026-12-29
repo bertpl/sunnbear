@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.55 (2026-12-29)
 
 ### Added
 
@@ -29,16 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rename `FormulaInspection.param_conditions` to `param_condition_notes`
 - Name the violated condition in the error for a test problem id with invalid parameter values
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Limit the function values of test problems to 10^150, at the bounds of their interval and inside it, which narrows the c-range of some test problems and removes others
 - Fix `LZ4` taking unnecessarily many function evaluations on functions with extremely small slopes
-
-### Security
 
 ## 0.4.54 (2026-12-26)
 
