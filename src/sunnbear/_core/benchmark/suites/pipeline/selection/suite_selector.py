@@ -415,12 +415,17 @@ class SuiteSelector(ABC):
     ) -> ParallelMaxDivSolverBuilder:
         """Return `solver_builder` with the storage of the series' distances set; by default, max-div chooses it.
 
-        Without a setting, max-div stores a distance in a 32-bit matrix while its matrices together take at most half of
-        the machine's memory, and computes the other distances on demand.
+        Without a setting, max-div stores the distances of a metric in a matrix with 32 bits per distance, as long as
+        all such matrices together take at most half of the machine's memory. It computes the distances of the other
+        metrics on demand.
+
+        A subclass overrides this method for each search whose matrices may take more than that, because the constants
+        of `SearchTimeEstimator` hold for every pool size only if max-div gets the distances in the same way.
 
         Args:
             solver_builder: The builder of the search's solver.
-            max_div_problem: The problem of the search, from `_build_max_div_problem`, which holds its distances.
+            max_div_problem: The search's problem, as `_build_max_div_problem` returns it; it holds the search's
+                distance metrics.
             suite_size: The size of the suite that the search selects.
         """
         return solver_builder

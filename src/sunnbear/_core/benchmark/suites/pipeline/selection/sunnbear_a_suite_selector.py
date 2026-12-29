@@ -73,13 +73,14 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     def _set_distance_storage(
         self, solver_builder: ParallelMaxDivSolverBuilder, max_div_problem: MaxDivProblem, *, suite_size: int
     ) -> ParallelMaxDivSolverBuilder:
-        """Return `solver_builder` with 16-bit storage for the search for 1024, whose pool can hold every candidate.
+        """Return `solver_builder`, with 16-bit distance storage set if the search selects the suite of 1024.
 
-        For N candidates, a matrix with 16 bits per distance takes 2 * N * N bytes. max-div raises an error if that
-        exceeds the machine's memory: with 64 GiB, above about N = 185,000.
+        The pool of that search can hold every candidate. For N candidates, a matrix with 16 bits per distance takes
+        2 * N * N bytes. max-div raises an error if that exceeds the machine's memory: with 64 GiB, above about
+        N = 185,000.
 
         Without this setting, max-div stores the distances in a 32-bit matrix only up to about N = 93,000 on such a
-        machine. For a larger pool, it computes them on demand, which is slower.
+        machine. For a larger pool, max-div computes the distances on demand, which is slower.
 
         With 16 bits, max-div rounds each distance slightly; the docstring of `DistanceStorageType` gives the precision.
         """

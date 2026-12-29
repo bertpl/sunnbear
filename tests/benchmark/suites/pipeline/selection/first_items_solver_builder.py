@@ -54,8 +54,8 @@ def record_distance_storage_choices(
 ) -> list[tuple[DistanceStorageType, dict[str, DistanceStorageType]]]:
     """Return a list that collects the arguments of each `with_distance_storage` call of the suite selectors' searches.
 
-    Each entry holds the call's storage type, and its storage types per distance, keyed by the distance's label. The
-    searches run with `FirstItemsSolverBuilder`.
+    Each entry holds the call's `storage_type`, and its `per_distance` mapping with each metric replaced by its label.
+    The searches run with `FirstItemsSolverBuilder`.
     """
     choices: list[tuple[DistanceStorageType, dict[str, DistanceStorageType]]] = []
 

@@ -4,8 +4,8 @@
   for candidates and stand-ins;
 - the diversity score is the geometric mean of the suite's own diversity and its distance to the a-series suite;
 - max-div scores a selection with the 2 stand-ins as the 2 terms predict, with the stand-ins' 2 constants;
-- the search for the suite of 1024 stores the distance between 2 candidates with 16 bits, and computes the other one on
-  demand;
+- the search for the suite of 1024 stores the distance between 2 candidates with 16 bits, and computes the distance
+  to the a-series suite on demand;
 - the suite lies outside the a-series suite, holds 1 test problem per bin, and records its distance to that suite;
 - a selection that leaves a stand-in out stops the pipeline.
 """
@@ -67,16 +67,16 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
     candidate = np.array([0.0, 99.0, 1.0, 2.0, 0.75, 0.0])
     other_candidate = np.array([3.0, 99.0, 1.0, 2.0, 0.25, 0.0])
     stand_in = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
-    params_within_b_series = (1, 2, 1.0, 5, 50.0)
-    params_to_a_series_suite = (4, 50.0, 0.125)
+    params_of_distance_within_b_series = (1, 2, 1.0, 5, 50.0)
+    params_of_distance_to_a_series_suite = (4, 50.0, 0.125)
 
     # --- act --------------------------
     distances_within_b_series = [
-        contrastive_distance_within_b_series(a, b, *params_within_b_series)
+        contrastive_distance_within_b_series(a, b, *params_of_distance_within_b_series)
         for a, b in ((candidate, other_candidate), (candidate, stand_in), (stand_in, candidate), (stand_in, stand_in))
     ]
     distances_to_a_series_suite = [
-        contrastive_distance_to_a_series_suite(a, b, *params_to_a_series_suite)
+        contrastive_distance_to_a_series_suite(a, b, *params_of_distance_to_a_series_suite)
         for a, b in (
             (candidate, other_candidate),
             (candidate, stand_in),
@@ -185,8 +185,8 @@ def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict(a_
     ],
 )
 def test_the_search_for_1024_stores_only_the_distance_between_2_candidates(monkeypatch, suite_size, choices_expected):
-    """The search for 1024 test problems asks for a 16-bit matrix for the distance between 2 candidates, and for the
-    other distance on demand; the search for 512 leaves the storage to max-div."""
+    """The search for 1024 test problems has max-div store the distance between 2 candidates in a 16-bit matrix, and
+    compute the distance to the a-series suite on demand; the search for 512 leaves the storage to max-div."""
     # --- arrange ----------------------
     choices = record_distance_storage_choices(monkeypatch)
     rng = np.random.default_rng(seed=14)
@@ -205,7 +205,8 @@ def test_the_search_for_1024_stores_only_the_distance_between_2_candidates(monke
 @pytest.mark.only_with_numba_jit
 def test_max_div_uses_the_storage_types_of_the_search_for_1024():
     """max-div accepts the storage types of the search for 1024 test problems, here on a small pool, and its solution
-    reports a 16-bit matrix for the distance between 2 candidates and the other distance as computed on demand."""
+    reports a 16-bit matrix for the distance between 2 candidates and the distance to the a-series suite as computed
+    on demand."""
     # --- arrange ----------------------
     rng = np.random.default_rng(seed=15)
     pool = example_candidate_pool(example_problem_ids(48), rng.random((48, 4)))

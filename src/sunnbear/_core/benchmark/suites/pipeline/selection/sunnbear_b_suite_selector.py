@@ -93,9 +93,9 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # The constants for 1024 were measured with 1 of the 2 distances stored with 32 bits and the other one
-                # computed on demand. The search stores the 1st with 16 bits, and max-div is about as fast with 16 bits
-                # as with 32.
+                # The constants for 1024 were measured with the distance between 2 candidates stored with 32 bits, and
+                # the distance to the a-series suite computed on demand. The search stores the distance between 2
+                # candidates with 16 bits, and max-div is about as fast with 16 bits as with 32.
                 1024: SearchTimeConstants(setup_sec=41.0, sec_per_candidate=3.8e-7),
                 512: SearchTimeConstants(setup_sec=4.2, sec_per_candidate=8.5e-7),
                 256: SearchTimeConstants(setup_sec=4.0, sec_per_candidate=1.4e-6),
@@ -315,12 +315,14 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
     def _set_distance_storage(
         self, solver_builder: ParallelMaxDivSolverBuilder, max_div_problem: MaxDivProblem, *, suite_size: int
     ) -> ParallelMaxDivSolverBuilder:
-        """Return `solver_builder` with the storage of both distances set for the search for 1024.
+        """Return `solver_builder`, with the storage of both distances set if the search selects the suite of 1024.
 
         The pool of that search can hold nearly every candidate. For N candidates, a matrix with 16 bits per distance
-        takes 2 * N * N bytes. With 64 GiB of memory, 2 such matrices fit only up to about N = 131,000, and 1 of them up
-        to about N = 185,000, above which max-div raises an error. So max-div stores only the distance that takes long
-        to compute.
+        takes 2 * N * N bytes. With 64 GiB of memory, max-div can store 2 such matrices up to about N = 131,000, and 1
+        such matrix up to about N = 185,000; for a larger pool, it raises an error.
+
+        So max-div stores only the distance between 2 candidates, which takes long to compute, and computes the
+        distance to the a-series suite on demand.
         """
         if suite_size == 1024:
             diversity_metric = max_div_problem.diversity_metric
@@ -328,11 +330,12 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             # `_build_max_div_problem` passes the 2 metrics to the objective in this order.
             distance_metric_within_b_series, distance_metric_to_a_series_suite = diversity_metric.named_distance_metrics
             return solver_builder.with_distance_storage(
-                DistanceStorageType.AUTO,  # applies to no distance, because `per_distance` names both
+                # `AUTO` applies to no distance, because `per_distance` names both.
+                DistanceStorageType.AUTO,
                 per_distance={
-                    # Between 2 candidates: a sum over all features, so it is read from a matrix.
+                    # The distance between 2 candidates is a sum over all features, so it is read from a matrix.
                     distance_metric_within_b_series: DistanceStorageType.FULL_MATRIX_16BIT,
-                    # From 1 candidate to the a-series suite: a sum of 2 numbers, so it is computed on demand.
+                    # The distance to the a-series suite is a sum of 2 numbers, so it is computed on demand.
                     distance_metric_to_a_series_suite: DistanceStorageType.LAZY,
                 },
             )

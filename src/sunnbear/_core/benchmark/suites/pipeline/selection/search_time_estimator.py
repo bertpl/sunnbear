@@ -29,11 +29,11 @@ class SearchTimeEstimator:
     - with the max-div version of their measurement, or another version whose searches are as fast;
     - with the distance storage type of their measurement, or another storage type with which searches are as fast.
 
-    The constants of a suite size hold for every number of candidates, because max-div then gets the distances in the
-    same way:
+    The constants of a suite size hold for every number of candidates, because that number does not change whether
+    max-div reads the distances from a matrix or computes them on demand:
 
-    - a search whose matrices may not fit in half of the machine's memory sets the storage of its distances itself, in
-      `SuiteSelector._set_distance_storage`;
+    - for a search whose distances may take more than half of the machine's memory in 32-bit matrices, the selector
+      class sets how max-div stores them, in its override of `SuiteSelector._set_distance_storage`;
     - the pool of every other search is so small that max-div stores all of its distances in matrices.
 
     No other code reads the constants: the estimator computes every search time and iteration count of suite selection.
