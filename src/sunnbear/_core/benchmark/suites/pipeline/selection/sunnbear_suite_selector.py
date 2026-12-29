@@ -36,7 +36,7 @@ class SunnbearSuiteSelector(SuiteSelector):
 
             A change of `distance_cls` needs the same change in the 2 places that do not read this attribute:
 
-            - `contrastive_own_diversity_distance` of the b-series, a numba function that calls
+            - `contrastive_distance_within_b_series` of the b-series, a numba function that calls
               `formula_scaled_l1_distance` directly;
             - `SuiteSeparationInfo`, which computes the suites' diversities with `FormulaScaledL1Distance` directly.
     """

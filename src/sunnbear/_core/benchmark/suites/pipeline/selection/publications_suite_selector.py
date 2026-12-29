@@ -24,11 +24,7 @@ from sunnbear._core.benchmark.suites.benchmark_suite import PUB_SERIES
 from sunnbear._core.problems.catalog.c01_published_test_problems import PublishedTestProblems
 
 from .candidate_pool import CandidatePool
-from .search_time_estimator import (
-    SearchTimeConstants,
-    SearchTimeConstantsByPoolSize,
-    SearchTimeEstimator,
-)
+from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .suite_selection_details import SuiteSelectionDetails
 from .suite_selector import SuiteSelector
 
@@ -46,18 +42,16 @@ class PublicationsSuiteSelector(SuiteSelector):
 
     series = PUB_SERIES
     # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0. They also
-    # hold for max-div 0.24.0, the minimal version that sunnbear requires, because its searches are as fast. Another
+    # hold for max-div 0.24.1, the minimal version that sunnbear requires, because its searches are as fast. Another
     # number of workers, or a max-div version with another speed, needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # Every pool of this series is far smaller than the size at which max-div's distance matrices no longer
-                # fit in memory, so 1 value per suite size is enough.
-                512: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.7, sec_per_candidate=6.4e-7)),
-                256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.5, sec_per_candidate=1.3e-6)),
-                128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.5, sec_per_candidate=2.2e-6)),
-                64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.6, sec_per_candidate=3.6e-6)),
+                512: SearchTimeConstants(setup_sec=3.7, sec_per_candidate=6.4e-7),
+                256: SearchTimeConstants(setup_sec=3.5, sec_per_candidate=1.3e-6),
+                128: SearchTimeConstants(setup_sec=3.5, sec_per_candidate=2.2e-6),
+                64: SearchTimeConstants(setup_sec=3.6, sec_per_candidate=3.6e-6),
             }
         )
     )

@@ -41,8 +41,9 @@ from types import MappingProxyType
 
 import numba
 import numpy as np
-from max_div import Constraint, MaxDivProblem
+from max_div import Constraint, MaxDivProblem, ParallelMaxDivSolverBuilder
 from max_div.metrics import DistanceMetric, DiversityMetric, HybridDiversityMetric
+from max_div.solver import DistanceStorageType
 
 from sunnbear._core.benchmark.suites.benchmark_suite import SB_B_SERIES
 from sunnbear._core.utils.geometric_mean import compute_geometric_mean
@@ -50,11 +51,7 @@ from sunnbear._core.utils.geometric_mean import compute_geometric_mean
 from .candidate_pool import CandidatePool
 from .edi_bin_mapping import EdiBinMapping
 from .formula_scaled_l1_distance import formula_scaled_l1_distance
-from .search_time_estimator import (
-    SearchTimeConstants,
-    SearchTimeConstantsByPoolSize,
-    SearchTimeEstimator,
-)
+from .search_time_estimator import SearchTimeConstants, SearchTimeEstimator
 from .search_timing import SearchTiming
 from .suite_edi_bin_info import SuiteEdiBinInfo
 from .suite_selection_details import SuiteSelectionDetails
@@ -90,24 +87,20 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
 
     series = SB_B_SERIES
     # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0. They also
-    # hold for max-div 0.24.0, the minimal version that sunnbear requires, because its searches are as fast. Another
+    # hold for max-div 0.24.1, the minimal version that sunnbear requires, because its searches are as fast. Another
     # number of workers, or a max-div version with another speed, needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # The objective reads 2 distances. For N candidates, max-div stores each in a matrix of N * N values
-                # of 4 bytes, while all matrices together take at most half of the machine's 64 GiB. Both matrices fit
-                # up to about N = 66,000, and 1 of them up to about N = 93,000.
-                1024: SearchTimeConstantsByPoolSize(
-                    SearchTimeConstants(max_n_candidates=66_000, setup_sec=41.0, sec_per_candidate=2.4e-7),
-                    SearchTimeConstants(max_n_candidates=93_000, setup_sec=41.0, sec_per_candidate=3.8e-7),
-                    SearchTimeConstants(setup_sec=41.0, sec_per_candidate=7.0e-7),
-                ),
-                512: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=4.2, sec_per_candidate=8.5e-7)),
-                256: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=4.0, sec_per_candidate=1.4e-6)),
-                128: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.7, sec_per_candidate=2.4e-6)),
-                64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=3.7, sec_per_candidate=4.2e-6)),
+                # The constants for 1024 were measured with 1 of the 2 distances stored with 32 bits and the other one
+                # computed on demand. The search stores the 1st with 16 bits, and max-div is about as fast with 16 bits
+                # as with 32.
+                1024: SearchTimeConstants(setup_sec=41.0, sec_per_candidate=3.8e-7),
+                512: SearchTimeConstants(setup_sec=4.2, sec_per_candidate=8.5e-7),
+                256: SearchTimeConstants(setup_sec=4.0, sec_per_candidate=1.4e-6),
+                128: SearchTimeConstants(setup_sec=3.7, sec_per_candidate=2.4e-6),
+                64: SearchTimeConstants(setup_sec=3.7, sec_per_candidate=4.2e-6),
             }
         )
     )
@@ -285,18 +278,18 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
         )
 
         # --- distances and objective ------------
-        own_diversity_metric = DistanceMetric.custom(
-            contrastive_own_diversity_distance,
-            label="contrastive_own_diversity",
+        distance_metric_within_b_series = DistanceMetric.custom(
+            contrastive_distance_within_b_series,
+            label="contrastive_within_b_series",
             params=(
                 *self.distance_cls.build_max_div_metric_params(candidate_pool),
                 n_candidate_columns + 1,
                 never_nearest_distance,
             ),
         )
-        a_series_suite_metric = DistanceMetric.custom(
-            contrastive_a_series_suite_distance,
-            label="contrastive_a_series_suite",
+        distance_metric_to_a_series_suite = DistanceMetric.custom(
+            contrastive_distance_to_a_series_suite,
+            label="contrastive_to_a_series_suite",
             params=(n_candidate_columns, never_nearest_distance, stand_in_pair_distance),
         )
         return MaxDivProblem.new(
@@ -304,10 +297,10 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             # candidates, not their vectors.
             vectors,
             k=k + _N_STAND_INS,
-            distance_metric=own_diversity_metric,
+            distance_metric=distance_metric_within_b_series,
             diversity_metric=HybridDiversityMetric.geomean_of(
-                DiversityMetric.geomean_separation().over(own_diversity_metric),
-                DiversityMetric.geomean_separation().over(a_series_suite_metric),
+                DiversityMetric.geomean_separation().over(distance_metric_within_b_series),
+                DiversityMetric.geomean_separation().over(distance_metric_to_a_series_suite),
             ),
             constraints=[
                 *constraints,
@@ -319,6 +312,33 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
             ],
         )
 
+    def _set_distance_storage(
+        self, solver_builder: ParallelMaxDivSolverBuilder, max_div_problem: MaxDivProblem, *, suite_size: int
+    ) -> ParallelMaxDivSolverBuilder:
+        """Return `solver_builder` with the storage of both distances set for the search for 1024.
+
+        The pool of that search can hold nearly every candidate. For N candidates, a matrix with 16 bits per distance
+        takes 2 * N * N bytes. With 64 GiB of memory, 2 such matrices fit only up to about N = 131,000, and 1 of them up
+        to about N = 185,000, above which max-div raises an error. So max-div stores only the distance that takes long
+        to compute.
+        """
+        if suite_size == 1024:
+            diversity_metric = max_div_problem.diversity_metric
+            assert isinstance(diversity_metric, HybridDiversityMetric)  # noqa: S101 -- _build_max_div_problem builds one
+            # `_build_max_div_problem` passes the 2 metrics to the objective in this order.
+            distance_metric_within_b_series, distance_metric_to_a_series_suite = diversity_metric.named_distance_metrics
+            return solver_builder.with_distance_storage(
+                DistanceStorageType.AUTO,  # applies to no distance, because `per_distance` names both
+                per_distance={
+                    # Between 2 candidates: a sum over all features, so it is read from a matrix.
+                    distance_metric_within_b_series: DistanceStorageType.FULL_MATRIX_16BIT,
+                    # From 1 candidate to the a-series suite: a sum of 2 numbers, so it is computed on demand.
+                    distance_metric_to_a_series_suite: DistanceStorageType.LAZY,
+                },
+            )
+        else:
+            return solver_builder
+
 
 # ==================================================================================================
 #  Helpers
@@ -326,7 +346,7 @@ class SunnbearBSuiteSelector(SunnbearSuiteSelector):
 # These 2 functions are module-level, because max-div's custom distance takes a `numba.njit` function and numba
 # compiles no method.
 @numba.njit(fastmath={"reassoc", "contract"})
-def contrastive_own_diversity_distance(
+def contrastive_distance_within_b_series(
     a: np.ndarray,
     b: np.ndarray,
     n_features: int,
@@ -349,7 +369,7 @@ def contrastive_own_diversity_distance(
 
 
 @numba.njit
-def contrastive_a_series_suite_distance(
+def contrastive_distance_to_a_series_suite(
     a: np.ndarray,
     b: np.ndarray,
     distance_to_a_series_suite_column: int,

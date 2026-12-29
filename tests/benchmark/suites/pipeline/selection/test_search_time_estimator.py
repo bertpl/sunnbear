@@ -1,66 +1,26 @@
 """`SearchTimeEstimator` estimates a search's time from the `SearchTimeConstants` of its suite size, inverts that
-model into iterations per worker, and raises for a suite size without constants. `SearchTimeConstantsByPoolSize`
-rejects constants that do not cover every pool size."""
-
-import math
+model into iterations per worker, and raises for a suite size without constants."""
 
 import pytest
 
-from sunnbear._core.benchmark.suites.pipeline.selection import (
-    SearchTimeConstants,
-    SearchTimeConstantsByPoolSize,
-    SearchTimeEstimator,
-)
+from sunnbear._core.benchmark.suites.pipeline.selection import SearchTimeConstants, SearchTimeEstimator
 
 _SEARCH_TIME_ESTIMATOR = SearchTimeEstimator(
     constants_by_suite_size={
-        128: SearchTimeConstantsByPoolSize(
-            SearchTimeConstants(max_n_candidates=300, setup_sec=0.5, sec_per_candidate=1e-6),
-            SearchTimeConstants(setup_sec=0.5, sec_per_candidate=3e-6),
-        ),
-        64: SearchTimeConstantsByPoolSize(SearchTimeConstants(setup_sec=0.25, sec_per_candidate=1e-6)),
+        128: SearchTimeConstants(setup_sec=0.5, sec_per_candidate=1e-6),
+        64: SearchTimeConstants(setup_sec=0.25, sec_per_candidate=1e-6),
     }
 )
 
 
-@pytest.mark.parametrize(
-    "n_candidates, iterations_sec_expected",
-    [
-        pytest.param(200, 0.1, id="first_range"),
-        pytest.param(300, 0.15, id="at_the_bound_of_the_first_range"),
-        pytest.param(301, 0.4515, id="last_range"),
-    ],
-)
-def test_a_search_s_estimated_time_is_its_setup_time_plus_the_time_of_its_iterations(
-    n_candidates, iterations_sec_expected
-):
-    """The search that selects the suite of 128 test problems, at 500 iterations per worker, takes its setup time of
-    0.5 s plus the time of 500 iterations, for the range that holds its number of candidates."""
+def test_a_search_s_estimated_time_is_its_setup_time_plus_the_time_of_its_iterations():
+    """The search that selects the suite of 128 test problems among 200 candidates, at 500 iterations per worker, takes
+    its setup time of 0.5 s plus 0.1 s for its iterations."""
     # --- act --------------------------
-    search_sec = _SEARCH_TIME_ESTIMATOR.estimate_search_sec(128, n_candidates=n_candidates, iterations_per_worker=500)
+    search_sec = _SEARCH_TIME_ESTIMATOR.estimate_search_sec(128, n_candidates=200, iterations_per_worker=500)
 
     # --- assert -----------------------
-    assert search_sec == pytest.approx(0.5 + iterations_sec_expected)
-
-
-@pytest.mark.parametrize(
-    "bounds",
-    [
-        pytest.param([], id="no_constants"),
-        pytest.param([300], id="none_for_the_largest_pools"),
-        pytest.param([math.inf, 300], id="not_ascending"),
-    ],
-)
-def test_constants_that_do_not_cover_every_pool_size_in_ascending_order_raise(bounds):
-    """`SearchTimeConstantsByPoolSize` rejects constants whose largest pool sizes do not ascend to infinity."""
-    # --- arrange ----------------------
-    constants_per_range = [
-        SearchTimeConstants(max_n_candidates=bound, setup_sec=0.5, sec_per_candidate=1e-6) for bound in bounds
-    ]
-
-    # --- act / assert -----------------
-    with pytest.raises(ValueError, match="must ascend to infinity"):
-        SearchTimeConstantsByPoolSize(*constants_per_range)
+    assert search_sec == pytest.approx(0.6)
 
 
 @pytest.mark.parametrize(

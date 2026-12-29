@@ -57,8 +57,9 @@ dependencies = [
     #
     # With earlier max-div versions, the b-series' searches take longer than the estimates.
     #
-    # The a-series' largest search stores its distances with 16 bits each, which max-div supports from 0.24.0 on.
-    "max-div>=0.24.0",
+    # The largest search of the b-series stores 1 of its 2 distances with 16 bits, and computes the other one on demand.
+    # max-div can set the storage type of each distance from 0.24.1 on.
+    "max-div>=0.24.1",
     "mpl-composite>=0.1.2; python_version < '3.15'",
     "mpl-composite>=0.1.4; python_version >= '3.15'",
     # polars holds the benchmark results. Its wheels use the stable CPython ABI, so they install on every Python
