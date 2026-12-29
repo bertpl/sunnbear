@@ -53,7 +53,7 @@ from tests.benchmark.suites.pipeline.example_states import (
 from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import (
     PARALLEL_SOLVER_BUILDER_PATH,
     FirstItemsSolverBuilder,
-    record_distance_storage_choices,
+    record_distance_storage_calls,
 )
 
 _ITERATIONS_PER_WORKER_BY_SUITE_SIZE = EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE
@@ -292,7 +292,7 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
 
 
 @pytest.mark.parametrize(
-    "selector_cls, suite_size, choices_expected",
+    "selector_cls, suite_size, calls_expected",
     [
         pytest.param(SunnbearASuiteSelector, 1024, [(DistanceStorageType.FULL_MATRIX_16BIT, {})], id="a_series_1024"),
         pytest.param(SunnbearASuiteSelector, 512, [], id="a_series_512"),
@@ -300,12 +300,12 @@ def test_the_selector_reports_each_search_at_its_start_and_with_its_timing_at_it
     ],
 )
 def test_only_the_search_for_1024_sets_how_the_distances_are_stored(
-    monkeypatch, selector_cls, suite_size, choices_expected
+    monkeypatch, selector_cls, suite_size, calls_expected
 ):
-    """The a-series stores the distances of its search for 1024 test problems with 16 bits; the other searches leave
-    the storage to max-div."""
+    """The a-series stores the distances of its search for 1024 test problems with 16 bits; its search for 512
+    and the pub-series' search for 512 leave the storage to max-div."""
     # --- arrange ----------------------
-    choices = record_distance_storage_choices(monkeypatch)
+    calls = record_distance_storage_calls(monkeypatch)
     selector = _SELECTOR_BUILDERS[selector_cls]()
     selector.iterations_per_worker_by_suite_size = {suite_size: 1}
 
@@ -313,7 +313,7 @@ def test_only_the_search_for_1024_sets_how_the_distances_are_stored(
     selector.select_diverse_problem_ids(_example_pool([5.0] * suite_size, seed=5), selection_size=suite_size)
 
     # --- assert -----------------------
-    assert choices == choices_expected
+    assert calls == calls_expected
 
 
 @pytest.mark.parametrize(

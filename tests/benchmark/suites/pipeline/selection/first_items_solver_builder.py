@@ -1,6 +1,6 @@
 """`FirstItemsSolverBuilder` replaces max-div's parallel solver builder in the tests of the suite selectors.
 
-`record_distance_storage_choices` also records how the suite selectors ask max-div to store the distances.
+`record_distance_storage_calls` also records how the suite selectors ask max-div to store the distances.
 """
 
 from collections.abc import Mapping
@@ -27,15 +27,6 @@ class FirstItemsSolverBuilder:
         """Return the builder, which ignores the seed."""
         return self
 
-    def with_distance_storage(
-        self,
-        storage_type: DistanceStorageType,
-        *,
-        per_distance: Mapping[DistanceMetric, DistanceStorageType] | None = None,
-    ) -> "FirstItemsSolverBuilder":
-        """Return the builder, which ignores the storage types."""
-        return self
-
     def with_workers(self, target_duration: object, n_workers: int) -> "FirstItemsSolverBuilder":
         """Return the builder, which ignores the iterations and the workers."""
         return self
@@ -49,7 +40,7 @@ class FirstItemsSolverBuilder:
         return SimpleNamespace(i_selected=list(range(self.max_div_problem.k)))
 
 
-def record_distance_storage_choices(
+def record_distance_storage_calls(
     monkeypatch: pytest.MonkeyPatch,
 ) -> list[tuple[DistanceStorageType, dict[str, DistanceStorageType]]]:
     """Return a list that collects the arguments of each `with_distance_storage` call of the suite selectors' searches.
@@ -57,7 +48,7 @@ def record_distance_storage_choices(
     Each entry holds the call's `storage_type`, and its `per_distance` mapping with each metric replaced by its label.
     The searches run with `FirstItemsSolverBuilder`.
     """
-    choices: list[tuple[DistanceStorageType, dict[str, DistanceStorageType]]] = []
+    calls: list[tuple[DistanceStorageType, dict[str, DistanceStorageType]]] = []
 
     class RecordingSolverBuilder(FirstItemsSolverBuilder):
         """A `RecordingSolverBuilder` records the storage types that it gets."""
@@ -69,8 +60,8 @@ def record_distance_storage_choices(
             per_distance: Mapping[DistanceMetric, DistanceStorageType] | None = None,
         ) -> "RecordingSolverBuilder":
             """Record the storage types, and return the builder."""
-            choices.append((storage_type, {metric.label: value for metric, value in (per_distance or {}).items()}))
+            calls.append((storage_type, {metric.label: value for metric, value in (per_distance or {}).items()}))
             return self
 
     monkeypatch.setattr(PARALLEL_SOLVER_BUILDER_PATH, RecordingSolverBuilder)
-    return choices
+    return calls

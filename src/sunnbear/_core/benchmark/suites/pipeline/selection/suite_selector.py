@@ -416,11 +416,12 @@ class SuiteSelector(ABC):
         """Return `solver_builder` with the storage of the series' distances set; by default, max-div chooses it.
 
         Without a setting, max-div stores the distances of a metric in a matrix with 32 bits per distance, as long as
-        all such matrices together take at most half of the machine's memory. It computes the distances of the other
-        metrics on demand.
+        all such matrices together take at most half of the machine's memory. It computes the distances of a
+        metric on demand if the matrix of that metric would exceed this limit.
 
-        A subclass overrides this method for each search whose matrices may take more than that, because the constants
-        of `SearchTimeEstimator` hold for every pool size only if max-div gets the distances in the same way.
+        A subclass overrides this method for each search whose 32-bit matrices may together take more than half of the
+        machine's memory. The constants of `SearchTimeEstimator` hold for every pool size only if the pool size has no
+        effect on whether max-div reads the distances from a matrix or computes them on demand.
 
         Args:
             solver_builder: The builder of the search's solver.

@@ -39,7 +39,7 @@ from tests.benchmark.suites.pipeline.example_states import (
 from tests.benchmark.suites.pipeline.selection.first_items_solver_builder import (
     PARALLEL_SOLVER_BUILDER_PATH,
     FirstItemsSolverBuilder,
-    record_distance_storage_choices,
+    record_distance_storage_calls,
 )
 
 
@@ -71,11 +71,11 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
     params_of_distance_to_a_series_suite = (4, 50.0, 0.125)
 
     # --- act --------------------------
-    distances_within_b_series = [
+    contrastive_distances_within_b_series = [
         contrastive_distance_within_b_series(a, b, *params_of_distance_within_b_series)
         for a, b in ((candidate, other_candidate), (candidate, stand_in), (stand_in, candidate), (stand_in, stand_in))
     ]
-    distances_to_a_series_suite = [
+    contrastive_distances_to_a_series_suite = [
         contrastive_distance_to_a_series_suite(a, b, *params_of_distance_to_a_series_suite)
         for a, b in (
             (candidate, other_candidate),
@@ -86,8 +86,8 @@ def test_the_2_distances_of_the_objective_follow_the_table_of_candidates_and_sta
     ]
 
     # --- assert -----------------------
-    assert distances_within_b_series == pytest.approx([3 / np.e, 50.0, 50.0, 50.0], rel=1e-12)
-    assert distances_to_a_series_suite == [50.0, 0.75, 0.25, 0.125]
+    assert contrastive_distances_within_b_series == pytest.approx([3 / np.e, 50.0, 50.0, 50.0], rel=1e-12)
+    assert contrastive_distances_to_a_series_suite == [50.0, 0.75, 0.25, 0.125]
 
 
 def test_the_diversity_score_is_the_geomean_of_the_own_diversity_and_the_distance_to_the_a_series_suite():
@@ -167,7 +167,7 @@ def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict(a_
 
 
 @pytest.mark.parametrize(
-    "suite_size, choices_expected",
+    "suite_size, calls_expected",
     [
         (
             1024,
@@ -184,11 +184,11 @@ def test_max_div_scores_a_selection_with_the_stand_ins_as_the_2_terms_predict(a_
         (512, []),
     ],
 )
-def test_the_search_for_1024_stores_only_the_distance_between_2_candidates(monkeypatch, suite_size, choices_expected):
+def test_the_search_for_1024_stores_only_the_distances_between_candidates(monkeypatch, suite_size, calls_expected):
     """The search for 1024 test problems has max-div store the distance between 2 candidates in a 16-bit matrix, and
     compute the distance to the a-series suite on demand; the search for 512 leaves the storage to max-div."""
     # --- arrange ----------------------
-    choices = record_distance_storage_choices(monkeypatch)
+    calls = record_distance_storage_calls(monkeypatch)
     rng = np.random.default_rng(seed=14)
     pool = example_candidate_pool(example_problem_ids(2 * suite_size), rng.random((2 * suite_size, 4)))
     problem_ids = pool.feature_matrix.problem_ids
@@ -199,14 +199,14 @@ def test_the_search_for_1024_stores_only_the_distance_between_2_candidates(monke
     selector.select_diverse_problem_ids(pool.subset(problem_ids[suite_size:]), selection_size=suite_size)
 
     # --- assert -----------------------
-    assert choices == choices_expected
+    assert calls == calls_expected
 
 
 @pytest.mark.only_with_numba_jit
 def test_max_div_uses_the_storage_types_of_the_search_for_1024():
-    """max-div accepts the storage types of the search for 1024 test problems, here on a small pool, and its solution
-    reports a 16-bit matrix for the distance between 2 candidates and the distance to the a-series suite as computed
-    on demand."""
+    """On a small pool, max-div accepts the storage types of the search for 1024 test problems: its solution reports
+    that the distance between 2 candidates is stored in a 16-bit matrix, and that the distance to the a-series suite is
+    computed on demand."""
     # --- arrange ----------------------
     rng = np.random.default_rng(seed=15)
     pool = example_candidate_pool(example_problem_ids(48), rng.random((48, 4)))
