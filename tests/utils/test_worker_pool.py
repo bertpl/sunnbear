@@ -146,7 +146,7 @@ def test_a_pool_stops_its_workers_and_starts_new_ones():
 
 
 def test_starting_started_workers_keeps_their_processes():
-    """A second `start_workers` leaves the worker processes of the first one running."""
+    """Calling `start_workers` while the workers are started leaves their processes running."""
     # --- act / assert -----------------
     with WorkerPool(n_workers=2) as worker_pool:
         list(worker_pool.run({0: ProcessIdTask()}))

@@ -30,7 +30,7 @@ class PipelineStageManifest(BaseModel):
         started_at: When the stage started, in UTC.
         duration_sec: How long the stage took.
         n_workers: The number of workers of the run's worker pool, also for a stage that does not need the pool. The
-            number of workers changes `duration_sec`, never the stage's results.
+            number of workers can change `duration_sec`, never the stage's results.
     """
 
     model_config = ConfigDict(frozen=True, strict=True, extra="forbid")

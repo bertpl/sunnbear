@@ -132,11 +132,11 @@ class _ExampleProcessIdTask:
 
 
 class _ExampleWorkerRecordingStage(ExampleStage):
-    """An `_ExampleWorkerRecordingStage` records the worker processes that it finds, and runs a task if it needs the pool.
+    """An `_ExampleWorkerRecordingStage` records the worker processes at its start, and runs a task if it needs them.
 
     Attributes:
         worker_process_ids_at_start: The ids of the worker processes that were running when the stage started.
-        task_process_id: The id of the process that ran the stage's task; ``None`` for a stage that needs no pool.
+        task_process_id: The id of the process that ran the stage's task; ``None`` if the stage needs no worker pool.
     """
 
     def __init__(self, stage_id: PipelineStageId, *, needs_worker_pool: bool) -> None:
@@ -289,8 +289,7 @@ def test_a_stage_that_runs_tasks_in_the_worker_pool_gives_the_same_information_w
 
 
 def test_the_workers_run_only_during_the_stages_that_need_them(tmp_path):
-    """`run_stages` keeps the workers between 2 stages that need the pool, stops them before a stage that does not, and
-    starts new ones before a later stage that does."""
+    """The workers keep running between 2 stages that need the worker pool, and stop before a stage that does not."""
     # --- arrange ----------------------
     stages = [
         _ExampleWorkerRecordingStage(stage_id, needs_worker_pool=needs_worker_pool)
@@ -302,12 +301,12 @@ def test_the_workers_run_only_during_the_stages_that_need_them(tmp_path):
         run_stages(PipelineWorkspace(tmp_path), stages, worker_pool=worker_pool)
 
     # --- assert -----------------------
-    _, first_pool_stage, second_pool_stage, stage_without_pool, last_pool_stage = stages
-    assert first_pool_stage.worker_process_ids_at_start == set()
-    assert second_pool_stage.worker_process_ids_at_start == {first_pool_stage.task_process_id}
-    assert stage_without_pool.worker_process_ids_at_start == set()
-    assert last_pool_stage.worker_process_ids_at_start == set()
-    assert last_pool_stage.task_process_id not in {None, os.getpid()}
+    _, first_stage_needing_pool, second_stage_needing_pool, stage_not_needing_pool, last_stage_needing_pool = stages
+    assert first_stage_needing_pool.worker_process_ids_at_start == set()
+    assert second_stage_needing_pool.worker_process_ids_at_start == {first_stage_needing_pool.task_process_id}
+    assert stage_not_needing_pool.worker_process_ids_at_start == set()
+    assert last_stage_needing_pool.worker_process_ids_at_start == set()
+    assert last_stage_needing_pool.task_process_id not in {None, os.getpid()}
 
 
 def test_a_run_whose_every_stage_finishes_writes_the_suite_detailed_results(tmp_path):

@@ -28,11 +28,11 @@ class WorkerPool:
     A pool with more than 1 worker runs tasks only between `start_workers` and `stop_workers`:
 
     - each worker process starts when a task needs it;
-    - every call of `run` until `stop_workers` shares the worker processes;
+    - all calls of `run` before `stop_workers` use the same worker processes;
     - after `stop_workers`, `start_workers` makes new workers available.
 
     A ``with`` block calls `start_workers` at its start and `stop_workers` at its end, also when its body raises. With 1
-    worker, the tasks run in this process, and both methods do nothing.
+    worker, both methods do nothing.
     """
 
     def __init__(self, *, n_workers: int | None, worker_initializer: Callable[[], object] | None = None) -> None:
