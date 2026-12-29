@@ -34,11 +34,16 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 ## Recipes
 
 - **The steps and the limits of a sweep are round,** such as 0.05, 10^-3 or 2^-40, not 0.23 or 10^2.4.
+- **The exponent of a limit in powers of 2 or 10 is preferably round to about 1 significant digit,** such as 2^30 or 10^-8, not 2^28. 10^1.5, 10^2.5 and an exponent of 15 are fine too.
+  - If the difficulty levels off, the range ends at a round value near that point. A range may go a bit beyond that point to reach a round value: 5 to 10% near-duplicates are fine, 50% are too many.
+  - Only a hard limit justifies a less round end, such as a function that breaks down beyond 10^12.
 - **If a round step doesn't divide the range, the range is extended at 1 end,** to a round value that the steps reach. Either end can move. Prefer an end:
   - where the extension adds no invalid parameter values;
   - where the parameter's effect, such as on the difficulty of the test problems, levels off. This is often the upper end.
 - **A sweep may start at a round value that is not valid,** such as 1 for an exponent that must be greater than 1. The formula's `check_param_tuple_validity` then rejects the parameter tuples with that value.
 - **Closely related formulas give corresponding parameters the same limits,** unless a technical limit or a clear downside prevents it.
+- **Recipes of 1 formula give a parameter the same limits, unless there is a reason for different ones.** Often there is, because recipes cover different regimes of the formula.
+- **A range doesn't end, at either side, where a property of the test problems is still seen to change,** unless there is another reason, such as a technical limit. That property can be the difficulty, in either direction, or any other feature. This asks for no extra measurements: it concerns the properties that one looks at anyway.
 - **The end of a range never hides an assumption.** If a technical limit keeps a parameter from going further, the formula's condition states that limit and its reason, and the range runs to its natural or a round limit. If a range stops because the difficulty levels off, the recipe's summary says so.
 - **A bound of the interval that lies extremely close to the root gives easy test problems.** A range may therefore stop before the bound gets that close, and the recipe doesn't have to give this reason.
 - **A recipe may give a few test problems that are nearly the same,** because the selection of the benchmark suites picks test problems that differ from each other.
