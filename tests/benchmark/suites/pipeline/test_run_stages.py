@@ -302,6 +302,8 @@ def test_the_workers_run_only_during_the_stages_that_need_them(tmp_path):
 
     # --- assert -----------------------
     _, first_stage_needing_pool, second_stage_needing_pool, stage_not_needing_pool, last_stage_needing_pool = stages
+    # `start_workers` starts no process: a worker process starts only when a stage runs a task. A stage that needs the
+    # pool therefore sees a worker process at its start only if an earlier stage left it running.
     assert first_stage_needing_pool.worker_process_ids_at_start == set()
     assert second_stage_needing_pool.worker_process_ids_at_start == {first_stage_needing_pool.task_process_id}
     assert stage_not_needing_pool.worker_process_ids_at_start == set()

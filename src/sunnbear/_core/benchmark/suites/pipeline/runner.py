@@ -116,10 +116,11 @@ def run_stages(
     `PipelineStageId`, starting at its first member; the list may stop before its last member.
 
     Every stage receives `worker_pool`, and its manifest records the pool's number of workers. Before each stage,
-    `run_stages` starts the pool's workers if the stage's `needs_worker_pool` is true, and stops them otherwise:
+    `run_stages` starts the pool's workers if the stage's `needs_worker_pool` is true, and stops them otherwise. As a
+    result:
 
     - consecutive stages that need the pool share its worker processes;
-    - no idle workers hold memory while a stage that does not need the pool runs.
+    - no idle workers hold memory during a stage that does not need the pool.
 
     `run_stages` does not stop the workers after the last stage, or when a stage raises. A `worker_pool` with more than
     1 worker must therefore be inside its ``with`` block, whose end stops the workers.
