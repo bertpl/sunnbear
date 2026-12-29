@@ -48,9 +48,12 @@ class PipelineStage[StateAccessorT](ABC):
 
     Class attributes:
         stage_id: The stage's `PipelineStageId`, which sets its place in the run order and its state accessor.
+        needs_worker_pool: Whether the stage runs tasks in the run's worker pool. `run_stages` stops the pool's workers
+            before a stage that does not, so that they hold no memory while that stage runs.
     """
 
     stage_id: ClassVar[PipelineStageId]
+    needs_worker_pool: ClassVar[bool]
 
     @property
     def parameters(self) -> Mapping[str, PipelineStageParameterValue]:
@@ -69,9 +72,10 @@ class PipelineStage[StateAccessorT](ABC):
 
         Args:
             state_accessor: The stage's state accessor.
-            worker_pool: The worker pool of the run, in which the stage may run tasks. The stage's results must not
-                depend on the pool's number of workers. The stage's tasks must be picklable `WorkerTask`s. A worker has
-                imported the modules that define the run's formulas, and otherwise only what unpickling a task needs.
+            worker_pool: The worker pool of the run, whose workers are started only for a stage that declares
+                `needs_worker_pool`. The stage's results must not depend on the pool's number of workers. The stage's
+                tasks must be picklable `WorkerTask`s. A worker has imported the modules that define the run's
+                formulas, and otherwise only what unpickling a task needs.
             progress_tracker: The run's `PipelineProgressTracker`, to which the stage may report its units of work
                 done out of its total with `record_units_done`; without a report, the run's progress file holds no
                 estimate of the stage's remaining time.

@@ -20,6 +20,7 @@ class CandidateValidationStage(PipelineStage[CandidateValidationStateAccessor]):
     """`CandidateValidationStage` rejects the candidates that fail a check, and stores the c-ranges of the others."""
 
     stage_id = PipelineStageId.CANDIDATE_VALIDATION
+    needs_worker_pool = True
 
     def run(
         self,

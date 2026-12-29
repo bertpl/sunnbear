@@ -90,6 +90,7 @@ class _ExampleGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
     """`_ExampleGenerationStage` adds 2 example candidates."""
 
     stage_id = PipelineStageId.CANDIDATE_GENERATION
+    needs_worker_pool = False
 
     def run(
         self,

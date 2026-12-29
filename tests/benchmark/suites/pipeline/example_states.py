@@ -172,6 +172,8 @@ class ExampleStage(PipelineStage[PipelineStateAccessor]):
     It writes the information on the candidates `problem_ids`, with the defaults of `build_state_before`.
     """
 
+    needs_worker_pool = False
+
     def __init__(self, stage_id: PipelineStageId, problem_ids: Sequence[ProblemId]) -> None:
         """Create the example stage of the stage `stage_id`, for the candidates `problem_ids`."""
         self.stage_id = stage_id

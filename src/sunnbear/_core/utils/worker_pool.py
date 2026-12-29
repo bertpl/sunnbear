@@ -25,13 +25,14 @@ TARGET_BATCHES_PER_WORKER = 4
 class WorkerPool:
     """`WorkerPool` runs tasks in `n_workers` worker processes, or in this process for 1 worker.
 
-    A pool with more than 1 worker runs tasks only inside a ``with`` block:
+    A pool with more than 1 worker runs tasks only between `start_workers` and `stop_workers`:
 
-    - its workers start when the first tasks run;
-    - every call of `run` inside the block shares them;
-    - the block's end stops them.
+    - each worker process starts when a task needs it;
+    - every call of `run` until `stop_workers` shares the worker processes;
+    - after `stop_workers`, `start_workers` makes new workers available.
 
-    A caller that calls `run` several times inside 1 ``with`` block therefore starts the pool's workers once.
+    A ``with`` block calls `start_workers` at its start and `stop_workers` at its end, also when its body raises. With 1
+    worker, the tasks run in this process, and both methods do nothing.
     """
 
     def __init__(self, *, n_workers: int | None, worker_initializer: Callable[[], object] | None = None) -> None:
@@ -57,8 +58,23 @@ class WorkerPool:
     #  Context manager
     # --------------------------------------------------------------------------
     def __enter__(self) -> Self:
-        """Prepare the workers of a pool with more than 1 worker, and return the pool."""
-        if self.n_workers > 1:
+        """Make the workers available to `run`, and return the pool."""
+        self.start_workers()
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        """Stop the worker processes, as `stop_workers` does."""
+        self.stop_workers()
+
+    # --------------------------------------------------------------------------
+    #  Main API
+    # --------------------------------------------------------------------------
+    def start_workers(self) -> None:
+        """Make the workers available to `run`; each worker process starts when a task needs it.
+
+        The method does nothing when the workers are available already, or when the pool has 1 worker.
+        """
+        if self.n_workers > 1 and self._executor is None:
             # An executor on the "spawn" start method starts no process here: it starts a worker process when a task
             # is submitted and no worker is idle, up to `max_workers`.
             self._executor = ProcessPoolExecutor(
@@ -66,17 +82,17 @@ class WorkerPool:
                 mp_context=multiprocessing.get_context("spawn"),
                 initializer=self.worker_initializer,
             )
-        return self
 
-    def __exit__(self, *exc_info: object) -> None:
-        """Stop the workers, after canceling the tasks that have not started and awaiting the running ones."""
+    def stop_workers(self) -> None:
+        """Stop the worker processes, which frees their memory.
+
+        The tasks that have not started are canceled, and the running ones are awaited. The method does nothing when
+        the workers are stopped already, or when the pool has 1 worker.
+        """
         if self._executor is not None:
             self._executor.shutdown(wait=True, cancel_futures=True)
             self._executor = None
 
-    # --------------------------------------------------------------------------
-    #  Main API
-    # --------------------------------------------------------------------------
     def run[K: Hashable, R](self, tasks: Mapping[K, "WorkerTask[R]"]) -> Iterator[tuple[K, R]]:
         """Run every task and yield each task's key with its result, as the task finishes.
 
@@ -90,7 +106,7 @@ class WorkerPool:
         - the failed task's exception is raised.
 
         Raises:
-            RuntimeError: If the pool has more than 1 worker and its ``with`` block is not open.
+            RuntimeError: If the pool has more than 1 worker and its workers are not started.
         """
         if not tasks:
             return
@@ -98,7 +114,7 @@ class WorkerPool:
             for key, task in tasks.items():
                 yield key, task.run()
         elif self._executor is None:
-            raise RuntimeError("A WorkerPool with more than 1 worker runs tasks only inside its with block.")
+            raise RuntimeError("A WorkerPool with more than 1 worker runs tasks only while its workers are started.")
         else:
             keys_by_future = {self._executor.submit(task.run): key for key, task in tasks.items()}
             try:
