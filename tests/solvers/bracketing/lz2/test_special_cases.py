@@ -1,10 +1,8 @@
-"""These tests assert how `LZ2` handles a root at an x-value that it evaluates, and function values whose squares
-float64 cannot represent."""
+"""These tests assert how `LZ2` handles a root at an x-value that it evaluates."""
 
 import pytest
 
 from sunnbear.solvers import LZ2, SolveStatus
-from tests.solvers.example_functions import cubic
 
 
 @pytest.mark.parametrize(
@@ -17,18 +15,3 @@ def test_a_root_at_the_midpoint_ends_the_solve_after_3_evaluations(f):
 
     # --- assert -----------------------
     assert (result.x, result.status, result.n_fevals) == (0.5, SolveStatus.CONVERGED, 3)
-
-
-@pytest.mark.parametrize("exponent", [-600, -40, 40, 600])
-def test_scaling_f_by_a_power_of_2_changes_no_step(exponent):
-    """`LZ2` evaluates the same x-values on `cubic` and on `cubic` times a power of 2, also where the squares of the
-    function values overflow or underflow."""
-    # --- arrange ----------------------
-    expected = LZ2().solve(cubic, 1.0, 2.0, xtol=1e-10, max_fevals=60, history_enabled=True)
-
-    # --- act --------------------------
-    result = LZ2().solve(lambda x: 2.0**exponent * cubic(x), 1.0, 2.0, xtol=1e-10, max_fevals=60, history_enabled=True)
-
-    # --- assert -----------------------
-    assert result.status is SolveStatus.CONVERGED
-    assert result.evaluated_x_values == expected.evaluated_x_values

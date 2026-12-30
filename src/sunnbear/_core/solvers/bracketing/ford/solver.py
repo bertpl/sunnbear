@@ -83,8 +83,8 @@ class Ford(BracketingSolver[FordState]):
     - **Division by 0:** `Ford` takes ``gamma = 0.5`` in 2 cases that the article does not handle, only to keep Python
       from raising a ``ZeroDivisionError``:
 
-      - where ``x_(i+1)`` equals ``x_i``, so that ``f[x_(i+1), x_i]`` would be ``0/0``; this happens where ``xtol``
-        lies below half the float spacing near the root, as at ``xtol = 0``;
+      - where ``x_(i+1)`` equals ``x_i``, so that ``f[x_(i+1), x_i]`` would be ``0/0``; this happens where ``|f(x_i)|``
+        is at most about 1e-16 times ``|f|`` at the other interval bound, so that the secant's zero rounds to ``x_i``;
       - where the denominator of ``gamma`` is exactly 0, which Method 1's denominator can round to.
 
     References:

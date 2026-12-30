@@ -5,10 +5,10 @@ from tests.solvers.example_functions import cubic
 
 
 def test_name_version_and_that_its_arithmetic_is_counted():
-    """`LZ4` has name ``lz4`` and version 2, and its arithmetic is flop-counted."""
+    """`LZ4` has name ``lz4`` and version 3, and its arithmetic is flop-counted."""
     # --- act --------------------------
     result = LZ4().solve(cubic, 1.0, 2.0, xtol=1e-6, max_fevals=40)
 
     # --- assert -----------------------
-    assert (LZ4.name, LZ4.version) == ("lz4", 2)
+    assert (LZ4.name, LZ4.version) == ("lz4", 3)
     assert result.flop_counts.total_count() > 0

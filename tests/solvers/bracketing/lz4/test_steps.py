@@ -56,16 +56,18 @@ def test_a_step_shorter_than_xtol_is_lengthened_to_xtol(f, a, b, sign):
     assert result.status is SolveStatus.CONVERGED
 
 
-def test_every_x_value_lies_inside_the_interval():
-    """On ``x^5`` over ``[-1, 10]``, where some Newton steps point out of the interval, `LZ4` bisects at those
-    steps, so every x-value lies strictly inside the interval of its iteration."""
+def test_a_newton_step_can_leave_the_interval():
+    """On ``x^5`` over ``[-1, 10]``, `LZ4` evaluates some Newton steps outside the interval, at less than half the
+    interval's width from the nearest bound."""
     # --- act --------------------------
     result = LZ4().solve(lambda x: x**5, -1.0, 10.0, xtol=1e-14, max_fevals=300, history_enabled=True)
 
     # --- assert -----------------------
+    relative_distances_outside = [
+        max(interval.a - x, x - interval.b) / interval.width for interval, x in intervals_and_x_values(result.history)
+    ]
+    assert 0.0 < max(relative_distances_outside) < 0.5
     assert result.status is SolveStatus.CONVERGED
-    for interval, x in intervals_and_x_values(result.history):
-        assert interval.a < x < interval.b
 
 
 def test_an_interval_that_shrinks_slowly_is_bisected():

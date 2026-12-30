@@ -1,5 +1,5 @@
-"""These tests assert that `LZ2._parabola_root` returns the parabola's root in the interval, also where the parabola is
-nearly straight, and the interval's midpoint where rounding leaves no root there."""
+"""These tests assert that `LZ2._parabola_root` returns the parabola's root in the interval, a line's root where the
+parabola is nearly straight, and the interval's midpoint where rounding leaves no root there."""
 
 import mpmath
 import pytest
@@ -19,16 +19,45 @@ from sunnbear.solvers import LZ2
         pytest.param(0.0, -1e-3, 1.0, 1e6, 2.0, 5e6, id="f1_much_smaller_than_f2"),
         pytest.param(0.0, -1e6, 1.0, 1e-3, 2.0, 5e6, id="f2_much_smaller_than_f1"),
         pytest.param(0.0, -1e250, 1.0, 2e250, 3.0, 5e250, id="products_of_f_overflow"),
-        pytest.param(0.0, -1e-250, 1.0, 2e-250, 3.0, 5e-250, id="products_of_f_underflow"),
+        # The interval is narrow, so that the quadratic coefficient stays above 1e-10.
+        pytest.param(0.0, -1e-180, 1e-100, 2e-180, 3e-100, 5e-180, id="products_of_f_underflow"),
     ],
 )
 def test_the_root_matches_a_high_precision_reference(x1: float, f1: float, x2: float, f2: float, x3: float, f3: float):
-    """The root matches the one that mpmath computes for the same parabola with 60 digits."""
+    """The root matches the one that mpmath computes for the same parabola with 60 digits, to within 1e-14 times the
+    interval's width."""
     # --- act --------------------------
     root = LZ2._parabola_root(x1, f1, x2, f2, x3, f3)
 
     # --- assert -----------------------
-    assert root == pytest.approx(_high_precision_parabola_root(x1, f1, x2, f2, x3, f3), rel=0.0, abs=1e-14)
+    assert root == pytest.approx(
+        _high_precision_parabola_root(x1, f1, x2, f2, x3, f3), rel=0.0, abs=1e-14 * abs(x2 - x1)
+    )
+
+
+@pytest.mark.parametrize(
+    "x1, f1, x2, f2, x3, f3, is_replaced_by_line",
+    [
+        # The parabola through (0, -1), (1, 2) and (2, 5 + 2*a) has the quadratic coefficient a.
+        pytest.param(0.0, -1.0, 1.0, 2.0, 2.0, 5.0 + 1.9e-10, True, id="just_below_the_limit"),
+        pytest.param(0.0, -1.0, 1.0, 2.0, 2.0, 5.0 + 2.1e-10, False, id="just_above_the_limit"),
+        pytest.param(0.0, -1.0, 1.0, 2.0, 2.0, 5.0 - 1.9e-10, True, id="negative_and_just_below_the_limit"),
+        pytest.param(0.0, -1.0, 1.0, 2.0, 2.0, 5.0 - 2.1e-10, False, id="negative_and_just_above_the_limit"),
+        pytest.param(0.0, -1.0, 1e6, 2.0, 2e6, 6.0, True, id="wide_interval"),
+        pytest.param(0.0, -1e-250, 1.0, 2e-250, 3.0, 5e-250, True, id="tiny_function_values"),
+    ],
+)
+def test_a_line_replaces_a_parabola_with_a_quadratic_coefficient_below_1e_10(
+    x1: float, f1: float, x2: float, f2: float, x3: float, f3: float, is_replaced_by_line: bool
+):
+    """The root is that of the line through ``x1`` and ``x2`` only where the quadratic coefficient in terms of x is
+    below 1e-10 in magnitude; the line's root lies at 1/3 of the interval in every case."""
+    # --- act --------------------------
+    root = LZ2._parabola_root(x1, f1, x2, f2, x3, f3)
+
+    # --- assert -----------------------
+    # The parabola's root differs from the line's by about 8e-12 where the coefficient is just above the limit.
+    assert (abs(root - x2 / 3.0) <= 1e-15 * x2) == is_replaced_by_line
 
 
 @pytest.mark.parametrize(

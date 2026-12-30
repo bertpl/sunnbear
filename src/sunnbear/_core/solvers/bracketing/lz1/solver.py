@@ -14,7 +14,14 @@ class LZ1(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    With ``g`` the parabola through the 3 x-values, each iteration determines:
+    Each iteration uses a curve ``g``, the parabola through the 3 x-values. If the parabola's quadratic coefficient
+    ``a`` is below 1e-10 in magnitude, ``g`` is the line through the interval bounds instead.
+
+    The paper uses the line because the computed root of a nearly straight parabola is unreliable. The limit of 1e-10
+    does not scale with ``f`` or ``x``, so multiplying ``f`` by a constant can change the steps. If that constant is
+    small enough, every ``g`` is a line.
+
+    Each iteration determines:
 
     - ``r``, the root of ``g`` that lies in the interval;
     - whether the previous iteration was a failure, which is an iteration that leaves the interval wider than 2/3 of
@@ -30,8 +37,8 @@ class LZ1(Solver):
     - **after exactly 2 good fits in a row,** whether or not the previous iteration was a failure, ``r`` itself, which
       the paper calls direct interpolation;
     - **after 3 or more good fits,** also ``r``, but ``z`` after a failure;
-    - **after a failure with fewer than 2 good fits,** or where the x-value of any case above lies at ``z`` or past it,
-      the midpoint ``z``.
+    - **after a failure with fewer than 2 good fits,** or where the x-value of cushion interpolation lies at ``z`` or
+      past it, the midpoint ``z``.
 
     The longer step of cushion interpolation makes it more likely that the root of ``f`` lies between ``u`` and the new
     x-value. Where it does, the next interval is less than half as wide as the current one.
@@ -55,15 +62,14 @@ class LZ1(Solver):
       as the fits stay good, and bisects after a failure.
     - **Small function values:** the paper also stops once ``|f(u)|`` is at most ``min(eps_y, eps)``, with ``eps_y`` a
       tolerance on function values and ``eps`` a machine-dependent tolerance. `LZ1` has no such tolerance.
-    - **Direct interpolation past the midpoint:** the paper evaluates ``r`` wherever it lies in the interval. `LZ1`
-      evaluates ``z`` where ``r`` lies at ``z`` or past it, because ``r`` can coincide with the interval bound that is
-      not ``u``, and evaluating ``r`` there would make 2 of the next parabola's x-values equal.
+    - **Direct interpolation at an interval bound:** the paper evaluates ``r`` wherever it lies in the interval. `LZ1`
+      evaluates ``z`` where ``r`` equals the interval bound that is not ``u``. Evaluating that bound again would give
+      the next parabola 2 equal x-values, and computing that parabola's coefficients would divide by 0.
     - **Smallest step:** the paper sets ``delta_0 = eps*(1 + |u|)``; `LZ1` sets ``delta_0 = xtol``, half the width at
       which the solve ends.
-    - **No linear interpolation:** the paper interpolates linearly where the parabola's quadratic coefficient is below
-      1e-10, because the computed root of the parabola is then unreliable. Whether a coefficient falls below that fixed
-      limit depends on the scale of ``f`` and ``x``. `LZ1` computes the root in a form that stays accurate for a nearly
-      straight parabola.
+    - **Limit for linear interpolation:** the paper prints the limit as ``a < 1e-10``, without the absolute value, which
+      would replace every parabola with a negative ``a`` by a line. `LZ1` compares ``|a|`` with the limit, because more
+      of the paper's published evaluation counts reproduce that way.
     - **Return value:** the paper returns ``u``; `LZ1` returns the interval's midpoint, unless ``f`` is 0 at an
       interval bound.
 
@@ -78,6 +84,8 @@ class LZ1(Solver):
       does too.
     - **The direction of cushion interpolation where r equals u:** the paper takes the direction from ``sign(r - u)``,
       which is 0 there; `LZ1` steps toward ``z``.
+    - **The line of linear interpolation:** the paper doesn't say through which x-values the line runs; `LZ1` takes
+      the interval bounds, so that the line's root lies in the interval.
     - **The formula for the parabola's root:** `_parabola_root` avoids cancellation and overflow.
 
     `LZ1` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
@@ -90,7 +98,7 @@ class LZ1(Solver):
 
     name = "lz1"
     is_bracketing = True
-    version = 1
+    version = 2
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
         """Run the paper's steps 1.1 to 1.5 until `_root_if_converged` returns a root estimate, and return it.
@@ -98,7 +106,7 @@ class LZ1(Solver):
         Each iteration:
 
         - tests the stopping criterion, and whether the last iteration was a failure;
-        - computes the parabola's root ``r``;
+        - computes ``r``, the root of the parabola or line ``g``;
         - evaluates ``f`` at the new x-value ``w``;
         - updates the number of good fits in a row;
         - updates the 3 x-values, so that ``x1`` and ``x2`` are the bounds of the smaller interval.
@@ -106,7 +114,8 @@ class LZ1(Solver):
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
         The 3 x-values of the parabola are distinct as long as ``xtol`` exceeds the float spacing at the interval
-        bounds, because every new x-value ``w`` lies inside the interval, at least ``delta_0`` away from its bounds.
+        bounds, because every new x-value ``w`` lies at least ``delta_0`` away from ``u``, and is never equal to the
+        interval bound that is not ``u``.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -116,6 +125,7 @@ class LZ1(Solver):
         # - k, which is 1 after a failure and 0 otherwise;
         # - l, the number of good fits in a row;
         # - w, the new x-value.
+        # The paper has no name for far_bound, the interval bound that is not u.
         interval = state.interval
         a, fa, b, fb = interval.a, interval.fa, interval.b, interval.fb
         xtol_doubled = 2.0 * state.xtol
@@ -142,16 +152,16 @@ class LZ1(Solver):
             s = r
             e, d = d, abs(x1 - x2)
             if abs(f2) < abs(f1):
-                u = x2
+                u, far_bound = x2, x1
             else:
-                u = x1
+                u, far_bound = x1, x2
             if d <= (2.0 / 3.0) * e:
                 k = 0
             else:
                 k = 1
 
             # --- step 1.2: interpolation --------
-            # The parabola is g = ga*t^2 + gb*t + gc, where t runs from 0 at x2 to 1 at x1.
+            # The parabola or line is g = ga*t^2 + gb*t + gc, where t runs from 0 at x2 to 1 at x1.
             ga, gb, gc = self._parabola_coefficients(x1, f1, x2, f2, x3, f3)
             r = self._parabola_root(x1, x2, ga, gb, gc)
 
@@ -160,14 +170,16 @@ class LZ1(Solver):
                 # Direct interpolation evaluates the parabola's root itself.
                 w = r
                 smallest_step = self._delta_0(u, state.xtol)
-                is_bisection_due_to_failure = False
+                # Evaluating the far bound again would make 2 x-values equal, and computing the next parabola's
+                # coefficients divides by their difference.
+                is_bisection = r == far_bound
             else:
                 # Cushion interpolation steps past the parabola's root, by half the change in r.
                 w = r + math.copysign(0.5 * (r - s), z - u)
                 smallest_step = max(d / 10.0, self._delta_0(u, state.xtol))
-                is_bisection_due_to_failure = k == 1
-            # If r lies at z or past it, so does w, because w is never closer to u than r is.
-            if is_bisection_due_to_failure or abs(w - u) >= 0.5 * d:
+                # If r lies at z or past it, so does w, because w is never closer to u than r is.
+                is_bisection = k == 1 or abs(w - u) >= 0.5 * d
+            if is_bisection:
                 w = z
             elif abs(w - u) < smallest_step:
                 w = u + math.copysign(smallest_step, z - u)
@@ -203,12 +215,18 @@ class LZ1(Solver):
     ) -> tuple[float, float, float]:
         """Return the coefficients ``(a, b, c)`` of the parabola through 3 x-values and their function values.
 
-        The parabola is ``a*t^2 + b*t + c``, where ``t`` runs from 0 at ``x2`` to 1 at ``x1``.
+        The parabola is ``a*t^2 + b*t + c``, where ``t`` runs from 0 at ``x2`` to 1 at ``x1``. Where the quadratic
+        coefficient in terms of x is below 1e-10 in magnitude, the method returns the line through ``x1`` and ``x2``,
+        with ``a = 0``. The paper's step 1.2 does the same, but prints the limit without the absolute value.
         """
         width = x1 - x2
         f1_minus_f2 = f1 - f2
         a = width * (f1_minus_f2 - width * (f2 - f3) / (x2 - x3)) / (x1 - x3)
-        return a, f1_minus_f2 - a, f2
+        # The quadratic coefficient in terms of x is the one in terms of t, divided by the squared width.
+        if abs(a) < 1e-10 * (width * width):
+            return 0.0, f1_minus_f2, f2
+        else:
+            return a, f1_minus_f2 - a, f2
 
     @staticmethod
     def _parabola_root(x1: float, x2: float, a: float, b: float, c: float) -> float:

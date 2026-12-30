@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Compute some steps of `LZ1`, `LZ2` and `LZ4` as their articles state them, instead of our own numerically more robust versions, which changes their evaluation counts
+
 ### Deprecated
 
 ### Removed

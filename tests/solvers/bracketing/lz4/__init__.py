@@ -2,8 +2,8 @@
 
 Published results:
 
-- Le (1985), Tables II to VII, the columns "LZ4": reproduced, in ``test_paper.py``: 76 of the 86 evaluation counts
-  exactly, 8 within 1, and 2 with a larger deviation that has a known cause; the test data states why each deviates.
+- Le (1985), Tables II to VII, the columns "LZ4": reproduced, in ``test_paper.py``: 77 of the 86 evaluation counts
+  exactly, 8 within 1, and 1 with a larger deviation that has a known cause; the test data states why each deviates.
 
   - The paper's runs stop by its own tolerance functions, so the tests run a test-only subclass of `LZ4` with those
     tolerance functions and the paper's stopping criterion and return value.

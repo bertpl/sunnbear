@@ -10,21 +10,34 @@ class LZ4(Solver):
     The method keeps 3 x-values:
 
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
-    - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
+    - ``x3``, an earlier x-value where ``f`` has the same sign as at ``x2``; it lies beyond ``x2``, unless a step left
+      the interval.
 
     Each iteration starts from ``u``, the interval bound with the smaller ``|f|``, and estimates the first and second
     derivatives of ``f`` there, ``g(u)`` and ``h``, from the parabola through ``x2``, ``x3`` and a third x-value ``c``,
-    which is ``x1`` or the previous iteration's ``x3``. It then evaluates the first x-value of this list that lies
-    between ``u`` and the interval's midpoint ``z``:
+    which is ``x1`` or the previous iteration's ``x3``.
 
-    - the third-order step, ``u - f(u)/g(u) - h*f(u)^2 / (2*g(u)^3)``;
-    - the Newton step, ``u - f(u)/g(u)``;
+    The iteration then evaluates the first x-value of this list whose condition holds:
+
+    - the third-order step, ``u - f(u)/g(u) - h*f(u)^2 / (2*g(u)^3)``, if it is shorter than half the interval and lands
+      between ``u`` and the interval's midpoint ``z``;
+    - the Newton step, ``u - f(u)/g(u)``, if it is shorter than half the interval;
     - the midpoint ``z``.
+
+    Where ``g(u)`` and the slope of the line through the interval bounds have opposite signs, the Newton step points out
+    of the interval. `LZ4` takes that step, as the paper's step 4.3 does, so it can evaluate ``f`` outside the interval.
+    Such a solve can fail in 2 ways:
+
+    - ``f`` can raise an error outside the interval;
+    - the step can land on ``x3``, after which the next iteration divides by 0.
+
+    The paper's introduction to step 4 says to bisect for such a step, but step 4.3 does not test the step's direction.
+    `LZ4` follows step 4.3, because more of the paper's published evaluation counts reproduce that way.
 
     An iteration goes straight to the midpoint where either of 2 conditions holds:
 
     - the interval is wider than 0.595 times its width 3 iterations earlier, which limits a solve to about 4 times
-      bisection's evaluations;
+      bisection's evaluations, unless a Newton step leaves the interval;
     - the parabola has an extremum between ``x1`` and ``x3``.
 
     After each iteration, the solve ends once the interval is at most ``2*xtol`` wide, or once ``f`` is 0 at an
@@ -41,9 +54,6 @@ class LZ4(Solver):
       be 0; `LZ4` has no such tolerance.
     - **Return value:** the paper returns ``u``, which then lies within ``2*delta(u)`` of a root; `LZ4`
       returns the interval's midpoint, unless ``f`` is 0 at an interval bound.
-    - **A Newton step outside the interval:** where ``g(u)`` has the wrong sign, the Newton step points out of the
-      interval. The paper's introduction to step 4 bisects in that case, and so does `LZ4`; the paper's step 4.3 has
-      no test for it.
     - **The end of an iteration:** the paper's step 5 continues with step 4.1, which would reuse the previous
       iteration's interval width and derivatives; `LZ4` continues with step 1.
     - **Step 5, not 4.5:** the paper's step 3 refers to a step 4.5, which its corrigendum corrects to step 5;
@@ -67,16 +77,27 @@ class LZ4(Solver):
 
     name = "lz4"
     is_bracketing = True
-    version = 2
+    version = 3
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
-        """Run the steps of the paper's section 2 and return the root estimate of `_root_if_converged`.
+        """Run the steps of the paper's section 2 until `_root_if_converged` returns a root estimate, and return it.
+
+        Each iteration:
+
+        - updates the interval's last 4 widths, and chooses ``u``;
+        - tests the stopping criterion;
+        - estimates the derivatives ``g(u)`` and ``h``;
+        - evaluates ``f`` at the new x-value ``w``;
+        - updates the 3 x-values, so that ``x1`` and ``x2`` are the bounds of the new interval.
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
-        The 3 x-values of the parabola are distinct, so the divisions of step 3 never divide by 0, because every new
-        x-value ``w`` lies inside the interval, at least ``delta(u)`` away from its bounds. This holds as long as
-        ``xtol`` exceeds the float spacing at the bounds.
+        The 3 x-values of the parabola are distinct, so the divisions of step 3 never divide by 0, as long as 2
+        conditions hold:
+
+        - every new x-value ``w`` lies inside the interval, where it is at least ``delta(u)`` away from both bounds; a
+          Newton step out of the interval violates this condition;
+        - ``xtol`` exceeds the float spacing at the bounds.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -144,16 +165,17 @@ class LZ4(Solver):
                 gu = ge + h * (u - e)
                 gu_cubed = gu * gu * gu
                 delta = self._delta(u, state.xtol)
-                is_step_usable = False
-                # Both conditions on the step's length are the paper's, with both sides multiplied by their
-                # denominators, so that no division overflows or divides by 0.
+                is_step_chosen = False
+                # The paper states both conditions on the step's length without a division, so that no division
+                # overflows or divides by 0.
                 if abs(2.0 * fu * (gu * gu) + h * (fu * fu)) < abs(d * gu_cubed):
                     w = u - fu / gu - h * (fu * fu) / (2.0 * gu_cubed)
-                    is_step_usable = z <= w <= u or u <= w <= z
-                if not is_step_usable and abs(fu) < abs(0.5 * d * gu):
+                    is_step_chosen = z <= w <= u or u <= w <= z
+                if not is_step_chosen and abs(fu) < abs(0.5 * d * gu):
+                    # As in the paper's step 4.3, the Newton step has no test on where it lands.
                     w = u - fu / gu
-                    is_step_usable = z <= w <= u or u <= w <= z
-                if not is_step_usable:
+                    is_step_chosen = True
+                if not is_step_chosen:
                     w = z
                 elif abs(w - u) < delta:
                     if z > u:

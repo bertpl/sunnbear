@@ -14,8 +14,7 @@ Published results:
     half of the interval, the paper's program solves on that half, and never evaluates ``f(b)``.
   - `LZ1` evaluates both bounds of the interval that it receives, so the tests select that half before they call `LZ1`.
     The first cushion interpolation, the step past the parabola's root, still uses the midpoint of the whole interval.
-  - The subclass also uses the paper's smallest step ``delta_0``, and interpolates linearly where the parabola is
-    nearly straight, as the paper does and `LZ1` does not.
+  - The subclass also uses the paper's smallest step ``delta_0``.
 - Le (1985), Table 7: not compared, because its problems have 1 starting x-value, and get their interval from a search
   procedure of another paper.
 - Le (1985), the results of the other methods in Tables 1 to 7: not compared, because `LZ1` does not implement them.
