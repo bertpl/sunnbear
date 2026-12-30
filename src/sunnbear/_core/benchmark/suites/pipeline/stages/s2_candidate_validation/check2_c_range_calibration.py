@@ -13,7 +13,7 @@ condition gives the following:
 - **Margin:** each endpoint value keeps more than the fraction `MIN_ENDPOINT_VALUE_RATIO` of its magnitude at
   ``c = 0``, so the root stays away from both endpoints. The margin also makes the range finite for a formula whose
   endpoint values shrink as ``abs(c)`` grows.
-- **Limited values:** the endpoint values are finite, and small enough that their squares do not overflow float64. The
+- **Limited values:** the endpoint values are finite, and at most `HIGHEST_ABS_FUNCTION_VALUE` in magnitude. The
   condition does not check the values inside the interval; `check3_function_values_inside_interval` does.
 - **Overflow and underflow:** a ratio that overflows or underflows still compares correctly with
   `MIN_ENDPOINT_VALUE_RATIO`, while the product ``f(a, c) * f(b, c)``, the usual sign-change test, can underflow to 0,
