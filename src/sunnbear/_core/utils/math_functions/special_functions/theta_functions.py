@@ -76,6 +76,7 @@ def jacobi_theta_1(x: float, q1: float) -> float:
     if q <= _HIGHEST_Q_OF_FOURIER_SERIES:
         abs_theta_1 = _theta_1_by_fourier_series(abs(offset.hi), q)
     else:
+        # -log(q) is computed from q1, because the rounding of q loses precision for a q1 close to 0
         abs_theta_1 = _theta_1_by_gaussian_sum(abs(offset.hi), -math.log1p(-q1))
     # theta_1 is positive right of an even multiple of pi, and left of an odd one
     is_n_half_periods_odd = n_half_periods % 2.0 == 1.0

@@ -166,7 +166,7 @@ class DirichletEtaFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0):
             return ParamTupleValidity.new_invalid(conditions.SUM_IS_ACCURATE_NEXT_TO_ROOT)
-        # this value is 1 - eta(r), the difference between the limit 1 and the level
+        # far right of the root, f is 1 - eta(r), the difference between the limit 1 and the level
         elif not dirichlet_eta_difference(_OFFSET_FROM_ROOT_WHERE_ETA_IS_1, r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
 

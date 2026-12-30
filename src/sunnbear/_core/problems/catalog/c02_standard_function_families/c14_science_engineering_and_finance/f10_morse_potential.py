@@ -138,8 +138,8 @@ class MorsePotential(Formula):
                 n_tuples=160,
                 summary=(
                     "The root lies on the slow rise right of the minimum, up to extremely far out on the flat tail. "
-                    "The further out and the wider the interval, the harder the test problems, until the difficulty "
-                    "levels off."
+                    "The further out the root and the wider the interval, the harder the test problems, until the "
+                    "difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(

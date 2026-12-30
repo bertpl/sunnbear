@@ -30,14 +30,18 @@ class JacobiThetaFunction1ParamConditions(ParamConditionsEnum):
 
 
 class JacobiThetaFunction1(Formula):
-    """`JacobiThetaFunction1` is ``theta_1(x - c, 1 - q1)`` plus a tiny linear term, on ``[-d1, 2*n*pi + d2]``.
+    """`JacobiThetaFunction1` is ``theta_1(x - c, 1 - q1)`` plus a tiny multiple of ``sin(x - c)``.
+
+    The interval is ``[-d1, 2*n*pi + d2]``.
 
     ``theta_1(x, q) = 2*q^(1/4)*(sin(x) - q^2*sin(3*x) + q^6*sin(5*x) - ...)`` has the period ``2*pi``, and its zeros
     are the multiples of ``pi``.
 
-    - ``q1`` is the distance of the nome ``q`` to 1, between 0 and 1. For a ``q1`` close to 1, the function is close to
-      a sine. As ``q1`` nears 0, the function becomes a row of narrow peaks, alternately up and down, with extremely
-      flat stretches between them.
+    - ``q1`` is the distance of the nome ``q`` to 1, between 0 and 1. The formula takes ``q1``, not ``q``, because a
+      float64 cannot hold a ``q`` that is closer to 1 than about 1e-16.
+
+      For a ``q1`` close to 1, the function is close to a sine. As ``q1`` nears 0, the function becomes a row of narrow
+      peaks, alternately up and down, with extremely flat stretches between them.
     - ``n`` is the number of periods between the first and the last root, an integer from 0 to 2^36, so the interval
       holds ``2*n + 1`` roots.
     - ``d1`` is the distance from the first root, at 0, to the lower bound, and ``d2`` is the distance from the last
@@ -47,8 +51,8 @@ class JacobiThetaFunction1(Formula):
     value of the function grows exponentially with the distance from the zero.
 
     For a ``q1`` below about 0.003, ``theta_1`` underflows to 0 on a band around each zero. `tiny_linear_term` keeps the
-    function from being exactly 0 there. The term is proportional to ``sin(x - c)``, which changes sign at every zero of
-    ``theta_1``, in the same direction as ``theta_1``.
+    function from being exactly 0 there. Its argument is ``sin(x - c)``, not ``x - c``, because the sine has the same
+    zeros as ``theta_1(x - c)``, and changes sign there in the same direction.
 
     ``c`` shifts x, so the roots lie at the multiples of ``pi``, plus ``c``.
 
@@ -79,8 +83,8 @@ class JacobiThetaFunction1(Formula):
         - Many roots: ``n`` from 1 to 2^30, because the test problems hardly get harder above about 2^30.
         - Wide peaks: ``q1`` from 0.2 to 0.9, where the difficulty hardly changes.
         - Narrow peaks: ``q1`` from 10^-7 to 0.1. As ``q1`` nears 0, the difficulty rises until ``q1`` is about 0.005.
-          For a smaller ``q1``, it falls, because only the tiny linear term is left on an ever wider band around each
-          root, and it levels off at about 10^-7.
+          For a smaller ``q1``, the difficulty falls, because only the tiny linear term is left on an ever wider band
+          around each root. The difficulty levels off at a ``q1`` of about 10^-7.
         """
         return (
             ParamSubsetGrid(
@@ -133,7 +137,7 @@ class JacobiThetaFunction1(Formula):
                 n_tuples=80,
                 summary=(
                     "The interval holds from a few to an extremely large number of roots, in the flat stretches "
-                    "between narrow peaks. Some of these are the hardest test problems of this formula. For extremely "
+                    "between narrow peaks. Among these test problems are the hardest of this formula. For extremely "
                     "narrow peaks, the test problems get easier again, until the difficulty levels off."
                 ),
             ),

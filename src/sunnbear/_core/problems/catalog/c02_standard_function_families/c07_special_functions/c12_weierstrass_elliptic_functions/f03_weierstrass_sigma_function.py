@@ -183,8 +183,10 @@ class WeierstrassSigmaFunction(Formula):
         if not self._has_values_within_limit_at_bounds(*params):
             return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
 
-        lowest_abs_value = min(abs(self.parametrized_fun(x, 0.0, *params)) for x in self.interval_bounds(*params))
-        if not lowest_abs_value >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+        lowest_abs_value_at_bounds = min(
+            abs(self.parametrized_fun(x, 0.0, *params)) for x in self.interval_bounds(*params)
+        )
+        if not lowest_abs_value_at_bounds >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_TAIL)
         else:
             return ParamTupleValidity.new_valid()
@@ -223,7 +225,8 @@ class WeierstrassSigmaFunction(Formula):
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 1.0, "d2": 0.0}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 1.0, "d2": 2.0}),
-        # f is too close to 0 at the upper bound, too large there, and too close to 0 at the lower bound
+        # in this order: f is too close to 0 at the upper bound, too large at the upper bound, too close to 0 at the
+        # lower bound
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 7.0, "q1": 0.5, "d1": 1.0, "d2": 0.25}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 18.0, "q1": 0.99, "d1": 1.0, "d2": 0.25}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.01, "d1": 1.0, "d2": 0.001}),

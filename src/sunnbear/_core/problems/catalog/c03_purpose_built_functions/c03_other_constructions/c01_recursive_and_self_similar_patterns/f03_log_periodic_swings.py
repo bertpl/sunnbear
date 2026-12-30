@@ -102,9 +102,8 @@ class LogPeriodicSwings(Formula):
             return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
 
         # For a ``c`` other than 0, ``abs(f)`` can be largest inside the interval, where the search for the c-range does
-        # not check it. The exponent is capped so that the power does not overflow; at the cap, the power already
-        # exceeds the limit.
-        if not 2.0 * math.exp(min(log_amplitude, 700.0)) <= HIGHEST_ABS_FUNCTION_VALUE:
+        # not check it.
+        if not log_amplitude <= math.log(0.5 * HIGHEST_ABS_FUNCTION_VALUE):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()

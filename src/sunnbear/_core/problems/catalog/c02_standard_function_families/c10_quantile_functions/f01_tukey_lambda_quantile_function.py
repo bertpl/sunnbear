@@ -80,8 +80,8 @@ class TukeyLambdaQuantileFunction(Formula):
         """Evaluate ``Q(x) - (Q(d1) + Q(1 - d2))/2 + c``, plus the tiny linear term."""
         value_at_lower_bound = _tukey_lambda_quantile(d1, 1.0 - d1, lambda_)
         value_at_upper_bound = _tukey_lambda_quantile(1.0 - d2, d2, lambda_)
-        mean_of_bound_values = 0.5 * (value_at_lower_bound + value_at_upper_bound)
-        return _tukey_lambda_quantile(x, 1.0 - x, lambda_) - mean_of_bound_values + c + tiny_linear_term(x - 0.5)
+        mean_of_values_at_bounds = 0.5 * (value_at_lower_bound + value_at_upper_bound)
+        return _tukey_lambda_quantile(x, 1.0 - x, lambda_) - mean_of_values_at_bounds + c + tiny_linear_term(x - 0.5)
 
     def interval_bounds(self, lambda_: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[d1, 1 - d2]``."""

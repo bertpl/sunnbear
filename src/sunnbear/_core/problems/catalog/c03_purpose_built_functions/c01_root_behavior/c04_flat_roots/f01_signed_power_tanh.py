@@ -19,7 +19,7 @@ from sunnbear._core.utils.math_functions import (
     tiny_linear_term,
 )
 
-# ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow.
+# ``abs(u)^p`` is at most 10 to the power `_MAX_LOG10_ABS_U_TO_THE_P` on the interval, so that it does not overflow.
 _MAX_LOG10_ABS_U_TO_THE_P = 300.0
 
 

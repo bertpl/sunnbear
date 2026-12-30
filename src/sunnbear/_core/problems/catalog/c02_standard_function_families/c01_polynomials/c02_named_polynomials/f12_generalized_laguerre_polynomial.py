@@ -63,8 +63,9 @@ class GeneralizedLaguerrePolynomial(Formula):
 
     The division makes the waves between the roots low for a large ``alpha`` at a high degree.
 
-    A tuple is valid only when the value at 0 is at most 2^2000, because the waves would otherwise be so low that they
-    underflow to 0. The function is also at most `HIGHEST_ABS_FUNCTION_VALUE` in magnitude at the upper bound.
+    A tuple is valid only when the polynomial's value at 0 is at most 2^2000, because the waves would otherwise be so
+    low that they underflow to 0. At the upper bound, the function must also be at most `HIGHEST_ABS_FUNCTION_VALUE` in
+    magnitude.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -195,7 +196,8 @@ class GeneralizedLaguerrePolynomial(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "alpha": 1.0, "reach": 1.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 3.0, "alpha": -1.0, "reach": 1.0}),  # the lowest root at 0
         FormulaTestCase.invalid(params={"n": 3.0, "alpha": 1.0, "reach": 0.5}),
-        FormulaTestCase.invalid(params={"n": 129.0, "alpha": 2.0**40, "reach": 1.0}),  # waves of about 1e-668
+        # the waves are only about 1e-668 high
+        FormulaTestCase.invalid(params={"n": 129.0, "alpha": 2.0**40, "reach": 1.0}),
         FormulaTestCase.invalid(params={"n": 33.0, "alpha": 1.0, "reach": 2.0**30}),  # f too large at the upper bound
         FormulaTestCase.invalid(params={"n": 129.0, "alpha": 1.0, "reach": 2.0**30}),  # f infinite at the upper bound
         FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": 1.0, "reach": 2.0}, expected=(0.0, 32.0)),

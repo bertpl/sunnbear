@@ -38,7 +38,8 @@ from .helpers import (
 # With ``d1`` at `_LOWEST_D1_FROM_POLE` or above, the interval starts at -2 or above, right of the waves that ``zeta``
 # has left of -2. Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
 _LOWEST_D1_FROM_POLE = -3.0
-# At this distance from the pole, ``zeta`` equals its limit 1 in float64, far beyond the root of every valid tuple.
+# At this distance from the pole, which is far beyond the root of every valid tuple, ``zeta`` equals its limit 1 in
+# float64.
 _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1 = 1e6
 
 
@@ -227,8 +228,8 @@ class RiemannZetaFunction(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    "The root lies where the function has nearly leveled off just above 1. The further out and the "
-                    "wider the interval, the harder the test problems, until the difficulty levels off."
+                    "The root lies where the function has nearly leveled off just above 1. The further out the "
+                    "root and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
         )
@@ -328,11 +329,11 @@ class RiemannZetaFunction(Formula):
         elif not d1 >= _LOWEST_D1_FROM_POLE:
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
 
-        # this value is 1 - zeta(1 + d)
-        value_where_zeta_is_1 = hurwitz_zeta_difference(
+        # f is 1 - zeta(1 + d) there
+        function_value_where_zeta_is_1 = hurwitz_zeta_difference(
             _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1, _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1 - d, d, q=1.0
         )
-        if d > 0.0 and not -value_where_zeta_is_1 >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+        if d > 0.0 and not -function_value_where_zeta_is_1 >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()

@@ -155,8 +155,8 @@ class HurwitzZetaFunction(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The root lies on the tail, up to where the function has nearly leveled off. The further out and "
-                    "the wider the interval, the harder the test problems, until the difficulty levels off."
+                    "The root lies on the tail, up to where the function has nearly leveled off. The further out the "
+                    "root and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(

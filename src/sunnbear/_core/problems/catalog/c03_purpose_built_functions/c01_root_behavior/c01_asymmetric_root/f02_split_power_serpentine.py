@@ -23,8 +23,8 @@ from sunnbear._core.utils.math_functions import (
     tiny_linear_term,
 )
 
-# ``abs(t)`` is at most 10 to this power on the interval, so that ``t^2`` does not overflow. Where ``t^2`` overflows to
-# infinity, the computed f is exactly 0.
+# ``abs(t)`` is at most 10 to this power on the interval, so that ``t^2`` does not overflow. If ``t^2`` overflowed to
+# infinity, the computed f would be exactly 0.
 _MAX_LOG10_ABS_T = 150.0
 
 

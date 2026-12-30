@@ -159,9 +159,9 @@ class PlancksLaw(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The root lies on the fall, up to extremely far out on the flat tail. The further out and the "
-                    "wider the interval, the harder the test problems, until the difficulty levels off. A lower bound "
-                    "still further right of the maximum hardly changes the difficulty."
+                    "The root lies on the fall, up to extremely far out on the flat tail. The further out the root "
+                    "and the wider the interval, the harder the test problems, until the difficulty levels off. A "
+                    "lower bound still further right of the maximum hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(

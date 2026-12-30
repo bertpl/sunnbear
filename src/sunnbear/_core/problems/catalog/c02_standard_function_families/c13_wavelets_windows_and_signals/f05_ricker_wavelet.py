@@ -39,9 +39,10 @@ class RickerWavelet(Formula):
     ``-sqrt(3)`` and ``sqrt(3)``. Its roots are -1 and 1. Outside the dips, it soon gets extremely flat, close to 0.
 
     - ``d`` is the level. At ``d = 0``, the root of f is a root of the wavelet itself.
-    - ``a`` and ``b`` are the bounds of the interval. A tuple is valid only when f has opposite signs there. At
-      ``d = 0``, ``abs(f)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` at ``b``, so that the wavelet does not
-      underflow to 0 on the tail. This allows ``b`` up to about 37.
+    - ``a`` and ``b`` are the bounds of the interval. A tuple is valid only when f has opposite signs there.
+
+      At ``d = 0``, ``abs(f)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` at ``b``, so that the wavelet does
+      not underflow to 0 on the tail. This condition allows ``b`` up to about 37.
 
     ``c`` shifts x, so every root moves by ``c``.
 

@@ -15,7 +15,6 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_ABS_FUNCTION_VALUE,
     airy_bi_and_derivative,
     airy_bi_derivative_zero,
     airy_bi_difference,
@@ -151,7 +150,8 @@ class AiryFunctionBi(Formula):
             return ParamTupleValidity.new_invalid(conditions.N_IS_NOT_0)
         elif not 0.0 <= r < b:
             return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
-        elif not abs(self.parametrized_fun(b, 0.0, n, r, b)) <= HIGHEST_ABS_FUNCTION_VALUE:
+        # only the value at the upper bound can be large
+        elif not self._has_values_within_limit_at_bounds(n, r, b):
             return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         elif r == 0.0 and n % 2.0 == 0.0:
             return ParamTupleValidity.new_invalid(conditions.AT_R_0_N_IS_ODD)

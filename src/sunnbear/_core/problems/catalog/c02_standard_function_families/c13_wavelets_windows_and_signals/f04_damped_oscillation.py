@@ -37,8 +37,9 @@ class DampedOscillation(Formula):
       small ``zeta`` is approximately equal to the damping ratio of the vibration.
     - ``d`` is the level, below 1, so that f is positive at the lower bound at ``c = 0``. At ``d = 0``, every wave
       crosses the level, at the zeros of the cosine; above 0, only the first waves are high enough to cross it.
-    - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``. At
-      ``d = 0``, the waves' height ``exp(-zeta*b)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` there. Any
+    - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``.
+
+      At ``d = 0``, the waves' height ``exp(-zeta*b)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` there. Any
       other level needs no such limit, because f approaches ``-d`` where the waves underflow to 0.
 
     ``c`` shifts x, so the roots at ``c = 0`` move by ``c``.

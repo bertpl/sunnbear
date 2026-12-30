@@ -110,8 +110,8 @@ class ParabolicCylinderFunctionD(Formula):
                 n_tuples=380,
                 summary=(
                     "The function has 1 to many roots on its waves. The interval reaches into the flat tail on the "
-                    "right, and in most test problems also into the growth on the left. Neither more than a few roots "
-                    "nor an even longer tail makes the test problems harder."
+                    "right, and in most test problems also into the growth on the left. Roots beyond the first few "
+                    "do not make the test problems harder, and an even longer tail does not either."
                 ),
             ),
             ParamSubsetGrid(
@@ -136,10 +136,9 @@ class ParabolicCylinderFunctionD(Formula):
                 ),
                 n_tuples=210,
                 summary=(
-                    "On the right, the function falls to a flat tail, and the root lies on that tail, in some test "
-                    "problems far out. On the left, the function grows fast in most test problems. The wider the "
-                    "interval, the harder the test problems. The order hardly changes the difficulty, and neither does "
-                    "an even lower level."
+                    "The root lies on the flat tail on the right, in some test problems far out. On the left, the "
+                    "function grows fast in most test problems. The wider the interval, the harder the test problems. "
+                    "The order hardly changes the difficulty, and neither does an even lower level."
                 ),
             ),
         )
@@ -200,7 +199,7 @@ class ParabolicCylinderFunctionD(Formula):
         FormulaTestCase.invalid(params={"nu": 40.5, "d": 0.0, "a": -8.0, "b": 20.0}),
         FormulaTestCase.invalid(params={"nu": 1.0, "d": 0.0, "a": 8.0, "b": -4.0}),
         FormulaTestCase.invalid(params={"nu": -1.0, "d": -0.125, "a": -8.0, "b": 64.0}),  # a level below 0
-        FormulaTestCase.invalid(params={"nu": -1.0, "d": 1e-305, "a": -8.0, "b": 64.0}),  # too low a level
+        FormulaTestCase.invalid(params={"nu": -1.0, "d": 1e-305, "a": -8.0, "b": 64.0}),  # the level is too low
         FormulaTestCase.invalid(params={"nu": 1.0, "d": 0.0, "a": -4.0, "b": 60.0}),  # f is 0 on the right tail
         FormulaTestCase.invalid(params={"nu": 3.0, "d": 0.0, "a": -60.0, "b": 8.0}),  # f is 0 on the left tail
         FormulaTestCase.invalid(params={"nu": 0.5, "d": 0.0, "a": -40.0, "b": 8.0}),  # f is too large on the left

@@ -19,7 +19,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, scorer_hi_difference
+from sunnbear._core.utils.math_functions import scorer_hi_difference
 
 
 class ScorerFunctionHiParamConditions(ParamConditionsEnum):
@@ -129,7 +129,8 @@ class ScorerFunctionHi(Formula):
         conditions = ScorerFunctionHiParamConditions
         if not a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-        elif not abs(self.parametrized_fun(b, 0.0, r, a, b)) <= HIGHEST_ABS_FUNCTION_VALUE:
+        # only the value at the upper bound can be large
+        elif not self._has_values_within_limit_at_bounds(r, a, b):
             return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
