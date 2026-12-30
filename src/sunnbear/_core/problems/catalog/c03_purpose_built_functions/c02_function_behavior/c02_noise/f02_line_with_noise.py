@@ -14,16 +14,18 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, centered_uniform_noise
 
 
 class LineWithNoiseParamConditions(ParamConditionsEnum):
     """`LineWithNoiseParamConditions` holds the conditions on the parameters of `LineWithNoise`."""
 
-    W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 \le \param{w1} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
-    )
+    W1_IS_NOT_NEGATIVE = r"$\param{w1} \ge 0$"
     W2_IS_NOT_NEGATIVE = r"$\param{w2} \ge 0$"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 2 e^{\param{w1}} + \param{w2} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of "
+        "the benchmark"
+    )
     FUNCTION_IS_NO_STRAIGHT_LINE = r"$\param{w1}$ and $\param{w2}$ are not both 0, because $f$ is then a straight line"
 
 
@@ -101,16 +103,17 @@ class LineWithNoise(Formula):
     def check_param_tuple_validity(self, w1: float, w2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LineWithNoiseParamConditions
-        # The limit of ``w1`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = w1*centered_uniform_noise(x)``, which lies between ``-w1`` and ``w1``.
-        if not 0.0 <= w1 <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(
-                conditions.W1_IS_NOT_NEGATIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
-            )
+        if not w1 >= 0.0:
+            return ParamTupleValidity.new_invalid(conditions.W1_IS_NOT_NEGATIVE)
         elif not w2 >= 0.0:
             return ParamTupleValidity.new_invalid(conditions.W2_IS_NOT_NEGATIVE)
         elif not w1 + w2 > 0.0:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_STRAIGHT_LINE)
+
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The exponent
+        # is capped so that the power does not overflow; at the cap, the power already exceeds the limit.
+        if not 2.0 * math.exp(min(w1, 700.0)) + w2 <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

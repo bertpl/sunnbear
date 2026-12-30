@@ -35,8 +35,8 @@ class ExponentialIntegralEiParamConditions(ParamConditionsEnum):
         r"the values of $\operatorname{Ei}$ come close to underflowing to 0"
     )
     AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI = r"at $\param{w} = 0$, the zero of $\operatorname{Ei}$ lies inside the interval"
-    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
-        r"$f \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values"
+    VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT = (
+        r"$f \le 10^{150}$ at the upper bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -211,7 +211,7 @@ class ExponentialIntegralEi(Formula):
         elif w == 0.0 and not (r >= 0.0 and exponential_integral_ei(lower) < 0.0 < exponential_integral_ei(upper)):
             return ParamTupleValidity.new_invalid(conditions.AT_W_0_INTERVAL_HOLDS_ZERO_OF_EI)
         elif not self.parametrized_fun(upper, 0.0, w, r, d1, d2) <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

@@ -28,7 +28,7 @@ _HIGHEST_MU = 10
         (dd_whittaker_w, mpmath.whitw, 2.0**-45, 1.0),
         (dd_whittaker_w, mpmath.whitw, 1.0, 25.0),
         (dd_whittaker_w, mpmath.whitw, 25.0, 690.0),
-        (dd_whittaker_w, mpmath.whitw, 690.0, 800.0),
+        (dd_whittaker_w, mpmath.whitw, 690.0, 1200.0),
     ],
 )
 def test_functions_agree_with_mpmath(function, mpmath_function, lowest_x, highest_x):

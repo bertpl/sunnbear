@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     logistic_cdf_difference,
     offset_from_root,
 )
@@ -24,9 +24,8 @@ from sunnbear._core.utils.math_functions import (
 class LogisticSigmoidParamConditions(ParamConditionsEnum):
     """`LogisticSigmoidParamConditions` holds the conditions on the parameters of `LogisticSigmoid`."""
 
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{r} \ge -300$, because some solvers square the function's values: at $\param{r} = -300$, $f$ is about "
-        r"$-10^{-130}$ far left of the root, and the square of that value does not underflow"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$e^{\param{r}} \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
     R_IS_NOT_POSITIVE = (
         r"$\param{r} \le 0$, because a positive $\param{r}$ would give the same curves, turned by 180 degrees"
@@ -44,8 +43,8 @@ class LogisticSigmoid(Formula):
       further out the root lies on the flat left tail.
 
       - ``r`` is at most 0, because a positive ``r`` would give the same curves, turned by 180 degrees.
-      - ``r`` is at least -300, because some solvers square f: far left of a root on the tail, f is about ``-exp(r)``,
-        and for a much lower ``r``, the square of that value would underflow to 0.
+      - ``exp(r)`` is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, because far left of a root on the tail, f is about
+        ``-exp(r)``, and would underflow to 0 for a much lower ``r``.
 
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound, both above 0.
 
@@ -79,6 +78,8 @@ class LogisticSigmoid(Formula):
           ``d2`` from 2^10 to 2^40.
         - The left tail, with a wide interval left of the root: ``r`` from -2 to -2^8, with ``d1`` from 2^10 to 2^40 and
           ``d2`` from 2^-2 to 2^40.
+
+        ``r`` stops at -2^8, because a lower ``r`` hardly changes the difficulty.
         """
         left_tail_r_axis = ParamAxis("r", 1.0, 8.0, 0.25, ParamNotation.NEG_POW2)
         return (
@@ -103,7 +104,7 @@ class LogisticSigmoid(Formula):
                 n_tuples=110,
                 summary=(
                     "The root lies on the left tail, close to the lower bound, and the rise lies far from the upper "
-                    "bound."
+                    "bound. A root even further out hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
@@ -115,7 +116,7 @@ class LogisticSigmoid(Formula):
                 n_tuples=120,
                 summary=(
                     "The root lies on the left tail, and the interval reaches far to the left of it. The further out "
-                    "the root, the harder the test problems."
+                    "the root, the harder the test problems, until the difficulty levels off."
                 ),
             ),
         )
@@ -123,12 +124,10 @@ class LogisticSigmoid(Formula):
     def check_param_tuple_validity(self, r: float, d1: float, d2: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LogisticSigmoidParamConditions
-        # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` of f with
-        # ``g = r``: on the left tail, f is about ``exp(r)*(exp(x - c - r) - 1)``.
-        if not r >= -HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
-        elif not r <= 0.0:
+        if not r <= 0.0:
             return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_POSITIVE)
+        elif not math.exp(r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         elif not (d1 > 0.0 and d2 > 0.0):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         else:
@@ -151,7 +150,7 @@ class LogisticSigmoid(Formula):
             params={"r": -200.0, "d1": 1e6, "d2": 4.0}, x=-1e6, c=0.0, expected=-math.exp(-200.0), rtol=1e-14
         ),
         FormulaTestCase.invalid(params={"r": 0.5, "d1": 1.0, "d2": 4.0}),
-        FormulaTestCase.invalid(params={"r": -301.0, "d1": 1.0, "d2": 4.0}),
+        FormulaTestCase.invalid(params={"r": -700.0, "d1": 1.0, "d2": 4.0}),
         FormulaTestCase.invalid(params={"r": -2.0, "d1": 0.0, "d2": 4.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"r": -2.0, "d1": 1.0, "d2": 0.0}),
         FormulaTestCase.interval_bounds(params={"r": -2.0, "d1": 1.0, "d2": 4.0}, expected=(-3.0, 2.0)),

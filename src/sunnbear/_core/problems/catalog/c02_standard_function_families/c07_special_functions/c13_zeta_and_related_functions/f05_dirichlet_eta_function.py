@@ -14,18 +14,17 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import dirichlet_eta_difference, offset_from_root
+from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
+    dirichlet_eta_difference,
+    offset_from_root,
+)
 
-# With the lower bound at or above `_LOWEST_LOWER_BOUND`, ``|f|`` stays below 10^139 for every ``c``, so below
-# `HIGHEST_ABS_FUNCTION_VALUE`.
-#
-# The c-range ends at the latest where a root reaches the lower bound. That far left, the roots of f lie right next to
-# the even integers. So the lowest value of ``x - c`` is about the next even integer left of the lower bound, and that
-# integer is not below `_LOWEST_LOWER_BOUND`.
-_LOWEST_LOWER_BOUND = -120.0
-# At the upper bound, f nears ``1 - eta(r)``, which is about ``2^-r``. Some solvers square the function's values, and
-# the square of ``2^-_HIGHEST_R``, which is about 10^-271, still fits in float64.
-_HIGHEST_R = 450.0
+from .helpers import highest_possible_abs_value_on_waves
+
+# At this offset from the root of any valid tuple, ``eta`` equals its limit 1 in float64.
+_OFFSET_FROM_ROOT_WHERE_ETA_IS_1 = 1e6
 # `dirichlet_eta_difference` keeps its accuracy next to a root r above `_LOWEST_R_BETWEEN_EVEN_INTEGERS`, and next to
 # every negative even integer.
 _LOWEST_R_BETWEEN_EVEN_INTEGERS = -4.0
@@ -39,13 +38,11 @@ class DirichletEtaFunctionParamConditions(ParamConditionsEnum):
         r"$\param{r} > -4$, or $\param{r}$ is a negative even integer, because next to any other root, the terms of "
         "the alternating sum would nearly cancel"
     )
-    R_IS_NOT_TOO_LARGE = (
-        r"$\param{r} \le 450$, because some solvers square the function's values, and $f$ is at most about "
-        r"$2^{-\param{r}}$ right of the root"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$1 - \eta(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
-    LOWER_BOUND_IS_NOT_TOO_LOW = (
-        r"$\param{r} - \param{d1} \ge -120$, so that $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some "
-        "solvers square the function's values"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ for every $\c$ of the benchmark, so that $f$ stays far from overflow"
     )
     LOWER_BOUND_IS_NO_ZERO_OF_ETA = (
         r"$\param{r} - \param{d1}$ is not a negative even integer, so that the lower bound is not a zero of $\eta$"
@@ -102,14 +99,14 @@ class DirichletEtaFunction(Formula):
         """Return 4 recipes: 1 at the roots of ``eta``, 2 with a level near the limit 1, and 1 with a lower level.
 
         - The roots of ``eta``: ``r = -2``, with ``d1`` from 0.5 to 120 and ``d2`` from 1 to 2^40.
-        - Near the limit 1, without waves: ``r`` from 1 to 256, with ``d1`` from 0.1 to 2 and ``d2`` from 4 to 2^40. The
+        - Near the limit 1, without waves: ``r`` from 1 to 512, with ``d1`` from 0.1 to 2 and ``d2`` from 4 to 2^40. The
           lower bound is at least -1.
-        - Near the limit 1, often with waves: ``r`` from 1 to 256, with ``d1`` from 4 to 150 and ``d2`` from 32 to 2^40.
+        - Near the limit 1, often with waves: ``r`` from 1 to 512, with ``d1`` from 4 to 150 and ``d2`` from 32 to 2^40.
         - A lower level, from the lowest value of ``eta`` between -4 and -2 up to ``ln(2)``: ``r`` from -4 to 1, with
           ``d1`` from 1/4 to 2^7 and ``d2`` from 1/4 to 2^30.
 
-        In the invalid tuples, the function has the same sign at both bounds, or the lower bound is below
-        `_LOWEST_LOWER_BOUND` or is a root of ``eta``.
+        In the invalid tuples, the function has the same sign at both bounds, ``|f|`` can exceed
+        `HIGHEST_ABS_FUNCTION_VALUE` for a ``c`` of the c-range, or the lower bound is a root of ``eta``.
         """
         return (
             ParamSubsetGrid(
@@ -126,7 +123,7 @@ class DirichletEtaFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 0.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("r", 0.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", 0.1, 2.0, 0.1),
                     ParamAxis("d2", 2.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -138,7 +135,7 @@ class DirichletEtaFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", 0.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("r", 0.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", 4.0, 150.0, 1.0),
                     ParamAxis("d2", 5.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -169,12 +166,16 @@ class DirichletEtaFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0):
             return ParamTupleValidity.new_invalid(conditions.SUM_IS_ACCURATE_NEXT_TO_ROOT)
-        elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_TOO_LARGE)
+        # far right of the root, f is 1 - eta(r), the difference between the limit 1 and the level
+        elif not dirichlet_eta_difference(_OFFSET_FROM_ROOT_WHERE_ETA_IS_1, r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
 
+        # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
+        # ``|f|`` only at the bounds. The level ``eta(r)``, at most about 1 in size, is too small to matter next to
+        # waves near `HIGHEST_ABS_FUNCTION_VALUE`.
         lower, _ = self.interval_bounds(r, d1, d2)
-        if not lower >= _LOWEST_LOWER_BOUND:
-            return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_NOT_TOO_LOW)
+        if not highest_possible_abs_value_on_waves(lower, power_base=math.pi) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         elif lower < 0.0 and lower % 2.0 == 0.0:
             return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_NO_ZERO_OF_ETA)
         elif not self._has_opposite_signs_at_bounds(r, d1, d2):
@@ -208,8 +209,8 @@ class DirichletEtaFunction(Formula):
         FormulaTestCase.invalid(params={"r": -2.0, "d1": 0.0, "d2": 4.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": -2.0, "d1": 1.0, "d2": 0.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": -4.5, "d1": 1.0, "d2": 1.0}),  # below -4, and not an even integer
-        FormulaTestCase.invalid(params={"r": 451.0, "d1": 1.0, "d2": 4.0}),  # f gets too small right of the root
-        FormulaTestCase.invalid(params={"r": -2.0, "d1": 121.0, "d2": 4.0}),  # f gets too large on the left
+        FormulaTestCase.invalid(params={"r": 1001.0, "d1": 1.0, "d2": 4.0}),  # f gets too small right of the root
+        FormulaTestCase.invalid(params={"r": -2.0, "d1": 125.0, "d2": 4.0}),  # f gets too large on the left
         FormulaTestCase.invalid(params={"r": 1.0, "d1": 5.0, "d2": 4.0}),  # the root of eta at -4 on the lower bound
         FormulaTestCase.invalid(params={"r": -2.0, "d1": 3.0, "d2": 4.0}),  # 2 roots, and f is positive at both bounds
         FormulaTestCase.interval_bounds(params={"r": -4.0, "d1": 0.5, "d2": 8.0}, expected=(-4.5, 4.0)),

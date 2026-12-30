@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   sweep holds too counts once:
 #   - `Exponential` (2.4.1): 151 from the sweep of ``b`` at ``a = -b``, and 300 from the subset, 5 of them on the sweep;
 #   - `LambertWEquation` (2.4.3): the tuples of its 2 subsets that put the root inside the interval, with a value at the
-#     upper bound that is not too large to be squared; the subsets share no tuple;
+#     upper bound that is at most 10^150; the subsets share no tuple;
 #   - `GompertzFunction` (2.4.4): the 300 tuples of its subset;
 #   - `InverseTangent` (2.5.7): 241 from the sweep of ``b``, and 595 from the subset, 9 of them at ``d = 1``;
 #   - `HyperbolicTangent` (2.6.3): 161 from the sweep of ``b``, and 514 from the subset, 4 of them at ``d = 1``;
@@ -48,10 +48,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   except `GegenbauerPolynomial` (2.1.2.4) and `JacobiPolynomial` (2.1.2.5), whose subset grids hold 4 of them each,
 #   and the formulas whose recipes generate no tuple with degree 1.
 # - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose function has
-#   opposite signs at the 2 bounds. The values there must also not be too small to be squared, and for
-#   `EulerPolynomial`, not too large either.
-# - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps the tuples whose lowest root lies above 0, whose waves are not too
-#   low to be squared, and whose value at the upper bound is not too large to be squared.
+#   opposite signs at the 2 bounds. For `AssociatedLegendrePolynomial`, the function must also not underflow to 0 next
+#   to the bounds, and for `EulerPolynomial`, its values there must stay within the limit of 10^150.
+# - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps the tuples whose lowest root lies above 0, whose waves do not
+#   underflow to 0, and whose value at the upper bound is at most 10^150.
 # - `SecularEquation` (2.2.1) keeps 126, 98 and 208 tuples of its 3 recipes, whose function has opposite signs at the 2
 #   bounds.
 # - `RationalChebyshevFunction` (2.2.2) keeps the 151 and 147 tuples whose interval holds every root.
@@ -96,13 +96,13 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `PolygammaFunction` (2.7.2.8) keeps the tuples whose interval holds the root and whose function has opposite signs
 #   at the 2 bounds.
 # - `ExponentialIntegralEi` (2.7.3.1) keeps the tuples whose interval lies on 1 side of the singularity, and whose value
-#   at the upper bound is not too large to be squared.
+#   at the upper bound is at most 10^150.
 # - `LogarithmicIntegralLi` (2.7.3.2) keeps the tuples whose interval holds the root: 132 of 190 next to the
 #   singularity, and 118 of 170 further from it.
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
-# - `ExponentialIntegralEn` (2.7.3.5) keeps the tuples whose lower bound lies below the root. The recipes on the decay
-#   and on the tail share 2 tuples, at ``r = 8``.
+# - `ExponentialIntegralEn` (2.7.3.5) keeps the tuples whose lower bound lies below the root, and whose function does
+#   not underflow to 0 right of the root. The recipes on the decay and on the tail share 2 tuples, at ``r = 8``.
 # - `AiryFunctionAi` (2.7.5.1) and `AiryFunctionBi` (2.7.5.2) keep every tuple without a level. Of the tuples with a
 #   level, they keep those whose root lies inside the interval; for Ai, the value at the lower bound must also lie above
 #   the level.
@@ -110,32 +110,31 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   first zero, the 190 of 330 tuples whose lower bound lies above 0; and of its subset of level crossings, the 96 of
 #   130 tuples whose interval holds the root and lies between the extrema next to the zero.
 # - `ModifiedBesselFunctionOfTheSecondKind` (2.7.6.4) keeps the tuples with the root inside the interval and away from
-#   the pole, whose level is not too low, and whose value at the lower bound is not too high for a solver to square.
+#   the pole, whose level is at least 2^-1000, and whose value at the lower bound is at most 10^150.
 # - `CompleteEllipticIntegralOfTheFirstKind` (2.7.9.3), `CompleteEllipticIntegralOfTheSecondKind` (2.7.9.4) and
 #   `CompleteEllipticIntegralOfTheThirdKind` (2.7.9.6) keep the tuples whose interval holds the root.
-# - `JacobiThetaFunction3` (2.7.10.2) keeps the tuples whose function lies below the level at the upper bound, and falls
-#   far enough below it between 2 peaks for a solver to square its values.
+# - `JacobiThetaFunction3` (2.7.10.2) keeps the tuples whose function lies below the level at the upper bound, and does
+#   not underflow to 0 between 2 peaks.
 # - `JacobiEllipticFunctionCn` (2.7.11.2) keeps the tuples whose bounds lie between a root and the next one.
 #   `JacobiEllipticFunctionDn` (2.7.11.3) keeps those whose first root lies left of the lowest point, and whose function
 #   lies below the level at the upper bound.
 # - `WeierstrassEllipticFunction` (2.7.12.1) keeps the tuples whose first root lies right of the lower bound, whose
-#   function lies below the level at the upper bound, and falls far enough below it between 2 poles for a solver to
-#   square its values.
+#   function lies below the level at the upper bound, and does not underflow to 0 between 2 poles.
 # - `WeierstrassZetaFunction` (2.7.12.2) keeps the tuples whose function is positive at the lower bound and negative at
 #   the upper bound, and whose interval does not lie too far from 0 for its width.
-# - `WeierstrassSigmaFunction` (2.7.12.3) keeps the tuples whose waves don't differ too much in height for a solver to
-#   divide 2 function values, and whose bounds don't lie on a root.
+# - `WeierstrassSigmaFunction` (2.7.12.3) keeps the tuples whose function has a magnitude from 2^-1000 to 10^150 at both
+#   bounds.
 # - `RiemannZetaFunction` (2.7.13.1) keeps the tuples whose interval holds the root on 1 side of the pole, whose
-#   function has opposite signs at the 2 bounds, and whose function values are neither too small nor too large to be
-#   squared.
+#   function has opposite signs at the 2 bounds, and whose function values neither underflow to 0 on the flat tail nor
+#   exceed 10^150.
 #
 #   The recipe across the waves shares 1 tuple with the recipe with a root between 2 waves.
 # - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
-#   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function value at the upper bound
-#   is neither too small nor too large to be squared.
+#   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function has a magnitude from
+#   2^-1000 to 10^150 at the upper bound.
 # - `DirichletEtaFunction` (2.7.13.5) and `HardyZFunction` (2.7.13.6) keep the tuples whose function has opposite signs
-#   at the 2 bounds. `DirichletEtaFunction` also leaves out the tuples whose lower bound lies below -120 or is a root
-#   of eta.
+#   at the 2 bounds. `DirichletEtaFunction` also leaves out the tuples whose function values can exceed 10^150 on
+#   the waves, and those whose lower bound is a root of eta.
 # - A density with whole-line support (2.8.1) has 2 subsets with the root left of the density's origin, and the skewed
 #   ones 2 more with the root right of the origin. The subsets share no tuple, because each holds the distance toward
 #   the origin either up to 1 or above it.
@@ -186,23 +185,22 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #     for the fall from it;
 #   - the wavelet keeps 55 of the 69 tuples of its recipe for the rise to the highest peak, and 73 of the 130 of its
 #     recipe for the fall from it, where a negative level is valid only when the interval ends at the minimum.
-# - `DampedOscillation` (2.13.4) keeps the tuples with a negative value at the upper bound and a decay by at most
-#   10^150: 97 of 330 at the level 0, and 117 of 200 above it.
+# - `DampedOscillation` (2.13.4) keeps the tuples with a negative value at the upper bound and, at the level 0, with
+#   waves that do not underflow to 0: 102 of 330 at the level 0, and 194 of 200 above it.
 # - `RickerWavelet` (2.13.5) keeps every tuple of its recipes with a level of at least 0, and 109 of the 110 tuples of
 #   its recipe with a level below 0: those whose function lies above the level at the upper bound.
-# - `MorletWavelet` (2.13.6) keeps the tuples with a negative value at the upper bound: 172 of 320 at the level 0, and
+# - `MorletWavelet` (2.13.6) keeps the tuples with a negative value at the upper bound: 174 of 350 at the level 0, and
 #   189 of 190 above it.
 # - `CosineSumWindow` (2.13.7) and `KaiserWindow` (2.13.8) keep the tuples whose level lies between 0 and 1, and above
 #   the window's value at the upper bound.
 # - The recipes of a formula of science, engineering and finance (2.14) have no tuple in common, and the formula keeps
 #   every tuple, with these exceptions:
 #   - `AnnuityValueAgainstTheInterestRate` (2.14.2): 398 of 400, those with the root inside the interval;
-#   - `BlackScholesPriceAgainstTheVolatility` (2.14.3): 383 of 400, those with the root inside the interval and an
-#     option price at the root that is not too low;
+#   - `BlackScholesPriceAgainstTheVolatility` (2.14.3): 388 of 400, those with the root inside the interval and an
+#     option price of at least 2^-1000 at the root;
 #   - `LennardJonesAndMiePotentials` (2.14.5), `PlancksLaw` (2.14.9) and `MorsePotential` (2.14.10): those with the root
-#     inside the interval and no other root in it. For `LennardJonesAndMiePotentials`, the power must also not be too
-#     high for the upper bound, and for `MorsePotential`, the lower bound must not lie too far left for a solver to
-#     square the function's values;
+#     inside the interval and no other root in it. For `LennardJonesAndMiePotentials`, the potential must also not
+#     underflow to 0 at the upper bound, and for `MorsePotential`, the value at the lower bound must be at most 10^150;
 #   - `RachfordRiceEquation` (2.14.11): those with the root and both K-values strictly between their limits.
 # - `AckleyFunction` (2.15.1) keeps only the tuples whose function lies above the level at the upper bound: 149 of the
 #   150 tuples of its recipe "On the rising waves", and 241 of the 524 tuples of its recipe "On the flat end", where the
@@ -234,8 +232,8 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 1, 2, 8), 12 - 1 + 8 + 5, id="bernoulli"),
     pytest.param((2, 1, 2, 9), 63 - 1, id="wilkinson"),
     pytest.param((2, 1, 2, 10), 20 - 1, id="second_wilkinson"),
-    pytest.param((2, 1, 2, 11), 133 + 158 + 167, id="associated_legendre"),
-    pytest.param((2, 1, 2, 12), 98 + 122 + 106 + 59, id="generalized_laguerre"),
+    pytest.param((2, 1, 2, 11), 132 + 158 + 215, id="associated_legendre"),
+    pytest.param((2, 1, 2, 12), 98 + 146 + 106 + 59, id="generalized_laguerre"),
     pytest.param((2, 1, 2, 13), 240 + 108 + 124, id="euler"),
     pytest.param((2, 2, 1), 126 + 98 + 208, id="secular_equation"),
     pytest.param((2, 2, 2), 151 + 147, id="rational_chebyshev_function"),
@@ -280,14 +278,14 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 2, 3), 150 + 77 + 158, id="digamma_function"),
     pytest.param((2, 7, 2, 4), 144 + 40 + 68 + 41 + 152, id="log_gamma_function"),
     pytest.param((2, 7, 2, 5), 110 + 280, id="barnes_g_function"),
-    pytest.param((2, 7, 2, 6), 60 + 119 + 156 + 131, id="reciprocal_gamma_function"),
-    pytest.param((2, 7, 2, 7), 81 + 120 + 142, id="hadamards_gamma_function"),
+    pytest.param((2, 7, 2, 6), 90 + 119 + 156 + 131, id="reciprocal_gamma_function"),
+    pytest.param((2, 7, 2, 7), 81 + 120 + 136, id="hadamards_gamma_function"),
     pytest.param((2, 7, 2, 8), 83 + 80 + 108 + 112 + 104 + 62, id="polygamma_function"),
     pytest.param((2, 7, 3, 1), 24 + 22 + 49 + 96 + 77, id="exponential_integral_ei"),
     pytest.param((2, 7, 3, 2), 132 + 118, id="logarithmic_integral_li"),
     pytest.param((2, 7, 3, 3), 170 + 60 + 70, id="sine_integral_si"),
     pytest.param((2, 7, 3, 4), 10 + 200, id="cosine_integral_ci"),
-    pytest.param((2, 7, 3, 5), 77 + 90 + 100 + 120 - 2, id="exponential_integral_e_n"),
+    pytest.param((2, 7, 3, 5), 77 + 90 + 100 + 116 - 2, id="exponential_integral_e_n"),
     pytest.param((2, 7, 4, 1), 170 + 60 + 88, id="fresnel_integral_c"),
     pytest.param((2, 7, 4, 2), 25 + 150 + 50 + 33, id="fresnel_integral_s"),
     pytest.param((2, 7, 4, 3), 70 + 200, id="imaginary_error_function"),
@@ -301,14 +299,14 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 5, 6), 75 + 88 + 42 + 67, id="scorer_function_hi"),
     pytest.param((2, 7, 6, 1), 130 + 190 + 96, id="bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 2), 150 + 190, id="bessel_function_of_the_2nd_kind"),
-    pytest.param((2, 7, 6, 3), 207 + 198, id="modified_bessel_function_of_the_1st_kind"),
+    pytest.param((2, 7, 6, 3), 205 + 198, id="modified_bessel_function_of_the_1st_kind"),
     pytest.param((2, 7, 6, 4), 160 + 88 + 235, id="modified_bessel_function_of_the_2nd_kind"),
-    pytest.param((2, 7, 7, 1), 176 + 112 + 168, id="parabolic_cylinder_function_d"),
+    pytest.param((2, 7, 7, 1), 182 + 121 + 171, id="parabolic_cylinder_function_d"),
     pytest.param((2, 7, 7, 2), 165 + 121 + 104, id="parabolic_cylinder_function_v"),
-    pytest.param((2, 7, 8, 1), 133 + 147 + 75 + 92, id="kummer_function_m"),
-    pytest.param((2, 7, 8, 2), 126 + 115 + 129, id="tricomi_function_u"),
-    pytest.param((2, 7, 8, 3), 144 + 113, id="whittaker_function_m"),
-    pytest.param((2, 7, 8, 4), 160 + 127, id="whittaker_function_w"),
+    pytest.param((2, 7, 8, 1), 133 + 147 + 103 + 92, id="kummer_function_m"),
+    pytest.param((2, 7, 8, 2), 126 + 115 + 133, id="tricomi_function_u"),
+    pytest.param((2, 7, 8, 3), 145 + 113, id="whittaker_function_m"),
+    pytest.param((2, 7, 8, 4), 156 + 125, id="whittaker_function_w"),
     pytest.param((2, 7, 9, 1), 145 + 56 + 250 + 70, id="incomplete_elliptic_integral_of_the_1st_kind"),
     pytest.param((2, 7, 9, 2), 183 + 36 + 140 + 70, id="incomplete_elliptic_integral_of_the_2nd_kind"),
     pytest.param((2, 7, 9, 3), 152 + 109 + 180, id="complete_elliptic_integral_of_the_1st_kind"),
@@ -316,18 +314,18 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 7, 9, 5), 102 + 42 + 130 + 82 + 70, id="incomplete_elliptic_integral_of_the_3rd_kind"),
     pytest.param((2, 7, 9, 6), 86 + 109 + 100, id="complete_elliptic_integral_of_the_3rd_kind"),
     pytest.param((2, 7, 10, 1), 50 + 170 + 50 + 80, id="jacobi_theta_function_1"),
-    pytest.param((2, 7, 10, 2), 49 + 84 + 102 + 82 + 128, id="jacobi_theta_function_3"),
+    pytest.param((2, 7, 10, 2), 49 + 86 + 112 + 86 + 131, id="jacobi_theta_function_3"),
     pytest.param((2, 7, 11, 1), 90 + 70 + 90 + 90, id="jacobi_elliptic_function_sn"),
     pytest.param((2, 7, 11, 2), 83 + 114 + 76 + 95, id="jacobi_elliptic_function_cn"),
     pytest.param((2, 7, 11, 3), 90 + 161 + 100 + 110, id="jacobi_elliptic_function_dn"),
-    pytest.param((2, 7, 12, 1), 68 + 54 + 132 + 100 + 113, id="weierstrass_elliptic_function"),
+    pytest.param((2, 7, 12, 1), 68 + 54 + 141 + 101 + 125, id="weierstrass_elliptic_function"),
     pytest.param((2, 7, 12, 2), 97 + 62 + 146, id="weierstrass_zeta_function"),
-    pytest.param((2, 7, 12, 3), 36 + 107 + 84 + 89, id="weierstrass_sigma_function"),
-    pytest.param((2, 7, 13, 1), 111 + 90 + 62 + 70 + 96 - 1, id="riemann_zeta_function"),
+    pytest.param((2, 7, 12, 3), 36 + 133 + 105 + 118, id="weierstrass_sigma_function"),
+    pytest.param((2, 7, 13, 1), 111 + 90 + 62 + 70 + 98 - 1, id="riemann_zeta_function"),
     pytest.param((2, 7, 13, 2), 200 + 170, id="polylogarithm"),
     pytest.param((2, 7, 13, 3), 170 + 170, id="clausen_function"),
-    pytest.param((2, 7, 13, 4), 57 + 122 + 89 + 72 + 86, id="hurwitz_zeta_function"),
-    pytest.param((2, 7, 13, 5), 101 + 90 + 127 + 74, id="dirichlet_eta_function"),
+    pytest.param((2, 7, 13, 4), 57 + 137 + 89 + 72 + 86, id="hurwitz_zeta_function"),
+    pytest.param((2, 7, 13, 5), 101 + 90 + 137 + 74, id="dirichlet_eta_function"),
     pytest.param((2, 7, 13, 6), 47 + 82 + 51 + 52 + 108, id="hardy_z_function"),
     pytest.param((2, 8, 1, 1), 200 + 150, id="normal_density"),
     pytest.param((2, 8, 1, 2), 200 + 90, id="student_s_t_density"),
@@ -335,7 +333,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 8, 1, 4), 200 + 90, id="logistic_density"),
     pytest.param((2, 8, 1, 5), 200 + 180, id="laplace_density"),
     pytest.param((2, 8, 1, 6), 150 + 51 + 170 + 40, id="gumbel_density"),
-    pytest.param((2, 8, 1, 7), 187 + 169, id="generalized_normal_density"),
+    pytest.param((2, 8, 1, 7), 202 + 182, id="generalized_normal_density"),
     pytest.param((2, 8, 1, 8), 151 + 135 + 123 + 47, id="skew_normal_density"),
     pytest.param((2, 8, 1, 9), 163 + 153 + 159 + 55, id="exponentially_modified_gaussian_density"),
     pytest.param((2, 8, 1, 10), 150 + 73 + 98 + 23 + 38, id="generalized_extreme_value_density"),
@@ -379,7 +377,7 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 9, 3, 3), 75 + 123 + 108, id="logit_normal_cdf"),
     pytest.param((2, 9, 3, 4), 59 + 150 + 108, id="irwin_hall_cdf"),
     pytest.param((2, 9, 3, 5), 150 + 75 + 108 + 101, id="wrapped_cauchy_cdf"),
-    pytest.param((2, 10, 1), 180 + 35 + 150, id="tukey_lambda_quantile_function"),
+    pytest.param((2, 10, 1), 180 + 75 + 150, id="tukey_lambda_quantile_function"),
     pytest.param((2, 10, 2), 80 + 168 + 120, id="probit_function"),
     pytest.param((2, 10, 3), 120 + 90 + 130 - 1, id="gumbel_quantile_function"),
     pytest.param((2, 10, 4), 60 + 130 + 26 - 1, id="logit_function"),
@@ -407,16 +405,16 @@ CANDIDATE_COUNTS = [
     pytest.param((2, 13, 1), 120 + 280, id="tukey_window"),
     pytest.param((2, 13, 2), 52 + 130, id="daubechies_d4_scaling_function"),
     pytest.param((2, 13, 3), 55 + 73, id="daubechies_d4_wavelet"),
-    pytest.param((2, 13, 4), 97 + 117, id="damped_oscillation"),
+    pytest.param((2, 13, 4), 102 + 194, id="damped_oscillation"),
     pytest.param((2, 13, 5), 75 + 120 + 140 + 109, id="ricker_wavelet"),
-    pytest.param((2, 13, 6), 172 + 189, id="morlet_wavelet"),
+    pytest.param((2, 13, 6), 174 + 189, id="morlet_wavelet"),
     pytest.param((2, 13, 7), 153 + 130 + 130 + 75, id="cosine_sum_window"),
     pytest.param((2, 13, 8), 127 + 129 + 120, id="kaiser_window"),
     pytest.param((2, 14, 1), 300 + 100, id="diode_in_series_with_a_resistor"),
     pytest.param((2, 14, 2), 398, id="annuity_value_against_the_interest_rate"),
-    pytest.param((2, 14, 3), 383, id="black_scholes_price_against_the_volatility"),
+    pytest.param((2, 14, 3), 388, id="black_scholes_price_against_the_volatility"),
     pytest.param((2, 14, 4), 24 + 150 + 120 + 100, id="reduced_van_der_waals_isotherm"),
-    pytest.param((2, 14, 5), 139 + 123 + 108, id="lennard_jones_and_mie_potentials"),
+    pytest.param((2, 14, 5), 161 + 170 + 126, id="lennard_jones_and_mie_potentials"),
     pytest.param((2, 14, 6), 15 + 130 + 80 + 120, id="keplers_equation"),
     pytest.param((2, 14, 7), 65 + 260, id="colebrook_equation"),
     pytest.param((2, 14, 8), 9 + 150 + 190, id="tan_x_equals_x_without_its_poles"),

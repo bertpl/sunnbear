@@ -23,20 +23,24 @@ from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffec
 from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    gamma_function,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     hurwitz_zeta_difference,
     offset_from_root,
     riemann_zeta_of_double_double,
 )
 
-from .helpers import LOWEST_DISTANCE_OF_BOUND_FROM_POLE, LOWEST_DISTANCE_OF_ROOT_FROM_POLE
+from .helpers import (
+    LOWEST_DISTANCE_OF_BOUND_FROM_POLE,
+    LOWEST_DISTANCE_OF_ROOT_FROM_POLE,
+    highest_possible_abs_value_on_waves,
+)
 
 # With ``d1`` at `_LOWEST_D1_FROM_POLE` or above, the interval starts at -2 or above, right of the waves that ``zeta``
 # has left of -2. Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
 _LOWEST_D1_FROM_POLE = -3.0
-# On the right, f approaches ``1 - zeta(1 + d)``, which is about -2^-481 at ``d = _HIGHEST_D``. Some solvers square
-# the function's values, and for a larger ``d``, the square would soon underflow.
-_HIGHEST_D = 480.0
+# At this distance from the pole, which is far beyond the root of every valid tuple, ``zeta`` equals its limit 1 in
+# float64.
+_DISTANCE_FROM_POLE_WHERE_ZETA_IS_1 = 1e6
 
 
 class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
@@ -59,10 +63,9 @@ class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
     AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES = (
         r"for $\param{x0} = 1$, $\param{d1} \ge -3$, so that the interval starts right of the waves"
     )
-    AT_X0_1_FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"for $\param{x0} = 1$, $\param{d} \le 480$, because $f$ approaches $1 - \zeta(1 + \param{d})$ on the right, "
-        r"which is about $-2^{-481}$ at 480, and for a larger $\param{d}$ the square of this value, which some solvers "
-        r"compute, would soon underflow"
+    AT_X0_1_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"for $\param{x0} = 1$ and $\param{d} > 0$, $\zeta(1 + \param{d}) - 1 \ge 2^{-1000}$, so that $f$ stays "
+        "nonzero on both sides of the root"
     )
     AT_NEGATIVE_X0_D_IS_0 = r"for $\param{x0} < 0$, $\param{d} = 0$, so that the root is one of the roots of $\zeta$"
     AT_NEGATIVE_X0_INTERVAL_ENDS_LEFT_OF_POLE = (
@@ -72,9 +75,8 @@ class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
         r"for $\param{x0} < 0$, $f$ has opposite signs at the 2 bounds at $\c = 0$, so neither bound is a root of "
         r"$\zeta$"
     )
-    AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"for $\param{x0} < 0$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, because some solvers square the "
-        r"function's values"
+    AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"for $\param{x0} < 0$, $|f| \le 10^{150}$ for every $\c$ of the benchmark, so that $f$ stays far from overflow"
     )
 
 
@@ -160,8 +162,8 @@ class RiemannZetaFunction(Formula):
         - Left of the pole: ``d`` from -1 to -2^-20, with ``d1`` from -3 to -1, and ``d2`` from -1/8 to -2^-30.
         - Right of the pole, next to it: ``d`` from 2^-20 to 1/2, with ``d1`` from 2^-30 to 1/4, and ``d2`` from 1 to
           2^40.
-        - On the flat tail: ``d`` from 1 to 2^9, with ``d1`` from 2^-10 to 1/2, and ``d2`` from 2^9 to 2^40. The upper
-          end of ``d`` is above `_HIGHEST_D` and not valid.
+        - On the flat tail: ``d`` from 1 to 2^9, with ``d1`` from 2^-10 to 1/2, and ``d2`` from 2^9 to 2^40. ``d`` stops
+          at 2^9, because a larger ``d`` hardly changes the difficulty.
         """
         no_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         at_pole_axis = ParamAxis("x0", 1.0, 1.0, 1.0)
@@ -226,8 +228,8 @@ class RiemannZetaFunction(Formula):
                 ),
                 n_tuples=100,
                 summary=(
-                    "The root lies where the function has nearly leveled off just above 1. The further out and the "
-                    "wider the interval, the harder the test problems."
+                    "The root lies where the function has nearly leveled off just above 1. The further out the "
+                    "root and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
         )
@@ -291,7 +293,7 @@ class RiemannZetaFunction(Formula):
         FormulaTestCase.invalid(params={"x0": 1.0, "d": 0.5, "d1": 2.0**-31, "d2": 1.0}),
         FormulaTestCase.invalid(params={"x0": 1.0, "d": -0.5, "d1": -1.0, "d2": -(2.0**-31)}),
         FormulaTestCase.invalid(params={"x0": 1.0, "d": -0.5, "d1": -3.5, "d2": -0.25}),  # the lower bound below -2
-        FormulaTestCase.invalid(params={"x0": 1.0, "d": 481.0, "d1": 1.0, "d2": 1024.0}),  # f is too small on the right
+        FormulaTestCase.invalid(params={"x0": 1.0, "d": 1001.0, "d1": 1.0, "d2": 2048.0}),  # f is too close to 0
         FormulaTestCase.invalid(params={"x0": -3.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),  # neither the pole nor a root
         FormulaTestCase.invalid(params={"x0": 2.0, "d": 0.0, "d1": -0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"x0": -4.0, "d": 0.5, "d1": -0.5, "d2": 1.0}),  # a level away from the pole
@@ -326,8 +328,13 @@ class RiemannZetaFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_BOUNDS_ARE_AWAY_FROM_POLE)
         elif not d1 >= _LOWEST_D1_FROM_POLE:
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
-        elif not d <= _HIGHEST_D:
-            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_FUNCTION_VALUES_ARE_SQUARABLE)
+
+        # f is 1 - zeta(1 + d) there
+        function_value_where_zeta_is_1 = hurwitz_zeta_difference(
+            _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1, _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1 - d, d, q=1.0
+        )
+        if d > 0.0 and not -function_value_where_zeta_is_1 >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_X0_1_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -343,28 +350,12 @@ class RiemannZetaFunction(Formula):
 
         # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
         # ``|f|`` only at the bounds.
-        if not self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_SQUARABLE)
+        if not highest_possible_abs_value_on_waves(lower, power_base=2.0 * math.pi) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         elif not self._has_opposite_signs_at_bounds(x0, d, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()
-
-    @staticmethod
-    def _highest_possible_abs_value(lower: float) -> float:
-        """Return an upper bound of ``|zeta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
-
-        The result is an upper bound only where ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`. Next to
-        ``x = 0``, a wave can be higher than the result, but there both the wave and the result are far below that
-        limit.
-        """
-        # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays right of the first
-        # root at or left of `lower`.
-        root_at_or_below_lower = 2.0 * math.floor(0.5 * lower)
-        # The reflection formula gives ``|zeta(x)|`` as ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``.
-        # Where ``|zeta|`` nears the limit, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and ``2*zeta(1 - x)``
-        # is below 2.1.
-        return 2.1 * (2.0 * math.pi) ** (root_at_or_below_lower - 1.0) * gamma_function(1.0 - root_at_or_below_lower)
 
 
 # ==================================================================================================

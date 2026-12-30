@@ -17,7 +17,7 @@ from sunnbear._core.problems.presentation import FormulaPresentation, ParamPrese
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     dd_reciprocal_gamma,
     gamma_function,
 )
@@ -28,9 +28,12 @@ class ReciprocalGammaFunctionParamConditions(ParamConditionsEnum):
 
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$|f| \le 10^{150}$, and $|f| \ge 10^{-150}$ at the upper bound, for every $\c$ of the benchmark, because "
-        "some solvers square the function's values"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ for every $\c$ of the benchmark, so that $f$ stays far from overflow"
+    )
+    FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"$\frac{1}{\Gamma(\param{b} + 1)} \ge 2^{-1000}$ or $|\param{d}| \ge 2^{-1000}$, so that $f$ does not "
+        "underflow to 0 on the tail or next to the root"
     )
 
 
@@ -73,8 +76,9 @@ class ReciprocalGammaFunction(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: the root at 0, many roots, a level on the tail, and a level across the waves.
 
-        - The root at 0: ``d = 0``, with ``a`` from -0.95 to -0.05 and ``b`` from 2 to 96.
-        - Many roots: ``d = 0``, with ``a`` from -90 to -2 and ``b`` from 1 to 96.
+        - The root at 0: ``d = 0``, with ``a`` from -0.95 to -0.05 and ``b`` from 2 to 160.
+        - Many roots: ``d = 0``, with ``a`` from -90 to -2 and ``b`` from 1 to 96, because a larger ``b`` hardly changes
+          the difficulty.
         - A level on the tail: ``d`` from 2^-40 to 1/2, with ``a`` at 1 or 2 and ``b`` from 4 to 2^30.
         - A level across the waves: ``d`` from 2 to 2^40, with ``a`` from -40 to -3 and ``b`` from 2 to 2^30.
         """
@@ -83,9 +87,9 @@ class ReciprocalGammaFunction(Formula):
                 axes=(
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", -0.95, -0.05, 0.05),
-                    ParamAxis("b", 2.0, 96.0, 2.0),
+                    ParamAxis("b", 2.0, 160.0, 2.0),
                 ),
-                n_tuples=60,
+                n_tuples=90,
                 summary=(
                     "The interval holds only the root at 0, and can end far out on the tail, where the function falls "
                     "to 0 extremely fast. The further right it ends, the harder the test problems."
@@ -98,7 +102,10 @@ class ReciprocalGammaFunction(Formula):
                     ParamAxis("b", 1.0, 96.0, 1.0),
                 ),
                 n_tuples=300,
-                summary="The interval holds 3 or more roots, on waves that grow extremely fast to the left.",
+                summary=(
+                    "The interval holds 3 or more roots, on waves that grow extremely fast to the left. An interval "
+                    "that reaches even further right hardly changes the difficulty."
+                ),
             ),
             ParamSubsetGrid(
                 axes=(
@@ -139,15 +146,17 @@ class ReciprocalGammaFunction(Formula):
         # root reaches it. ``c`` therefore moves ``x - c`` at most 1 further left among the waves left of 0 that are
         # higher than the hump of 1.13, and at most 1 further right for ``d = 0``.
         #
-        # So 2 values show whether f stays within the limits for every ``c``:
+        # So 2 values show whether f stays within its limits for every ``c``:
         #
         # - on the left, ``Gamma(2 - a)/pi + |d|``: ``|1/Gamma(y)|`` is ``|sin(pi*y)|*Gamma(1 - y)/pi``, so from
         #   ``y = a - 1`` to 0 it is at most ``Gamma(2 - a)/pi``. Right of 0, it is at most 1.13;
         # - on the tail, the larger one of ``1/Gamma(b + 1)`` and ``|d|``, because f approaches ``-d`` there.
         abs_value_on_left = gamma_function(2.0 - min(a, 0.0)) / math.pi + abs(d)
         abs_value_on_tail = max(abs(dd_reciprocal_gamma(DoubleDouble(b + 1.0, 0.0)).hi), abs(d))
-        if not (abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE and abs_value_on_tail >= LOWEST_ABS_FUNCTION_VALUE):
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        if not abs_value_on_left <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
+        elif not abs_value_on_tail >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_TAIL)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -165,8 +174,8 @@ class ReciprocalGammaFunction(Formula):
         FormulaTestCase.value(params={"d": 0.125, "a": 1.0, "b": 64.0}, x=5.0, c=1.0, expected=1.0 / 24.0, rtol=1e-15),
         FormulaTestCase.value(params={"d": 0.125, "a": 1.0, "b": 1e6}, x=1e6, c=0.0, expected=-0.125),
         FormulaTestCase.invalid(params={"d": 0.0, "a": -96.5, "b": 1.0}),  # f gets too large on the left
-        FormulaTestCase.invalid(params={"d": 0.0, "a": -0.5, "b": 97.0}),  # f gets too small on the tail
-        FormulaTestCase.invalid(params={"d": 1e-160, "a": 1.0, "b": 1e3}),  # f gets too small on the tail, near -d
+        FormulaTestCase.invalid(params={"d": 0.0, "a": -0.5, "b": 170.0}),  # f gets too small on the tail
+        FormulaTestCase.invalid(params={"d": 1e-305, "a": 1.0, "b": 1e3}),  # f gets too small on the tail, near -d
         FormulaTestCase.invalid(params={"d": 0.0, "a": 4.0, "b": -0.5}),
         FormulaTestCase.invalid(params={"d": 0.0, "a": -1.5, "b": 4.0}),  # 2 roots, and f is positive at both bounds
         FormulaTestCase.invalid(params={"d": 2.0, "a": 1.0, "b": 4.0}),  # the level lies above the hump

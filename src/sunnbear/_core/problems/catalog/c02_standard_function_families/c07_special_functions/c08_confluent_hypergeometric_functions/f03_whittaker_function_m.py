@@ -32,9 +32,8 @@ class WhittakerFunctionMParamConditions(ParamConditionsEnum):
         r"the computation is not verified, and loses digits from $\param{kappa}$ of about 40 on"
     )
     BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
-    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
-        "values"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
@@ -54,8 +53,8 @@ class WhittakerFunctionM(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from 0, where the function's domain starts.
     - ``b`` is the upper bound of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds, and its size there lies between
-    `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`.
+    A tuple is valid only when the function has opposite signs at both bounds, and is at most
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there.
 
     In general, this condition limits ``b`` to about 700 for a low ``kappa``, and to about 850 for a high one. Above
     these values, `dd_whittaker_m` can also return NaN, because Kummer's function, which is a factor of
@@ -136,8 +135,8 @@ class WhittakerFunctionM(Formula):
         elif not 0.0 < a < b:
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
 
-        if not self._has_squarable_values_at_bounds(kappa, mu, a, b):
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        if not self._has_values_within_limit_at_bounds(kappa, mu, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
         elif not self._has_opposite_signs_at_bounds(kappa, mu, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -176,8 +175,6 @@ class WhittakerFunctionM(Formula):
         FormulaTestCase.invalid(params={"kappa": 2.0, "mu": 0.5, "a": 0.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"kappa": 2.0, "mu": 0.5, "a": 8.0, "b": 0.25}),
         FormulaTestCase.invalid(params={"kappa": 3.0, "mu": 0.5, "a": 0.25, "b": 8.0}),  # 2 roots, so the same sign
-        FormulaTestCase.invalid(params={"kappa": 2.0, "mu": 0.5, "a": 2.0**-510, "b": 8.0}),  # f too small at a
-        FormulaTestCase.invalid(params={"kappa": 2.0, "mu": 0.5, "a": 0.25, "b": 800.0}),  # f too small at b
         FormulaTestCase.invalid(params={"kappa": 1.8, "mu": 0.5, "a": 0.25, "b": 720.0}),  # f too large at b
         FormulaTestCase.invalid(params={"kappa": 1.8, "mu": 0.5, "a": 0.25, "b": 1000.0}),  # M(b) is NaN
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "mu": 0.5, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),

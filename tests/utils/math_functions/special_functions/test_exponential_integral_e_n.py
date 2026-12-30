@@ -68,6 +68,7 @@ def test_exponential_integral_e_n_at_0_and_special_values(n, x, expected):
         pytest.param(1e-3, 0.8, id="power_series"),
         pytest.param(0.8, 1.2, id="around_the_border_at_1"),
         pytest.param(1.2, 300.0, id="taylor_series"),
+        pytest.param(300.0, 690.0, id="far_down_the_tail"),
     ],
 )
 @pytest.mark.parametrize("n", _ORDERS)
@@ -89,7 +90,8 @@ def test_exponential_integral_e_n_difference_keeps_its_relative_accuracy(n, r_lo
             # the slope of E_n is -E_(n - 1)
             rounding_effect = mpmath.expint(n - 1, y) * math.ulp(y)
             error = abs(mpmath.mpf(exponential_integral_e_n_difference(n, y, offset, r)) - exact)
-            assert error <= 1e-14 * abs(exact) + rounding_effect, (offset, r)
+            # far down the tail, the difference can be subnormal, with a rounding error of up to 1 subnormal step
+            assert error <= 1e-14 * abs(exact) + rounding_effect + math.ulp(0.0), (offset, r)
 
 
 @pytest.mark.parametrize("r", [1e-6, 0.5, 2.0, 50.0])

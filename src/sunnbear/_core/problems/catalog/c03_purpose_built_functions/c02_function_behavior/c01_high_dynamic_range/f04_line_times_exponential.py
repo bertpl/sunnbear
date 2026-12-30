@@ -13,15 +13,12 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LineTimesExponentialParamConditions(ParamConditionsEnum):
     """`LineTimesExponentialParamConditions` holds the conditions on the parameters of `LineTimesExponential`."""
 
-    S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
-    )
+    S_IS_POSITIVE = r"$\param{s} > 0$"
 
 
 class LineTimesExponential(Formula):
@@ -83,10 +80,8 @@ class LineTimesExponential(Formula):
     def check_param_tuple_validity(self, s: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LineTimesExponentialParamConditions
-        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = s*x``, which lies between ``-s`` and ``s`` on the interval.
-        if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        if not s > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -98,7 +93,6 @@ class LineTimesExponential(Formula):
         FormulaTestCase.value(params={"s": 2.0}, x=0.25, c=0.25, expected=0.0),  # x is the root
         FormulaTestCase.invalid(params={"s": 0.0}),
         FormulaTestCase.invalid(params={"s": -1.0}),
-        FormulaTestCase.invalid(params={"s": 400.0}),
         FormulaTestCase.interval_bounds(params={"s": 2.0}, expected=(-1.0, 1.0)),
     )
 

@@ -14,7 +14,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
     c02_gamma_function_and_related_functions as gamma_category,
 )
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import (
@@ -262,9 +262,9 @@ def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tup
     [_BARNES_G_FUNCTION_NUMBER, _RECIPROCAL_GAMMA_FUNCTION_NUMBER, _HADAMARDS_GAMMA_FUNCTION_NUMBER],
     ids=["barnes_g_function", "reciprocal_gamma_function", "hadamards_gamma_function"],
 )
-def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
+def test_values_neither_exceed_the_limit_nor_underflow(formula_number):
     """At each recipe's first, middle and last tuple, for every ``c`` of the c-range, ``|f|`` is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` on the interval, and at least `LOWEST_ABS_FUNCTION_VALUE` at its bounds."""
+    `HIGHEST_ABS_FUNCTION_VALUE` on the interval, and at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` at its bounds."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
@@ -272,7 +272,7 @@ def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         highest_abs_value, lowest_abs_value_at_bounds = _extreme_abs_values_over_the_c_range(candidate)
         assert highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
-        assert lowest_abs_value_at_bounds >= LOWEST_ABS_FUNCTION_VALUE, candidate.id
+        assert lowest_abs_value_at_bounds >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, candidate.id
 
 
 @pytest.mark.parametrize(
@@ -290,25 +290,25 @@ def test_squares_of_the_values_neither_overflow_nor_underflow(formula_number):
         ),
         pytest.param(
             _RECIPROCAL_GAMMA_FUNCTION_NUMBER,
-            (0.0, -0.5, 96.0),
+            (0.0, -0.5, 167.0),
             id="reciprocal_gamma_function_with_valid_value_on_tail",
         ),
         pytest.param(
             _RECIPROCAL_GAMMA_FUNCTION_NUMBER,
-            (0.0, -0.5, 97.0),
+            (0.0, -0.5, 170.0),
             id="reciprocal_gamma_function_with_too_low_value_on_tail",
         ),
         pytest.param(
-            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-140, 1.0, 1e3), id="reciprocal_gamma_function_with_valid_level"
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-300, 1.0, 1e3), id="reciprocal_gamma_function_with_valid_level"
         ),
         pytest.param(
-            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-160, 1.0, 1e3), id="reciprocal_gamma_function_with_too_low_level"
+            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, (1e-303, 1.0, 1e3), id="reciprocal_gamma_function_with_too_low_level"
         ),
         pytest.param(
-            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-94.0, -200.0, 1.0), id="hadamards_gamma_function_with_valid_level"
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-166.0, -200.0, 1.0), id="hadamards_gamma_function_with_valid_level"
         ),
         pytest.param(
-            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-95.0, -200.0, 1.0), id="hadamards_gamma_function_with_too_low_level"
+            _HADAMARDS_GAMMA_FUNCTION_NUMBER, (-167.0, -200.0, 1.0), id="hadamards_gamma_function_with_too_low_level"
         ),
     ],
 )
@@ -330,5 +330,6 @@ def test_condition_on_the_size_of_the_values_agrees_with_a_dense_search(formula_
 
     # --- assert -----------------------
     assert is_valid == (
-        highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE and lowest_abs_value_at_bounds >= LOWEST_ABS_FUNCTION_VALUE
+        highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE
+        and lowest_abs_value_at_bounds >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
     )

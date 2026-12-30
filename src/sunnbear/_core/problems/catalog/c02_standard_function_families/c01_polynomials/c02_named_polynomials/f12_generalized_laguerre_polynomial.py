@@ -17,7 +17,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     offset_from_root,
 )
 
@@ -33,12 +33,12 @@ class GeneralizedLaguerrePolynomialParamConditions(ParamConditionsEnum):
     )
     ALPHA_IS_ABOVE_MINUS_1 = r"$\param{alpha} > -1$, so that every root lies above 0"
     INTERVAL_HOLDS_ALL_ROOTS = r"$\param{reach} \ge 1$, so that the interval holds every root"
-    WAVES_ARE_SQUARABLE = (
-        r"$\binom{\param{n} + \param{alpha}}{\param{n}} \le 10^{300}$, so that the waves between the roots are not "
-        r"much lower than $10^{-150}$, because some solvers square the function's values"
+    FUNCTION_IS_NONZERO_BETWEEN_ROOTS = (
+        r"$\binom{\param{n} + \param{alpha}}{\param{n}} \le 2^{2000}$, so that the waves between the roots, about "
+        r"$\binom{\param{n} + \param{alpha}}{\param{n}}^{-1/2}$ high, do not underflow to 0"
     )
-    VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
-        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, because some solvers square the function's values"
+    VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -59,12 +59,13 @@ class GeneralizedLaguerrePolynomial(Formula):
     function has the same sign at both bounds, so an even ``n`` is not valid.
 
     The polynomial is divided by its value at 0, which is the binomial coefficient of ``n + alpha`` over ``n``. For a
-    large ``alpha``, this value can exceed 10^150, which is too large for a solver that squares f.
+    large ``alpha``, this value can exceed `HIGHEST_ABS_FUNCTION_VALUE`.
 
     The division makes the waves between the roots low for a large ``alpha`` at a high degree.
 
-    A tuple is valid only when the value at 0 is at most 10^300, because the waves would otherwise be too low for a
-    solver that squares f. For the same reason, the function is at most 10^150 in magnitude at the upper bound.
+    A tuple is valid only when the polynomial's value at 0 is at most 2^2000, because the waves would otherwise be so
+    low that they underflow to 0. At the upper bound, the function must also be at most `HIGHEST_ABS_FUNCTION_VALUE` in
+    magnitude.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -173,12 +174,12 @@ class GeneralizedLaguerrePolynomial(Formula):
             return ParamTupleValidity.new_invalid(conditions.ALPHA_IS_ABOVE_MINUS_1)
         elif not reach >= 1.0:
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ALL_ROOTS)
-        elif not self._typical_wave_height(n, alpha) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.WAVES_ARE_SQUARABLE)
+        elif not self._typical_wave_height(n, alpha) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_BETWEEN_ROOTS)
 
         _, b = self.interval_bounds(n, alpha, reach)
         if not abs(self.parametrized_fun(b, 0.0, n, alpha, reach)) <= HIGHEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -195,7 +196,8 @@ class GeneralizedLaguerrePolynomial(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "alpha": 1.0, "reach": 1.0}),  # degree 1, a straight line
         FormulaTestCase.invalid(params={"n": 3.0, "alpha": -1.0, "reach": 1.0}),  # the lowest root at 0
         FormulaTestCase.invalid(params={"n": 3.0, "alpha": 1.0, "reach": 0.5}),
-        FormulaTestCase.invalid(params={"n": 33.0, "alpha": 2.0**40, "reach": 1.0}),  # waves of about 1e-180
+        # the waves are only about 1e-668 high
+        FormulaTestCase.invalid(params={"n": 129.0, "alpha": 2.0**40, "reach": 1.0}),
         FormulaTestCase.invalid(params={"n": 33.0, "alpha": 1.0, "reach": 2.0**30}),  # f too large at the upper bound
         FormulaTestCase.invalid(params={"n": 129.0, "alpha": 1.0, "reach": 2.0**30}),  # f infinite at the upper bound
         FormulaTestCase.interval_bounds(params={"n": 3.0, "alpha": 1.0, "reach": 2.0}, expected=(0.0, 32.0)),
@@ -212,8 +214,8 @@ class GeneralizedLaguerrePolynomial(Formula):
         roots lie. That follows from the norm of ``L_n^(alpha)`` (DLMF, Table 18.3.1). At the degrees of the recipes,
         the lowest wave is at most a few times lower than this height.
         """
-        value_at_0 = math.prod((alpha + k) / k for k in range(1, int(n) + 1))
-        return value_at_0**-0.5
+        # each factor gets its own square root, because the product of the factors, L_n^(alpha)(0), can overflow
+        return math.prod(math.sqrt(k / (alpha + k)) for k in range(1, int(n) + 1))
 
 
 # ==================================================================================================
@@ -251,8 +253,8 @@ class GeneralizedLaguerrePolynomialPresentation(FormulaPresentation, formula=Gen
     )
     notes = (
         r"The function is divided by $L_{\param{n}}^{(\param{alpha})}(0) = \binom{\param{n} + \param{alpha}}"
-        r"{\param{n}}$. For a large $\param{alpha}$, this value can exceed $10^{150}$, which is too large for a solver "
-        "that squares the function's values.",
+        r"{\param{n}}$. For a large $\param{alpha}$, this value can exceed $10^{150}$, the highest $|f|$ allowed "
+        "in a test problem.",
         every_root_moves_by_c_note(),
         r"$f$ is computed from $\x - \c - \param{alpha}$, the offset of $\x$ from $\param{alpha} + \c$. That offset is "
         r"computed from the exact sum of $\param{alpha}$ and $\c$. For a large $\param{alpha}$, the offset is much "

@@ -4,6 +4,7 @@ import math
 from collections.abc import Callable
 
 from sunnbear._core.problems.core import ParamTupleValidity
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 from .param_conditions import (
     CDFParamConditions,
@@ -15,10 +16,12 @@ from .param_conditions import (
     PeriodicDensityParamConditions,
 )
 
-# A tuple's p(r) must be at least 2^-1000, a round value 22 binades above the smallest normal float64. p(r) is a density
-# formula's level, its unnormalized density at the root, or a CDF formula's slope at the root; next to the root, f is
-# p(r) times a small factor, so the bound keeps f nonzero on both sides of the root.
-LOWEST_LOG_DENSITY_AT_ROOT = -1000.0 * math.log(2.0)
+# For a density formula, p(r) is the level, the constant that the formula subtracts: the unnormalized density at the
+# root. For a CDF formula, p(r) is the CDF's slope at the root.
+#
+# A tuple's p(r) must be at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`. Next to the root, f is p(r) times a small factor,
+# so this limit keeps f nonzero on both sides of the root.
+LOWEST_LOG_DENSITY_AT_ROOT = math.log(LOWEST_ABS_VALUE_AWAY_FROM_ROOTS)
 
 # For a root closer to 0 than this limit, candidate validation finds no usable range of ``c``: the bound toward 0 then
 # lies so close to the root that a tiny ``c`` moves the root out of the interval.

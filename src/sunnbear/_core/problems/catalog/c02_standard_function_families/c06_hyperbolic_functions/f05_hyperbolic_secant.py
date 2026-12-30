@@ -18,14 +18,10 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root, sech
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, offset_from_root, sech
 
 # For a root closer to the crest than this, the range of c is too narrow.
 _LOWEST_R = 2.0**-20
-# For a large ``r``, ``abs(f)`` right of the root is at most about ``2*exp(g)`` with ``g = -r``.
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r``
-# is at most that value.
-_HIGHEST_R = HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 # Up to this distance from the root, f is computed as a product, which keeps full precision next to the root. Further
 # out, f is computed as the difference of the 2 values of ``sech``, because the product's factors ``sinh`` overflow far
@@ -45,9 +41,8 @@ class HyperbolicSecantParamConditions(ParamConditionsEnum):
     ROOT_IS_AWAY_FROM_CREST = (
         rf"$\param{{r}} \ge 2^{{-20}}$, so that the root lies away from the crest, {c_range_too_narrow_reason()}"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{r} \le 300$, because for a large $\param{r}$, $f$ is at most about $2 e^{-\param{r}}$ in size right "
-        "of the root, and some solvers square the function's values"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$\operatorname{sech}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
 
 
@@ -57,9 +52,10 @@ class HyperbolicSecant(Formula):
     ``sech(x) = 1/cosh(x)`` is even. It has a crest of height 1 at 0, and falls to 0 on both sides, as
     ``2*exp(-abs(x))``. It has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, and so its distance from the crest. It is at least 2^-20 and at most 300. For a
-      larger ``r``, ``abs(f)`` right of the root would be too small for a solver that squares f, because it is at most
-      about ``2*exp(-r)``.
+    - ``r`` is the root at ``c = 0``, and so its distance from the crest. It is at least 2^-20.
+
+      Right of the root, ``abs(f)`` is at most ``sech(r)``. A tuple is valid only when that value is at least
+      `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow to 0 there.
     - ``d1`` is the distance from the crest to the lower bound, as a multiple of ``r``. A negative ``d1`` puts the lower
       bound right of the crest. ``d1`` lies between -1 and 1, so that the interval holds the root ``r``, but not the 2nd
       root, at ``-r``.
@@ -101,8 +97,8 @@ class HyperbolicSecant(Formula):
 
         - Next to the crest: ``r`` from 2^-20 to 1/4, ``d1`` from 0 to 1 and ``b`` from 1 to 2^20.
         - On the flank: ``r`` from 1/2 to 2^3, ``d1`` from -1 to 1 and ``b`` from 2^3 to 2^40.
-        - On the tail: ``r`` from 2^3 to 2^8, ``d1`` from -1 to 1 and ``b`` from 2^9 to 2^40. The next power of 2 for
-          ``r`` would exceed its limit, `_HIGHEST_R`.
+        - On the tail: ``r`` from 2^3 to 2^8, ``d1`` from -1 to 1 and ``b`` from 2^9 to 2^40. ``r`` stops at 2^8,
+          because a larger ``r`` hardly changes the difficulty.
 
         `check_param_tuple_validity` drops the tuples with a ``d1`` of -1 or 1, at which a root lies on the lower bound,
         and on the flank also those whose root does not lie below ``b``.
@@ -144,7 +140,7 @@ class HyperbolicSecant(Formula):
                 n_tuples=150,
                 summary=(
                     "The root lies on the tail, up to where the function is extremely small. The further out the root "
-                    "and the wider the interval, the harder the test problems."
+                    "and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
         )
@@ -156,8 +152,8 @@ class HyperbolicSecant(Formula):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_ONLY_ROOT_AT_R)
         elif not r >= _LOWEST_R:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_CREST)
-        elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not sech(r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -192,7 +188,7 @@ class HyperbolicSecant(Formula):
         FormulaTestCase.invalid(params={"r": 8.0, "d1": 0.5, "b": 8.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 0.5, "d1": -1.0, "b": 8.0}),  # the root on the lower bound
         FormulaTestCase.invalid(params={"r": 0.5, "d1": 1.0, "b": 8.0}),  # the 2nd root on the lower bound
-        FormulaTestCase.invalid(params={"r": 301.0, "d1": 0.5, "b": 512.0}),  # f is too small right of the root
+        FormulaTestCase.invalid(params={"r": 700.0, "d1": 0.5, "b": 1024.0}),  # f is too small right of the root
         FormulaTestCase.interval_bounds(params={"r": 0.5, "d1": 0.25, "b": 8.0}, expected=(-0.125, 8.0)),
         FormulaTestCase.interval_bounds(params={"r": 0.5, "d1": -0.25, "b": 8.0}, expected=(0.125, 8.0)),
     )

@@ -19,7 +19,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
 from sunnbear._core.utils.math_functions import (
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     offset_from_root,
     weierstrass_p_difference,
 )
@@ -63,10 +63,8 @@ class WeierstrassEllipticFunctionParamConditions(ParamConditionsEnum):
         r"$\tmp{r} < \param{d2} < 2 - \tmp{r}$, so that the upper bound lies further than $\tmp{r}$ from both "
         r"poles next to it, where $f$ is negative, for $\c = 0$"
     )
-    VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
-        r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
-        r"a smaller value could underflow. So for a tiny $\param{q1}$, the root lies close to a pole, not in the flat "
-        r"part of a valley"
+    FUNCTION_IS_NONZERO_AT_LOWEST_POINTS = (
+        r"$f \le -2^{-1000}$ at its lowest points, so that $f$ does not underflow to 0 in the valley between 2 poles"
     )
 
 
@@ -257,8 +255,8 @@ class WeierstrassEllipticFunction(Formula):
 
         # checking the lowest point at 1 is enough, because the function has the period 2
         value_at_lowest_point = self.parametrized_fun(1.0, 0.0, *params)
-        if not value_at_lowest_point <= -LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
+        if not value_at_lowest_point <= -LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_AT_LOWEST_POINTS)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -338,8 +336,8 @@ class WeierstrassEllipticFunction(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 3.0}),
         # the function falls too little below 0
         FormulaTestCase.invalid(params={"q1": 0.005, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
-        # q1 is so small that f is above -10^-150 at its lowest points
-        FormulaTestCase.invalid(params={"q1": 0.01, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
+        # q1 is so small that f is above -2^-1000 at its lowest points, but below 0
+        FormulaTestCase.invalid(params={"q1": 0.0068, "n": 0.0, "d": 0.5, "d1": 0.125, "d2": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"q1": 0.5, "n": 2.0, "d": 0.5, "d1": 0.125, "d2": 1.25}, expected=(0.125, 5.25)
         ),

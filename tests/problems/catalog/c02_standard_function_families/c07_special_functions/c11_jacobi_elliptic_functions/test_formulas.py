@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import jacobi_quarter_period
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
-# m = 1 - m1 needs 211 digits to hold an m1 of 2^-700.
-_MPMATH_DIGITS = 260
+# m = 1 - m1 needs 302 digits to hold an m1 of 2^-1000.
+_MPMATH_DIGITS = 350
 
 
 def _cn_root(param_values: tuple[float, ...], i_root: int) -> mpmath.mpf:

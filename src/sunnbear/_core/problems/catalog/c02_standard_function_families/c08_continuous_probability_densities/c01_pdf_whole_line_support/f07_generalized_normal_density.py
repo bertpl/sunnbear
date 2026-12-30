@@ -26,7 +26,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     generalized_normal_log_density,
     generalized_normal_log_density_ratio,
     offset_from_root,
@@ -39,9 +39,9 @@ class GeneralizedNormalDensityParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `GeneralizedNormalDensity`."""
 
     BETA_IS_POSITIVE = r"$\param{beta} > 0$"
-    VALUES_NEAR_MODE_ARE_SQUARABLE = (
-        r"$|\param{r}|^{\param{beta}} \ge 10^{-150}$, because $|\param{r}|^{\param{beta}}$ is about the largest value "
-        r"that $f$ can reach between the root and the mode, and some solvers square the function's values"
+    FUNCTION_IS_NONZERO_NEAR_MODE = (
+        r"$|\param{r}|^{\param{beta}} \ge 2^{-1000}$, because $|\param{r}|^{\param{beta}}$ is about the largest value "
+        "of $f$ between the root and the mode, which would underflow to 0"
     )
 
 
@@ -101,8 +101,8 @@ class GeneralizedNormalDensity(Formula):
         log_density_at_root = generalized_normal_log_density(r, beta)  # -|r|^beta
         if not beta > 0.0:
             return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
-        elif not -log_density_at_root >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUES_NEAR_MODE_ARE_SQUARABLE)
+        elif not -log_density_at_root >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_NEAR_MODE)
         else:
             return check_distribution_param_tuple_validity(
                 self._compiled_formula(),
@@ -131,8 +131,8 @@ class GeneralizedNormalDensity(Formula):
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"beta": 50.0, "r": -1.5, "d1": 1.0, "d2": 0.5}),
-        # |r|^beta = 10^-200, too small to be squared
-        FormulaTestCase.invalid(params={"beta": 200.0, "r": -0.1, "d1": 10.0, "d2": 0.5}),
+        # |r|^beta = 10^-310, which is subnormal
+        FormulaTestCase.invalid(params={"beta": 310.0, "r": -0.1, "d1": 10.0, "d2": 0.5}),
         # the root closer to 0 than 10^-6
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -9e-7, "d1": 1e6, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),

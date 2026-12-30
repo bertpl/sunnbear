@@ -81,8 +81,8 @@ def exponential_integral_e_n_difference(n: int, y: float, offset: float, r: floa
 
     `offset` is ``y - r``, which the caller computes with full precision next to ``y = r``.
 
-    The relative error is below 1e-14, verified for ``n`` up to 32 and ``r`` up to 300. The result is infinite for
-    ``n = 1`` and ``y = 0``, and NaN for a negative ``y``.
+    The relative error is below 1e-14 for a result that is not subnormal, verified for ``n`` up to 32 and ``r`` up to
+    690. The result is infinite for ``n = 1`` and ``y = 0``, and NaN for a negative ``y``.
     """
     if 0.0 <= y <= _POWER_SERIES_DIFFERENCE_MAX_X and r <= _POWER_SERIES_DIFFERENCE_MAX_X:
         return _e_n_difference_by_power_series(n, y, offset, r)

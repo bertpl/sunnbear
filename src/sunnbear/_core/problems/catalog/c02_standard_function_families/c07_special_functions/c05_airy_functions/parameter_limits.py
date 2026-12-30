@@ -10,9 +10,6 @@ from sunnbear._core.problems.core import ParamConditionsEnum
 # `HIGHEST_N_ROOTS` is the largest number of roots on the waves. With this many roots, the interval's lower bound is at
 # about -4.7e6. The functions are NaN only below -1e10, where the floats no longer resolve the waves.
 HIGHEST_N_ROOTS = 2.0**31
-# At `HIGHEST_X_WITH_SQUARABLE_VALUES`, Ai is about 6e-150, Ai' about -5e-149, Bi and Hi about 3e147, and Bi' about
-# 3e148. Some solvers square the function's values, and further right, the squares would soon underflow or overflow.
-HIGHEST_X_WITH_SQUARABLE_VALUES = 64.0
 # `LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM` is the smallest distance from the root to the extremum next to it. Closer to
 # the extremum, candidate validation finds no range of ``c`` that is wide enough.
 LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM = 2.0**-20

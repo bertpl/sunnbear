@@ -21,7 +21,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     hurwitz_zeta_difference,
 )
 
@@ -48,9 +48,12 @@ class HurwitzZetaFunctionParamConditions(ParamConditionsEnum):
         rf"{c_range_too_narrow_reason()}"
     )
     D1_IS_NOT_TOO_LOW = r"$\param{d1} > -3$, because the sum that computes $\zeta$ loses accuracy further left"
-    AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE = (
-        r"for $\param{d} > 0$, $10^{-150} \le |f| \le 10^{150}$ at the upper bound at $\c = 0$, because some solvers "
-        "square the function's values"
+    AT_POSITIVE_D_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"for $\param{d} > 0$, $|f| \ge 2^{-1000}$ at the upper bound, for $\c = 0$, so that $f$ stays nonzero on both "
+        "sides of the root"
+    )
+    AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT = (
+        r"for $\param{d} > 0$, $|f| \le 10^{150}$ at the upper bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f$ has opposite signs at the 2 bounds at $\c = 0$; for $\param{q} < 1$ and $\param{d} > 0$, the interval "
@@ -120,7 +123,7 @@ class HurwitzZetaFunction(Formula):
         - Next to the pole, for ``q`` from 1 to 64: ``d`` from 2^-20 to 1/4, ``d1`` from 2^-30 to 1/16, and ``d2`` from
           32 to 2^40.
         - On the flat tail, for ``q`` from 1 to 10: ``d`` from 1 to 2^9, ``d1`` from 2^-10 to 1, and ``d2`` from 2^9 to
-          2^40.
+          2^40. ``d`` stops at 2^9, because a larger ``d`` hardly changes the difficulty.
         - On the growth right of the minimum, for ``q`` from 2^-20 to 2^-0.5: ``d`` from 1/4 to 64, ``d1`` from 2^-10 to
           1/2, and ``d2`` from 2 to 2^9.
         - Mostly between the pole and the minimum, for ``q`` from 2^-20 to 1/2: ``d`` from 2^-20 to 1/2, ``d1`` from
@@ -152,8 +155,8 @@ class HurwitzZetaFunction(Formula):
                 ),
                 n_tuples=150,
                 summary=(
-                    "The root lies on the tail, up to where the function has nearly leveled off. The further out and "
-                    "the wider the interval, the harder the test problems."
+                    "The root lies on the tail, up to where the function has nearly leveled off. The further out the "
+                    "root and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -221,12 +224,12 @@ class HurwitzZetaFunction(Formula):
         elif not d1 > _LOWEST_D1:
             return ParamTupleValidity.new_invalid(conditions.D1_IS_NOT_TOO_LOW)
 
-        if d > 0.0:
-            abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
-            if not LOWEST_ABS_FUNCTION_VALUE <= abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
-                return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_SQUARABLE)
-
-        if not self._has_opposite_signs_at_bounds(q, d, d1, d2):
+        abs_value_at_upper_bound = abs(self.parametrized_fun(upper, 0.0, q, d, d1, d2))
+        if d > 0.0 and not abs_value_at_upper_bound >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_D_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
+        elif d > 0.0 and not abs_value_at_upper_bound <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.AT_POSITIVE_D_VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
+        elif not self._has_opposite_signs_at_bounds(q, d, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()
@@ -283,8 +286,8 @@ class HurwitzZetaFunction(Formula):
         # q^-(1 + d2) is 2^660 at the upper bound for d2 = 32, and overflows float64 for d2 = 512
         FormulaTestCase.invalid(params={"q": 2.0**-20, "d": 1.0, "d1": 0.5, "d2": 32.0}),
         FormulaTestCase.invalid(params={"q": 2.0**-20, "d": 1.0, "d1": 0.5, "d2": 512.0}),
-        # f is about -3^-401 at the upper bound
-        FormulaTestCase.invalid(params={"q": 3.0, "d": 400.0, "d1": 1.0, "d2": 512.0}),
+        # f is about -3^-641 at the upper bound
+        FormulaTestCase.invalid(params={"q": 3.0, "d": 640.0, "d1": 1.0, "d2": 1024.0}),
         FormulaTestCase.invalid(params={"q": 2.0, "d": -1.0, "d1": -3.0, "d2": -0.5}),  # the lower bound at -2
         FormulaTestCase.invalid(params={"q": 2.0, "d": -1.0, "d1": -2.5, "d2": 0.5}),  # the pole inside the interval
         # the upper bound rounds to the pole

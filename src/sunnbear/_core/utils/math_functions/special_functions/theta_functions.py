@@ -1,6 +1,7 @@
 """This module holds the Jacobi theta function ``theta_1(x, q)``, and the difference of 2 values of ``theta_3(x, q)``.
 
-``q`` is the nome, a parameter between 0 and 1.
+``q`` is the nome, a parameter between 0 and 1. The functions take ``q1 = 1 - q``, because a float64 cannot hold a ``q``
+that is closer to 1 than about 1e-16.
 
 - ``theta_1`` is odd, and a shift of x by the half period ``pi`` changes only its sign, so its zeros are the multiples
   of ``pi``.
@@ -45,31 +46,38 @@ _HIGHEST_Q_OF_FOURIER_SERIES = 0.04321391826377225
 _N_TERMS_OF_FOURIER_SERIES = 5
 # A sum of Gaussian functions stops at a term below this fraction of the sum, which is too small to change the sum.
 _NEGLIGIBLE_FRACTION_OF_SUM = 1e-17
-# The accuracy of `jacobi_theta_1` is verified up to `_HIGHEST_Q`, and that of both functions up to `_HIGHEST_ABS_X`.
-_HIGHEST_Q = 0.99
+# The accuracy of both functions is verified up to `_HIGHEST_ABS_X`.
 _HIGHEST_ABS_X = 1e12
 # This is pi/2, the distance from a crest of theta_3 to the lowest points next to it.
 _DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
 
 
 @numba.njit
-def jacobi_theta_1(x: float, q: float) -> float:
-    """Return ``theta_1(x, q)`` for ``0 < q <= 0.99``, to a relative accuracy of 1e-12, also next to its zeros.
+def jacobi_theta_1(x: float, q1: float) -> float:
+    """Return ``theta_1(x, q)`` for the nome ``q = 1 - q1``, with its relative accuracy kept next to its zeros.
 
-    ``theta_1(x, q) = 2*q^(1/4)*(sin(x) - q^2*sin(3*x) + q^6*sin(5*x) - ...)``, and ``q`` is the nome. The function
-    returns NaN:
+    ``theta_1(x, q) = 2*q^(1/4)*(sin(x) - q^2*sin(3*x) + q^6*sin(5*x) - ...)``. For a ``q1`` below about 0.003, the
+    function underflows to 0 around each zero.
 
-    - for ``q`` outside ``(0, 0.99]``;
+    The relative error is below 1e-12 for ``q1`` from 1e-4 on. Below 1e-4, the peaks are so narrow that the rounding of
+    ``x`` affects the result, and the error grows as ``1/sqrt(q1)``, to about 3e-11 at 1e-7, the lowest ``q1`` that is
+    verified.
+
+    The function returns NaN:
+
+    - for ``q1`` outside ``(0, 1)``;
     - for ``|x|`` above 1e12, where its accuracy is not verified;
     - when an argument is NaN.
     """
-    if not (0.0 < q <= _HIGHEST_Q and abs(x) <= _HIGHEST_ABS_X):
+    if not (0.0 < q1 < 1.0 and abs(x) <= _HIGHEST_ABS_X):
         return math.nan
     n_half_periods, offset = nearest_multiple_index_and_offset(x, DD_PI)
+    q = 1.0 - q1
     if q <= _HIGHEST_Q_OF_FOURIER_SERIES:
         abs_theta_1 = _theta_1_by_fourier_series(abs(offset.hi), q)
     else:
-        abs_theta_1 = _theta_1_by_gaussian_sum(abs(offset.hi), q)
+        # -log(q) is computed from q1, because the rounding of q loses precision for a q1 close to 0
+        abs_theta_1 = _theta_1_by_gaussian_sum(abs(offset.hi), -math.log1p(-q1))
     # theta_1 is positive right of an even multiple of pi, and left of an odd one
     is_n_half_periods_odd = n_half_periods % 2.0 == 1.0
     if is_n_half_periods_odd == (offset.hi < 0.0):
@@ -86,10 +94,8 @@ def jacobi_theta_3_difference(x: float, offset: float, r: float, q1: float) -> f
     has its roots at ``r`` and ``-r``, with ``0 < r <= pi/2``, and at every location that lies a multiple of ``pi`` away
     from 1 of them. At ``r = pi/2``, a lowest point, it does not change sign.
 
-    - **The function takes ``q1``, not ``q``,** because a float64 cannot hold a ``q`` that is closer to 1 than about
-      1e-16.
-    - **It takes both ``x`` and ``offset``,** because computing 1 of them from the other can lose precision: ``x - r``
-      loses it next to the root ``r``, and ``r + offset`` loses it where ``x`` is much smaller than ``r``.
+    The function takes both ``x`` and ``offset``, because computing 1 of them from the other can lose precision:
+    ``x - r`` loses it next to the root ``r``, and ``r + offset`` loses it where ``x`` is much smaller than ``r``.
 
     The relative accuracy is about 1e-12, also next to a root, and where ``r`` and ``x`` lie next to a crest or a lowest
     point. For ``q1`` close to 0, the difference underflows to 0 where ``x`` and ``r`` both lie far from a crest.
@@ -152,13 +158,13 @@ def _theta_1_by_fourier_series(s: float, q: float) -> float:
 
 
 @numba.njit
-def _theta_1_by_gaussian_sum(s: float, q: float) -> float:
+def _theta_1_by_gaussian_sum(s: float, minus_log_q: float) -> float:
     """Return ``theta_1(s, q)`` for ``0 <= s <= pi/2`` and ``q > _HIGHEST_Q_OF_FOURIER_SERIES``, as a sum of Gaussians.
 
-    With ``L = -log(q)``, and with ``p_k = (k + 1/2)*pi`` as the location of peak ``k`` right of 0, the function is
-    ``sqrt(pi/L)`` times the sum over ``k >= 0`` of ``(-1)^k*(exp(-(s - p_k)^2/L) - exp(-(s + p_k)^2/L))``.
+    With ``L = minus_log_q``, which is ``-log(q)``, and with ``p_k = (k + 1/2)*pi`` as the location of peak ``k`` right
+    of 0, the function is ``sqrt(pi/L)`` times the sum over ``k >= 0`` of
+    ``(-1)^k*(exp(-(s - p_k)^2/L) - exp(-(s + p_k)^2/L))``.
     """
-    minus_log_q = -math.log(q)
     total = 0.0
     term = math.inf
     k = 0

@@ -21,16 +21,13 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
 from sunnbear._core.utils.math_functions import scorer_hi_difference
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES
-
 
 class ScorerFunctionHiParamConditions(ParamConditionsEnum):
     """`ScorerFunctionHiParamConditions` holds the conditions on the parameters of `ScorerFunctionHi`."""
 
     ROOT_IS_INSIDE_INTERVAL = r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ "
-        r"at 64, and further right these squares would soon overflow"
+    VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -43,8 +40,7 @@ class ScorerFunctionHi(Formula):
     - ``r`` is the root at ``c = 0``, which sets the level ``Hi(r)``.
     - ``a`` and ``b`` are the bounds of the interval, which holds the root.
 
-    ``b`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. Some solvers square the function's values, and further right
-    these values are so large that the squares would overflow.
+    At the upper bound, the function must be at most `HIGHEST_ABS_FUNCTION_VALUE`, which it passes near ``x = 65``.
 
     ``c`` moves the root to ``x = r + c``. ``u`` is ``x - c`` for ``c >= 0``. For ``c < 0``, ``u`` is x stretched about
     ``b``, because a shift could evaluate ``Hi`` so far right of ``b`` that ``Hi`` overflows.
@@ -133,8 +129,9 @@ class ScorerFunctionHi(Formula):
         conditions = ScorerFunctionHiParamConditions
         if not a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-        elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        # only the value at the upper bound can be large
+        elif not self._has_values_within_limit_at_bounds(r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

@@ -14,8 +14,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-
-from .helpers import HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 
 class MorletWaveletParamConditions(ParamConditionsEnum):
@@ -25,9 +24,8 @@ class MorletWaveletParamConditions(ParamConditionsEnum):
     FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
     )
-    AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{b} \le 26$ at $\param{d} = 0$, because the waves are down to about $10^{-147}$ at $\x = 26$, and "
-        "some solvers square the function's values"
+    AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"for $\param{d} = 0$, $e^{-\param{b}^2/2} \ge 2^{-1000}$, so that the waves do not underflow to 0"
     )
 
 
@@ -43,8 +41,10 @@ class MorletWavelet(Formula):
     - ``omega`` is the frequency of the wave, above 0: the higher it is, the more waves fit under the bell curve.
     - ``d`` is the level, below 1, so that f is positive at the lower bound at ``c = 0``. At ``d = 0``, every wave
       crosses the level, at the zeros of the cosine; above 0, only the highest waves cross it.
-    - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``. At
-      ``d = 0``, ``b`` is at most 26, because the waves are down to about 10^-147 there, and some solvers square f.
+    - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``.
+
+      At ``d = 0``, the waves' height ``exp(-b^2/2)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` there, so
+      that the waves do not underflow to 0. This condition allows ``b`` up to about 37.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -72,8 +72,8 @@ class MorletWavelet(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the zeros of the wave, and a level above 0.
 
-        - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 26, at ``d = 0``. `check_param_tuple_validity` rejects
-          the tuples whose cosine is positive at ``b``.
+        - The zeros: ``omega`` from 5 to 40 and ``b`` from 0.5 to 37, at ``d = 0``. `check_param_tuple_validity` rejects
+          the tuples whose cosine is positive at ``b``. At a larger ``b``, the waves would underflow to 0.
         - A level above 0: ``omega`` from 5 to 50, ``d`` from 0.05 to 0.95 and ``b`` from 2 to 2^30, where the
           difficulty peaks.
         """
@@ -82,9 +82,9 @@ class MorletWavelet(Formula):
                 axes=(
                     ParamAxis("omega", 5.0, 40.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
-                    ParamAxis("b", 0.5, 26.0, 0.5),
+                    ParamAxis("b", 0.5, 37.0, 0.5),
                 ),
-                n_tuples=320,
+                n_tuples=350,
                 summary=(
                     "The level is 0, so every wave crosses it, and the waves may fade by many orders of magnitude. The "
                     "further they fade, the harder the test problems."
@@ -109,8 +109,8 @@ class MorletWavelet(Formula):
         conditions = MorletWaveletParamConditions
         if not (omega > 0.0 and d < 1.0 and b > 0.0):
             return ParamTupleValidity.new_invalid(conditions.OMEGA_D_AND_B_ARE_IN_RANGE)
-        elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
-            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
+        elif d == 0.0 and not math.exp(-0.5 * b * b) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL)
         elif not self._has_opposite_signs_at_bounds(omega, d, b):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
@@ -137,7 +137,7 @@ class MorletWavelet(Formula):
         FormulaTestCase.invalid(params={"omega": 5.0, "d": 1.0, "b": 2.0}),  # the level at the highest crest
         FormulaTestCase.invalid(params={"omega": 5.0, "d": 0.25, "b": 0.0}),
         FormulaTestCase.invalid(params={"omega": 5.0, "d": 0.0, "b": 0.25}),  # before the first root
-        FormulaTestCase.invalid(params={"omega": math.pi, "d": 0.0, "b": 27.0}),  # the waves at b are too low
+        FormulaTestCase.invalid(params={"omega": math.pi, "d": 0.0, "b": 39.0}),  # the waves at b are too low
         FormulaTestCase.interval_bounds(params={"omega": 5.0, "d": 0.25, "b": 2.0}, expected=(0.0, 2.0)),
     )
 

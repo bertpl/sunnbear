@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_FUNCTION_VALUE, dd_kummer_m
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, dd_kummer_m
 
 # `dd_kummer_m` is verified for ``abs(alpha)`` up to `_HIGHEST_ABS_ALPHA`, and for ``beta`` from `_LOWEST_BETA` to
 # `_HIGHEST_BETA`.
@@ -36,9 +36,11 @@ class KummerFunctionMParamConditions(ParamConditionsEnum):
         "exponential"
     )
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"for $\c = 0$, $|f| \le 10^{150}$ at both bounds; also, either $\param{d} \ge 10^{-150}$, or $\param{d} = 0$ "
-        r"and $|f| \ge 10^{-150}$ at the lower bound, because some solvers square the function's values"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
+    )
+    AT_POSITIVE_LEVELS_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$\param{d} = 0$ or $\param{d} \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
@@ -61,12 +63,13 @@ class KummerFunctionM(Formula):
       The values ``alpha = 0, -1, -2, ...`` are not valid: the function is a polynomial there, which does not grow like
       an exponential.
     - ``beta`` is the 2nd parameter, from 1e-12 to 20, which the literature calls ``b``.
-    - ``d`` is the level: 0, or at least `LOWEST_ABS_FUNCTION_VALUE`. If ``d = 0``, the roots are the zeros of ``M``.
+    - ``d`` is the level: 0, or at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, because f approaches ``-d`` where ``M``
+      falls to 0. If ``d = 0``, the roots are the zeros of ``M``.
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds, and is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` in size there. For ``d = 0``, it must also be at least `LOWEST_ABS_FUNCTION_VALUE` in
-    size at the lower bound. The highest valid size limits ``b`` to between about 250 and 450 for most parameters.
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there. This maximum limits ``b`` to between about 250 and 450 for most
+    parameters.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.
@@ -176,21 +179,12 @@ class KummerFunctionM(Formula):
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_POLYNOMIAL)
         elif not a < b:
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
-
-        abs_value_at_a = abs(self.parametrized_fun(a, 0.0, alpha, beta, d, a, b))
-        abs_value_at_b = abs(self.parametrized_fun(b, 0.0, alpha, beta, d, a, b))
-        if d == 0.0:
-            abs_value_checked_for_underflow = abs_value_at_a
-        else:
-            # where M falls to 0, f approaches -d
-            abs_value_checked_for_underflow = d
-        # where M overflows, the value is infinite or NaN, and the comparison is False
-        if not (
-            abs_value_checked_for_underflow >= LOWEST_ABS_FUNCTION_VALUE
-            and abs_value_at_a <= HIGHEST_ABS_FUNCTION_VALUE
-            and abs_value_at_b <= HIGHEST_ABS_FUNCTION_VALUE
-        ):
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not self._has_values_within_limit_at_bounds(alpha, beta, d, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
+        elif not (d == 0.0 or d >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS):
+            return ParamTupleValidity.new_invalid(
+                conditions.AT_POSITIVE_LEVELS_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT
+            )
         elif not self._has_opposite_signs_at_bounds(alpha, beta, d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -247,14 +241,13 @@ class KummerFunctionM(Formula):
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 1e-13, "d": 2.0, "a": -8.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 20.5, "d": 2.0, "a": -8.0, "b": 100.0}),
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": -1.0, "a": 0.0, "b": 8.0}),
-        # some solvers square values of about d, and that square would underflow
-        FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 1e-160, "a": 0.0, "b": 8.0}),
+        FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 1e-305, "a": 0.0, "b": 8.0}),  # d is too low
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": 8.0, "b": -8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": -8.0, "b": 1.0}),  # M(b) is below d
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 0.0, "a": 0.0, "b": 400.0}),  # M(b) > 10^150
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 0.0, "a": 0.0, "b": 800.0}),  # M overflows
-        # M is too small at the lower bound: M(2, 1, x) = (1 + x)*exp(x)
-        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -400.0, "b": 1.0}),
+        # M underflows to 0 at the lower bound: M(2, 1, x) = (1 + x)*exp(x)
+        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -800.0, "b": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": -8.0, "b": 4.0}, expected=(-8.0, 4.0)
         ),

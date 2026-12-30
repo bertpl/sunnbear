@@ -36,9 +36,8 @@ class ParabolicCylinderFunctionVParamConditions(ParamConditionsEnum):
     )
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
-    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
-        "values"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -64,8 +63,7 @@ class ParabolicCylinderFunctionV(Formula):
     - For ``alpha >= 0``, ``y''`` has the sign of ``y``, so the function has at most 1 root. It has that root only where
       it goes to minus infinity on the left: strictly between an odd integer and the next even one.
 
-    The function's size at both bounds must also lie between `LOWEST_ABS_FUNCTION_VALUE` and
-    `HIGHEST_ABS_FUNCTION_VALUE`.
+    The function's size at both bounds must also be at most `HIGHEST_ABS_FUNCTION_VALUE`.
 
     ``c`` shifts x. The formula computes ``x - c`` and ``V`` as double-doubles, so that f has the right sign even at
     the floats next to a root.
@@ -98,8 +96,7 @@ class ParabolicCylinderFunctionV(Formula):
         - A root far out on the left tail: ``alpha`` from -2^-10 to -2^-500, with ``a`` from -40 to -10 and ``b`` from 0
           to 40.
 
-        In the invalid tuples, the function has the same sign at both bounds, or a value at a bound that is too large or
-        too small to be squared.
+        In the invalid tuples, the function has the same sign at both bounds, or a value at a bound that is too large.
         """
         return (
             ParamSubsetGrid(
@@ -154,8 +151,8 @@ class ParabolicCylinderFunctionV(Formula):
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_opposite_signs_at_bounds(alpha, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
-        elif not self._has_squarable_values_at_bounds(alpha, a, b):
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        elif not self._has_values_within_limit_at_bounds(alpha, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -182,7 +179,7 @@ class ParabolicCylinderFunctionV(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.5, "a": -8.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"alpha": 1.5, "a": 8.0, "b": -4.0}),
         FormulaTestCase.invalid(params={"alpha": 1.5, "a": 1.0, "b": 8.0}),  # no root in the interval
-        FormulaTestCase.invalid(params={"alpha": -1.0, "a": -40.0, "b": 8.0}),  # f is too small on the left tail
+        FormulaTestCase.invalid(params={"alpha": -1.0, "a": -60.0, "b": 8.0}),  # f is 0 on the left tail
         FormulaTestCase.invalid(params={"alpha": 1.5, "a": -8.0, "b": 40.0}),  # f is too large at the upper bound
         FormulaTestCase.invalid(params={"alpha": 1.5, "a": -40.0, "b": 8.0}),  # f is too large at the lower bound
         FormulaTestCase.invalid(params={"alpha": 1.5, "a": -60.0, "b": 8.0}),  # V overflows on the left

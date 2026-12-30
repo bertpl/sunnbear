@@ -13,7 +13,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, centered_uniform_noise
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, centered_uniform_noise
 
 # A step is the set of x-values with the same ``floor(n*x)``, so ``n*x`` grows by 1 across a step. Up to this ``n``,
 # float64 rounds ``n*x`` by less than 1/10, which is small compared with that 1.
@@ -24,8 +24,10 @@ class LogUniformNoiseStepsParamConditions(ParamConditionsEnum):
     """`LogUniformNoiseStepsParamConditions` holds the conditions on the parameters of `LogUniformNoiseSteps`."""
 
     N_IS_IN_RANGE = r"$1 \le \param{n} \le 10^{15}$"
-    DECADES_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 < \param{decades} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    DECADES_IS_POSITIVE = r"$\param{decades} > 0$"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{\param{decades}/2} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of the "
+        "benchmark"
     )
 
 
@@ -103,14 +105,13 @@ class LogUniformNoiseSteps(Formula):
         conditions = LogUniformNoiseStepsParamConditions
         if not 1.0 <= n <= _HIGHEST_N_STEPS_PER_UNIT:
             return ParamTupleValidity.new_invalid(conditions.N_IS_IN_RANGE)
+        elif not decades > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.DECADES_IS_POSITIVE)
 
-        # The limit of ``decades`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``10^g``:
-        # ``abs(f)`` lies within ``10^(-decades/2)`` and ``10^(decades/2)``, so the largest and the smallest g differ by
-        # at most ``decades``.
-        if not 0.0 < decades <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(
-                conditions.DECADES_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
-            )
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The exponent
+        # is capped so that the power does not overflow; at the cap, the power already exceeds the limit.
+        if not 10.0 ** (0.5 * min(decades, 600.0)) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

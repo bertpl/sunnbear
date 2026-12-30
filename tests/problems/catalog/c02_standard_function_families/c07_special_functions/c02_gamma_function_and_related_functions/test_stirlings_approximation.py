@@ -1,5 +1,5 @@
-"""The formula of Stirling's approximation agrees with mpmath, also next to its root, and its values stay
-small enough to be squared."""
+"""The formula of Stirling's approximation agrees with mpmath, also next to its root, and its values stay at or below
+`HIGHEST_ABS_FUNCTION_VALUE`."""
 
 import math
 
@@ -50,9 +50,9 @@ def test_formula_has_opposite_signs_at_the_floats_next_to_its_root():
         assert candidate.xc_fun(math.nextafter(r, math.inf), 0.0) > 0.0, candidate.id
 
 
-def test_square_of_the_highest_value_stays_finite():
+def test_highest_value_is_within_the_limit():
     """Every candidate's highest value, at the upper bound and the lowest possible ``c``, is at most
-    `HIGHEST_ABS_FUNCTION_VALUE`, so that a solver can square it."""
+    `HIGHEST_ABS_FUNCTION_VALUE`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
 

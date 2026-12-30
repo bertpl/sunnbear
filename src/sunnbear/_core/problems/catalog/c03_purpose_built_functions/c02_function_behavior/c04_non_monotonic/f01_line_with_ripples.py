@@ -13,14 +13,15 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 
 class LineWithRipplesParamConditions(ParamConditionsEnum):
     """`LineWithRipplesParamConditions` holds the conditions on the parameters of `LineWithRipples`."""
 
-    W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    W_IS_POSITIVE = r"$\param{w} > 0$"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 2 e^{\param{w}} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of the benchmark"
     )
     S_IS_POSITIVE = r"$\param{s} > 0$"
 
@@ -104,12 +105,14 @@ class LineWithRipples(Formula):
     def check_param_tuple_validity(self, w: float, s: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LineWithRipplesParamConditions
-        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = w*sin(s*x)``, which lies between ``-w`` and ``w``.
-        if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        if not w > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE)
         elif not s > 0.0:
             return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
+
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it.
+        if not w <= math.log(0.5 * HIGHEST_ABS_FUNCTION_VALUE):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

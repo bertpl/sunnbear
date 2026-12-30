@@ -55,10 +55,6 @@ class IncompleteEllipticIntegralOfTheThirdKindParamConditions(ParamConditionsEnu
         r"$|\param{d}|$, $\param{d1}$ and $\param{d2}$ are at most $2^{49}$, so that $|\x - \c|$ stays small enough to "
         r"compute its offset from the nearest step precisely"
     )
-    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
-        "values"
-    )
 
 
 class IncompleteEllipticIntegralOfTheThirdKind(Formula):
@@ -86,9 +82,6 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
     - ``d1`` and ``d2`` are the distances from the root to the lower and the upper bound.
 
     Every interval holds 1 root, because ``Pi`` always rises.
-
-    A tuple is valid only when ``|f|`` lies between `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE` at both
-    bounds. For an extremely large ``n1``, ``Pi`` rises by less than `LOWEST_ABS_FUNCTION_VALUE` between 2 steps.
 
     ``c`` shifts x, so the root lies at ``x = r + c``.
 
@@ -227,8 +220,6 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_NOT_ROUNDED_AWAY)
         elif not max(abs(d), d1, d2) <= _HIGHEST_DISTANCE:
             return ParamTupleValidity.new_invalid(conditions.D_AND_DISTANCES_ARE_NOT_TOO_LARGE)
-        elif not self._has_squarable_values_at_bounds(k, m1, n1, d, d1, d2):
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -286,8 +277,6 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         FormulaTestCase.invalid(params={"k": 1.0, "m1": 0.25, "n1": 0.5, "d": 0.0, "d1": 2.0**-60, "d2": 1.0}),
         FormulaTestCase.invalid(params={"k": 1.0, "m1": 0.25, "n1": 0.5, "d": 0.0, "d1": 2.0**50, "d2": 1.0}),
         FormulaTestCase.invalid(params={"k": 1.0, "m1": 0.25, "n1": 0.5, "d": 0.0, "d1": 1.0, "d2": 2.0**50}),
-        # |f| is below 10^-150 at both bounds
-        FormulaTestCase.invalid(params={"k": 0.0, "m1": 0.25, "n1": 1e300, "d": 0.5, "d1": 0.25, "d2": 0.25}),
         FormulaTestCase.interval_bounds(
             params={"k": 1.0, "m1": 0.25, "n1": 0.5, "d": 0.5, "d1": 1.0, "d2": 4.0},
             expected=(0.5 * math.pi - 0.5, 0.5 * math.pi + 4.5),

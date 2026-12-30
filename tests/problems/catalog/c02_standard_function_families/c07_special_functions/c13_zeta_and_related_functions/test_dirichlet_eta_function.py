@@ -58,10 +58,10 @@ def test_formula_changes_sign_next_to_the_root_at_r(c, distance):
 
 def test_function_values_stay_within_the_limit_on_the_deepest_waves():
     """Over the c-range, ``|f|`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE` on the 2 deepest waves of the interval
-    with the lowest valid lower bounds."""
+    with the lowest valid lower bound, and a slightly lower bound is not valid."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
-    param_values = (-2.0, 117.9, 4.0)
+    param_values = (-2.0, 121.9, 4.0)
     candidate = formula.build_candidate(param_values)
     c_range = c_range_or_rejection_reason(candidate)
 
@@ -73,4 +73,5 @@ def test_function_values_stay_within_the_limit_on_the_deepest_waves():
         for c in np.linspace(c_range.c_min, c_range.c_max, 20)
     )
     assert formula.check_param_tuple_validity(*param_values)
+    assert not formula.check_param_tuple_validity(-2.0, 122.1, 4.0)
     assert 1e138 < highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE

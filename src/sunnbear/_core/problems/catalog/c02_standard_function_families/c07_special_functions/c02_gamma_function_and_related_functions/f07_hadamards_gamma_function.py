@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_sum
 from sunnbear._core.utils.math_functions import (
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     dd_hadamards_gamma_function,
 )
 
@@ -32,7 +32,9 @@ class HadamardsGammaFunctionParamConditions(ParamConditionsEnum):
 
     ROOT_IS_INSIDE_INTERVAL = r"$\param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
-    LEVEL_IS_SQUARABLE = r"$\fn{H}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$\fn{H}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
+    )
 
 
 class HadamardsGammaFunction(Formula):
@@ -87,7 +89,7 @@ class HadamardsGammaFunction(Formula):
 
         - Where ``H`` grows fast: ``r`` from 2.5 to 60, with ``a = 1`` and ``b`` from 3 to 96.
         - Across the shallow dip: ``r`` from 1.3 to 1.8, with ``a`` from -10 to 0.8 and ``b`` from 2.1 to 10.
-        - On the flat tail: ``r`` from -80 to 0, with ``a`` from -2^30 to -1 and ``b`` from 1 to 40.
+        - On the flat tail: ``r`` from -160 to 0, with ``a`` from -2^30 to -1 and ``b`` from 1 to 40.
         """
         return (
             ParamSubsetGrid(
@@ -116,7 +118,7 @@ class HadamardsGammaFunction(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("r", -80.0, 0.0, 1.0),
+                    ParamAxis("r", -160.0, 0.0, 1.0),
                     ParamAxis("a", 0.0, 30.0, 0.25, ParamNotation.NEG_POW2),
                     ParamAxis("b", 1.0, 40.0, 1.0),
                 ),
@@ -134,11 +136,10 @@ class HadamardsGammaFunction(Formula):
         if not a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
 
-        # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from getting too small
-        # there
+        # on the tail, |f| approaches the level H(r), so the lower limit on the level keeps |f| from underflowing to 0
         level = dd_hadamards_gamma_function(DoubleDouble(r, 0.0)).hi
-        if not level >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
+        if not level >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -157,7 +158,7 @@ class HadamardsGammaFunction(Formula):
         ),
         FormulaTestCase.invalid(params={"r": 5.0, "a": 1.0, "b": 5.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"r": 1.0, "a": 1.0, "b": 5.0}),  # the root on the lower bound
-        FormulaTestCase.invalid(params={"r": -96.0, "a": -200.0, "b": 1.0}),  # the level H(r) is too low
+        FormulaTestCase.invalid(params={"r": -170.0, "a": -200.0, "b": 1.0}),  # the level H(r) is too low
         FormulaTestCase.invalid(params={"r": 1.5, "a": 0.0, "b": 1.7}),  # 2 roots, and f is negative at both bounds
         FormulaTestCase.interval_bounds(params={"r": 3.0, "a": 1.0, "b": 5.0}, expected=(1.0, 5.0)),
     )
