@@ -42,8 +42,8 @@ class MorletWavelet(Formula):
     - ``d`` is the level, below 1, so that f is positive at the lower bound at ``c = 0``. At ``d = 0``, every wave
       crosses the level, at the zeros of the cosine; above 0, only the highest waves cross it.
     - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``. At
-      ``d = 0``, the waves' height ``exp(-b^2/2)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` there, which
-      allows ``b`` up to about 37.
+      ``d = 0``, the waves' height ``exp(-b^2/2)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` there, so
+      that the waves do not underflow to 0. This allows ``b`` up to about 37.
 
     ``c`` shifts x, so every root moves by ``c``.
 

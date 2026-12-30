@@ -52,8 +52,9 @@ class HyperbolicSecant(Formula):
     ``sech(x) = 1/cosh(x)`` is even. It has a crest of height 1 at 0, and falls to 0 on both sides, as
     ``2*exp(-abs(x))``. It has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, and so its distance from the crest. It is at least 2^-20. Right of the
-      root, ``abs(f)`` is at most ``sech(r)``. A tuple is valid only when that value is at least
+    - ``r`` is the root at ``c = 0``, and so its distance from the crest. It is at least 2^-20.
+
+      Right of the root, ``abs(f)`` is at most ``sech(r)``. A tuple is valid only when that value is at least
       `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow to 0 there.
     - ``d1`` is the distance from the crest to the lower bound, as a multiple of ``r``. A negative ``d1`` puts the lower
       bound right of the crest. ``d1`` lies between -1 and 1, so that the interval holds the root ``r``, but not the 2nd

@@ -91,8 +91,8 @@ class AiryFunctionAi(Formula):
     On the tail, the function also has to stay large enough that it does not underflow to 0: for ``d = 0``, ``Ai(b)`` is
     at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`.
 
-    For ``d > 0``, the function approaches ``-Ai(r)`` on the right, so ``Ai(r)`` is at least that large, and ``b`` needs
-    no limit.
+    For ``d > 0``, the function approaches ``-Ai(r)`` on the right, so ``Ai(r)`` must be at least
+    `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, and ``b`` needs no limit.
 
     ``c`` shifts x, so every root moves by ``c``.
 

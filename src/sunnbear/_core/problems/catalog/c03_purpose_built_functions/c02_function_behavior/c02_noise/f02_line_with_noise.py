@@ -110,8 +110,8 @@ class LineWithNoise(Formula):
         elif not w1 + w2 > 0.0:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NO_STRAIGHT_LINE)
 
-        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The capped
-        # exponent already exceeds the limit, and does not overflow.
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The exponent
+        # is capped so that the power does not overflow; at the cap, the power already exceeds the limit.
         if not 2.0 * math.exp(min(w1, 700.0)) + w2 <= HIGHEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:

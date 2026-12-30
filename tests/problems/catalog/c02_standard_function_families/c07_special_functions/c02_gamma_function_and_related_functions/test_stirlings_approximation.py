@@ -1,5 +1,5 @@
-"""The formula of Stirling's approximation agrees with mpmath, also next to its root, and its values stay
-small enough to be squared."""
+"""The formula of Stirling's approximation agrees with mpmath, also next to its root, and its values stay at or below
+`HIGHEST_ABS_FUNCTION_VALUE`."""
 
 import math
 

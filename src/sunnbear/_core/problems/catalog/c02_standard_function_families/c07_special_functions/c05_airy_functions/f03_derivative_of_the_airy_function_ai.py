@@ -83,8 +83,8 @@ class DerivativeOfTheAiryFunctionAi(Formula):
     On the tail, the function also has to stay large enough that it does not underflow to 0: for ``r = 0``,
     ``abs(Ai'(b))`` is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`.
 
-    For ``r > 0``, f approaches ``-Ai'(r)`` far to the right, so ``abs(Ai'(r))`` is at least that large, and ``b`` needs
-    no limit.
+    For ``r > 0``, f approaches ``-Ai'(r)`` far to the right, so ``abs(Ai'(r))`` must be at least
+    `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, and ``b`` needs no limit.
 
     ``c`` shifts x, so every root moves by ``c``.
 

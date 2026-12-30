@@ -151,8 +151,9 @@ class LennardJonesAndMiePotentials(Formula):
         elif not 0.0 < a < b:
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
 
-        # At any other level, f approaches ``-d`` on the tail. For a ``b`` below 1, ``b^(-p)`` lies above 1 and can
-        # overflow, so the power is computed only for a ``b`` of at least 1.
+        # At a level other than 0, f approaches ``-d`` on the tail, so only ``d = 0`` needs the limit on ``b^(-p)``. For
+        # a ``b`` below 1, ``b^(-p)`` lies above 1 and can overflow, so the power is computed only for a ``b`` of at
+        # least 1.
         if d == 0.0 and not max(b, 1.0) ** -p >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL)
         elif not self._has_opposite_signs_at_bounds(p, d, a, b):

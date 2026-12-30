@@ -24,19 +24,22 @@ from sunnbear._core.utils.double_double import two_sum
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
     LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
-    gamma_function,
     hurwitz_zeta_difference,
     offset_from_root,
     riemann_zeta_of_double_double,
 )
 
-from .helpers import LOWEST_DISTANCE_OF_BOUND_FROM_POLE, LOWEST_DISTANCE_OF_ROOT_FROM_POLE
+from .helpers import (
+    LOWEST_DISTANCE_OF_BOUND_FROM_POLE,
+    LOWEST_DISTANCE_OF_ROOT_FROM_POLE,
+    highest_possible_abs_value_on_waves,
+)
 
 # With ``d1`` at `_LOWEST_D1_FROM_POLE` or above, the interval starts at -2 or above, right of the waves that ``zeta``
 # has left of -2. Further left, `hurwitz_zeta_difference` also loses accuracy, because the terms of its sum cancel.
 _LOWEST_D1_FROM_POLE = -3.0
 # At this distance from the pole, ``zeta`` equals its limit 1 in float64, far beyond the root of every valid tuple.
-_DISTANCE_FROM_POLE_AT_LIMIT = 1e6
+_DISTANCE_FROM_POLE_WHERE_ZETA_IS_1 = 1e6
 
 
 class RiemannZetaFunctionParamConditions(ParamConditionsEnum):
@@ -326,10 +329,10 @@ class RiemannZetaFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_INTERVAL_STARTS_RIGHT_OF_WAVES)
 
         # this value is 1 - zeta(1 + d)
-        value_at_limit = hurwitz_zeta_difference(
-            _DISTANCE_FROM_POLE_AT_LIMIT, _DISTANCE_FROM_POLE_AT_LIMIT - d, d, q=1.0
+        value_where_zeta_is_1 = hurwitz_zeta_difference(
+            _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1, _DISTANCE_FROM_POLE_WHERE_ZETA_IS_1 - d, d, q=1.0
         )
-        if d > 0.0 and not -value_at_limit >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+        if d > 0.0 and not -value_where_zeta_is_1 >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.AT_X0_1_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
@@ -346,28 +349,12 @@ class RiemannZetaFunction(Formula):
 
         # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
         # ``|f|`` only at the bounds.
-        if not self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE:
+        if not highest_possible_abs_value_on_waves(lower, power_base=2.0 * math.pi) <= HIGHEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         elif not self._has_opposite_signs_at_bounds(x0, d, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.AT_NEGATIVE_X0_BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
             return ParamTupleValidity.new_valid()
-
-    @staticmethod
-    def _highest_possible_abs_value(lower: float) -> float:
-        """Return an upper bound of ``|zeta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
-
-        The result is an upper bound only where ``|zeta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`. Next to
-        ``x = 0``, a wave can be higher than the result, but there both the wave and the result are far below that
-        limit.
-        """
-        # The c-range ends where f no longer has opposite signs at the bounds, so ``x - c`` stays right of the first
-        # root at or left of `lower`.
-        root_at_or_below_lower = 2.0 * math.floor(0.5 * lower)
-        # The reflection formula gives ``|zeta(x)|`` as ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``.
-        # Where ``|zeta|`` nears the limit, ``(2*pi)^(x - 1)*Gamma(1 - x)`` grows as x decreases, and ``2*zeta(1 - x)``
-        # is below 2.1.
-        return 2.1 * (2.0 * math.pi) ** (root_at_or_below_lower - 1.0) * gamma_function(1.0 - root_at_or_below_lower)
 
 
 # ==================================================================================================

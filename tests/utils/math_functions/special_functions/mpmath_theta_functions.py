@@ -17,10 +17,10 @@ def mpmath_jacobi_theta_1_by_gaussian_sum(x: mpmath.mpf, q1: float) -> mpmath.mp
     mpmath's current precision.
     """
     minus_log_q = -mpmath.log1p(-mpmath.mpf(q1))
-    nearest_peak = int(mpmath.nint(x / mpmath.pi - 0.5))
+    nearest_peak_index = int(mpmath.nint(x / mpmath.pi - 0.5))
     total = mpmath.fsum(
         (-1) ** k * mpmath.exp(-((x - (k + mpmath.mpf(0.5)) * mpmath.pi) ** 2) / minus_log_q)
-        for k in range(nearest_peak - 6, nearest_peak + 7)
+        for k in range(nearest_peak_index - 6, nearest_peak_index + 7)
     )
     return mpmath.sqrt(mpmath.pi / minus_log_q) * total
 
@@ -32,7 +32,7 @@ def mpmath_jacobi_theta_3_by_gaussian_sum(x: mpmath.mpf, q1: float) -> mpmath.mp
     mpmath's current precision.
     """
     minus_log_q = -mpmath.log1p(-mpmath.mpf(q1))
-    nearest_peak = int(mpmath.nint(x / mpmath.pi))
-    peaks = range(nearest_peak - 6, nearest_peak + 7)
+    nearest_peak_index = int(mpmath.nint(x / mpmath.pi))
+    peaks = range(nearest_peak_index - 6, nearest_peak_index + 7)
     total = mpmath.fsum(mpmath.exp(-((x - k * mpmath.pi) ** 2) / minus_log_q) for k in peaks)
     return mpmath.sqrt(mpmath.pi / minus_log_q) * total

@@ -59,7 +59,7 @@ class GeneralizedLaguerrePolynomial(Formula):
     function has the same sign at both bounds, so an even ``n`` is not valid.
 
     The polynomial is divided by its value at 0, which is the binomial coefficient of ``n + alpha`` over ``n``. For a
-    large ``alpha``, this value can exceed 10^150, which is above `HIGHEST_ABS_FUNCTION_VALUE`.
+    large ``alpha``, this value can exceed `HIGHEST_ABS_FUNCTION_VALUE`.
 
     The division makes the waves between the roots low for a large ``alpha`` at a high degree.
 
@@ -251,8 +251,8 @@ class GeneralizedLaguerrePolynomialPresentation(FormulaPresentation, formula=Gen
     )
     notes = (
         r"The function is divided by $L_{\param{n}}^{(\param{alpha})}(0) = \binom{\param{n} + \param{alpha}}"
-        r"{\param{n}}$. For a large $\param{alpha}$, this value can exceed $10^{150}$, the highest $|f|$ of a "
-        "test problem.",
+        r"{\param{n}}$. For a large $\param{alpha}$, this value can exceed $10^{150}$, the highest $|f|$ allowed "
+        "in a test problem.",
         every_root_moves_by_c_note(),
         r"$f$ is computed from $\x - \c - \param{alpha}$, the offset of $\x$ from $\param{alpha} + \c$. That offset is "
         r"computed from the exact sum of $\param{alpha}$ and $\c$. For a large $\param{alpha}$, the offset is much "

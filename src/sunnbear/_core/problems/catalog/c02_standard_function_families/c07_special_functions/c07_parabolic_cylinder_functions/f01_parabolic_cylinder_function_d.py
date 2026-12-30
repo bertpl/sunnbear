@@ -93,9 +93,9 @@ class ParabolicCylinderFunctionD(Formula):
         - The waves: ``d = 0``, with ``nu`` from 0 to 30, ``a`` from -40 to -1 and ``b`` from 1 to 40. ``b`` stops at
           40, because a larger ``b`` hardly changes the difficulty.
         - A root far out on the left tail: ``d = 0``, with ``nu`` from 2^-500 to 2^-10, ``a`` from -40 to -10 and ``b``
-          from -2 to 40. The difficulty has leveled off at 2^-500.
+          from -2 to 40. The difficulty has leveled off at ``nu = 2^-500``.
         - A level on the right tail: ``d`` from 2^-500 to 1, with ``nu`` from -30 to 0, ``a`` from -40 to -1 and ``b``
-          from 8 to 2^40. The difficulty has nearly leveled off at a level of 2^-500.
+          from 8 to 2^40. The difficulty has nearly leveled off at ``d = 2^-500``.
 
         In the invalid tuples, the function has the same sign at both bounds, or a value at a bound that is too large.
         """
@@ -110,9 +110,8 @@ class ParabolicCylinderFunctionD(Formula):
                 n_tuples=380,
                 summary=(
                     "The function has 1 to many roots on its waves. The interval reaches into the flat tail on the "
-                    "right, in some test problems far into it. In most test problems, it also reaches into the growth "
-                    "on the left. Beyond a few roots, more of them do not make the test problems harder, and neither "
-                    "does an even longer tail."
+                    "right, and in most test problems also into the growth on the left. Neither more than a few roots "
+                    "nor an even longer tail makes the test problems harder."
                 ),
             ),
             ParamSubsetGrid(

@@ -47,8 +47,8 @@ class JacobiThetaFunction1(Formula):
     value of the function grows exponentially with the distance from the zero.
 
     For a ``q1`` below about 0.003, ``theta_1`` underflows to 0 on a band around each zero. `tiny_linear_term` keeps the
-    function from being exactly 0 there. Its offset is ``sin(x - c)``, which changes sign at every zero of ``theta_1``,
-    in the same direction.
+    function from being exactly 0 there. The term is proportional to ``sin(x - c)``, which changes sign at every zero of
+    ``theta_1``, in the same direction as ``theta_1``.
 
     ``c`` shifts x, so the roots lie at the multiples of ``pi``, plus ``c``.
 
@@ -78,8 +78,9 @@ class JacobiThetaFunction1(Formula):
         - 1 root: ``n = 0``, with ``d1`` and ``d2`` from 1/4 to 3.
         - Many roots: ``n`` from 1 to 2^30, because the test problems hardly get harder above about 2^30.
         - Wide peaks: ``q1`` from 0.2 to 0.9, where the difficulty hardly changes.
-        - Narrow peaks: ``q1`` from 10^-7 to 0.1. The difficulty rises until ``q1`` is about 0.005, then falls, because
-          only the tiny linear term is left on an ever wider band around each root, and levels off at about 10^-7.
+        - Narrow peaks: ``q1`` from 10^-7 to 0.1. As ``q1`` nears 0, the difficulty rises until ``q1`` is about 0.005.
+          For a smaller ``q1``, it falls, because only the tiny linear term is left on an ever wider band around each
+          root, and it levels off at about 10^-7.
         """
         return (
             ParamSubsetGrid(
@@ -104,9 +105,9 @@ class JacobiThetaFunction1(Formula):
                 ),
                 n_tuples=170,
                 summary=(
-                    "The interval holds 1 root, in the flat stretch between 2 narrow peaks. Narrower peaks are "
-                    "harder at first. For extremely narrow ones, the test problems get easier again, until the "
-                    "difficulty levels off."
+                    "The interval holds 1 root, in the flat stretch between 2 narrow peaks. The narrower the "
+                    "peaks, the harder the test problems, but for extremely narrow peaks, the test problems get easier "
+                    "again, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -133,7 +134,7 @@ class JacobiThetaFunction1(Formula):
                 summary=(
                     "The interval holds from a few to an extremely large number of roots, in the flat stretches "
                     "between narrow peaks. Some of these are the hardest test problems of this formula. For extremely "
-                    "narrow peaks, they get easier again, until the difficulty levels off."
+                    "narrow peaks, the test problems get easier again, until the difficulty levels off."
                 ),
             ),
         )

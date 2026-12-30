@@ -20,7 +20,7 @@ from sunnbear._core.utils.math_functions import (
 )
 
 # ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow.
-_MAX_LOG10_OF_POWER = 300.0
+_MAX_LOG10_ABS_U_TO_THE_P = 300.0
 
 
 class SignedPowerTanhParamConditions(ParamConditionsEnum):
@@ -105,7 +105,7 @@ class SignedPowerTanh(Formula):
             return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
 
         # While the root lies on the interval, ``abs(u)`` is at most ``2*b``.
-        if not p * math.log10(2.0 * b) <= _MAX_LOG10_OF_POWER:
+        if not p * math.log10(2.0 * b) <= _MAX_LOG10_ABS_U_TO_THE_P:
             return ParamTupleValidity.new_invalid(conditions.POWER_IS_FINITE)
         else:
             return ParamTupleValidity.new_valid()

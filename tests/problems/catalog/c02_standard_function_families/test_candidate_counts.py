@@ -49,7 +49,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   and the formulas whose recipes generate no tuple with degree 1.
 # - `AssociatedLegendrePolynomial` (2.1.2.11) and `EulerPolynomial` (2.1.2.13) keep the tuples whose function has
 #   opposite signs at the 2 bounds. For `AssociatedLegendrePolynomial`, the function must also not underflow to 0 next
-# to   the bounds, and for `EulerPolynomial`, its values there must stay within the limit of 10^150.
+#   to the bounds, and for `EulerPolynomial`, its values there must stay within the limit of 10^150.
 # - `GeneralizedLaguerrePolynomial` (2.1.2.12) keeps the tuples whose lowest root lies above 0, whose waves do not
 #   underflow to 0, and whose value at the upper bound is at most 10^150.
 # - `SecularEquation` (2.2.1) keeps 126, 98 and 208 tuples of its 3 recipes, whose function has opposite signs at the 2
@@ -102,9 +102,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 # - `SineIntegralSi` (2.7.3.3) keeps every tuple of its recipe below the limit, 170, and of its recipe at the limit, 60;
 #   of its recipe above the limit, the 70 of 180 tuples whose last crest lies above the level.
 # - `ExponentialIntegralEn` (2.7.3.5) keeps the tuples whose lower bound lies below the root, and whose function does
-#   not
-#   underflow to 0 right of the root. The recipes on the decay
-#   and on the tail share 2 tuples, at ``r = 8``.
+#   not underflow to 0 right of the root. The recipes on the decay and on the tail share 2 tuples, at ``r = 8``.
 # - `AiryFunctionAi` (2.7.5.1) and `AiryFunctionBi` (2.7.5.2) keep every tuple without a level. Of the tuples with a
 #   level, they keep those whose root lies inside the interval; for Ai, the value at the lower bound must also lie above
 #   the level.
@@ -133,7 +131,7 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 #   The recipe across the waves shares 1 tuple with the recipe with a root between 2 waves.
 # - `HurwitzZetaFunction` (2.7.13.4) keeps the tuples whose interval holds the root and lies on 1 side of the pole,
 #   whose function has opposite signs at the 2 bounds, and, right of the pole, whose function has a magnitude from
-# 2^-1000   to 10^150 at the upper bound.
+#   2^-1000 to 10^150 at the upper bound.
 # - `DirichletEtaFunction` (2.7.13.5) and `HardyZFunction` (2.7.13.6) keep the tuples whose function has opposite signs
 #   at the 2 bounds. `DirichletEtaFunction` also leaves out the tuples whose function values can exceed 10^150 on
 #   the waves, and those whose lower bound is a root of eta.

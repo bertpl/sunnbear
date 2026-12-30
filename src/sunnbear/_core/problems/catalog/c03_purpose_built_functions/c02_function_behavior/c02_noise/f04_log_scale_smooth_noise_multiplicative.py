@@ -111,8 +111,8 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
         elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
             return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
 
-        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The capped
-        # exponent already exceeds the limit, and does not overflow.
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The exponent
+        # is capped so that the power does not overflow; at the cap, the power already exceeds the limit.
         if not 2.0 * math.exp(min(w, 700.0)) <= HIGHEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:

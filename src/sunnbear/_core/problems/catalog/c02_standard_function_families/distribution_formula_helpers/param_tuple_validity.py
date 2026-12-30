@@ -16,9 +16,11 @@ from .param_conditions import (
     PeriodicDensityParamConditions,
 )
 
-# A tuple's p(r) must be at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`. p(r) is a density formula's level, its
-# unnormalized density at the root, or a CDF formula's slope at the root; next to the root, f is p(r) times a small
-# factor, so the bound keeps f nonzero on both sides of the root.
+# For a density formula, p(r) is the level: its unnormalized density at the root. For a CDF formula, p(r) is its slope
+# at the root.
+#
+# A tuple's p(r) must be at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`. Next to the root, f is p(r) times a small factor,
+# so this limit keeps f nonzero on both sides of the root.
 LOWEST_LOG_DENSITY_AT_ROOT = math.log(LOWEST_ABS_VALUE_AWAY_FROM_ROOTS)
 
 # For a root closer to 0 than this limit, candidate validation finds no usable range of ``c``: the bound toward 0 then

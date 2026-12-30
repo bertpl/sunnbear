@@ -111,8 +111,8 @@ class SawtoothPower(Formula):
             return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
 
         # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1. It is largest on a tooth inside the interval, where
-        # the search for the c-range does not check ``abs(f)``. The capped power already exceeds the limit, and does not
-        # overflow.
+        # the search for the c-range does not check ``abs(f)``. ``p`` is capped so that the power does not
+        # overflow; at the cap, the power already exceeds the limit.
         if not 2.5 ** min(p, 700.0) <= HIGHEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:

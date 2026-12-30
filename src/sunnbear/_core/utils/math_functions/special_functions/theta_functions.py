@@ -60,7 +60,8 @@ def jacobi_theta_1(x: float, q1: float) -> float:
     function underflows to 0 around each zero.
 
     The relative error is below 1e-12 for ``q1`` from 1e-4 on. Below 1e-4, the peaks are so narrow that the rounding of
-    ``x`` counts, and the error grows as ``1/sqrt(q1)``, to about 3e-11 at 1e-7, the lowest ``q1`` that is verified.
+    ``x`` affects the result, and the error grows as ``1/sqrt(q1)``, to about 3e-11 at 1e-7, the lowest ``q1`` that is
+    verified.
 
     The function returns NaN:
 

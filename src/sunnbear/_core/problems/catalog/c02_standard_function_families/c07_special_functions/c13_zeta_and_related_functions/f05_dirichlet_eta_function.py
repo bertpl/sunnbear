@@ -18,12 +18,13 @@ from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
     LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     dirichlet_eta_difference,
-    gamma_function,
     offset_from_root,
 )
 
+from .helpers import highest_possible_abs_value_on_waves
+
 # At this offset from the root of any valid tuple, ``eta`` equals its limit 1 in float64.
-_OFFSET_AT_LIMIT = 1e6
+_OFFSET_FROM_ROOT_WHERE_ETA_IS_1 = 1e6
 # `dirichlet_eta_difference` keeps its accuracy next to a root r above `_LOWEST_R_BETWEEN_EVEN_INTEGERS`, and next to
 # every negative even integer.
 _LOWEST_R_BETWEEN_EVEN_INTEGERS = -4.0
@@ -165,14 +166,15 @@ class DirichletEtaFunction(Formula):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE)
         elif not (r > _LOWEST_R_BETWEEN_EVEN_INTEGERS or r % 2.0 == 0.0):
             return ParamTupleValidity.new_invalid(conditions.SUM_IS_ACCURATE_NEXT_TO_ROOT)
-        # the difference between the limit 1 and eta(r)
-        elif not dirichlet_eta_difference(_OFFSET_AT_LIMIT, r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+        # this value is 1 - eta(r), the difference between the limit 1 and the level
+        elif not dirichlet_eta_difference(_OFFSET_FROM_ROOT_WHERE_ETA_IS_1, r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
 
         # A wave inside the interval can be higher than ``|f|`` at both bounds, and the search for the c-range checks
-        # ``|f|`` only at the bounds.
+        # ``|f|`` only at the bounds. The level ``eta(r)``, at most about 1 in size, is too small to matter next to
+        # waves near `HIGHEST_ABS_FUNCTION_VALUE`.
         lower, _ = self.interval_bounds(r, d1, d2)
-        if not self._highest_possible_abs_value(lower) <= HIGHEST_ABS_FUNCTION_VALUE:
+        if not highest_possible_abs_value_on_waves(lower, power_base=math.pi) <= HIGHEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         elif lower < 0.0 and lower % 2.0 == 0.0:
             return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_NO_ZERO_OF_ETA)
@@ -213,29 +215,6 @@ class DirichletEtaFunction(Formula):
         FormulaTestCase.invalid(params={"r": -2.0, "d1": 3.0, "d2": 4.0}),  # 2 roots, and f is positive at both bounds
         FormulaTestCase.interval_bounds(params={"r": -4.0, "d1": 0.5, "d2": 8.0}, expected=(-4.5, 4.0)),
     )
-
-    # --------------------------------------------------------------------------
-    #  Helpers
-    # --------------------------------------------------------------------------
-    @staticmethod
-    def _highest_possible_abs_value(lower: float) -> float:
-        """Return an upper bound of ``|eta(x - c)|`` on the waves, for an interval with the lower bound `lower`.
-
-        The result is an upper bound only where ``|eta|`` nears `HIGHEST_ABS_FUNCTION_VALUE`. That far left, the level
-        ``eta(r)``, which is at most about 1 in size, is too small to matter.
-        """
-        # The c-range ends at the latest where a root of f reaches the lower bound. That far left, the roots of f lie
-        # right next to the even integers, so ``x - c`` stays right of the even integer at or left of `lower`.
-        even_integer_at_or_below_lower = 2.0 * math.floor(0.5 * min(lower, 0.0))
-        # ``|eta(x)|`` is ``(2^(1 - x) - 1)*|zeta(x)|``, and the reflection formula gives ``|zeta(x)|`` as
-        # ``2*(2*pi)^(x - 1)*|sin(pi*x/2)|*Gamma(1 - x)*zeta(1 - x)``. The product of the 2 powers is below
-        # ``pi^(x - 1)``. Where ``|eta|`` nears the limit, ``pi^(x - 1)*Gamma(1 - x)`` grows as x decreases, and
-        # ``2*zeta(1 - x)`` is below 2.1.
-        return (
-            2.1
-            * math.pi ** (even_integer_at_or_below_lower - 1.0)
-            * gamma_function(1.0 - even_integer_at_or_below_lower)
-        )
 
 
 # ==================================================================================================

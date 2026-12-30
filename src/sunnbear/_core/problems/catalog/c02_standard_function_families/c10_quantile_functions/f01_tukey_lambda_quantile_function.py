@@ -92,7 +92,7 @@ class TukeyLambdaQuantileFunction(Formula):
 
         - Vertical tangents: ``lambda_`` from 0.05 to 0.95, with both bounds at a distance of 2^-52 to 1/4 from 0 and 1.
         - A flat middle: ``lambda_`` from 2^1.5 to 2^20, on the whole domain ``[0, 1]``. ``Q`` is at most ``1/lambda_``
-          in size, so a much larger ``lambda_`` leaves too narrow a range of ``c``: candidate validation rejects 2^22.
+          in size, so a much larger ``lambda_`` leaves too narrow a range of ``c``.
         - Poles: ``lambda_`` from -3 to -0.1, with both bounds at a distance of 2^-30 to 1/4 from 0 and 1.
         """
         return (
@@ -117,7 +117,7 @@ class TukeyLambdaQuantileFunction(Formula):
                 ),
                 summary=(
                     "The function is flat in the middle, up to extremely flat, and steep at both ends. The flatter, "
-                    "the harder the test problems. A still flatter function would leave too narrow a range of $c$."
+                    "the harder the test problems. An even flatter function would leave too narrow a range of $c$."
                 ),
             ),
             ParamSubsetGrid(

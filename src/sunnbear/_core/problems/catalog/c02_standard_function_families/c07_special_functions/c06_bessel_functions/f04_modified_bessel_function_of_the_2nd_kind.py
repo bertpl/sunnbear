@@ -66,7 +66,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
     - ``b`` is the upper bound of the interval.
 
-    A tuple is valid only when ``K_nu(r)`` is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, and the function is at most
+    Right of the root, ``abs(f)`` is at most ``K_nu(r)``. A tuple is valid only when that value is at least
+    `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow to 0 there, and when the function is at most
     `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
 
     ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so

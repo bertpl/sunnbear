@@ -93,13 +93,14 @@ TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 HIGHEST_ABS_FUNCTION_VALUE = 10.0**150
 
 # `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` is 2^-1000, about 10^-301. A formula keeps ``abs(f)`` at or above it on a wide
-# stretch of x-values away from the roots, such as a flat tail, where ``f`` would otherwise underflow to exactly 0. It
-# is a round value with some margin above the subnormal values, which lie below 2^-1022.
+# stretch of x-values away from the roots, such as a flat tail, where ``f`` would otherwise underflow to exactly 0.
+#
+# The limit is a round value with some margin above the subnormal values, which lie below 2^-1022.
 #
 # Some formulas subtract a constant, the level, from a function that falls to 0 on such a stretch. ``f`` then approaches
 # minus the level there, so the formula applies the limit to the level.
 #
-# Next to an isolated root, `tiny_linear_term` prevents a stretch of exact zeros, not this limit.
+# This limit does not apply next to an isolated root: there, `tiny_linear_term` prevents a stretch of exact zeros.
 LOWEST_ABS_VALUE_AWAY_FROM_ROOTS = 2.0**-1000
 
 
