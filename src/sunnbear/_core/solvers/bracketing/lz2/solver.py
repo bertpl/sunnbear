@@ -14,11 +14,11 @@ class LZ2(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    Each iteration computes ``r``, the root of the parabola through the 3 x-values that lies in the interval, or the
-    root of a line where the parabola's quadratic coefficient ``a`` is below 1e-10 in magnitude.
+    Each iteration computes ``r``, the root in the interval of the parabola through the 3 x-values. If the parabola's
+    quadratic coefficient ``a`` is below 1e-10 in magnitude, ``r`` is the root of the line through the interval bounds.
 
-    The iteration also counts the failures in a row, where a failure is an iteration that leaves the interval wider than
-    0.6 times its previous width.
+    Each iteration also counts the failures in a row, where a failure is an iteration that leaves the interval wider
+    than 0.6 times its previous width.
 
     With ``u`` the interval bound with the smaller ``|f|``, and ``z`` the interval's midpoint, each iteration then
     evaluates:
@@ -49,15 +49,15 @@ class LZ2(Solver):
       interval's midpoint, unless ``f`` is 0 at an interval bound.
     - **Limit for linear interpolation:** the paper prints the limit as ``a < 1e-10``, without the absolute value, which
       would replace every parabola with a negative ``a`` by a line. `LZ2` compares ``|a|`` with the limit, because more
-      of the paper's published counts reproduce that way.
+      of the paper's published evaluation counts reproduce that way.
 
     The paper leaves these details open:
 
     - **The first 3 x-values:** `LZ2` starts from the interval bounds and the midpoint.
     - **The direction of cushion interpolation where r equals u:** the paper takes the direction from ``sign(r - u)``,
       which is 0 there; `LZ2` steps toward ``z``.
-    - **The line of linear interpolation:** the paper doesn't say through which x-values it runs; `LZ2` takes the
-      interval bounds, so that the line's root lies in the interval.
+    - **The line of linear interpolation:** the paper doesn't say through which x-values the line runs; `LZ2` takes
+      the interval bounds, so that the line's root lies in the interval.
     - **The formula for the parabola's root:** `_parabola_root` avoids cancellation and overflow.
 
     `LZ2` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
@@ -164,11 +164,11 @@ class LZ2(Solver):
     def _parabola_root(x1: float, f1: float, x2: float, f2: float, x3: float, f3: float) -> float:
         """Return the root between ``x1`` and ``x2`` of the parabola through 3 x-values and their function values.
 
-        Where the parabola's quadratic coefficient is below 1e-10 in magnitude, the method returns the root of the line
-        through ``x1`` and ``x2``, as the paper's step 1.2 does.
+        Where the parabola's quadratic coefficient in terms of x is below 1e-10 in magnitude, the method returns the
+        root of the line through ``x1`` and ``x2``, as the paper's step 1.2 does, which LZ2 shares with LZ1.
 
-        Exactly 1 of the parabola's roots lies there, because ``f1`` and ``f2`` have opposite signs. Where rounding
-        leaves no root there, the method returns the midpoint of ``x1`` and ``x2``, as the paper's step 1.2 does.
+        Exactly 1 of the parabola's roots lies between ``x1`` and ``x2``, because ``f1`` and ``f2`` have opposite signs.
+        Where rounding leaves no root between them, the method returns their midpoint, as the paper's step 1.2 does too.
         """
         # The function values are divided by the largest |f|, so that the products in the discriminant neither overflow
         # nor all underflow to 0.
@@ -180,7 +180,8 @@ class LZ2(Solver):
         width = x1 - x2
         f1_minus_f2 = f1 - f2
         a = width * (f1_minus_f2 - width * (f2 - f3) / (x2 - x3)) / (x1 - x3)
-        # The quadratic coefficient in terms of x, before the division by the largest |f|, is a*largest_abs_f/width^2.
+        # The limit of 1e-10 applies to the quadratic coefficient in terms of x, computed from the undivided function
+        # values, which is a*largest_abs_f/width^2.
         if abs(a) * largest_abs_f < 1e-10 * (width * width):
             a = 0.0
         b = f1_minus_f2 - a

@@ -56,18 +56,17 @@ def test_the_interval_does_not_always_halve():
     assert next_x == m
 
 
-def test_equal_function_values_at_a_and_b_previous_lead_to_a_secant_step():
-    """On ``max(-1, 5*x - 3)`` over ``[0, 1]``, the 2nd iteration starts with ``a = 1/3``, ``b = 2/3`` and
-    ``b_previous = 0``, where ``f(a) = f(b_previous) = -1``.
-
-    The inverse quadratic interpolation would divide by 0 there, so `SteffenBrent` takes the secant step through ``b``
-    and ``b_previous``, to 1/2."""
+def test_equal_function_values_at_a_and_b_previous_force_a_secant_step():
+    """Where ``f(a)`` equals ``f(b_previous)``, so that the inverse quadratic interpolation would divide by 0,
+    `SteffenBrent` takes the secant step through ``b`` and ``b_previous``."""
     # --- act --------------------------
     result = SteffenBrent().solve(
         lambda x: max(-1.0, 5.0 * x - 3.0), 0.0, 1.0, xtol=1e-10, max_fevals=60, history_enabled=True
     )
 
     # --- assert -----------------------
+    # The 2nd iteration starts with a = 1/3, b = 2/3 and b_previous = 0, where f(a) = f(b_previous) = -1. Its secant
+    # step lands on 1/2.
     assert result.evaluated_x_values[2:5] == pytest.approx((1.0 / 3.0, 2.0 / 3.0, 0.5), abs=1e-15)
     assert result.status is SolveStatus.CONVERGED
 

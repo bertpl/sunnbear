@@ -14,18 +14,22 @@ class LZ4(Solver):
 
     Each iteration starts from ``u``, the interval bound with the smaller ``|f|``, and estimates the first and second
     derivatives of ``f`` there, ``g(u)`` and ``h``, from the parabola through ``x2``, ``x3`` and a third x-value ``c``,
-    which is ``x1`` or the previous iteration's ``x3``. It then evaluates the first x-value of this list whose condition
-    holds:
+    which is ``x1`` or the previous iteration's ``x3``.
+
+    The iteration then evaluates the first x-value of this list whose condition holds:
 
     - the third-order step, ``u - f(u)/g(u) - h*f(u)^2 / (2*g(u)^3)``, if it is shorter than half the interval and lands
       between ``u`` and the interval's midpoint ``z``;
     - the Newton step, ``u - f(u)/g(u)``, if it is shorter than half the interval;
     - the midpoint ``z``.
 
-    Where ``g(u)`` has the wrong sign, the Newton step points out of the interval. The paper's step 4.3 takes the step
-    there too, so `LZ4` can evaluate ``f`` outside the interval, and such a solve can fail. The paper's introduction to
-    step 4 bisects in that case, but step 4.3 has no test for it, and 1 more of the paper's published counts reproduces
-    without such a test.
+    Where ``g(u)`` and the slope of the line through the interval bounds have opposite signs, the Newton step points out
+    of the interval. `LZ4` takes that step, as the paper's step 4.3 does, so it can evaluate ``f`` outside the interval.
+    Such a solve can fail: ``f`` can raise an error there, or the step can land on ``x3``, after which the next
+    iteration divides by 0.
+
+    The paper's introduction to step 4 says to bisect for such a step, but step 4.3 does not test the step's direction.
+    `LZ4` follows step 4.3, because more of the paper's published evaluation counts reproduce that way.
 
     An iteration goes straight to the midpoint where either of 2 conditions holds:
 
@@ -77,9 +81,12 @@ class LZ4(Solver):
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 
-        As long as every new x-value ``w`` lies inside the interval, the 3 x-values of the parabola are distinct, so
-        the divisions of step 3 never divide by 0: ``w`` then lies at least ``delta(u)`` away from the interval's
-        bounds, and ``xtol`` exceeds the float spacing there. A Newton step out of the interval can break this.
+        The 3 x-values of the parabola are distinct, so the divisions of step 3 never divide by 0, as long as 2
+        conditions hold:
+
+        - every new x-value ``w`` lies inside the interval, where it is at least ``delta(u)`` away from both bounds; a
+          Newton step out of the interval violates this condition;
+        - ``xtol`` exceeds the float spacing at the bounds.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -147,17 +154,17 @@ class LZ4(Solver):
                 gu = ge + h * (u - e)
                 gu_cubed = gu * gu * gu
                 delta = self._delta(u, state.xtol)
-                is_step_usable = False
-                # Both conditions on the step's length are the paper's, which states them without a division, so that
-                # none overflows or divides by 0.
+                is_step_chosen = False
+                # The paper states both conditions on the step's length without a division, so that no division
+                # overflows or divides by 0.
                 if abs(2.0 * fu * (gu * gu) + h * (fu * fu)) < abs(d * gu_cubed):
                     w = u - fu / gu - h * (fu * fu) / (2.0 * gu_cubed)
-                    is_step_usable = z <= w <= u or u <= w <= z
-                if not is_step_usable and abs(fu) < abs(0.5 * d * gu):
+                    is_step_chosen = z <= w <= u or u <= w <= z
+                if not is_step_chosen and abs(fu) < abs(0.5 * d * gu):
                     # As in the paper's step 4.3, the Newton step has no test on where it lands.
                     w = u - fu / gu
-                    is_step_usable = True
-                if not is_step_usable:
+                    is_step_chosen = True
+                if not is_step_chosen:
                     w = z
                 elif abs(w - u) < delta:
                     if z > u:

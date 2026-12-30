@@ -84,8 +84,7 @@ class Ford(BracketingSolver[FordState]):
       from raising a ``ZeroDivisionError``:
 
       - where ``x_(i+1)`` equals ``x_i``, so that ``f[x_(i+1), x_i]`` would be ``0/0``; this happens where ``|f(x_i)|``
-        is so much smaller than ``|f|`` at the other interval bound, about 1e-16 times or less, that the secant's zero
-        rounds to ``x_i``;
+        is at most about 1e-16 times ``|f|`` at the other interval bound, so that the secant's zero rounds to ``x_i``;
       - where the denominator of ``gamma`` is exactly 0, which Method 1's denominator can round to.
 
     References:

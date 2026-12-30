@@ -15,6 +15,8 @@ class SteffenBrent(Solver):
     - linear interpolation, a secant step, through ``b`` and ``b_previous``, in all other cases;
     - bisection, in place of an interpolation step that does not land strictly between ``b`` and ``(3*a + b) / 4``.
 
+    Where the formula of a step would divide by 0, `SteffenBrent` takes the next step of this list.
+
     In the first iteration, ``b_previous`` is ``a``, so the first step is a secant step.
 
     ``s`` becomes the new ``b``, and the new ``a`` is chosen so that the interval keeps the root:
@@ -57,8 +59,9 @@ class SteffenBrent(Solver):
 
       - the inverse quadratic interpolation divides by 0 when ``f(b_previous)`` equals ``f(a)`` or ``f(b)``;
         `SteffenBrent` then takes the secant step;
-      - the secant step divides by 0 when ``f(b_previous)`` equals ``f(b)``; `SteffenBrent` then bisects. This always
-        happens when ``b_previous`` equals ``b``, because the final swap moved the old ``b`` back to ``b``.
+      - the secant step divides by 0 when ``f(b_previous)`` equals ``f(b)``; `SteffenBrent` then bisects. The 2
+        function values are always equal when ``b_previous`` equals ``b``, which happens when the final swap of the
+        previous iteration moved the old ``b`` back to ``b``.
     - **Sign tests:** `SteffenBrent` compares the signs of 2 function values directly, where Algorithm 2 multiplies
       them: the product of 2 small function values can underflow to 0.
 
@@ -73,7 +76,8 @@ class SteffenBrent(Solver):
         - Brent, R. P. (1971). An algorithm with guaranteed convergence for finding a zero of a function. The
           Computer Journal 14(4), 422-425. Steffen et al. modify Brent's method. https://doi.org/10.1093/comjnl/14.4.422
         - rateslib's ``_brent``, which rateslib's function ``ift_1dim`` runs for the method ``modified_brent``, is an
-          implementation of Algorithm 2 that chooses the step by testing the function values.
+          implementation of Algorithm 2 that chooses the step by testing the function values for equality,
+          where Algorithm 2 compares the x-values.
           https://github.com/attack68/rateslib
     """
 
@@ -104,10 +108,14 @@ class SteffenBrent(Solver):
                 return x_root
 
             # --- the step s ---------------------
-            # Algorithm 2's test compares the x-values; the test on the function values is the protection against a
-            # division by 0. f(a) and f(b) have opposite signs, so they never make the interpolation divide by 0.
-            would_divide_by_0 = fa == fb_previous or fb == fb_previous
-            if b != b_previous and a != b_previous and not would_divide_by_0:
+            # Algorithm 2 compares only the x-values. The function values are compared too, because the inverse
+            # quadratic interpolation divides by 0 where 2 of them are equal. f(a) and f(b) have opposite signs, so they
+            # are never equal.
+            #
+            # Equal x-values have equal function values, so the second test covers the first one, which stays so that
+            # the code can be compared with Algorithm 2.
+            is_inverse_quadratic_defined = fb_previous != fa and fb_previous != fb
+            if b != b_previous and a != b_previous and is_inverse_quadratic_defined:
                 # The step is an inverse quadratic interpolation through a, b and b_previous, the paper's equation 3.
                 fb_over_fa = fb / fa
                 fb_over_fb_previous = fb / fb_previous

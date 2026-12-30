@@ -36,7 +36,7 @@ def test_the_root_matches_a_high_precision_reference(x1: float, f1: float, x2: f
 
 
 @pytest.mark.parametrize(
-    "x1, f1, x2, f2, x3, f3, is_line",
+    "x1, f1, x2, f2, x3, f3, is_replaced_by_line",
     [
         # The parabola through (0, -1), (1, 2) and (2, 5 + 2*a) has the quadratic coefficient a.
         pytest.param(0.0, -1.0, 1.0, 2.0, 2.0, 5.0 + 1.9e-10, True, id="just_below_the_limit"),
@@ -48,7 +48,7 @@ def test_the_root_matches_a_high_precision_reference(x1: float, f1: float, x2: f
     ],
 )
 def test_a_line_replaces_a_parabola_with_a_quadratic_coefficient_below_1e_10(
-    x1: float, f1: float, x2: float, f2: float, x3: float, f3: float, is_line: bool
+    x1: float, f1: float, x2: float, f2: float, x3: float, f3: float, is_replaced_by_line: bool
 ):
     """Where the quadratic coefficient in terms of x is below 1e-10 in magnitude, the root is that of the line through
     ``x1`` and ``x2``, which lies at 1/3 of the interval in every case."""
@@ -57,7 +57,7 @@ def test_a_line_replaces_a_parabola_with_a_quadratic_coefficient_below_1e_10(
 
     # --- assert -----------------------
     # The parabola's root differs from the line's by about 8e-12 where the coefficient is just above the limit.
-    assert (abs(root - x2 / 3.0) <= 1e-15 * x2) == is_line
+    assert (abs(root - x2 / 3.0) <= 1e-15 * x2) == is_replaced_by_line
 
 
 @pytest.mark.parametrize(

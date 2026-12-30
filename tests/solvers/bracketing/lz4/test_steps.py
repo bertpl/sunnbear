@@ -63,10 +63,10 @@ def test_a_newton_step_can_leave_the_interval():
     result = LZ4().solve(lambda x: x**5, -1.0, 10.0, xtol=1e-14, max_fevals=300, history_enabled=True)
 
     # --- assert -----------------------
-    distances_outside = [
+    relative_distances_outside = [
         max(interval.a - x, x - interval.b) / interval.width for interval, x in intervals_and_x_values(result.history)
     ]
-    assert 0.0 < max(distances_outside) < 0.5
+    assert 0.0 < max(relative_distances_outside) < 0.5
     assert result.status is SolveStatus.CONVERGED
 
 
