@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.state import (
     CandidateGenerationStateAccessor,
-    build_candidate_interval_bounds,
+    build_interval_bounds_per_candidate,
 )
 from sunnbear._core.problems.core import Formula
 from sunnbear._core.utils.worker_pool import WorkerPool
@@ -43,4 +43,4 @@ class CandidateGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
         Raises:
             ValueError: If a formula fails the checks of `Formula.build_all_candidates`.
         """
-        state_accessor.add_candidates(build_candidate_interval_bounds(self.formulas, worker_pool=worker_pool))
+        state_accessor.add_candidates(build_interval_bounds_per_candidate(self.formulas, worker_pool=worker_pool))

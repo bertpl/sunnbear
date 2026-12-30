@@ -13,7 +13,8 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 # extremum inside the interval than at both bounds.
 _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE = 10.0
 # The test also accepts a ``|f|`` inside the interval up to this factor times the largest one at the bounds, for the
-# same reason. For values near the limit, the factor changes nothing that matters: the limit lies far below overflow.
+# same reason. With this factor, a value inside the interval can reach twice `HIGHEST_ABS_FUNCTION_VALUE`, which is
+# still far below the largest float64.
 _HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS = 2.0
 # These formulas have large values, and rely on the search for the c-range to limit them.
 # The search takes too long as plain Python for the formulas with the mark `only_with_numba_jit`.

@@ -10,17 +10,17 @@ import pytest
 from sunnbear._core.problems.core import grid_subset_selector
 from sunnbear._core.problems.core.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 
-_VARIABLE = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
+_FAST_SELECTION_ENV_VAR = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
 
 
 def _selector(
-    shape: tuple[int, ...], n_tuples: int, settings: GridSubsetSelectionSettings | None = None
+    shape: tuple[int, ...], *, n_tuples: int, settings: GridSubsetSelectionSettings | None = None
 ) -> GridSubsetSelector:
     """Return a selector for a grid of evenly spaced positions, with the settings of the catalog by default."""
     return GridSubsetSelector(
         positions_per_axis=tuple(tuple(np.linspace(0.0, 1.0, n_values).tolist()) for n_values in shape),
         n_tuples=n_tuples,
-        settings=settings or GridSubsetSelectionSettings.for_catalog(),
+        settings=settings if settings is not None else GridSubsetSelectionSettings.for_catalog(),
     )
 
 
@@ -35,7 +35,7 @@ def _geomean_separation(cells: np.ndarray, shape: tuple[int, ...]) -> float:
 # ==================================================================================================
 #  The picked cells, with the settings of the catalog
 # ==================================================================================================
-# max-div picks from a preselection of the large grid, which has 60,000 cells, and from all cells of the others.
+# max-div picks from a preselection of the cells of `large_grid`, and from all cells of the other grids.
 _GRIDS = [
     pytest.param((30, 20), 80, id="2_axes"),
     pytest.param((12, 3, 9), 50, id="an_axis_of_3_values"),
@@ -48,7 +48,7 @@ _GRIDS = [
 def test_the_corners_come_first_and_the_cells_differ(shape, n_tuples):
     """The picked cells are `n_tuples` different cells of the grid, the corners first."""
     # --- act --------------------------
-    cells = _selector(shape, n_tuples).select_cells()
+    cells = _selector(shape, n_tuples=n_tuples).select_cells()
 
     # --- assert -----------------------
     assert list(cells[: 2 ** len(shape)]) == list(itertools.product(*((0, n_values - 1) for n_values in shape)))
@@ -58,9 +58,10 @@ def test_the_corners_come_first_and_the_cells_differ(shape, n_tuples):
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
 def test_each_index_between_the_ends_is_used_at_least_its_average_number_of_times(shape, n_tuples):
-    """The average is the smaller of the equal share, and of what the corners leave for the indices between the ends."""
+    """The average is taken over all indices of the axis, or over the indices between its ends without counting the
+    corners, whichever is smaller."""
     # --- arrange / act ----------------
-    cells = np.array(_selector(shape, n_tuples).select_cells())
+    cells = np.array(_selector(shape, n_tuples=n_tuples).select_cells())
 
     # --- assert -----------------------
     for i_axis, n_values in enumerate(shape):
@@ -83,7 +84,7 @@ def test_the_cells_are_spread_more_evenly_than_random_cells(shape, n_tuples):
     ]
 
     # --- act --------------------------
-    cells = np.array(_selector(shape, n_tuples).select_cells())
+    cells = np.array(_selector(shape, n_tuples=n_tuples).select_cells())
 
     # --- assert -----------------------
     highest_of_random = max(
@@ -94,9 +95,10 @@ def test_the_cells_are_spread_more_evenly_than_random_cells(shape, n_tuples):
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
 def test_a_second_solve_picks_the_same_cells(shape, n_tuples):
-    """The solve itself is repeatable: the second call goes around the cache of `select_cells`."""
+    """The solve itself is repeatable: the test compares a call that bypasses the cache of `select_cells` with a normal
+    call."""
     # --- arrange ----------------------
-    selector = _selector(shape, n_tuples)
+    selector = _selector(shape, n_tuples=n_tuples)
 
     # --- act / assert -----------------
     assert GridSubsetSelector.select_cells.__wrapped__(selector) == selector.select_cells()
@@ -113,8 +115,8 @@ def test_the_smallest_and_the_largest_subset(shape):
     all_cells = set(itertools.product(*(range(n_values) for n_values in shape)))
 
     # --- act / assert -----------------
-    assert set(_selector(shape, len(corners)).select_cells()) == corners
-    assert set(_selector(shape, len(all_cells)).select_cells()) == all_cells
+    assert set(_selector(shape, n_tuples=len(corners)).select_cells()) == corners
+    assert set(_selector(shape, n_tuples=len(all_cells)).select_cells()) == all_cells
 
 
 def test_a_preselection_holds_at_least_as_many_cells_as_the_subset():
@@ -123,7 +125,7 @@ def test_a_preselection_holds_at_least_as_many_cells_as_the_subset():
     settings = GridSubsetSelectionSettings(preselection_size=10, n_iterations_per_tuple=1)
 
     # --- act --------------------------
-    cells = _selector((30, 30), 40, settings).select_cells()
+    cells = _selector((30, 30), n_tuples=40, settings=settings).select_cells()
 
     # --- assert -----------------------
     assert len(set(cells)) == 40
@@ -134,22 +136,25 @@ def test_a_missing_corner_raises(monkeypatch):
 
     # --- arrange ----------------------
     class LastItemsSolverBuilder:
-        """A stand-in for max-div's solver builder, whose solution leaves out the first items, the corners."""
+        """This class stands in for max-div's solver builder; its solution leaves out the first items, the corners."""
 
         def __init__(self, problem):
+            """Prepare a solution that selects the last k items of `problem`."""
             self.solution = SimpleNamespace(i_selected=np.arange(problem.n - problem.k, problem.n))
 
         def __getattr__(self, name):
+            """Return a stand-in for any other builder method, which ignores its arguments and returns the builder."""
             return lambda *args, **kwargs: self
 
         def solve(self, **kwargs):
+            """Return the prepared solution."""
             return self.solution
 
     monkeypatch.setattr(grid_subset_selector, "MaxDivSolverBuilder", LastItemsSolverBuilder)
 
     # --- act / assert -----------------
     with pytest.raises(RuntimeError, match="left out a corner"):
-        _selector((6, 5), 11).select_cells()
+        _selector((6, 5), n_tuples=11).select_cells()
 
 
 # ==================================================================================================
@@ -164,12 +169,13 @@ def test_a_missing_corner_raises(monkeypatch):
     ],
 )
 def test_only_the_environment_variable_of_the_tests_switches_to_their_settings(monkeypatch, value, expected):
-    """Without the variable, the settings are those of the catalog."""
+    """The value ``1`` of the variable gives the settings of the tests; no value, or ``0``, gives those of the
+    catalog."""
     # --- arrange ----------------------
     if value is None:
-        monkeypatch.delenv(_VARIABLE)
+        monkeypatch.delenv(_FAST_SELECTION_ENV_VAR)
     else:
-        monkeypatch.setenv(_VARIABLE, value)
+        monkeypatch.setenv(_FAST_SELECTION_ENV_VAR, value)
 
     # --- act / assert -----------------
     assert GridSubsetSelectionSettings.from_environment() == expected

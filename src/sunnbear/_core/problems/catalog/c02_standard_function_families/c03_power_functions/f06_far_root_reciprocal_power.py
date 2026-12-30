@@ -80,8 +80,8 @@ class FarRootReciprocalPower(Formula):
         ``p`` below 10^-1 would add little variety, except at an extremely small ``d``. As ``p`` rises, fewer values of
         ``d`` are valid.
 
-        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, because a `ParamSubsetGrid` may hold at most a quarter of
-        the pairs of its axes, and with `LOG10_POWER_STEP` that quarter would be smaller than this recipe's `n_tuples`.
+        ``log10(p)`` runs in steps of `FINE_LOG10_POWER_STEP`, which gives the subset more pairs to choose from than
+        `LOG10_POWER_STEP` would.
         """
         return (
             ParamSubsetGrid(

@@ -1,16 +1,21 @@
 """`GridSubsetSelector` picks an evenly spread subset of a grid's cells with a max-div solve.
 
+max-div is a library that picks, from a set of items, a subset whose items lie as far apart as possible, under
+constraints on the picked items.
+
 A cell is 1 combination of the axes' values, as 1 index per axis. The max-div problem of a grid with `d` axes is:
 
 - **Items:** all cells of a small grid. For a large grid, `select_spread_grid_cells` first picks an evenly spread
   preselection of the cells, because the time of a solve grows with the number of items.
 - **Vector of an item:** the cell's position in the unit cube, 1 number in ``[0, 1]`` per axis.
 - **Objective:** the geometric mean, over the picked cells, of the Euclidean distance to the nearest other picked cell.
-  max-div computes it with an approximate logarithm of its own. With the exact logarithm, whose last bits depend on the
-  platform's math library, about a third of the catalog's grids would get other cells on another platform.
+
+  max-div computes it with an approximate logarithm of its own, because the last bits of the exact logarithm depend on
+  the platform's math library, so a solve could then pick other cells on another platform.
 - **Constraints:**
   - all `2^d` corners of the grid are picked;
-  - each index between the 2 ends of an axis is used at least its average number of times, rounded down.
+  - each index between the 2 ends of an axis is used at least as often as the indices of that axis are used on average,
+    rounded down.
 
 The solve starts from the corners, to which max-div adds 1 cell at a time, chosen at random but far from the cells that
 it already holds (`_CornersFirstInitialization`).
@@ -52,49 +57,10 @@ if TYPE_CHECKING:
 
 # This environment variable, set to ``1``, switches to `GridSubsetSelectionSettings.for_tests`. Only the test suite
 # sets it. An environment variable also reaches the processes that a test starts.
-_FAST_SELECTION_VARIABLE = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
+_FAST_SELECTION_ENV_VAR = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
 # The constraint on the corners outweighs the constraints on the indices of the axes, so max-div meets it first.
 _CORNER_CONSTRAINT_WEIGHT = 10.0
 _SEED = 1
-
-
-# ==================================================================================================
-#  GridSubsetSelectionSettings
-# ==================================================================================================
-@dataclass(frozen=True, kw_only=True)
-class GridSubsetSelectionSettings:
-    """`GridSubsetSelectionSettings` holds the settings that trade the evenness of a subset for the time of its solve.
-
-    Other settings pick other cells, so the parameter tuples of the catalog depend on them.
-
-    Attributes:
-        preselection_size: The number of cells of the preselection of a large grid.
-        n_iterations_per_tuple: The number of max-div iterations per picked cell.
-    """
-
-    preselection_size: int
-    n_iterations_per_tuple: int
-
-    # --------------------------------------------------------------------------
-    #  Factory methods
-    # --------------------------------------------------------------------------
-    @classmethod
-    def from_environment(cls) -> "GridSubsetSelectionSettings":
-        """Return the settings of the catalog, or those of the tests if the test suite's environment variable is set."""
-        if os.environ.get(_FAST_SELECTION_VARIABLE) == "1":
-            return cls.for_tests()
-        else:
-            return cls.for_catalog()
-
-    @classmethod
-    def for_catalog(cls) -> "GridSubsetSelectionSettings":
-        """Return the settings that pick the parameter tuples of sunnbear's test problems."""
-        return cls(preselection_size=10_000, n_iterations_per_tuple=10)
-
-    @classmethod
-    def for_tests(cls) -> "GridSubsetSelectionSettings":
-        """Return faster settings, for tests that need valid tuples of a recipe, but not the best-spread ones."""
-        return cls(preselection_size=1_000, n_iterations_per_tuple=1)
 
 
 # ==================================================================================================
@@ -107,13 +73,14 @@ class GridSubsetSelector:
     Attributes:
         positions_per_axis: The position in ``[0, 1]`` of each index of each axis, 0 for the first index and 1 for the
             last. Each axis has at least 2 indices.
-        n_tuples: The number of cells to pick, from the `2^d` corners to all cells.
-        settings: The size of the preselection and the number of iterations.
+        n_tuples: The number of cells to pick: at least the number of corners, `2^d`, and at most the number of cells of
+            the grid.
+        settings: The settings that trade the evenness of the picked cells for the time of the solve.
     """
 
     positions_per_axis: tuple[tuple[float, ...], ...]
     n_tuples: int
-    settings: GridSubsetSelectionSettings
+    settings: "GridSubsetSelectionSettings"
 
     # --------------------------------------------------------------------------
     #  Main API
@@ -123,7 +90,7 @@ class GridSubsetSelector:
         """Return the picked cells, each as 1 index per axis: the corners first, then the others in a fixed order.
 
         The solve has a fixed seed and a fixed number of iterations, so equal selectors pick the same cells on 1
-        machine. Each process remembers the cells of the selectors that it ran.
+        machine. Each process caches the cells of the selectors that it ran.
 
         Raises:
             RuntimeError: If max-div leaves out a corner of the grid.
@@ -133,7 +100,7 @@ class GridSubsetSelector:
         else:
             cells = self._build_items()
             if self.n_tuples < len(cells):
-                cells = cells[self._solve(cells)]
+                cells = cells[self._solve_max_div_problem(cells)]
             return tuple(map(tuple, cells.tolist()))
 
     # --------------------------------------------------------------------------
@@ -157,8 +124,9 @@ class GridSubsetSelector:
     def _build_items(self) -> np.ndarray:
         """Return the cells that max-div picks from, 1 row of indices per cell, the corners first.
 
-        They are all cells of the grid, unless a preselection is a small enough share of it for
-        `select_spread_grid_cells`. A preselection holds at least `n_tuples` cells.
+        If a preselection holds less than the share `MAX_SHARE_OF_SPREAD_GRID_CELLS` of the grid's cells, max-div picks
+        from that preselection. Otherwise, it picks from all cells of the grid. A preselection holds at least `n_tuples`
+        cells.
         """
         n_cells = math.prod(self._shape)
         preselection_size = max(self.settings.preselection_size, self.n_tuples)
@@ -169,7 +137,7 @@ class GridSubsetSelector:
             flat_cells = np.concatenate([flat_corners, np.setdiff1d(np.arange(n_cells), flat_corners)])
             return np.stack(np.unravel_index(flat_cells, self._shape), axis=1)
 
-    def _solve(self, cells: np.ndarray) -> np.ndarray:
+    def _solve_max_div_problem(self, cells: np.ndarray) -> np.ndarray:
         """Return the indices of the rows of `cells` that max-div picks, ascending."""
         # max-div computes in float32
         positions = np.stack(
@@ -202,28 +170,70 @@ class GridSubsetSelector:
     def _build_constraints(self, cells: np.ndarray) -> list[Constraint]:
         """Return the constraint on the corners, and 1 lower limit per index between the ends of an axis.
 
-        The average number of cells per index is the smaller of 2 values, which differ in what the ends of the axis get:
+        The limit of an index is the average number of cells per index, rounded down. The corners alone use each end of
+        an axis `2^d/2` times, so the average depends on that number:
 
-        - `n_tuples/n_values`, where the corners give each end less than an equal share;
-        - ``(n_tuples - 2^d)/(n_values - 2)``, where they give it more: the other cells are then left for the indices
-          between the ends.
+        - if it is at most `n_tuples/n_values`, the average is `n_tuples/n_values`, taken over all indices of the axis;
+        - if it is larger, the average is ``(n_tuples - 2^d)/(n_values - 2)``: the cells that are not corners, divided
+          over the indices between the ends.
 
-        Every index has at least as many items as its limit, because the items are at least `n_tuples` cells that use
-        the indices of each axis evenly.
+        The average that applies is always the smaller of these 2 values.
+
+        The limit of an index never exceeds the number of items that use the index, because there are at least
+        `n_tuples` items, and they use the indices of each axis evenly.
         """
         constraints = [
             Constraint(range(self._n_corners), self._n_corners, self._n_corners, weight=_CORNER_CONSTRAINT_WEIGHT)
         ]
         for i_axis, n_values in enumerate(self._shape):
             if n_values > 2:
-                average = min(
+                average_n_cells = min(
                     Fraction(self.n_tuples, n_values), Fraction(self.n_tuples - self._n_corners, n_values - 2)
                 )
-                if average >= 1:
+                if average_n_cells >= 1:
                     for index in range(1, n_values - 1):
                         i_items = np.flatnonzero(cells[:, i_axis] == index).tolist()
-                        constraints.append(Constraint(i_items, math.floor(average), self.n_tuples))
+                        constraints.append(Constraint(i_items, math.floor(average_n_cells), self.n_tuples))
         return constraints
+
+
+# ==================================================================================================
+#  GridSubsetSelectionSettings
+# ==================================================================================================
+@dataclass(frozen=True, kw_only=True)
+class GridSubsetSelectionSettings:
+    """`GridSubsetSelectionSettings` holds the settings that trade the evenness of a subset for the time of its solve.
+
+    Other settings pick other cells, so the parameter tuples of the catalog depend on them.
+
+    Attributes:
+        preselection_size: The number of cells of the preselection of a large grid.
+        n_iterations_per_tuple: The number of max-div iterations per picked cell.
+    """
+
+    preselection_size: int
+    n_iterations_per_tuple: int
+
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def from_environment(cls) -> "GridSubsetSelectionSettings":
+        """Return the settings of the catalog, or those of the tests if the test suite's environment variable is set."""
+        if os.environ.get(_FAST_SELECTION_ENV_VAR) == "1":
+            return cls.for_tests()
+        else:
+            return cls.for_catalog()
+
+    @classmethod
+    def for_catalog(cls) -> "GridSubsetSelectionSettings":
+        """Return the settings that pick the parameter tuples of sunnbear's test problems."""
+        return cls(preselection_size=10_000, n_iterations_per_tuple=10)
+
+    @classmethod
+    def for_tests(cls) -> "GridSubsetSelectionSettings":
+        """Return faster settings, for tests that need valid tuples of a recipe, but not the best-spread ones."""
+        return cls(preselection_size=1_000, n_iterations_per_tuple=1)
 
 
 # ==================================================================================================

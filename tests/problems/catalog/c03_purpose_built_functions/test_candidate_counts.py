@@ -3,13 +3,11 @@
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.candidate_counts import CANDIDATE_COUNT_TOLERANCE
 
 # Each entry holds a formula's number and its number of candidates: the tuples of its recipes that meet the formula's
-# conditions, each counted once. The numbers hold for the settings with which the tests pick the tuples of a subset grid
-# (`tests/conftest.py`), so they differ from those of the catalog.
-#
-# max-div can pick a few other tuples on another platform, so the test allows a difference of `_COUNT_TOLERANCE`.
-_COUNT_TOLERANCE = 5
+# conditions, each counted once. The numbers hold for the faster settings with which the tests pick the tuples of a
+# subset grid (`GridSubsetSelectionSettings.for_tests`), so they differ from those of the catalog.
 CANDIDATE_COUNTS = [
     pytest.param((3, 1, 1, 1), 365, id="split_power_linear"),
     pytest.param((3, 1, 1, 2), 330, id="split_power_serpentine"),
@@ -64,7 +62,7 @@ def test_every_formula_gives_its_number_of_candidates_with_opposite_signs_at_the
     candidates = formula.build_all_candidates()
 
     # --- assert -----------------------
-    assert len(candidates) == pytest.approx(n_candidates, abs=_COUNT_TOLERANCE)
+    assert len(candidates) == pytest.approx(n_candidates, abs=CANDIDATE_COUNT_TOLERANCE)
     for candidate in candidates:
         value_at_a, value_at_b = candidate.xc_fun(candidate.a, 0.0), candidate.xc_fun(candidate.b, 0.0)
         assert min(value_at_a, value_at_b) < 0.0 < max(value_at_a, value_at_b), candidate.id

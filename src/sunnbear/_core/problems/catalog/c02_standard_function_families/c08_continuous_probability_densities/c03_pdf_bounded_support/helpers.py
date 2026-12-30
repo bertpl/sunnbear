@@ -17,8 +17,8 @@ LOG10_STEP = 0.05
 # support ends:
 # - of d2, to the upper bound; it starts at 10^-6, so that for a root next to the lower end, where upper end - r is
 #   about the support's width, the upper bound comes as close to the root as the lower bound does; its last value, 1,
-#   puts the bound on the upper end; it steps by 10^0.1, so that its 61 values keep the smallest `n_tuples` that a
-#   `ParamSubsetGrid` accepts at or below 100, the fewest tuples of any recipe of these formulas;
+#   puts the bound on the upper end; it steps by 10^0.1, so that it has only 61 values, and a
+#   `ParamSubsetGrid` of 100 tuples, the fewest of any recipe of these formulas, can use each of them;
 # - of d1, to a lower bound inside the support; this range ends 1 step before d1 = 1, which puts the bound on the lower
 #   end.
 LOG10_RANGE_OF_D2_TWO_ENDED = (-6.0, 0.0)

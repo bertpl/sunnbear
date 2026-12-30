@@ -505,8 +505,9 @@ def test_coupled_grid_three_axes():
     ],
 )
 def test_axis_scales_its_values_to_the_unit_interval(axis, expected):
-    """The positions are linear in the value for a decimal axis, and in its logarithm for an axis of a power "
-    "notation."""
+    """The positions are linear in the value for a decimal axis, and in its logarithm for an axis of a power
+    notation."""
+    # --- act / assert -----------------
     assert axis.values_scaled_to_unit_interval() == pytest.approx(expected, rel=1e-15, abs=1e-15)
 
 
@@ -518,7 +519,7 @@ def test_axis_grid_with_large_magnitude_values():
 #  ParamSubsetGrid
 # ==================================================================================================
 def _subset_grid(n_tuples: int, summary: str | None = None) -> ParamSubsetGrid:
-    """Return a subset grid of 3 axes, of 10, 1 and 10 values, which takes 12 to 25 tuples."""
+    """Return a subset grid of 3 axes, of 10, 1 and 10 values."""
     return ParamSubsetGrid(
         axes=(ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 0.9, 0.1)),
         n_tuples=n_tuples,
@@ -543,7 +544,7 @@ def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
     assert {t[2] for t in tuples} == set(grid.axes[2].values())
 
 
-def test_subset_grid_takes_the_cells_of_the_selector():
+def test_subset_grid_takes_the_cells_of_the_grid_subset_selector():
     """The subset's tuples are the values at the cells that `GridSubsetSelector` picks for the axes that vary."""
     # --- arrange ----------------------
     grid = _subset_grid(20)
@@ -569,20 +570,20 @@ _AXES_OF_10_1_AND_10_VALUES = (
 
 
 @pytest.mark.parametrize(
-    "axes, smallest, largest",
+    "axes, min_tuples, max_tuples",
     [
         (_AXES_OF_10_1_AND_10_VALUES, 4, 100),
         ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 2, 40),
         ((ParamAxis("a", 1.0, 1.0, 1.0),), 1, 1),
     ],
 )
-def test_subset_grid_takes_every_size_from_the_corners_to_all_combinations(axes, smallest, largest):
-    """The smallest and the largest size give that many distinct tuples, and a size beyond them raises a "
-    "`ValueError`."""
+def test_subset_grid_takes_every_size_from_the_corners_to_all_combinations(axes, min_tuples, max_tuples):
+    """The smallest and the largest size give that many distinct tuples, and a size beyond them raises a
+    `ValueError`."""
     # --- act / assert -----------------
-    for n_tuples in (smallest, largest):
+    for n_tuples in (min_tuples, max_tuples):
         assert len(set(ParamSubsetGrid(axes=axes, n_tuples=n_tuples).tuples())) == n_tuples
-    for n_tuples in (smallest - 1, largest + 1):
+    for n_tuples in (min_tuples - 1, max_tuples + 1):
         with pytest.raises(ValueError, match="A ParamSubsetGrid of axes of lengths"):
             ParamSubsetGrid(axes=axes, n_tuples=n_tuples)
 

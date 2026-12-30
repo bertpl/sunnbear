@@ -1,4 +1,7 @@
-"""The test suite. Importing this package comes before every other import of a test run, so max-div is loaded here."""
+"""This package holds the test suite.
+
+Importing it loads max-div with numba's JIT on, before any other module can import max-div.
+"""
 
 from .max_div_jit import import_max_div_with_jit
 

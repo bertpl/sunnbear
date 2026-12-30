@@ -22,7 +22,7 @@ def import_max_div_with_jit() -> None:
     max-div must not have been imported before: without JIT, its decorators leave its functions plain Python for good.
     """
     if numba.config.DISABLE_JIT:
-        disable_jit = numba.config.DISABLE_JIT
+        is_jit_disabled = numba.config.DISABLE_JIT
         # numba reads its environment variables again when it compiles a function
         environment_value = os.environ.pop("NUMBA_DISABLE_JIT", None)
         numba.config.DISABLE_JIT = 0
@@ -31,6 +31,6 @@ def import_max_div_with_jit() -> None:
 
             max_div.numba_precompile(n_processes=1)
         finally:
-            numba.config.DISABLE_JIT = disable_jit
+            numba.config.DISABLE_JIT = is_jit_disabled
             if environment_value is not None:
                 os.environ["NUMBA_DISABLE_JIT"] = environment_value

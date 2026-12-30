@@ -1,7 +1,7 @@
-"""`build_candidate_interval_bounds` builds every candidate of the given formulas in the workers of a pool.
+"""`build_interval_bounds_per_candidate` builds every candidate of the given formulas in the workers of a pool.
 
-A formula takes up to about a minute, because its recipes can pick their parameter tuples with max-div, so all formulas
-of the catalog take about a quarter of an hour in 1 process.
+Building the candidates of 1 formula takes up to about 1 minute, because its recipes can pick their parameter tuples
+with max-div. For all formulas of the catalog, it takes about 15 minutes in 1 process.
 """
 
 from collections.abc import Sequence
@@ -13,7 +13,7 @@ from sunnbear._core.utils.worker_pool import WorkerPool
 from .stage_information import IntervalBounds
 
 
-def build_candidate_interval_bounds(
+def build_interval_bounds_per_candidate(
     formulas: Sequence[Formula], *, worker_pool: WorkerPool
 ) -> dict[ProblemId, IntervalBounds]:
     """Return the interval bounds of every candidate, by its id, in the order of `formulas` and of their candidates.
@@ -21,7 +21,7 @@ def build_candidate_interval_bounds(
     Raises:
         ValueError: If a formula fails the checks of `Formula.build_all_candidates`.
     """
-    tasks = {i_formula: _CandidateIntervalBoundsTask(formula) for i_formula, formula in enumerate(formulas)}
+    tasks = {i_formula: _FormulaIntervalBoundsTask(formula) for i_formula, formula in enumerate(formulas)}
     interval_bounds_per_formula = dict(worker_pool.run(tasks))
     return {
         problem_id: interval_bounds
@@ -31,8 +31,8 @@ def build_candidate_interval_bounds(
 
 
 @dataclass(frozen=True)
-class _CandidateIntervalBoundsTask:
-    """`_CandidateIntervalBoundsTask` builds the candidates of 1 formula."""
+class _FormulaIntervalBoundsTask:
+    """`_FormulaIntervalBoundsTask` builds the candidates of 1 formula."""
 
     formula: Formula
 
