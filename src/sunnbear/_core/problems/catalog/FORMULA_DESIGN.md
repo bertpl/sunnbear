@@ -10,13 +10,19 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 
 - **The argument `c` of a formula `f(x, c)` varies a solver's trajectory,** the sequence of x-values at which the solver evaluates `f`. Each solve of a test problem in a benchmark uses a different value of `c`, which usually shifts the function along the x-axis. `c` doesn't have to change how difficult the test problem is.
 - **A formula has no scale parameter for x.** The solver's tolerance `xtol` is a fixed fraction of the interval's width, so scaling x together with the interval gives the same test problem.
-- **`f` is computed without cancellation next to its root.**
-  - Cancellation can make `f` exactly 0 on a band of x-values around the root, and a solver that happens to evaluate `f` inside that band stops there, although it has not found the root.
-  - An error of a few units in the last place at the floats directly next to the root is acceptable.
-- **A formula adds `tiny_linear_term` only if float64 makes `f` exactly 0 on a band around an isolated root.**
-  - The term is the x-value minus the root, times a tiny slope, so it changes sign at the root. It keeps `f` from being exactly 0 on the band around the root, and is too small to matter outside the band.
-  - A formula that needs the term adds it at all of its parameter values.
-  - If a formula leaves the term out where a reader would expect it, a presentation note says why. The catalog shows that note with the formula.
+- **The float64 computation of a formula is the single source of truth,** because it is what sunnbear offers and what a solver sees. The LaTeX expression is given for information.
+  - The expression shows the more readable form of the formula, which is usually the mathematical formula that it comes from.
+  - The computation follows the expression as faithfully and accurately as possible, on a best-effort basis, without guarantees.
+  - If the computation differs conceptually from the expression, for example to avoid cancellation, a presentation note says so.
+- **As computed in float64, `f` can be exactly 0 on a whole stretch of x-values, also where its expression has a single root, or none.** That is fine if the stretch is narrow enough to pass validation (zero width checks, bisection exact-iteration-count checks). A solver can land on a wider one by chance and finish early, so test problems are no longer comparable. Such a stretch is prevented according to its cause:
+  - **The expression itself is 0 there,** such as ReLU left of its bend: the formula subtracts a level, so that `f` is not 0 on that stretch.
+  - **Cancellation next to a root:** `f` is computed in a form that doesn't cancel there. An error of a few units in the last place at the floats directly next to the root is acceptable.
+  - **Underflow around an isolated root of the expression:** the formula adds `tiny_linear_term`.
+    - The term is the x-value minus the root, times a tiny slope, so it changes sign at the root. It keeps `f` from being exactly 0 on the band around the root, and is too small to matter outside the band.
+    - A formula that needs the term adds it at all of its parameter values.
+    - If a formula leaves the term out where a reader would expect it, a presentation note says why. The catalog shows that note with the formula.
+  - **Underflow on any other stretch,** such as a tail: a parameter condition keeps |f| at or above 2^-1000, a round value with some margin above the subnormal values, which lie below 2^-1022. `tiny_linear_term` would exceed |f| there, and change the function.
+  - **The end of a recipe's range alone never prevents it,** because a later change of the recipe could pass that end unnoticed.
 - **`f` is finite at every x of the interval, for every `c` of the c-range.** Validation evaluates `f` at some x-values only, so it can miss an x at which `f` is infinite or NaN. Check these places:
   - **The root:** a formula that divides by the offset from the root, or sums a series in it, can return NaN exactly at the root.
   - **A pole:** it may lie inside the interval, also when `c` moves it there, as long as no x gives Inf or NaN.
@@ -27,9 +33,8 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 
 ## Difficulty
 
-- **A test problem is difficult because of the shape of `f`, never because a solver breaks down in float64.** Some solvers divide 1 function value by another. If 2 values lie too many decades apart, the quotient overflows, and the failed solve says nothing about the solver's method.
-- **The search for the c-range keeps |f| at or below 10^150 at both bounds of the interval, for every c.** A formula therefore needs a limit of its own only where |f| can be larger inside the interval, or where 2 values can lie too many decades apart.
-- **A formula that limits its parameters to keep a quotient of 2 function values from overflowing takes the limit from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`** in `math_functions`. The comment at that constant explains how to apply it.
+- **A formula neither avoids nor targets a solver's failure in float64 on purpose.** `OVERFLOW_AND_UNDERFLOW.md` says why such failures are accepted.
+- **The search for the c-range keeps |f| at or below 10^150 at both bounds of the interval, for every c.** A formula therefore needs an upper limit of its own only where |f| can be larger inside the interval. |f| has no lower limit, except to prevent a stretch where `f` is exactly 0, and there is no limit on how far 2 values lie apart.
 
 ## Recipes
 

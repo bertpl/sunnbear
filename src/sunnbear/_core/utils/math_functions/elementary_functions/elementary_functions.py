@@ -102,8 +102,10 @@ TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 #   or below 300.
 HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0
 
-# `HIGHEST_ABS_FUNCTION_VALUE` is 10^150, the highest ``abs(f)`` of a test problem. Some solvers square a function
-# value, and the square of 10^150 still fits in float64.
+# `HIGHEST_ABS_FUNCTION_VALUE` is 10^150, the highest ``abs(f)`` of a test problem. The limit is a safety net against
+# test problems where ``f`` overflows somewhere in the interval. It lies far below the largest float64 value, because
+# the checks evaluate ``f`` only at a limited number of x-values, and a steep ``f`` can be much larger between them. It
+# isn't there to protect solvers.
 #
 # The search for a test problem's c-range applies the limit at both bounds of the interval. A formula applies the limit
 # itself where a range of its parameters would exceed it, and where ``abs(f)`` can be larger inside the interval than at
