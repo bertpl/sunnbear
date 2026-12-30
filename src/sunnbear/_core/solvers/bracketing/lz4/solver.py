@@ -10,7 +10,8 @@ class LZ4(Solver):
     The method keeps 3 x-values:
 
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
-    - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
+    - ``x3``, an earlier x-value where ``f`` has the same sign as at ``x2``; it lies beyond ``x2``, unless a step left
+      the interval.
 
     Each iteration starts from ``u``, the interval bound with the smaller ``|f|``, and estimates the first and second
     derivatives of ``f`` there, ``g(u)`` and ``h``, from the parabola through ``x2``, ``x3`` and a third x-value ``c``,
@@ -25,8 +26,10 @@ class LZ4(Solver):
 
     Where ``g(u)`` and the slope of the line through the interval bounds have opposite signs, the Newton step points out
     of the interval. `LZ4` takes that step, as the paper's step 4.3 does, so it can evaluate ``f`` outside the interval.
-    Such a solve can fail: ``f`` can raise an error there, or the step can land on ``x3``, after which the next
-    iteration divides by 0.
+    Such a solve can fail in 2 ways:
+
+    - ``f`` can raise an error outside the interval;
+    - the step can land on ``x3``, after which the next iteration divides by 0.
 
     The paper's introduction to step 4 says to bisect for such a step, but step 4.3 does not test the step's direction.
     `LZ4` follows step 4.3, because more of the paper's published evaluation counts reproduce that way.
@@ -77,7 +80,15 @@ class LZ4(Solver):
     version = 3
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
-        """Run the steps of the paper's section 2 and return the root estimate of `_root_if_converged`.
+        """Run the steps of the paper's section 2 until `_root_if_converged` returns a root estimate, and return it.
+
+        Each iteration:
+
+        - updates the interval's last 4 widths, and chooses ``u``;
+        - tests the stopping criterion;
+        - estimates the derivatives ``g(u)`` and ``h``;
+        - evaluates ``f`` at the new x-value ``w``;
+        - updates the 3 x-values, so that ``x1`` and ``x2`` are the bounds of the new interval.
 
         The variables keep the paper's names, so that the code can be compared with the paper step by step.
 

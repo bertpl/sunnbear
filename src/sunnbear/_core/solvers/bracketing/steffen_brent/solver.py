@@ -60,8 +60,8 @@ class SteffenBrent(Solver):
       - the inverse quadratic interpolation divides by 0 when ``f(b_previous)`` equals ``f(a)`` or ``f(b)``;
         `SteffenBrent` then takes the secant step;
       - the secant step divides by 0 when ``f(b_previous)`` equals ``f(b)``; `SteffenBrent` then bisects. The 2
-        function values are always equal when ``b_previous`` equals ``b``, which happens when the final swap of the
-        previous iteration moved the old ``b`` back to ``b``.
+        function values are always equal when ``b_previous`` equals ``b``. That happens when the old ``b`` became the
+        new ``a`` in the previous iteration, and the final swap then made the old ``b`` the new ``b`` again.
     - **Sign tests:** `SteffenBrent` compares the signs of 2 function values directly, where Algorithm 2 multiplies
       them: the product of 2 small function values can underflow to 0.
 
@@ -112,8 +112,9 @@ class SteffenBrent(Solver):
             # quadratic interpolation divides by 0 where 2 of them are equal. f(a) and f(b) have opposite signs, so they
             # are never equal.
             #
-            # Equal x-values have equal function values, so the second test covers the first one, which stays so that
-            # the code can be compared with Algorithm 2.
+            # Equal x-values have equal function values, so `is_inverse_quadratic_defined` is already false wherever
+            # b_previous equals a or b. The comparisons of the x-values stay, so that the code can be compared with
+            # Algorithm 2.
             is_inverse_quadratic_defined = fb_previous != fa and fb_previous != fb
             if b != b_previous and a != b_previous and is_inverse_quadratic_defined:
                 # The step is an inverse quadratic interpolation through a, b and b_previous, the paper's equation 3.

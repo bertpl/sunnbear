@@ -25,7 +25,7 @@ from sunnbear.solvers import LZ1
     ],
 )
 def test_the_root_matches_a_high_precision_reference(x1: float, f1: float, x2: float, f2: float, x3: float, f3: float):
-    """The root matches the one that mpmath computes for the same parabola with 60 digits, to within 1e-14 of the
+    """The root matches the one that mpmath computes for the same parabola with 60 digits, to within 1e-14 times the
     interval's width."""
     # --- act --------------------------
     root = LZ1._parabola_root(x1, x2, *LZ1._parabola_coefficients(x1, f1, x2, f2, x3, f3))
@@ -51,8 +51,8 @@ def test_the_root_matches_a_high_precision_reference(x1: float, f1: float, x2: f
 def test_a_line_replaces_a_parabola_with_a_quadratic_coefficient_below_1e_10(
     x1: float, f1: float, x2: float, f2: float, x3: float, f3: float, is_replaced_by_line: bool
 ):
-    """Where the quadratic coefficient in terms of x is below 1e-10 in magnitude, the root is that of the line through
-    ``x1`` and ``x2``, which lies at 1/3 of the interval in every case."""
+    """The root is that of the line through ``x1`` and ``x2`` only where the quadratic coefficient in terms of x is
+    below 1e-10 in magnitude; the line's root lies at 1/3 of the interval in every case."""
     # --- act --------------------------
     root = LZ1._parabola_root(x1, x2, *LZ1._parabola_coefficients(x1, f1, x2, f2, x3, f3))
 

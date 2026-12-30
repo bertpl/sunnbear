@@ -14,8 +14,13 @@ class LZ2(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    Each iteration computes ``r``, the root in the interval of the parabola through the 3 x-values. If the parabola's
-    quadratic coefficient ``a`` is below 1e-10 in magnitude, ``r`` is the root of the line through the interval bounds.
+    Each iteration takes the parabola through the 3 x-values, and computes ``r``, the parabola's root in the interval.
+    If the parabola's quadratic coefficient ``a`` is below 1e-10 in magnitude, ``r`` is the root of the line through the
+    interval bounds.
+
+    The paper uses the line because the computed root of a nearly straight parabola is unreliable. The limit of 1e-10
+    does not scale with ``f`` or ``x``, so multiplying ``f`` by a constant can change the steps. If that constant is
+    small enough, every ``r`` is the root of a line.
 
     Each iteration also counts the failures in a row, where a failure is an iteration that leaves the interval wider
     than 0.6 times its previous width.
@@ -165,10 +170,11 @@ class LZ2(Solver):
         """Return the root between ``x1`` and ``x2`` of the parabola through 3 x-values and their function values.
 
         Where the parabola's quadratic coefficient in terms of x is below 1e-10 in magnitude, the method returns the
-        root of the line through ``x1`` and ``x2``, as the paper's step 1.2 does, which LZ2 shares with LZ1.
+        root of the line through ``x1`` and ``x2``. The paper's step 1.2, which LZ2 shares with LZ1, does the same, but
+        prints the limit without the absolute value.
 
         Exactly 1 of the parabola's roots lies between ``x1`` and ``x2``, because ``f1`` and ``f2`` have opposite signs.
-        Where rounding leaves no root between them, the method returns their midpoint, as the paper's step 1.2 does too.
+        Where rounding leaves no root between them, the method returns their midpoint, as the paper's step 1.2 does.
         """
         # The function values are divided by the largest |f|, so that the products in the discriminant neither overflow
         # nor all underflow to 0.
@@ -180,8 +186,8 @@ class LZ2(Solver):
         width = x1 - x2
         f1_minus_f2 = f1 - f2
         a = width * (f1_minus_f2 - width * (f2 - f3) / (x2 - x3)) / (x1 - x3)
-        # The limit of 1e-10 applies to the quadratic coefficient in terms of x, computed from the undivided function
-        # values, which is a*largest_abs_f/width^2.
+        # The limit of 1e-10 applies to the quadratic coefficient in terms of x. For the function values before their
+        # division by largest_abs_f, that coefficient is a*largest_abs_f/width^2.
         if abs(a) * largest_abs_f < 1e-10 * (width * width):
             a = 0.0
         b = f1_minus_f2 - a

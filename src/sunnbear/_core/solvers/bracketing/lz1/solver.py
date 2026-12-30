@@ -14,8 +14,14 @@ class LZ1(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    With ``g`` the parabola through the 3 x-values, or the line through the interval bounds if the parabola's quadratic
-    coefficient ``a`` is below 1e-10 in magnitude, each iteration determines:
+    Each iteration uses a curve ``g``, the parabola through the 3 x-values. If the parabola's quadratic coefficient
+    ``a`` is below 1e-10 in magnitude, ``g`` is the line through the interval bounds instead.
+
+    The paper uses the line because the computed root of a nearly straight parabola is unreliable. The limit of 1e-10
+    does not scale with ``f`` or ``x``, so multiplying ``f`` by a constant can change the steps. If that constant is
+    small enough, every ``g`` is a line.
+
+    Each iteration determines:
 
     - ``r``, the root of ``g`` that lies in the interval;
     - whether the previous iteration was a failure, which is an iteration that leaves the interval wider than 2/3 of
@@ -56,10 +62,9 @@ class LZ1(Solver):
       as the fits stay good, and bisects after a failure.
     - **Small function values:** the paper also stops once ``|f(u)|`` is at most ``min(eps_y, eps)``, with ``eps_y`` a
       tolerance on function values and ``eps`` a machine-dependent tolerance. `LZ1` has no such tolerance.
-    - **Direct interpolation at the far bound:** the paper evaluates ``r`` wherever it lies in the interval. `LZ1`
-      evaluates ``z`` where ``r`` equals the far bound, the interval bound that is not ``u``. Evaluating ``f`` at that
-      bound again would make 2 of the next parabola's x-values equal, and computing its coefficients would divide by 0.
-      The paper doesn't mention this case.
+    - **Direct interpolation at an interval bound:** the paper evaluates ``r`` wherever it lies in the interval. `LZ1`
+      evaluates ``z`` where ``r`` equals the interval bound that is not ``u``. Evaluating that bound again would give
+      the next parabola 2 equal x-values, and computing that parabola's coefficients would divide by 0.
     - **Smallest step:** the paper sets ``delta_0 = eps*(1 + |u|)``; `LZ1` sets ``delta_0 = xtol``, half the width at
       which the solve ends.
     - **Limit for linear interpolation:** the paper prints the limit as ``a < 1e-10``, without the absolute value, which
@@ -101,7 +106,7 @@ class LZ1(Solver):
         Each iteration:
 
         - tests the stopping criterion, and whether the last iteration was a failure;
-        - computes the parabola's root ``r``;
+        - computes ``r``, the root of the parabola or line ``g``;
         - evaluates ``f`` at the new x-value ``w``;
         - updates the number of good fits in a row;
         - updates the 3 x-values, so that ``x1`` and ``x2`` are the bounds of the smaller interval.
@@ -110,7 +115,7 @@ class LZ1(Solver):
 
         The 3 x-values of the parabola are distinct as long as ``xtol`` exceeds the float spacing at the interval
         bounds, because every new x-value ``w`` lies at least ``delta_0`` away from ``u``, and is never equal to the
-        far bound.
+        interval bound that is not ``u``.
         """
         # --- initialization ---------------------
         # Besides the variables of the class docstring, the loop uses these, with the paper's names:
@@ -212,7 +217,7 @@ class LZ1(Solver):
 
         The parabola is ``a*t^2 + b*t + c``, where ``t`` runs from 0 at ``x2`` to 1 at ``x1``. Where the quadratic
         coefficient in terms of x is below 1e-10 in magnitude, the method returns the line through ``x1`` and ``x2``,
-        with ``a = 0``, as the paper's step 1.2 does.
+        with ``a = 0``. The paper's step 1.2 does the same, but prints the limit without the absolute value.
         """
         width = x1 - x2
         f1_minus_f2 = f1 - f2
