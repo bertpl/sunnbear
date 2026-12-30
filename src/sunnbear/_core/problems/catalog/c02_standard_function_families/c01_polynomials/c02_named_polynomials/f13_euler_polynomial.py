@@ -33,9 +33,8 @@ class EulerPolynomialParamConditions(ParamConditionsEnum):
         r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$, so that it changes sign an odd number "
         "of times in the interval"
     )
-    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$10^{-150} \le |f| \le 10^{150}$ at $\param{a}$ and $\param{b}$, for $\c = 0$, because some solvers square "
-        "the function's values"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at $\param{a}$ and $\param{b}$, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -59,7 +58,7 @@ class EulerPolynomial(Formula):
     - ``n`` is the degree, an integer of at least 2. The function has about 1 more root per 4 degrees. Its accuracy is
       verified up to degree 513.
     - ``a`` and ``b`` are the bounds of the interval, with ``a <= 1/2 < b``. A tuple is valid only when the function has
-      opposite signs there, and its magnitude lies between 10^-150 and 10^150.
+      opposite signs there, and its magnitude is at most `HIGHEST_ABS_FUNCTION_VALUE`.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -152,8 +151,8 @@ class EulerPolynomial(Formula):
             return ParamTupleValidity.new_invalid(conditions.INTERVAL_HOLDS_MIDDLE_OF_WAVES)
         elif not self._has_opposite_signs_at_bounds(n, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
-        elif not self._has_squarable_values_at_bounds(n, a, b):
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        elif not self._has_values_within_limit_at_bounds(n, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

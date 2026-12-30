@@ -20,13 +20,10 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 # For a lower bound closer to the pole than this, the range of c is too narrow.
 _LOWEST_A = 2.0**-30
-# Right of the root, ``abs(f)`` is at most about ``2*exp(g)`` with ``g = -2*r``. `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`
-# also serves as the largest ``abs(g)`` allowed for a factor ``exp(g)``, so ``r`` is at most half of it.
-_HIGHEST_R = 0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class HyperbolicCotangentParamConditions(ParamConditionsEnum):
@@ -39,9 +36,8 @@ class HyperbolicCotangentParamConditions(ParamConditionsEnum):
         r"$\param{a} \ge 2^{-30}$, so that the interval lies away from the pole at 0, "
         rf"{c_range_too_narrow_reason()}"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{r} \le 150$, because $f$ is at most about $2 e^{-2 \param{r}}$ in size right of the root, and some "
-        "solvers square the function's values"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$\coth(\param{r}) - 1 \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
 
 
@@ -51,8 +47,9 @@ class HyperbolicCotangent(Formula):
     For a positive ``u``, ``coth(u) = cosh(u)/sinh(u)`` falls from infinity at its pole at 0 toward its limit 1, which
     it approaches as ``1 + 2*exp(-2*u)``. It has no root of its own.
 
-    - ``r`` is the root at ``c = 0``, at most 150. Right of the root, ``abs(f)`` is at most about ``2*exp(-2*r)``, which
-      would be too small for a solver that squares f if the root lay further right.
+    - ``r`` is the root at ``c = 0``. Right of the root, ``abs(f)`` is at most ``coth(r) - 1``, about ``2*exp(-2*r)``. A
+      tuple is valid only when that value is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow
+      to 0 there.
     - ``a`` is the lower bound of the interval, which is also the distance from the pole at 0 to the interval. It is at
       least 2^-30, and lies below ``r``.
     - ``b`` is the upper bound of the interval, above ``r``.
@@ -97,8 +94,8 @@ class HyperbolicCotangent(Formula):
 
         - Next to the pole: ``r`` from 2^-20 to 1, ``a`` from 2^-30 to 1/4 and ``b`` from 2 to 2^40.
           `check_param_tuple_validity` drops the tuples whose root does not lie above ``a``.
-        - Nearly level: ``r`` from 2 to 2^7, ``a`` from 2^-30 to 1 and ``b`` from 2^8 to 2^40. The next power of 2
-          for ``r`` would exceed its limit, `_HIGHEST_R`.
+        - Nearly level: ``r`` from 2 to 2^7, ``a`` from 2^-30 to 1 and ``b`` from 2^8 to 2^40. ``r``
+          stops at 2^7, because a larger ``r`` hardly changes the difficulty.
         """
         return (
             ParamSubsetGrid(
@@ -122,7 +119,8 @@ class HyperbolicCotangent(Formula):
                 n_tuples=190,
                 summary=(
                     "The root lies where the function has nearly leveled off, up to where only an extremely small "
-                    "slope is left. The further out the root and the wider the interval, the harder the test problems."
+                    "slope is left. The further out the root and the wider the interval, the harder the test problems, "
+                    "until the difficulty levels off."
                 ),
             ),
         )
@@ -134,8 +132,10 @@ class HyperbolicCotangent(Formula):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not a >= _LOWEST_A:
             return ParamTupleValidity.new_invalid(conditions.LOWER_BOUND_IS_AWAY_FROM_POLE)
-        elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+
+        # coth(r) - 1 is written as 2*exp(-2*r)/(1 - exp(-2*r)), which keeps its precision for a large r
+        if not 2.0 * math.exp(-2.0 * r) / -math.expm1(-2.0 * r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -166,7 +166,7 @@ class HyperbolicCotangent(Formula):
         FormulaTestCase.invalid(params={"r": 0.5, "a": 2.0**-31, "b": 8.0}),  # a bound too close to the pole
         FormulaTestCase.invalid(params={"r": 0.5, "a": 0.5, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"r": 8.0, "a": 0.5, "b": 8.0}),
-        FormulaTestCase.invalid(params={"r": 151.0, "a": 0.5, "b": 256.0}),  # f is too small right of the root
+        FormulaTestCase.invalid(params={"r": 350.0, "a": 0.5, "b": 512.0}),  # f is too small right of the root
         FormulaTestCase.interval_bounds(params={"r": 0.5, "a": 0.125, "b": 8.0}, expected=(0.125, 8.0)),
     )
 

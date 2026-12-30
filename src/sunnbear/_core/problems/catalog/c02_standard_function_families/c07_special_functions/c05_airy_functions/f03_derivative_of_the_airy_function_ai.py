@@ -19,6 +19,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     airy_ai_and_derivative,
     airy_ai_derivative_difference,
     airy_ai_zero,
@@ -26,7 +27,6 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .parameter_limits import (
-    HIGHEST_X_WITH_SQUARABLE_VALUES,
     LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
     AiryRootCountParamConditions,
     is_valid_n_roots,
@@ -39,9 +39,9 @@ class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
     AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{r} = 0$, $\param{n}$ is odd and $\param{b} > 0$, so that $f$ has opposite signs at both bounds"
     )
-    AT_R_0_FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"for $\param{r} = 0$, $\param{b} \le 64$, because some solvers square the function's values, which are about "
-        r"$-5 \cdot 10^{-149}$ at 64, and further right these squares would soon underflow"
+    AT_R_0_FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"for $\param{r} = 0$, $|\operatorname{Ai'}(\param{b})| \ge 2^{-1000}$, so that $f$ does not underflow to 0 on "
+        "the tail"
     )
     AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"for $\param{r} \ne 0$, $\param{n}$ is even and $0 < \param{r} < \param{b}$, so that $f$ has opposite signs "
@@ -51,10 +51,9 @@ class DerivativeOfTheAiryFunctionAiParamConditions(ParamConditionsEnum):
         r"for $\param{n} = 0$, $\param{r} \ge 2^{-20}$, so that the root lies away from the lowest point, where the "
         rf"interval starts, {c_range_too_narrow_reason()}"
     )
-    AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"for $\param{r} \ne 0$, $\param{r} \le 64$, because $f$ approaches $-\operatorname{Ai'}(\param{r})$ on the "
-        r"right, and for a larger $\param{r}$ the square of this value, which some solvers compute, would soon "
-        r"underflow"
+    AT_NONZERO_R_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"for $\param{r} \ne 0$, $|\operatorname{Ai'}(\param{r})| \ge 2^{-1000}$, so that $f$ stays nonzero on both "
+        "sides of the root"
     )
 
 
@@ -81,11 +80,11 @@ class DerivativeOfTheAiryFunctionAi(Formula):
     - for ``r > 0``, ``n`` is even, and ``r`` lies below ``b``: ``Ai'`` is then above the level at the upper bound, and
       below it at the lower bound, which is a trough or 0.
 
-    ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`, and so is ``b`` for ``r = 0``. Some solvers square the
-    function's values, and further right these values are so small that the squares would underflow.
+    On the tail, the function also has to stay large enough that it does not underflow to 0: for ``r = 0``,
+    ``abs(Ai'(b))`` is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`.
 
-    For ``r > 0``, ``b`` needs no limit: far to the right, f approaches ``-Ai'(r)``, whose square does not underflow,
-    because ``r`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`.
+    For ``r > 0``, f approaches ``-Ai'(r)`` far to the right, so ``abs(Ai'(r))`` is at least that large, and ``b`` needs
+    no limit.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -128,6 +127,8 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         - A level on the tail: ``n = 0``, with ``r`` from 1/2 to 64, and ``b`` from 16 to 2^40.
         - A level across the waves and the tail: ``n`` from 2 to 2^30 and ``r`` from 1/4 to 64, with ``b`` from 128 to
           2^40.
+
+        ``b`` and ``r`` stop at 64, because larger values hardly change the difficulty.
         """
         no_level_axis = ParamAxis("r", 0.0, 0.0, 1.0)
         no_waves_axis = ParamAxis("n", 0.0, 0.0, 1.0)
@@ -137,7 +138,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 axes=(ParamAxis("n", 1.0, 1.0, 1.0), no_level_axis, b_up_to_64_axis),
                 summary=(
                     "The interval holds only the first root. Test problems get harder as the interval reaches further "
-                    "into the extremely flat tail."
+                    "into the extremely flat tail, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -149,7 +150,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 n_tuples=110,
                 summary=(
                     "The interval holds many roots, on waves that get closer together to the left, and may reach far "
-                    "into the extremely flat tail."
+                    "into the extremely flat tail. Reaching even further hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
@@ -174,7 +175,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 n_tuples=120,
                 summary=(
                     "The root lies on the tail, which rises to 0 faster than an exponential. The further out, the "
-                    "harder the test problems."
+                    "harder the test problems, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -186,7 +187,7 @@ class DerivativeOfTheAiryFunctionAi(Formula):
                 n_tuples=130,
                 summary=(
                     "The level lies just below 0, so all waves cross it, and the tail crosses it once more. The "
-                    "closer the level is to 0, the harder the test problems."
+                    "closer the level is to 0, the harder the test problems, until the difficulty levels off."
                 ),
             ),
         )
@@ -200,16 +201,16 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         if r == 0.0:
             if not (n % 2.0 == 1.0 and b > 0.0):
                 return ParamTupleValidity.new_invalid(conditions.AT_R_0_BOUNDS_HAVE_OPPOSITE_SIGNS)
-            elif b > HIGHEST_X_WITH_SQUARABLE_VALUES:
-                return ParamTupleValidity.new_invalid(conditions.AT_R_0_FUNCTION_VALUES_ARE_SQUARABLE)
+            elif not abs(airy_ai_and_derivative(b)[1]) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+                return ParamTupleValidity.new_invalid(conditions.AT_R_0_FUNCTION_IS_NONZERO_ON_TAIL)
             else:
                 return ParamTupleValidity.new_valid()
         elif not (n % 2.0 == 0.0 and 0.0 < r < b):
             return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_BOUNDS_HAVE_OPPOSITE_SIGNS)
         elif n == 0.0 and r < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
             return ParamTupleValidity.new_invalid(conditions.AT_N_0_ROOT_IS_AWAY_FROM_LOWEST_POINT)
-        elif r > HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not abs(airy_ai_and_derivative(r)[1]) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_NONZERO_R_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -227,12 +228,12 @@ class DerivativeOfTheAiryFunctionAi(Formula):
         FormulaTestCase.invalid(params={"n": 2.0**31 + 1.0, "r": 0.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 2.0, "r": 0.0, "b": 4.0}),  # f is negative at both bounds
         FormulaTestCase.invalid(params={"n": 1.0, "r": 0.0, "b": 0.0}),  # the upper bound is not above 0
-        FormulaTestCase.invalid(params={"n": 1.0, "r": 0.0, "b": 65.0}),  # f is too small at the upper bound
+        FormulaTestCase.invalid(params={"n": 1.0, "r": 0.0, "b": 104.0}),  # f is too small at the upper bound
         FormulaTestCase.invalid(params={"n": 1.0, "r": 2.0, "b": 4.0}),  # f is positive at both bounds
         FormulaTestCase.invalid(params={"n": 0.0, "r": -1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"n": 0.0, "r": 4.0, "b": 4.0}),  # the root on the upper bound
         FormulaTestCase.invalid(params={"n": 0.0, "r": 2.0**-21, "b": 4.0}),  # the root is too close to 0
-        FormulaTestCase.invalid(params={"n": 0.0, "r": 65.0, "b": 128.0}),  # the level is too close to 0
+        FormulaTestCase.invalid(params={"n": 0.0, "r": 104.0, "b": 128.0}),  # the level is too close to 0
         FormulaTestCase.interval_bounds(params={"n": 0.0, "r": 2.0, "b": 4.0}, expected=(0.0, 4.0)),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 0.0, "b": 4.0}, expected=(-5.520559828095551, 4.0)),
     )

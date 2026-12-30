@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 # `_X_OF_MAXIMUM` is the x-value of the maximum of ``F``, the positive solution of ``x = 3*(1 - exp(-x))``, accurate to
 # 1 unit in the last place.
@@ -49,9 +49,8 @@ class PlancksLawParamConditions(ParamConditionsEnum):
         r"$f$ has opposite signs at both bounds, for $\c = 0$, so that the interval doesn't hold the 2nd point of the "
         r"curve with the value $\fn{F}(\tmp{r})$, on the other side of the maximum"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{d} \le 300$, because $\fn{F}(\tmp{r})$ is then at least about $10^{-124}$, and some solvers square "
-        "the function's values"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$\fn{F}(\tmp{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
 
 
@@ -66,8 +65,8 @@ class PlancksLaw(Formula):
       negative for one left of it. ``d`` is above ``-m``, so that the root lies right of the frequency 0. ``abs(d)`` is
       at least 2^-20.
 
-      ``d`` is at most 300, because some solvers square the function's values: at ``d = 300``, ``F`` is about 10^-124
-      at the root.
+      Right of a root on the tail, ``abs(f)`` is at most ``F(m + d)``. A tuple is valid only when that value is at least
+      `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow to 0 there.
     - ``d1`` is the distance from the maximum to the lower bound, as a multiple of ``m``. It is at most 1, where the
       lower bound is the frequency 0. For a negative ``d1``, the interval starts right of the maximum.
     - ``d2`` is the distance from the maximum to the upper bound.
@@ -119,7 +118,8 @@ class PlancksLaw(Formula):
         - Right of the maximum: ``d`` from 2^-20 to 1 and ``d2`` from 1/2 to 2^20, with the lower bound at the
           maximum.
         - Left of the maximum: ``d`` from -1/2 to -2^-20 and ``d1`` from 0 to 1, with the upper bound at the maximum.
-        - On the tail: ``d`` from 1 to 2^8, ``d1`` from -2 to 1 and ``d2`` from 2^3 to 2^40.
+        - On the tail: ``d`` from 1 to 2^8, ``d1`` from -2 to 1 and ``d2`` from 2^3 to 2^40. ``d`` stops at 2^8, because
+          a larger ``d`` hardly changes the difficulty.
         - On the rise: ``d`` from -3 to 0 and ``d2`` from 0 to 2, with the lower bound at the frequency 0.
 
         `check_param_tuple_validity` drops the tuples whose root lies below 0, at the maximum or outside the interval,
@@ -160,8 +160,8 @@ class PlancksLaw(Formula):
                 n_tuples=170,
                 summary=(
                     "The root lies on the fall, up to extremely far out on the flat tail. The further out and the "
-                    "wider the interval, the harder the test problems. A lower bound still further right of the "
-                    "maximum hardly changes the difficulty."
+                    "wider the interval, the harder the test problems, until the difficulty levels off. A lower bound "
+                    "still further right of the maximum hardly changes the difficulty."
                 ),
             ),
             ParamSubsetGrid(
@@ -189,12 +189,8 @@ class PlancksLaw(Formula):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_MAXIMUM)
         elif not (_X_OF_MAXIMUM * (1.0 - d1) < _X_OF_MAXIMUM + d and d < d2):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-
-        # The limit of ``d`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for a factor ``exp(g)`` with
-        # ``g = -d``: right of a root at the distance ``d`` beyond the maximum, ``abs(f)`` is at most ``F(r)``, which
-        # falls about as fast as ``exp(-d)``.
-        if not d <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not _planck_function(_X_OF_MAXIMUM + d) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         elif not self._has_opposite_signs_at_bounds(d, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -244,7 +240,7 @@ class PlancksLaw(Formula):
         FormulaTestCase.invalid(params={"d": -(2.0**-21), "d1": 1.0, "d2": 0.0}),
         FormulaTestCase.invalid(params={"d": -1.0, "d1": 0.25, "d2": 0.0}),  # the root left of the lower bound
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 0.0, "d2": 1.0}),  # the root on the upper bound
-        FormulaTestCase.invalid(params={"d": 301.0, "d1": 0.0, "d2": 1024.0}),  # f is too small right of the root
+        FormulaTestCase.invalid(params={"d": 720.0, "d1": 0.0, "d2": 1024.0}),  # f is too small right of the root
         FormulaTestCase.invalid(params={"d": 1.0, "d1": 1.0, "d2": 2.0}),  # the 2nd root, left of the maximum, inside
         FormulaTestCase.invalid(params={"d": -1.0, "d1": 1.0, "d2": 4.0}),  # the 2nd root, right of the maximum, inside
         FormulaTestCase.interval_bounds(

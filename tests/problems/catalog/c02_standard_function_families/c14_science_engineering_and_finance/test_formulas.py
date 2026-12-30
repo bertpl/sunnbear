@@ -7,7 +7,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.utils.math_functions import LOWEST_ABS_FUNCTION_VALUE
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
@@ -224,9 +224,9 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, r
 
 
 @pytest.mark.parametrize("formula_number", [param.values[0] for param in _FORMULAS])
-def test_values_at_the_bounds_have_no_square_that_underflows(formula_number):
+def test_values_at_the_bounds_do_not_underflow(formula_number):
     """At both bounds of every candidate with a c-range, the function's magnitude is at least
-    `LOWEST_ABS_FUNCTION_VALUE`, so that its square does not underflow."""
+    `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
@@ -235,7 +235,7 @@ def test_values_at_the_bounds_have_no_square_that_underflows(formula_number):
         if isinstance(c_range_or_rejection_reason(candidate), str):
             continue
         for x in (candidate.a, candidate.b):
-            assert abs(candidate.xc_fun(x, 0.0)) >= LOWEST_ABS_FUNCTION_VALUE, (candidate.id, x)
+            assert abs(candidate.xc_fun(x, 0.0)) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, (candidate.id, x)
 
 
 def test_van_der_waals_isotherm_below_the_critical_temperature_has_3_roots():

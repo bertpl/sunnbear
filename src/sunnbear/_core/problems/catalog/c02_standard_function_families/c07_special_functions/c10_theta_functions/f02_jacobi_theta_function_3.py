@@ -15,7 +15,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     jacobi_theta_3_difference,
     offset_from_root,
 )
@@ -46,9 +46,8 @@ class JacobiThetaFunction3ParamConditions(ParamConditionsEnum):
         r"$f$ is negative at the upper bound, for $\c = 0$: that bound lies further from its nearest crest than the "
         r"first root from the crest at 0"
     )
-    VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE = (
-        r"$f$ is at most $-10^{-150}$ at its lowest points, because some solvers square its values, and the square of "
-        r"a smaller value could underflow. So for a tiny $\param{q1}$, the root cannot lie far down the side of a peak"
+    FUNCTION_IS_NONZERO_AT_LOWEST_POINTS = (
+        r"$f \le -2^{-1000}$ at its lowest points, so that $f$ does not underflow to 0 between 2 peaks"
     )
 
 
@@ -208,8 +207,8 @@ class JacobiThetaFunction3(Formula):
 
         # checking the first lowest point is enough, because the function has the period pi
         value_at_lowest_point = self.parametrized_fun(0.5 * math.pi, 0.0, *params)
-        if not value_at_lowest_point <= -LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_LOWEST_POINTS_ARE_SQUARABLE)
+        if not value_at_lowest_point <= -LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_AT_LOWEST_POINTS)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -259,8 +258,8 @@ class JacobiThetaFunction3(Formula):
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 0.0, "d": 0.5, "d2": 1.5}),  # another crest in the interval
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 1.0, "d": 1.0, "d2": 0.25}),  # f is positive at both bounds
         FormulaTestCase.invalid(params={"q1": 0.5, "n": 1.0, "d": 1.0, "d2": 0.75}),
-        # f would be about -10^-180 at its lowest points
-        FormulaTestCase.invalid(params={"q1": 0.005, "n": 0.0, "d": -0.125, "d2": 0.5}),
+        # f is about -10^-305 at its lowest points
+        FormulaTestCase.invalid(params={"q1": 0.00296, "n": 0.0, "d": -0.125, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"q1": 0.5, "n": 2.0, "d": 0.5, "d2": 0.5}, expected=(0.0, 2.5 * math.pi)
         ),

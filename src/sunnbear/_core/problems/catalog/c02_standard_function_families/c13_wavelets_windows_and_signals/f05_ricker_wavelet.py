@@ -15,8 +15,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-
-from .helpers import HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 
 class RickerWaveletParamConditions(ParamConditionsEnum):
@@ -24,9 +23,9 @@ class RickerWaveletParamConditions(ParamConditionsEnum):
 
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
-    AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{b} \le 26$ at $\param{d} = 0$, because the wavelet is only about $10^{-144}$ at $\x = 26$, and some "
-        "solvers square the function's values"
+    AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"for $\param{d} = 0$, $|f| \ge 2^{-1000}$ at the upper bound, so that the wavelet does not underflow to 0 on "
+        "the tail"
     )
 
 
@@ -41,7 +40,8 @@ class RickerWavelet(Formula):
 
     - ``d`` is the level. At ``d = 0``, the root of f is a root of the wavelet itself.
     - ``a`` and ``b`` are the bounds of the interval. A tuple is valid only when f has opposite signs there. At
-      ``d = 0``, ``b`` is at most 26, because the wavelet is only about 10^-144 there, and some solvers square f.
+      ``d = 0``, ``abs(f)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` at ``b``, which allows ``b`` up to about
+      37.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -69,7 +69,8 @@ class RickerWavelet(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 4 recipes: the wavelet's root at 1, a level on the hump, a level just above 0, and a level below 0.
 
-        - The wavelet's root at 1: ``d = 0``, with ``a`` from 0 to 0.8 and ``b`` from 2 to 26.
+        - The wavelet's root at 1: ``d = 0``, with ``a`` from 0 to 0.8 and ``b`` from 2 to 26. A larger
+          ``b`` hardly changes the difficulty.
         - On the hump: ``d`` from 0.05 to 0.95, with ``a = 0`` and ``b`` from 2 to 2^30.
         - Just above 0: ``d`` from 2^-40 to 2^-5, with ``a = 0`` and ``b`` from 4 to 2^30.
         - A level below 0, on the rise after the dip: ``d`` from -1/4 to -2^-40, with ``a = 1.75``, next to the bottom
@@ -82,7 +83,7 @@ class RickerWavelet(Formula):
                 axes=(ParamAxis("d", 0.0, 0.0, 1.0), ParamAxis("a", 0.0, 0.8, 0.4), ParamAxis("b", 2.0, 26.0, 1.0)),
                 summary=(
                     "The level is 0, so the root is the wavelet's own root at 1. The further the interval reaches into "
-                    "the extremely flat tail, the harder the test problems."
+                    "the extremely flat tail, the harder the test problems, until the difficulty levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -128,8 +129,8 @@ class RickerWavelet(Formula):
         conditions = RickerWaveletParamConditions
         if not a < b:
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
-        elif d == 0.0 and b > HIGHEST_RICKER_OR_MORLET_B_AT_LEVEL_0:
-            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_VALUES_ARE_SQUARABLE)
+        elif d == 0.0 and not abs(self.parametrized_fun(b, 0.0, d, a, b)) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL)
         elif not self._has_opposite_signs_at_bounds(d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -145,7 +146,7 @@ class RickerWavelet(Formula):
             params={"d": 0.0, "a": 0.0, "b": 4.0}, x=0.0, c=2.0, expected=-3.0 * math.exp(-2.0)
         ),  # c shifts the function
         FormulaTestCase.invalid(params={"d": 0.25, "a": 4.0, "b": 0.0}),  # a above b
-        FormulaTestCase.invalid(params={"d": 0.0, "a": 0.0, "b": 27.0}),  # the wavelet at b is too small
+        FormulaTestCase.invalid(params={"d": 0.0, "a": 0.0, "b": 38.0}),  # the wavelet at b is too small
         FormulaTestCase.invalid(params={"d": 0.25, "a": -4.0, "b": 4.0}),  # below the level at both bounds
         FormulaTestCase.invalid(params={"d": -0.5, "a": 0.0, "b": 4.0}),  # a level below the dips
         FormulaTestCase.interval_bounds(params={"d": 0.25, "a": 0.0, "b": 4.0}, expected=(0.0, 4.0)),

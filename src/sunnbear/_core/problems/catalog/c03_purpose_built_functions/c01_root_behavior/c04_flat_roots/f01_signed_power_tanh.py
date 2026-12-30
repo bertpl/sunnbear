@@ -14,11 +14,13 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
     TINY_LINEAR_TERM_SLOPE,
     signed_power,
     tiny_linear_term,
 )
+
+# ``abs(u)^p`` is at most 10 to this power on the interval, so that it does not overflow.
+_MAX_LOG10_OF_POWER = 300.0
 
 
 class SignedPowerTanhParamConditions(ParamConditionsEnum):
@@ -102,9 +104,8 @@ class SignedPowerTanh(Formula):
         elif not b > 0.0:
             return ParamTupleValidity.new_invalid(conditions.B_IS_POSITIVE)
 
-        # While the root lies on the interval, ``abs(u)`` is at most ``2*b``. The limit of ``abs(u)^p`` comes from
-        # `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, for the size of a value, so that it does not overflow.
-        if not p * math.log10(2.0 * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
+        # While the root lies on the interval, ``abs(u)`` is at most ``2*b``.
+        if not p * math.log10(2.0 * b) <= _MAX_LOG10_OF_POWER:
             return ParamTupleValidity.new_invalid(conditions.POWER_IS_FINITE)
         else:
             return ParamTupleValidity.new_valid()

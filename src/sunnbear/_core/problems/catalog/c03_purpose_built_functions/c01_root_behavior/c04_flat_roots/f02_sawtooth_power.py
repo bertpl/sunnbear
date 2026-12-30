@@ -21,20 +21,14 @@ from sunnbear._core.utils.math_functions import (
     tiny_linear_term,
 )
 
-# ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1, so ``abs(f)`` stays at or below `HIGHEST_ABS_FUNCTION_VALUE`
-# at a power up to `_HIGHEST_POWER`. The formula limits ``abs(f)`` itself, because ``abs(h)`` is largest on a
-# tooth inside the interval, where the search for the c-range does not check ``abs(f)``.
-_HIGHEST_POWER = math.log(HIGHEST_ABS_FUNCTION_VALUE) / math.log(2.5)
-
 
 class SawtoothPowerParamConditions(ParamConditionsEnum):
     """`SawtoothPowerParamConditions` holds the conditions on the parameters of `SawtoothPower`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
     P_IS_ABOVE_1 = r"$\param{p} > 1$, so that the roots are flat"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$2.5^{\param{p}} \le 10^{150}$, where 2.5 is an upper bound of $|\tmp{h}|$: some solvers square the "
-        r"function's values, so $|f|$ must stay at or below $10^{150}$ for every $\c$ of the benchmark"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 2.5^{\param{p}} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of the benchmark"
     )
 
 
@@ -115,8 +109,12 @@ class SawtoothPower(Formula):
             return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
         elif not p > 1.0:
             return ParamTupleValidity.new_invalid(conditions.P_IS_ABOVE_1)
-        elif not p <= _HIGHEST_POWER:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+
+        # ``abs(h)`` stays below 2.5 while ``abs(c)`` is below 1. It is largest on a tooth inside the interval, where
+        # the search for the c-range does not check ``abs(f)``. The capped power already exceeds the limit, and does not
+        # overflow.
+        if not 2.5 ** min(p, 700.0) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

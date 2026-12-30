@@ -13,12 +13,8 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.double_double import DoubleDouble, two_sum
-from sunnbear._core.utils.math_functions import (
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
-    weierstrass_sigma,
-    weierstrass_zeta,
-)
+from sunnbear._core.utils.double_double import two_sum
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, weierstrass_sigma
 
 from .helpers import (
     HIGHEST_N_PERIODS,
@@ -44,11 +40,11 @@ class WeierstrassSigmaFunctionParamConditions(ParamConditionsEnum):
         r"$0 < \param{d1} < 2$ and $0 < \param{d2} < 2$, so that no root lies on a bound, and no further root "
         r"lies in the interval"
     )
-    FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$\frac{|\fn{\zeta}(1)|}{2} \x^2 \le 300$ at both bounds, so that the factor $e^{\fn{\zeta}(1) \x^2 / 2}$ "
-        r"stays between $e^{-300}$ and $e^{300}$ and solvers can divide 2 function values. This excludes a "
-        r"$\param{q1}$ close to 0, and the further the interval reaches from 0, the closer $\param{q1}$ has to lie to "
-        r"0.81, where $\fn{\zeta}(1)$ is 0"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
+    )
+    FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"$|f| \ge 2^{-1000}$ at both bounds, for $\c = 0$, so that $f$ does not underflow to 0 far from $\x = 0$"
     )
 
 
@@ -71,8 +67,9 @@ class WeierstrassSigmaFunction(Formula):
     - ``d1`` is the distance from the first root to the lower bound, and ``d2`` is the distance from the last root to
       the upper bound. Both are below 2, so that no further root lies in the interval.
 
-    A tuple is valid only when the exponent ``zeta(1)*x^2/2`` stays between -300 and 300 on the interval, so that a
-    solver can divide 2 function values without overflow, and the interval ends at most 2^36 periods from 0.
+    A tuple is valid only when ``abs(f)`` lies between `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` and
+    `HIGHEST_ABS_FUNCTION_VALUE` at both bounds, and the interval ends at most 2^36 periods from 0. Far from 0, the
+    factor ``exp(zeta(1)*x^2/2)`` overflows or underflows, unless ``q1`` lies close to 0.81.
 
     ``c`` shifts x, so every root moves by ``c``. The formula passes ``x - c`` to `weierstrass_sigma` without rounding
     it, so that the function keeps its relative accuracy next to every root.
@@ -109,7 +106,7 @@ class WeierstrassSigmaFunction(Formula):
         In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid, nor is the end 1 of ``q1``.
 
         In every recipe except the one with wide waves around the root at 0, many other tuples are not valid either,
-        because the height of the waves spans too many orders of magnitude.
+        because the function is too large or too close to 0 at a bound.
         """
         return (
             ParamSubsetGrid(
@@ -182,12 +179,13 @@ class WeierstrassSigmaFunction(Formula):
         elif not (0.0 < d1 < 2.0 and 0.0 < d2 < 2.0):
             return ParamTupleValidity.new_invalid(conditions.DISTANCES_ARE_POSITIVE_AND_SHORTER_THAN_ROOT_SPACING)
 
-        # The limit of the exponent comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = zeta(1)*x^2/2``. The exponent is largest in magnitude at the bound further from 0.
-        a, b = self.interval_bounds(n1, n2, q1, d1, d2)
-        half_of_zeta_at_1 = 0.5 * weierstrass_zeta(DoubleDouble(1.0, 0.0), q1)
-        if not abs(half_of_zeta_at_1) * max(a * a, b * b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        params = (n1, n2, q1, d1, d2)
+        if not self._has_values_within_limit_at_bounds(*params):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
+
+        lowest_abs_value = min(abs(self.parametrized_fun(x, 0.0, *params)) for x in self.interval_bounds(*params))
+        if not lowest_abs_value >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_TAIL)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -225,11 +223,10 @@ class WeierstrassSigmaFunction(Formula):
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 1.0, "d2": 0.0}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 2.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.5, "d1": 1.0, "d2": 2.0}),
-        # the exponent is too large in magnitude: at the upper bound for a shrinking and for a growing factor, and at
-        # the lower bound
-        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 4.0, "q1": 0.5, "d1": 1.0, "d2": 0.25}),
-        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 14.0, "q1": 0.99, "d1": 1.0, "d2": 0.25}),
-        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.05, "d1": 1.0, "d2": 0.25}),
+        # f is too close to 0 at the upper bound, too large there, and too close to 0 at the lower bound
+        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 7.0, "q1": 0.5, "d1": 1.0, "d2": 0.25}),
+        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 18.0, "q1": 0.99, "d1": 1.0, "d2": 0.25}),
+        FormulaTestCase.invalid(params={"n1": 0.0, "n2": 0.0, "q1": 0.01, "d1": 1.0, "d2": 0.001}),
         FormulaTestCase.interval_bounds(
             params={"n1": 1.0, "n2": 1.0, "q1": 0.5, "d1": 0.5, "d2": 0.25}, expected=(1.5, 6.25)
         ),

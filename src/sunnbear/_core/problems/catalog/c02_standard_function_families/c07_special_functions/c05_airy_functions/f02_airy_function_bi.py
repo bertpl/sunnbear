@@ -15,13 +15,14 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
     airy_bi_and_derivative,
     airy_bi_derivative_zero,
     airy_bi_difference,
     offset_from_root,
 )
 
-from .parameter_limits import HIGHEST_X_WITH_SQUARABLE_VALUES, AiryRootCountParamConditions, is_valid_n_roots
+from .parameter_limits import AiryRootCountParamConditions, is_valid_n_roots
 
 
 class AiryFunctionBiParamConditions(ParamConditionsEnum):
@@ -35,9 +36,8 @@ class AiryFunctionBiParamConditions(ParamConditionsEnum):
     R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND = (
         r"$0 \le \param{r} < \param{b}$, so that $f$ is positive at the upper bound"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{147}$ at "
-        r"64, and further right these squares would soon overflow"
+    VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -62,8 +62,7 @@ class AiryFunctionBi(Formula):
     - ``r > 0``: the level is above ``Bi(0) = 0.6149``, and every crest is lower, at most 0.3965 high. The function
       with this level has 1 root, ``r``.
 
-    ``b`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. Some solvers square the function's values, and further right
-    these values are so large that the squares would overflow.
+    At the upper bound, the function must be at most `HIGHEST_ABS_FUNCTION_VALUE`, which it passes near ``x = 65``.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -152,8 +151,8 @@ class AiryFunctionBi(Formula):
             return ParamTupleValidity.new_invalid(conditions.N_IS_NOT_0)
         elif not 0.0 <= r < b:
             return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
-        elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not abs(self.parametrized_fun(b, 0.0, n, r, b)) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         elif r == 0.0 and n % 2.0 == 0.0:
             return ParamTupleValidity.new_invalid(conditions.AT_R_0_N_IS_ODD)
         else:

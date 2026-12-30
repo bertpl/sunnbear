@@ -21,13 +21,14 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import exponential_integral_e_n_difference
+from sunnbear._core.utils.math_functions import (
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
+    exponential_integral_e_n,
+    exponential_integral_e_n_difference,
+)
 
 # `_HIGHEST_ORDER` is the largest order for which `exponential_integral_e_n_difference` is verified.
 _HIGHEST_ORDER = 32.0
-# `_HIGHEST_R` is the largest allowed root. ``E_n(r)``, the level that the formula subtracts, is about 1e-133 there.
-# Some solvers square the function's values, and the square of a far smaller value would underflow.
-_HIGHEST_R = 300.0
 
 
 class ExponentialIntegralEnParamConditions(ParamConditionsEnum):
@@ -41,9 +42,8 @@ class ExponentialIntegralEnParamConditions(ParamConditionsEnum):
         r"$0 \le \param{a} < \param{r} < \param{b}$, so that the root lies inside the interval"
     )
     AT_N_1_A_IS_POSITIVE = r"$\param{a} > 0$ for $\param{n} = 1$, because $E_1$ is infinite at 0"
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{r} \le 300$, where $E_{\param{n}}(\param{r})$ is about $10^{-133}$, because some solvers square the "
-        r"function's values, and the square of a far smaller value would underflow"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$E_{\param{n}}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
 
 
@@ -61,7 +61,8 @@ class ExponentialIntegralEn(Formula):
     The parameters set the order, the root and the interval:
 
     - ``n`` is the order, an integer from 1 to `_HIGHEST_ORDER`.
-    - ``r`` is the root at ``c = 0``.
+    - ``r`` is the root at ``c = 0``. Right of the root, ``abs(f)`` is at most ``E_n(r)``. A tuple is valid only when
+      that value is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow to 0 there.
     - ``a`` is the lower bound of the interval. It can be 0 from ``n = 2`` on.
     - ``b`` is the upper bound of the interval.
 
@@ -97,7 +98,7 @@ class ExponentialIntegralEn(Formula):
         - ``E_1`` next to its singularity: ``r`` from 2^-20 to 1/2, ``a`` from 2^-40 to 1/4, and ``b`` from 1 to 2^40.
         - Higher orders next to 0: ``n`` from 2 to 32, ``r`` from 2^-20 to 1/2, ``a = 0``, and ``b`` from 1 to 2^40.
         - On the decay: ``n`` from 1 to 32, ``r`` from 1 to 8, ``a`` from 2^-20 to 1/2, and ``b`` from 2^4 to 2^40.
-        - On the tail: ``n`` from 1 to 32, ``r`` from 8 to 2^8, ``a`` from 2^-20 to 4, and ``b`` from 2^9 to 2^40.
+        - On the tail: ``n`` from 1 to 32, ``r`` from 8 to 2^9, ``a`` from 2^-20 to 4, and ``b`` from 2^9 to 2^40.
 
         ``n`` stops at `_HIGHEST_ORDER`. A higher order would hardly change the difficulty.
         """
@@ -146,7 +147,7 @@ class ExponentialIntegralEn(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 0.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-                    ParamAxis("r", 3.0, 8.0, 0.25, ParamNotation.POW2),
+                    ParamAxis("r", 3.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", -20.0, 2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 9.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
@@ -168,8 +169,8 @@ class ExponentialIntegralEn(Formula):
             return ParamTupleValidity.new_invalid(conditions.A_IS_NOT_NEGATIVE_AND_ROOT_IS_INSIDE_INTERVAL)
         elif n == 1.0 and a == 0.0:
             return ParamTupleValidity.new_invalid(conditions.AT_N_1_A_IS_POSITIVE)
-        elif not r <= _HIGHEST_R:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not exponential_integral_e_n(int(n), r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -213,7 +214,7 @@ class ExponentialIntegralEn(Formula):
         FormulaTestCase.invalid(params={"n": 2.0, "r": 1.0, "a": -0.25, "b": 8.0}),  # the lower bound below the domain
         FormulaTestCase.invalid(params={"n": 2.0, "r": 0.25, "a": 0.25, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"n": 2.0, "r": 8.0, "a": 0.25, "b": 8.0}),
-        FormulaTestCase.invalid(params={"n": 2.0, "r": 301.0, "a": 0.25, "b": 512.0}),  # E_n is too small at the root
+        FormulaTestCase.invalid(params={"n": 2.0, "r": 700.0, "a": 0.25, "b": 1024.0}),  # E_n is too small at the root
         FormulaTestCase.interval_bounds(params={"n": 1.0, "r": 1.0, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )
 

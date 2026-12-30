@@ -13,12 +13,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
-# The waves fade by at most 10 to this power over the interval. The limit is half of
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, so that neither the waves' amplitude nor the product
-# of 2 amplitudes underflows.
-_MAX_N_DECADES_OF_DECAY = HIGHEST_N_DECADES_OF_FUNCTION_VALUES / 2.0
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 
 class DampedOscillationParamConditions(ParamConditionsEnum):
@@ -28,9 +23,8 @@ class DampedOscillationParamConditions(ParamConditionsEnum):
     FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND = (
         r"$f(\param{b}, 0) < 0$, so that $f$ has opposite signs at the 2 bounds at $\c = 0$"
     )
-    WAVES_DO_NOT_FADE_TOO_FAR = (
-        r"$\param{zeta} \param{b} \le 150 \ln(10)$, so that the waves fade by no more than a factor of $10^{150}$, and "
-        r"a solver that multiplies or divides 2 function values stays within the range of floating-point numbers"
+    AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"for $\param{d} = 0$, $e^{-\param{zeta} \param{b}} \ge 2^{-1000}$, so that the waves do not underflow to 0"
     )
 
 
@@ -43,8 +37,9 @@ class DampedOscillation(Formula):
       small ``zeta`` is approximately equal to the damping ratio of the vibration.
     - ``d`` is the level, below 1, so that f is positive at the lower bound at ``c = 0``. At ``d = 0``, every wave
       crosses the level, at the zeros of the cosine; above 0, only the first waves are high enough to cross it.
-    - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``, and when
-      the waves fade by no more than a factor of 10^150 over the interval.
+    - ``b`` is the upper bound of the interval. A tuple is valid only when f is negative there at ``c = 0``. At
+      ``d = 0``, the waves' height ``exp(-zeta*b)`` is also at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` there; at any
+      other level, f approaches ``-d`` where the waves underflow to 0.
 
     ``c`` shifts x, so the roots at ``c = 0`` move by ``c``.
     """
@@ -68,15 +63,13 @@ class DampedOscillation(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: the zeros of the wave, and a level above 0.
 
-        `check_param_tuple_validity` rejects a large part of the tuples: those with f positive at the upper bound, and
-        those whose waves fade too far.
+        `check_param_tuple_validity` rejects the tuples with f positive at the upper bound, and those at ``d = 0`` whose
+        waves would underflow to 0.
 
         - The zeros: 330 pairs of ``zeta`` from 2^-20 to 1 and ``b`` from 2 to 2^30, at ``d = 0``. ``b`` grows
           in small steps, factors of 2^0.1, so that enough pairs remain: about half of the pairs are invalid, because
           the cosine is positive at ``b``.
         - A level above 0: 200 triples of ``zeta`` from 2^-10 to 1, ``d`` from 0.05 to 0.95 and ``b`` from 4 to 2^20.
-          From about ``b = 2^18.4`` on, the waves fade too far at every ``zeta``, so a larger ``b`` would add no valid
-          triple.
 
         No recipe takes a level below 0. It is valid, but f is then a shifted and scaled copy of f at a level above 0:
         with ``u = v + pi``, f equals ``-exp(-zeta*pi)*(exp(-zeta*v)*cos(v) - d2)``, where the level
@@ -114,8 +107,8 @@ class DampedOscillation(Formula):
         conditions = DampedOscillationParamConditions
         if not (zeta > 0.0 and d < 1.0 and b > 0.0):
             return ParamTupleValidity.new_invalid(conditions.ZETA_D_AND_B_ARE_IN_RANGE)
-        elif not zeta * b <= _MAX_N_DECADES_OF_DECAY * math.log(10.0):
-            return ParamTupleValidity.new_invalid(conditions.WAVES_DO_NOT_FADE_TOO_FAR)
+        elif d == 0.0 and not math.exp(-zeta * b) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL)
         elif not self.parametrized_fun(b, 0.0, zeta, d, b) < 0.0:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NEGATIVE_AT_UPPER_BOUND)
         else:
@@ -134,8 +127,8 @@ class DampedOscillation(Formula):
         FormulaTestCase.invalid(params={"zeta": 0.5, "d": 1.0, "b": 4.0}),
         FormulaTestCase.invalid(params={"zeta": 0.5, "d": 0.25, "b": 0.0}),
         FormulaTestCase.invalid(params={"zeta": 0.5, "d": 0.0, "b": 1.0}),  # before the first root
-        # f is negative at the upper bound, but the waves fade by a factor of 10^150.9
-        FormulaTestCase.invalid(params={"zeta": 0.5, "d": 0.0, "b": 695.0}),
+        # f is negative at the upper bound, but the waves are only about 10^-302 high there
+        FormulaTestCase.invalid(params={"zeta": 0.5, "d": 0.0, "b": 1393.0}),
         FormulaTestCase.interval_bounds(params={"zeta": 0.5, "d": 0.25, "b": 4.0}, expected=(0.0, 4.0)),
     )
 

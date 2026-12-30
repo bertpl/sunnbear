@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub, two_product
-from sunnbear._core.utils.math_functions import dd_tricomi_u
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, dd_tricomi_u
 
 # `dd_tricomi_u` is verified for ``abs(alpha)`` up to `_HIGHEST_ABS_ALPHA` and ``beta`` up to `_HIGHEST_BETA`.
 _HIGHEST_ABS_ALPHA = 30.0
@@ -39,9 +39,11 @@ class TricomiFunctionUParamConditions(ParamConditionsEnum):
     ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL = (
         r"$0 < \param{a} < \param{r} < \param{b}$, so that the interval holds the root and not the singularity"
     )
-    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
-        "values"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
+    )
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$|f| \ge 2^{-1000}$ at the upper bound, for $\c = 0$, so that $f$ stays nonzero on both sides of the root"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at both bounds, for $\c = 0$"
 
@@ -70,8 +72,9 @@ class TricomiFunctionU(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from the singularity.
     - ``b`` is the upper bound of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds, and its size there lies between
-    `LOWEST_ABS_FUNCTION_VALUE` and `HIGHEST_ABS_FUNCTION_VALUE`.
+    A tuple is valid only when the function has opposite signs at both bounds, and is at most
+    `HIGHEST_ABS_FUNCTION_VALUE` in size there. At the upper bound, its size must also be at least
+    `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, because f approaches minus the level for a large x and ``alpha > 0``.
 
     ``c`` scales x, so that the singularity at 0 never moves into the interval, and a root at ``x0`` moves to
     ``x0*exp(c)``.
@@ -174,8 +177,10 @@ class TricomiFunctionU(Formula):
         elif not 0.0 < a < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_SINGULARITY_OUTSIDE_INTERVAL)
 
-        if not self._has_squarable_values_at_bounds(alpha, beta, r, a, b):
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        if not self._has_values_within_limit_at_bounds(alpha, beta, r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
+        elif not abs(self.parametrized_fun(b, 0.0, alpha, beta, r, a, b)) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         elif not self._has_opposite_signs_at_bounds(alpha, beta, r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -223,8 +228,8 @@ class TricomiFunctionU(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 3.0, "r": 64.0, "a": 0.125, "b": 64.0}),
         # |f| is above 10^150 at the upper bound, where U grows as x^29.5
         FormulaTestCase.invalid(params={"alpha": -29.5, "beta": 1.0, "r": 0.5, "a": 0.125, "b": 2.0**20}),
-        # |f| is below 10^-150 at the upper bound, where f is about -U(r) = -r^-30
-        FormulaTestCase.invalid(params={"alpha": 30.0, "beta": 1.0, "r": 2.0**20, "a": 0.125, "b": 2.0**40}),
+        # |f| is below 2^-1000 at the upper bound, where f is about -U(r) = -r^-30
+        FormulaTestCase.invalid(params={"alpha": 30.0, "beta": 1.0, "r": 2.0**34, "a": 0.125, "b": 2.0**40}),
         # U falls and rises again, and equals U(r) a 2nd time inside the interval, so f has the same sign at both
         # bounds
         FormulaTestCase.invalid(params={"alpha": -1.5, "beta": 1.0, "r": 0.5, "a": 0.25, "b": 8.0}),

@@ -2,8 +2,7 @@
 
 from .elementary_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     TINY_LINEAR_TERM_SLOPE,
     abs_value_difference,
     argument_minus_sine,
@@ -24,8 +23,7 @@ from .elementary_functions import (
 
 __all__ = [
     "HIGHEST_ABS_FUNCTION_VALUE",
-    "HIGHEST_N_DECADES_OF_FUNCTION_VALUES",
-    "LOWEST_ABS_FUNCTION_VALUE",
+    "LOWEST_ABS_VALUE_AWAY_FROM_ROOTS",
     "TINY_LINEAR_TERM_SLOPE",
     "abs_value_difference",
     "argument_minus_sine",

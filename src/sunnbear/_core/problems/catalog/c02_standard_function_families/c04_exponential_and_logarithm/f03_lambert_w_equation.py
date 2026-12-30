@@ -20,9 +20,8 @@ class LambertWEquationParamConditions(ParamConditionsEnum):
 
     D_IS_POSITIVE = r"$\param{d} > 0$"
     ROOT_IS_INSIDE_INTERVAL = r"$\param{d} - 1 < \param{b}$, so that the root lies inside the interval"
-    VALUES_AT_BOUNDS_ARE_SQUARABLE = (
-        r"$10^{-150} \le |f| \le 10^{150}$ at both bounds, for $\c = 0$, because some solvers square the function's "
-        r"values; the upper limit allows $\param{b}$ up to about 340"
+    VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -41,8 +40,8 @@ class LambertWEquation(Formula):
     - ``d`` is the distance from the minimum of ``u*exp(u)`` to the root when ``c = 0``, any value above 0 that does not
       round the root to -1. For a small ``d``, the root lies next to the minimum, where the slope of ``u*exp(u)`` is
       small.
-    - ``b`` is the upper bound of the interval, above the root ``d - 1``. The function has to stay at or below 10^150
-      there.
+    - ``b`` is the upper bound of the interval, above the root ``d - 1``. The function has to stay at or below
+      `HIGHEST_ABS_FUNCTION_VALUE` there, which allows ``b`` up to about 340.
 
     ``c`` shifts x by ``d*c``, so the root lies at ``x = d - 1 + d*c``. With a shift by ``c`` alone, calibration would
     find no range of ``c`` for a small ``d``, because the root ``d - 1 + c`` would leave the
@@ -118,8 +117,8 @@ class LambertWEquation(Formula):
             return ParamTupleValidity.new_invalid(conditions.D_IS_POSITIVE)
         elif not d - 1.0 < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-        elif not self._has_squarable_values_at_bounds(d, b):
-            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_SQUARABLE)
+        elif not self._has_values_within_limit_at_bounds(d, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

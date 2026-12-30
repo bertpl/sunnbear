@@ -18,11 +18,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES, offset_from_root
-
-# Far left of the minimum, the potential is about ``exp(-2*x)``. At -170, that is below 10^148, so it stays below
-# `HIGHEST_ABS_FUNCTION_VALUE`.
-_LOWEST_A = -170.0
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, offset_from_root
 
 # `_LOWEST_DISTANCE_FROM_MINIMUM` is the smallest distance from the minimum to the root. Closer to the minimum,
 # candidate validation finds no range of ``c`` that is wide enough.
@@ -37,12 +33,11 @@ class MorsePotentialParamConditions(ParamConditionsEnum):
         r"$|\param{r}| \ge 2^{-20}$, so that the root lies away from the minimum, "
         rf"{c_range_too_narrow_reason()}"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{a} \ge -170$, so that $\fn{F}(\param{a})$ stays below $10^{150}$, because some solvers square the "
-        "function's values"
+    VALUE_AT_LOWER_BOUND_IS_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at the lower bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
-    FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$\param{r} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$2 e^{-\param{r}} \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval doesn't hold a 2nd point at "
@@ -60,9 +55,13 @@ class MorsePotential(Formula):
     ``F`` has its minimum, -1, at 0. Left of the minimum, ``F`` is extremely steep: it grows like ``exp(-2*x)``. Right
     of the minimum, it rises toward 0 along a flat tail, as ``-2*exp(-x)``.
 
-    - ``r`` is the root at ``c = 0``, at least 2^-20 from 0 and at most 300. Below 0, the root lies on the steep side,
-      and above 0, on the side with the flat tail.
-    - ``a`` and ``b`` are the bounds of the interval. ``a`` is at least -170, which keeps ``F`` below 10^150.
+    - ``r`` is the root at ``c = 0``, at least 2^-20 from 0. Below 0, the root lies on the steep side, and above 0, on
+      the side with the flat tail.
+
+      Right of a root on the tail, ``abs(f)`` is at most about ``2*exp(-r)``. A tuple is valid only when that value is
+      at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, so that f does not underflow to 0 there.
+    - ``a`` and ``b`` are the bounds of the interval. At ``a``, ``abs(f)`` is at most `HIGHEST_ABS_FUNCTION_VALUE`,
+      which it passes near ``a = -173``.
 
     For ``r > -log(2)``, the curve has a 2nd point with the root's value, on the other side of the minimum. A tuple is
     valid only when f has opposite signs at the 2 bounds, so that the interval doesn't hold this 2nd point.
@@ -101,7 +100,8 @@ class MorsePotential(Formula):
 
         - Right of the minimum, next to it: ``r`` from 2^-20 to 1, with the lower bound at the minimum and the upper
           bound from 1/2 to 2^20.
-        - On the tail: ``r`` from 1 to 256, with the lower bound from -1 to 1 and the upper bound from 8 to 2^40.
+        - On the tail: ``r`` from 1 to 256, with the lower bound from -1 to 1 and the upper bound from 8 to 2^40. A
+          larger ``r`` hardly changes the difficulty.
         - Left of the minimum, next to it: ``r`` from -1/4 to -2^-20, with the lower bound from -256 to -1 and the upper
           bound at the minimum.
         - On the steep side: ``r`` from -64 to -1/2, with the lower bound from -256 to -1 and the upper bound from 0
@@ -138,7 +138,8 @@ class MorsePotential(Formula):
                 n_tuples=160,
                 summary=(
                     "The root lies on the slow rise right of the minimum, up to extremely far out on the flat tail. "
-                    "The further out and the wider the interval, the harder the test problems."
+                    "The further out and the wider the interval, the harder the test problems, until the difficulty "
+                    "levels off."
                 ),
             ),
             ParamSubsetGrid(
@@ -186,13 +187,11 @@ class MorsePotential(Formula):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
         elif not abs(r) >= _LOWEST_DISTANCE_FROM_MINIMUM:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_MINIMUM)
-        elif not a >= _LOWEST_A:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
-
-        # The limit of ``r`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = -r``.
-        if not r <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        # only the value at the lower bound can be large
+        elif not self._has_values_within_limit_at_bounds(r, a, b):
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_LOWER_BOUND_IS_WITHIN_LIMIT)
+        elif not 2.0 * math.exp(-r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         elif not self._has_opposite_signs_at_bounds(r, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -214,8 +213,8 @@ class MorsePotential(Formula):
         FormulaTestCase.invalid(params={"r": 8.0, "a": 0.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"r": 2.0**-21, "a": 0.0, "b": 8.0}),  # the root too close to the minimum
         FormulaTestCase.invalid(params={"r": -(2.0**-21), "a": -8.0, "b": 0.0}),
-        FormulaTestCase.invalid(params={"r": -1.0, "a": -171.0, "b": 8.0}),  # F is too large at the lower bound
-        FormulaTestCase.invalid(params={"r": 301.0, "a": 0.0, "b": 512.0}),  # f is too small right of the root
+        FormulaTestCase.invalid(params={"r": -1.0, "a": -173.0, "b": 8.0}),  # F is too large at the lower bound
+        FormulaTestCase.invalid(params={"r": 700.0, "a": 0.0, "b": 1024.0}),  # f is too small right of the root
         FormulaTestCase.invalid(params={"r": 1.0, "a": -1.0, "b": 8.0}),  # the 2nd point, near -0.49, in the interval
         FormulaTestCase.invalid(params={"r": -0.5, "a": -1.0, "b": 8.0}),  # the 2nd point, near 1.05, in the interval
         FormulaTestCase.interval_bounds(params={"r": 0.5, "a": -0.25, "b": 8.0}, expected=(-0.25, 8.0)),

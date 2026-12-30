@@ -19,6 +19,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
     airy_bi_and_derivative,
     airy_bi_derivative_difference,
     airy_bi_zero,
@@ -26,7 +27,6 @@ from sunnbear._core.utils.math_functions import (
 )
 
 from .parameter_limits import (
-    HIGHEST_X_WITH_SQUARABLE_VALUES,
     LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM,
     AiryRootCountParamConditions,
     is_valid_n_roots,
@@ -46,9 +46,8 @@ class DerivativeOfTheAiryFunctionBiParamConditions(ParamConditionsEnum):
         r"for $\param{n} = 0$, $\param{r} \ge 2^{-20}$, so that the root lies away from the trough where the interval "
         rf"starts, {c_range_too_narrow_reason()}"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\param{b} \le 64$, because some solvers square the function's values, which are about $3 \cdot 10^{148}$ at "
-        r"64, and further right these squares would soon overflow"
+    VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT = (
+        r"$|f| \le 10^{150}$ at the upper bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -75,8 +74,7 @@ class DerivativeOfTheAiryFunctionBi(Formula):
     - ``n`` is odd: the lower bound is a trough where ``Bi'`` is below 0;
     - ``n = 0`` and ``r > 0``: the lower bound is the trough at 0, where ``Bi'`` is below the level.
 
-    ``b`` is at most `HIGHEST_X_WITH_SQUARABLE_VALUES`. Some solvers square the function's values, and further right
-    these values are so large that the squares would overflow.
+    At the upper bound, the function must be at most `HIGHEST_ABS_FUNCTION_VALUE`, which it passes near ``x = 65``.
 
     ``c`` shifts x, so every root moves by ``c``.
 
@@ -187,8 +185,8 @@ class DerivativeOfTheAiryFunctionBi(Formula):
             return ParamTupleValidity.new_invalid(conditions.R_IS_NOT_NEGATIVE_AND_FUNCTION_IS_POSITIVE_AT_UPPER_BOUND)
         elif n == 0.0 and r < LOWEST_DISTANCE_OF_ROOT_FROM_EXTREMUM:
             return ParamTupleValidity.new_invalid(conditions.AT_N_0_ROOT_IS_AWAY_FROM_TROUGH)
-        elif not b <= HIGHEST_X_WITH_SQUARABLE_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not abs(self.parametrized_fun(b, 0.0, n, r, b)) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_UPPER_BOUND_IS_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

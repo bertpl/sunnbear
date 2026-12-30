@@ -13,16 +13,13 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
 
 
 class LineTimesSteppedExponentialParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `LineTimesSteppedExponential`."""
 
     N_IS_POSITIVE_INTEGER = r"$\param{n}$ is an integer of at least 1"
-    S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 < \param{s} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
-    )
+    S_IS_POSITIVE = r"$\param{s} > 0$"
 
 
 class LineTimesSteppedExponential(Formula):
@@ -96,11 +93,8 @@ class LineTimesSteppedExponential(Formula):
         conditions = LineTimesSteppedExponentialParamConditions
         if not (n >= 1.0 and n == math.floor(n)):
             return ParamTupleValidity.new_invalid(conditions.N_IS_POSITIVE_INTEGER)
-
-        # The limit of ``s`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, applied to f's factor ``exp(g)``: its
-        # exponent ``g = s*floor(n*x + 1/2)/n`` lies between ``-s`` and ``s`` on the interval.
-        if not 0.0 < s <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        elif not s > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.S_IS_POSITIVE)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -116,7 +110,6 @@ class LineTimesSteppedExponential(Formula):
         FormulaTestCase.invalid(params={"n": 0.0, "s": 1.0}),
         FormulaTestCase.invalid(params={"n": 1.5, "s": 1.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "s": 0.0}),
-        FormulaTestCase.invalid(params={"n": 1.0, "s": 400.0}),
         FormulaTestCase.interval_bounds(params={"n": 4.0, "s": 2.0}, expected=(-1.0, 1.0)),
     )
 

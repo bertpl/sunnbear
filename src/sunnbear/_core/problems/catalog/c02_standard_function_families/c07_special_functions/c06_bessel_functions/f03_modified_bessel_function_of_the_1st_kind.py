@@ -21,7 +21,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     bessel_iv,
     bessel_iv_difference,
 )
@@ -35,7 +35,9 @@ class ModifiedBesselFunctionOfTheFirstKindParamConditions(ParamConditionsEnum):
 
     NU_IS_IN_RANGE = r"$0 \le \param{nu} \le 100$"
     ROOT_IS_INSIDE_INTERVAL = r"$0 < \param{r} < \param{b}$, so that the root lies inside the interval"
-    LEVEL_IS_SQUARABLE = r"$I_{\param{nu}}(\param{r}) \ge 10^{-150}$, because some solvers square the function's values"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$I_{\param{nu}}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
+    )
 
 
 class ModifiedBesselFunctionOfTheFirstKind(Formula):
@@ -78,15 +80,15 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 2 recipes: roots on the flat start, and intervals that reach far into the growth.
 
-        - The flat start: ``nu`` from 1 to 50, ``r`` from 2^-4 to 8, and ``b`` from 1 to 32.
-        - The growth: ``nu`` from 0 to 50, ``r`` from 1 to 64, and ``b`` from 40 to 340.
+        - The flat start: ``nu`` from 1 to 100, ``r`` from 2^-4 to 8, and ``b`` from 1 to 32.
+        - The growth: ``nu`` from 0 to 100, ``r`` from 1 to 64, and ``b`` from 40 to 340.
 
-        ``nu`` goes no higher, because the difficulty hardly rises beyond an order of about 40.
+        ``nu`` goes no higher, because `bessel_iv` is verified only up to `_HIGHEST_ORDER`.
         """
         return (
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("nu", 1.0, 50.0, 1.0),
+                    ParamAxis("nu", 1.0, 100.0, 1.0),
                     ParamAxis("r", -4.0, 3.0, 0.1, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 5.0, 0.1, ParamNotation.POW2),
                 ),
@@ -98,7 +100,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("nu", 0.0, 50.0, 1.0),
+                    ParamAxis("nu", 0.0, 100.0, 1.0),
                     ParamAxis("r", 0.0, 6.0, 0.1, ParamNotation.POW2),
                     ParamAxis("b", 40.0, 340.0, 5.0),
                 ),
@@ -117,8 +119,8 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
             return ParamTupleValidity.new_invalid(conditions.NU_IS_IN_RANGE)
         elif not 0.0 < r < b:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_INTERVAL)
-        elif not bessel_iv(nu, r) >= LOWEST_ABS_FUNCTION_VALUE:
-            return ParamTupleValidity.new_invalid(conditions.LEVEL_IS_SQUARABLE)
+        elif not bessel_iv(nu, r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -152,7 +154,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
         FormulaTestCase.invalid(params={"nu": 100.5, "r": 1.0, "b": 8.0}),
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.0, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "b": 8.0}),
-        FormulaTestCase.invalid(params={"nu": 50.0, "r": 2.0**-6, "b": 8.0}),  # I_nu is too small at the root
+        FormulaTestCase.invalid(params={"nu": 100.0, "r": 2.0**-4, "b": 8.0}),  # I_nu is too small at the root
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "b": 8.0}, expected=(0.0, 8.0)),
     )
 

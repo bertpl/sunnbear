@@ -14,7 +14,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 # In the recipes, the values of ``p`` grow by a factor of 2^0.5 and are rounded to whole numbers, so that the power 6 of
 # the Lennard-Jones potential is one of them.
@@ -26,10 +26,9 @@ class LennardJonesAndMiePotentialsParamConditions(ParamConditionsEnum):
 
     P_IS_POSITIVE_INTEGER = r"$\param{p}$ is an integer of at least 1"
     BOUNDS_ARE_POSITIVE_AND_ORDERED = r"$0 < \param{a} < \param{b}$"
-    VALUES_ON_TAIL_ARE_SQUARABLE = (
-        r"$\param{b}^{-\param{p}} \ge 10^{-150}$, because $f$ can be as small as $\param{b}^{-\param{p}}$ at the "
-        r"upper bound, and some solvers square the function's values; at $\param{b} = 2^{40}$, $\param{p}$ is "
-        "therefore at most 12"
+    AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL = (
+        r"for $\param{d} = 0$, $\param{b}^{-\param{p}} \ge 2^{-1000}$, so that the potential does not underflow to 0 "
+        "on the tail"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at $\param{a}$ and $\param{b}$, for $\c = 0$"
 
@@ -98,8 +97,8 @@ class LennardJonesAndMiePotentials(Formula):
         In the recipes of the zero and on the wall, the lower bound runs from the pole at 0 to the potential's zero at
         1. In every recipe, ``p`` runs from 1 to 64, and the upper bound lies up to 2^40.
 
-        `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those for which
-        ``b^(-p)`` is so small that its square would underflow, so a larger ``p`` allows only a smaller upper bound.
+        `check_param_tuple_validity` drops the tuples whose root lies outside the interval, and those at ``d = 0`` for
+        which ``b^(-p)`` would underflow to 0, so a large ``p`` allows only a smaller upper bound there.
         """
         return (
             ParamSubsetGrid(
@@ -152,9 +151,10 @@ class LennardJonesAndMiePotentials(Formula):
         elif not 0.0 < a < b:
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_ARE_POSITIVE_AND_ORDERED)
 
-        # On the tail, f gets as small as ``b^(-p)``, and Ridders' method squares f, so ``b^(-2*p)`` must not underflow.
-        if not 2.0 * p * math.log10(b) <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.VALUES_ON_TAIL_ARE_SQUARABLE)
+        # At any other level, f approaches ``-d`` on the tail. For a ``b`` below 1, ``b^(-p)`` lies above 1 and can
+        # overflow, so the power is computed only for a ``b`` of at least 1.
+        if d == 0.0 and not max(b, 1.0) ** -p >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.AT_LEVEL_0_FUNCTION_IS_NONZERO_ON_TAIL)
         elif not self._has_opposite_signs_at_bounds(p, d, a, b):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:
@@ -175,7 +175,7 @@ class LennardJonesAndMiePotentials(Formula):
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 0.0, "b": 4.0}),  # the pole on a bound
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 4.0, "b": 0.5}),
         FormulaTestCase.invalid(params={"p": 400.0, "d": 0.0, "a": 0.1, "b": 2.0}),  # a^(-p) overflows
-        FormulaTestCase.invalid(params={"p": 32.0, "d": 0.0, "a": 0.5, "b": 1e5}),  # b^(-p) is 1e-160
+        FormulaTestCase.invalid(params={"p": 32.0, "d": 0.0, "a": 0.5, "b": 1e10}),  # b^(-p) is 1e-320
         FormulaTestCase.invalid(params={"p": 2.0, "d": 0.0, "a": 2.0, "b": 4.0}),  # f is negative at both bounds
         FormulaTestCase.invalid(params={"p": 2.0, "d": -0.125, "a": 0.5, "b": 100.0}),  # 2 roots, around the well
         FormulaTestCase.interval_bounds(params={"p": 6.0, "d": 0.0, "a": 0.5, "b": 4.0}, expected=(0.5, 4.0)),

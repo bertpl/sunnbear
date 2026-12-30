@@ -17,15 +17,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
-
-# With ``u = (x - c)/(1 + abs(c))``, f has the factor ``(1 - u^2)^(m/2)``. On the interval ``[-1 + d1, 1 - d2]`` at
-# ``c = 0``, that factor is at least ``min(d1, d2)^(m/2)``.
-#
-# Some solvers square the function's values, and the square of a much smaller value would underflow to 0. A parameter
-# tuple is therefore valid only if the decimal logarithm of ``min(d1, d2)^(m/2)`` is at least minus half of
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`.
-_LOWEST_LOG10_OF_DISTANCE_POWER = -0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 
 class AssociatedLegendrePolynomialParamConditions(ParamConditionsEnum):
@@ -42,10 +34,9 @@ class AssociatedLegendrePolynomialParamConditions(ParamConditionsEnum):
         r"$0 < \param{d1} < 1$ and $0 < \param{d2} < 1$, so that both bounds lie inside the domain, on either side of "
         r"the middle root"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$\min(\param{d1}, \param{d2})^{\param{m}/2} \ge 10^{-150}$, because some solvers square the function's "
-        r"values, and the square of a much smaller value would underflow to 0; this power is a lower limit of the "
-        r"factor $(1 - \tmp{u}^2)^{\param{m}/2}$ of $f$ on the interval, for $\c = 0$"
+    FUNCTION_IS_NONZERO_NEXT_TO_BOUNDS = (
+        r"$\min(\param{d1}, \param{d2})^{\param{m}/2} \ge 2^{-1000}$, so that the factor "
+        r"$(1 - \tmp{u}^2)^{\param{m}/2}$ of $f$ does not underflow to 0 next to the bounds"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = (
         r"$f$ has opposite signs at the 2 bounds, for $\c = 0$, so that the interval holds an odd number of roots"
@@ -141,8 +132,8 @@ class AssociatedLegendrePolynomial(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 3 recipes: 1 root at low orders, many roots at low orders, and high orders.
 
-        - 1 root: ``m`` from 1 to 50, and both distances from 2^-40 to 1/2.
-        - Many roots: ``n`` from 3 to 1025, ``m`` from 1 to 50, and both distances from 2^-40 to 2^-4.
+        - 1 root: ``m`` from 1 to 200, and both distances from 2^-40 to 1/2.
+        - Many roots: ``n`` from 3 to 1025, ``m`` from 1 to 200, and both distances from 2^-40 to 2^-4.
         - High orders: ``n`` from 3 to 65, ``m`` from 32 to 4096, and both distances from 0 to 1.
 
         `check_param_tuple_validity` drops the tuples with a distance of 0 or 1, those whose interval holds an even
@@ -152,11 +143,11 @@ class AssociatedLegendrePolynomial(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
-                    ParamAxis("m", 1.0, 50.0, 1.0),
+                    ParamAxis("m", 1.0, 200.0, 1.0),
                     ParamAxis("d1", -40.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -40.0, -1.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=180,
+                n_tuples=310,
                 summary=(
                     "The root lies in the middle, between 2 waves that fade to 0 at both ends of the domain. The "
                     "higher the order, the flatter these ends and the harder the test problems."
@@ -165,11 +156,11 @@ class AssociatedLegendrePolynomial(Formula):
             ParamSubsetGrid(
                 axes=(
                     ParamAxis("n", 1.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
-                    ParamAxis("m", 1.0, 50.0, 1.0),
+                    ParamAxis("m", 1.0, 200.0, 1.0),
                     ParamAxis("d1", -40.0, -4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -40.0, -4.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=230,
+                n_tuples=400,
                 summary=(
                     "The interval holds from a few to about 1000 roots, on waves that fade to 0 at both ends of the "
                     "domain. Test problems get harder with a higher order. Test problems with more roots are left out, "
@@ -201,8 +192,9 @@ class AssociatedLegendrePolynomial(Formula):
             return ParamTupleValidity.new_invalid(conditions.M_IS_POSITIVE_INTEGER)
         elif not (0.0 < d1 < 1.0 and 0.0 < d2 < 1.0):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_LIE_INSIDE_DOMAIN)
-        elif not 0.5 * m * math.log10(min(d1, d2)) >= _LOWEST_LOG10_OF_DISTANCE_POWER:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        # at c = 0, min(d1, d2)^(m/2) is a lower limit of the factor (1 - u^2)^(m/2) on the interval
+        elif not min(d1, d2) ** (0.5 * m) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_NEXT_TO_BOUNDS)
         elif not self._has_opposite_signs_at_bounds(n, m, d1, d2):
             return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
         else:

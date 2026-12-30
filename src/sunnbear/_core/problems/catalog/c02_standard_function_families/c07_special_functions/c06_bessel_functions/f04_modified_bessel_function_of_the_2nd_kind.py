@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.math_functions import (
     HIGHEST_ABS_FUNCTION_VALUE,
-    LOWEST_ABS_FUNCTION_VALUE,
+    LOWEST_ABS_VALUE_AWAY_FROM_ROOTS,
     bessel_kv,
     bessel_kv_difference,
 )
@@ -46,9 +46,11 @@ class ModifiedBesselFunctionOfTheSecondKindParamConditions(ParamConditionsEnum):
         r"$\param{r} \ge 2^{-20}$, so that the root lies away from the pole at 0, and the lower bound fits "
         f"between them, {c_range_too_narrow_reason()}"
     )
-    FUNCTION_VALUES_ARE_SQUARABLE = (
-        r"$K_{\param{nu}}(\param{r}) \ge 10^{-150}$, and $f \le 10^{150}$ at the lower bound for $\c = 0$, because "
-        "some solvers square the function's values"
+    FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
+        r"$K_{\param{nu}}(\param{r}) \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
+    )
+    VALUE_AT_LOWER_BOUND_IS_WITHIN_LIMIT = (
+        r"$f \le 10^{150}$ at the lower bound, for $\c = 0$, so that $f$ stays far from overflow"
     )
 
 
@@ -64,7 +66,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
     - ``a`` is the lower bound of the interval, and so its distance from the pole.
     - ``b`` is the upper bound of the interval.
 
-    A tuple is valid only when ``K_nu(r)`` is at least `LOWEST_ABS_FUNCTION_VALUE`, and the function is at most
+    A tuple is valid only when ``K_nu(r)`` is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, and the function is at most
     `HIGHEST_ABS_FUNCTION_VALUE` at the lower bound.
 
     ``c`` moves the root to ``x = r + c``. ``u`` is x, shifted for ``c <= 0`` and stretched about 0 for ``c > 0``, so
@@ -101,7 +103,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         - Next to the pole, a high order: ``nu`` from 21 to 50, ``r`` from 2^-10 to 1, ``a`` from 2^-10 to 1/2, and
           ``b`` from 2 to 2^40.
         - Further from the pole: ``nu`` from 0 to 100, ``r`` from 2 to 2^8, ``a`` from 2^-4 to 2^4, and ``b`` from
-          2^5 to 2^40.
+          2^5 to 2^40. ``r`` stops at 2^8, because a larger ``r`` hardly changes the difficulty.
 
         At a low order, ``a`` goes no lower than 2^-30. Below that, candidate validation finds a c-range only for the
         lowest orders, because a negative ``c`` shifts x, and so close to the pole even a tiny shift changes the value
@@ -152,7 +154,8 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                 n_tuples=340,
                 summary=(
                     "The root lies further from the pole. At a low order, it lies on the exponential decay, up to "
-                    "where the function is extremely small. The wider the interval, the harder the test problems."
+                    "where the function is extremely small. The wider the interval, the harder the test problems. A "
+                    "root even further out hardly changes the difficulty."
                 ),
             ),
         )
@@ -166,11 +169,10 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_INSIDE_AND_POLE_OUTSIDE_INTERVAL)
         elif not r >= _LOWEST_R:
             return ParamTupleValidity.new_invalid(conditions.ROOT_IS_AWAY_FROM_POLE)
-        elif not (
-            bessel_kv(nu, r) >= LOWEST_ABS_FUNCTION_VALUE
-            and self.parametrized_fun(a, 0.0, nu, r, a, b) <= HIGHEST_ABS_FUNCTION_VALUE
-        ):
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_SQUARABLE)
+        elif not bessel_kv(nu, r) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT)
+        elif not self.parametrized_fun(a, 0.0, nu, r, a, b) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.VALUE_AT_LOWER_BOUND_IS_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -206,7 +208,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 0.25, "a": 0.25, "b": 8.0}),  # the root on a bound
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 8.0, "a": 0.25, "b": 8.0}),
         FormulaTestCase.invalid(params={"nu": 0.5, "r": 2.0**-21, "a": 2.0**-22, "b": 8.0}),  # too close to the pole
-        FormulaTestCase.invalid(params={"nu": 0.5, "r": 350.0, "a": 0.25, "b": 512.0}),  # K_nu is too small at the root
+        FormulaTestCase.invalid(params={"nu": 0.5, "r": 700.0, "a": 0.25, "b": 1024.0}),  # K_nu(r) is too small
         FormulaTestCase.invalid(params={"nu": 75.0, "r": 1.0, "a": 0.25, "b": 8.0}),  # f is too large at a
         FormulaTestCase.interval_bounds(params={"nu": 0.5, "r": 1.0, "a": 0.25, "b": 8.0}, expected=(0.25, 8.0)),
     )

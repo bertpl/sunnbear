@@ -33,9 +33,8 @@ class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `JacobiEllipticFunctionDn`."""
 
     M1_IS_IN_RANGE = (
-        r"$2^{-700} \le \param{m1} < 1$: at 1, the function would be constant; at $2^{-700}$, its lowest value is only "
-        r"about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would fail in "
-        r"float64"
+        r"$2^{-1000} \le \param{m1} < 1$: at 1, the function would be constant, and below $2^{-1022}$, $\param{m1}$ is "
+        "subnormal and loses its precision"
     )
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
@@ -46,7 +45,7 @@ class JacobiEllipticFunctionDnParamConditions(ParamConditionsEnum):
     )
     FIRST_ROOT_LIES_BETWEEN_CREST_AND_LOWEST_POINT = (
         r"$2^{-20} \le |\param{d}| \le K - 2^{-20}$, so that the first root lies between the crest at 0 and the lowest "
-        rf"point at $K$, which is at most about 244, and away from both, {c_range_too_narrow_reason()}"
+        rf"point at $K$, which is at most about 348, and away from both, {c_range_too_narrow_reason()}"
     )
     FUNCTION_IS_POSITIVE_THEN_NEGATIVE_AT_BOUNDS = (
         r"$f$ is positive at the lower bound and negative at the upper bound, for $\c = 0$: the upper bound lies "
@@ -61,7 +60,7 @@ class JacobiEllipticFunctionDn(Formula):
     the 1st kind ``F(phi)``, whose parameter is ``m = 1 - m1``. The crests of ``dn``, where it is 1, are the even
     multiples of ``K = F(pi/2)``, and its lowest points, where it is ``sqrt(m1)``, are the odd multiples.
 
-    - ``m1`` is the complementary parameter, from 2^-700 to below 1. The formula takes ``m1``, not ``m``, because ``m``
+    - ``m1`` is the complementary parameter, from 2^-1000 to below 1. The formula takes ``m1``, not ``m``, because ``m``
       as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` is the number of periods between the first crest, at 0, and the last one, an integer from 0 to 2^36.
     - ``d`` places the first root ``r``, between the crest at 0 and the lowest point at ``K``: ``r = d`` for ``d > 0``,
@@ -121,6 +120,8 @@ class JacobiEllipticFunctionDn(Formula):
           ``d2 = 1/2``.
         - Many pulses: ``n`` from 1 to 2^30, with ``d`` from 2^-4 to 2^8, ``m1`` from 2^-700 to 2^-20, and ``d2`` from
           0 to 1. Here too, the largest values of ``d`` and both ends of ``d2`` are not valid.
+
+        ``m1`` stops at 2^-700, because a smaller ``m1`` hardly changes the difficulty.
         """
         return (
             ParamSubsetGrid(
@@ -159,7 +160,7 @@ class JacobiEllipticFunctionDn(Formula):
                 n_tuples=100,
                 summary=(
                     "The root lies close to the lowest point between 2 pulses, where the function is extremely flat "
-                    "for pulses that lie far apart."
+                    "for pulses that lie far apart. Pulses even further apart hardly change the difficulty."
                 ),
             ),
             ParamSubsetGrid(
@@ -172,7 +173,8 @@ class JacobiEllipticFunctionDn(Formula):
                 n_tuples=170,
                 summary=(
                     "The interval holds many pulses, and each of them except the first crosses the level twice. The "
-                    "roots lie from close to the crests to far down the tails."
+                    "roots lie from close to the crests to far down the tails. Pulses even further apart hardly change "
+                    "the difficulty."
                 ),
             ),
         )
@@ -217,7 +219,7 @@ class JacobiEllipticFunctionDn(Formula):
             expected=0.5**0.5 - 0.5**0.25,
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"m1": 2.0**-701, "n": 0.0, "d": 0.5, "d2": 0.5}),
+        FormulaTestCase.invalid(params={"m1": 2.0**-1001, "n": 0.0, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 1.0, "n": 0.0, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": -1.0, "d": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.5, "d": 0.5, "d2": 0.5}),

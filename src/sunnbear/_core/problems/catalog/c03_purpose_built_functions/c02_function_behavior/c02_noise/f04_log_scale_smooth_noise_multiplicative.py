@@ -14,8 +14,8 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import (
+    HIGHEST_ABS_FUNCTION_VALUE,
     HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY,
-    HIGHEST_N_DECADES_OF_FUNCTION_VALUES,
     centered_uniform_noise,
     log_scale_smooth_noise,
 )
@@ -24,8 +24,9 @@ from sunnbear._core.utils.math_functions import (
 class LogScaleSmoothNoiseMultiplicativeParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `LogScaleSmoothNoiseMultiplicative`."""
 
-    W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 < \param{w} \le 300$, so that the ratio of 2 function values neither underflows nor overflows"
+    W_IS_POSITIVE = r"$\param{w} > 0$"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 2 e^{\param{w}} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of the benchmark"
     )
     S_IS_IN_RANGE = r"$0 < \param{s} \le 10^9$, the largest frequency of the log-scale smooth noise"
 
@@ -105,12 +106,15 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
     def check_param_tuple_validity(self, w: float, s: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LogScaleSmoothNoiseMultiplicativeParamConditions
-        # The limit of ``w`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)`` with
-        # ``g = w*L(u, s)``, which lies between ``-w`` and ``w``.
-        if not 0.0 < w <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE)
+        if not w > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.W_IS_POSITIVE)
         elif not 0.0 < s <= HIGHEST_LOG_SCALE_SMOOTH_NOISE_FREQUENCY:
             return ParamTupleValidity.new_invalid(conditions.S_IS_IN_RANGE)
+
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The capped
+        # exponent already exceeds the limit, and does not overflow.
+        if not 2.0 * math.exp(min(w, 700.0)) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

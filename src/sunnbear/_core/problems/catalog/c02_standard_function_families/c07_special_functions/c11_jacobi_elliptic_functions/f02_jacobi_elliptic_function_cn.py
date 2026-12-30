@@ -29,9 +29,8 @@ class JacobiEllipticFunctionCnParamConditions(ParamConditionsEnum):
     """This enum holds the conditions on the parameters of `JacobiEllipticFunctionCn`."""
 
     M1_IS_IN_RANGE = (
-        r"$2^{-700} \le \param{m1} < 1$: at 1, the function would be a cosine; at $2^{-700}$, its slope at the roots "
-        r"is only about $10^{-105}$, and for a much smaller $\param{m1}$, solvers that square a function value would "
-        r"fail in float64"
+        r"$2^{-1000} \le \param{m1} < 1$: at 1, the function would be a cosine, and below $2^{-1022}$, $\param{m1}$ is "
+        "subnormal and loses its precision"
     )
     N_IS_INTEGER_IN_RANGE = (
         r"$\param{n}$ is an integer from 0 to $2^{36}$, so that the nearest multiple of $K$ is found without an error "
@@ -50,7 +49,7 @@ class JacobiEllipticFunctionCn(Formula):
     ``F(phi)``, whose parameter is ``m = 1 - m1``. The zeros of ``cn`` are the odd multiples of ``K = F(pi/2)``, and its
     crests, where ``cn`` is 1 or -1, are the even multiples.
 
-    - ``m1`` is the complementary parameter, from 2^-700 to below 1. The formula takes ``m1``, not ``m``, because ``m``
+    - ``m1`` is the complementary parameter, from 2^-1000 to below 1. The formula takes ``m1``, not ``m``, because ``m``
       as a float64 cannot come closer to 1 than about 1e-16.
     - ``n`` is the number of periods between the first and the last root, an integer from 0 to 2^36, so the interval
       holds ``2*n + 1`` roots.
@@ -93,7 +92,7 @@ class JacobiEllipticFunctionCn(Formula):
         - Many roots: ``n`` from 1 to 2^30.
         - Waves up to a row of pulses: ``m1`` from 2^-40 to 1. At 2^-40, the function is a row of pulses, and at 1/2,
           the function is close to a cosine. The end 1 is not valid.
-        - Pulses far apart: ``m1`` from 2^-700 to 2^-40.
+        - Pulses far apart: ``m1`` from 2^-1000 to 2^-40.
 
         In each recipe, ``d1`` and ``d2`` go from 0 to 2. Both ends are not valid.
         """
@@ -112,7 +111,7 @@ class JacobiEllipticFunctionCn(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -700.0, -40.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("m1", -1000.0, -40.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d1", 0.0, 2.0, 0.25),
                     ParamAxis("d2", 0.0, 2.0, 0.25),
@@ -138,7 +137,7 @@ class JacobiEllipticFunctionCn(Formula):
             ),
             ParamSubsetGrid(
                 axes=(
-                    ParamAxis("m1", -700.0, -40.0, 10.0, ParamNotation.POW2),
+                    ParamAxis("m1", -1000.0, -40.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d1", 0.0, 2.0, 0.25),
                     ParamAxis("d2", 0.0, 2.0, 0.25),
@@ -191,7 +190,7 @@ class JacobiEllipticFunctionCn(Formula):
             expected=math.sqrt(math.sqrt(0.5) / (1.0 + math.sqrt(0.5))),
             rtol=1e-14,
         ),
-        FormulaTestCase.invalid(params={"m1": 2.0**-701, "n": 0.0, "d1": 1.0, "d2": 1.0}),
+        FormulaTestCase.invalid(params={"m1": 2.0**-1001, "n": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 1.0, "n": 0.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": -1.0, "d1": 1.0, "d2": 1.0}),
         FormulaTestCase.invalid(params={"m1": 0.5, "n": 0.5, "d1": 1.0, "d2": 1.0}),

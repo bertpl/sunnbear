@@ -13,15 +13,16 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
-from sunnbear._core.utils.math_functions import HIGHEST_N_DECADES_OF_FUNCTION_VALUES
+from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 
 class LogPeriodicSwingsParamConditions(ParamConditionsEnum):
     """`LogPeriodicSwingsParamConditions` holds the conditions on the parameters of `LogPeriodicSwings`."""
 
-    LOG_AMPLITUDE_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE = (
-        r"$0 < \param{log_amplitude} \le 300$, so that the ratio of 2 function values neither underflows nor "
-        r"overflows"
+    LOG_AMPLITUDE_IS_POSITIVE = r"$\param{log_amplitude} > 0$"
+    FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
+        r"$|f| \le 2 e^{\param{log_amplitude}} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of "
+        "the benchmark"
     )
     BETA_IS_POSITIVE = r"$\param{beta} > 0$"
 
@@ -95,14 +96,15 @@ class LogPeriodicSwings(Formula):
     def check_param_tuple_validity(self, log_amplitude: float, beta: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""
         conditions = LogPeriodicSwingsParamConditions
-        # The limit of ``log_amplitude`` comes from `HIGHEST_N_DECADES_OF_FUNCTION_VALUES`, as for f's factor ``exp(g)``
-        # with ``g = log_amplitude*cos(beta*ln(abs(u)))``, which lies between ``-log_amplitude`` and ``log_amplitude``.
-        if not 0.0 < log_amplitude <= HIGHEST_N_DECADES_OF_FUNCTION_VALUES:
-            return ParamTupleValidity.new_invalid(
-                conditions.LOG_AMPLITUDE_IS_POSITIVE_AND_FUNCTION_VALUE_RATIOS_ARE_IN_FLOAT_RANGE
-            )
+        if not log_amplitude > 0.0:
+            return ParamTupleValidity.new_invalid(conditions.LOG_AMPLITUDE_IS_POSITIVE)
         elif not beta > 0.0:
             return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
+
+        # ``abs(f)`` is largest inside the interval, where the search for the c-range does not check it. The capped
+        # exponent already exceeds the limit, and does not overflow.
+        if not 2.0 * math.exp(min(log_amplitude, 700.0)) <= HIGHEST_ABS_FUNCTION_VALUE:
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
 

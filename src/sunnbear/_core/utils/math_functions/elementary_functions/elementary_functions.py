@@ -82,26 +82,6 @@ def topologists_sine_maximum_x(k: float) -> float:
 # to a function that float64 makes exactly 0 on a band around its root.
 TINY_LINEAR_TERM_SLOPE = sys.float_info.min / sys.float_info.epsilon**2
 
-# `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` is 300: a formula that limits its parameters to keep its values within
-# float64's range can take that limit from this constant. float64 holds sizes up to about 10^308, so 300 leaves 8
-# decades to spare.
-#
-# A formula uses `HIGHEST_N_DECADES_OF_FUNCTION_VALUES` in 1 of 2 ways, and its own comment says
-# which one:
-#
-# - For the size of a value:
-#   - the formula keeps 1 term of f at or below 10^300;
-#   - where it squares that term, it keeps the term at or below 10^150;
-#   - where a solver may square a small value of f, the formula keeps that value at or above
-#     `LOWEST_ABS_FUNCTION_VALUE`.
-#
-#   ``abs(f)`` itself stays at or below `HIGHEST_ABS_FUNCTION_VALUE`.
-# - For a factor ``exp(g)``: the formula keeps g between -300 and 300. Any 2 values of the factor then differ by at
-#   most the factor e^600, about 10^261, so a solver that divides 2 function values neither overflows nor
-#   underflows. For a factor ``10^g``, the formula keeps the difference between its largest and its smallest g at
-#   or below 300.
-HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0
-
 # `HIGHEST_ABS_FUNCTION_VALUE` is 10^150, the highest ``abs(f)`` of a test problem. The limit is a safety net against
 # test problems where ``f`` overflows somewhere in the interval. It lies far below the largest float64 value, because
 # the checks evaluate ``f`` only at a limited number of x-values, and a steep ``f`` can be much larger between them. It
@@ -110,16 +90,17 @@ HIGHEST_N_DECADES_OF_FUNCTION_VALUES = 300.0
 # The search for a test problem's c-range applies the limit at both bounds of the interval. A formula applies the limit
 # itself where a range of its parameters would exceed it, and where ``abs(f)`` can be larger inside the interval than at
 # its bounds. Candidate validation also checks the limit inside the interval, but can miss a narrow peak.
-HIGHEST_ABS_FUNCTION_VALUE = 10.0 ** (0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+HIGHEST_ABS_FUNCTION_VALUE = 10.0**150
 
-# `LOWEST_ABS_FUNCTION_VALUE` is 10^-150, the lower limit on ``abs(f)`` away from the roots of f. Some solvers square a
-# function value, and the square of a smaller value could underflow.
+# `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` is 2^-1000, about 10^-301. A formula keeps ``abs(f)`` at or above it on a wide
+# stretch of x-values away from the roots, such as a flat tail, where ``f`` would otherwise underflow to exactly 0. It
+# is a round value with some margin above the subnormal values, which lie below 2^-1022.
 #
-# A formula applies the limit where f can be close to 0 without x being close to a root, as on a flat tail.
+# Some formulas subtract a constant, the level, from a function that falls to 0 on such a stretch. ``f`` then approaches
+# minus the level there, so the formula applies the limit to the level.
 #
-# Some formulas subtract a constant, the level, from a function that falls to 0 on such a tail. f then approaches minus
-# the level, so the formula applies the limit to the level.
-LOWEST_ABS_FUNCTION_VALUE = 10.0 ** (-0.5 * HIGHEST_N_DECADES_OF_FUNCTION_VALUES)
+# Next to an isolated root, `tiny_linear_term` prevents a stretch of exact zeros, not this limit.
+LOWEST_ABS_VALUE_AWAY_FROM_ROOTS = 2.0**-1000
 
 
 @numba.njit
