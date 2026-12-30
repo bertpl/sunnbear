@@ -36,7 +36,9 @@ from sunnbear._core.benchmark.suites.pipeline.state import (
     PipelineState,
     PipelineStateStorage,
 )
+from sunnbear._core.benchmark.suites.pipeline.state import build_details as build_details_module
 from sunnbear._core.problems.core import CRange, FormulaRegistry
+from sunnbear._core.utils.worker_pool import WorkerPool
 from tests.benchmark.suites.pipeline.example_formulas import define_formula_cls
 from tests.benchmark.suites.pipeline.example_states import (
     build_finished_state,
@@ -452,6 +454,8 @@ def test_the_build_details_report_the_candidates_that_differ_from_the_registered
     build_details_with_unregistered_candidate = build_state_before(
         PipelineStageId.SUITE_SELECTION, [*problem_ids, *example_problem_ids(1)]
     ).create_build_details()
+    # a worker process cannot import the classes that this test defines, so the pool runs the tasks in this process
+    monkeypatch.setattr(build_details_module, "worker_pool_for_modules", lambda **kwargs: WorkerPool(n_workers=1))
 
     # --- act --------------------------
     monkeypatch.setattr(FormulaRegistry, "formulas", classmethod(lambda cls: (formula,)))

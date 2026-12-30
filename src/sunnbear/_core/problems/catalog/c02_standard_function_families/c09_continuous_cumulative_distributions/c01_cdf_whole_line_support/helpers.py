@@ -42,8 +42,8 @@ HEAVY_TAILS_STEP_REMARK = (
     "intervals are harder."
 )
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
-# values (`ParamSubsetGrid.n_tuples` gives the limit), so the axes that span 3 decades or more step by
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of an axis only if it
+# has more tuples than the axis has values, so the axes that span 3 decades or more step by
 # `LOG10_STEP_OF_WIDE_AXES`, and the distances that reach along a tail step by `LOG10_STEP_OF_DISTANCES_ALONG_TAIL`.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_WIDE_AXES = 0.1

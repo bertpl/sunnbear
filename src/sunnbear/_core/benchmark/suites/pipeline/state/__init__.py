@@ -9,6 +9,7 @@ which is the contract that the stage adheres to:
 - `PipelineStateAccessor` is the base class of the accessors, 1 per stage, such as `CandidateValidationStateAccessor`;
 - `PipelineState.create_build_details` gives the outcome of a run as `BenchmarkSuitesBuildDetails`, a read-only copy
   of the run's information;
+- `build_interval_bounds_per_candidate` builds the candidates of formulas in the workers of a pool;
 - the value objects of `stage_information`, such as `CharacterizationResults`, carry a stage's information to and from
   its accessor.
 
@@ -25,6 +26,7 @@ from .accessors import (
 )
 from .build_details import BenchmarkSuitesBuildDetails
 from .candidate_registry import CandidateDrop, CandidateRegistry
+from .interval_bounds_per_candidate import build_interval_bounds_per_candidate
 from .pipeline_state import PipelineState
 from .stage_information import CharacterizationResults, IntervalBounds
 from .storage import PipelineStateStorage

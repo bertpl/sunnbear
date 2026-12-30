@@ -54,12 +54,15 @@ needs a small step in c beside a large step in x:
 - the step in x must be larger, because over a step in x as small as the one in c, the function would change so little
   that the resulting difference would be lost in rounding.
 
-A pair decides nothing in 2 cases, and where no pair decides, the check returns None:
+If no pair of scales decides, the check returns None. A pair of scales decides nothing in the following cases:
 
 - too few x-values give a difference well above float64 rounding error, as for a flat function or one whose values are
   very large;
 - the way shifts x, and the step in c is not well above the float64 spacing of x at the interval's bounds, as on an
-  extremely wide interval: the rounding of ``x - c`` then distorts the difference in c.
+  extremely wide interval: the rounding of ``x - c`` then distorts the difference in c;
+- the way does not fit, and halving the step sizes does not halve the differences: the steps are then too coarse for
+  the function, as on an interval with 2^30 waves, where no step is both small compared with a wave and well above the
+  float64 rounding.
 """
 
 import math
@@ -93,6 +96,10 @@ _RESIDUAL_RTOL = 1e-4
 _MIN_SIGNIFICANT_ULPS = (8 + 2) / _RESIDUAL_RTOL
 # _MIN_X_VALUES is the smallest number of x-values with significant differences that the check needs to decide.
 _MIN_X_VALUES = 4
+# _HALF_STEP_RTOL is the largest relative deviation, between a difference and twice the difference at halved step sizes,
+# at which halving the step sizes still counts as halving the differences. Above it, the steps are too coarse to reject
+# a way. For a smooth function, the deviation is far smaller.
+_HALF_STEP_RTOL = 1e-2
 # Each entry of _STEP_SCALE_PAIRS holds the factors of _X_STEP_FRACTION and of _C_STEP for 1 pass of the check. The
 # module docstring explains why a pair's 2 factors can differ.
 # The factor for x in (10.0, 1e-2) is 10, not 1, because with 1 the 2 steps would be equal on an interval of width 1.
@@ -110,8 +117,8 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
         True if, at any pair in `_STEP_SCALE_PAIRS`, every residual stays within `_RESIDUAL_RTOL`. Otherwise:
 
         - False if at least 1 pair decides;
-        - None if no pair decides: at each pair, fewer than `_MIN_X_VALUES` x-values give significant differences, or
-          `effect_of_c` shifts x and the step in c is too small compared with the float64 spacing at the bounds.
+        - None if no pair decides; the module docstring lists the cases in which a pair decides
+          nothing.
 
     Raises:
         ValueError: If `effect_of_c` is a way that the check does not judge: a `ShiftsXOrY` that shifts along both axes,
@@ -169,7 +176,40 @@ def _follows_effect_of_c_at_step_scales(
     follows_form_per_side = [
         _follows_form(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c
     ]
-    return all(follows_form_per_side)
+    if all(follows_form_per_side):
+        return True
+    elif _are_steps_fine_enough(candidate, x, f, difference_x, differences_c, h_x=h_x, h_c=h_c, sides=sides):
+        return False
+    else:
+        return None
+
+
+def _are_steps_fine_enough(
+    candidate: CandidateTestProblem,
+    x: np.ndarray,
+    f: np.ndarray,
+    difference_x: np.ndarray,
+    differences_c: list[np.ndarray],
+    *,
+    h_x: float,
+    h_c: float,
+    sides: tuple[int, ...],
+) -> bool:
+    """Return whether, at every x-value, halving the step sizes `h_x` and `h_c` halves the differences within
+    `_HALF_STEP_RTOL`, and leaves each difference in c significant."""
+    for i, x_value in enumerate(x):
+        half_step_difference_x = candidate.xc_fun(x_value + 0.5 * h_x, 0.0) - candidate.xc_fun(x_value - 0.5 * h_x, 0.0)
+        half_step_differences_c = [_difference_in_c(candidate, x_value, f[i], 0.5 * h_c, side) for side in sides]
+        for difference, half_step_difference in zip(
+            (difference_x[i], *(difference_c[i] for difference_c in differences_c)),
+            (half_step_difference_x, *half_step_differences_c),
+            strict=True,
+        ):
+            if half_step_difference is None or abs(2.0 * half_step_difference - difference) > _HALF_STEP_RTOL * abs(
+                difference
+            ):
+                return False
+    return True
 
 
 def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: float, side: int) -> float | None:

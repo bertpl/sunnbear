@@ -30,8 +30,8 @@ def test_formula_agrees_with_mpmath(c):
         a, b = candidate.a, candidate.b
         for share in (0.0, 1e-9, 0.003, 0.21, 0.45, 0.77, 0.999, 1.0):
             x = a + share * (b - a)
-            # eta(256) differs from its limit 1 only from the 78th digit on
-            with mpmath.workdps(120):
+            # eta(512) differs from its limit 1 only from the 155th digit on
+            with mpmath.workdps(200):
                 expected = float(mpmath.altzeta(mpmath.mpf(x) - c) - mpmath.altzeta(mpmath.mpf(r)))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
 

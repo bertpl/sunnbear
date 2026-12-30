@@ -41,8 +41,10 @@ from sunnbear._core.benchmark.suites.pipeline.selection import (
     SunnbearSuiteSelector,
 )
 from sunnbear._core.problems.core import CRange, FormulaRegistry, ProblemId
+from sunnbear._core.utils.module_imports import worker_pool_for_modules
 
 from .candidate_registry import CandidateDrop
+from .interval_bounds_per_candidate import build_interval_bounds_per_candidate
 from .stage_information import CharacterizationResults, IntervalBounds
 from .storage import PipelineStateStorage
 
@@ -465,10 +467,15 @@ class BenchmarkSuitesBuildDetails:
         consumer finds each of these candidates, and no other, in `FormulaRegistry`. `from_files` checks the build
         details' other references to the installed sunnbear, such as their core solver configs and stage ids, when it
         reads them back.
+
+        The method builds the registered candidates, which takes a minute or more, in 1 worker process per logical CPU.
+        Each worker process runs the main script again, so a script that calls this method does so under
+        ``if __name__ == "__main__":``.
         """
-        registered_problem_ids = {
-            candidate.id for formula in FormulaRegistry.formulas() for candidate in formula.build_all_candidates()
-        }
+        formulas = FormulaRegistry.formulas()
+        module_names = {type(formula).__module__ for formula in formulas}
+        with worker_pool_for_modules(n_workers=None, module_names=module_names) as worker_pool:
+            registered_problem_ids = set(build_interval_bounds_per_candidate(formulas, worker_pool=worker_pool))
         problem_ids = set(self._storage.candidate_registry.problem_ids)
         unregistered_problem_ids = sorted(map(str, problem_ids - registered_problem_ids))
         missing_problem_ids = sorted(map(str, registered_problem_ids - problem_ids))

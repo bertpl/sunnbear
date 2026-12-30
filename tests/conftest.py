@@ -9,8 +9,11 @@ coverage.py cannot see inside a numba-compiled function, so CI runs the suite in
 
 The coverage gate applies to both modes' data combined.
 
-A test marked `only_with_numba_jit` is skipped with JIT off, because as plain Python it would run
-too slowly, e.g. when it calls into max-div or snuffled.
+A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
+
+- as plain Python it would run too slowly, e.g. when it calls into snuffled;
+- it runs a max-div solve that calls a distance function of sunnbear, which crashes with JIT off
+  (`tests.max_div_jit`).
 
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.
@@ -32,6 +35,10 @@ from sunnbear.solvers import SolverConfigRegistry
 
 # Importing the module registers the example formulas that the tests of the framework use, in every test process.
 from tests.problems.helpers import example_formulas  # noqa: F401
+
+# The recipes that pick their parameter tuples with max-div use faster settings in the tests, also in the processes that
+# a test starts. The tuples differ from those of the catalog.
+os.environ["SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"] = "1"
 
 
 @pytest.fixture
@@ -82,10 +89,11 @@ def pytest_configure(config: pytest.Config) -> None:
     The compiled code is written to numba's disk cache, from which every xdist worker and every max-div worker
     process loads it; without this step, max-div compiles each function inside the first solve that calls it.
 
-    A collect-only run runs no test, so it skips the step.
+    A collect-only run runs no test, so it skips the step. A run without JIT skips it too, because
+    `import_max_div_with_jit` has already compiled the functions in each process.
     """
     is_xdist_worker = hasattr(config, "workerinput")
-    if (not is_xdist_worker) and (not config.option.collectonly):
+    if (not is_xdist_worker) and (not config.option.collectonly) and (not numba.config.DISABLE_JIT):
         max_div.numba_precompile()
 
 

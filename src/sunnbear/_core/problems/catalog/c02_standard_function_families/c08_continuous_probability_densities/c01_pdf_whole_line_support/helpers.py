@@ -36,8 +36,8 @@ HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK = "Test problems get harder further out i
 HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK = "Test problems get harder further out in the right tail."
 MODE_RIGHT_OF_ORIGIN_REMARK = "The mode also lies right of the origin, so the root can lie on either flank."
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
-# values (`ParamSubsetGrid.n_tuples` gives the limit), so the distance from the root to the bound on the side
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of an axis only if it
+# has more tuples than the axis has values, so the distance from the root to the bound on the side
 # away from the origin, which spans by far the widest range, takes a coarser step.
 LOG10_STEP = 0.05
 LOG10_STEP_AWAY_FROM_ORIGIN = 0.2

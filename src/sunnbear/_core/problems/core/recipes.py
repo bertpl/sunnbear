@@ -46,8 +46,7 @@ from enum import StrEnum
 from fractions import Fraction
 from typing import NamedTuple, assert_never
 
-from sunnbear._core.utils.sampling import select_spread_grid_cells
-
+from .grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 from .param_values import CANONICAL_DIGITS, ParamNotation, _round_argument
 
 # A grid endpoint or step may drift from an integer ratio by this much (relative) and still
@@ -251,6 +250,25 @@ class ParamAxis:
     def values(self) -> tuple[float, ...]:
         """Return the axis's values, each value once, sorted ascending or descending as the unrounded grid runs."""
         return tuple(value_position_range.value for value_position_range in self.value_position_ranges())
+
+    def values_scaled_to_unit_interval(self) -> tuple[float, ...]:
+        """Return each value of `values` as a position in ``[0, 1]``: 0 for the first value and 1 for the last.
+
+        The scale is that of the axis: linear for a decimal axis, and logarithmic for an axis of a power notation. The
+        positions are computed from the rounded values, so they are unevenly spaced where rounding makes the values
+        uneven on that scale.
+
+        A rounded axis can hold the value 0, which has no logarithm. The value 0 is placed where a value of 1/2 would
+        lie, so on the logarithmic scale it lies as far from 1 as the value 2 does. An axis with 1 value has the
+        position 0.
+        """
+        values = self.values()
+        if self.is_logarithmic:
+            values = tuple(math.log(abs(value) if value != 0.0 else 0.5) for value in values)
+        if len(values) == 1:
+            return (0.0,)
+        else:
+            return tuple((value - values[0]) / (values[-1] - values[0]) for value in values)
 
     def value_position_ranges(self) -> tuple[ValuePositionRange, ...]:
         """Return each value of `values` with its position range in ``[0, 1]``, for a coupled sweep.
@@ -524,37 +542,37 @@ class ParamCoupledGrid(ParamGrid):
 class ParamSubsetGrid(ParamGrid):
     """`ParamSubsetGrid` combines its axes into an evenly spread subset of their product, of `n_tuples` tuples.
 
-    For the `d` axes with more than 1 value, `select_spread_grid_cells` chooses the combinations, with the `2^d`
-    corners included: every combination of these axes' first and last values is in the subset, and the values of
-    each axis are used about equally often.
+    A max-div solve chooses the combinations (`GridSubsetSelector`):
+
+    - it puts them as far apart as it can, on the scale of each axis, linear or logarithmic;
+    - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
+      first and last values;
+    - each value between the ends of an axis is used at least as often as the values of that axis are used on average,
+      rounded down, unless `n_tuples` is too small for all axes together.
 
     An axis with 1 value keeps that value in every tuple and takes no part in choosing the subset.
 
+    The first subset after an installation takes about half a minute, because max-div then compiles its functions once.
+    After that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that it
+    chose.
+
     Attributes:
-        n_tuples: The number of tuples, between 2 limits:
-
-            - at least the length of the longest axis + `2^d - 2`, the smallest size at which every value of every
-              axis is used with the `2^d` corners included;
-            - at most a quarter of the number of combinations: above that, `select_spread_grid_cells` has to move
-              many combinations off their evenly spread positions to keep them distinct, and the combinations that
-              it leaves out form clusters; for more tuples, give an axis a finer step.
-
-            With fewer than 2 axes of more than 1 value, the smallest size exceeds the largest, so a subset needs at
-            least 2 such axes.
+        n_tuples: The number of tuples: at least the number of corners, `2^d`, and at most the number of combinations of
+            the axes' values. An axis of ``n > 1`` values can have all of them in the subset only if `n_tuples` is at
+            least ``n + 2^d - 2``; with fewer tuples, some values stay unused.
     """
 
     n_tuples: int
 
     def __post_init__(self) -> None:
-        """Check that `n_tuples` lies between the smallest and the largest size of a subset of the grid.
+        """Check that `n_tuples` lies between the number of corners and the number of combinations of the grid.
 
         Raises:
-            ValueError: If `n_tuples` lies outside these sizes, or if no size lies between them.
+            ValueError: If `n_tuples` lies outside these limits.
         """
         axis_lengths = tuple(len(axis.values()) for axis in self.axes)
-        varied_lengths = [n_values for n_values in axis_lengths if n_values > 1]
-        min_tuples = max(1, max(varied_lengths, default=1) + 2 ** len(varied_lengths) - 2)
-        max_tuples = math.prod(axis_lengths) // 4
+        min_tuples = 2 ** sum(n_values > 1 for n_values in axis_lengths)
+        max_tuples = math.prod(axis_lengths)
         if not min_tuples <= self.n_tuples <= max_tuples:
             raise ValueError(
                 f"A ParamSubsetGrid of axes of lengths {axis_lengths} takes between {min_tuples} and "
@@ -562,15 +580,17 @@ class ParamSubsetGrid(ParamGrid):
             )
 
     def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the subset's tuples in the order of `select_spread_grid_cells`, the corners first."""
+        """Materialize the subset's tuples in the order of `GridSubsetSelector.select_cells`, the corners first."""
         values_per_axis = [axis.values() for axis in self.axes]
         varied_axis_indices = [i_axis for i_axis, values in enumerate(values_per_axis) if len(values) > 1]
-        cells = select_spread_grid_cells(
-            n_selected=self.n_tuples,
-            shape=tuple(len(values_per_axis[i_axis]) for i_axis in varied_axis_indices),
-            include_corners=True,
+        selector = GridSubsetSelector(
+            positions_per_axis=tuple(
+                self.axes[i_axis].values_scaled_to_unit_interval() for i_axis in varied_axis_indices
+            ),
+            n_tuples=self.n_tuples,
+            settings=GridSubsetSelectionSettings.from_environment(),
         )
-        for cell in cells.tolist():
+        for cell in selector.select_cells():
             param_tuple = [values[0] for values in values_per_axis]
             for i_axis, index in zip(varied_axis_indices, cell, strict=True):
                 param_tuple[i_axis] = values_per_axis[i_axis][index]

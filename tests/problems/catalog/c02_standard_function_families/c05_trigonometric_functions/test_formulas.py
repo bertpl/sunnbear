@@ -215,6 +215,9 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
 
     The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``x - r`` and
     ``pi/2 - x``.
+
+    The allowed error also grows with the size of f, because the formula computes f as a product with the factor
+    ``sin((x - r)/2)``, so the rounding error of ``x - r`` is multiplied by the other factors.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
@@ -232,7 +235,7 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
             for x in (candidate.a, candidate.a + 0.7, candidate.a + 1.4, candidate.a + 2.5):
                 expected = float(mpmath.sec(x) - mpmath.sec(r))
                 slope = abs(float(mpmath.sec(x) * mpmath.tan(x)))
-                max_error = 4.0 * math.ulp(x) * max(1.0, slope) + 1e-12 * abs(expected)
+                max_error = 4.0 * math.ulp(x) * max(1.0, slope, abs(expected)) + 1e-12 * abs(expected)
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
 
 

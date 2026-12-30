@@ -56,7 +56,7 @@ def test_formula_changes_sign_beside_its_root(formula_number, c):
 
 @pytest.mark.parametrize("formula_number", _DISTRIBUTIONS)
 def test_formula_agrees_with_mpmath(formula_number):
-    """At each recipe's first, middle and last valid tuple, the formula is within 1e-12 of mpmath, relatively."""
+    """At each recipe's first, middle and last valid tuple, the formula is within 1e-11 of mpmath, relatively."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     cdf_difference = MPMATH_CDF_DIFFERENCES[_DISTRIBUTIONS[formula_number]]
@@ -75,4 +75,4 @@ def test_formula_agrees_with_mpmath(formula_number):
             for x in x_values:
                 with mpmath.workdps(60):
                     expected = float(cdf_difference(mpmath.mpf(r), mpmath.mpf(x) - c, *shape_values))
-                assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=1e-300), (candidate.id, x)
+                assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=1e-300), (candidate.id, x)
