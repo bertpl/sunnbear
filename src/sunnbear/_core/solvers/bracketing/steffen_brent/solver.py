@@ -10,12 +10,10 @@ class SteffenBrent(Solver):
     `SteffenBrent` keeps 2 interval bounds, ``a`` and ``b``; ``b`` is the bound with the smaller ``|f|``. Each
     iteration evaluates a new x-value ``s``, from 1 of 3 steps:
 
-    - inverse quadratic interpolation through ``a``, ``b`` and ``b_previous``, the previous value of ``b``, when the 3
-      function values are distinct;
-    - linear interpolation, a secant step, through ``b`` and ``b_previous``, when the 3 function values are not
-      distinct but ``f(b)`` and ``f(b_previous)`` differ;
-    - bisection, in all other cases, and in place of an interpolation step that does not land strictly between ``b``
-      and ``(3*a + b) / 4``.
+    - inverse quadratic interpolation through ``a``, ``b`` and ``b_previous``, the previous value of ``b``, when
+      ``b_previous`` differs from both ``a`` and ``b``;
+    - linear interpolation, a secant step, through ``b`` and ``b_previous``, in all other cases;
+    - bisection, in place of an interpolation step that does not land strictly between ``b`` and ``(3*a + b) / 4``.
 
     In the first iteration, ``b_previous`` is ``a``, so the first step is a secant step.
 
@@ -55,13 +53,12 @@ class SteffenBrent(Solver):
     - **No step-size tests:** the paper's text describes the tests of Brent's method that force bisection once the
       interpolation steps stop shrinking, but Algorithm 2 leaves them out. `SteffenBrent` follows Algorithm 2, so on
       some functions the interval shrinks slowly.
-    - **Choice of step:** `SteffenBrent` chooses the step by testing the function values for exact equality, where
-      Algorithm 2 compares the x-values ``a``, ``b`` and ``b_previous``. Comparing the x-values leads to 2 divisions
-      by 0:
+    - **Divisions by 0:** both interpolation formulas of Algorithm 2 can divide by 0, which the paper doesn't mention:
 
-      - the secant step divides 0 by 0 when ``b`` equals ``b_previous``, which happens when the old ``b`` became the
-        new ``a`` and the final swap moves the old ``b`` back to ``b``;
-      - the interpolation divides by 0 when 2 distinct x-values share a function value.
+      - the inverse quadratic interpolation divides by 0 when ``f(b_previous)`` equals ``f(a)`` or ``f(b)``;
+        `SteffenBrent` then takes the secant step;
+      - the secant step divides by 0 when ``f(b_previous)`` equals ``f(b)``; `SteffenBrent` then bisects. This always
+        happens when ``b_previous`` equals ``b``, because the final swap moved the old ``b`` back to ``b``.
     - **Sign tests:** `SteffenBrent` compares the signs of 2 function values directly, where Algorithm 2 multiplies
       them: the product of 2 small function values can underflow to 0.
 
@@ -76,13 +73,13 @@ class SteffenBrent(Solver):
         - Brent, R. P. (1971). An algorithm with guaranteed convergence for finding a zero of a function. The
           Computer Journal 14(4), 422-425. Steffen et al. modify Brent's method. https://doi.org/10.1093/comjnl/14.4.422
         - rateslib's ``_brent``, which rateslib's function ``ift_1dim`` runs for the method ``modified_brent``, is an
-          implementation of Algorithm 2 that also chooses the step by testing the function values.
+          implementation of Algorithm 2 that chooses the step by testing the function values.
           https://github.com/attack68/rateslib
     """
 
     name = "steffen_brent"
     is_bracketing = True
-    version = 4
+    version = 5
 
     def _solve(self, state: SolveState) -> float:
         """Run Algorithm 2 of the paper until `_root_if_converged` returns a root estimate, and return that estimate.
@@ -107,7 +104,10 @@ class SteffenBrent(Solver):
                 return x_root
 
             # --- the step s ---------------------
-            if fa != fb and fa != fb_previous and fb != fb_previous:
+            # Algorithm 2's test compares the x-values; the test on the function values is the protection against a
+            # division by 0. f(a) and f(b) have opposite signs, so they never make the interpolation divide by 0.
+            would_divide_by_0 = fa == fb_previous or fb == fb_previous
+            if b != b_previous and a != b_previous and not would_divide_by_0:
                 # The step is an inverse quadratic interpolation through a, b and b_previous, the paper's equation 3.
                 fb_over_fa = fb / fa
                 fb_over_fb_previous = fb / fb_previous
@@ -122,6 +122,7 @@ class SteffenBrent(Solver):
                 # The step is a linear interpolation through b and b_previous, the paper's equation 4.
                 s = b - fb * (b_previous - b) / (fb_previous - fb)
             else:
+                # The secant step would divide by 0.
                 s = 0.5 * (a + b)
             # An interpolation step that overflows to inf or nan fails this comparison too, so it becomes a bisection.
             accepted_range_end = 0.25 * (3.0 * a + b)

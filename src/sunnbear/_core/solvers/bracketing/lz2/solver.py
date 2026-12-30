@@ -14,9 +14,11 @@ class LZ2(Solver):
     - ``x1`` and ``x2``, the interval bounds, where ``f`` has opposite signs;
     - ``x3``, an earlier x-value beyond ``x2``, where ``f`` has the same sign as at ``x2``.
 
-    Each iteration computes ``r``, the root of the parabola through the 3 x-values that lies in the interval. The
-    iteration also counts the failures in a row, where a failure is an iteration that leaves the interval wider than 0.6
-    times its previous width.
+    Each iteration computes ``r``, the root of the parabola through the 3 x-values that lies in the interval, or the
+    root of a line where the parabola's quadratic coefficient ``a`` is below 1e-10 in magnitude.
+
+    The iteration also counts the failures in a row, where a failure is an iteration that leaves the interval wider than
+    0.6 times its previous width.
 
     With ``u`` the interval bound with the smaller ``|f|``, and ``z`` the interval's midpoint, each iteration then
     evaluates:
@@ -45,16 +47,17 @@ class LZ2(Solver):
       tolerance.
     - **Return value:** the paper returns ``u``, which then lies within ``2*delta_0`` of a root; `LZ2` returns the
       interval's midpoint, unless ``f`` is 0 at an interval bound.
-    - **No linear interpolation:** the paper interpolates linearly where the parabola's quadratic coefficient is below
-      1e-10, because the computed root of the parabola is then unreliable. Whether a coefficient falls below that fixed
-      limit depends on the scale of ``f`` and ``x``. `LZ2` computes the root in a form that stays accurate for a nearly
-      straight parabola.
+    - **Limit for linear interpolation:** the paper prints the limit as ``a < 1e-10``, without the absolute value, which
+      would replace every parabola with a negative ``a`` by a line. `LZ2` compares ``|a|`` with the limit, because more
+      of the paper's published counts reproduce that way.
 
     The paper leaves these details open:
 
     - **The first 3 x-values:** `LZ2` starts from the interval bounds and the midpoint.
     - **The direction of cushion interpolation where r equals u:** the paper takes the direction from ``sign(r - u)``,
       which is 0 there; `LZ2` steps toward ``z``.
+    - **The line of linear interpolation:** the paper doesn't say through which x-values it runs; `LZ2` takes the
+      interval bounds, so that the line's root lies in the interval.
     - **The formula for the parabola's root:** `_parabola_root` avoids cancellation and overflow.
 
     `LZ2` tracks a third x-value besides the 2 interval bounds, so it writes its own loop, not `BracketingSolver`'s.
@@ -67,7 +70,7 @@ class LZ2(Solver):
 
     name = "lz2"
     is_bracketing = True
-    version = 1
+    version = 2
 
     def _solve(self, state: SolveState) -> float:  # noqa: C901 — helpers would break the step-by-step match with the paper
         """Run the paper's steps 2.1 to 2.4 until `_root_if_converged` returns a root estimate, and return it.
@@ -161,6 +164,9 @@ class LZ2(Solver):
     def _parabola_root(x1: float, f1: float, x2: float, f2: float, x3: float, f3: float) -> float:
         """Return the root between ``x1`` and ``x2`` of the parabola through 3 x-values and their function values.
 
+        Where the parabola's quadratic coefficient is below 1e-10 in magnitude, the method returns the root of the line
+        through ``x1`` and ``x2``, as the paper's step 1.2 does.
+
         Exactly 1 of the parabola's roots lies there, because ``f1`` and ``f2`` have opposite signs. Where rounding
         leaves no root there, the method returns the midpoint of ``x1`` and ``x2``, as the paper's step 1.2 does.
         """
@@ -174,6 +180,9 @@ class LZ2(Solver):
         width = x1 - x2
         f1_minus_f2 = f1 - f2
         a = width * (f1_minus_f2 - width * (f2 - f3) / (x2 - x3)) / (x1 - x3)
+        # The quadratic coefficient in terms of x, before the division by the largest |f|, is a*largest_abs_f/width^2.
+        if abs(a) * largest_abs_f < 1e-10 * (width * width):
+            a = 0.0
         b = f1_minus_f2 - a
         c = f2
         t = 0.5

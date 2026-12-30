@@ -11,8 +11,7 @@ Published results:
   - The counts show a detail that the paper does not state: where ``f`` has opposite signs at the bounds of the first
     half of the interval, the paper's program solves on that half, and never evaluates ``f(b)``. `LZ2` evaluates both
     bounds of the interval that it receives, so the tests select the half before they call `LZ2`.
-  - The subclass also uses the paper's ``delta_0``, and interpolates linearly where the parabola is nearly straight, as
-    the paper does and `LZ2` does not.
+  - The subclass also uses the paper's ``delta_0``.
 - Le (1985), Table 7: not compared, because its problems have 1 starting x-value, and get their interval from a search
   procedure of another paper.
 - Le (1985), the results of the other methods in Tables 1 to 7: not compared, because `LZ2` does not implement them.

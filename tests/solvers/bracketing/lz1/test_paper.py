@@ -1,5 +1,5 @@
 """These tests assert that `LZ1` reproduces the evaluation counts of Tables 1 to 6 of its paper, when it runs with the
-tolerances, the linear interpolation, the stopping criterion and the starting interval of the paper's program."""
+tolerances, the stopping criterion and the starting interval of the paper's program."""
 
 from dataclasses import replace
 
@@ -60,8 +60,8 @@ def test_the_underflow_of_the_paper_s_computer_explains_the_count_of_x_to_the_po
 #  Helpers
 # ==================================================================================================
 class _LZ1WithPaperProgramDetails(LZ1):
-    """`_LZ1WithPaperProgramDetails` is `LZ1` with the paper's ``delta_0``, linear interpolation, tolerance of a good
-    fit and stopping criterion; `solve_as_the_paper_s_program` adds the starting interval of the paper's program."""
+    """`_LZ1WithPaperProgramDetails` is `LZ1` with the paper's ``delta_0``, tolerance of a good fit and stopping
+    criterion; `solve_as_the_paper_s_program` adds the starting interval of the paper's program."""
 
     def __init__(self, problem: PaperProblem, *, eps_y: float) -> None:
         """Configure a solve of ``problem`` with the paper's tolerance ``eps_y`` on function values."""
@@ -129,20 +129,3 @@ class _LZ1WithPaperProgramDetails(LZ1):
             return u
         else:
             return None
-
-    @staticmethod
-    def _parabola_coefficients(
-        x1: float, f1: float, x2: float, f2: float, x3: float, f3: float
-    ) -> tuple[float, float, float]:
-        """Return the coefficients of the line through ``x1`` and ``x2`` where the parabola's quadratic coefficient is
-        below 1e-10 in magnitude, as the paper's step 1.2 does, and else the coefficients that `LZ1` computes.
-
-        The paper prints that limit as ``a < 1e-10``, without the absolute value, which would also replace every
-        parabola with a negative quadratic coefficient by a line.
-        """
-        a, b, c = LZ1._parabola_coefficients(x1, f1, x2, f2, x3, f3)
-        # The coefficient in terms of x is the one in terms of t, divided by the squared width.
-        if abs(a) < 1e-10 * (x1 - x2) ** 2:
-            return 0.0, f1 - f2, c
-        else:
-            return a, b, c

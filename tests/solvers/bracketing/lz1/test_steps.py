@@ -101,6 +101,26 @@ class _RecordingLZ1(LZ1):
         return is_good_fit
 
 
+class _LZ1WithRootsAtTheFarBound(_RecordingLZ1):
+    """`_LZ1WithRootsAtTheFarBound` is `_RecordingLZ1` with every fit good, and with every parabola's root at the
+    interval bound that has the larger ``|f|``."""
+
+    def _parabola_root(self, x1: float, x2: float, a: float, b: float, c: float) -> float:
+        """Return the bound with the larger ``|f|``, and record it."""
+        # The parabola passes through f at both bounds: its value is c at x2 and a + b + c at x1.
+        if abs(c) < abs(a + b + c):
+            r = x1
+        else:
+            r = x2
+        self._rs.append(r)
+        return r
+
+    def _is_good_fit(self, fw: float, gw: float, f1: float, f2: float, d: float, xtol: float) -> bool:
+        """Return True, and record it."""
+        self._are_good_fits.append(True)
+        return True
+
+
 # ==================================================================================================
 #  Tests
 # ==================================================================================================
@@ -174,6 +194,8 @@ class _RecordingLZ1(LZ1):
             lambda step: step.x_at_distance_from_u(step.xtol),
             id="direct_after_3_good_fits",
         ),
+        # The parabola's root lies past the interval's midpoint here.
+        pytest.param(line_with_a_kink, 0.0, 10.0, 0.2, 5, 4, False, lambda step: step.r, id="direct_past_the_midpoint"),
         # These cases bisect.
         pytest.param(
             lambda x: x**3,
@@ -208,17 +230,6 @@ class _RecordingLZ1(LZ1):
             lambda step: step.interval.midpoint,
             id="bisection_for_a_far_cushion_step",
         ),
-        pytest.param(
-            line_with_a_kink,
-            0.0,
-            10.0,
-            0.2,
-            5,
-            4,
-            False,
-            lambda step: step.interval.midpoint,
-            id="bisection_for_a_far_direct_step",
-        ),
     ],
 )
 def test_the_good_fits_and_failures_before_a_step_decide_its_x_value(
@@ -251,3 +262,20 @@ def test_a_cushion_step_goes_into_the_interval_where_the_parabola_s_root_equals_
     steps_from_u = [step for step in steps if step.r == step.u and not step.is_after_failure]
     assert {step.u == step.interval.a for step in steps_from_u} == {True, False}
     assert all(step.interval.a < step.x < step.interval.b for step in steps_from_u)
+
+
+def test_direct_interpolation_at_the_far_bound_is_replaced_by_bisection():
+    """Where the parabola's root equals the interval bound that is not ``u``, `LZ1` evaluates the interval's midpoint,
+    because the next parabola would otherwise divide by 0."""
+    # --- arrange ----------------------
+    solver = _LZ1WithRootsAtTheFarBound()
+
+    # --- act --------------------------
+    steps = solver.solve_and_return_steps(cubic, 1.0, 2.0, xtol=1e-3)
+
+    # --- assert -----------------------
+    direct_steps = [step for step in steps if step.n_good_fits_in_a_row == 2]
+    assert direct_steps
+    for step in direct_steps:
+        assert step.r in {step.interval.a, step.interval.b} - {step.u}
+        assert step.x == step.interval.midpoint

@@ -1,5 +1,5 @@
 """These tests assert that `LZ2` reproduces the evaluation counts of Tables 1 to 6 of its paper, when it runs with the
-minimum step, the linear interpolation, the stopping criterion and the starting interval behind those counts."""
+minimum step, the stopping criterion and the starting interval behind those counts."""
 
 import pytest
 
@@ -36,8 +36,8 @@ def test_the_evaluation_counts_of_tables_1_to_6_of_the_paper_are_reproduced(
 #  Helpers
 # ==================================================================================================
 class _LZ2WithPaperProgramDetails(LZ2):
-    """`_LZ2WithPaperProgramDetails` is `LZ2` with the paper's ``delta_0`` and linear interpolation, and with the
-    stopping criterion of its published counts; `solve_as_the_paper_s_program` adds the starting interval of the
+    """`_LZ2WithPaperProgramDetails` is `LZ2` with the paper's ``delta_0``, and with the stopping criterion of its
+    published counts; `solve_as_the_paper_s_program` adds the starting interval of the
     paper's program."""
 
     def __init__(self, problem: PaperProblem, tolerance_function: ToleranceFunction) -> None:
@@ -72,17 +72,3 @@ class _LZ2WithPaperProgramDetails(LZ2):
             return u
         else:
             return None
-
-    @staticmethod
-    def _parabola_root(x1: float, f1: float, x2: float, f2: float, x3: float, f3: float) -> float:
-        """Return the root of the line through ``x1`` and ``x2`` where the parabola's quadratic coefficient is below
-        1e-10 in magnitude, as the paper's step 1.2 does, and else the root that `LZ2` computes.
-
-        The paper prints that limit as ``a < 1e-10``, without the absolute value, which does not reproduce its counts.
-        """
-        slope_12 = (f1 - f2) / (x1 - x2)
-        a = (slope_12 - (f2 - f3) / (x2 - x3)) / (x1 - x3)
-        if abs(a) < 1e-10:
-            return x2 - f2 / slope_12
-        else:
-            return LZ2._parabola_root(x1, f1, x2, f2, x3, f3)

@@ -6,10 +6,6 @@
 from tests.solvers.paper_problems import UNSTATED_RUN_DETAILS, PaperProblem
 from tests.solvers.paper_problems.le import LeFunctions1To12Problem, ToleranceFunction
 
-_STEP_OUT_OF_THE_INTERVAL_DEVIATION_REASON = (
-    "`LZ4` bisects where a Newton step points out of the interval, which the paper's step 4.3 does not test; without "
-    "that test, the solve takes the published 79 evaluations"
-)
 _UNDERFLOW_DEVIATION_REASON = (
     "the paper's computer, a CDC Cyber 171, underflows to 0 below about 3e-294, where float64 does not; the paper "
     "mentions underflows on this problem, and with that underflow the solve takes the published 41 evaluations"
@@ -111,12 +107,7 @@ TABLE_V_CRITERION_E = [
 
 TABLE_VI = [
     LeFunctions1To12Problem.F11_N3.with_n_fevals(57),
-    LeFunctions1To12Problem.F11_N5.with_n_fevals(
-        79,
-        deviation=4,
-        reason=_STEP_OUT_OF_THE_INTERVAL_DEVIATION_REASON,
-        observation="the solve takes 4 evaluations fewer",
-    ),
+    LeFunctions1To12Problem.F11_N5.with_n_fevals(79),
     LeFunctions1To12Problem.F11_N7.with_n_fevals(50),
     LeFunctions1To12Problem.F11_N9.with_n_fevals(50),
     LeFunctions1To12Problem.F11_N19.with_n_fevals(50),
