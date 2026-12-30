@@ -69,8 +69,9 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 @pytest.mark.parametrize("formula_number, reference", _FORMULAS_WITH_REFERENCE)
 def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number, reference, c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath within 1% at the 2 floats next to a
-    root, and so has the right sign there, or is 0 where a float is the exact root.
+    """At each recipe's first, middle and last tuple, the formula agrees with mpmath at the 2 floats next to a root:
+    within 1% of the value, or, where a float lies extremely close to the root, within 1% of the change of the function
+    to the next float. So the formula has the right sign there, or is 0 where a float is the exact root.
 
     There, the difference of the function and its level is about as small as the rounding error of a float64, so a
     difference of 2 float64 values could be 0 or have the wrong sign.
@@ -85,7 +86,11 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         for x in floats_next_to_root(candidate, candidate.a, candidate.b, c=c):
             expected = float(reference(x, c, *candidate.id.param_values))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=math.ulp(0.0)), (candidate.id, x)
+            change_to_next_float = (
+                float(reference(math.nextafter(x, math.inf), c, *candidate.id.param_values)) - expected
+            )
+            abs_tolerance = max(0.01 * abs(change_to_next_float), math.ulp(0.0))
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=abs_tolerance), (candidate.id, x)
 
 
 @pytest.mark.parametrize(

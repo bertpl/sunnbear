@@ -10,7 +10,10 @@ from its id, so the state holds nothing more.
 from collections.abc import Sequence
 
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStage, PipelineStageId
-from sunnbear._core.benchmark.suites.pipeline.state import CandidateGenerationStateAccessor, IntervalBounds
+from sunnbear._core.benchmark.suites.pipeline.state import (
+    CandidateGenerationStateAccessor,
+    build_candidate_interval_bounds,
+)
 from sunnbear._core.problems.core import Formula
 from sunnbear._core.utils.worker_pool import WorkerPool
 
@@ -22,7 +25,7 @@ class CandidateGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
     """`CandidateGenerationStage` adds every candidate of every given formula, with its interval bounds."""
 
     stage_id = PipelineStageId.CANDIDATE_GENERATION
-    needs_worker_pool = False
+    needs_worker_pool = True
 
     def __init__(self, formulas: Sequence[Formula]) -> None:
         """Create the stage for `formulas`, the corpus of the pipeline run."""
@@ -40,10 +43,4 @@ class CandidateGenerationStage(PipelineStage[CandidateGenerationStateAccessor]):
         Raises:
             ValueError: If a formula fails the checks of `Formula.build_all_candidates`.
         """
-        state_accessor.add_candidates(
-            {
-                candidate.id: IntervalBounds(a=candidate.a, b=candidate.b)
-                for formula in self.formulas
-                for candidate in formula.build_all_candidates()
-            }
-        )
+        state_accessor.add_candidates(build_candidate_interval_bounds(self.formulas, worker_pool=worker_pool))

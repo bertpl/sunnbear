@@ -16,8 +16,8 @@ REMARK_INSIDE_OF_DENSITY_WITH_POLES = "That also allows densities with a pole at
 # This is a shared sentence of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` needs more tuples than its longest axis has
-# values (`ParamSubsetGrid.n_tuples` gives the limit), so ``d2``, which spans by far the widest range, takes a coarser
+# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of an axis only if it
+# has more tuples than the axis has values, so ``d2``, which spans by far the widest range, takes a coarser
 # step.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_D2 = 0.2

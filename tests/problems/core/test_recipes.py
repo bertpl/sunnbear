@@ -1,4 +1,5 @@
 import itertools
+import math
 from fractions import Fraction
 
 import pytest
@@ -12,7 +13,7 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
     ParamTable,
 )
-from sunnbear._core.utils.sampling import select_spread_grid_cells
+from sunnbear._core.problems.core.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 
 
 # ==================================================================================================
@@ -484,6 +485,31 @@ def test_coupled_grid_three_axes():
     assert tuples[-1] == (2.0, 1.0, 3.0)
 
 
+@pytest.mark.parametrize(
+    "axis, expected",
+    [
+        (ParamAxis("p", 2.0, 4.0, 0.5), (0.0, 0.25, 0.5, 0.75, 1.0)),
+        (ParamAxis("p", -10.0, 10.0, 5.0, ParamNotation.POW2), (0.0, 0.25, 0.5, 0.75, 1.0)),
+        (ParamAxis("p", -4.0, 0.0, 2.0, ParamNotation.NEG_POW10), (0.0, 0.5, 1.0)),
+        # 1, 2, 3, 4, 6, 8: the rounded values are not evenly spaced on the logarithmic scale
+        (
+            ParamAxis("p", 0.0, 3.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
+            tuple(math.log(value) / math.log(8.0) for value in (1.0, 2.0, 3.0, 4.0, 6.0, 8.0)),
+        ),
+        # 0, 2, 4, 8: the value 0 counts as 1/2
+        (
+            ParamAxis("p", -1.0, 3.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_EVEN_INTEGER),
+            (0.0, 0.5, 0.75, 1.0),
+        ),
+        (ParamAxis("p", 3.0, 3.0, 1.0), (0.0,)),
+    ],
+)
+def test_axis_scales_its_values_to_the_unit_interval(axis, expected):
+    """The positions are linear in the value for a decimal axis, and in its logarithm for an axis of a power "
+    "notation."""
+    assert axis.values_scaled_to_unit_interval() == pytest.approx(expected, rel=1e-15, abs=1e-15)
+
+
 def test_axis_grid_with_large_magnitude_values():
     assert ParamAxis("p1", 1e16, 3e16, step=1e16).values() == (1e16, 2e16, 3e16)
 
@@ -517,37 +543,48 @@ def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
     assert {t[2] for t in tuples} == set(grid.axes[2].values())
 
 
-def test_subset_grid_takes_the_cells_of_select_spread_grid_cells():
-    """The subset's tuples are the values at the cells that `select_spread_grid_cells` returns with the corners."""
+def test_subset_grid_takes_the_cells_of_the_selector():
+    """The subset's tuples are the values at the cells that `GridSubsetSelector` picks for the axes that vary."""
     # --- arrange ----------------------
     grid = _subset_grid(20)
-    a_values, _, c_values = (axis.values() for axis in grid.axes)
-    cells = select_spread_grid_cells(n_selected=20, shape=(10, 10), include_corners=True)
+    a_axis, _, c_axis = grid.axes
+    selector = GridSubsetSelector(
+        positions_per_axis=(a_axis.values_scaled_to_unit_interval(), c_axis.values_scaled_to_unit_interval()),
+        n_tuples=20,
+        settings=GridSubsetSelectionSettings.from_environment(),
+    )
 
     # --- act --------------------------
     tuples = list(grid.tuples())
 
     # --- assert -----------------------
-    assert tuples == [(a_values[i], 5.0, c_values[k]) for i, k in cells.tolist()]
+    assert tuples == [(a_axis.values()[i], 5.0, c_axis.values()[k]) for i, k in selector.select_cells()]
+
+
+_AXES_OF_10_1_AND_10_VALUES = (
+    ParamAxis("a", 0.0, 9.0, 1.0),
+    ParamAxis("b", 5.0, 5.0, 1.0),
+    ParamAxis("c", 0.0, 9.0, 1.0),
+)
 
 
 @pytest.mark.parametrize(
-    "axes, n_tuples",
+    "axes, smallest, largest",
     [
-        # a grid of 10 x 1 x 10 values takes between 12 and 25 tuples
-        ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 11),
-        ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 26),
-        # with only 1 axis of more than 1 value, the smallest size (40) exceeds the largest (10)
-        ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 10),
-        # a grid with no axis of more than 1 value takes no subset
-        ((ParamAxis("a", 1.0, 1.0, 1.0),), 1),
+        (_AXES_OF_10_1_AND_10_VALUES, 4, 100),
+        ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 2, 40),
+        ((ParamAxis("a", 1.0, 1.0, 1.0),), 1, 1),
     ],
 )
-def test_subset_grid_rejects_a_size_out_of_range(axes, n_tuples):
-    """A size below the longest axis's length + 2^d - 2 or above a quarter of the combinations raises a `ValueError`."""
+def test_subset_grid_takes_every_size_from_the_corners_to_all_combinations(axes, smallest, largest):
+    """The smallest and the largest size give that many distinct tuples, and a size beyond them raises a "
+    "`ValueError`."""
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match="A ParamSubsetGrid of axes of lengths"):
-        ParamSubsetGrid(axes=axes, n_tuples=n_tuples)
+    for n_tuples in (smallest, largest):
+        assert len(set(ParamSubsetGrid(axes=axes, n_tuples=n_tuples).tuples())) == n_tuples
+    for n_tuples in (smallest - 1, largest + 1):
+        with pytest.raises(ValueError, match="A ParamSubsetGrid of axes of lengths"):
+            ParamSubsetGrid(axes=axes, n_tuples=n_tuples)
 
 
 # ==================================================================================================

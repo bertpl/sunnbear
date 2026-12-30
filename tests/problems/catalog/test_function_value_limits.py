@@ -12,6 +12,9 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 # The test accepts any ``|f|`` up to this value inside the interval, because an oscillating function can be larger at an
 # extremum inside the interval than at both bounds.
 _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE = 10.0
+# The test also accepts a ``|f|`` inside the interval up to this factor times the largest one at the bounds, for the
+# same reason. For values near the limit, the factor changes nothing that matters: the limit lies far below overflow.
+_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS = 2.0
 # These formulas have large values, and rely on the search for the c-range to limit them.
 # The search takes too long as plain Python for the formulas with the mark `only_with_numba_jit`.
 _FORMULAS_LARGEST_AT_A_BOUND = [
@@ -58,7 +61,7 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
 @pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
 def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
     """At each recipe's first, middle and last tuple that has a c-range, ``|f|`` inside the interval exceeds
-    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` only where ``|f|`` at a bound is at least as large, and ``|f|`` at the
+    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` only where ``|f|`` at a bound is about as large, and ``|f|`` at the
     bounds is at most `HIGHEST_ABS_FUNCTION_VALUE`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
@@ -74,7 +77,10 @@ def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_
     assert candidates_with_c_range
     for candidate, c_range in candidates_with_c_range:
         highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range)
-        assert highest_inside <= max(highest_at_bounds, _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE), candidate.id
+        highest_accepted_inside = max(
+            _HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS * highest_at_bounds, _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE
+        )
+        assert highest_inside <= highest_accepted_inside, candidate.id
         assert highest_at_bounds <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
 
 

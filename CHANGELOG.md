@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Loosen parameter conditions that only prevented overflow and underflow in solvers, adding test problems to 15 formulas
 - Extend the parameter ranges of 11 formulas to cover a wider range of difficulties, replacing many of their test problems
 - Replace the parameter `q` of `JacobiThetaFunction1` by `q1 = 1 - q` for accuracy near `q = 1`, changing the ids of its test problems
+- Pick the tuples of `ParamSubsetGrid` with max-div to spread them more evenly, replacing most test problems of categories 2 and 3
+- Allow every `n_tuples` from the number of corners to the number of all combinations in `ParamSubsetGrid`
 
 ### Deprecated
 

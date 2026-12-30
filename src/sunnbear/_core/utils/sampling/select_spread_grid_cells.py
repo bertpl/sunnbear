@@ -8,6 +8,11 @@ import numpy as np
 
 from .compute_r_d_points import compute_r_d_points
 
+# `select_spread_grid_cells` picks at most this share of a grid's cells reliably. For a larger share, it has to move
+# many cells off their evenly spread positions to keep them distinct, so the cells that it leaves out form clusters, and
+# it can fail to find a free cell.
+MAX_SHARE_OF_SPREAD_GRID_CELLS = 0.25
+
 
 def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...], include_corners: bool) -> np.ndarray:
     """Return `n_selected` distinct cells of a grid of `shape`, spread evenly over it, as rows of indices.

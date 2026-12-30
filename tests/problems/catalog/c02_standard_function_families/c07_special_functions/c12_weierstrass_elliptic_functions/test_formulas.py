@@ -98,7 +98,11 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
 def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c):
     """At offsets from 1e-3 down to 1e-12 of the root's distance to the pole, the elliptic function's formula is within
-    1e-12 of mpmath, relatively, also for a root close to a lowest point."""
+    1e-12 of mpmath, relatively, also for a root close to a lowest point.
+
+    Such a root has a 2nd one close to it. Next to that 2nd root, the allowed error is the effect of a change of x by
+    1 float.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_ELLIPTIC_FUNCTION_NUMBER)
 
@@ -110,7 +114,15 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
             x = r * (1.0 + relative_offset) + c
             with mpmath.workdps(_MPMATH_DIGITS):
                 expected = float(_elliptic_function_reference(x, c, *candidate.id.param_values))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
+                value_at_next_float = float(
+                    _elliptic_function_reference(math.nextafter(x, math.inf), c, *candidate.id.param_values)
+                )
+            is_next_to_2nd_root = d < 0.0 and abs(x - c - (1.0 - d)) < 0.1 * abs(x - c - r)
+            if is_next_to_2nd_root:
+                abs_tolerance = abs(value_at_next_float - expected)
+            else:
+                abs_tolerance = 0.0
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=abs_tolerance), (candidate.id, x)
 
 
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])

@@ -108,6 +108,7 @@ def test_a_pool_too_small_for_the_selection_is_refused():
         _a_series_selector(seed=1).select_diverse_problem_ids(pool, selection_size=16)
 
 
+@pytest.mark.only_with_numba_jit
 def test_the_selection_details_record_the_bins_and_the_test_problems_per_bin(monkeypatch):
     """Of 96 candidates, 3 in each of the first 32 bins, a stand-in for max-div's solver selects the first 64. The
     selection details record the pool's candidates per bin, the merged bins of tiers C and D, which hold no candidate,
@@ -456,6 +457,7 @@ def test_each_built_in_series_has_1_selector_class():
     assert tuple(selector_cls.series for selector_cls in _SELECTOR_CLASSES) == BUILT_IN_SERIES
 
 
+@pytest.mark.only_with_numba_jit
 def test_the_pub_series_selector_selects_without_bins(monkeypatch):
     """A stand-in for max-div's solver selects the first 64 of the 70 candidates of category 1, and the selection
     details of `pub-64` hold no bins."""

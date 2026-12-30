@@ -60,10 +60,11 @@ class HalfLineRecipeKind(Enum):
     Each value holds the arguments of `__init__`, in order. The exponents of ``d1`` are at most 0, because at ``d1 = 1``
     the lower bound lies on the support's end.
 
-    A `ParamSubsetGrid` needs more tuples than its longest axis has values (`ParamSubsetGrid.n_tuples` gives the limit):
+    A `ParamSubsetGrid` uses every value of an axis only if it has more tuples than the axis has values, so the axes
+    with few tuples per value take coarser steps:
 
-    - the body recipe, with few tuples, takes coarse steps of ``r`` and of the distances;
-    - the distances that reach along the right tail span by far the widest range, so they take a coarser step.
+    - the body recipe, with few tuples, has coarse steps of ``r`` and of the distances;
+    - the distances that reach along the right tail span by far the widest range, so they have a coarser step.
     """
 
     BODY = (
