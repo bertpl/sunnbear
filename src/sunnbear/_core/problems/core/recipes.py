@@ -258,8 +258,9 @@ class ParamAxis:
         positions are computed from the rounded values, so they are unevenly spaced where rounding makes the values
         uneven on that scale.
 
-        A rounded axis can hold the value 0, which has no logarithm. The value 0 gets the position of 1/2, so on the
-        logarithmic scale it lies as far from 1 as 2 does. An axis with 1 value has the position 0.
+        A rounded axis can hold the value 0, which has no logarithm. The value 0 is placed where a value of 1/2 would
+        lie, so on the logarithmic scale it lies as far from 1 as the value 2 does. An axis with 1 value has the
+        position 0.
         """
         values = self.values()
         if self.is_logarithmic:
@@ -547,7 +548,7 @@ class ParamSubsetGrid(ParamGrid):
     - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
       first and last values;
     - each value between the ends of an axis is used at least as often as the values of that axis are used on average,
-      rounded down, unless `n_tuples` is too small to reach that on all axes at once.
+      rounded down, unless `n_tuples` is too small for all axes together.
 
     An axis with 1 value keeps that value in every tuple and takes no part in choosing the subset.
 

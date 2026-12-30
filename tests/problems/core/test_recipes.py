@@ -562,17 +562,10 @@ def test_subset_grid_takes_the_cells_of_the_grid_subset_selector():
     assert tuples == [(a_axis.values()[i], 5.0, c_axis.values()[k]) for i, k in selector.select_cells()]
 
 
-_AXES_OF_10_1_AND_10_VALUES = (
-    ParamAxis("a", 0.0, 9.0, 1.0),
-    ParamAxis("b", 5.0, 5.0, 1.0),
-    ParamAxis("c", 0.0, 9.0, 1.0),
-)
-
-
 @pytest.mark.parametrize(
     "axes, min_tuples, max_tuples",
     [
-        (_AXES_OF_10_1_AND_10_VALUES, 4, 100),
+        ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 4, 100),
         ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 2, 40),
         ((ParamAxis("a", 1.0, 1.0, 1.0),), 1, 1),
     ],

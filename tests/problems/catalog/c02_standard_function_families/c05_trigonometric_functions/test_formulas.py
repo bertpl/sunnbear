@@ -214,7 +214,9 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
     ``sec(x) - sec(r)`` from mpmath at x-values near the lower bound.
 
     The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``x - r`` and
-    ``pi/2 - x``. It also grows with the size of f, because the formula computes f as a product with the factor
+    ``pi/2 - x``.
+
+    The allowed error also grows with the size of f, because the formula computes f as a product with the factor
     ``sin((x - r)/2)``, so the rounding error of ``x - r`` is multiplied by the other factors.
     """
     # --- arrange ----------------------

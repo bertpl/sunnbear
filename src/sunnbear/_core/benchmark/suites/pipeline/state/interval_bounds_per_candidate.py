@@ -1,7 +1,7 @@
 """`build_interval_bounds_per_candidate` builds every candidate of the given formulas in the workers of a pool.
 
-Building the candidates of 1 formula takes up to about 1 minute, because its recipes can pick their parameter tuples
-with max-div. For all formulas of the catalog, it takes about 15 minutes in 1 process.
+Building the candidates of 1 formula can take long, because its recipes can pick their parameter tuples with max-div. So
+each formula is a separate task for the workers.
 """
 
 from collections.abc import Sequence
@@ -17,6 +17,11 @@ def build_interval_bounds_per_candidate(
     formulas: Sequence[Formula], *, worker_pool: WorkerPool
 ) -> dict[ProblemId, IntervalBounds]:
     """Return the interval bounds of every candidate, by its id, in the order of `formulas` and of their candidates.
+
+    Args:
+        formulas: The formulas whose candidates to build.
+        worker_pool: The pool that runs 1 task per formula. If it has more than 1 worker, its workers must be started
+            and able to import the formulas' classes.
 
     Raises:
         ValueError: If a formula fails the checks of `Formula.build_all_candidates`.

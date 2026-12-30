@@ -10,21 +10,21 @@ A cell is 1 combination of the axes' values, as 1 index per axis. The max-div pr
 - **Vector of an item:** the cell's position in the unit cube, 1 number in ``[0, 1]`` per axis.
 - **Objective:** the geometric mean, over the picked cells, of the Euclidean distance to the nearest other picked cell.
 
-  max-div computes it with an approximate logarithm of its own, because the last bits of the exact logarithm depend on
-  the platform's math library, so a solve could then pick other cells on another platform.
+  max-div computes this geometric mean with its own approximate logarithm. With the exact logarithm, whose last bits
+  depend on the platform's math library, a solve could pick other cells on another platform.
 - **Constraints:**
   - all `2^d` corners of the grid are picked;
-  - each index between the 2 ends of an axis is used at least as often as the indices of that axis are used on average,
-    rounded down.
+  - each index between the 2 ends of an axis occurs in at least the average number of picked cells per index of that
+    axis, rounded down.
 
-The solve starts from the corners, to which max-div adds 1 cell at a time, chosen at random but far from the cells that
-it already holds (`_CornersFirstInitialization`).
+The solve starts from the corners. max-div then adds 1 cell at a time, chosen at random but far from the cells already
+picked (`_CornersFirstInitialization`). Its iterations then improve the subset by swapping picked cells for others.
 
 The 2 ends of an axis have no constraint of their own, because the corners alone can already use them more often than
 the other indices.
 
 max-div can leave the constraint of an index unmet, for example where `n_tuples` is too small for all axes together.
-That only makes the subset a little less even. A missing corner is an error.
+An unmet constraint only makes the subset a little less even. A missing corner is an error.
 
 max-div does not guarantee the same result on every platform, because the order in which its compiled code adds numbers
 can differ. A few grids can therefore get other cells on another platform, or with another version of max-div or numba.
@@ -122,11 +122,10 @@ class GridSubsetSelector:
         return 2 ** len(self._shape)
 
     def _build_items(self) -> np.ndarray:
-        """Return the cells that max-div picks from, 1 row of indices per cell, the corners first.
+        """Return the items of the max-div problem, 1 row of indices per cell, the corners first.
 
-        If a preselection holds less than the share `MAX_SHARE_OF_SPREAD_GRID_CELLS` of the grid's cells, max-div picks
-        from that preselection. Otherwise, it picks from all cells of the grid. A preselection holds at least `n_tuples`
-        cells.
+        The items are all cells of a grid that is too small for an evenly spread preselection
+        (`MAX_SHARE_OF_SPREAD_GRID_CELLS` gives the limit). A preselection holds at least `n_tuples` cells.
         """
         n_cells = math.prod(self._shape)
         preselection_size = max(self.settings.preselection_size, self.n_tuples)
@@ -170,23 +169,18 @@ class GridSubsetSelector:
     def _build_constraints(self, cells: np.ndarray) -> list[Constraint]:
         """Return the constraint on the corners, and 1 lower limit per index between the ends of an axis.
 
-        The limit of an index is the average number of cells per index, rounded down. The corners alone use each end of
-        an axis `2^d/2` times, so the average depends on that number:
-
-        - if it is at most `n_tuples/n_values`, the average is `n_tuples/n_values`, taken over all indices of the axis;
-        - if it is larger, the average is ``(n_tuples - 2^d)/(n_values - 2)``: the cells that are not corners, divided
-          over the indices between the ends.
-
-        The average that applies is always the smaller of these 2 values.
-
-        The limit of an index never exceeds the number of items that use the index, because there are at least
-        `n_tuples` items, and they use the indices of each axis evenly.
+        The limit of an index is the average number of picked cells per index, rounded down. It never exceeds the number
+        of items that use the index, because there are at least `n_tuples` items, and they use the indices of each axis
+        evenly.
         """
         constraints = [
             Constraint(range(self._n_corners), self._n_corners, self._n_corners, weight=_CORNER_CONSTRAINT_WEIGHT)
         ]
         for i_axis, n_values in enumerate(self._shape):
             if n_values > 2:
+                # The corners alone use each end of an axis 2^d/2 times. If that is more than the average over all
+                # indices, the average is taken over the indices between the ends, without the corners. The average that
+                # applies is always the smaller of the 2.
                 average_n_cells = min(
                     Fraction(self.n_tuples, n_values), Fraction(self.n_tuples - self._n_corners, n_values - 2)
                 )
@@ -204,7 +198,8 @@ class GridSubsetSelector:
 class GridSubsetSelectionSettings:
     """`GridSubsetSelectionSettings` holds the settings that trade the evenness of a subset for the time of its solve.
 
-    Other settings pick other cells, so the parameter tuples of the catalog depend on them.
+    Other settings pick other cells, so a change of the settings of `for_catalog` changes the parameter tuples of the
+    catalog.
 
     Attributes:
         preselection_size: The number of cells of the preselection of a large grid.
@@ -243,8 +238,8 @@ class _CornersFirstInitialization(InitializationStrategy):
     """`_CornersFirstInitialization` starts a solve from the corners, and lets max-div add the other cells 1 by 1.
 
     By default, max-div starts a constrained solve from a selection that an interior-point solver finds. The rounding
-    errors of that solver can differ between 2 equal solves on the same machine, which can then pick different cells.
-    This strategy uses no such solver.
+    errors of that solver can differ between 2 equal solves on the same machine, so the 2 solves can pick different
+    cells. This strategy uses no such solver.
     """
 
     def __init__(self, *, n_corners: int) -> None:

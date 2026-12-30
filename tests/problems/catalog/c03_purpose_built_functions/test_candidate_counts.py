@@ -6,8 +6,8 @@ from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.candidate_counts import CANDIDATE_COUNT_TOLERANCE
 
 # Each entry holds a formula's number and its number of candidates: the tuples of its recipes that meet the formula's
-# conditions, each counted once. The numbers hold for the faster settings with which the tests pick the tuples of a
-# subset grid (`GridSubsetSelectionSettings.for_tests`), so they differ from those of the catalog.
+# conditions, each counted once. The numbers hold for the tests' faster settings for subset grids
+# (`GridSubsetSelectionSettings.for_tests`), so they differ from those of the catalog.
 CANDIDATE_COUNTS = [
     pytest.param((3, 1, 1, 1), 365, id="split_power_linear"),
     pytest.param((3, 1, 1, 2), 330, id="split_power_serpentine"),

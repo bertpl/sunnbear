@@ -54,7 +54,7 @@ needs a small step in c beside a large step in x:
 - the step in x must be larger, because over a step in x as small as the one in c, the function would change so little
   that the resulting difference would be lost in rounding.
 
-A pair decides nothing in 3 cases, and where no pair decides, the check returns None:
+If no pair of scales decides, the check returns None. A pair of scales decides nothing in the following cases:
 
 - too few x-values give a difference well above float64 rounding error, as for a flat function or one whose values are
   very large;
@@ -96,8 +96,9 @@ _RESIDUAL_RTOL = 1e-4
 _MIN_SIGNIFICANT_ULPS = (8 + 2) / _RESIDUAL_RTOL
 # _MIN_X_VALUES is the smallest number of x-values with significant differences that the check needs to decide.
 _MIN_X_VALUES = 4
-# _HALF_STEP_RTOL is the largest relative error at which halving the step sizes still counts as halving the differences.
-# Above it, the steps are too coarse to reject a way. For a smooth function, the error is far smaller.
+# _HALF_STEP_RTOL is the largest relative deviation, between a difference and twice the difference at halved step sizes,
+# at which halving the step sizes still counts as halving the differences. Above it, the steps are too coarse to reject
+# a way. For a smooth function, the deviation is far smaller.
 _HALF_STEP_RTOL = 1e-2
 # Each entry of _STEP_SCALE_PAIRS holds the factors of _X_STEP_FRACTION and of _C_STEP for 1 pass of the check. The
 # module docstring explains why a pair's 2 factors can differ.
@@ -116,7 +117,8 @@ def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC)
         True if, at any pair in `_STEP_SCALE_PAIRS`, every residual stays within `_RESIDUAL_RTOL`. Otherwise:
 
         - False if at least 1 pair decides;
-        - None if no pair decides; the module docstring lists the 3 cases in which a pair decides nothing.
+        - None if no pair decides; the module docstring lists the cases in which a pair decides
+          nothing.
 
     Raises:
         ValueError: If `effect_of_c` is a way that the check does not judge: a `ShiftsXOrY` that shifts along both axes,
@@ -193,7 +195,8 @@ def _are_steps_fine_enough(
     h_c: float,
     sides: tuple[int, ...],
 ) -> bool:
-    """Return whether halving the step sizes `h_x` and `h_c` halves the differences, at every x-value."""
+    """Return whether, at every x-value, halving the step sizes `h_x` and `h_c` halves the differences within
+    `_HALF_STEP_RTOL`, and leaves each difference in c significant."""
     for i, x_value in enumerate(x):
         half_step_difference_x = candidate.xc_fun(x_value + 0.5 * h_x, 0.0) - candidate.xc_fun(x_value - 0.5 * h_x, 0.0)
         half_step_differences_c = [_difference_in_c(candidate, x_value, f[i], 0.5 * h_c, side) for side in sides]

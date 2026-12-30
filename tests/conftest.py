@@ -9,9 +9,11 @@ coverage.py cannot see inside a numba-compiled function, so CI runs the suite in
 
 The coverage gate applies to both modes' data combined.
 
-A test marked `only_with_numba_jit` is skipped with JIT off, because as plain Python it would run
-too slowly, e.g. when it calls into snuffled, or because it runs a max-div solve that
-calls a distance function of sunnbear. Such a solve crashes with JIT off (`tests.max_div_jit`).
+A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
+
+- as plain Python it would run too slowly, e.g. when it calls into snuffled;
+- it runs a max-div solve that calls a distance function of sunnbear, which crashes with JIT off
+  (`tests.max_div_jit`).
 
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.

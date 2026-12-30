@@ -58,8 +58,11 @@ def test_the_corners_come_first_and_the_cells_differ(shape, n_tuples):
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
 def test_each_index_between_the_ends_is_used_at_least_its_average_number_of_times(shape, n_tuples):
-    """The average is taken over all indices of the axis, or over the indices between its ends without counting the
-    corners, whichever is smaller."""
+    """Each index between the ends of an axis is used at least the average number of times, rounded down.
+
+    The average is taken over all indices of the axis, or over the indices between its ends without counting the
+    corners, whichever is smaller.
+    """
     # --- arrange / act ----------------
     cells = np.array(_selector(shape, n_tuples=n_tuples).select_cells())
 
@@ -87,10 +90,10 @@ def test_the_cells_are_spread_more_evenly_than_random_cells(shape, n_tuples):
     cells = np.array(_selector(shape, n_tuples=n_tuples).select_cells())
 
     # --- assert -----------------------
-    highest_of_random = max(
+    highest_random_separation = max(
         _geomean_separation(np.stack(np.unravel_index(subset, shape), axis=1), shape) for subset in random_subsets
     )
-    assert _geomean_separation(cells, shape) > highest_of_random
+    assert _geomean_separation(cells, shape) > highest_random_separation
 
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)

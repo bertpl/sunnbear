@@ -69,10 +69,13 @@ def test_formula_agrees_with_mpmath(formula_number, reference, c):
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 @pytest.mark.parametrize("formula_number, reference", _FORMULAS_WITH_REFERENCE)
 def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number, reference, c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath at the 2 floats next to a root:
-    within 1% of the value, or, where a float lies extremely close to the root, within 1% of the difference between
-    the function's values at that float and at the next one. So the formula has the right sign there, or is 0 where a
-    float is the exact root.
+    """At each recipe's first, middle and last tuple, the formula agrees with mpmath at the 2 floats next to a root.
+
+    The allowed error is the larger of 2 values:
+
+    - 1% of the value;
+    - 1% of the difference between the function's values at that float and at the next one, which is the larger of the 2
+      where a float lies extremely close to the root.
 
     There, the difference of the function and its level is about as small as the rounding error of a float64, so a
     difference of 2 float64 values could be 0 or have the wrong sign.

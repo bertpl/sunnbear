@@ -10,8 +10,7 @@ values of the MC tuple set.
 
 - `select_spread_grid_cells` is deterministic: it picks distinct cells of a grid of any dimension, spread evenly over
   it, with each index of each axis used about equally often, and the grid's corners on request. Use it for a fixed,
-  evenly spread part of a large grid. The subset grids of the recipes use it to preselect the cells from which
-  max-div picks.
+  evenly spread part of a large grid.
 - `sample_shifted_spread_grid_cells` is random: each sample that it gives holds all the cells of
   `select_spread_grid_cells`, moved by a random shift of its own, which wraps around the grid's edges. Use it for many
   random samples that each cover a grid evenly, as the MC tuple construction's refinement does for its
