@@ -49,6 +49,17 @@ runs:
         # guarantees the matrix job is never pinned by it.
         run: rm -f uv.lock
 
+      - name: Compile max-div's numba functions
+        shell: bash
+        # This step stores max-div's compiled numba functions on disk, and the test run loads them from there. Without
+        # this step, a job with jit off compiles them inside the test run, because tests/max_div_jit.py turns JIT on
+        # while it compiles max-div. That compilation takes minutes: it uses only 1 process, and coverage.py slows the
+        # compiler down by tracing it.
+        #
+        # This step comes before "Disable numba JIT when jit is off", because `numba_precompile` compiles nothing while
+        # JIT is disabled.
+        run: uv run --group dev python -c "import max_div; max_div.numba_precompile()"
+
       - name: Disable numba JIT when jit is off
         if: inputs.jit == 'off'
         shell: bash
