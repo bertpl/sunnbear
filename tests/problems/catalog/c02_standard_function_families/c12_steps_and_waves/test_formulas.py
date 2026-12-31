@@ -1,7 +1,7 @@
 """These tests cover what the formulas of steps and waves add to the plain functions:
 
-- the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`, where ``c`` moves them and where the functions take
-  no value 0;
+- the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`: ``c`` moves each jump, and the function is nonzero
+  at the jump and at the floats next to it;
 - the sign changes of `SawtoothWave`, `PulseWave`, `RectifiedSineWave` and `SawtoothWaveFourierPartialSum`;
 - `TriangleWave` against mpmath, its sign changes next to its roots, and its values at the floats around the 1st root;
 - the sums of `SquareWaveFourierPartialSum` and `SawtoothWaveFourierPartialSum` against mpmath;

@@ -16,9 +16,9 @@ can round differently from ``x - s_x*c``, as happens where a formula keeps full 
 
 So, at each x-value, the check:
 
-- evaluates the right side at ``x - s_x*c``, and accepts the x-value where the left side differs from it by at most the
-  tolerance, which is the larger of `_RTOL` times the range of ``f(x, c)`` over the interval and `_MIN_TOLERANCE_ULPS`
-  ulps of the largest ``|f(x, c)|`` over the interval;
+- evaluates the right side at ``x - s_x*c``, and accepts the x-value where the left side differs from the right side by
+  at most the tolerance, which is the larger of `_RTOL` times the range of ``f(x, c)`` over the interval and
+  `_MIN_TOLERANCE_ULPS` ulps of the largest ``|f(x, c)|`` over the interval;
 - otherwise also evaluates the right side at the 2 neighbors of ``x - s_x*c``, the x-values `_X_NEIGHBOR_ULPS` ulps
   below and above it;
 - then skips the x-value where the right side at ``x - s_x*c`` is non-finite but a neighbor's value is finite, or
@@ -130,17 +130,20 @@ def _follows_curve_shifts_at_c(
                 continue
             # the neighbors are evaluated only here, because they cannot change the verdict where the 2 sides agree
             neighbor_offset = _X_NEIGHBOR_ULPS * math.ulp(max(abs(shifted_x), abs(candidate.a), abs(candidate.b)))
-            neighbors = np.array([shifted_x - neighbor_offset, shifted_x + neighbor_offset])
-            right_with_neighbors = np.append(_evaluate_f(candidate, neighbors, 0.0) + y_shift, right_value)
-            finite_right = right_with_neighbors[np.isfinite(right_with_neighbors)]
+            neighbor_x_values = np.array([shifted_x - neighbor_offset, shifted_x + neighbor_offset])
+            nearby_right_values = np.append(_evaluate_f(candidate, neighbor_x_values, 0.0) + y_shift, right_value)
+            finite_nearby_right_values = nearby_right_values[np.isfinite(nearby_right_values)]
             # a non-finite left side agrees where any of the 3 right-side values is non-finite; a finite left side
             # needs at least 1 finite right-side value
             if not math.isfinite(left_value):
-                if len(finite_right) == len(right_with_neighbors):
+                if len(finite_nearby_right_values) == len(nearby_right_values):
                     return False
-            elif len(finite_right) == 0:
+            elif len(finite_nearby_right_values) == 0:
                 return False
-            elif not math.isfinite(right_value) or np.max(finite_right) - np.min(finite_right) > tolerance:
+            elif (
+                not math.isfinite(right_value)
+                or np.max(finite_nearby_right_values) - np.min(finite_nearby_right_values) > tolerance
+            ):
                 # a step or a pole lies within _X_NEIGHBOR_ULPS ulps of the shifted x-value, so this x-value is skipped
                 continue
             else:

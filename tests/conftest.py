@@ -18,8 +18,8 @@ A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.
 
-A test marked `slow_test` is skipped in both modes, unless pytest gets the option `--include-slow-tests`. CI does not
-pass this option, so it leaves out these tests.
+A test marked `slow_test` is skipped in both modes, unless pytest gets the option `--include-slow-tests`. Neither CI nor
+the Makefile passes this option, so these tests run only when you pass it to pytest yourself.
 """
 
 import os
@@ -119,8 +119,8 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Skip `only_with_numba_jit` tests when numba runs with JIT disabled, and `slow_test` tests without the option
-    `--include-slow-tests`.
+    """Skip `only_with_numba_jit` tests when numba runs with JIT disabled, and `slow_test` tests unless pytest gets the
+    option `--include-slow-tests`.
 
     The check for JIT reads `numba.config.DISABLE_JIT`, numba's own parsed value of `NUMBA_DISABLE_JIT`, so a
     value such as `0` does not skip tests.
