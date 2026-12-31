@@ -1,23 +1,14 @@
-"""The formulas of the Riemann zeta function and the polylogarithm change their sign next to their root, and the zeta
-function's formula agrees with mpmath."""
+"""The formulas of the Riemann zeta function and the polylogarithm change their sign next to their root."""
 
-import mpmath
 import pytest
 
-from sunnbear._core.problems.core import CRange, FormulaRegistry
-from tests.problems.helpers.c_range import c_range_or_rejection_reason
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-
-from .helpers import mpmath_shifted_or_stretched_argument
+from sunnbear._core.problems.core import FormulaRegistry
 
 _RIEMANN_ZETA_NUMBER = (2, 7, 13, 1)
 _POLYLOGARITHM_NUMBER = (2, 7, 13, 2)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
-# On the flat tail, zeta - 1 falls to about 2^-431. mpmath's error of zeta is an absolute one, so such a small value
-# needs about 130 more digits.
-_MPMATH_DIGITS = 200
 
 
 @pytest.mark.parametrize(
@@ -53,33 +44,3 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_at_c_0_fun, 
         assert (value_right > 0.0) != is_positive_at_a, candidate.id
         assert value_left != 0.0, candidate.id
         assert value_right != 0.0, candidate.id
-
-
-def _reference_value_of_riemann_zeta_formula(x, c, x0, d):
-    """Return ``zeta(u) - zeta(1 + d)`` for ``x0 = 1``, with ``u`` the shifted or stretched x, else ``zeta(x - c)``."""
-    if x0 == 1.0:
-        return mpmath.zeta(mpmath_shifted_or_stretched_argument(x, c, d)) - mpmath.zeta(1 + mpmath.mpf(d))
-    else:
-        return mpmath.zeta(mpmath.mpf(x) - mpmath.mpf(c))
-
-
-@pytest.mark.parametrize("signed_share_of_c_range_end", [-0.25, 0.0, 0.25])
-def test_riemann_zeta_formula_agrees_with_mpmath(signed_share_of_c_range_end):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_RIEMANN_ZETA_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        c_range = c_range_or_rejection_reason(candidate)
-        assert isinstance(c_range, CRange), candidate.id
-        c = signed_share_of_c_range_end * (c_range.c_max if signed_share_of_c_range_end > 0.0 else -c_range.c_min)
-        x0, d, _, _ = candidate.id.param_values
-        a, b, root = candidate.a, candidate.b, x0 + d + c
-        x_values = [a, b]
-        for bound in (a, b):
-            x_values += [root + share * (bound - root) for share in (2.0**-20, 0.37, 0.83)]
-        for x in x_values:
-            with mpmath.workdps(_MPMATH_DIGITS):
-                expected = float(_reference_value_of_riemann_zeta_formula(x, c, x0, d))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x, c)

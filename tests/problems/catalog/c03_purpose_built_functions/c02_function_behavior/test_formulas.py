@@ -8,13 +8,11 @@
   ``floor(n*x)``, and log-uniform over the steps;
 - the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
   range from ``-w2`` to ``w2`` around the line;
-- the 3 formulas with log-scale smooth noise (3.2.2.3 to 3.2.2.5) agree with mpmath, given the noise's value;
-  - the additive one stays within ``w`` of the line and changes sign many times around ``x = c``;
-  - the 2 others change sign only at their root;
+- the additive formula with log-scale smooth noise (3.2.2.3) stays within ``w`` of the line and changes sign many times
+  around ``x = c``, and the 2 others (3.2.2.4 and 3.2.2.5) change sign only at their root;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound;
-- the line with ripples (3.2.4.1) agrees with mpmath across the ranges of its recipes, and changes sign only at its
-  root;
+- the line with ripples (3.2.4.1) changes sign only at its root;
 - the tanh - topologist's sine (3.2.5.1) agrees with mpmath around its highest root, and is flat at 1 or -1 away from
   its roots at a large ``s``;
 - the generalized topologist's sine (3.2.6.1) agrees with mpmath around its highest root;
@@ -30,7 +28,6 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.utils.math_functions import log_scale_smooth_noise
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
@@ -271,42 +268,6 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 @pytest.mark.parametrize(
-    "formula_number, reference",
-    [
-        pytest.param(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER, lambda u, w, noise: u + w * noise, id="additive"),
-        pytest.param(
-            _LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER,
-            lambda u, w, noise: u * mpmath.exp(w * noise),
-            id="multiplicative",
-        ),
-        pytest.param(
-            _LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER,
-            lambda u, w, noise: mpmath.sign(u) * abs(u) ** mpmath.exp(w * noise),
-            id="power",
-        ),
-    ],
-)
-def test_log_scale_smooth_noise_formula_agrees_with_mpmath(formula_number, reference, c):
-    """At every candidate, the function agrees with mpmath's value of its expression, given the noise's value.
-
-    The reference takes the noise from `log_scale_smooth_noise`, whose own tests compare it with mpmath: a reference
-    that computed the noise itself would differ by the rounding of the noise's argument at a large ``s``.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        w, s = candidate.id.param_values
-        for x in (-1.0, -0.3, 0.1, 0.7, 1.0):
-            u = x - c
-            with mpmath.workdps(50):
-                expected = float(reference(mpmath.mpf(u), mpmath.mpf(w), mpmath.mpf(log_scale_smooth_noise(u, s))))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-@pytest.mark.parametrize(
     "formula_number",
     [
         pytest.param(_LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER, id="multiplicative"),
@@ -374,23 +335,6 @@ def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_
         _, alpha, w, _ = candidate.id.param_values
         deviations = [candidate.xc_fun(x, c) - (x - c) for x in (candidate.a, -1.0, 1.0, candidate.b)]
         assert deviations == pytest.approx([-alpha * w, 0.0, 0.0, w], rel=1e-12, abs=1e-14), candidate.id
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_with_ripples_agrees_with_mpmath(c):
-    """At every candidate, the function agrees with ``(x - c)*exp(w*sin(s*x))``, computed by mpmath from the float64
-    value of ``s*x``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_WITH_RIPPLES_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        w, s = candidate.id.param_values
-        for x in (-1.0, -0.3, 0.1, 0.7, 1.0):
-            # At a large s, rounding s*x to float64 moves the phase of the sine, so the reference takes the rounded s*x.
-            with mpmath.workdps(50):
-                expected = float((mpmath.mpf(x) - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(w) * mpmath.sin(s * x)))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])

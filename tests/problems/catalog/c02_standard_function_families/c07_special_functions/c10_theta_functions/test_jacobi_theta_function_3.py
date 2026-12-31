@@ -1,4 +1,4 @@
-"""The formula of the 3rd Jacobi theta function agrees with mpmath and changes its sign next to its roots."""
+"""The formula of the 3rd Jacobi theta function changes its sign next to its roots."""
 
 import math
 
@@ -6,29 +6,8 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.utils.math_functions.special_functions.mpmath_theta_functions import mpmath_jacobi_theta_3_by_gaussian_sum
 
 _FORMULA_NUMBER = (2, 7, 10, 2)
-
-
-def test_formula_agrees_with_mpmath():
-    """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
-    from the bounds to next to the first root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        q1, n, d, _ = candidate.id.param_values
-        r = d if d > 0.0 else 0.5 * math.pi + d
-        x_values = [candidate.a, 0.5 * r, r - 1e-6 * r, r + 1e-6 * (0.5 * math.pi - r), 0.5 * (r + 0.5 * math.pi)]
-        x_values += [n * math.pi + 0.5 * r, candidate.b]
-        for x in x_values:
-            with mpmath.workdps(80):
-                value_at_r = mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(r), q1)
-                expected = float(mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(x), q1) - value_at_r)
-            assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
 @pytest.mark.parametrize("c", [0.0, 0.1])

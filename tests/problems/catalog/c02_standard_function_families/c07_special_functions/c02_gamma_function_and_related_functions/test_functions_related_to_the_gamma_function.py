@@ -1,12 +1,11 @@
-"""The formulas of the functions related to the gamma function agree with mpmath, keep their precision next to their
-root, and are finite at their poles.
+"""The formulas of the functions related to the gamma function keep their precision next to their root, and are finite
+at their poles.
 
 `test_formulas.py` and `test_stirlings_approximation.py` hold the other tests of the category's formulas.
 """
 
 import math
 
-import mpmath
 import numpy as np
 import pytest
 
@@ -17,17 +16,10 @@ from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.shifted_or_stretched_position import (
-    mpmath_position_shifted_or_stretched_about_upper_bound,
-    mpmath_shifted_or_stretched_position,
-)
-from tests.utils.double_double.helpers import to_mpmath
-from tests.utils.math_functions.special_functions.gamma.mpmath_hadamards_gamma_function import (
-    mpmath_hadamards_gamma_function,
-)
+
+from .mpmath_comparison_specs import barnes_g_function_in_mpmath, reciprocal_gamma_function_in_mpmath
 
 _EXTREMUM_LOCATIONS = gamma_category.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
-_POLE_OFFSET = to_mpmath(gamma_category.extremum_locations_and_pole_offset.POLE_OFFSET)
 _GAMMA_FUNCTION_NUMBER = (2, 7, 2, 1)
 _DIGAMMA_FUNCTION_NUMBER = (2, 7, 2, 3)
 _LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
@@ -38,85 +30,6 @@ _POLYGAMMA_FUNCTION_NUMBER = (2, 7, 2, 8)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
 # distance from the root.
 _LOG2_DISTANCE_FROM_ROOT = -44
-
-
-# ==================================================================================================
-#  Agreement with mpmath
-# ==================================================================================================
-def _digamma_function_reference(x: float, c: float, *_: float) -> mpmath.mpf:
-    """Return ``psi(x - c)``, with ``x - c`` rounded to a float64 and the poles moved right, as in the formula."""
-    return mpmath.digamma(mpmath.mpf(x - c) - _POLE_OFFSET)
-
-
-def _log_gamma_function_reference(x: float, c: float, n: float, _m: float, d: float, _width: float) -> mpmath.mpf:
-    """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``y`` stretched about the poles at ``-n`` and ``1 - n``."""
-    r = _EXTREMUM_LOCATIONS[int(n)] + d
-    if n == 0.0:
-        upper_end = math.inf
-    else:
-        upper_end = 1.0
-    y = mpmath_shifted_or_stretched_position(x + n, c, r + n, upper_end) - n
-    return mpmath.re(mpmath.loggamma(y - _POLE_OFFSET)) - mpmath.re(mpmath.loggamma(r - _POLE_OFFSET))
-
-
-def _barnes_g_function_reference(x: float, c: float, *_: float) -> mpmath.mpf:
-    """Return ``G(x - c)``."""
-    return mpmath.barnesg(mpmath.mpf(x) - c)
-
-
-def _reciprocal_gamma_function_reference(x: float, c: float, d: float, *_: float) -> mpmath.mpf:
-    """Return ``1/Gamma(x - c) - d``."""
-    return mpmath.rgamma(mpmath.mpf(x) - c) - d
-
-
-def _hadamards_gamma_function_reference(x: float, c: float, r: float, _a: float, b: float) -> mpmath.mpf:
-    """Return ``H(y) - H(r)``, with ``y`` stretched about ``b`` for ``c < 0``."""
-    y = mpmath_position_shifted_or_stretched_about_upper_bound(x, c, r, b)
-    return mpmath_hadamards_gamma_function(y) - mpmath_hadamards_gamma_function(mpmath.mpf(r))
-
-
-def _polygamma_function_reference(x: float, c: float, n: float, m: float, r: float, _d: float, _b: float) -> mpmath.mpf:
-    """Return ``psi^(n)(y) - psi^(n)(r)``, with ``y`` stretched about the pole at ``-m``, or at 0 for ``c, r < 0``."""
-    x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
-    if c < 0 and r < 0:
-        pole = 0
-    else:
-        pole = -int(m)
-    y = pole + (x - pole) * (r - pole) / (r + c - pole)
-    order = int(n)
-    return mpmath.psi(order, y - _POLE_OFFSET) - mpmath.psi(order, r - _POLE_OFFSET)
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
-@pytest.mark.parametrize(
-    "formula_number, reference",
-    [
-        pytest.param(_DIGAMMA_FUNCTION_NUMBER, _digamma_function_reference, id="digamma_function"),
-        pytest.param(_LOG_GAMMA_FUNCTION_NUMBER, _log_gamma_function_reference, id="log_gamma_function"),
-        pytest.param(_BARNES_G_FUNCTION_NUMBER, _barnes_g_function_reference, id="barnes_g_function"),
-        pytest.param(
-            _RECIPROCAL_GAMMA_FUNCTION_NUMBER, _reciprocal_gamma_function_reference, id="reciprocal_gamma_function"
-        ),
-        pytest.param(
-            _HADAMARDS_GAMMA_FUNCTION_NUMBER, _hadamards_gamma_function_reference, id="hadamards_gamma_function"
-        ),
-        pytest.param(_POLYGAMMA_FUNCTION_NUMBER, _polygamma_function_reference, id="polygamma_function"),
-    ],
-)
-def test_formula_agrees_with_mpmath(formula_number, reference, c):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-11 of mpmath, relatively, across the
-    interval."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b = candidate.a, candidate.b
-        for share in (0.0, 1e-9, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0):
-            x = a + share * (b - a)
-            with mpmath.workdps(80):
-                expected = float(reference(x, c, *candidate.id.param_values))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
 
 
 # ==================================================================================================
@@ -168,20 +81,18 @@ def test_formula_changes_sign_next_to_its_root(formula_number, root_of, share_of
 
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 @pytest.mark.parametrize(
-    "formula_number, param_values, reference",
+    "formula_number, param_values, mpmath_function",
     [
-        pytest.param(
-            _BARNES_G_FUNCTION_NUMBER, (14.0, 0.5, 16.0), _barnes_g_function_reference, id="barnes_g_function"
-        ),
+        pytest.param(_BARNES_G_FUNCTION_NUMBER, (14.0, 0.5, 16.0), barnes_g_function_in_mpmath, id="barnes_g_function"),
         pytest.param(
             _RECIPROCAL_GAMMA_FUNCTION_NUMBER,
             (0.0, -30.5, 2.0),
-            _reciprocal_gamma_function_reference,
+            reciprocal_gamma_function_in_mpmath,
             id="reciprocal_gamma_function",
         ),
     ],
 )
-def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, param_values, reference, c):
+def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, param_values, mpmath_function, c):
     """At the floats next to ``c - k``, the zeros of ``G`` and of ``1/Gamma`` shifted by ``c``, each formula is within
     1e-14 of mpmath, relatively."""
     # --- arrange ----------------------
@@ -190,8 +101,7 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
     # --- act / assert -----------------
     for k in range(math.ceil(-candidate.a)):
         for x in (math.nextafter(c - k, -math.inf), c - k, math.nextafter(c - k, math.inf)):
-            with mpmath.workdps(80):
-                expected = float(reference(x, c, *candidate.id.param_values))
+            expected = float(mpmath_function(x, c, *candidate.id.param_values))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-14, abs=0.0), x
 
 

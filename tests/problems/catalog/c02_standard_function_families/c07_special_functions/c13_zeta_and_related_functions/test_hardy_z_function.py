@@ -1,31 +1,12 @@
-"""The formula of the Hardy Z function agrees with mpmath, changes its sign within 100 floats of a root, and moves by
-``c``."""
+"""The formula of the Hardy Z function changes its sign within 100 floats of a root, and moves by ``c``."""
 
 import math
 
-import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
 _FORMULA_NUMBER = (2, 7, 13, 6)
-
-
-@pytest.mark.parametrize("c", [0.0, -0.3])
-def test_formula_agrees_with_mpmath(c):
-    """At each recipe's first, middle and last tuple, the absolute error is at most 1e-14 across the interval."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        t0, a, b, d = candidate.id.param_values
-        for share in (0.0, 0.003, 1.0):
-            x = a + share * (b - a)
-            with mpmath.workdps(40):
-                expected = float(mpmath.siegelz(mpmath.mpf(t0) + mpmath.mpf(x) - mpmath.mpf(c)) - mpmath.mpf(d))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.0, abs=1e-14), (candidate.id, x)
 
 
 @pytest.mark.parametrize("root", [0.0628661749205813, 0.1005646726467215])

@@ -1,4 +1,4 @@
-"""The formulas of the Whittaker functions M and W agree with mpmath, change sign at their roots, and have as many roots
+"""The formulas of the Whittaker functions M and W change sign at their roots, where mpmath does, and have as many roots
 as their texts say."""
 
 import math
@@ -8,7 +8,6 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
@@ -27,29 +26,6 @@ _PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION = pytest.mark.parametrize(
 def _grid_that_separates_roots(candidate: CandidateTestProblem) -> np.ndarray:
     """Return 250 x-values from bound to bound that are evenly spaced in ``sqrt(x)``, as the roots nearly are."""
     return np.linspace(math.sqrt(candidate.a), math.sqrt(candidate.b), 250) ** 2
-
-
-@_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION
-@pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
-def test_formula_agrees_with_mpmath(formula_number, mpmath_function, c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath within a relative error of 1e-12,
-    across the interval.
-
-    The reference rounds ``exp(-c)`` to a float64, as the formula does. The test skips values above
-    `HIGHEST_ABS_FUNCTION_VALUE`, which the formula does not reach on a c-range, and where M can be NaN.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        kappa, mu, a, b = candidate.id.param_values
-        for share in (0.0, 1e-6, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0):
-            x = a + share * (b - a)
-            with mpmath.workdps(40):
-                expected = float(mpmath_function(kappa, mu, mpmath.mpf(x) * math.exp(-c)))
-            if abs(expected) <= HIGHEST_ABS_FUNCTION_VALUE:
-                assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
 @_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION

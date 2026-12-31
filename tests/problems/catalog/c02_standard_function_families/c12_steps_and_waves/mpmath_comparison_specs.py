@@ -1,0 +1,23 @@
+"""This module holds the data for comparing the triangle wave with mpmath, at ``c = 0``."""
+
+import mpmath
+
+from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
+
+
+def triangle_wave_in_mpmath(x, _c, d, _b):
+    """Return ``(2/pi)*asin(cos(pi*x)) - d``, whose 1st term is another form of the triangle wave."""
+    with mpmath.workdps(50):
+        return 2 / mpmath.pi * mpmath.asin(mpmath.cos(mpmath.pi * mpmath.mpf(x))) - mpmath.mpf(d)
+
+
+MPMATH_COMPARISON_SPECS = (
+    MpmathComparisonSpec(
+        formula_number=(2, 12, 5),
+        mpmath_function=triangle_wave_in_mpmath,
+        c_values=(0.0,),
+        x_values_at_each_c=lambda problem, _c: (0.0, 0.03 * problem.b, 0.41 * problem.b, 0.77 * problem.b, problem.b),
+        abs_tolerance=1e-15,
+        takes_every_test_problem=True,
+    ),
+)

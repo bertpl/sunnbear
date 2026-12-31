@@ -1,5 +1,5 @@
-"""The formulas of the Airy functions, their derivatives and the Scorer functions agree with mpmath, keep their
-precision next to a root, and change sign on every interval that their parameter conditions accept.
+"""The formulas of the Airy functions, their derivatives and the Scorer functions keep their precision next to a
+root, and change sign on every interval that their parameter conditions accept.
 """
 
 import functools
@@ -9,8 +9,9 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_position_shifted_or_stretched_about_upper_bound
+
+from .mpmath_comparison_specs import X_OF_MAXIMUM_OF_AI, X_OF_MAXIMUM_OF_GI
 
 _AI_NUMBER = (2, 7, 5, 1)
 _BI_NUMBER = (2, 7, 5, 2)
@@ -18,8 +19,6 @@ _AI_DERIVATIVE_NUMBER = (2, 7, 5, 3)
 _BI_DERIVATIVE_NUMBER = (2, 7, 5, 4)
 _GI_NUMBER = (2, 7, 5, 5)
 _HI_NUMBER = (2, 7, 5, 6)
-_X_OF_MAXIMUM_OF_AI = -1.018792971647471
-_X_OF_MAXIMUM_OF_GI = 0.609075417073051
 # Bisection narrows the interval to 2^-40 of its width in 40 evaluations. The test next to a root evaluates the formula
 # closer to the root than that, at 2^-44 of the interval's width.
 _LOG2_DISTANCE_FROM_ROOT = -44
@@ -28,75 +27,6 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-def _reference_value(mpmath_function, x, _n, r_or_d, _b, *, origin_of_d):
-    """Return ``F(x)``, minus ``F(r)`` with ``r = origin_of_d + r_or_d`` unless `r_or_d` is 0.
-
-    `origin_of_d` is the x from which the formula measures its parameter ``d``. For a formula with the parameter
-    ``r``, it is 0.
-    """
-    if r_or_d == 0.0:
-        return mpmath_function(mpmath.mpf(x))
-    else:
-        return mpmath_function(mpmath.mpf(x)) - mpmath_function(mpmath.mpf(origin_of_d + r_or_d))
-
-
-@pytest.mark.parametrize(
-    "formula_number, reference",
-    [
-        pytest.param(
-            _AI_NUMBER,
-            functools.partial(_reference_value, mpmath.airyai, origin_of_d=_X_OF_MAXIMUM_OF_AI),
-            id="ai",
-        ),
-        pytest.param(
-            _BI_NUMBER,
-            functools.partial(_reference_value, mpmath.airybi, origin_of_d=0.0),
-            id="bi",
-        ),
-        pytest.param(
-            _AI_DERIVATIVE_NUMBER,
-            functools.partial(
-                _reference_value,
-                functools.partial(mpmath.airyai, derivative=1),
-                origin_of_d=0.0,
-            ),
-            id="ai_derivative",
-        ),
-        pytest.param(
-            _BI_DERIVATIVE_NUMBER,
-            functools.partial(
-                _reference_value,
-                functools.partial(mpmath.airybi, derivative=1),
-                origin_of_d=0.0,
-            ),
-            id="bi_derivative",
-        ),
-        pytest.param(
-            _GI_NUMBER,
-            functools.partial(_reference_value, mpmath.scorergi, origin_of_d=_X_OF_MAXIMUM_OF_GI),
-            id="gi",
-        ),
-        pytest.param(
-            _HI_NUMBER,
-            lambda x, r, _a, _b: mpmath.scorerhi(mpmath.mpf(x)) - mpmath.scorerhi(mpmath.mpf(r)),
-            id="hi",
-        ),
-    ],
-)
-def test_formula_agrees_with_mpmath(formula_number, reference):
-    """At each recipe's first, middle and last tuple, the formula at ``c = 0`` is within 1e-11 of mpmath, relatively,
-    across the interval."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b = candidate.a, candidate.b
-        for share in (0.0, 1e-9, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0):
-            x = a + share * (b - a)
-            with mpmath.workdps(50):
-                expected = float(reference(x, *candidate.id.param_values))
-            assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
 
 
 @pytest.mark.parametrize("c", [0.25, -0.25, -100.0])
@@ -134,7 +64,7 @@ def _rightmost_root(_n, r_or_d, _b, *, origin_of_d, root_without_level):
         # without a level, the rightmost root is that of the function, which mpmath computed
         pytest.param(
             _AI_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=_X_OF_MAXIMUM_OF_AI, root_without_level=-2.338107410459767),
+            functools.partial(_rightmost_root, origin_of_d=X_OF_MAXIMUM_OF_AI, root_without_level=-2.338107410459767),
             id="ai",
         ),
         pytest.param(
@@ -154,7 +84,7 @@ def _rightmost_root(_n, r_or_d, _b, *, origin_of_d, root_without_level):
         ),
         pytest.param(
             _GI_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=_X_OF_MAXIMUM_OF_GI, root_without_level=-0.7376403323201061),
+            functools.partial(_rightmost_root, origin_of_d=X_OF_MAXIMUM_OF_GI, root_without_level=-0.7376403323201061),
             id="gi",
         ),
         pytest.param(_HI_NUMBER, lambda r, _a, _b: r, id="hi"),

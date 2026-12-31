@@ -1,4 +1,4 @@
-"""The formulas of the sine integral Si and the cosine integral Ci agree with mpmath, and change sign at their roots."""
+"""The formulas of the sine integral Si and the cosine integral Ci change sign at their roots."""
 
 import math
 
@@ -6,50 +6,14 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+
+from .mpmath_comparison_specs import sine_integral_in_mpmath
 
 _SINE_INTEGRAL_NUMBER = (2, 7, 3, 3)
 _COSINE_INTEGRAL_NUMBER = (2, 7, 3, 4)
 # The smallest `xtol` of a benchmark solve is about 2^-39 of the interval's width; the test evaluates the formula closer
 # to the root than that, at this power of 2 of the interval's width.
 _LOG2_DISTANCE_FROM_ROOT = -44
-
-
-def _mpmath_sine_integral_formula(x: float, c: float, n: float, d: float) -> mpmath.mpf:
-    """Return ``Si(x - c) - (pi/2 + d)``."""
-    return mpmath.si(mpmath.mpf(x) - mpmath.mpf(c)) - mpmath.pi / 2 - mpmath.mpf(d)
-
-
-def _mpmath_cosine_integral_formula(x: float, c: float, n: float, a: float) -> mpmath.mpf:
-    """Return ``Ci(x*exp(-c/n))``."""
-    return mpmath.ci(mpmath.mpf(x) * mpmath.exp(-mpmath.mpf(c) / n))
-
-
-@pytest.mark.parametrize(
-    "formula_number, mpmath_formula",
-    [
-        pytest.param(_SINE_INTEGRAL_NUMBER, _mpmath_sine_integral_formula, id="sine_integral"),
-        pytest.param(_COSINE_INTEGRAL_NUMBER, _mpmath_cosine_integral_formula, id="cosine_integral"),
-    ],
-)
-@pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
-def test_formula_agrees_with_mpmath(formula_number, mpmath_formula, c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath to a relative error of 1e-14, plus
-    the effect of a relative error of 1e-15 in the shifted or scaled x.
-
-    That effect is at most 1e-15, because the slopes of ``Si`` and ``Ci`` are at most ``1/x``.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        for share in (0.0, 0.001, 0.1, 0.5, 0.9, 1.0):
-            x = candidate.a + share * (candidate.b - candidate.a)
-            with mpmath.workdps(60):
-                expected = mpmath_formula(x, c, *candidate.id.param_values)
-                error = abs(mpmath.mpf(candidate.xc_fun(x, c)) - expected)
-                assert error <= 1e-15 + 1e-14 * abs(expected), (candidate.id, x)
 
 
 @pytest.mark.parametrize(
@@ -80,7 +44,7 @@ def _compute_first_root_of_sine_integral_formula(c: float, n: float, d: float) -
     """Return the root of ``Si(x - c) - (pi/2 + d)`` on the first rise of ``Si``, between 0 and its first crest."""
     with mpmath.workdps(30):
         root_at_c_0 = mpmath.findroot(
-            lambda x: _mpmath_sine_integral_formula(x, 0.0, n, d), (0.0, mpmath.pi), solver="anderson"
+            lambda x: sine_integral_in_mpmath(x, 0.0, n, d), (0.0, mpmath.pi), solver="anderson"
         )
         return float(root_at_c_0 + c)
 

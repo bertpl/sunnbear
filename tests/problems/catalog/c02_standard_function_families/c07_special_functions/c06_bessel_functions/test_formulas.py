@@ -1,5 +1,5 @@
-"""The formula of the Bessel function of the 1st kind agrees with mpmath and keeps its precision next to
-its root."""
+"""The formula of the Bessel function of the 1st kind keeps its precision next to its root, and its tables of zeros and
+extrema agree with mpmath."""
 
 import mpmath
 import pytest
@@ -61,27 +61,3 @@ def test_formula_changes_sign_next_to_its_root(c):
         assert (candidate.xc_fun(root + distance, c) > 0.0) != is_positive_at_a, candidate.id
         assert candidate.xc_fun(root - distance, c) != 0.0, candidate.id
         assert candidate.xc_fun(root + distance, c) != 0.0, candidate.id
-
-
-def test_formula_agrees_with_mpmath():
-    """At each recipe's first, middle and last tuple, the formula is within 1e-13 of mpmath, relatively, at x-values
-    from the bounds to ``10^-6`` of the interval's width from the root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
-    c = 0.0
-
-    # --- act / assert -----------------
-    for recipe in formula.recipes():
-        tuples = [t for t in recipe.tuples() if formula.check_param_tuple_validity(*t)]
-        for param_values in (tuples[0], tuples[len(tuples) // 2], tuples[-1]):
-            nu, m, d, _, _ = param_values
-            r = bessel_function_zeros_and_extrema.bessel_j_zero(nu, m) + d
-            candidate = formula.build_candidate(param_values)
-            a, b = candidate.a, candidate.b
-            for x in (a, 0.5 * (a + r), r - 1e-6 * (b - a), r + 1e-6 * (b - a), 0.5 * (r + b), b):
-                with mpmath.workdps(60):
-                    if d == 0.0:
-                        expected = float(mpmath.besselj(nu, mpmath.mpf(x) - c))
-                    else:
-                        expected = float(mpmath.besselj(nu, mpmath.mpf(x) - c) - mpmath.besselj(nu, mpmath.mpf(r)))
-                assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=0.0), (candidate.id, x)
