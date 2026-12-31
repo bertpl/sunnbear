@@ -9,7 +9,7 @@ from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec, x_va
 from .mpmath_comparison_specs import c_values_of_hurwitz_zeta_function
 
 # eta is lowest at this x between its roots at -4 and -2.
-X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
+X_OF_MINIMUM_OF_ETA_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
 
 
 # ==================================================================================================
@@ -17,7 +17,9 @@ X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
 # ==================================================================================================
 def roots_to_check_of_riemann_zeta_function_and_polylogarithm(root_at_c_0_of, problem, c):
     """Return the root, left of which the function has the sign that it has at the lower bound."""
-    return (RootToCheck.with_sign_from_lower_bound(problem, x=root_at_c_0_of(*problem.id.param_values) + c),)
+    return (
+        RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=root_at_c_0_of(*problem.id.param_values) + c),
+    )
 
 
 def x_value_pairs_within_the_interval(problem, root):
@@ -39,13 +41,13 @@ def x_value_pairs_within_the_interval(problem, root):
 # ==================================================================================================
 def roots_to_check_of_hurwitz_zeta_function(problem, c):
     """Return the root ``1 + d + c``, left of which the function has the sign that it has at the lower bound."""
-    return (RootToCheck.with_sign_from_lower_bound(problem, x=1.0 + (problem.id.param_values[1] + c)),)
+    return (RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=1.0 + (problem.id.param_values[1] + c)),)
 
 
 def roots_to_check_of_dirichlet_eta_function(problem, c):
     """Return the root ``r + c``: ``eta`` rises there, unless ``r`` lies left of ``eta``'s minimum between -4 and -2."""
     r = problem.id.param_values[0]
-    sign_right_of_root = math.copysign(1.0, r - X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2)
+    sign_right_of_root = math.copysign(1.0, r - X_OF_MINIMUM_OF_ETA_BETWEEN_MINUS_4_AND_MINUS_2)
     return (RootToCheck(x=r + c, sign_right_of_root=sign_right_of_root),)
 
 
@@ -80,8 +82,8 @@ SIGN_CHANGE_SPECS = (
         c_values=(0.0, 2.0**-10, -(2.0**-10)),
         roots_to_check=roots_to_check_of_dirichlet_eta_function,
         # For a large ``r``, ``eta(r + offset)`` and ``eta(r)`` differ by about ``2^-r*ln(2)*offset``, with ``offset``
-        # the offset from the root. That is far below the spacing of the floats next to 1, so subtracting their float64
-        # values would give 0 at these x-values.
+        # the offset from the root. This difference is far below the spacing of the floats next to 1, so subtracting
+        # their float64 values would give 0 at these x-values.
         x_value_pairs_around_root=lambda _problem, root: [
             (root.x - distance, root.x + distance) for distance in (2.0**-40, 2.0**-20)
         ],

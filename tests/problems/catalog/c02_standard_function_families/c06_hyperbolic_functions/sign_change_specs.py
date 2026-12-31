@@ -1,7 +1,8 @@
 """This module holds the data for checking the sign of the hyperbolic function formulas at the floats next to their
 root, at ``c = 0``.
 
-The hyperbolic function's values at such a float and at the root can round to the same float64.
+The hyperbolic function's values at such a float and at the root can round to the same float64, so subtracting them
+could give 0 where the formula has to be positive or negative.
 """
 
 from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec, x_value_pairs_at_floats_from_root

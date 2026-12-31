@@ -2,7 +2,7 @@
 root, at ``c = 0``.
 
 A formula that computes the difference of 2 values is exactly 0 on a band around its root. The check shows that the band
-is far narrower than the accuracy to which a solver finds the root.
+is far narrower than a solver's accuracy in x.
 """
 
 import functools
@@ -54,10 +54,10 @@ def planck_x_of_maximum():
     return 3 + mpmath.lambertw(-3 * mpmath.exp(-3)).real
 
 
-def roots_to_check(root_of, problem, _c):
-    """Return the root that `root_of` gives for the parameter values, rounded to a float64."""
+def roots_to_check(root_at_c_0_of, problem, _c):
+    """Return the root that `root_at_c_0_of` gives for the parameter values, rounded to a float64."""
     with mpmath.workdps(60):
-        root = float(root_of(*map(mpmath.mpf, problem.id.param_values)))
+        root = float(root_at_c_0_of(*map(mpmath.mpf, problem.id.param_values)))
     return (RootToCheck(x=root, sign_right_of_root=None),)
 
 
@@ -65,10 +65,10 @@ SIGN_CHANGE_SPECS = tuple(
     SignChangeSpec(
         formula_number=formula_number,
         c_values=(0.0,),
-        roots_to_check=functools.partial(roots_to_check, root_of),
+        roots_to_check=functools.partial(roots_to_check, root_at_c_0_of),
         x_value_pairs_around_root=x_value_pairs_at_fraction_of_width_from_root(),
     )
-    for formula_number, root_of in (
+    for formula_number, root_at_c_0_of in (
         ((2, 14, 1), diode_root),
         ((2, 14, 2), lambda _n, r, _b: r),
         ((2, 14, 3), lambda _k, r, _b: r),

@@ -13,7 +13,7 @@ from .mpmath_comparison_specs import root_of_lanczos_kernel_at_c_0
 def roots_to_check_of_sinc_function(problem, c):
     """Return the root ``n + d + c``, left of which the function has the sign that it has at the lower bound."""
     n, d = problem.id.param_values
-    return (RootToCheck.with_sign_from_lower_bound(problem, x=n + d + c),)
+    return (RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=n + d + c),)
 
 
 def roots_to_check_of_lanczos_kernel(problem, c):

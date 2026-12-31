@@ -32,8 +32,11 @@ class RootToCheck:
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
-    def with_sign_from_lower_bound(cls, test_problem: CandidateTestProblem, *, x: float) -> Self:
-        """Return the root `x`, left of which the function has the sign that it has at the lower bound at ``c = 0``."""
+    def with_sign_left_of_root_from_lower_bound(cls, test_problem: CandidateTestProblem, *, x: float) -> Self:
+        """Return the root `x`, with the function's sign at the lower bound as the expected sign left of the root.
+
+        The sign at the lower bound is computed at ``c = 0``.
+        """
         sign_at_a = math.copysign(1.0, test_problem.xc_fun(test_problem.a, 0.0))
         return cls(x=x, sign_right_of_root=-sign_at_a)
 
@@ -123,8 +126,10 @@ class SignChangeSpec:
         return cls(
             formula_number=formula_number,
             c_values=(0.0, 0.25, -0.25),
-            roots_to_check=lambda _problem, c: (RootToCheck(x=c, sign_right_of_root=1.0, requires_zero_value=True),),
-            x_value_pairs_around_root=lambda _problem, root: [(root.x - d, root.x + d) for d in distances],
+            roots_to_check=lambda _test_problem, c: (
+                RootToCheck(x=c, sign_right_of_root=1.0, requires_zero_value=True),
+            ),
+            x_value_pairs_around_root=lambda _test_problem, root: [(root.x - d, root.x + d) for d in distances],
             is_checked=is_checked,
         )
 
@@ -168,8 +173,8 @@ def x_value_pairs_at_fraction_of_width_from_root(
     """Return a function that gives 1 pair: the x-values at a fraction of the interval's width left and right of the
     root, or at `min_ulps` ulps of the root if that is further.
 
-    The default fraction, 2^-44, is 1/16 of 2^-40, the fraction of its width to which 40 evaluations of bisection narrow
-    the interval.
+    Bisection narrows the interval to 2^-40 of its width in 40 evaluations, and the default fraction, 2^-44, is 1/16 of
+    that.
     """
 
     def x_value_pairs(test_problem: CandidateTestProblem, root: RootToCheck) -> tuple[tuple[float, float], ...]:

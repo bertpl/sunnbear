@@ -1,4 +1,5 @@
-"""The formulas change sign next to their roots, at the values from the families' ``sign_change_specs.py`` modules.
+"""The formulas change sign next to their roots, at the x-values and the values of ``c`` from the families'
+``sign_change_specs.py`` modules.
 
 `pytest -k "[2.7.4."` runs the checks of 1 family, by the number that its formulas share. The bracket and the last dot
 are needed, because ``-k`` also matches a number inside a longer one.

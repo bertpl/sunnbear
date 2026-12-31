@@ -1,4 +1,4 @@
-"""Every module with data for the shared tests of the formulas is collected."""
+"""Every module with data for the tests that each cover many formulas is collected."""
 
 import importlib
 from pathlib import Path

@@ -1,8 +1,8 @@
 """This module holds the data for checking the sign of the incomplete elliptic integrals next to their root.
 
 On a flat point of the integral of the 2nd kind, ``E(r + offset)`` and ``E(r)`` differ by only about
-``sqrt(m1)*offset``, with ``r`` the root and ``offset`` the offset from it, so subtracting their float64 values would
-give rounding noise on a band around the root.
+``sqrt(m1)*offset``, with ``r`` the root, ``offset`` the offset from it, and ``m1`` the complementary parameter of the
+integral. Subtracting their float64 values would therefore give rounding noise on a band around the root.
 """
 
 from tests.problems.helpers.sign_change import (

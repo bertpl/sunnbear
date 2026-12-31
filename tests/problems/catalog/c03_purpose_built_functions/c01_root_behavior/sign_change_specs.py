@@ -4,7 +4,7 @@ from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec
 
 
 def roots_to_check_of_sawtooth_power(problem, c):
-    """Return the root ``(k + c)/(n + 1)`` of 3 of the teeth."""
+    """Return the roots of up to 3 of the teeth. The root of the tooth with index ``k`` is ``(k + c)/(n + 1)``."""
     n, _ = problem.id.param_values
     # only a tooth with ``abs(k - c*n) < (n + 1)/2`` reaches 0, and these values of k all lie within that range
     return [

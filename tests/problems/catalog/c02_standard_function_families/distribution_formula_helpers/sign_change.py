@@ -8,7 +8,11 @@ from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec, x_va
 def sign_change_specs_of_distributions(
     formula_numbers: Iterable[tuple[int, ...]], *, sign_right_of_root: float | None
 ) -> tuple[SignChangeSpec, ...]:
-    """Return 1 spec per formula, which checks the sign 2 floats left and right of the root ``r + c``.
+    """Return 1 spec per formula, which checks the sign at the x-values 2 floats left and right of the root ``r + c``.
+
+    Computing the formula's function as the plain float difference of the density or CDF at x and at the root would make
+    it exactly 0 on an interval of x around the root. The width of that interval is about ``ulp(p)/abs(s)``, with ``p``
+    the value at the root and ``s`` the slope there.
 
     Every distribution formula has ``r`` as the 3rd parameter from the end.
     """

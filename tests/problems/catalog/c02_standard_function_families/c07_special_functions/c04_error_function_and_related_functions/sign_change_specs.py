@@ -15,7 +15,7 @@ from tests.problems.helpers.sign_change import (
 
 def roots_to_check(problem, c):
     """Return the root ``r + c``, left of which the function has the sign that it has at the lower bound."""
-    return (RootToCheck.with_sign_from_lower_bound(problem, x=problem.id.param_values[0] + c),)
+    return (RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=problem.id.param_values[0] + c),)
 
 
 SIGN_CHANGE_SPECS = tuple(

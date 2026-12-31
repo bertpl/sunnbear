@@ -16,9 +16,9 @@ from .mpmath_comparison_specs import root_of_bessel_function_j_at_c_0
 def passes_bound_to_width_check(problem):
     """Return whether the test problem passes validation's check of its interval's bound-to-width ratio.
 
-    Where ``d`` is 0, the root is a zero of ``J_nu``, and the float64 zero in `bessel_function_zeros_and_extrema` lies
-    up to half the spacing of the floats from it. The check ensures that the distance to the x-values that are checked
-    exceeds 2 such spacings.
+    Where ``d`` is 0, the root is a zero of ``J_nu``. The float64 value of that zero in
+    `bessel_function_zeros_and_extrema` has an error of up to half the spacing of the floats. The limit on the ratio
+    ensures that the x-values at which the spec checks the sign lie more than 2 such spacings from the root.
     """
     return not exceeds_max_valid_interval_bound_to_width_ratio(problem.a, problem.b)
 
@@ -26,7 +26,7 @@ def passes_bound_to_width_check(problem):
 def roots_to_check_of_bessel_function_j(problem, c):
     """Return the root, left of which the function has the sign that it has at the lower bound."""
     root_at_c_0 = root_of_bessel_function_j_at_c_0(*problem.id.param_values[:3])
-    return (RootToCheck.with_sign_from_lower_bound(problem, x=root_at_c_0 + c),)
+    return (RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=root_at_c_0 + c),)
 
 
 def roots_to_check_of_modified_bessel_function(problem, _c):

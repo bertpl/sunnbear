@@ -92,8 +92,9 @@ def _x_and_params_at_c_0_if_c_shifts_or_stretches_x(x, c, d, *params):
 # ==================================================================================================
 #  Tests and their parametrization
 # ==================================================================================================
-# Each entry holds a formula's number and a function. The function returns the value of the formula's function and the
-# level that the formula subtracts from it at ``c = 0``, for an x and the parameters.
+# Each entry holds a formula's number and one of the `_..._value_and_level` helpers above. For an x and the parameters,
+# the helper returns the 2 values that the formula subtracts from each other at ``c = 0``: the value at x, and the
+# level.
 _FORMULAS = [
     pytest.param((2, 14, 1), _diode_value_and_level, id="diode"),
     pytest.param((2, 14, 2), _annuity_value_and_level, id="annuity"),

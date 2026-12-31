@@ -1,7 +1,7 @@
 """This module holds the data for checking the sign of the gamma function and its related functions next to their root.
 
-Next to a root close to an extremum, or on a flat tail, subtracting the float64 value of a function at the root from its
-value at x would give rounding noise.
+Where a root lies close to an extremum or on a flat tail of a function, subtracting the function's float64 value at the
+root from its float64 value at an x next to the root would give rounding noise.
 """
 
 from tests.problems.helpers.sign_change import (

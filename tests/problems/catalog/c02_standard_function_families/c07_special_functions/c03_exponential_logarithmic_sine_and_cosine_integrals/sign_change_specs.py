@@ -24,7 +24,9 @@ def roots_to_check_of_exponential_integral_ei(problem, c):
     """Return the root, left of which the function has the sign that it has at the lower bound."""
     w, r, _, _ = problem.id.param_values
     return (
-        RootToCheck.with_sign_from_lower_bound(problem, x=root_of_exponential_integral_ei_at_c_0(w, r) * math.exp(c)),
+        RootToCheck.with_sign_left_of_root_from_lower_bound(
+            problem, x=root_of_exponential_integral_ei_at_c_0(w, r) * math.exp(c)
+        ),
     )
 
 
@@ -61,9 +63,12 @@ SIGN_CHANGE_SPECS = (
         formula_number=(2, 7, 3, 1),
         c_values=(0.0, 2.0**-30),
         roots_to_check=roots_to_check_of_exponential_integral_ei,
-        # With ``r`` the root and ``offset`` the offset from it, ``Ei(r + offset)`` and ``Ei(r)`` differ by about
-        # ``Ei(r)*offset`` toward minus infinity, where ``Ei`` approaches 0, and by about ``offset/r`` next to the
-        # singularity. Subtracting their float64 values would give rounding noise on a band around the root.
+        # With ``r`` the root and ``offset`` the offset from it, ``Ei(r + offset)`` and ``Ei(r)`` differ by little:
+        #
+        # - about ``Ei(r)*offset`` for a root far left of 0, where ``Ei`` approaches 0;
+        # - about ``offset/r`` for a root next to the singularity of ``Ei`` at 0.
+        #
+        # Subtracting their float64 values would give rounding noise on a band around the root.
         #
         # Far from 0, a fraction of a narrow interval's width can be less than the spacing of the floats at the root.
         x_value_pairs_around_root=x_value_pairs_at_fraction_of_width_from_root(min_ulps=2),
