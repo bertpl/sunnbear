@@ -1,4 +1,4 @@
-"""This module searches the folders of the catalog's tests for the data that the shared tests of the formulas need.
+"""This module searches the folders of the catalog's tests for the data of the formulas' shared tests.
 
 A module with such data in a folder without an ``__init__.py`` is skipped without a message.
 """

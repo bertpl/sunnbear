@@ -86,8 +86,6 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-
-
 def test_zeta_function_changes_sign_at_its_roots():
     """In the first, the middle and the last period of the interval, the zeta function's formula changes sign within
     1e-14 of a root of ``zeta``, relatively to x."""

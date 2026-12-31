@@ -15,18 +15,19 @@ X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
 # ==================================================================================================
 #  Riemann zeta function and polylogarithm
 # ==================================================================================================
-def roots_to_check_from_sign_at_a(root_at_c_0_of, problem, c):
+def roots_to_check_of_riemann_zeta_function_and_polylogarithm(root_at_c_0_of, problem, c):
     """Return the root, left of which the function has the sign that it has at the lower bound."""
-    sign_at_a = math.copysign(1.0, problem.xc_fun(problem.a, 0.0))
-    return (RootToCheck(x=root_at_c_0_of(*problem.id.param_values) + c, sign_right_of_root=-sign_at_a),)
+    return (RootToCheck.with_sign_from_lower_bound(problem, x=root_at_c_0_of(*problem.id.param_values) + c),)
 
 
 def x_value_pairs_within_the_interval(problem, root):
     """Return the pair at 2^-44 of the interval's width from the root, or halfway to a bound if that is closer.
 
-    On the approach of ``zeta`` to its limit 1, the 2 values of ``zeta`` differ by about ``2^-r*ln(2)*offset``, with
-    ``r`` the root and ``offset`` the offset from it. A plain difference of the 2 float64 values would therefore be 0 on
-    a band around the root wider than 2^-44 of the interval's width.
+    Where ``zeta`` approaches its limit 1, ``zeta(r + offset)`` and ``zeta(r)`` differ by about ``2^-r*ln(2)*offset``,
+    with ``r`` the root and ``offset`` the offset from it.
+
+    Subtracting their float64 values would therefore give 0 on a band around the root that is wider than 2^-44 of the
+    interval's width.
     """
     a, b = problem.a, problem.b
     distance = (b - a) * 2.0**-44
@@ -38,16 +39,11 @@ def x_value_pairs_within_the_interval(problem, root):
 # ==================================================================================================
 def roots_to_check_of_hurwitz_zeta_function(problem, c):
     """Return the root ``1 + d + c``, left of which the function has the sign that it has at the lower bound."""
-    sign_at_a = math.copysign(1.0, problem.xc_fun(problem.a, 0.0))
-    return (RootToCheck(x=1.0 + (problem.id.param_values[1] + c), sign_right_of_root=-sign_at_a),)
+    return (RootToCheck.with_sign_from_lower_bound(problem, x=1.0 + (problem.id.param_values[1] + c)),)
 
 
 def roots_to_check_of_dirichlet_eta_function(problem, c):
-    """Return the root ``r + c``: ``eta`` rises there, unless ``r`` lies left of its minimum between -4 and -2.
-
-    For a large ``r``, the 2 values of ``eta`` differ by about ``2^-r*ln(2)*distance``, which is far below the spacing
-    of the floats next to 1.
-    """
+    """Return the root ``r + c``: ``eta`` rises there, unless ``r`` lies left of ``eta``'s minimum between -4 and -2."""
     r = problem.id.param_values[0]
     sign_right_of_root = math.copysign(1.0, r - X_OF_MINIMUM_BETWEEN_MINUS_4_AND_MINUS_2)
     return (RootToCheck(x=r + c, sign_right_of_root=sign_right_of_root),)
@@ -61,7 +57,7 @@ SIGN_CHANGE_SPECS = (
         SignChangeSpec(
             formula_number=formula_number,
             c_values=(0.0, 2.0**-32, -(2.0**-32)),
-            roots_to_check=functools.partial(roots_to_check_from_sign_at_a, root_at_c_0_of),
+            roots_to_check=functools.partial(roots_to_check_of_riemann_zeta_function_and_polylogarithm, root_at_c_0_of),
             x_value_pairs_around_root=x_value_pairs_within_the_interval,
         )
         for formula_number, root_at_c_0_of in (
@@ -83,6 +79,9 @@ SIGN_CHANGE_SPECS = (
         formula_number=(2, 7, 13, 5),
         c_values=(0.0, 2.0**-10, -(2.0**-10)),
         roots_to_check=roots_to_check_of_dirichlet_eta_function,
+        # For a large ``r``, ``eta(r + offset)`` and ``eta(r)`` differ by about ``2^-r*ln(2)*offset``, with ``offset``
+        # the offset from the root. That is far below the spacing of the floats next to 1, so subtracting their float64
+        # values would give 0 at these x-values.
         x_value_pairs_around_root=lambda _problem, root: [
             (root.x - distance, root.x + distance) for distance in (2.0**-40, 2.0**-20)
         ],

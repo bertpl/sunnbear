@@ -1,5 +1,7 @@
-"""The formulas of the windows, the damped oscillation and the Ricker and Morlet wavelets agree with mpmath, and those
-of the cosine-sum and Kaiser windows, the damped oscillation and the Morlet wavelet change sign at their roots.
+"""These tests cover these properties of the formulas of wavelets, windows and signals:
+
+- the agreement of the windows, the damped oscillation and the Ricker and Morlet wavelets with mpmath;
+- the sign changes of the cosine-sum and Kaiser windows, the damped oscillation and the Morlet wavelet at their roots.
 
 The tests of `daubechies_d4` cover the Daubechies D4 scaling function and wavelet.
 """

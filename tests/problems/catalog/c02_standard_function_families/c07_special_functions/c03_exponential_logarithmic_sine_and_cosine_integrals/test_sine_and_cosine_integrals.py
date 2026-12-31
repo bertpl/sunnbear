@@ -1,4 +1,4 @@
-"""The formulas of the sine integral Si and the cosine integral Ci cross their level on every wave of the interval."""
+"""The formulas of the sine integral Si and the cosine integral Ci change sign on every wave of the interval."""
 
 import math
 

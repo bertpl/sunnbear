@@ -1,7 +1,5 @@
 """This module holds the data for checking the sign of the rational functions next to their root."""
 
-import math
-
 from tests.problems.helpers.sign_change import (
     RootToCheck,
     SignChangeSpec,
@@ -11,8 +9,7 @@ from tests.problems.helpers.sign_change import (
 
 def roots_to_check(problem, c):
     """Return the root ``r + c``, left of which the function has the sign that it has at the lower bound."""
-    sign_at_a = math.copysign(1.0, problem.xc_fun(problem.a, 0.0))
-    return (RootToCheck(x=problem.id.param_values[0] + c, sign_right_of_root=-sign_at_a),)
+    return (RootToCheck.with_sign_from_lower_bound(problem, x=problem.id.param_values[0] + c),)
 
 
 SIGN_CHANGE_SPECS = tuple(

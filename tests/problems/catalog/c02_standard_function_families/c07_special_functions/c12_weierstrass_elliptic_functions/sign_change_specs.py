@@ -11,7 +11,12 @@ from tests.problems.helpers.sign_change import (
 
 
 def elliptic_function_roots_at_c_0(_q1, n, d, _d1, _d2):
-    """Return the first, the 2 middle and the last root: ``2*j - r`` and ``2*j + r`` around pole ``j``."""
+    """Return the first, the 2 middle and the last root, or only the first root if ``n`` is 0.
+
+    The roots lie at ``2*j - r`` and ``2*j + r``, on both sides of the pole at ``2*j``, with ``r`` the first root. A
+    positive ``d`` is the offset of ``r`` from the pole at 0, and a negative ``d`` its offset from the lowest point at
+    1.
+    """
     if d > 0.0:
         r = d
     else:

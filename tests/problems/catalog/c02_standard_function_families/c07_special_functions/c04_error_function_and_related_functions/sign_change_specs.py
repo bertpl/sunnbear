@@ -1,7 +1,10 @@
 """This module holds the data for checking the sign of the error function and its related functions next to their
-root."""
+root.
 
-import math
+With ``F`` the function of the formula, ``r`` the root and ``offset`` the offset from it, ``F(r + offset)`` and ``F(r)``
+differ by about ``F'(r)*offset``, and at the triple zero of the Fresnel integral S by about ``offset^3``. Subtracting
+their float64 values would give rounding noise on a band around the root.
+"""
 
 from tests.problems.helpers.sign_change import (
     RootToCheck,
@@ -11,14 +14,8 @@ from tests.problems.helpers.sign_change import (
 
 
 def roots_to_check(problem, c):
-    """Return the root ``r + c``, left of which the function has the sign that it has at the lower bound.
-
-    Next to the root, the 2 values of ``F`` differ by about ``F'(r)*offset``, with ``offset`` the offset from the root,
-    and at the triple zero of ``S`` by about ``offset^3``, so a plain difference of the 2 float64 values would be
-    rounding noise on a band around the root.
-    """
-    sign_at_a = math.copysign(1.0, problem.xc_fun(problem.a, 0.0))
-    return (RootToCheck(x=problem.id.param_values[0] + c, sign_right_of_root=-sign_at_a),)
+    """Return the root ``r + c``, left of which the function has the sign that it has at the lower bound."""
+    return (RootToCheck.with_sign_from_lower_bound(problem, x=problem.id.param_values[0] + c),)
 
 
 SIGN_CHANGE_SPECS = tuple(

@@ -21,15 +21,11 @@ from .mpmath_comparison_specs import (
 
 
 def roots_to_check_of_exponential_integral_ei(problem, c):
-    """Return the root, left of which the function has the sign that it has at the lower bound.
-
-    Toward minus infinity, where ``Ei`` approaches 0, the 2 values of ``Ei`` differ by about ``Ei(r)*offset``, with
-    ``offset`` the offset from the root, and next to the singularity by about ``offset/r``, so a plain difference of the
-    2 float64 values would be rounding noise on a band around the root.
-    """
+    """Return the root, left of which the function has the sign that it has at the lower bound."""
     w, r, _, _ = problem.id.param_values
-    sign_at_a = math.copysign(1.0, problem.xc_fun(problem.a, 0.0))
-    return (RootToCheck(x=root_of_exponential_integral_ei_at_c_0(w, r) * math.exp(c), sign_right_of_root=-sign_at_a),)
+    return (
+        RootToCheck.with_sign_from_lower_bound(problem, x=root_of_exponential_integral_ei_at_c_0(w, r) * math.exp(c)),
+    )
 
 
 def roots_to_check_of_logarithmic_integral_li(problem, c):
@@ -65,6 +61,10 @@ SIGN_CHANGE_SPECS = (
         formula_number=(2, 7, 3, 1),
         c_values=(0.0, 2.0**-30),
         roots_to_check=roots_to_check_of_exponential_integral_ei,
+        # With ``r`` the root and ``offset`` the offset from it, ``Ei(r + offset)`` and ``Ei(r)`` differ by about
+        # ``Ei(r)*offset`` toward minus infinity, where ``Ei`` approaches 0, and by about ``offset/r`` next to the
+        # singularity. Subtracting their float64 values would give rounding noise on a band around the root.
+        #
         # Far from 0, a fraction of a narrow interval's width can be less than the spacing of the floats at the root.
         x_value_pairs_around_root=x_value_pairs_at_fraction_of_width_from_root(min_ulps=2),
     ),

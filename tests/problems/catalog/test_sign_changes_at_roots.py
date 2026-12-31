@@ -1,6 +1,6 @@
 """The formulas change sign next to their roots, at the values from the families' ``sign_change_specs.py`` modules.
 
-`pytest -k "[2.7.8."` runs the checks of 1 family, by the number that its formulas share. The bracket and the last dot
+`pytest -k "[2.7.4."` runs the checks of 1 family, by the number that its formulas share. The bracket and the last dot
 are needed, because ``-k`` also matches a number inside a longer one.
 """
 
@@ -18,7 +18,7 @@ from .spec_collection import collect_sign_change_specs
     ids=lambda spec: FormulaTaxonomyNode.format_number(spec.formula_number),
 )
 def test_formula_changes_sign_next_to_its_roots(spec):
-    """At every test problem that the spec checks, the formula has the signs that the spec asks for."""
+    """At every test problem that the spec checks, the formula has the expected signs."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(spec.formula_number)
     test_problems = [test_problem for test_problem in formula.build_all_candidates() if spec.is_checked(test_problem)]

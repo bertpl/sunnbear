@@ -37,8 +37,8 @@ jobs:
           #
           # `all-other-tests` ignores exactly what `standard-function-family-tests` runs, so together the 2 jobs run
           # every test, including the tests in any folder that is added later. `test_agreement_with_mpmath.py` and
-          # `test_sign_changes_at_roots.py` cover mostly formulas of the standard function families, so they run in the
-          # job of their tests.
+          # `test_sign_changes_at_roots.py` cover mostly formulas of the standard function families, so
+          # `standard-function-family-tests` runs them.
           - python: "3.12"
             resolution: lowest-direct
             jit: "off"

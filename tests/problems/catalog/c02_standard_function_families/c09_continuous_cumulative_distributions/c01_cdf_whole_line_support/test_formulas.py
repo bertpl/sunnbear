@@ -1,4 +1,5 @@
-"""The data for the shared tests covers every CDF formula with whole-line support."""
+"""The data for the comparison with mpmath and for the check of the sign next to the root covers every CDF formula with
+whole-line support."""
 
 from sunnbear._core.problems.core import FormulaRegistry
 

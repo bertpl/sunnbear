@@ -11,7 +11,7 @@ from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
-from .sign_change_specs import planck_x_of_maximum
+from .sign_change_specs import SIGN_CHANGE_SPECS, planck_x_of_maximum
 
 
 # ==================================================================================================
@@ -125,7 +125,8 @@ _ABS_C_BY_FORMULA_NUMBER = {(2, 14, 7): 2.0**-21}
 
 
 def test_the_parametrization_names_every_formula_of_the_category():
-    """`_FORMULAS` names exactly the formulas of the category "Science, engineering and finance"."""
+    """`_FORMULAS` and `SIGN_CHANGE_SPECS` each name exactly the formulas of the category "Science, engineering and
+    finance"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 14)
@@ -133,6 +134,7 @@ def test_the_parametrization_names_every_formula_of_the_category():
 
     # --- assert -----------------------
     assert {param.values[0] for param in _FORMULAS} == formula_numbers_in_category
+    assert {spec.formula_number for spec in SIGN_CHANGE_SPECS} == formula_numbers_in_category
 
 
 @pytest.mark.parametrize("formula_number, value_and_level_fun", _FORMULAS)

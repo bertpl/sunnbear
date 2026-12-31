@@ -11,7 +11,7 @@ def roots_to_check_of_lambert_w_function(problem, c):
     """Return the root ``v*exp(v)`` with ``v = d - 1 - c``.
 
     The function rises through the root on the main branch, for ``d > 0``, and falls through it on the 2nd branch.
-    Taking the float nearest to -1/e as the start of the branches moves the root by less than 1 float.
+    The formula takes the float nearest to -1/e as the start of the branches, which moves its root by less than 1 float.
     """
     d, _ = problem.id.param_values
     with mpmath.workdps(40):

@@ -1,6 +1,7 @@
 """This module holds the data for checking the sign of the gamma function and its related functions next to their root.
 
-Next to a root close to an extremum, or on a flat tail, a plain difference of 2 float64 values would be rounding noise.
+Next to a root close to an extremum, or on a flat tail, subtracting the float64 value of a function at the root from its
+value at x would give rounding noise.
 """
 
 from tests.problems.helpers.sign_change import (
@@ -14,8 +15,8 @@ from .mpmath_comparison_specs import root_of_gamma_function_at_c_0
 
 
 def spec_of_function_with_moving_root(formula_number, root_at_c_0_of, *, fraction_of_width=2.0**-44):
-    """Return the spec that checks for opposite signs at `fraction_of_width` of the interval's width, and at least 2
-    ulps, on both sides of the root ``r + c``."""
+    """Return the spec that checks for opposite signs on both sides of the root ``r + c``, at a distance of
+    `fraction_of_width` times the interval's width, or 2 ulps if that is further."""
     return SignChangeSpec(
         formula_number=formula_number,
         c_values=(0.0, 2.0**-30, -(2.0**-30)),

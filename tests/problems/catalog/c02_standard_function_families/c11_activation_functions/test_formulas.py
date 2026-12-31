@@ -13,6 +13,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 from .mpmath_comparison_specs import MPMATH_ACTIVATIONS
+from .sign_change_specs import SIGN_CHANGE_SPECS
 
 _LEAKY_RELU_NUMBER = (2, 11, 7)
 _LOGISTIC_SIGMOID_NUMBER = (2, 11, 8)
@@ -21,7 +22,7 @@ _RELU_NUMBER = (2, 11, 9)
 
 def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
     """`MPMATH_ACTIVATIONS`, `_LEAKY_RELU_NUMBER`, `_LOGISTIC_SIGMOID_NUMBER` and `_RELU_NUMBER` name exactly the
-    formulas of the category "Activation functions"."""
+    formulas of the category "Activation functions", and `SIGN_CHANGE_SPECS` names the same formulas."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 11)
@@ -34,6 +35,7 @@ def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
         _LOGISTIC_SIGMOID_NUMBER,
         _RELU_NUMBER,
     } == formula_numbers_in_category
+    assert {spec.formula_number for spec in SIGN_CHANGE_SPECS} == formula_numbers_in_category
 
 
 @pytest.mark.parametrize("r", [0.0, -2.0, -20.0, -256.0])

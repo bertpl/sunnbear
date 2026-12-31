@@ -12,7 +12,8 @@ from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec, x_va
 def roots_to_check_of_triangle_wave(problem, _c):
     """Return the roots on both sides of the first 2 and the last 2 maxima, at the distance ``(1 - d)/2``.
 
-    A wide interval holds millions of maxima. The function is positive toward the maximum.
+    The roots next to the other maxima are left out, because a wide interval holds millions of maxima. The function is
+    positive toward the maximum.
     """
     d, b = problem.id.param_values
     x_last_maximum = 2 * math.floor(0.5 * b)

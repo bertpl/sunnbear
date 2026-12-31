@@ -33,8 +33,8 @@ def spec_of_periodic_function(formula_number, half_period_of, *, smallest_distan
 SIGN_CHANGE_SPECS = (
     # This spec covers Jacobi's theta function 1.
     spec_of_periodic_function((2, 7, 10, 1), lambda _q1: mpmath.pi, smallest_distance=1e-6),
-    # This spec covers the Jacobi elliptic function sn. Its roots reach so far from 0 that a distance of 1e-6 would be
-    # lost in the float64 spacing of x.
+    # This spec covers the Jacobi elliptic function sn. Its last roots lie so far from 0 that a distance of
+    # 1e-6 is too small compared with the spacing of the floats there.
     spec_of_periodic_function(
         (2, 7, 11, 1), lambda m1: mpmath.pi / mpmath.agm(1, mpmath.sqrt(m1)), smallest_distance=1e-4
     ),

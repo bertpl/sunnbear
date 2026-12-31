@@ -14,23 +14,19 @@ from .mpmath_comparison_specs import root_of_bessel_function_j_at_c_0
 
 
 def passes_bound_to_width_check(problem):
-    """Return whether validation's bound-to-width check keeps the test problem.
+    """Return whether the test problem passes validation's check of its interval's bound-to-width ratio.
 
-    At a zero of ``J_nu``, the root lies up to half the spacing of the floats from the zero of the table. The check
-    ensures that the distance to the x-values that are checked exceeds 2 such spacings.
+    Where ``d`` is 0, the root is a zero of ``J_nu``, and the float64 zero in `bessel_function_zeros_and_extrema` lies
+    up to half the spacing of the floats from it. The check ensures that the distance to the x-values that are checked
+    exceeds 2 such spacings.
     """
     return not exceeds_max_valid_interval_bound_to_width_ratio(problem.a, problem.b)
 
 
 def roots_to_check_of_bessel_function_j(problem, c):
-    """Return the root, left of which the function has the sign that it has at the lower bound.
-
-    Next to a level crossing, the 2 values of ``J_nu`` differ by about ``J_nu'(r)*offset``, with ``offset`` the offset
-    from the root, so a plain difference of the 2 float64 values would be rounding noise on a band around the root.
-    """
+    """Return the root, left of which the function has the sign that it has at the lower bound."""
     root_at_c_0 = root_of_bessel_function_j_at_c_0(*problem.id.param_values[:3])
-    sign_at_a = math.copysign(1.0, problem.xc_fun(problem.a, 0.0))
-    return (RootToCheck(x=root_at_c_0 + c, sign_right_of_root=-sign_at_a),)
+    return (RootToCheck.with_sign_from_lower_bound(problem, x=root_at_c_0 + c),)
 
 
 def roots_to_check_of_modified_bessel_function(problem, _c):
@@ -45,6 +41,9 @@ SIGN_CHANGE_SPECS = (
         c_values=(0.0, 2.0**-30),
         is_checked=passes_bound_to_width_check,
         roots_to_check=roots_to_check_of_bessel_function_j,
+        # Where the root is not a zero of ``J_nu``, ``J_nu(r + offset)`` and ``J_nu(r)`` differ by about
+        # ``J_nu'(r)*offset``, with ``r`` the root and ``offset`` the offset from it, so subtracting their float64
+        # values would give rounding noise on a band around the root.
         x_value_pairs_around_root=x_value_pairs_at_fraction_of_width_from_root(),
     ),
     *(

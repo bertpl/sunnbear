@@ -3,6 +3,9 @@
 import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import Self
+
+import numpy as np
 
 from sunnbear._core.problems.core import CandidateTestProblem
 
@@ -16,14 +19,23 @@ class RootToCheck:
 
     Attributes:
         x: The root.
-        sign_right_of_root: The sign of the function right of the root, 1.0 or -1.0, where it has the opposite sign left
-            of the root. None only asks for opposite signs on the 2 sides.
+        sign_right_of_root: The sign of the function right of the root, 1.0 or -1.0. Left of the root, the function has
+            the opposite sign. With None, the signs on the 2 sides only have to be opposite.
         requires_zero_value: Whether the function has to be exactly 0 at the root.
     """
 
     x: float
     sign_right_of_root: float | None
     requires_zero_value: bool = False
+
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def with_sign_from_lower_bound(cls, test_problem: CandidateTestProblem, *, x: float) -> Self:
+        """Return the root `x`, left of which the function has the sign that it has at the lower bound at ``c = 0``."""
+        sign_at_a = math.copysign(1.0, test_problem.xc_fun(test_problem.a, 0.0))
+        return cls(x=x, sign_right_of_root=-sign_at_a)
 
 
 # ==================================================================================================
@@ -37,8 +49,8 @@ class SignChangeSpec:
         formula_number: The formula's number, as `FormulaRegistry.formula_from_number` takes it.
         c_values: The values of ``c`` to check at, or a function that gives them for a test problem.
         roots_to_check: Gives the roots to check for a test problem and a value of ``c``.
-        x_value_pairs_around_root: Gives pairs of x-values for a test problem and a root: 1 x-value left of the root,
-        and     1 right of it.
+        x_value_pairs_around_root: Gives pairs of x-values for a test problem and a root, with 1 x-value on each side of
+            the root.
         is_checked: Whether a test problem is checked. Without this function, all test problems are.
     """
 
@@ -75,8 +87,7 @@ class SignChangeSpec:
     #  Helpers
     # --------------------------------------------------------------------------
     def _x_values_with_sign_error(self, test_problem: CandidateTestProblem, root: RootToCheck, c: float) -> list[float]:
-        """Return the x-values at and around 1 root at which the function doesn't have the value or sign that is
-        expected."""
+        """Return the x-values at and around 1 root at which the function doesn't have the expected value or sign."""
         x_values = []
         if root.requires_zero_value and test_problem.xc_fun(root.x, c) != 0.0:
             x_values.append(root.x)
@@ -93,6 +104,30 @@ class SignChangeSpec:
                     x_values.append(x_right)
         return x_values
 
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def for_sign_of_x_minus_c(
+        cls,
+        formula_number: tuple[int, ...],
+        *,
+        is_checked: Callable[[CandidateTestProblem], bool] = lambda _test_problem: True,
+    ) -> Self:
+        """Return the spec of a formula on ``[-1, 1]`` that has the sign of ``x - c`` on the whole interval.
+
+        The spec checks the sign next to ``x = c`` and far from it, and the value 0 at ``x = c``.
+        """
+        # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c.
+        distances = np.geomspace(1e-12, 0.7, 60).tolist()
+        return cls(
+            formula_number=formula_number,
+            c_values=(0.0, 0.25, -0.25),
+            roots_to_check=lambda _problem, c: (RootToCheck(x=c, sign_right_of_root=1.0, requires_zero_value=True),),
+            x_value_pairs_around_root=lambda _problem, root: [(root.x - d, root.x + d) for d in distances],
+            is_checked=is_checked,
+        )
+
 
 # ==================================================================================================
 #  x-values for `SignChangeSpec.x_value_pairs_around_root`
@@ -103,8 +138,8 @@ def x_value_pairs_at_ulps_from_root(
     """Return a function that gives 1 pair: the x-values at `n_ulps` times ``math.ulp(root)`` left and right of the
     root.
 
-    Just below a power of 2, the floats lie half an ulp of that power apart, so the x-value left of such a root is more
-    than `n_ulps` floats away. `x_value_pairs_at_floats_from_root` counts floats instead.
+    If the root is a power of 2, the floats just below it lie half an ulp of the root apart, so the x-value left of the
+    root is more than `n_ulps` floats away. `x_value_pairs_at_floats_from_root` counts floats instead.
     """
 
     def x_value_pairs(_test_problem: CandidateTestProblem, root: RootToCheck) -> tuple[tuple[float, float], ...]:
@@ -133,7 +168,8 @@ def x_value_pairs_at_fraction_of_width_from_root(
     """Return a function that gives 1 pair: the x-values at a fraction of the interval's width left and right of the
     root, or at `min_ulps` ulps of the root if that is further.
 
-    The default fraction is 1/16 of the width to which bisection's 40 evaluations narrow the interval.
+    The default fraction, 2^-44, is 1/16 of 2^-40, the fraction of its width to which 40 evaluations of bisection narrow
+    the interval.
     """
 
     def x_value_pairs(test_problem: CandidateTestProblem, root: RootToCheck) -> tuple[tuple[float, float], ...]:

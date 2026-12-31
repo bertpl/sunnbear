@@ -1,5 +1,5 @@
 """The formulas of the functions related to the gamma function keep their precision next to their zeros, are finite at
-their poles, and take values of a valid size."""
+their poles, and neither exceed `HIGHEST_ABS_FUNCTION_VALUE` nor underflow at their bounds."""
 
 import math
 

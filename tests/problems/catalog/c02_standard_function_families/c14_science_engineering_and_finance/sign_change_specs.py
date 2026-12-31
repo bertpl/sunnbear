@@ -22,7 +22,8 @@ def diode_root(s, d):
 
 
 def lennard_jones_root(p, d, *_):
-    """Return the distance on the wall for a level of at least 0, and the one on the tail for a level below 0."""
+    """Return the distance at which the Lennard-Jones potential equals ``d``: left of the potential's minimum for ``d >=
+    0``, and right of it for ``d < 0``."""
     if d >= 0:
         y = (1 + mpmath.sqrt(1 + 4 * d)) / 2
     else:

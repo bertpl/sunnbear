@@ -31,8 +31,10 @@ def x_value_pairs(root_of, problem, root):
         # the distances between neighboring roots take only 2 values, which alternate
         roots_at_c_0 = [root_of(problem.id.param_values, i_root) for i_root in range(3)]
         distance_to_closest_root = min(roots_at_c_0[1] - roots_at_c_0[0], roots_at_c_0[2] - roots_at_c_0[1])
-        half_way = float(0.5 * distance_to_closest_root)
-    return [(root.x - distance, root.x + distance) for distance in (4.0 * math.ulp(root.x), half_way)]
+        half_distance_to_closest_root = float(0.5 * distance_to_closest_root)
+    return [
+        (root.x - distance, root.x + distance) for distance in (4.0 * math.ulp(root.x), half_distance_to_closest_root)
+    ]
 
 
 SIGN_CHANGE_SPECS = tuple(

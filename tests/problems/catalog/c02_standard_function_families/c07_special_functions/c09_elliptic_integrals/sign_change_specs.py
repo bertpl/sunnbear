@@ -1,4 +1,9 @@
-"""This module holds the data for checking the sign of the incomplete elliptic integrals next to their root."""
+"""This module holds the data for checking the sign of the incomplete elliptic integrals next to their root.
+
+On a flat point of the integral of the 2nd kind, ``E(r + offset)`` and ``E(r)`` differ by only about
+``sqrt(m1)*offset``, with ``r`` the root and ``offset`` the offset from it, so subtracting their float64 values would
+give rounding noise on a band around the root.
+"""
 
 from tests.problems.helpers.sign_change import (
     RootToCheck,
@@ -10,12 +15,7 @@ from .mpmath_comparison_specs import root_of_incomplete_integral
 
 
 def roots_to_check(problem, c):
-    """Return the root of the test problem.
-
-    On a flat point of the integral of the 2nd kind, ``E(r + offset)`` and ``E(r)`` differ by only about
-    ``sqrt(m1)*offset``, with ``r`` the root and ``offset`` the offset from it, so subtracting their float64 values
-    would give rounding noise on a band around the root.
-    """
+    """Return the root of the test problem."""
     return (RootToCheck(x=root_of_incomplete_integral(problem, c), sign_right_of_root=1.0),)
 
 
