@@ -24,8 +24,8 @@ def hyperbolic_secant_in_mpmath(x, c, r, *_):
         return mpmath.sech(mpmath.mpf(x) - mpmath.mpf(c)) - mpmath.sech(mpmath.mpf(r))
 
 
-def c_values_relative_to_root(problem):
-    """Return 3 values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
+def c_values(problem):
+    """Return values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
     r = problem.id.param_values[0]
     return 0.0, 0.25 * r, -0.25 * r
 
@@ -40,7 +40,7 @@ MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=mpmath_function,
-        c_values=c_values_relative_to_root,
+        c_values=c_values,
         x_values_at_each_c=x_values,
         rel_tolerance=1e-12,
     )

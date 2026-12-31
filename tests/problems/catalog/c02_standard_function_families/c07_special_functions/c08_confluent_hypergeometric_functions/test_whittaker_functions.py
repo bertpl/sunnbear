@@ -1,5 +1,5 @@
-"""The formulas of the Whittaker functions M and W change sign at their roots, where mpmath does, and have as many roots
-as their texts say."""
+"""The formulas of the Whittaker functions M and W change sign at the same roots as mpmath's functions,
+and have as many roots as their texts say."""
 
 import math
 

@@ -7,7 +7,7 @@ import mpmath
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.utils.math_functions.distributions.mpmath_cdf_differences import MPMATH_CDF_DIFFERENCES
 
-# DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_CDF_DIFFERENCES`.
+# DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_CDF_DIFFERENCES`.
 DISTRIBUTIONS = {
     (2, 9, 2, 1): "gamma",
     (2, 9, 2, 2): "chi_squared",
@@ -30,7 +30,10 @@ def cdf_minus_its_value_at_the_root_in_mpmath(cdf_difference, x, c, *param_value
 
 
 def x_values(problem, c):
-    """Return x-values next to the root and across the interval, without a lower bound of 0, the end of the support."""
+    """Return x-values next to the root and across the interval.
+
+    A lower bound of 0 is left out, because it is the end of the support.
+    """
     a, b, root = problem.a, problem.b, problem.id.param_values[-3] + c
     values = (0.5 * (a + root), root * (1.0 - 1e-9), root * (1.0 + 1e-12), 0.5 * (root + b), b)
     if a > 0.0:

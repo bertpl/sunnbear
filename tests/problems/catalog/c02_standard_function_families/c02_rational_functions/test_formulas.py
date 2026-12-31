@@ -1,5 +1,10 @@
-"""The rational functions change sign where their docstrings say, and keep their precision next to their roots, and the
-rational Chebyshev function agrees with mpmath at the values of ``x`` and ``n`` where its form matters."""
+"""These tests cover these properties of the rational functions:
+
+- the sign changes where their docstrings say;
+- the precision next to their roots;
+- the agreement of the rational Chebyshev function with mpmath, also where the formula switches between its 2 ways to
+  compute the value, and next to its last root.
+"""
 
 import itertools
 import math

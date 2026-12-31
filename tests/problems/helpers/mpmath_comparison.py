@@ -1,8 +1,6 @@
 """This module compares a test problem's function with an mpmath reference.
 
-- `MpmathComparisonSpec` holds the data for comparing 1 formula at its own test problems. The modules
-  ``mpmath_comparison_specs.py`` below ``tests/problems/catalog`` hold 1 such spec per formula, which the shared test in
-  ``test_agreement_with_mpmath.py`` collects.
+- `MpmathComparisonSpec` holds the data for comparing 1 formula at its own test problems.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
@@ -30,8 +28,8 @@ class MpmathComparisonSpec:
 
     Attributes:
         formula_number: The number of the formula.
-        mpmath_function: The same formula, computed by mpmath from ``x``, ``c`` and the parameter values. It sets
-            mpmath's number of digits itself, and returns None where there is nothing to compare.
+        mpmath_function: The same formula, computed by mpmath from ``x``, ``c`` and the parameter values. The
+            function sets mpmath's number of digits itself, and returns None where there is nothing to compare.
         c_values: The values of ``c`` to compare at, or a function that gives them for a test problem.
         x_values_at_each_c: The x-values to compare at for each value of ``c``, or a function that gives them for a test
             problem and a value of ``c``.
@@ -106,6 +104,19 @@ def x_values_from_bounds_to_root(
     def x_values(test_problem: CandidateTestProblem, c: float) -> tuple[float, ...]:
         a, b, root = test_problem.a, test_problem.b, root_of(test_problem, c)
         return a, 0.5 * (a + root), *x_values_close_to_root(test_problem, root), 0.5 * (root + b), b
+
+    return x_values
+
+
+def x_values_at_fraction_of_width_from_root(
+    fraction: float,
+) -> Callable[[CandidateTestProblem, float], tuple[float, float]]:
+    """Return a function that gives the 2 x-values at a fraction of the interval's width from the root, for
+    `x_values_from_bounds_to_root`."""
+
+    def x_values(test_problem: CandidateTestProblem, root: float) -> tuple[float, float]:
+        distance = fraction * (test_problem.b - test_problem.a)
+        return root - distance, root + distance
 
     return x_values
 

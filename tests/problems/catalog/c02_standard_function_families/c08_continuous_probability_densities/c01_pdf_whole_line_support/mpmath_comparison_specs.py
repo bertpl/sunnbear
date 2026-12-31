@@ -7,7 +7,7 @@ import mpmath
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_from_bounds_to_root
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-# DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DENSITIES`.
+# DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_LOG_DENSITIES`.
 DISTRIBUTIONS = {
     (2, 8, 1, 1): "normal",
     (2, 8, 1, 2): "students_t",

@@ -62,7 +62,7 @@ def quantile_function_formula_in_mpmath(mpmath_quantile, x, c, *param_values):
 
 
 def x_values(problem, _c):
-    """Return 5 x-values at equal distances from ``a`` to ``b``."""
+    """Return x-values at equal distances from ``a`` to ``b``."""
     a, b = problem.a, problem.b
     return a, 0.75 * a + 0.25 * b, 0.5 * (a + b), 0.25 * a + 0.75 * b, b
 
@@ -73,7 +73,7 @@ MPMATH_COMPARISON_SPECS = tuple(
         mpmath_function=functools.partial(quantile_function_formula_in_mpmath, mpmath_quantile),
         c_values=(0.0, 0.01),
         x_values_at_each_c=x_values,
-        # 1e-14 of the largest value on the interval, at c = 0
+        # The tolerance is 1e-14 of the largest value on the interval, at c = 0.
         abs_tolerance=lambda problem, _x, _c, _expected: 1e-14 * problem.xc_fun(problem.b, 0.0),
     )
     for formula_number, mpmath_quantile in MPMATH_QUANTILE_FUNCTIONS.items()

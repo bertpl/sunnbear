@@ -5,10 +5,11 @@ import functools
 import mpmath
 
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-# DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DENSITIES`, and to its
-# support's upper end at its shape parameters, or None for a periodic density, which c only shifts.
+# DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_LOG_DENSITIES`, and to a function that
+# gives the support's upper end from the shape parameters, or None for a periodic density, which c only shifts.
 DISTRIBUTIONS = {
     (2, 8, 3, 1): ("beta", lambda alpha, beta: 1.0),
     (2, 8, 3, 2): ("von_mises", None),
@@ -18,25 +19,16 @@ DISTRIBUTIONS = {
 }
 
 
-def position_on_support(x, c, r, upper_end):
-    """Return ``y`` in mpmath: ``x`` stretched about 0 for ``c > 0`` and about the upper end for ``c < 0``, or shifted
-    for a periodic density."""
-    x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
-    if upper_end is None or c == 0:
-        return x - c
-    elif c > 0:
-        return x * r / (r + c)
-    else:
-        e = mpmath.mpf(upper_end)
-        return e - (e - x) * (e - r) / (e - r - c)
-
-
 def density_minus_its_value_at_the_root_in_mpmath(log_density, upper_end_of, x, c, *param_values):
-    """Return ``p(y) - p(r)``, or None where ``y`` lies outside the density's support."""
+    """Return ``p(y) - p(r)``, with ``y`` the shifted or stretched ``x``, or None where ``y`` lies outside the density's
+    support."""
     *shape_values, r, _, _ = param_values
     upper_end = upper_end_of(*shape_values) if upper_end_of is not None else None
     with mpmath.workdps(60):
-        y = position_on_support(x, c, r, upper_end)
+        if upper_end is None:
+            y = mpmath.mpf(x) - mpmath.mpf(c)
+        else:
+            y = mpmath_shifted_or_stretched_position(x, c, r, upper_end)
         if upper_end is not None and not 0 < y < upper_end:
             return None
         else:
@@ -45,7 +37,7 @@ def density_minus_its_value_at_the_root_in_mpmath(log_density, upper_end_of, x, 
 
 
 def c_values(upper_end_of, problem):
-    """Return 0, and 2 values of ``c`` as fractions of the root's distance to the nearer end of the support."""
+    """Return 0, and values of ``c`` as fractions of the root's distance to the nearer end of the support."""
     *shape_values, r, _, _ = problem.id.param_values
     if upper_end_of is not None:
         distance = min(r, upper_end_of(*shape_values) - r)
@@ -55,7 +47,8 @@ def c_values(upper_end_of, problem):
 
 
 def x_values(problem, c):
-    """Return 2 x-values next to the root, and 1 between the root and each bound, which moves with ``c``."""
+    """Return x-values next to the root, and the x-value halfway between the root and each bound, with both bounds moved
+    by ``c``."""
     root = problem.id.param_values[-3] + c
     a, b = problem.a, problem.b
     return 0.5 * (a + c + root), root * (1.0 - 1e-9), root * (1.0 + 1e-12), 0.5 * (root + b + c)

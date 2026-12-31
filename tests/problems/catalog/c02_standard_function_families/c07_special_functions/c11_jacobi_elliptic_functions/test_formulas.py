@@ -9,7 +9,7 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 from .mpmath_comparison_specs import cn_root, dn_root
 
-# Each entry holds the number of a formula, and its roots.
+# Each entry holds the number of a formula, and the function that gives its roots.
 _FORMULAS = [
     pytest.param((2, 7, 11, 2), cn_root, id="cn"),
     pytest.param((2, 7, 11, 3), dn_root, id="dn"),

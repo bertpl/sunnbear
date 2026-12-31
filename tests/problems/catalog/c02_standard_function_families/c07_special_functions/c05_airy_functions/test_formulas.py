@@ -27,8 +27,6 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-
-
 @pytest.mark.parametrize("c", [0.25, -0.25, -100.0])
 @pytest.mark.parametrize("param_values", [(-1024.0, -4096.0, 3.0), (-4.0, -16.0, 64.0), (40.0, -8.0, 48.0)])
 def test_scorer_hi_stretches_x_about_the_upper_bound_for_a_negative_c(param_values, c):

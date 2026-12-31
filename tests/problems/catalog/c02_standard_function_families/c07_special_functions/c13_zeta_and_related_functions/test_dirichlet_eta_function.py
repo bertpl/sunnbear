@@ -1,5 +1,5 @@
-"""The formula of the Dirichlet eta function changes its sign next to its roots, and keeps its values within the
-limit on the deepest waves that an interval can hold."""
+"""The formula of the Dirichlet eta function changes its sign next to its roots, and its values stay at or below
+`HIGHEST_ABS_FUNCTION_VALUE` in size on the deepest waves that an interval can hold."""
 
 import math
 

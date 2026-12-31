@@ -36,8 +36,8 @@ def tricomi_function_u_in_mpmath(x, c, alpha, beta, r, _a, _b):
 def whittaker_function_in_mpmath(function, x, c, kappa, mu, _a, _b):
     """Return ``function(kappa, mu, x*exp(-c))``, with ``exp(-c)`` rounded to a float64 as in the formula.
 
-    Return None for a value above `HIGHEST_ABS_FUNCTION_VALUE`, which the formula does not reach on a c-range, and where
-    M can be NaN.
+    Return None for a value above `HIGHEST_ABS_FUNCTION_VALUE`. The formula does not reach such a value for a ``c``
+    inside its c-range, and the formula of the Whittaker function M can return NaN there.
     """
     with mpmath.workdps(40):
         value = function(kappa, mu, mpmath.mpf(x) * math.exp(-c))

@@ -1,5 +1,5 @@
-"""The formulas of the parabolic cylinder functions D and V change sign at their roots, where mpmath does, and have
-as many roots as their texts say."""
+"""The formulas of the parabolic cylinder functions D and V change sign at the same roots as mpmath's
+functions, and have as many roots as their texts say."""
 
 import mpmath
 import numpy as np
@@ -18,7 +18,7 @@ _PARABOLIC_CYLINDER_FUNCTION_V_NUMBER = (2, 7, 7, 2)
 _N_GRID_VALUES = 200
 
 
-_PARAMETRIZE_FORMULAS_WITH_REFERENCE = pytest.mark.parametrize(
+_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION = pytest.mark.parametrize(
     "formula_number, mpmath_function",
     [
         pytest.param(
@@ -35,7 +35,7 @@ _PARAMETRIZE_FORMULAS_WITH_REFERENCE = pytest.mark.parametrize(
 )
 
 
-@_PARAMETRIZE_FORMULAS_WITH_REFERENCE
+@_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION
 def test_formula_changes_sign_at_the_floats_next_to_a_root(formula_number, mpmath_function):
     """At each recipe's first, middle and last tuple, the formula has the sign of mpmath's function at the 2 floats next
     to the leftmost, the middle and the rightmost root, or is 0 where a float is the exact root."""

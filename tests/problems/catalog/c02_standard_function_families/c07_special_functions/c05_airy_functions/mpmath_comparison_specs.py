@@ -11,7 +11,7 @@ X_OF_MAXIMUM_OF_GI = 0.609075417073051
 
 
 def function_minus_level_in_mpmath(function, x, _c, _n, r_or_d, _b, *, origin_of_d=0.0):
-    """Return ``function(x)``, minus ``function(r)`` with ``r = origin_of_d + r_or_d`` unless `r_or_d` is 0.
+    """Return ``function(x) - function(r)`` with ``r = origin_of_d + r_or_d``, or ``function(x)`` if `r_or_d` is 0.
 
     `origin_of_d` is the x from which the formula measures its parameter ``d``. For a formula with the parameter
     ``r``, it is 0.

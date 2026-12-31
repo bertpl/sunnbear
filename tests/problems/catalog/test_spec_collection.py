@@ -1,10 +1,12 @@
-"""Every module with data for the shared tests of the formulas is collected, so none is left out because of its name."""
+"""Every module with data for comparing the formulas with mpmath is collected, so none is left out because of its
+name."""
 
 import importlib
 from pathlib import Path
 
 import tests.problems.catalog as catalog_tests
-from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs
+
+from .spec_collection import collect_mpmath_comparison_specs
 
 
 def test_no_module_with_data_is_left_out():

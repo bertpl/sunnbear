@@ -10,6 +10,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
 )
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
+    x_values_at_fraction_of_width_from_root,
     x_values_at_fractions_from_a_to_b,
     x_values_from_bounds_to_root,
 )
@@ -25,7 +26,8 @@ def root_of_bessel_function_j_at_c_0(nu, m, d):
 
 
 def bessel_function_j_in_mpmath(x, c, nu, m, d, *_):
-    """Return ``J_nu(x - c) - J_nu(r)``, without the 2nd term where ``r`` is a zero of ``J_nu``."""
+    """Return ``J_nu(x - c) - J_nu(r)``, with ``r`` the root at ``c = 0``, and without the 2nd term where ``r`` is a
+    zero of ``J_nu``."""
     with mpmath.workdps(60):
         if d == 0.0:
             return mpmath.besselj(nu, mpmath.mpf(x) - c)
@@ -72,7 +74,7 @@ def modified_bessel_function_in_mpmath(function, x, c, nu, r, *_):
 
 
 def c_values_of_modified_bessel_functions(problem):
-    """Return 3 values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
+    """Return values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
     r = problem.id.param_values[1]
     return 0.0, 0.25 * r, -0.25 * r
 
@@ -87,10 +89,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: root_of_bessel_function_j_at_c_0(*problem.id.param_values[:3]),
-            x_values_close_to_root=lambda problem, root: (
-                root - 1e-6 * (problem.b - problem.a),
-                root + 1e-6 * (problem.b - problem.a),
-            ),
+            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
         ),
         rel_tolerance=1e-13,
     ),

@@ -36,14 +36,14 @@ MPMATH_COMPARISON_SPECS = tuple(
         takes_every_test_problem=True,
     )
     for formula_number, mpmath_function in (
-        # additive noise
+        # This formula adds the noise.
         ((3, 2, 2, 3), functools.partial(log_scale_smooth_noise_formula_in_mpmath, lambda u, w, noise: u + w * noise)),
-        # multiplicative noise
+        # This formula multiplies by the exponential of the noise.
         (
             (3, 2, 2, 4),
             functools.partial(log_scale_smooth_noise_formula_in_mpmath, lambda u, w, noise: u * mpmath.exp(w * noise)),
         ),
-        # noise in the power
+        # This formula has the noise in the power.
         (
             (3, 2, 2, 5),
             functools.partial(

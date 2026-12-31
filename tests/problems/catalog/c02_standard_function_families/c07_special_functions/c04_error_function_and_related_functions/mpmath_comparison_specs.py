@@ -4,7 +4,11 @@ import functools
 
 import mpmath
 
-from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_from_bounds_to_root
+from tests.problems.helpers.mpmath_comparison import (
+    MpmathComparisonSpec,
+    x_values_at_fraction_of_width_from_root,
+    x_values_from_bounds_to_root,
+)
 
 
 def mpmath_dawson_function(x):
@@ -14,7 +18,7 @@ def mpmath_dawson_function(x):
 
 def shifted_function_minus_its_value_at_the_root_in_mpmath(function, x, c, r, *_):
     """Return ``function(x - c) - function(r)``."""
-    # 150 digits, because ``1 - erf(16)`` is about 1e-113
+    # The difference needs 150 digits, because ``1 - erf(16)`` is about 1e-113.
     with mpmath.workdps(150):
         return function(mpmath.mpf(x) - mpmath.mpf(c)) - function(mpmath.mpf(r))
 
@@ -26,10 +30,7 @@ MPMATH_COMPARISON_SPECS = tuple(
         c_values=(0.0, 0.01),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: problem.id.param_values[0] + c,
-            x_values_close_to_root=lambda problem, root: (
-                root - 1e-6 * (problem.b - problem.a),
-                root + 1e-6 * (problem.b - problem.a),
-            ),
+            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
         ),
         rel_tolerance=1e-12,
     )

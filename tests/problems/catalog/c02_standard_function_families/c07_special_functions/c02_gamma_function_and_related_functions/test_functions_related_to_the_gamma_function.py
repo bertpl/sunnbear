@@ -1,8 +1,5 @@
 """The formulas of the functions related to the gamma function keep their precision next to their root, and are finite
-at their poles.
-
-`test_formulas.py` and `test_stirlings_approximation.py` hold the other tests of the category's formulas.
-"""
+at their poles."""
 
 import math
 

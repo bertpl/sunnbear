@@ -1,13 +1,15 @@
 """This module holds the data for comparing the densities on the half-line with mpmath."""
 
 import functools
+import math
 
 import mpmath
 
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_from_bounds_to_root
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
-# DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_LOG_DENSITIES`.
+# DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_LOG_DENSITIES`.
 DISTRIBUTIONS = {
     (2, 8, 2, 1): "gamma",
     (2, 8, 2, 2): "chi_squared",
@@ -30,10 +32,7 @@ def density_minus_its_value_at_the_root_in_mpmath(log_density, x, c, *param_valu
     """
     *shape_values, r, _, _ = param_values
     with mpmath.workdps(60):
-        if c > 0.0:
-            y = mpmath.mpf(x) * mpmath.mpf(r) / (mpmath.mpf(r) + mpmath.mpf(c))
-        else:
-            y = mpmath.mpf(x) - mpmath.mpf(c)
+        y = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
         if y <= 0:
             return None
         else:

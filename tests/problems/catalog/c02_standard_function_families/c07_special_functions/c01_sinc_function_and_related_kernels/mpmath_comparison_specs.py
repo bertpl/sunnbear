@@ -2,24 +2,20 @@
 
 import mpmath
 
-from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_from_bounds_to_root
+from tests.problems.helpers.mpmath_comparison import (
+    MpmathComparisonSpec,
+    x_values_at_fraction_of_width_from_root,
+    x_values_from_bounds_to_root,
+)
 
 
 # ==================================================================================================
 #  Normalized sinc function
 # ==================================================================================================
-def mpmath_sinc(x):
-    """Return the normalized sinc function, with its limit 1 at 0."""
-    if x == 0:
-        return mpmath.mpf(1)
-    else:
-        return mpmath.sinpi(x) / (mpmath.pi * x)
-
-
 def sinc_function_in_mpmath(x, c, n, d):
     """Return ``sinc(x - c) - sinc(r)``, with the root ``r = n + d`` rounded to a float64."""
     with mpmath.workdps(60):
-        return mpmath_sinc(mpmath.mpf(x) - c) - mpmath_sinc(mpmath.mpf(n + d))
+        return mpmath.sincpi(mpmath.mpf(x) - c) - mpmath.sincpi(mpmath.mpf(n + d))
 
 
 # ==================================================================================================
@@ -66,10 +62,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: sum(problem.id.param_values),
-            x_values_close_to_root=lambda problem, root: (
-                root - 1e-6 * (problem.b - problem.a),
-                root + 1e-6 * (problem.b - problem.a),
-            ),
+            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
         ),
         rel_tolerance=1e-13,
     ),
@@ -79,7 +72,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0, 2.0**-30, -0.1),
         x_values_at_each_c=x_values_of_lanczos_kernel,
         rel_tolerance=1e-13,
-        # the error of the double-doubles is 1e-30
+        # The formula subtracts its 2 values in double-double arithmetic, with an error of about 1e-30.
         abs_tolerance=1e-30,
     ),
 )

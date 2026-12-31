@@ -14,19 +14,22 @@ MPMATH_DIGITS = 60
 #  Secular equation
 # ==================================================================================================
 def terms_of_secular_equation(x, c, n, w):
-    """Return the terms ``1``, ``c`` and ``w/(pole - x)`` for each pole."""
+    """Return the terms ``1``, ``c`` and ``w/(pole - x)`` for each pole.
+
+    The poles are 0 and the integers from 1 to ``n - 1``, the latter moved right by 2^-60, as in the formula.
+    """
     poles = [mpmath.mpf(0), *(i + mpmath.mpf(2) ** -60 for i in range(1, int(n)))]
     return [mpmath.mpf(1), mpmath.mpf(c), *(mpmath.mpf(w) / (pole - mpmath.mpf(x)) for pole in poles)]
 
 
 def secular_equation_in_mpmath(x, c, n, w, _a, _b):
-    """Return the sum of the terms."""
+    """Return ``1 + c`` plus the sum of ``w/(pole - x)`` over the poles."""
     with mpmath.workdps(MPMATH_DIGITS):
         return mpmath.fsum(terms_of_secular_equation(x, c, n, w))
 
 
 def x_values_of_secular_equation(problem, _c):
-    """Return x-values from ``a`` to ``b``, 2 of them inside the interval."""
+    """Return both bounds, and x-values between them."""
     a, b = problem.a, problem.b
     return a, math.sqrt(a * b), 0.3 * a + 0.7 * b, b
 
@@ -81,7 +84,7 @@ MPMATH_COMPARISON_SPECS = (
         x_values_at_each_c=x_values_of_secular_equation,
         abs_tolerance=abs_tolerance_of_secular_equation,
     ),
-    # the serpentine curve
+    # This spec covers the serpentine curve.
     MpmathComparisonSpec(
         formula_number=(2, 2, 3),
         mpmath_function=functools.partial(curve_minus_its_value_at_the_root_in_mpmath, lambda x: x / (1 + x**2)),
@@ -89,7 +92,7 @@ MPMATH_COMPARISON_SPECS = (
         x_values_at_each_c=x_values_of_curve,
         rel_tolerance=1e-13,
     ),
-    # Runge's function
+    # This spec covers Runge's function.
     MpmathComparisonSpec(
         formula_number=(2, 2, 4),
         mpmath_function=functools.partial(curve_minus_its_value_at_the_root_in_mpmath, lambda x: 1 / (1 + 25 * x**2)),

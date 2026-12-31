@@ -23,7 +23,10 @@ def cn_root(param_values, i_root):
 
 
 def dn_root(param_values, i_root):
-    """Return the root of dn minus its level with index ``i_root`` at ``c = 0``: right or left of a crest."""
+    """Return the root with index ``i_root``, at ``c = 0``, of dn minus its value at the first root.
+
+    A root with an even index lies right of a crest, and one with an odd index lies left of a crest.
+    """
     m1, _, d, _ = param_values
     if d > 0.0:
         r = mpmath.mpf(d)

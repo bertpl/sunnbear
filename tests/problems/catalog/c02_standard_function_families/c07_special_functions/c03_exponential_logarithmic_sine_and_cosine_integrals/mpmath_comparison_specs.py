@@ -15,12 +15,12 @@ from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_
 # ==================================================================================================
 #  Exponential integral Ei
 # ==================================================================================================
-def root_of_ei_at_c_0(w, r):
-    """Return the root of a tuple at ``c = 0``: the zero of Ei at ``w = 0``, and ``r`` at ``w = 1``."""
+def root_of_exponential_integral_ei_at_c_0(w, r):
+    """Return the root of the formula at ``c = 0``: the zero of Ei for ``w = 0``, and ``r`` for ``w = 1``."""
     if w == 0.0:
-        return mpmath.findroot(mpmath.ei, 0.3725)
+        return float(mpmath.findroot(mpmath.ei, 0.3725))
     else:
-        return mpmath.mpf(r)
+        return r
 
 
 def exponential_integral_ei_in_mpmath(x, c, w, r, *_):
@@ -40,7 +40,7 @@ def logarithmic_integral_li_in_mpmath(x, c, d, *_):
 
 
 def c_values_of_logarithmic_integral_li(problem):
-    """Return 3 values of ``c`` as fractions of the distance from the root to the lower bound."""
+    """Return values of ``c`` as fractions of the distance from the root to the lower bound."""
     d, d1, _ = problem.id.param_values
     return 0.0, 0.25 * (d - d1), -0.25 * (d - d1)
 
@@ -88,7 +88,7 @@ def exponential_integral_e_n_in_mpmath(x, c, n, r, *_):
 
 
 def c_values_of_exponential_integral_e_n(problem):
-    """Return 3 values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
+    """Return values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
     r = problem.id.param_values[1]
     return 0.0, 0.25 * r, -0.25 * r
 
@@ -102,7 +102,7 @@ MPMATH_COMPARISON_SPECS = (
         mpmath_function=exponential_integral_ei_in_mpmath,
         c_values=(0.0, 0.01),
         x_values_at_each_c=x_values_from_bounds_to_root(
-            lambda problem, c: float(root_of_ei_at_c_0(*problem.id.param_values[:2])) * math.exp(c),
+            lambda problem, c: root_of_exponential_integral_ei_at_c_0(*problem.id.param_values[:2]) * math.exp(c),
             x_values_close_to_root=lambda problem, root: (
                 root - 1e-2 * (root - problem.a),
                 root + 1e-2 * (problem.b - root),

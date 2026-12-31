@@ -31,8 +31,6 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-
-
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
 def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c):
     """At offsets from 1e-3 down to 1e-12 of the root's distance to the pole, the elliptic function's formula is within

@@ -33,10 +33,11 @@ jobs:
         # reach are measured too, and the coverage job combines their data.
         include:
           # The tests for Python 3.12 with jit off are divided over 2 jobs, because a single job that runs them all
-          # takes far longer than any other job. `all-other-tests` ignores exactly what `standard-function-family-tests`
-          # runs, so together the 2 jobs run every test, including the tests in any folder that is added later.
-          # `test_agreement_with_mpmath.py` covers mostly formulas of the standard function families, so it runs in the
-          # job of their tests.
+          # takes far longer than any other job.
+          #
+          # `all-other-tests` ignores exactly what `standard-function-family-tests` runs, so together the 2 jobs run
+          # every test, including the tests in any folder that is added later. `test_agreement_with_mpmath.py` covers
+          # mostly formulas of the standard function families, so it runs in the job of their tests.
           - python: "3.12"
             resolution: lowest-direct
             jit: "off"

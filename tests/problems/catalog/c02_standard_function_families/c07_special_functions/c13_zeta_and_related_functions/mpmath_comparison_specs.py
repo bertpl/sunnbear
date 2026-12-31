@@ -17,7 +17,8 @@ from .helpers import mpmath_shifted_or_stretched_argument
 #  Riemann zeta function
 # ==================================================================================================
 def riemann_zeta_function_in_mpmath(x, c, x0, d, *_):
-    """Return ``zeta(u) - zeta(1 + d)`` for ``x0 = 1``, with ``u`` the shifted or stretched x, else ``zeta(x - c)``."""
+    """Return ``zeta(x - c)``, or for ``x0 = 1``, ``zeta(u) - zeta(1 + d)`` with ``u`` the shifted or stretched
+    ``x``."""
     # On the flat tail, zeta - 1 falls to about 2^-431. mpmath's error of zeta is an absolute one, so such a small value
     # needs about 130 more digits.
     with mpmath.workdps(200):
@@ -35,7 +36,7 @@ def c_values_of_riemann_zeta_function(problem):
 
 
 def x_values_of_riemann_zeta_function(problem, c):
-    """Return the bounds, and 3 x-values between the root and each bound."""
+    """Return the bounds, and x-values between the root and each bound."""
     x0, d, _, _ = problem.id.param_values
     a, b, root = problem.a, problem.b, x0 + d + c
     fractions = (2.0**-20, 0.37, 0.83)

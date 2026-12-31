@@ -1,4 +1,4 @@
-"""The formula of the Hardy Z function changes its sign within 100 floats of a root, and moves by ``c``."""
+"""The formula of the Hardy Z function changes its sign within 100 floats of a root, and ``c`` shifts its curve."""
 
 import math
 

@@ -6,7 +6,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-from .mpmath_comparison_specs import root_of_ei_at_c_0
+from .mpmath_comparison_specs import root_of_exponential_integral_ei_at_c_0
 
 _FORMULA_NUMBER = (2, 7, 3, 1)
 # Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
@@ -28,7 +28,7 @@ def test_formula_changes_sign_next_to_its_root(c):
     # --- act / assert -----------------
     for candidate in formula.build_all_candidates():
         w, r, _, _ = candidate.id.param_values
-        root = float(root_of_ei_at_c_0(w, r)) * math.exp(c)
+        root = root_of_exponential_integral_ei_at_c_0(w, r) * math.exp(c)
         # far from 0, 2^-44 of a narrow interval's width can be less than the spacing of the floats at the root
         distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 2.0 * math.ulp(root))
         is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0

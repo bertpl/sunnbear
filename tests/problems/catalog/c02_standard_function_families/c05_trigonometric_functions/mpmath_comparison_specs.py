@@ -1,14 +1,12 @@
 """This module holds the data for comparing the trigonometric functions with mpmath."""
 
-import math
-
 import mpmath
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonometric_functions.f05_secant import (
     smallest_positive_root_of_secant_minus_level,
 )
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
+from tests.problems.helpers.shifted_or_stretched_position import mpmath_position_shifted_or_stretched_about_upper_bound
 
 MPMATH_DIGITS = 50
 
@@ -19,11 +17,9 @@ def position_and_root_of_secant(x, c, d):
     For a large ``d``, that rounding changes the level ``1 + d`` by up to about ``10^-8`` of its value, so ``1 + d``
     itself would be a less precise reference than ``sec(r)``.
     """
-    half_pi = mpmath.pi / 2
     r = mpmath.mpf(smallest_positive_root_of_secant_minus_level(d))
-    # the helper stretches about 0 for a positive c, and the secant about its pole at pi/2 for a negative c, so the
-    # helper gets the distance pi/2 - x to the pole, and -c
-    return half_pi - mpmath_shifted_or_stretched_position(half_pi - x, -c, half_pi - r, math.inf), r
+    # for a negative c, the secant is stretched about its pole at pi/2
+    return mpmath_position_shifted_or_stretched_about_upper_bound(x, c, r, mpmath.pi / 2), r
 
 
 def secant_in_mpmath(x, c, _n, d, _d2):

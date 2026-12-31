@@ -21,8 +21,8 @@ def root_of_binary_entropy_function(problem, c):
 
 
 def x_values_of_binary_entropy_function(problem, c):
-    """Return 3 x-values across the interval, without those within ``10^-3`` of the root, and 2 at a distance of
-    ``10^-9`` from the root."""
+    """Return x-values across the interval, without those within ``10^-3`` of the root, and the x-values at a distance
+    of ``10^-9`` from the root."""
     root = root_of_binary_entropy_function(problem, c)
     x_values_away_from_root = (x for x in (0.301, 0.5 * (problem.a + root), 0.5) if abs(x - root) > 1e-3)
     return *x_values_away_from_root, root - 1e-9, root + 1e-9
@@ -31,8 +31,8 @@ def x_values_of_binary_entropy_function(problem, c):
 def rel_tolerance_of_binary_entropy_function(problem, x, c, _expected):
     """Return 1e-12 away from the root, and 1e-9 close to it.
 
-    For a root next to the maximum, a difference of 2 float64 values of the entropy would be mostly rounding error at a
-    distance of ``10^-9`` from the root.
+    Close to the root, the function's values are so small that the spec's absolute tolerance is the larger one, so it
+    decides there.
     """
     if abs(x - root_of_binary_entropy_function(problem, c)) > 1e-3:
         return 1e-12

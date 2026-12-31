@@ -9,6 +9,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
 )
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
+    x_values_at_fraction_of_width_from_root,
     x_values_at_fractions_from_a_to_b,
     x_values_from_bounds_to_root,
 )
@@ -34,7 +35,7 @@ def root_of_gamma_function_at_c_0(n, d):
 
 
 def gamma_function_in_mpmath(x, c, n, d, _width):
-    """Return ``Gamma(x - c) - Gamma(r)``."""
+    """Return ``Gamma(x - c) - Gamma(r)``, with ``r`` the root at ``c = 0``."""
     with mpmath.workdps(60):
         return mpmath.gamma(mpmath.mpf(x) - c) - mpmath.gamma(mpmath.mpf(root_of_gamma_function_at_c_0(n, d)))
 
@@ -42,7 +43,8 @@ def gamma_function_in_mpmath(x, c, n, d, _width):
 def abs_tolerance_of_gamma_function(problem, _x, _c, _expected):
     """Return 1e-22 of ``Gamma`` at the root, the error bound of `gamma_function_difference`.
 
-    It matters only where the root lies close to the extremum, at the interval's bound at the extremum.
+    This tolerance matters only where the root lies close to the extremum, and only at the bound of the interval that is
+    the extremum.
     """
     n, d, _ = problem.id.param_values
     with mpmath.workdps(60):
@@ -74,7 +76,8 @@ def digamma_function_in_mpmath(x, c, *_):
 
 
 def log_gamma_function_in_mpmath(x, c, n, _m, d, _width):
-    """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``y`` stretched about the poles at ``-n`` and ``1 - n``."""
+    """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``r`` the root at ``c = 0``, and ``y`` the value ``x`` stretched
+    about the poles at ``-n`` and ``1 - n``."""
     r = EXTREMUM_LOCATIONS[int(n)] + d
     if n == 0.0:
         upper_end = math.inf
@@ -127,10 +130,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: root_of_gamma_function_at_c_0(*problem.id.param_values[:2]),
-            x_values_close_to_root=lambda problem, root: (
-                root - 1e-6 * (problem.b - problem.a),
-                root + 1e-6 * (problem.b - problem.a),
-            ),
+            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
         ),
         rel_tolerance=1e-12,
         abs_tolerance=abs_tolerance_of_gamma_function,

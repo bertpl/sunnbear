@@ -1,14 +1,16 @@
-"""The formulas agree with mpmath, at the values that the modules ``mpmath_comparison_specs.py`` of the families name.
+"""The formulas agree with mpmath, at the values from the families' ``mpmath_comparison_specs.py`` modules.
 
-`pytest -k "2.7.8"` runs the comparisons of 1 family, by the number that its formulas share.
+`pytest -k "[2.7.8."` runs the comparisons of 1 family, by the number that its formulas share. The bracket and the last
+dot are needed, because ``-k`` also matches a number inside a longer one.
 """
 
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
-from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+
+from .spec_collection import collect_mpmath_comparison_specs
 
 
 @pytest.mark.parametrize(

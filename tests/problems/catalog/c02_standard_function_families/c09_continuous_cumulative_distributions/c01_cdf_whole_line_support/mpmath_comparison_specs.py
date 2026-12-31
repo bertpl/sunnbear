@@ -7,7 +7,7 @@ import mpmath
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_from_bounds_to_root
 from tests.utils.math_functions.distributions.mpmath_cdf_differences import MPMATH_CDF_DIFFERENCES
 
-# DISTRIBUTIONS maps each formula number to the prefix of its distribution in `MPMATH_CDF_DIFFERENCES`.
+# DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_CDF_DIFFERENCES`.
 DISTRIBUTIONS = {
     (2, 9, 1, 1): "normal",
     (2, 9, 1, 2): "students_t",

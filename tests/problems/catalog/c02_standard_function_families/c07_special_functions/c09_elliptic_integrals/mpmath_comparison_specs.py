@@ -4,7 +4,11 @@ import math
 
 import mpmath
 
-from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_from_bounds_to_root
+from tests.problems.helpers.mpmath_comparison import (
+    MpmathComparisonSpec,
+    x_values_at_fraction_of_width_from_root,
+    x_values_from_bounds_to_root,
+)
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 
@@ -17,10 +21,10 @@ def root_of_incomplete_integral_at_c_0(n, d):
 
 
 def incomplete_integral_minus_its_value_at_the_root(integral, x, n, d):
-    """Return ``integral(x) - integral(r)``.
+    """Return ``integral(x) - integral(r)``, with ``r`` the root at ``c = 0``.
 
-    1 - m1 needs 300 digits to hold an m1 of 1e-300, and the subtraction of 2 values of the integral of the 3rd kind of
-    up to about 1e33 cancels up to about 50 more.
+    1 - m1 needs 300 digits to hold an m1 of 1e-300. Values of the integral of the 3rd kind reach about 1e33, and
+    subtracting 2 of them cancels up to about 50 more digits.
     """
     with mpmath.workdps(400):
         return integral(mpmath.mpf(x)) - integral(mpmath.mpf(root_of_incomplete_integral_at_c_0(n, d)))
@@ -43,10 +47,14 @@ def incomplete_integral_of_the_3rd_kind_in_mpmath(x, _c, k, m1, n1, d, *_):
     )
 
 
-def root_of_incomplete_integral(problem, _c):
-    """Return the root at ``c = 0``, from the parameter ``n`` or ``k`` that picks its reference point, and ``d``."""
+def root_of_incomplete_integral(problem, c):
+    """Return the root, from the parameter ``n`` or ``k`` that picks its reference point, ``d`` and ``c``."""
     params = dict(zip(problem.id.param_names, problem.id.param_values, strict=True))
-    return root_of_incomplete_integral_at_c_0(params["n"] if "n" in params else params["k"], params["d"])
+    if "n" in params:
+        n = params["n"]
+    else:
+        n = params["k"]
+    return root_of_incomplete_integral_at_c_0(n, params["d"]) + c
 
 
 # ==================================================================================================
@@ -83,7 +91,7 @@ def d_of_complete_integral(problem):
 
 
 def c_values_of_complete_integral(problem):
-    """Return a ``c`` of 0, 1 that shifts ``x`` and 1 that stretches it, as fractions of ``d``."""
+    """Return values of ``c`` as fractions of ``d``: 0, one that shifts ``x``, and one that stretches it."""
     d = d_of_complete_integral(problem)
     return 0.0, 0.25 * d, -0.25 * d
 
@@ -105,10 +113,7 @@ MPMATH_COMPARISON_SPECS = (
             c_values=(0.0,),
             x_values_at_each_c=x_values_from_bounds_to_root(
                 root_of_incomplete_integral,
-                x_values_close_to_root=lambda problem, root: (
-                    root - 1e-6 * (problem.b - problem.a),
-                    root + 1e-6 * (problem.b - problem.a),
-                ),
+                x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
             ),
             rel_tolerance=1e-12,
         )
