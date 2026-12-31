@@ -11,7 +11,6 @@ import importlib
 import inspect
 import pkgutil
 
-import numpy as np
 import pytest
 
 import sunnbear._core.problems.catalog as catalog
@@ -29,7 +28,6 @@ from sunnbear._core.problems.presentation import (
 )
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
-from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
@@ -40,14 +38,6 @@ _SHIPPED_FORMULAS = [
 _SHIPPED_CATEGORIES = [
     category for category in FormulaRegistry.categories() if type(category).__module__.startswith(_CATALOG_PREFIX)
 ]
-# A formula counts as piecewise constant when its candidate with the narrowest interval takes at most this many values
-# at c = 0.
-#
-# The values are counted at _N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA x-values spread evenly over the
-# interval, and at as many x-values that lie ever closer to its lower bound, because on an interval that starts next to
-# a pole, a function may be nearly constant everywhere except extremely close to that bound.
-_MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA = 8
-_N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA = 1001
 
 
 def _first_middle_and_last_candidates(formula: Formula) -> tuple[CandidateTestProblem, ...]:
@@ -70,7 +60,6 @@ _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
     if formula.number[0] != 1
-    and formula.number not in PIECEWISE_CONSTANT_FORMULA_NUMBERS
     and formula.number not in ROUGH_FORMULA_NUMBERS
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
     and not isinstance(presentation_of_shipped_formula(formula).effect_of_c, (ShiftsSinePhase, OtherEffectOfC))
@@ -394,33 +383,3 @@ def test_every_rough_formula_is_shipped():
     `test_the_check_of_c_does_not_confirm_a_rough_formula` covers each of them."""
     # --- act / assert -----------------
     assert {formula.number for formula in _ROUGH_FORMULAS} == ROUGH_FORMULA_NUMBERS
-
-
-def test_the_piecewise_constant_formulas_are_those_that_take_few_values_on_their_narrowest_interval():
-    """`PIECEWISE_CONSTANT_FORMULA_NUMBERS` holds exactly the formulas outside category 1 whose candidate with the
-    narrowest interval takes at most `_MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA` values at c = 0, so that
-    `test_formula_applies_c_as_declared` skips no other formula.
-
-    On an extremely wide interval, the formula of a signal-processing window, which is constant beyond the window's end,
-    would take few values as well, because nearly every x-value lies beyond that end.
-    """
-    # --- act --------------------------
-    piecewise_constant_formula_numbers = set()
-    for formula in _SHIPPED_FORMULAS:
-        if formula.number[0] != 1:
-            candidate = min(formula.build_all_candidates(), key=lambda candidate: candidate.b - candidate.a)
-            n_x_values_per_grid = _N_X_VALUES_PER_GRID_TO_DETECT_PIECEWISE_CONSTANT_FORMULA
-            evenly_spread_x_values = np.linspace(candidate.a, candidate.b, n_x_values_per_grid)
-            relative_distances_to_lower_bound = np.geomspace(1e-20, 1.0, n_x_values_per_grid, endpoint=False)
-            x_values_near_lower_bound = candidate.a + relative_distances_to_lower_bound * (candidate.b - candidate.a)
-            x_values = [*evenly_spread_x_values, *x_values_near_lower_bound]
-            distinct_values = set()
-            for x in x_values:
-                distinct_values.add(candidate.xc_fun(float(x), 0.0))
-                if len(distinct_values) > _MAX_DISTINCT_VALUES_OF_PIECEWISE_CONSTANT_FORMULA:
-                    break
-            else:
-                piecewise_constant_formula_numbers.add(formula.number)
-
-    # --- assert -----------------------
-    assert piecewise_constant_formula_numbers == PIECEWISE_CONSTANT_FORMULA_NUMBERS

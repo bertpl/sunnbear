@@ -1,7 +1,7 @@
 """These tests cover what the formulas of steps and waves add to the plain functions:
 
 - the jumps of `HeavisideStep`, `FloorFunction` and `PulseWave`, where ``c`` moves them and where the functions take
-  no value 0; `follows_effect_of_c` cannot judge these 3, because they are constant between jumps;
+  no value 0;
 - the sign changes of `SawtoothWave`, `PulseWave`, `RectifiedSineWave` and `SawtoothWaveFourierPartialSum`;
 - `TriangleWave` against mpmath, its sign changes next to its roots, and its values at the floats around the 1st root;
 - the sums of `SquareWaveFourierPartialSum` and `SawtoothWaveFourierPartialSum` against mpmath;
@@ -20,7 +20,6 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.piecewise_constant_formulas import PIECEWISE_CONSTANT_FORMULA_NUMBERS
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -60,16 +59,6 @@ def test_c_moves_the_jump_and_the_function_takes_no_value_0_beside_it(formula_nu
             assert candidate.xc_fun(math.nextafter(x_jump, -math.inf), c) < 0.0, (candidate.id, c)
             assert candidate.xc_fun(math.nextafter(x_jump, math.inf), c) > 0.0, (candidate.id, c)
             assert candidate.xc_fun(x_jump, c) != 0.0, (candidate.id, c)
-
-
-def test_the_jump_test_covers_exactly_the_piecewise_constant_formulas():
-    """`JUMP_POSITIONS` holds exactly the formulas of `PIECEWISE_CONSTANT_FORMULA_NUMBERS`, whose effect of ``c`` the
-    catalog's test of how a formula applies ``c`` skips."""
-    # --- act --------------------------
-    formula_numbers = {param.values[0] for param in JUMP_POSITIONS}
-
-    # --- assert -----------------------
-    assert formula_numbers == PIECEWISE_CONSTANT_FORMULA_NUMBERS
 
 
 def _x_values_between_sign_changes_of_the_pulse_wave(candidate, n):

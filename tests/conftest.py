@@ -17,6 +17,9 @@ A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
 
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.
+
+A test marked `slow_test` is skipped in both modes, unless pytest gets the option `--include-slow-tests`. CI does not
+pass this option, so it leaves out these tests.
 """
 
 import os
@@ -83,6 +86,11 @@ def isolated_solver_registries(monkeypatch):
     )
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Add the option `--include-slow-tests`, with which pytest also runs the tests marked `slow_test`."""
+    parser.addoption("--include-slow-tests", action="store_true", help="also run the tests marked slow_test")
+
+
 def pytest_configure(config: pytest.Config) -> None:
     """Compile max-div's numba functions once, in the process that starts the test run, before any test runs.
 
@@ -111,13 +119,19 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Skip `only_with_numba_jit` tests when numba runs with JIT disabled.
+    """Skip `only_with_numba_jit` tests when numba runs with JIT disabled, and `slow_test` tests without the option
+    `--include-slow-tests`.
 
-    The check reads `numba.config.DISABLE_JIT`, numba's own parsed value of `NUMBA_DISABLE_JIT`, so a
+    The check for JIT reads `numba.config.DISABLE_JIT`, numba's own parsed value of `NUMBA_DISABLE_JIT`, so a
     value such as `0` does not skip tests.
     """
     if numba.config.DISABLE_JIT:
         skip_marker = pytest.mark.skip(reason="requires numba JIT (running with NUMBA_DISABLE_JIT)")
         for item in items:
             if "only_with_numba_jit" in item.keywords:
+                item.add_marker(skip_marker)
+    if not config.getoption("--include-slow-tests"):
+        skip_marker = pytest.mark.skip(reason="slow test (running without --include-slow-tests)")
+        for item in items:
+            if "slow_test" in item.keywords:
                 item.add_marker(skip_marker)

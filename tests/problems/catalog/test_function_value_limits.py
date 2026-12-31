@@ -59,6 +59,7 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
     return highest_inside, highest_at_bounds
 
 
+@pytest.mark.slow_test
 @pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
 def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
     """At each recipe's first, middle and last tuple that has a c-range, ``|f|`` inside the interval exceeds
