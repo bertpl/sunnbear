@@ -18,8 +18,9 @@ A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.
 
-A test marked `slow_test` is skipped in both modes, unless pytest gets the option `--include-slow-tests`. Neither CI nor
-the Makefile passes this option, so these tests run only when you pass it to pytest yourself.
+A test marked `slow_test` is skipped in both modes, unless pytest gets the option `--include-slow-tests`. With this
+option, `load_fixed_test_problems` also returns every test problem of a formula's recipes, so the tests of a formula run
+on all of them. Neither CI nor the Makefile passes the option, so pass it to pytest yourself.
 """
 
 import os
@@ -35,9 +36,11 @@ from sunnbear._core.problems.presentation import FormulaPresentationRegistry, Sh
 from sunnbear._core.solvers.presentation import SolverPresentationRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.solvers import SolverConfigRegistry
-
-# Importing the module registers the example formulas that the tests of the framework use, in every test process.
-from tests.problems.helpers import example_formulas  # noqa: F401
+from tests.problems.helpers import (
+    # Importing the module registers the example formulas that the tests of the framework use, in every test process.
+    example_formulas,  # noqa: F401
+    fixed_test_problems,
+)
 
 # The recipes that pick their parameter tuples with max-div use faster settings in the tests, also in the processes that
 # a test starts. The tuples differ from those of the catalog.
@@ -92,7 +95,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Compile max-div's numba functions once, in the process that starts the test run, before any test runs.
+    """Pass the option `--include-slow-tests` on to `load_fixed_test_problems`, and compile max-div's numba functions.
+
+    The functions are compiled once, in the process that starts the test run, before any test runs.
 
     The compiled code is written to numba's disk cache, from which every xdist worker and every max-div worker
     process loads it; without this step, max-div compiles each function inside the first solve that calls it.
@@ -100,6 +105,9 @@ def pytest_configure(config: pytest.Config) -> None:
     A collect-only run runs no test, so it skips the step. A run without JIT skips it too, because
     `import_max_div_with_jit` has already compiled the functions in each process.
     """
+    # xdist gives each worker the options of the test run, so this also sets the variable in the workers
+    fixed_test_problems.returns_every_test_problem = config.getoption("--include-slow-tests")
+
     is_xdist_worker = hasattr(config, "workerinput")
     if (not is_xdist_worker) and (not config.option.collectonly) and (not numba.config.DISABLE_JIT):
         max_div.numba_precompile()

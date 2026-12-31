@@ -62,7 +62,10 @@ If no pair of scales decides, the check returns None. A pair of scales decides n
   extremely wide interval: the rounding of ``x - c`` then distorts the difference in c;
 - the way does not fit, and halving the step sizes does not halve the differences: the steps are then too coarse for
   the function, as on an interval with 2^30 waves, where no step is both small compared with a wave and well above the
-  float64 rounding.
+  float64 rounding;
+- the way does not fit, but halving the step sizes makes the residuals much smaller or much larger: they then come
+  from the truncation error of the differences, which shrinks with the steps, or from the function's rounding error,
+  which weighs more in a smaller difference. The residuals of a wrong way stay about as large.
 """
 
 import math
@@ -100,6 +103,10 @@ _MIN_X_VALUES = 4
 # at which halving the step sizes still counts as halving the differences. Above it, the steps are too coarse to reject
 # a way. For a smooth function, the deviation is far smaller.
 _HALF_STEP_RTOL = 1e-2
+# _MAX_RESIDUAL_CHANGE_FACTOR is the largest factor by which halving the step sizes may change the largest residual, up
+# or down, for the way to count as wrong. A wrong way's residual changes by a factor close to 1, while the truncation
+# error of the differences, which have 2nd order, shrinks by a factor of about 4.
+_MAX_RESIDUAL_CHANGE_FACTOR = 2.0
 # Each entry of _STEP_SCALE_PAIRS holds the factors of _X_STEP_FRACTION and of _C_STEP for 1 pass of the check. The
 # module docstring explains why a pair's 2 factors can differ.
 # The factor for x in (10.0, 1e-2) is 10, not 1, because with 1 the 2 steps would be equal on an interval of width 1.
@@ -173,18 +180,23 @@ def _follows_effect_of_c_at_step_scales(
 
     # --- fit of the way's form, per side --------
     x, f, difference_x, *differences_c = (np.array(column) for column in zip(*rows, strict=True))
-    follows_form_per_side = [
-        _follows_form(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c
-    ]
-    if all(follows_form_per_side):
+    residuals = [_largest_residual(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c]
+    if max(residuals) <= _RESIDUAL_RTOL:
         return True
-    elif _are_steps_fine_enough(candidate, x, f, difference_x, differences_c, h_x=h_x, h_c=h_c, sides=sides):
+
+    # --- the same fit at halved step sizes ------
+    half_step_differences = _differences_at_half_steps(
+        candidate, x, f, difference_x, differences_c, h_x=h_x, h_c=h_c, sides=sides
+    )
+    if half_step_differences is not None and _is_misfit_at_half_steps(
+        effect_of_c, x, f, half_step_differences, residuals
+    ):
         return False
     else:
         return None
 
 
-def _are_steps_fine_enough(
+def _differences_at_half_steps(
     candidate: CandidateTestProblem,
     x: np.ndarray,
     f: np.ndarray,
@@ -194,22 +206,44 @@ def _are_steps_fine_enough(
     h_x: float,
     h_c: float,
     sides: tuple[int, ...],
-) -> bool:
-    """Return whether, at every x-value, halving the step sizes `h_x` and `h_c` halves the differences within
-    `_HALF_STEP_RTOL`, and leaves each difference in c significant."""
+) -> list[np.ndarray] | None:
+    """Return the difference in x, and the difference in c per side, with the step sizes `h_x` and `h_c` halved.
+
+    The result is None where the steps are too coarse: at some x-value, halving them does not halve a difference within
+    `_HALF_STEP_RTOL`, or leaves a difference in c that is not significant.
+    """
+    rows = []
     for i, x_value in enumerate(x):
         half_step_difference_x = candidate.xc_fun(x_value + 0.5 * h_x, 0.0) - candidate.xc_fun(x_value - 0.5 * h_x, 0.0)
         half_step_differences_c = [_difference_in_c(candidate, x_value, f[i], 0.5 * h_c, side) for side in sides]
+        row = (half_step_difference_x, *half_step_differences_c)
         for difference, half_step_difference in zip(
-            (difference_x[i], *(difference_c[i] for difference_c in differences_c)),
-            (half_step_difference_x, *half_step_differences_c),
-            strict=True,
+            (difference_x[i], *(difference_c[i] for difference_c in differences_c)), row, strict=True
         ):
             if half_step_difference is None or abs(2.0 * half_step_difference - difference) > _HALF_STEP_RTOL * abs(
                 difference
             ):
-                return False
-    return True
+                return None
+        rows.append(row)
+    return [np.array(column) for column in zip(*rows, strict=True)]
+
+
+def _is_misfit_at_half_steps(
+    effect_of_c: EffectOfC,
+    x: np.ndarray,
+    f: np.ndarray,
+    half_step_differences: list[np.ndarray],
+    residuals: list[float],
+) -> bool:
+    """Return whether, on some side of ``c = 0``, the residual is too large, and about as large at halved step sizes."""
+    half_step_difference_x, *half_step_differences_c = half_step_differences
+    for residual, half_step_difference_c in zip(residuals, half_step_differences_c, strict=True):
+        half_step_residual = _largest_residual(effect_of_c, x, f, half_step_difference_x, half_step_difference_c)
+        lowest = residual / _MAX_RESIDUAL_CHANGE_FACTOR
+        highest = residual * _MAX_RESIDUAL_CHANGE_FACTOR
+        if residual > _RESIDUAL_RTOL and lowest <= half_step_residual <= highest:
+            return True
+    return False
 
 
 def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: float, side: int) -> float | None:
@@ -227,11 +261,13 @@ def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: f
         )
 
 
-def _follows_form(
+def _largest_residual(
     effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, difference_x: np.ndarray, difference_c: np.ndarray
-) -> bool:
-    """Return whether the differences in c fit the form of `effect_of_c`'s ``df/dc``, and, for a way that moves x,
-    whether the terms that move x are significant.
+) -> float:
+    """Return the largest residual, relative to the difference in c at its x-value, of the fit of the differences in c
+    to the form of `effect_of_c`'s ``df/dc``.
+
+    For a way that moves x, the result is infinite if the fitted terms that move x are not significant.
 
     For `ShiftsOrStretchesX`, the form is the one that holds on 1 side of ``c = 0``.
     """
@@ -252,8 +288,7 @@ def _follows_form(
             raise ValueError(f"follows_effect_of_c does not judge the way {effect_of_c!r}.")
     weights = 1.0 / np.abs(difference_c)
     coefficients, *_ = np.linalg.lstsq(terms * weights[:, np.newaxis], difference_c * weights, rcond=None)
-    relative_residuals = np.abs(terms @ coefficients - difference_c) * weights
-    is_fit = bool(np.max(relative_residuals) <= _RESIDUAL_RTOL)
+    largest_residual = float(np.max(np.abs(terms @ coefficients - difference_c) * weights))
 
     # without this check, a function that c only multiplies by a factor g(c) would fit the form of a way that moves x,
     # with a coefficient of 0 on the terms that move x
@@ -262,7 +297,10 @@ def _follows_form(
     else:
         fitted_x_terms = terms[:, :n_x_terms] @ coefficients[:n_x_terms]
         has_x_term_where_needed = bool(np.max(np.abs(fitted_x_terms) * weights) > _RESIDUAL_RTOL)
-    return is_fit and has_x_term_where_needed
+    if has_x_term_where_needed:
+        return largest_residual
+    else:
+        return math.inf
 
 
 def _significant_difference(weights: tuple[float, ...], values: tuple[float, ...]) -> float | None:

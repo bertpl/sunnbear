@@ -11,6 +11,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 from .mpmath_comparison_specs import MPMATH_ACTIVATIONS
 from .sign_change_specs import SIGN_CHANGE_SPECS
@@ -60,26 +61,28 @@ def test_logistic_sigmoid_agrees_with_mpmath(r):
 
 
 def test_leaky_relu_has_the_ratio_1_plus_w_between_its_2_slopes():
-    """At every candidate of `LeakyReLU`, the function rises ``1 + w`` times as fast right of its root as left of it."""
+    """At every fixed test problem of `LeakyReLU`, the function rises ``1 + w`` times as fast right of its root as left
+    of it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LEAKY_RELU_NUMBER)
     c, h = 0.25, 0.5
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         [w] = candidate.id.param_values
         rise_right, rise_left = candidate.xc_fun(c + h, c), -candidate.xc_fun(c - h, c)
         assert rise_right / rise_left == pytest.approx(1.0 + w, rel=1e-12), candidate.id
 
 
 def test_relu_is_constant_up_to_its_bend():
-    """Every candidate of `ReLU` is exactly ``-d`` at the lower bound, at the bend ``x = c``, and between them."""
+    """Every fixed test problem of `ReLU` is exactly ``-d`` at the lower bound, at the bend ``x = c``, and between
+    them."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_RELU_NUMBER)
     c = 0.05
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         d, d1 = candidate.id.param_values
         for x in (-d1, 0.5 * (c - d1), math.nextafter(c, -math.inf), c):
             assert candidate.xc_fun(x, c) == -d, (candidate.id, x)

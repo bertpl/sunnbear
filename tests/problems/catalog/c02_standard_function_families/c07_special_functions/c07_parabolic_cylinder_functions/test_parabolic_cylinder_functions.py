@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
 from .mpmath_comparison_specs import parabolic_cylinder_function_d_in_mpmath, parabolic_cylinder_function_v_in_mpmath
@@ -37,14 +37,14 @@ _PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION = pytest.mark.parametrize(
 
 @_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION
 def test_formula_changes_sign_at_the_floats_next_to_a_root(formula_number, mpmath_function):
-    """At each recipe's first, middle and last tuple, the formula has the sign of mpmath's function at the 2 floats next
-    to the leftmost, the middle and the rightmost root, or is 0 where a float is the exact root."""
+    """At each fixed test problem, the formula has the sign of mpmath's function at the 2 floats next to the leftmost,
+    the middle and the rightmost root, or is 0 where a float is the exact root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     c = 0.1
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         steps = grid_steps_with_root(candidate, np.linspace(candidate.a, candidate.b, _N_GRID_VALUES), c=c)
         assert steps, candidate.id
         for step in (steps[0], steps[len(steps) // 2], steps[-1]):

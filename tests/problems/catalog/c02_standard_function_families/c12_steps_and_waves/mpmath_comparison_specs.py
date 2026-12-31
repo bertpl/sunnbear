@@ -21,6 +21,5 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.03, 0.41, 0.77, 1.0),
         abs_tolerance=1e-15,
-        takes_every_test_problem=True,
     ),
 )

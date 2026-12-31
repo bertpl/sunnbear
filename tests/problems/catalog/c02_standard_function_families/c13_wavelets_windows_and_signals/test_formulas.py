@@ -14,6 +14,7 @@ import pytest
 from scipy.optimize import bisect
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 
 # mpmath computes the reference values with this many decimal digits.
@@ -186,11 +187,11 @@ def test_formula_at_level_0_agrees_with_mpmath(formula_number, mpmath_function, 
     ],
 )
 def test_wave_changes_sign_at_each_zero_of_its_cosine(formula_number, angular_frequency_of):
-    """At the level 0 and ``c = 0``, every candidate alternates in sign at the multiples of half a period of its cosine,
-    which lie between the cosine's zeros."""
+    """At the level 0 and ``c = 0``, every fixed test problem alternates in sign at the multiples of half a period of
+    its cosine, which lie between the cosine's zeros."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.0]
+    candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[1] == 0.0]
 
     # --- act / assert -----------------
     for candidate in candidates:

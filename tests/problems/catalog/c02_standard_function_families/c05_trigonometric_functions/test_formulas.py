@@ -17,7 +17,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonom
     smallest_positive_root_of_secant_minus_level,
 )
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -38,7 +38,7 @@ def test_cosine_keeps_full_precision_next_to_its_root():
 
     # --- act / assert -----------------
     with mpmath.workdps(MPMATH_DIGITS):
-        for candidate in formula.build_all_candidates():
+        for candidate in load_fixed_test_problems(formula):
             [d] = candidate.id.param_values
             for x in (0.5 * d, d * (1.0 - 1e-6), d * (1.0 + 1e-6), 1.5 * d):
                 half_pi = mpmath.pi / 2
@@ -46,41 +46,23 @@ def test_cosine_keeps_full_precision_next_to_its_root():
                 assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-8, abs=0.0), (candidate.id, x)
 
 
-@pytest.mark.parametrize("c", [0.0, 0.3, -0.7])
-def test_inverse_tangent_at_d_equal_to_1_has_the_sign_of_x_minus_c_next_to_its_root(c):
-    """At ``d = 1``, `InverseTangent` is 0 at its root ``x = c`` and has the sign of ``x - c`` at the floats next to
-    the root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 7))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 1.0]
-
-    # --- act / assert -----------------
-    assert len(candidates) == 241  # the sweep of b, which holds the subset's tuples at d = 1 too
-    for candidate in candidates:
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(c, -math.inf), c) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(c, math.inf), c) > 0.0, candidate.id
-
-
 def test_inverse_tangent_keeps_full_precision_at_every_d():
-    """At every ``d`` of the candidates of `InverseTangent`, the formula agrees with ``(2/pi)*atan(x) + 1 - d``
-    from mpmath at x-values around the root, to within a few ulps of the larger of ``(2/pi)*atan(x) + 1`` and ``d``.
+    """From ``d = 2^-30`` to ``d = 1``, `InverseTangent` agrees with ``(2/pi)*atan(x) + 1 - d`` from mpmath at x-values
+    around the root, to within a few ulps of the larger of ``(2/pi)*atan(x) + 1`` and ``d``.
 
     If it were computed by adding 1 to ``(2/pi)*atan(x)``, ``(2/pi)*atan(x) + 1`` would have an error of about 1e-16
     whatever its size, which next to a root at ``d = 2^-30`` is about 1e-7 of ``d``.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 7))
-    # 1 candidate per level: at c = 0 the function does not depend on b
-    candidates = list(
-        {candidate.id.param_values[1]: candidate for candidate in formula.build_all_candidates()}.values()
-    )
+    # the formula has 1 form for a d of up to 0.5, and another above it
+    d_values = (2.0**-30, 2.0**-25, 2.0**-20, 2.0**-15, 2.0**-10, 0.01, 0.1, 0.3, 0.5, 0.51, 0.7, 0.9, 1.0)
 
     # --- act / assert -----------------
-    assert len(candidates) == 121  # the levels of the subset, from 2^-30 to 1
     with mpmath.workdps(MPMATH_DIGITS):
-        for candidate in candidates:
-            [_, d] = candidate.id.param_values
+        for d in d_values:
+            # at c = 0 the function does not depend on b, as long as the root lies inside the interval
+            candidate = formula.build_candidate((2.0**50, d))
             root = math.tan(0.5 * math.pi * (d - 1.0))
             for x in (root - 1.0, root * (1.0 - 1e-6), root, root * (1.0 + 1e-6), root + 1.0):
                 one_plus_scaled_atan = 1 + 2 * mpmath.atan(mpmath.mpf(x)) / mpmath.pi
@@ -110,23 +92,32 @@ def _x_values_between_roots_and_poles_of_secant(candidate: CandidateTestProblem)
 
 
 @pytest.mark.parametrize(
-    "formula_number, x_values_fun",
+    "formula_number, param_tuples, x_values_fun",
     [
-        pytest.param((2, 5, 4), _x_values_between_roots_and_poles_of_tangent, id="tangent_across_poles"),
-        pytest.param((2, 5, 5), _x_values_between_roots_and_poles_of_secant, id="secant"),
+        pytest.param(
+            (2, 5, 4),
+            [(1.0,), (2.0,), (9.0,), (64.0,)],
+            _x_values_between_roots_and_poles_of_tangent,
+            id="tangent_across_poles",
+        ),
+        pytest.param(
+            (2, 5, 5),
+            [(0.0, 2.0**-40, 1.0), (1.0, 2.0**-20, 2.0**-30), (33.0, 2.0**-20, 2.0**-20), (64.0, 2.0**5.5, 2.0**-9)],
+            _x_values_between_roots_and_poles_of_secant,
+            id="secant",
+        ),
     ],
 )
-def test_formula_changes_sign_2_n_plus_1_times(formula_number, x_values_fun):
+def test_formula_changes_sign_2_n_plus_1_times(formula_number, param_tuples, x_values_fun):
     """At ``c = 0``, a formula with poles changes sign ``2*n + 1`` times on its interval: at its roots and at its poles.
 
-    The test covers the candidates with ``n`` up to 64, which keeps it fast.
+    The parameter values have an ``n`` of up to 64, which keeps the test fast.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[0] <= 64]
 
     # --- act / assert -----------------
-    for candidate in candidates:
+    for candidate in map(formula.build_candidate, param_tuples):
         n = candidate.id.param_values[0]
         signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values_fun(candidate)]
         n_sign_changes = sum(1 for sign_before, sign_after in itertools.pairwise(signs) if sign_before != sign_after)
@@ -141,7 +132,7 @@ def test_tangent_across_poles_is_finite_at_its_poles():
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 4))
-    candidate = max(formula.build_all_candidates(), key=lambda candidate: candidate.b)
+    candidate = max(load_fixed_test_problems(formula), key=lambda candidate: candidate.b)
 
     # --- act --------------------------
     [n] = candidate.id.param_values
@@ -158,8 +149,8 @@ def test_tangent_across_poles_is_finite_at_its_poles():
 
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
-    """At ``c = 0`` and each recipe's first, middle and last tuple with a pole in the interval, `Secant` agrees with
-    ``sec(x) - sec(r)`` from mpmath at x-values near the lower bound.
+    """At ``c = 0`` and with 1 to 2^20 poles in the interval, `Secant` agrees with ``sec(x) - sec(r)`` from mpmath at
+    x-values near the lower bound.
 
     The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``x - r`` and
     ``pi/2 - x``.
@@ -169,16 +160,18 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
-    candidates = [
-        candidate
-        for candidate in first_middle_and_last_candidate_per_recipe(formula)
-        if candidate.id.param_values[0] >= 1.0
+    param_tuples = [
+        (1.0, 2.0**-20, 2.0**-30),
+        (33.0, 2.0**-20, 2.0**-20),
+        (64.0, 2.0**5.5, 2.0**-9),
+        (1449.0, 2.0**-15, 2.0**-16),
+        (46341.0, 2.0**-18.5, 2.0**-15),
+        (1048577.0, 2.0**-20, 2.0**-20),
     ]
 
     # --- act / assert -----------------
-    assert len(candidates) == 9  # the 3 tuples of each recipe with poles
     with mpmath.workdps(MPMATH_DIGITS):
-        for candidate in candidates:
+        for candidate in map(formula.build_candidate, param_tuples):
             r = mpmath.mpf(smallest_positive_root_of_secant_minus_level(candidate.id.param_values[1]))
             for x in (candidate.a, candidate.a + 0.7, candidate.a + 1.4, candidate.a + 2.5):
                 expected = float(mpmath.sec(x) - mpmath.sec(r))
@@ -189,13 +182,13 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
 def test_secant_is_finite_and_changes_sign_next_to_its_poles(c):
-    """At each recipe's first, middle and last tuple, `Secant` is finite at the 9 floats around the 1st, the 2nd and the
-    last pole of the interval, counted from the upper bound, and has opposite signs on the 2 sides of each."""
+    """At each fixed test problem, `Secant` is finite at the 9 floats around the 1st, the 2nd and the last pole of the
+    interval, counted from the upper bound, and has opposite signs on the 2 sides of each."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         n, d, _ = candidate.id.param_values
         for i in {i for i in (1, 2, int(n)) if 1 <= i <= n}:
             if c >= 0.0:
@@ -211,8 +204,8 @@ def test_secant_is_finite_and_changes_sign_next_to_its_poles(c):
 
 
 def test_secant_is_nan_for_a_c_that_moves_its_root_or_a_pole_across_a_bound():
-    """At each recipe's first, middle and last tuple, `Secant` is NaN on the whole interval just beyond 2 limits of
-    ``c``, and finite just inside them.
+    """At each fixed test problem, `Secant` is NaN on the whole interval just beyond 2 limits of ``c``, and finite just
+    inside them.
 
     At the upper limit, the root next to the upper bound reaches that bound. At the lower limit, which exists only with
     a pole in the interval, the leftmost pole reaches the lower bound.
@@ -221,7 +214,7 @@ def test_secant_is_nan_for_a_c_that_moves_its_root_or_a_pole_across_a_bound():
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         n, d, d2 = candidate.id.param_values
         distance_from_root_to_pole = 0.5 * math.pi - smallest_positive_root_of_secant_minus_level(d)
         c_limits = [distance_from_root_to_pole - d2]

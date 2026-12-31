@@ -5,11 +5,10 @@ import math
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root
 
 _N_FLOATS_PER_SIDE = 10
-# The test takes 1 in `_CANDIDATE_STEP` candidates, because testing all of them is slow without numba's compilation.
-_CANDIDATE_STEP = 4
 
 
 # Each kernel falls from the peak at 0 through every level of its formula, down to
@@ -23,7 +22,7 @@ _CANDIDATE_STEP = 4
 def test_formula_changes_sign_between_2_neighboring_floats_at_its_first_root(
     formula_number, end_of_fall_in_pi_over_n, c
 ):
-    """Each tested candidate is positive at the floats left of its first root, and negative at those right of it.
+    """Each fixed test problem is positive at the floats left of its first root, and negative at those right of it.
 
     Next to a root close to a peak, the kernel changes by less than 1 unit in the last place from 1 float of x to the
     next, so a plain difference of the kernel and the level would be 0 at several floats there.
@@ -32,7 +31,7 @@ def test_formula_changes_sign_between_2_neighboring_floats_at_its_first_root(
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates()[::_CANDIDATE_STEP]:
+    for candidate in load_fixed_test_problems(formula):
         n, _, _ = candidate.id.param_values
         end_of_fall = c + end_of_fall_in_pi_over_n * math.pi / n
         left_of_root, right_of_root = floats_next_to_root(candidate, c, end_of_fall, c=c)

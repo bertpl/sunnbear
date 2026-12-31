@@ -18,6 +18,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 
@@ -123,7 +124,7 @@ def test_sawtooth_power_contains_the_published_sawtooth_cube():
     as the formula's note states."""
     # --- arrange ----------------------
     sawtooth_power = FormulaRegistry.formula_from_number((3, 1, 4, 2)).build_candidate((100.0, 3.0))
-    [published_sawtooth_cube] = FormulaRegistry.formula_from_number((1, 1, 10, 23)).build_all_candidates()
+    [published_sawtooth_cube] = load_fixed_test_problems(FormulaRegistry.formula_from_number((1, 1, 10, 23)))
     xs = np.linspace(-1.0, 1.0, 1237)  # none lies at a jump, where rounding decides which tooth x is on
 
     # --- act --------------------------
@@ -139,14 +140,14 @@ def test_sawtooth_power_contains_the_published_sawtooth_cube():
 # ==================================================================================================
 @pytest.mark.parametrize("formula_number", [(3, 1, 2, 1), (3, 1, 2, 2), (3, 1, 2, 3), (3, 1, 2, 4)])
 def test_a_sine_formula_has_the_sign_of_its_sine(formula_number):
-    """At every candidate of the sine formulas, and at 3 values of ``c`` up to ``pi/2`` from 0, the function has the
-    sign of ``g = sin(0.5*pi*n*x - c)`` at x-values across the interval, so it has the ``n`` roots of ``g``."""
+    """At every fixed test problem of the sine formulas, and at 3 values of ``c`` up to ``pi/2`` from 0, the function
+    has the sign of ``g = sin(0.5*pi*n*x - c)`` at x-values across the interval, so it has the ``n`` roots of ``g``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     xs = np.linspace(-1.0, 1.0, 201)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         n = candidate.id.param_values[0]
         for c in (-1.5, 0.0, 1.5):
             signs = [math.copysign(1.0, candidate.xc_fun(float(x), c)) for x in xs]
@@ -239,13 +240,13 @@ def test_signed_power_topologists_sine_agrees_with_mpmath(param_values, c):
 # ==================================================================================================
 @pytest.mark.parametrize("c", [-0.3, 0.0, 0.3])
 def test_c_moves_the_jump_and_the_function_keeps_its_2_steps_beside_it(c):
-    """At every candidate of `LineWithDiscontinuousRoot`, the function is negative and at most ``-alpha*d`` at the float
-    below ``x = c``, ``beta*d`` at ``x = c``, and at least ``d`` at the float above it."""
+    """At every fixed test problem of `LineWithDiscontinuousRoot`, the function is negative and at most ``-alpha*d`` at
+    the float below ``x = c``, ``beta*d`` at ``x = c``, and at least ``d`` at the float above it."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((3, 1, 3, 1))
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         alpha, beta, d = candidate.id.param_values
         value_below = candidate.xc_fun(math.nextafter(c, -math.inf), c)
         assert value_below < 0.0, candidate.id

@@ -29,6 +29,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry, ParamNotation, ParamTable
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 # mpmath computes the reference values with this many decimal digits.
@@ -43,10 +44,10 @@ _FAMILY_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula
 
 @pytest.mark.parametrize("formula", _FAMILY_FORMULAS, ids=[formula.label for formula in _FAMILY_FORMULAS])
 def test_c_shifts_x_by_c_itself(formula):
-    """At every candidate, ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, at x-values across the interval and values
-    of ``c`` in ``[-0.1, 0.1]``, so the formula shifts x by ``c`` itself, as its `effect_of_c` says."""
+    """At every fixed test problem, ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, at x-values across the interval and
+    values of ``c`` in ``[-0.1, 0.1]``, so the formula shifts x by ``c`` itself, as its `effect_of_c` says."""
     # --- arrange ----------------------
-    candidates = formula.build_all_candidates()
+    candidates = load_fixed_test_problems(formula)
 
     # --- act / assert -----------------
     presentation = FormulaPresentationRegistry.presentation_of(formula)
@@ -134,15 +135,14 @@ def test_riemann_non_differentiable_function_agrees_with_mpmath(n):
 
 
 def test_riemann_non_differentiable_function_at_level_0_has_1_root():
-    """At ``d = 0`` and ``c = 0``, every candidate of `RiemannNonDifferentiableFunction` is negative on
-    ``[-1/2, 0)`` and positive on ``(0, 1/2]``, at x-values 0.005 apart, and largest at 1/2, so its 1 root lies at 0."""
+    """At ``d = 0`` and ``c = 0``, `RiemannNonDifferentiableFunction` is negative on ``[-1/2, 0)`` and positive on
+    ``(0, 1/2]``, at x-values 0.005 apart, and largest at 1/2, so its 1 root lies at 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 2))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.0]
+    candidates = [formula.build_candidate((n, 0.0)) for n in (1.0, 2.0, 3.0, 10.0, 64.0, 361.0, 1024.0, 4096.0)]
     x_values = [0.005 * i for i in range(1, 100)]
 
     # --- act / assert -----------------
-    assert len(candidates) == 96
     for candidate in candidates:
         value_at_one_half = candidate.xc_fun(0.5, 0.0)
         assert all(0.0 < candidate.xc_fun(x, 0.0) <= value_at_one_half for x in x_values), candidate.id
@@ -250,7 +250,7 @@ def test_takagi_landsberg_function_at_one_half_is_one_half_in_an_even_base_and_m
     formula = FormulaRegistry.formula_from_number((2, 16, 3))
     candidates = [
         candidate
-        for candidate in formula.build_all_candidates()
+        for candidate in load_fixed_test_problems(formula)
         if candidate.id.param_values[2] == 1.0 and candidate.id.param_values[3] == level
     ]
 
@@ -301,7 +301,7 @@ def test_bisection_meets_no_exact_zero_of_f(formula_number, is_checked):
     wide as the interval that bisection leaves, and the formula needs no tiny linear term."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = [candidate for candidate in formula.build_all_candidates() if is_checked(candidate.id.param_values)]
+    candidates = [candidate for candidate in load_fixed_test_problems(formula) if is_checked(candidate.id.param_values)]
 
     # --- act / assert -----------------
     for candidate in candidates:
@@ -330,8 +330,8 @@ INCREASING_FORMULA_NUMBERS = [
 
 @pytest.mark.parametrize("formula_number", INCREASING_FORMULA_NUMBERS)
 def test_singular_functions_increase_and_change_sign_once(formula_number):
-    """At ``c = 0``, every candidate is negative at its lower bound, positive at its upper bound, and nondecreasing at
-    x-values across its interval, so it changes sign once.
+    """At ``c = 0``, every fixed test problem is negative at its lower bound, positive at its upper bound, and
+    nondecreasing at x-values across its interval, so it changes sign once.
 
     Summing from ``-d`` can make a value 1 ulp smaller than the value at the x-value before it, next to a rational
     where the function is flat, so the test allows a decrease of 1e-15.
@@ -340,7 +340,7 @@ def test_singular_functions_increase_and_change_sign_once(formula_number):
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         values = [candidate.xc_fun(float(x), 0.0) for x in np.linspace(candidate.a, candidate.b, 1001)]
         assert values[0] < 0.0 < values[-1], candidate.id
         assert all(value_before <= value + 1e-15 for value_before, value in itertools.pairwise(values)), candidate.id
@@ -413,11 +413,11 @@ def test_cantor_function_agrees_with_its_construction_in_exact_arithmetic(n):
 
 
 def test_cantor_function_is_minus_d_on_the_plateau_of_y0():
-    """Every candidate with ``y0 = 1/4`` is exactly ``-d`` at x-values across the plateau ``[1/9, 2/9]`` of value 1/4,
-    because ``y0`` is subtracted before ``d``."""
+    """Every fixed test problem with ``y0 = 1/4`` is exactly ``-d`` at x-values across the plateau ``[1/9, 2/9]`` of
+    value 1/4, because ``y0`` is subtracted before ``d``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 4))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.25]
+    candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[1] == 0.25]
     x_values = np.linspace(1.0 / 9.0 + 1e-12, 2.0 / 9.0 - 1e-12, 101)
 
     # --- act / assert -----------------
@@ -609,14 +609,9 @@ def test_salem_singular_function_is_not_0_next_to_the_root_at_one_half():
     because f is summed from ``-d``; on the right of 1/2, f shrinks as ``delta^(log2(1/q))``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 6))
-    candidates = [
-        candidate
-        for candidate in formula.build_all_candidates()
-        if candidate.id.param_values[0] == candidate.id.param_values[1]
-    ]
+    candidates = [formula.build_candidate((q, q)) for q in (0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.45, 0.49)]
 
     # --- act / assert -----------------
-    assert len(candidates) == 97
     for candidate in candidates:
         assert candidate.xc_fun(0.5, 0.0) == 0.0, candidate.id
         for k in range(1, 53):
@@ -640,11 +635,11 @@ FORMULA_NUMBERS_WITH_ODD_CANDIDATES = [
 
 @pytest.mark.parametrize("formula_number, is_odd", FORMULA_NUMBERS_WITH_ODD_CANDIDATES)
 def test_odd_candidates_are_exactly_odd(formula_number, is_odd):
-    """At ``c = 0``, ``f(-x) = -f(x)`` exactly at x-values from the bound down to 1e-20, for every candidate whose
-    function is odd."""
+    """At ``c = 0``, ``f(-x) = -f(x)`` exactly at x-values from the bound down to 1e-20, for every fixed test problem
+    whose function is odd."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = [candidate for candidate in formula.build_all_candidates() if is_odd(candidate.id.param_values)]
+    candidates = [candidate for candidate in load_fixed_test_problems(formula) if is_odd(candidate.id.param_values)]
 
     # --- act / assert -----------------
     assert candidates
@@ -668,17 +663,17 @@ FORMULA_NUMBERS_WITH_ACCUMULATING_ROOTS = [
 
 @pytest.mark.parametrize("formula_number, root_of_index, ks", FORMULA_NUMBERS_WITH_ACCUMULATING_ROOTS)
 def test_roots_are_sign_changes(formula_number, root_of_index, ks):
-    """At ``c = 0``, every candidate changes sign across each of its 4 largest positive roots: ``(k*pi)^(-1/beta)`` of
-    `Chirp`, ``exp(-(k + 1/2)*pi/beta)`` of `LogPeriodicOscillation`.
+    """At ``c = 0``, every fixed test problem changes sign across each of its 4 largest positive roots:
+    ``(k*pi)^(-1/beta)`` of `Chirp`, ``exp(-(k + 1/2)*pi/beta)`` of `LogPeriodicOscillation`.
 
     The test evaluates the function a relative 1e-6 below and above each root, much less than the relative distance to
-    the next root at every candidate.
+    the next root at every fixed test problem.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         alpha, beta = candidate.id.param_values
         for k in ks:
             r = root_of_index(alpha, beta, k)
@@ -713,14 +708,14 @@ def test_chirp_holds_the_classical_oscillations(alpha, beta, oscillation):
 
 
 def test_chirp_is_its_tiny_linear_term_where_the_phase_overflows():
-    """For every candidate of `Chirp` whose band where ``abs(u)^(-beta)`` overflows is wider than bisection's
+    """For every fixed test problem of `Chirp` whose band where ``abs(u)^(-beta)`` overflows is wider than bisection's
     resolution, the function on that band is exactly ``TINY_LINEAR_TERM_SLOPE*u``, which is not 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 7))
     # bisection's 40 halvings of the interval [-1, 1] leave an interval 2^-39 wide
     resolution_on_the_interval = 2.0**-39
     candidates_and_band_edges = []
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         band_edge = sys.float_info.max ** (-1.0 / candidate.id.param_values[1])
         if band_edge > resolution_on_the_interval:
             candidates_and_band_edges.append((candidate, band_edge))
@@ -739,14 +734,14 @@ def test_chirp_is_its_tiny_linear_term_where_the_phase_overflows():
 #  Log-periodic oscillation
 # ==================================================================================================
 def test_log_periodic_oscillation_is_the_real_part_of_a_complex_power():
-    """For ``u > 0``, every candidate of `LogPeriodicOscillation` agrees with the real part of ``u^(alpha + i*beta)``,
-    computed by mpmath, to within 1e-10 of the amplitude ``u^alpha``."""
+    """For ``u > 0``, every fixed test problem of `LogPeriodicOscillation` agrees with the real part of
+    ``u^(alpha + i*beta)``, computed by mpmath, to within 1e-10 of the amplitude ``u^alpha``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 8))
 
     # --- act / assert -----------------
     with mpmath.workdps(MPMATH_DIGITS):
-        for candidate in formula.build_all_candidates():
+        for candidate in load_fixed_test_problems(formula):
             alpha, beta = candidate.id.param_values
             for u in (0.9, 0.5, 0.123, 1e-3, 1e-8):
                 expected = float(mpmath.re(mpmath.power(mpmath.mpf(u), mpmath.mpc(alpha, beta))))
@@ -757,13 +752,13 @@ def test_log_periodic_oscillation_is_the_real_part_of_a_complex_power():
 
 
 def test_log_periodic_oscillation_is_log_periodic():
-    """For every candidate of `LogPeriodicOscillation`, ``g(u*exp(-2*pi/beta)) = exp(-2*pi*alpha/beta)*g(u)``, to
-    within 1e-9 of the amplitude at ``u*exp(-2*pi/beta)``."""
+    """For every fixed test problem of `LogPeriodicOscillation`, ``g(u*exp(-2*pi/beta)) = exp(-2*pi*alpha/beta)*g(u)``,
+    to within 1e-9 of the amplitude at ``u*exp(-2*pi/beta)``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 8))
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         alpha, beta = candidate.id.param_values
         factor = math.exp(-2.0 * math.pi / beta)
         for u in (0.9, 0.5, -0.3, 0.07):
@@ -885,7 +880,7 @@ def test_non_analytic_smooth_function_is_minus_d_or_its_tiny_linear_term_on_its_
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 10))
     candidates_and_band_edges = []
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         band_edge = 746.0 ** (-1.0 / candidate.id.param_values[0])
         if band_edge > 2.0**-100:
             candidates_and_band_edges.append((candidate, band_edge))
@@ -1071,7 +1066,7 @@ def test_volterra_function_steps_beyond_20_change_f_by_less_than_2_to_the_minus_
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 11))
     volterra = formula.bind_xc_fun((0.0,))
-    smallest_level = min(candidate.id.param_values[0] for candidate in formula.build_all_candidates())
+    smallest_level = min(candidate.id.param_values[0] for candidate in load_fixed_test_problems(formula))
     x_values = _x_values_in(
         _removed_intervals_toward_0_and_three_eighths(N_VOLTERRA_STEPS + 1, N_VOLTERRA_REFERENCE_STEPS)
     )

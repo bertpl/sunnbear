@@ -9,7 +9,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 from .sign_change_specs import SIGN_CHANGE_SPECS, planck_x_of_maximum
 
@@ -141,8 +141,8 @@ def test_the_parametrization_names_every_formula_of_the_category():
 @pytest.mark.parametrize("formula_number, value_and_level_fun", _FORMULAS)
 @pytest.mark.parametrize("sign_of_c", [0.0, 1.0, -1.0])
 def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, sign_of_c):
-    """At each recipe's first, middle and last tuple, and at x-values across the interval, the formula differs from its
-    equation in mpmath by at most 1e-12 times the sum of the magnitudes of the function and its level.
+    """At each fixed test problem, and at x-values across the interval, the formula differs from its equation in mpmath
+    by at most 1e-12 times the sum of the magnitudes of the function and its level.
 
     A tuple without a c-range is left out, because its function can overflow on the interval.
     """
@@ -154,7 +154,7 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, s
     )
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         if isinstance(c_range_or_rejection_reason(candidate), str):
             continue
         for share in (0.0, 0.001, 0.1, 0.5, 0.9, 1.0):
@@ -168,13 +168,13 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, s
 
 @pytest.mark.parametrize("formula_number", [param.values[0] for param in _FORMULAS])
 def test_values_at_the_bounds_do_not_underflow(formula_number):
-    """At both bounds of every candidate with a c-range, the function's magnitude is at least
+    """At both bounds of every fixed test problem with a c-range, the function's magnitude is at least
     `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         if isinstance(c_range_or_rejection_reason(candidate), str):
             continue
         for x in (candidate.a, candidate.b):

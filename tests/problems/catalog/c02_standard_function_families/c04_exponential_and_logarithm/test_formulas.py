@@ -3,6 +3,7 @@
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 
 @pytest.mark.parametrize("c", [0.0, 0.5, -0.5])
@@ -17,7 +18,7 @@ def test_logarithm_is_minus_1_plus_c_and_1_plus_c_at_its_bounds_and_0_at_its_roo
     formula = FormulaRegistry.formula_from_number((2, 4, 2))
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         d = candidate.a
         root = d ** ((1.0 + c) / 2.0)
         assert candidate.xc_fun(d, c) == pytest.approx(-1.0 + c, abs=1e-15), candidate.id
