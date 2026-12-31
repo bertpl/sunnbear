@@ -4,7 +4,7 @@ on:
   pull_request:
     # No base-branch filter: stacked PRs (base = another feature branch) get the
     # same pipeline as main-based ones. `edited` is left out, because it would
-    # rerun every job: pull_request_title_edited.yml handles an edited title.
+    # rerun every job. An edited title is handled by pull_request_title_edited.yml.
     types: [opened, synchronize]
 
 permissions:
@@ -62,8 +62,8 @@ jobs:
           exit 1
 
   # The repo squash-merges, so the PR title becomes the commit subject on
-  # main. This job checks that title in CI, as the local commit-msg hook checks
-  # the subject of a local commit. Dependabot PRs pass too: dependabot.yml sets
+  # main. This job checks the PR title in CI, just as the local commit-msg hook
+  # checks the subject of a local commit. Dependabot PRs pass too: dependabot.yml sets
   # the `chore` commit-message prefix. The scope pattern `(<scope>)` must accept
   # every scope that CONTRIBUTING.md lists.
   #
