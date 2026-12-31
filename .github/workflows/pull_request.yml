@@ -3,9 +3,9 @@ name: Pull Request
 on:
   pull_request:
     # No base-branch filter: stacked PRs (base = another feature branch) get the
-    # same pipeline as main-based ones. `edited` re-runs the PR-title check on
-    # title edits.
-    types: [opened, synchronize, edited]
+    # same pipeline as main-based ones. `edited` is left out, because it would
+    # rerun every job. An edited title is handled by pull_request_title_edited.yml.
+    types: [opened, synchronize]
 
 permissions:
   contents: read
@@ -14,19 +14,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # COMMIT_TYPES lists the allowed commit types as a regex alternation; the
+  # branch-name and PR-title checks both use it. It stays unquoted inside
+  # [[ =~ ]], because bash matches a quoted right-hand side literally. Keep it
+  # in sync with the conventional-pre-commit args in .pre-commit-config.yaml,
+  # which add `release` for release-automation commits.
+  COMMIT_TYPES: feat|fix|internal|chore|docs|refactor|test
+
 jobs:
   # Cheap PR-metadata gates bundled into one job, so the expensive jobs fail
   # fast behind a single check.
   preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      # COMMIT_TYPES lists the allowed commit types as a regex alternation; the
-      # branch-name and PR-title checks both use it. It stays unquoted inside
-      # [[ =~ ]], because bash matches a quoted right-hand side literally. Keep it
-      # in sync with the conventional-pre-commit args in .pre-commit-config.yaml,
-      # which add `release` for release-automation commits.
-      COMMIT_TYPES: feat|fix|internal|chore|docs|refactor|test
     steps:
       # PR author, not github.actor — a human re-running checks on a Dependabot PR
       # must not un-exempt it (Dependabot branches don't follow the convention).
@@ -37,19 +38,6 @@ jobs:
         run: |
           if [[ ! "$BRANCH" =~ ^(${COMMIT_TYPES})/[a-z0-9-]+$ ]]; then
             echo "::error::Branch name '$BRANCH' does not match ^(${COMMIT_TYPES})/[a-z0-9-]+\$"
-            exit 1
-          fi
-
-      # The repo squash-merges, so the PR title becomes the commit subject on
-      # main — the CI complement to the local commit-msg hook. Dependabot PRs pass
-      # too: dependabot.yml sets the `chore` commit-message prefix. The scope pattern
-      # `(<scope>)` must accept every scope that CONTRIBUTING.md lists.
-      - name: Check PR title
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          if [[ ! "$PR_TITLE" =~ ^(${COMMIT_TYPES})(\([a-z0-9._-]+\))?:[[:space:]].+ ]]; then
-            echo "::error::PR title '$PR_TITLE' does not match '<prefix>: <summary>' or '<prefix>(<scope>): <summary>' (prefix in ${COMMIT_TYPES}, scope a lowercase slug)"
             exit 1
           fi
 
@@ -72,6 +60,36 @@ jobs:
           fi
           echo "::error::feat/ and fix/ PRs must update CHANGELOG.md."
           exit 1
+
+  # The repo squash-merges, so the PR title becomes the commit subject on
+  # main. This job checks the PR title in CI, just as the local commit-msg hook
+  # checks the subject of a local commit. Dependabot PRs pass too: dependabot.yml sets
+  # the `chore` commit-message prefix. The scope pattern `(<scope>)` must accept
+  # every scope that CONTRIBUTING.md lists.
+  #
+  # No job other than the CI gate should list this job in its `needs`. After a
+  # title edit, pull_request_title_edited.yml reruns this job, and GitHub also
+  # reruns every job that depends on it.
+  title-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      pull-requests: read  # read the PR's title
+    steps:
+      # The step fetches the current title with `gh`, because a rerun gets the
+      # `github.event` of the original run, which holds the title from before the
+      # edit.
+      - name: Check PR title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          PR_TITLE=$(gh pr view "$PR_NUMBER" --json title --jq .title)
+          if [[ ! "$PR_TITLE" =~ ^(${COMMIT_TYPES})(\([a-z0-9._-]+\))?:[[:space:]].+ ]]; then
+            echo "::error::PR title '$PR_TITLE' does not match '<prefix>: <summary>' or '<prefix>(<scope>): <summary>' (prefix in ${COMMIT_TYPES}, scope a lowercase slug)"
+            exit 1
+          fi
 
   pre-commit:
     needs: [preflight]
@@ -141,7 +159,7 @@ jobs:
     #   - succeeds without doing the work when it does not;
     #   - sets a job output if a later job needs to know whether the work ran.
     if: always()
-    needs: [preflight, pre-commit, test, package, pip-audit]
+    needs: [preflight, title-check, pre-commit, test, package, pip-audit]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

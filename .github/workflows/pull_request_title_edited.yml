@@ -1,0 +1,53 @@
+name: Pull Request title edited
+
+# Checks an edited PR title without rerunning the test suite: it reruns the
+# title-check job in the PR's last run of pull_request.yml. GitHub then also
+# reruns the CI gate, which depends on that job, and keeps the results of all
+# other jobs.
+#
+# For a PR from a fork, GitHub gives this workflow no write access, so the rerun
+# fails. A maintainer then reruns the title-check job by hand.
+
+on:
+  pull_request:
+    types: [edited]
+
+permissions:
+  contents: read
+
+jobs:
+  rerun-title-check:
+    # `edited` also fires when the PR's description or base branch changes.
+    if: github.event.changes.title
+    runs-on: ubuntu-latest
+    # This limit is longer than that of each job in pull_request.yml, because this
+    # job waits for a whole run of that workflow.
+    timeout-minutes: 60
+    permissions:
+      actions: write  # rerun a job
+    # The concurrency group is set on the job, not on the workflow. An edit of the
+    # PR's description starts this workflow too, and a group on the workflow would
+    # let that edit cancel a waiting rerun. The `if:` above skips this job for such
+    # an edit, and a skipped job cancels nothing.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Rerun the title check in the PR's last run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          # GitHub can rerun a job only after the job's workflow run has completed.
+          # A push starts a new run, so every pass looks up the last run again.
+          while true; do
+            LAST_RUN=$(gh run list --workflow pull_request.yml --branch "$BRANCH" --limit 1 --json databaseId,status --jq '.[0]')
+            if [[ "$(jq -r .status <<< "$LAST_RUN")" == "completed" ]]; then
+              break
+            fi
+            sleep 20
+          done
+          LAST_RUN_ID=$(jq -r .databaseId <<< "$LAST_RUN")
+          TITLE_CHECK_JOB_ID=$(gh run view "$LAST_RUN_ID" --json jobs --jq '.jobs[] | select(.name == "title-check") | .databaseId')
+          gh run rerun --job "$TITLE_CHECK_JOB_ID"
