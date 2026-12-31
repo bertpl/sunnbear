@@ -1,14 +1,11 @@
-"""The formulas of the functions related to the gamma function keep their precision next to their root, and are finite
-at their poles."""
+"""The formulas of the functions related to the gamma function keep their precision next to their zeros, are finite at
+their poles, and take values of a valid size."""
 
 import math
 
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_functions import (
-    c02_gamma_function_and_related_functions as gamma_category,
-)
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
@@ -16,66 +13,17 @@ from tests.problems.helpers.recipe_candidates import first_middle_and_last_candi
 
 from .mpmath_comparison_specs import barnes_g_function_in_mpmath, reciprocal_gamma_function_in_mpmath
 
-_EXTREMUM_LOCATIONS = gamma_category.extremum_locations_and_pole_offset.EXTREMUM_LOCATIONS
-_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 1)
 _DIGAMMA_FUNCTION_NUMBER = (2, 7, 2, 3)
 _LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
 _BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
 _RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
 _HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
 _POLYGAMMA_FUNCTION_NUMBER = (2, 7, 2, 8)
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
-_LOG2_DISTANCE_FROM_ROOT = -44
 
 
 # ==================================================================================================
-#  Next to a root
+#  Next to a zero
 # ==================================================================================================
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
-@pytest.mark.parametrize(
-    "formula_number, root_of, share_of_width",
-    [
-        pytest.param(
-            _GAMMA_FUNCTION_NUMBER,
-            lambda n, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d,
-            2.0**_LOG2_DISTANCE_FROM_ROOT,
-            id="gamma_function",
-        ),
-        pytest.param(
-            _LOG_GAMMA_FUNCTION_NUMBER,
-            lambda n, _m, d, _width: _EXTREMUM_LOCATIONS[int(n)] + d,
-            2.0**_LOG2_DISTANCE_FROM_ROOT,
-            id="log_gamma_function",
-        ),
-        pytest.param(
-            _HADAMARDS_GAMMA_FUNCTION_NUMBER,
-            lambda r, _a, _b: r,
-            2.0**_LOG2_DISTANCE_FROM_ROOT,
-            id="hadamards_gamma_function",
-        ),
-        # a root of the polygamma function can lie so close to a pole that a share of the width would reach beyond it
-        pytest.param(_POLYGAMMA_FUNCTION_NUMBER, lambda _n, _m, r, _d, _b: r, 0.0, id="polygamma_function"),
-    ],
-)
-def test_formula_changes_sign_next_to_its_root(formula_number, root_of, share_of_width, c):
-    """At `share_of_width` of the interval's width, and at least 2 ulps, on both sides of its root ``r + c``, every
-    candidate is nonzero, with opposite signs.
-
-    Next to a root close to an extremum, or on a flat tail, a plain difference of 2 float64 values would be rounding
-    noise there.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = root_of(*candidate.id.param_values) + c
-        distance = max((candidate.b - candidate.a) * share_of_width, 2.0 * math.ulp(root))
-        value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
-        assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
-
-
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 @pytest.mark.parametrize(
     "formula_number, param_values, mpmath_function",

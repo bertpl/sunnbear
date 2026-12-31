@@ -2,22 +2,19 @@
 
 - the formulas of a high dynamic range (3.2.1) whose interval reaches ``d1`` left of the root and ``d2`` right of it
   agree with mpmath across the ranges of their recipes, and keep their sign and their precision next to their root;
-- the line times exponential (3.2.1.4) agrees with mpmath across the ranges of its recipes, and changes sign only at
-  its root;
+- the line times exponential (3.2.1.4) agrees with mpmath across the ranges of its recipes;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
-- the line with noise (3.2.2.2) changes sign only at its root without additive noise, and its additive noise fills the
-  range from ``-w2`` to ``w2`` around the line;
+- the additive noise of the line with noise (3.2.2.2) fills the range from ``-w2`` to ``w2`` around the line;
 - the additive formula with log-scale smooth noise (3.2.2.3) stays within ``w`` of the line and changes sign many times
-  around ``x = c``, and the 2 others (3.2.2.4 and 3.2.2.5) change sign only at their root;
+  around ``x = c``;
 - the line with curved ends (3.2.3.1) deviates from the line ``x - c`` by ``w`` at the upper bound and by ``alpha*w`` at
   the lower bound;
-- the line with ripples (3.2.4.1) changes sign only at its root;
 - the tanh - topologist's sine (3.2.5.1) agrees with mpmath around its highest root, and is flat at 1 or -1 away from
   its roots at a large ``s``;
 - the generalized topologist's sine (3.2.6.1) agrees with mpmath around its highest root;
-- the line times stepped exponential (3.2.7.1) agrees with mpmath across the ranges of its recipes, is a straight
-  line on each step, and changes sign only at its root.
+- the line times stepped exponential (3.2.7.1) agrees with mpmath across the ranges of its recipes, and is a straight
+  line on each step.
 """
 
 import itertools
@@ -37,10 +34,7 @@ _LINE_TIMES_EXPONENTIAL_NUMBER = (3, 2, 1, 4)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER = (3, 2, 2, 3)
-_LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER = (3, 2, 2, 4)
-_LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER = (3, 2, 2, 5)
 _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
-_LINE_WITH_RIPPLES_NUMBER = (3, 2, 4, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
 _GENERALIZED_TOPOLOGISTS_SINE_NUMBER = (3, 2, 6, 1)
 _LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER = (3, 2, 7, 1)
@@ -180,22 +174,6 @@ def test_line_times_exponential_agrees_with_mpmath(c):
         assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
 
 
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-@pytest.mark.parametrize("formula_number", [_LINE_TIMES_EXPONENTIAL_NUMBER, _LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER])
-def test_a_line_times_an_exponential_changes_sign_only_at_its_root(formula_number, c):
-    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
-    distances = np.geomspace(1e-12, 0.7, 60).tolist()
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
-        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
-
-
 def test_log_uniform_noise_steps_have_1_absolute_value_per_step_and_change_sign_at_c():
     """On each step, the function has 1 absolute value, and is negative left of ``c`` and positive right of ``c``."""
     # --- arrange ----------------------
@@ -230,23 +208,6 @@ def test_log_uniform_noise_steps_have_log_uniform_absolute_values():
     assert abs(np.corrcoef(log_values[:-1], log_values[1:])[0, 1]) < 0.03
 
 
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_with_noise_changes_sign_only_at_its_root_without_additive_noise(c):
-    """At every candidate with ``w2 = 0``, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_WITH_NOISE_NUMBER)
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.0]
-    # up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
-    distances = np.geomspace(1e-12, 0.7, 60).tolist()
-
-    # --- act / assert -----------------
-    assert candidates
-    for candidate in candidates:
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
-        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
-
-
 @pytest.mark.parametrize("w2", [1e-6, 1.0])
 def test_line_with_noise_has_uniform_additive_noise(w2):
     """Without multiplicative noise, the function's deviation from the line ``x - c`` is uniform between ``-w2`` and
@@ -264,28 +225,6 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
     assert counts.sum() == len(xs)
     # each count is about 2,000 with a standard deviation of about 42, so the tolerance is almost 5 standard deviations
     assert counts == pytest.approx(np.full(n_bins, len(xs) / n_bins), abs=200)
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-@pytest.mark.parametrize(
-    "formula_number",
-    [
-        pytest.param(_LOG_SCALE_SMOOTH_NOISE_MULTIPLICATIVE_NUMBER, id="multiplicative"),
-        pytest.param(_LOG_SCALE_SMOOTH_NOISE_POWER_NUMBER, id="power"),
-    ],
-)
-def test_log_scale_smooth_noise_in_an_exponent_changes_sign_only_at_the_root(formula_number, c):
-    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-    # the distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
-    distances = np.geomspace(1e-12, 0.7, 60).tolist()
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
-        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
@@ -335,21 +274,6 @@ def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_
         _, alpha, w, _ = candidate.id.param_values
         deviations = [candidate.xc_fun(x, c) - (x - c) for x in (candidate.a, -1.0, 1.0, candidate.b)]
         assert deviations == pytest.approx([-alpha * w, 0.0, 0.0, w], rel=1e-12, abs=1e-14), candidate.id
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_with_ripples_changes_sign_only_at_its_root(c):
-    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_WITH_RIPPLES_NUMBER)
-    # The distances go up to 0.7, so that c + distance and c - distance stay inside [-1, 1] for each c
-    distances = np.geomspace(1e-12, 0.7, 60).tolist()
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + distance, c) > 0.0 for distance in distances), candidate.id
-        assert all(candidate.xc_fun(c - distance, c) < 0.0 for distance in distances), candidate.id
 
 
 # ==================================================================================================

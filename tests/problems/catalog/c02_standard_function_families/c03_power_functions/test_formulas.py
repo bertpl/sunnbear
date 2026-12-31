@@ -4,8 +4,7 @@
 - the pairs of ``p`` and ``d`` that give a root inside ``[d, 1]``;
 - the finite values of `SignedReciprocalPower` at and next to its pole;
 - the root of `FarRootReciprocalPower` at the geometric middle of its interval;
-- the values of `FarEdgePower`, which agree with mpmath across the ranges of its recipes, and change sign only at
-  its root.
+- the values of `FarEdgePower`, which agree with mpmath across the ranges of its recipes.
 """
 
 import itertools
@@ -116,18 +115,3 @@ def test_far_edge_power_agrees_with_mpmath(c):
             return (mpmath.mpf(d) / p) * (1 - (1 - u / d) ** mpmath.mpf(p))
 
         assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_far_edge_power_changes_sign_only_at_its_root(c):
-    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` elsewhere."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 3, 7))
-    # The offsets go up to 0.7, so that c + offset and c - offset stay inside [-1, 1] for each c
-    offsets_from_root = np.geomspace(1e-12, 0.7, 60).tolist()
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        assert candidate.xc_fun(c, c) == 0.0, candidate.id
-        assert all(candidate.xc_fun(c + offset, c) > 0.0 for offset in offsets_from_root), candidate.id
-        assert all(candidate.xc_fun(c - offset, c) < 0.0 for offset in offsets_from_root), candidate.id

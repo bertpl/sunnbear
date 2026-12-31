@@ -1,7 +1,7 @@
 """These tests cover these properties of the formulas of root behavior (category 3.1):
 
 - the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
-- the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
+- the published function that `SawtoothPower` generalizes;
 - the agreement of `SplitGrowingPower`, `SelfRootFunction` and `XDependentSplitPowerLinear` with mpmath on both sides
   of their roots;
 - the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
@@ -153,23 +153,6 @@ def test_self_root_function_agrees_with_mpmath(param_values, c):
 # ==================================================================================================
 #  Sawtooth power
 # ==================================================================================================
-def test_sawtooth_power_changes_sign_at_the_roots_of_sampled_teeth():
-    """At every candidate of `SawtoothPower`, the function is negative just below and positive just above the root
-    ``(k + c)/(n + 1)`` of a tooth ``k``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((3, 1, 4, 2))
-    c = 0.05
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        n, _ = candidate.id.param_values
-        # only a tooth with ``abs(k - c*n) < (n + 1)/2`` reaches 0, and these values of k all lie within that range
-        for k in {0, round(0.2 * n), -round(0.2 * n)}:
-            root, step = (k + c) / (n + 1.0), 1e-6 / (n + 1.0)
-            assert candidate.xc_fun(root - step, c) < 0.0, (candidate.id, k)
-            assert candidate.xc_fun(root + step, c) > 0.0, (candidate.id, k)
-
-
 def test_sawtooth_power_contains_the_published_sawtooth_cube():
     """At ``n = 100``, ``p = 3`` and ``c = 1/20``, 8 times `SawtoothPower` equals the published function at ``c = 0``,
     as the formula's note states."""

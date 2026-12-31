@@ -1,10 +1,8 @@
-"""`Exponential`, `LambertWEquation`, `GompertzFunction`, `BinaryEntropyFunction` and `LambertWFunction` keep full
-precision next to their roots, and `Logarithm` maps its bounds to -1 and 1 for every ``d``.
-"""
+"""`Exponential`, `LambertWEquation` and `GompertzFunction` keep full precision next to their roots, and `Logarithm`
+maps its bounds to -1 and 1 for every ``d``."""
 
 import math
 
-import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
@@ -70,27 +68,3 @@ def test_lambert_w_equation_has_the_sign_of_x_minus_its_root_next_to_its_root():
         assert candidate.xc_fun(root, c) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
-
-
-@pytest.mark.parametrize("c_over_d", [0.0, 0.1])
-def test_lambert_w_function_changes_sign_next_to_its_root(c_over_d):
-    """At a distance of 4 floats on each side of its root, `LambertWFunction` has the sign that its branch implies: it
-    rises through the root on the main branch, and falls through it on the 2nd branch.
-
-    The exact root is ``v*exp(v)`` with ``v = d - 1 - c``. Taking the float nearest to -1/e as the start of the branches
-    moves the root by less than 1 float.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 4, 6))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        d, _ = candidate.id.param_values
-        c = c_over_d * d
-        with mpmath.workdps(40):
-            v = mpmath.mpf(d - c) - 1
-            root = float(v * mpmath.exp(v))
-        distance = 4.0 * math.ulp(root)
-        slope_sign = math.copysign(1.0, d)
-        assert slope_sign * candidate.xc_fun(root - distance, c) < 0.0, candidate.id
-        assert slope_sign * candidate.xc_fun(root + distance, c) > 0.0, candidate.id

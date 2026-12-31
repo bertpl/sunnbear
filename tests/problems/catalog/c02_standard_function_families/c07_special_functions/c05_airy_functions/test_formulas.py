@@ -1,9 +1,6 @@
-"""The formulas of the Airy functions, their derivatives and the Scorer functions keep their precision next to a
-root, and change sign on every interval that their parameter conditions accept.
+"""The formulas of the Airy functions, their derivatives and the Scorer functions change sign on every interval that
+their parameter conditions accept, and ``c`` shifts or stretches the curve of the Scorer function Hi.
 """
-
-import functools
-import math
 
 import mpmath
 import pytest
@@ -11,17 +8,12 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_position_shifted_or_stretched_about_upper_bound
 
-from .mpmath_comparison_specs import X_OF_MAXIMUM_OF_AI, X_OF_MAXIMUM_OF_GI
-
 _AI_NUMBER = (2, 7, 5, 1)
 _BI_NUMBER = (2, 7, 5, 2)
 _AI_DERIVATIVE_NUMBER = (2, 7, 5, 3)
 _BI_DERIVATIVE_NUMBER = (2, 7, 5, 4)
 _GI_NUMBER = (2, 7, 5, 5)
 _HI_NUMBER = (2, 7, 5, 6)
-# Bisection narrows the interval to 2^-40 of its width in 40 evaluations. The test next to a root evaluates the formula
-# closer to the root than that, at 2^-44 of the interval's width.
-_LOG2_DISTANCE_FROM_ROOT = -44
 
 
 # ==================================================================================================
@@ -42,68 +34,6 @@ def test_scorer_hi_stretches_x_about_the_upper_bound_for_a_negative_c(param_valu
             u = mpmath_position_shifted_or_stretched_about_upper_bound(x, c, r, b)
             expected = float(mpmath.scorerhi(u) - mpmath.scorerhi(r))
         assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), x
-
-
-# ==================================================================================================
-#  Next to a root
-# ==================================================================================================
-def _rightmost_root(_n, r_or_d, _b, *, origin_of_d, root_without_level):
-    """Return the root that sets the level, or `root_without_level` if `r_or_d` is 0."""
-    if r_or_d == 0.0:
-        return root_without_level
-    else:
-        return origin_of_d + r_or_d
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
-@pytest.mark.parametrize(
-    "formula_number, rightmost_root_of",
-    [
-        # without a level, the rightmost root is that of the function, which mpmath computed
-        pytest.param(
-            _AI_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=X_OF_MAXIMUM_OF_AI, root_without_level=-2.338107410459767),
-            id="ai",
-        ),
-        pytest.param(
-            _BI_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=0.0, root_without_level=-1.173713222709128),
-            id="bi",
-        ),
-        pytest.param(
-            _AI_DERIVATIVE_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=0.0, root_without_level=-1.018792971647471),
-            id="ai_derivative",
-        ),
-        pytest.param(
-            _BI_DERIVATIVE_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=0.0, root_without_level=-2.294439682614123),
-            id="bi_derivative",
-        ),
-        pytest.param(
-            _GI_NUMBER,
-            functools.partial(_rightmost_root, origin_of_d=X_OF_MAXIMUM_OF_GI, root_without_level=-0.7376403323201061),
-            id="gi",
-        ),
-        pytest.param(_HI_NUMBER, lambda r, _a, _b: r, id="hi"),
-    ],
-)
-def test_formula_changes_sign_next_to_its_rightmost_root(formula_number, rightmost_root_of, c):
-    """At ``2^_LOG2_DISTANCE_FROM_ROOT`` of the interval's width on both sides of its rightmost root, or at 4 ulps if
-    that is more, every candidate is nonzero, with opposite signs.
-
-    Next to a root close to an extremum, or on a flat tail, a plain difference of 2 float64 values would be rounding
-    noise there.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = rightmost_root_of(*candidate.id.param_values) + c
-        distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 4.0 * math.ulp(root))
-        value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
-        assert min(value_left, value_right) < 0.0 < max(value_left, value_right), candidate.id
 
 
 # ==================================================================================================

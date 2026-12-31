@@ -1,7 +1,8 @@
 """These tests cover what the trigonometric function formulas add to the plain functions:
 
-- the precision of `Cosine`, `Secant` and `InverseTangent` next to the root, where subtracting 2 nearly equal values
-  would cancel their leading digits;
+- the precision of `Cosine` and `InverseTangent` next to the root, where subtracting 2 nearly equal values would cancel
+  their leading digits;
+- the agreement of `Secant` with mpmath far from its upper bound;
 - the sign changes of `TangentAcrossPoles` and `Secant`, and their finite values at or next to their poles;
 - the values of ``c`` for which `Secant` is NaN.
 """
@@ -154,21 +155,6 @@ def test_tangent_across_poles_is_finite_at_its_poles():
     for k, value in zip(odd_integers, values, strict=True):
         # 0.5*pi*k is rounded by at most 1 ulp in all, and next to a pole, the tangent is 1 over the distance to it
         assert 0.99 / math.ulp(0.5 * math.pi * k) < abs(value) < math.inf, k
-
-
-def test_secant_has_opposite_signs_at_the_floats_next_to_its_root():
-    """At ``c = 0``, every candidate of `Secant` is 0 at the root next to the upper bound, negative at the float below
-    it and positive at the float above it."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 5))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        _, d, _ = candidate.id.param_values
-        root = smallest_positive_root_of_secant_minus_level(d)
-        assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
 
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():

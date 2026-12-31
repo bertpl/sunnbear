@@ -1,9 +1,4 @@
-"""These tests cover these properties of the CDF formulas with bounded support:
-
-- the full precision of every formula next to its root ``x = r + c``;
-- the finite values around the interval;
-- the recipes, which share no tuple.
-"""
+"""Every CDF formula with bounded support stays finite around its interval, and has recipes that share no tuple."""
 
 import math
 
@@ -23,22 +18,6 @@ def test_the_distributions_name_every_formula_with_bounded_support():
 
     # --- assert -----------------------
     assert set(DISTRIBUTIONS) == formula_numbers_in_category
-
-
-@pytest.mark.parametrize("formula_number", DISTRIBUTIONS)
-@pytest.mark.parametrize("c", [0.05, -0.07])
-def test_formula_changes_sign_beside_its_root(formula_number, c):
-    """Every candidate is nonzero, with opposite signs, 2 floats either side of the float nearest its root ``r + c``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        r = candidate.id.param_values[-3]
-        x_root = r + c
-        below = candidate.xc_fun(math.nextafter(math.nextafter(x_root, -math.inf), -math.inf), c)
-        above = candidate.xc_fun(math.nextafter(math.nextafter(x_root, math.inf), math.inf), c)
-        assert below < 0.0 < above, candidate.id
 
 
 @pytest.mark.parametrize("formula_number", DISTRIBUTIONS)

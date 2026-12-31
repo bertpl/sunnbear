@@ -1,5 +1,5 @@
-"""The formulas of the windows, the damped oscillation and the Ricker and Morlet wavelets agree with mpmath and change
-sign at their roots.
+"""The formulas of the windows, the damped oscillation and the Ricker and Morlet wavelets agree with mpmath, and those
+of the cosine-sum and Kaiser windows, the damped oscillation and the Morlet wavelet change sign at their roots.
 
 The tests of `daubechies_d4` cover the Daubechies D4 scaling function and wavelet.
 """
@@ -37,20 +37,6 @@ COSINE_SUM_COEFFICIENTS = {
 # ==================================================================================================
 #  Tukey window
 # ==================================================================================================
-def test_tukey_window_changes_sign_within_a_few_floats_of_its_root():
-    """At ``c = 0``, `TukeyWindow` is positive 4 floats below each candidate's root and negative 4 floats above it."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 13, 1))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        alpha, d, _ = candidate.id.param_values
-        with mpmath.workdps(MPMATH_DIGITS):
-            root = float(mpmath.mpf(1) / 2 - alpha * mpmath.asin(mpmath.sqrt(d)) / mpmath.pi)
-        assert candidate.xc_fun(math.nextafter(root, -math.inf, steps=4), 0.0) > 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf, steps=4), 0.0) < 0.0, candidate.id
-
-
 @pytest.mark.parametrize("alpha", [2.0**-4, 0.3, 1.0])
 def test_tukey_window_keeps_its_relative_accuracy_at_the_foot_of_the_taper(alpha):
     """Down to 2^-30 from the window's end, `TukeyWindow` agrees with ``(1 + cos(.))/2``, the usual form of the taper,
@@ -216,32 +202,6 @@ def test_wave_changes_sign_at_each_zero_of_its_cosine(formula_number, angular_fr
                 assert value > 0.0, (candidate.id, k)
             else:
                 assert value < 0.0, (candidate.id, k)
-
-
-# ==================================================================================================
-#  Ricker wavelet
-# ==================================================================================================
-def test_ricker_wavelet_changes_sign_next_to_its_root():
-    """At ``c = 0``, every candidate of `RickerWavelet` has opposite signs at a relative distance of 1e-14 below and
-    above its root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 13, 5))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        d, _, _ = candidate.id.param_values
-        # The root follows from the Lambert W function: from its main branch for a root before the bottom of the
-        # dip, and from its 2nd branch for a root after it.
-        if d >= 0.0:
-            branch, sign_below_root = 0, 1.0
-        else:
-            branch, sign_below_root = -1, -1.0
-        with mpmath.workdps(MPMATH_DIGITS):
-            # with v = (1 - u^2)/2, the equation (1 - u^2)*exp(-u^2/2) = d is v*exp(v) = d*exp(1/2)/2
-            v = mpmath.lambertw(d * mpmath.exp(mpmath.mpf(1) / 2) / 2, branch).real
-            root = float(mpmath.sqrt(1 - 2 * v))
-        assert sign_below_root * candidate.xc_fun(root * (1.0 - 1e-14), 0.0) > 0.0, candidate.id
-        assert sign_below_root * candidate.xc_fun(root * (1.0 + 1e-14), 0.0) < 0.0, candidate.id
 
 
 # ==================================================================================================

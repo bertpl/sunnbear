@@ -1,19 +1,13 @@
-"""The formulas of the quantile functions keep their precision next to their root, and accept only parameter
-tuples with a sign change in the interval."""
+"""The formulas of the quantile functions accept only parameter tuples with a sign change in the interval."""
 
 import itertools
 import math
 
 import pytest
-from scipy.optimize import bisect
 
 from sunnbear._core.problems.core import FormulaRegistry
 
 from .mpmath_comparison_specs import MPMATH_QUANTILE_FUNCTIONS
-
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; a test evaluates the formulas at 1/16 of that
-# narrowed width from the root.
-_LOG2_DISTANCE_FROM_ROOT = -44
 
 
 def test_the_mpmath_quantile_functions_name_every_quantile_function_formula():
@@ -25,22 +19,6 @@ def test_the_mpmath_quantile_functions_name_every_quantile_function_formula():
 
     # --- assert -----------------------
     assert set(MPMATH_QUANTILE_FUNCTIONS) == formula_numbers_in_category
-
-
-@pytest.mark.parametrize("formula_number", MPMATH_QUANTILE_FUNCTIONS)
-@pytest.mark.parametrize("c", [0.0, 2.0**-30])
-def test_formula_changes_sign_next_to_its_root(formula_number, c):
-    """Every candidate is negative just left of its root and positive just right of it, at a distance of ``2^-44`` of
-    the interval's width, or at the bound if that is closer."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = bisect(candidate.xc_fun, candidate.a, candidate.b, args=(c,), xtol=2.0**-60)
-        distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
-        assert candidate.xc_fun(max(candidate.a, root - distance), c) < 0.0, candidate.id
-        assert candidate.xc_fun(min(candidate.b, root + distance), c) > 0.0, candidate.id
 
 
 @pytest.mark.parametrize("formula_number", MPMATH_QUANTILE_FUNCTIONS)

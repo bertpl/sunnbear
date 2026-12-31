@@ -36,8 +36,9 @@ jobs:
           # takes far longer than any other job.
           #
           # `all-other-tests` ignores exactly what `standard-function-family-tests` runs, so together the 2 jobs run
-          # every test, including the tests in any folder that is added later. `test_agreement_with_mpmath.py` covers
-          # mostly formulas of the standard function families, so it runs in the job of their tests.
+          # every test, including the tests in any folder that is added later. `test_agreement_with_mpmath.py` and
+          # `test_sign_changes_at_roots.py` cover mostly formulas of the standard function families, so they run in the
+          # job of their tests.
           - python: "3.12"
             resolution: lowest-direct
             jit: "off"
@@ -45,6 +46,7 @@ jobs:
             test_selection: >-
               ./tests/problems/catalog/c02_standard_function_families
               ./tests/problems/catalog/test_agreement_with_mpmath.py
+              ./tests/problems/catalog/test_sign_changes_at_roots.py
           - python: "3.12"
             resolution: lowest-direct
             jit: "off"
@@ -53,6 +55,7 @@ jobs:
               ./tests
               --ignore=./tests/problems/catalog/c02_standard_function_families
               --ignore=./tests/problems/catalog/test_agreement_with_mpmath.py
+              --ignore=./tests/problems/catalog/test_sign_changes_at_roots.py
           - { python: "3.12", resolution: highest,       jit: "on"  }
           - { python: "3.13", resolution: highest,       jit: "on"  }
           - { python: "3.14", resolution: highest,       jit: "off" }
