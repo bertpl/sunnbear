@@ -1,8 +1,10 @@
-"""At ``c = 0``, all candidates of a simple polynomial formula have the same values at the bounds of its interval."""
+"""At ``c = 0``, all fixed test problems of a simple polynomial formula have the same values at the bounds of its
+interval."""
 
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # Each entry holds a simple polynomial formula's number and the bounds of its interval. At ``c = 0`` the formula is
 # minus half the interval's width at the lower bound, and half the interval's width at the upper bound.
@@ -28,13 +30,13 @@ def test_the_parametrization_names_every_simple_polynomial_formula():
 
 
 @pytest.mark.parametrize("formula_number, interval", SIMPLE_POLYNOMIAL_INTERVALS)
-def test_every_candidate_passes_through_the_same_points_at_the_bounds(formula_number, interval):
-    """At ``c = 0`` every candidate of a formula has the same values at the bounds of its interval."""
+def test_every_fixed_test_problem_passes_through_the_same_points_at_the_bounds(formula_number, interval):
+    """At ``c = 0`` every fixed test problem of a formula has the same values at the bounds of its interval."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act --------------------------
-    candidates = formula.build_all_candidates()
+    candidates = load_fixed_test_problems(formula)
 
     # --- assert -----------------------
     a, b = interval

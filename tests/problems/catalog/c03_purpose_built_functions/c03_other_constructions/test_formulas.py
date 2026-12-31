@@ -14,6 +14,7 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import signed_power
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 _RECURSIVE_WOBBLE_1_NUMBER = (3, 3, 1, 1)
 _RECURSIVE_WOBBLE_2_NUMBER = (3, 3, 1, 2)
@@ -138,14 +139,14 @@ def test_log_periodic_swings_are_the_same_curve_at_every_scale(log_amplitude, be
 
 @pytest.mark.parametrize("c", [0.0, 1e-3])
 def test_log_periodic_swings_change_sign_only_at_their_root(c):
-    """At every candidate, the function is 0 at ``x = c``, and has the sign of ``x - c`` at distances from the root
-    that span many decades."""
+    """At every fixed test problem, the function is 0 at ``x = c``, and has the sign of ``x - c`` at distances from the
+    root that span many decades."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER)
     distances = np.geomspace(1e-14, 0.9, 60)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         assert candidate.xc_fun(c, c) == 0.0, candidate.id
         assert all(candidate.xc_fun(c + float(distance), c) > 0.0 for distance in distances), candidate.id
         assert all(candidate.xc_fun(c - float(distance), c) < 0.0 for distance in distances), candidate.id

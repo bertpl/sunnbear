@@ -5,6 +5,7 @@ import math
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 _SINE_INTEGRAL_NUMBER = (2, 7, 3, 3)
 _COSINE_INTEGRAL_NUMBER = (2, 7, 3, 4)
@@ -17,13 +18,13 @@ def test_every_wave_of_the_interval_crosses_the_level(formula_number, x_first_cr
     """At ``c = 0``, a candidate is positive at its crests and negative at its troughs, so its interval holds
     ``2*n - 1`` roots.
 
-    The candidates of ``Si`` with a level below its limit ``pi/2`` are left out, because they have fewer roots.
+    The test problems of ``Si`` with a level below its limit ``pi/2`` are left out, because they have fewer roots.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         n = candidate.id.param_values[0]
         if formula_number == _SINE_INTEGRAL_NUMBER and candidate.id.param_values[1] < 0.0:
             continue

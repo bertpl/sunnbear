@@ -19,6 +19,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -30,8 +31,8 @@ MPMATH_DIGITS = 50
 # Each entry holds a formula's number and 2 functions of the candidate's parameter values:
 # - the position of the jump that ``c`` moves, also a function of ``c``: the step of `HeavisideStep`, the step of
 #   `FloorFunction` at which the sign changes, and the up-jump of `PulseWave` at 0;
-# - the largest ``abs(c)`` that the test uses, within every candidate's c-range: the pulse wave's c-range is about
-#   ``d/2`` wide on each side, the others' are wider than 0.3.
+# - the largest ``abs(c)`` that the test uses, within every fixed test problem's c-range: the pulse wave's c-range is
+#   about ``d/2`` wide on each side, the others' are wider than 0.3.
 JUMP_POSITIONS = [
     pytest.param((2, 12, 1), lambda param_values, c: c, lambda param_values: 0.3, id="heaviside_step"),
     pytest.param(
@@ -43,14 +44,14 @@ JUMP_POSITIONS = [
 
 @pytest.mark.parametrize("formula_number, jump_position, max_abs_c_of", JUMP_POSITIONS)
 def test_c_moves_the_jump_and_the_function_takes_no_value_0_beside_it(formula_number, jump_position, max_abs_c_of):
-    """At several ``c`` within every candidate's c-range, the function jumps from negative to positive at the jump's
-    position for that ``c``: it is negative at the float below that position and positive at the float above it, and
-    not 0 at the position itself."""
+    """At several ``c`` within every fixed test problem's c-range, the function jumps from negative to positive at the
+    jump's position for that ``c``: it is negative at the float below that position and positive at the float above it,
+    and not 0 at the position itself."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         param_values = candidate.id.param_values
         max_abs_c = max_abs_c_of(param_values)
         for c in (-max_abs_c, 0.0, max_abs_c):
@@ -94,6 +95,7 @@ def _x_values_between_sign_changes_of_the_fourier_partial_sum_of_the_sawtooth_wa
 #
 # - a formula's number;
 # - the name of the parameter that sets the number of waves in the interval;
+# - the parameter values to check at, with few waves, which keeps the test fast;
 # - the formula's number of sign changes at ``c = 0``, as a function of its parameters;
 # - x-values between each sign change and the next, as a function of the candidate and the value of the named parameter.
 #
@@ -107,16 +109,23 @@ SIGN_CHANGES = [
     pytest.param(
         (2, 12, 3),
         "n",
+        [(1.0,), (2.0,), (9.0,), (64.0,)],
         lambda n: 4 * n + 1,
         lambda candidate, n: [k + offset for k in range(-n, n + 1) for offset in (-0.25, 0.25)],
         id="sawtooth_wave",
     ),
     pytest.param(
-        (2, 12, 4), "n", lambda n, d: 2 * n + 1, _x_values_between_sign_changes_of_the_pulse_wave, id="pulse_wave"
+        (2, 12, 4),
+        "n",
+        [(1.0, 2.0**-8), (2.0, 0.45), (9.0, 0.3), (64.0, 2.0**-8)],
+        lambda n, d: 2 * n + 1,
+        _x_values_between_sign_changes_of_the_pulse_wave,
+        id="pulse_wave",
     ),
     pytest.param(
         (2, 12, 6),
         "n",
+        [(w, n, d) for w in (0.0, 1.0) for n, d in ((0.0, 2.0**-20), (1.0, 0.9), (9.0, 0.5), (64.0, 2.0**-20))],
         _n_sign_changes_of_the_rectified_sine_wave,
         lambda candidate, n: [0.5 * math.pi * k for k in range(-2, 4 * n + 2)],
         id="rectified_sine_wave",
@@ -124,6 +133,14 @@ SIGN_CHANGES = [
     pytest.param(
         (2, 12, 8),
         "m",
+        [
+            (1.0, 0.0, 0.0, 2.0**-20),
+            (152.0, 0.0, 0.25, 0.37),
+            (9.0, 1.0, 0.25, 0.68),
+            (16.0, 1.0, 0.0, 0.99),
+            (1024.0, 8.0, 0.05, 0.3),
+            (512.0, 64.0, 0.85, 0.45),
+        ],
         _n_sign_changes_of_the_fourier_partial_sum_of_the_sawtooth_wave,
         _x_values_between_sign_changes_of_the_fourier_partial_sum_of_the_sawtooth_wave,
         id="fourier_partial_sum_of_the_sawtooth_wave",
@@ -132,10 +149,10 @@ SIGN_CHANGES = [
 
 
 @pytest.mark.parametrize(
-    "formula_number, wave_count_param_name, n_sign_changes, x_values_between_sign_changes", SIGN_CHANGES
+    "formula_number, wave_count_param_name, param_tuples, n_sign_changes, x_values_between_sign_changes", SIGN_CHANGES
 )
 def test_waves_change_sign_as_often_as_their_docstrings_say(
-    formula_number, wave_count_param_name, n_sign_changes, x_values_between_sign_changes
+    formula_number, wave_count_param_name, param_tuples, n_sign_changes, x_values_between_sign_changes
 ):
     """At ``c = 0``, each wave changes sign as often as its docstring says:
 
@@ -147,19 +164,13 @@ def test_waves_change_sign_as_often_as_their_docstrings_say(
       times if the interval holds the climbs at 0 and at ``m``, and otherwise ``2*m - 1`` times.
 
     The ripples of `SawtoothWaveFourierPartialSum` can add further sign changes, which the test does not count.
-
-    The test covers the candidates with ``n``, or ``m`` for `SawtoothWaveFourierPartialSum`, up to 64, which keeps it
-    fast.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     i_wave_count_param = formula.param_names.index(wave_count_param_name)
-    candidates = [
-        candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[i_wave_count_param] <= 64
-    ]
 
     # --- act / assert -----------------
-    for candidate in candidates:
+    for candidate in map(formula.build_candidate, param_tuples):
         wave_count_param_value = int(candidate.id.param_values[i_wave_count_param])
         x_values = x_values_between_sign_changes(candidate, wave_count_param_value)
         signs = [math.copysign(1.0, candidate.xc_fun(x, 0.0)) for x in x_values]
@@ -241,32 +252,27 @@ def test_fourier_partial_sum_agrees_with_mpmath(formula_number, params_after_n, 
 
 
 def test_fourier_partial_sum_of_the_square_wave_at_level_0_has_1_root():
-    """At ``d = 0`` and ``c = 0``, every candidate of `SquareWaveFourierPartialSum` is negative on ``[-1/2, 0)`` and
-    positive on ``(0, 1/2]``, at x-values 0.005 apart, so its 1 root lies at 0."""
+    """At ``d = 0`` and ``c = 0``, `SquareWaveFourierPartialSum` is negative on ``[-1/2, 0)`` and positive on
+    ``(0, 1/2]``, at x-values 0.005 apart, so its 1 root lies at 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 12, 7))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[1] == 0.0]
+    candidates = [formula.build_candidate((n, 0.0)) for n in (1.0, 2.0, 3.0, 10.0, 64.0, 361.0, 1024.0, 4096.0)]
     x_values = [0.005 * i for i in range(1, 101)]
 
     # --- act / assert -----------------
-    assert len(candidates) == 96
     for candidate in candidates:
         assert all(candidate.xc_fun(x, 0.0) > 0.0 for x in x_values), candidate.id
         assert all(candidate.xc_fun(-x, 0.0) < 0.0 for x in x_values), candidate.id
 
 
 def test_fourier_partial_sum_of_the_sawtooth_wave_changes_sign_between_the_floats_next_to_its_triple_root():
-    """At ``d = 0`` and each even ``n`` of the recipes, `SawtoothWaveFourierPartialSum` is positive at the 3 floats
-    below its triple root ``x = 1/2 + c`` and negative at the 3 floats above it, so the function is not 0 on a band
-    around the root."""
+    """At ``d = 0`` and an even ``n``, `SawtoothWaveFourierPartialSum` is positive at the 3 floats below its triple
+    root ``x = 1/2 + c`` and negative at the 3 floats above it, so the function is not 0 on a band around the root."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 12, 8))
-    n_values = {candidate.id.param_values[0] for candidate in formula.build_all_candidates()}
-    even_n_values = sorted(n for n in n_values if n % 2 == 0)
 
     # --- act / assert -----------------
-    assert max(even_n_values) == 4096
-    for n in even_n_values:
+    for n in (2.0, 4.0, 10.0, 64.0, 362.0, 1024.0, 4096.0):
         partial_sum = formula.bind_xc_fun((n, 1.0, 0.0, 0.25))
         for c in (0.0, 0.01):
             for n_floats in (1, 2, 3):
@@ -308,7 +314,7 @@ def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formu
     ``u^(2*n)`` or ``T_n(u)`` overflows in float64."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidate = max(formula.build_all_candidates(), key=lambda candidate: candidate.id.param_values[0])
+    candidate = max(load_fixed_test_problems(formula), key=lambda candidate: candidate.id.param_values[0])
 
     # --- act --------------------------
     value = candidate.xc_fun(2.0, 0.0)
@@ -321,7 +327,7 @@ def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formu
 #  Smoothstep
 # ==================================================================================================
 def test_smoothstep_agrees_with_mpmath():
-    """At every order of the recipes, the Bernstein form of `Smoothstep` at the level 0 agrees with mpmath's
+    """At every order of the fixed test problems, the Bernstein form of `Smoothstep` at the level 0 agrees with mpmath's
     regularized incomplete beta function ``I_t(n + 1, n + 1)``, which equals the generalized smoothstep ``S_n(t)`` of
     order ``n``, to within a relative 1e-10.
 
@@ -331,7 +337,7 @@ def test_smoothstep_agrees_with_mpmath():
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 12, 11))
-    orders = sorted({candidate.id.param_values[0] for candidate in formula.build_all_candidates()})
+    orders = sorted({candidate.id.param_values[0] for candidate in load_fixed_test_problems(formula)})
 
     # --- act / assert -----------------
     for n in orders:

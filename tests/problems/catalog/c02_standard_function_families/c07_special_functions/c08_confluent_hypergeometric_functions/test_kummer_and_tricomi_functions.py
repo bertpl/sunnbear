@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
 from .mpmath_comparison_specs import kummer_function_m_in_mpmath, tricomi_function_u_in_mpmath
@@ -23,7 +23,7 @@ _FORMULAS = [
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
 @pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
 def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number, mpmath_function, c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath at the 2 floats next to a root.
+    """At each fixed test problem, the formula agrees with mpmath at the 2 floats next to a root.
 
     The allowed error is the larger of 2 values:
 
@@ -41,7 +41,7 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         for x in floats_next_to_root(candidate, candidate.a, candidate.b, c=c):
             expected = float(mpmath_function(x, c, *candidate.id.param_values))
             change_to_next_float = (

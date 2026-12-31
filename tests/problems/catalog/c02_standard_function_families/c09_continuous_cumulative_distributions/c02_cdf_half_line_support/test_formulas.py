@@ -6,6 +6,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.utils.math_functions.distributions.mpmath_cdf_differences import (
     MPMATH_CDFS_AND_COMPLEMENTS,
 )
@@ -30,9 +31,8 @@ def test_formula_takes_the_cdf_limits_at_the_support_end_and_at_infinity(formula
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     cdf, cdf_complement = MPMATH_CDFS_AND_COMPLEMENTS[DISTRIBUTIONS[formula_number]]
-    param_values = next(t for t in formula.recipes()[0].tuples() if formula.check_param_tuple_validity(*t))
-    candidate = formula.build_candidate(param_values)
-    *shape_values, r, _, _ = param_values
+    candidate = load_fixed_test_problems(formula)[0]
+    *shape_values, r, _, _ = candidate.id.param_values
     with mpmath.workdps(60):
         expected_at_end = -float(cdf(mpmath.mpf(r), *shape_values))
         expected_at_infinity = float(cdf_complement(mpmath.mpf(r), *shape_values))

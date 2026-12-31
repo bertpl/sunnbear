@@ -22,7 +22,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomi
     helpers as named_polynomial_helpers,
 )
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # The reference functions compute with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -194,10 +194,6 @@ NAMED_POLYNOMIAL_FORMULAS = [
 # The interval of these formulas does not follow the rule that an even degree leaves out the lowest zero.
 FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES = {(2, 1, 2, 8), (2, 1, 2, 11), (2, 1, 2, 12), (2, 1, 2, 13)}
 
-# `test_every_formula_agrees_with_its_reference` compares a formula with its reference at those of these degrees
-# that the formula sweeps.
-COMPARED_DEGREES = (1.0, 2.0, 3.0, 8.0, 9.0, 20.0, 21.0, 23.0, 31.0, 40.0, 45.0, 49.0, 51.0, 63.0, 129.0, 1000.0)
-
 # `test_the_lower_bound_of_an_even_degree_lies_between_the_2_lowest_zeros` checks the interval rule at these Jacobi
 # parameters: just above the excluded lower limit of ``alpha`` and ``beta``, at their upper limit, and at the upper
 # limit of `GegenbauerPolynomial`, whose ``alpha`` is 0.5 higher than the Jacobi parameters.
@@ -230,7 +226,7 @@ def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number):
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     even_degree_candidates = [
-        candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[0] % 2 == 0
+        candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[0] % 2 == 0
     ]
     n_steps = 25
 
@@ -249,18 +245,12 @@ def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number):
 
 @pytest.mark.parametrize("formula_number, reference_fun, abs_tolerance_scale_fun", NAMED_POLYNOMIAL_FORMULAS)
 def test_every_formula_agrees_with_its_reference(formula_number, reference_fun, abs_tolerance_scale_fun):
-    """At each degree of `COMPARED_DEGREES`, a formula equals its reference across the interval, for 3 values of c."""
+    """At each fixed test problem, a formula equals its reference across the interval, for 3 values of c."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    compared_candidates = [
-        candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[0] in COMPARED_DEGREES
-    ]
 
     # --- act / assert -----------------
-    # Each formula sweeps only some of `COMPARED_DEGREES`; requiring 4 of them keeps a recipe change from leaving the
-    # comparison with almost no degrees.
-    assert len({candidate.id.param_values[0] for candidate in compared_candidates}) >= 4
-    for candidate in compared_candidates:
+    for candidate in load_fixed_test_problems(formula):
         abs_tolerance = 1e-9 * abs_tolerance_scale_fun(*candidate.id.param_values)
         for x in np.linspace(candidate.a, candidate.b, 7):
             for c in (0.0, 0.4, -0.3):
@@ -354,19 +344,24 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_size(c):
-    """At each recipe's first, middle and last tuple, and at the highest order, the formula agrees with mpmath across
-    the interval, relative to the size of each value."""
+    """At each fixed test problem, and at the highest order, the formula agrees with mpmath across the interval,
+    relative to the size of each value.
+
+    At a high degree ``n``, the allowed error is the effect of rounding ``u = (x - c)/(1 + abs(c))`` by 1 float: next to
+    ``u = 1`` or ``u = -1``, the relative change of the polynomial is ``n^2/4`` times the change of ``u``.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 1, 2, 11))
-    candidates = first_middle_and_last_candidate_per_recipe(formula)
+    candidates = load_fixed_test_problems(formula)
     candidates += [formula.build_candidate((n, 4096.0, 0.85, 0.85)) for n in (3.0, 65.0)]
 
     # --- act / assert -----------------
     for candidate in candidates:
+        rel_tolerance = max(1e-11, 0.25 * candidate.id.param_values[0] ** 2 * 2.0**-53)
         for share in (0.0, 0.03, 0.37, 0.77, 1.0):
             x = candidate.a + share * (candidate.b - candidate.a)
             expected = _associated_legendre(x, c, *candidate.id.param_values)
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), (candidate.id, x)
+            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=rel_tolerance, abs=0.0), (candidate.id, x)
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
@@ -447,7 +442,7 @@ def test_every_real_zero_of_a_bernoulli_candidate_lies_well_inside_its_interval(
     formula = FormulaRegistry.formula_from_number((2, 1, 2, 8))
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         x_values = np.linspace(candidate.b - 0.25, candidate.b + 3.0, 60)
         for x in x_values:
             assert candidate.xc_fun(float(x), 0.0) > 0.0, (candidate.id, x)

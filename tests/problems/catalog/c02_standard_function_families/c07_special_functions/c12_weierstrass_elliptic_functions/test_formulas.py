@@ -11,7 +11,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root
 from tests.utils.math_functions.special_functions.mpmath_weierstrass_elliptic_functions import (
     mpmath_weierstrass_zeta,
@@ -44,7 +44,7 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
     formula = FormulaRegistry.formula_from_number(_ELLIPTIC_FUNCTION_NUMBER)
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         d = candidate.id.param_values[2]
         r = d if d > 0.0 else 1.0 + d
         for relative_offset in (-1e-3, -1e-7, -1e-12, 1e-12, 1e-7, 1e-3):
@@ -69,7 +69,7 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
     formula = FormulaRegistry.formula_from_number(_SIGMA_FUNCTION_NUMBER)
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         n1, n2, *_ = candidate.id.param_values
         for j in range(int(n2), int(n2 + 2.0 * n1) + 1):
             root = 2.0 * j + c
@@ -88,18 +88,23 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
 # ==================================================================================================
 def test_zeta_function_changes_sign_at_its_roots():
     """In the first, the middle and the last period of the interval, the zeta function's formula changes sign within
-    1e-14 of a root of ``zeta``, relatively to x."""
+    1e-14 of a root of ``zeta``, relatively to x.
+
+    Far from the origin, a root lies so close to the pole left of it that an x-value smaller than the root by a relative
+    1e-14 would lie left of the pole. On each side of the root, the test then evaluates ``zeta`` at a distance of half
+    the gap between the pole and the root.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_ZETA_FUNCTION_NUMBER)
 
     # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
+    for candidate in load_fixed_test_problems(formula):
         n1, n2, q1, *_ = candidate.id.param_values
         for j in {n2, n2 + n1 // 2, n2 + n1}:
-            next_pole = 2.0 * (j + 1.0)
-            left, right = floats_next_to_root(candidate, 2.0 * j, math.nextafter(next_pole, -math.inf), c=0.0)
+            pole, next_pole = 2.0 * j, 2.0 * (j + 1.0)
+            left, right = floats_next_to_root(candidate, pole, math.nextafter(next_pole, -math.inf), c=0.0)
             with mpmath.workdps(_MPMATH_DIGITS):
-                margin = 1e-14 * mpmath.mpf(right)
+                margin = min(1e-14 * mpmath.mpf(right), 0.5 * (mpmath.mpf(left) - pole))
                 assert mpmath_weierstrass_zeta(left - margin, q1) > 0.0, (candidate.id, j)
                 assert mpmath_weierstrass_zeta(right + margin, q1) < 0.0, (candidate.id, j)
 
@@ -115,7 +120,8 @@ def test_zeta_function_changes_sign_at_its_roots():
     ],
 )
 def test_formula_is_finite_at_its_poles(formula_number, highest_abs_value):
-    """At and next to the first, the middle and the last pole in or next to its interval, every candidate is finite.
+    """Every fixed test problem is finite at and next to 3 poles: the first, the middle and the last pole in or next to
+    its interval.
 
     The formula stays 2^-60 away from a pole, where ``p`` is about 2^120 and ``zeta`` about 2^60.
     """
@@ -124,7 +130,7 @@ def test_formula_is_finite_at_its_poles(formula_number, highest_abs_value):
     offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-61, 2.0**-60, 2.0**-52))]
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         first_index, last_index = math.floor(0.5 * candidate.a), math.floor(0.5 * candidate.b)
         for index in {first_index, (first_index + last_index) // 2, last_index}:
             for c in (0.0, 2.0**-60, -(2.0**-60), 0.1, -0.1):

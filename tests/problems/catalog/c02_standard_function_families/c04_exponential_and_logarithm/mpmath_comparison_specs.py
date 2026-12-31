@@ -47,6 +47,5 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0, 2.0**-30, -(2.0**-30)),
         x_values_at_each_c=x_values_of_binary_entropy_function,
         rel_tolerance=rel_tolerance_of_binary_entropy_function,
-        takes_every_test_problem=True,
     ),
 )

@@ -25,6 +25,7 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
@@ -133,12 +134,12 @@ def test_self_power_function_agrees_with_mpmath(param_values, fraction_of_distan
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 def test_line_times_exponential_agrees_with_mpmath(c):
-    """At every candidate, the function agrees with ``(x - c)*exp(s*x)``, computed by mpmath."""
+    """At every fixed test problem, the function agrees with ``(x - c)*exp(s*x)``, computed by mpmath."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LINE_TIMES_EXPONENTIAL_NUMBER)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         (s,) = candidate.id.param_values
 
         def reference(x: mpmath.mpf, s: float = s) -> mpmath.mpf:
@@ -203,13 +204,14 @@ def test_line_with_noise_has_uniform_additive_noise(w2):
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 def test_additive_log_scale_smooth_noise_stays_within_w_of_the_line(c):
-    """At every candidate, the function is 0 at ``x = c``, and deviates from the line ``x - c`` by at most ``w``."""
+    """At every fixed test problem, the function is 0 at ``x = c``, and deviates from the line ``x - c`` by at most
+    ``w``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER)
     xs = np.linspace(-1.0, 1.0, 41).tolist()
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         w, _ = candidate.id.param_values
         assert candidate.xc_fun(c, c) == 0.0, candidate.id
         # the deviation is the difference of 2 values of about 1, so it carries a rounding of about 1e-16
@@ -237,14 +239,14 @@ def test_additive_log_scale_smooth_noise_changes_sign_many_times_around_c():
 
 
 def test_line_with_curved_ends_deviates_from_the_line_by_w_and_alpha_times_w_at_the_bounds():
-    """At every candidate, f equals ``x - c`` at -1 and 1, lies ``w`` above it at the upper bound, and ``alpha*w`` below
-    it at the lower bound."""
+    """At every fixed test problem, f equals ``x - c`` at -1 and 1, lies ``w`` above it at the upper bound, and
+    ``alpha*w`` below it at the lower bound."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LINE_WITH_CURVED_ENDS_NUMBER)
     c = 0.25
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         _, alpha, w, _ = candidate.id.param_values
         deviations = [candidate.xc_fun(x, c) - (x - c) for x in (candidate.a, -1.0, 1.0, candidate.b)]
         assert deviations == pytest.approx([-alpha * w, 0.0, 0.0, w], rel=1e-12, abs=1e-14), candidate.id
@@ -345,13 +347,13 @@ def test_generalized_topologists_sine_agrees_with_mpmath(param_values, c):
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 def test_line_times_stepped_exponential_agrees_with_mpmath(c):
-    """At every candidate, the function agrees with ``(x - c)*exp(s*k/n)``, computed by mpmath from the float64 step
-    ``k = floor(n*x + 1/2)``."""
+    """At every fixed test problem, the function agrees with ``(x - c)*exp(s*k/n)``, computed by mpmath from the float64
+    step ``k = floor(n*x + 1/2)``."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER)
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         n, s = candidate.id.param_values
 
         def reference(x: mpmath.mpf, n: float = n, s: float = s) -> mpmath.mpf:

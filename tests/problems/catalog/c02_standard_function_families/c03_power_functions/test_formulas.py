@@ -16,6 +16,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c03_power_fu
     f05_signed_reciprocal_power,
 )
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 
 
@@ -46,7 +47,7 @@ def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
     ``u = x - c/(1 + p)`` and an absolute value of at most `MAX_ABS_VALUE`."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 3, 5))
-    candidates = formula.build_all_candidates()
+    candidates = load_fixed_test_problems(formula)
     max_abs_value = f05_signed_reciprocal_power.MAX_ABS_VALUE
 
     # --- act / assert -----------------
@@ -62,12 +63,12 @@ def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 def test_far_edge_power_agrees_with_mpmath(c):
-    """At every candidate, the function agrees with ``(d/p)*(1 - (1 - u/d)^p)``, computed by mpmath."""
+    """At every fixed test problem, the function agrees with ``(d/p)*(1 - (1 - u/d)^p)``, computed by mpmath."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 3, 7))
 
     # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         p, d = candidate.id.param_values
 
         def reference(x: mpmath.mpf, p: float = p, d: float = d) -> mpmath.mpf:

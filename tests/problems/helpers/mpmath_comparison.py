@@ -1,6 +1,6 @@
 """This module compares a test problem's function with an mpmath reference.
 
-- `MpmathComparisonSpec` holds the data for comparing 1 formula at its own test problems.
+- `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
@@ -35,8 +35,6 @@ class MpmathComparisonSpec:
             problem and a value of ``c``.
         rel_tolerance: The largest difference that is allowed, relative to mpmath's value.
         abs_tolerance: The largest absolute difference that is allowed.
-        takes_every_test_problem: Whether `test_formula_agrees_with_mpmath` compares all test problems of the formula,
-            or only the first, the middle and the last of each recipe.
     """
 
     formula_number: tuple[int, ...]
@@ -45,7 +43,6 @@ class MpmathComparisonSpec:
     x_values_at_each_c: tuple[float, ...] | Callable[[CandidateTestProblem, float], tuple[float, ...]]
     rel_tolerance: _Tolerance = 0.0
     abs_tolerance: _Tolerance = 0.0
-    takes_every_test_problem: bool = False
 
     def find_disagreements(self, test_problem: CandidateTestProblem) -> list[tuple[float, float]]:
         """Return each pair ``(x, c)`` at which the test problem's function and mpmath disagree."""

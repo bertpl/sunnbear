@@ -13,6 +13,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 60
@@ -26,7 +27,7 @@ def test_secular_equation_is_finite_at_the_integers_and_changes_sign_right_after
     negative, because the pole next to that integer lies between those 2 floats."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 2, 1))
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.b > 1.0]
+    candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.b > 1.0]
 
     # --- act / assert -----------------
     assert candidates
@@ -97,7 +98,9 @@ def test_rational_chebyshev_function_changes_sign_n_times():
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 2, 2))
     # a larger n would make the test slow
-    candidates = [candidate for candidate in formula.build_all_candidates() if candidate.id.param_values[0] <= 1025.0]
+    candidates = [
+        candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[0] <= 1025.0
+    ]
 
     # --- act / assert -----------------
     for candidate in candidates:

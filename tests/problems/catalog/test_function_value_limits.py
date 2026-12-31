@@ -7,7 +7,6 @@ import pytest
 from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
 # The test accepts any ``|f|`` up to this value inside the interval, because an oscillating function can be larger at an
 # extremum inside the interval than at both bounds.
@@ -64,13 +63,14 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
 @pytest.mark.slow_test
 @pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
 def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
-    """At each recipe's first, middle and last tuple that has a c-range, ``|f|`` inside the interval exceeds
-    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` only where it is at most
-    `_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS` times the largest ``|f|`` at the bounds, and ``|f|`` at the
-    bounds is at most `HIGHEST_ABS_FUNCTION_VALUE`."""
+    """At each test problem of the formula's recipes that has a c-range, ``|f|`` at the bounds is at most
+    `HIGHEST_ABS_FUNCTION_VALUE`. Inside the interval, ``|f|`` is at most the larger of
+    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` and `_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS` times the largest ``|f|`` at the
+    bounds.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = first_middle_and_last_candidate_per_recipe(formula)
+    candidates = formula.build_all_candidates()
     c_ranges = [c_range_or_rejection_reason(candidate) for candidate in candidates]
     candidates_with_c_range = [
         (candidate, c_range)

@@ -9,6 +9,7 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # mpmath computes the reference values with this many decimal digits.
 _MPMATH_DIGITS = 50
@@ -299,7 +300,7 @@ def test_schwefel_formula_has_2n_minus_1_roots_at_a_level_below_every_crest():
     # only n up to 64, which keeps the test fast, and only levels below the first crest
     candidates = [
         candidate
-        for candidate in formula.build_all_candidates()
+        for candidate in load_fixed_test_problems(formula)
         if candidate.id.param_values[0] <= 64.0 and candidate.id.param_values[1] <= 16.0
     ]
 

@@ -26,6 +26,7 @@ from sunnbear._core.problems.presentation import (
     ShiftsSinePhase,
     ShiftsXOrY,
 )
+from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 
 
@@ -114,7 +115,7 @@ def test_category_1_formula_applies_c_as_it_declares(formula, c):
     presentation = presentation_of_shipped_formula(formula)
     effect_name = _effect_of_c_name(presentation.effect_of_c)
 
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         # --- act ----------------------
         effects = _detect_effects_of_c(candidate, c)
         shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
@@ -143,7 +144,7 @@ def test_published_formula_without_x_shift_calibrates_only_with_its_own_effect(f
     # --- arrange / act ----------------
     mc_tuples = load_mc_tuples(max(MCTuplesSize))
     needs_own_effect_per_candidate = []
-    for candidate in formula.build_all_candidates():
+    for candidate in load_fixed_test_problems(formula):
         c_scale = PublishedTestProblems.c_scale(candidate.a, candidate.b)
 
         def xc_fun_with_x_shift(x, c, xc_fun=candidate.xc_fun, c_scale=c_scale):
