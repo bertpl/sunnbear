@@ -1,6 +1,14 @@
-"""This module holds the data for checking the sign of the sawtooth power function next to its roots."""
+"""This module holds the data for checking the sign of the formulas with 1 root that raise a function to a power, and of
+the sawtooth power function, next to their roots."""
 
-from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec
+import functools
+
+from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec, x_value_pairs_at_floats_from_root
+
+
+def roots_to_check_of_power_formula(root_of, problem, c):
+    """Return the root that `root_of` gives for ``c`` and the parameter values."""
+    return (RootToCheck(x=root_of(c, *problem.id.param_values), sign_right_of_root=1.0, requires_zero_value=True),)
 
 
 def roots_to_check_of_sawtooth_power(problem, c):
@@ -19,6 +27,24 @@ def x_value_pairs_of_sawtooth_power(problem, root):
 
 
 SIGN_CHANGE_SPECS = (
+    # Next to the root, a power can underflow to 0, so the formula's linear term sets the sign. The values of ``c`` put
+    # the root away from 0, because next to a root at 0 the linear term underflows too.
+    *(
+        SignChangeSpec(
+            formula_number=formula_number,
+            c_values=(0.3, -0.7),
+            roots_to_check=functools.partial(roots_to_check_of_power_formula, root_of),
+            x_value_pairs_around_root=x_value_pairs_at_floats_from_root(1),
+        )
+        for formula_number, root_of in (
+            ((3, 1, 1, 1), lambda c, q_pos, _q_neg: c / (2.0 + q_pos)),
+            ((3, 1, 1, 2), lambda c, *_: c),
+            ((3, 1, 1, 3), lambda c, *_: c),
+            ((3, 1, 3, 2), lambda c, _p, _z0, b: b * c),
+            ((3, 1, 4, 1), lambda c, *_: c),
+            ((3, 1, 4, 3), lambda c, *_: c),
+        )
+    ),
     SignChangeSpec(
         formula_number=(3, 1, 4, 2),
         c_values=(0.05,),

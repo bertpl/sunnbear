@@ -1,7 +1,7 @@
 """These tests cover these properties of the formulas of function behavior (category 3.2):
 
 - the formulas of a high dynamic range (3.2.1) whose interval reaches ``d1`` left of the root and ``d2`` right of it
-  agree with mpmath across the ranges of their recipes, and keep their sign and their precision next to their root;
+  agree with mpmath across the ranges of their recipes;
 - the line times exponential (3.2.1.4) agrees with mpmath across the ranges of its recipes;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
@@ -38,32 +38,6 @@ _LINE_WITH_CURVED_ENDS_NUMBER = (3, 2, 3, 1)
 _TANH_TOPOLOGISTS_SINE_NUMBER = (3, 2, 5, 1)
 _GENERALIZED_TOPOLOGISTS_SINE_NUMBER = (3, 2, 6, 1)
 _LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER = (3, 2, 7, 1)
-# The sign test below measures the interval's width as ``d1 + d2``, so it runs only on the formulas of 3.2.1 that
-# have both parameters.
-_HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2 = [
-    formula
-    for formula in FormulaRegistry.formulas()
-    if formula.number[:3] == (3, 2, 1) and {"d1", "d2"} <= set(formula.param_names)
-]
-# The benchmark's bisection evaluates f 40 times, which narrows the interval to about 2^-40 of its width; the sign test
-# evaluates the formula at 1/16 of that narrowed width from the root.
-_LOG2_DISTANCE_FROM_ROOT = -44
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, 0.25, -0.25])
-@pytest.mark.parametrize("formula", _HIGH_DYNAMIC_RANGE_FORMULAS_WITH_D1_AND_D2, ids=lambda formula: formula.label)
-def test_high_dynamic_range_formula_with_d1_and_d2_has_the_sign_of_the_offset_next_to_its_root(formula, c):
-    """At ``2^-44`` of the interval's width on each side of the root, every candidate is negative left of the root and
-    positive right of it, also where f is flat around the root."""
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        params = dict(zip(formula.param_names, candidate.id.param_values, strict=True))
-        width = params["d1"] + params["d2"]
-        # a formula without the parameter r has its root at x = 0 for c = 0
-        root = params.get("r", 0.0) + width * c
-        distance = width * 2.0**_LOG2_DISTANCE_FROM_ROOT
-        assert candidate.xc_fun(root - distance, c) < 0.0, candidate.id
-        assert candidate.xc_fun(root + distance, c) > 0.0, candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.125])

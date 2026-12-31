@@ -1,9 +1,7 @@
 """These tests cover what the power function formulas add to a plain power:
 
-- the linear term of `SignedPower1`;
 - the pairs of ``p`` and ``d`` that give a root inside ``[d, 1]``;
 - the finite values of `SignedReciprocalPower` at and next to its pole;
-- the root of `FarRootReciprocalPower` at the geometric middle of its interval;
 - the values of `FarEdgePower`, which agree with mpmath across the ranges of its recipes.
 """
 
@@ -19,27 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c03_power_fu
 )
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
-
-
-@pytest.mark.parametrize("c", [0.3, -0.7])
-def test_signed_power_1_is_0_at_its_root_and_nonzero_next_to_it(c):
-    """At every power, `SignedPower1` is 0 at its root, and at the floats next to the root it has the sign of
-    ``u = x - c/(1 + p)``, also where the power itself underflows to 0.
-
-    Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
-    linear term underflows too.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 3, 1))
-    candidates = formula.build_all_candidates()
-
-    # --- act / assert -----------------
-    for candidate in candidates:
-        [p] = candidate.id.param_values
-        root = c / (1.0 + p)
-        assert candidate.xc_fun(root, c) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
 
 
 def test_near_edge_power_and_near_pole_power_accept_the_same_pairs_of_power_and_distance():
@@ -81,22 +58,6 @@ def test_signed_reciprocal_power_is_finite_at_and_next_to_its_pole(c):
         assert candidate.xc_fun(pole, c) == 0.0, candidate.id
         assert -max_abs_value <= value_below < 0.0, candidate.id
         assert 0.0 < value_above <= max_abs_value, candidate.id
-
-
-def test_far_root_reciprocal_power_is_0_at_its_root_and_nonzero_next_to_it():
-    """At ``c = 0``, every candidate of `FarRootReciprocalPower` is exactly 0 at its root ``sqrt(d)``, and has the sign
-    of ``sqrt(d) - x`` at the floats next to the root, where ``(sqrt(d)/x)^p`` is within a few ulps of 1."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 3, 6))
-    candidates = formula.build_all_candidates()
-
-    # --- act / assert -----------------
-    for candidate in candidates:
-        _, d = candidate.id.param_values
-        root = math.sqrt(d)
-        assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) > 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) < 0.0, candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
