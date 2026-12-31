@@ -5,9 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Added
+## 0.4.57 (2026-12-31)
 
 ### Changed
 
@@ -17,14 +15,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace the parameter `q` of `JacobiThetaFunction1` by `q1 = 1 - q` for accuracy near `q = 1`, changing the ids of its test problems
 - Pick the tuples of `ParamSubsetGrid` with max-div to spread them more evenly, replacing most test problems of categories 2 and 3
 - Allow every `n_tuples` from the number of corners to the number of all combinations in `ParamSubsetGrid`
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.56 (2026-12-30)
 
