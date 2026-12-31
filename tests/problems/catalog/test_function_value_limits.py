@@ -59,6 +59,8 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
     return highest_inside, highest_at_bounds
 
 
+# CI skips this test, so run it yourself, with `--include-slow-tests`, after changing one of these formulas or its
+# recipes, or the search for the c-range.
 @pytest.mark.slow_test
 @pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
 def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
