@@ -20,7 +20,8 @@ SIGN_CHANGE_SPECS = (
         roots_to_check=roots_to_check_of_secant,
         x_value_pairs_around_root=x_value_pairs_at_floats_from_root(1),
     ),
-    # At d = 1, the inverse tangent formula is (2/pi)*atan(x - c).
+    # At d = 1, the inverse tangent formula is (2/pi)*atan(x - c), so its root is x = c. Computed by adding 1 to
+    # (2/pi)*atan(x - c) and subtracting d, the function could be 0 at the floats next to the root too.
     SignChangeSpec(
         formula_number=(2, 5, 7),
         c_values=(0.0, 0.3, -0.7),

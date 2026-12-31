@@ -41,7 +41,8 @@ from sunnbear._core.solvers.presentation import SolverPresentationRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.solvers import SolverConfigRegistry
 from tests.problems.helpers import (
-    # Importing the module registers the example formulas that the tests of the framework use, in every test process.
+    # Importing `example_formulas` registers the example formulas that the tests of the framework use, in every test
+    # process.
     example_formulas,
     fixed_test_problems,
 )
@@ -95,8 +96,8 @@ def isolated_solver_registries(monkeypatch):
 
 @pytest.fixture
 def empty_fixed_test_problems_file(tmp_path, monkeypatch):
-    """Let the functions of `fixed_test_problems` read and write a temporary file without rows, and give the 2 example
-    formulas a stable id."""
+    """Let the functions of `fixed_test_problems` read and write a temporary file without rows, and give the example
+    formulas a stable id, because the file identifies each formula by it."""
     path = tmp_path / "fixed_test_problems.csv"
     path.touch()
     monkeypatch.setattr(fixed_test_problems, "_FILE_PATH", path)
@@ -106,8 +107,13 @@ def empty_fixed_test_problems_file(tmp_path, monkeypatch):
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Add the option `--include-slow-tests`, with which pytest also runs the tests marked `slow_test`."""
-    parser.addoption("--include-slow-tests", action="store_true", help="also run the tests marked slow_test")
+    """Add the option `--include-slow-tests`, with which pytest also runs the tests marked `slow_test`, and runs the
+    tests of a formula on every test problem of its recipes."""
+    parser.addoption(
+        "--include-slow-tests",
+        action="store_true",
+        help="also run the tests marked slow_test, and test each formula on every test problem of its recipes",
+    )
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -118,10 +124,10 @@ def pytest_configure(config: pytest.Config) -> None:
     The compiled code is written to numba's disk cache, from which every xdist worker and every max-div worker
     process loads it; without this step, max-div compiles each function inside the first solve that calls it.
 
-    A collect-only run runs no test, so it skips the step. A run without JIT skips it too, because
+    A collect-only run runs no test, so it skips the compilation. A run without JIT skips it too, because
     `import_max_div_with_jit` has already compiled the functions in each process.
     """
-    # xdist gives each worker the options of the test run, so this also sets the variable in the workers
+    # xdist gives each worker the options of the test run, so the assignment also sets the variable in the workers
     fixed_test_problems.needs_every_test_problem = config.getoption("--include-slow-tests")
 
     is_xdist_worker = hasattr(config, "workerinput")

@@ -147,10 +147,12 @@ def test_names_and_symbols_a_and_b_are_the_interval_bounds():
     for formula in _SHIPPED_FORMULAS:
         for i_param, param in enumerate(presentation_of_shipped_formula(formula).param_presentations):
             if param.name in bound_index or param.latex_symbol in bound_index:
-                is_bound = param.name == param.latex_symbol and all(
-                    (candidate.a, candidate.b)[bound_index[param.name]] == candidate.id.param_values[i_param]
-                    for candidate in load_fixed_test_problems(formula)
-                )
+                is_bound = param.name == param.latex_symbol
+                if is_bound:
+                    for candidate in load_fixed_test_problems(formula):
+                        bound = (candidate.a, candidate.b)[bound_index[param.name]]
+                        if candidate.id.param_values[i_param] != bound:
+                            is_bound = False
                 if not is_bound:
                     failing.append(f"{formula.label}: {param.name}")
 

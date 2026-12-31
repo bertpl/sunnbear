@@ -20,7 +20,8 @@ def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 6, 3))
-    # the formula computes f with a different expression for d <= 0.5 than for d > 0.5, so the values cover both
+    # the formula computes f with a different expression up to `MAX_D_FOR_EXP_EVALUATION` than above it, so the values
+    # cover both
     d_values = (1e-15, 1e-13, 1e-11, 1e-9, 1e-7, 1e-5, 1e-3, 0.01, 0.1, 0.3, 0.5, 0.51, 0.7, 0.9, 1.0)
 
     # --- act / assert -----------------

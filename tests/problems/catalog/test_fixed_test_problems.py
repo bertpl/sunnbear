@@ -10,8 +10,8 @@ from sunnbear._core.utils.class_origin import is_sunnbear_module
 from tests.problems.helpers import fixed_test_problems
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 from tests.problems.helpers.fixed_test_problems import (
-    has_fixed_test_problems,
     load_fixed_test_problems,
+    stable_ids_with_fixed_test_problems,
     write_fixed_test_problems,
 )
 
@@ -24,10 +24,10 @@ def test_every_formula_has_valid_fixed_test_problems(monkeypatch):
     # --- arrange ----------------------
     monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
     formulas = [formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)]
-    stable_ids_in_file = fixed_test_problems._read_param_tuples_by_stable_id(fixed_test_problems._FILE_PATH).keys()
+    stable_ids_in_file = stable_ids_with_fixed_test_problems()
 
     # --- act / assert -----------------
-    formulas_without_rows = [formula.label for formula in formulas if not has_fixed_test_problems(formula)]
+    formulas_without_rows = [formula.label for formula in formulas if formula.stable_id not in stable_ids_in_file]
     assert formulas_without_rows == [], "write their rows with `uv run python -m scripts.generate_fixed_test_problems`"
     assert stable_ids_in_file - {formula.stable_id for formula in formulas} == set(), (
         "delete the rows of the formulas that sunnbear no longer has"
@@ -40,7 +40,8 @@ def test_every_formula_has_valid_fixed_test_problems(monkeypatch):
 #  Reading and writing
 # ==================================================================================================
 def test_a_parameter_value_is_read_as_the_float_that_was_written(empty_fixed_test_problems_file):
-    """Reading gives back the same float for values that need all digits, and for the smallest and the largest."""
+    """Reading gives back the same float for values that need all digits, for the smallest positive float64 and for
+    the largest float64."""
     # --- arrange ----------------------
     formula = ExampleCubic()
     values = [0.1, 1.0 / 3.0, 0.1 + 0.2, -math.pi, 2.0**-0.35, 1e22, 5e-324, 1.7976931348623157e308, -0.0]
@@ -86,7 +87,7 @@ def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_fixed_test
         load_fixed_test_problems(formula)
 
 
-def test_loading_needs_every_test_problem_with_the_option_for_slow_tests(empty_fixed_test_problems_file, monkeypatch):
+def test_loading_returns_every_test_problem_with_the_option_for_slow_tests(empty_fixed_test_problems_file, monkeypatch):
     """When `needs_every_test_problem` is True, `load_fixed_test_problems` returns every test problem of the formula's
     recipes."""
     # --- arrange ----------------------

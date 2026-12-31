@@ -9,7 +9,6 @@ import pytest
 
 _RELEASE_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "release.py"
 _BUILD_DETAILS_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "generate_benchmark_suites_build_details.py"
-_FIXED_TEST_PROBLEMS_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "generate_fixed_test_problems.py"
 _RIEMANN_SIEGEL_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "generate_riemann_siegel_coefficients.py"
 
 
@@ -24,12 +23,6 @@ def build_details_script() -> ModuleType:
     """Return `scripts/generate_benchmark_suites_build_details.py`, imported by path: the script is not part of the
     package."""
     return _import_script("build_details_script", _BUILD_DETAILS_SCRIPT)
-
-
-@pytest.fixture(scope="session")
-def fixed_test_problems_script() -> ModuleType:
-    """Return `scripts/generate_fixed_test_problems.py`, imported by path: the script is not part of the package."""
-    return _import_script("fixed_test_problems_script", _FIXED_TEST_PROBLEMS_SCRIPT)
 
 
 @pytest.fixture(scope="session")

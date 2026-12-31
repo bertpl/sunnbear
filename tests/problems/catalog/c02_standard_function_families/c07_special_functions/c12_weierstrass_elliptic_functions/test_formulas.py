@@ -90,9 +90,9 @@ def test_zeta_function_changes_sign_at_its_roots():
     """In the first, the middle and the last period of the interval, the zeta function's formula changes sign within
     1e-14 of a root of ``zeta``, relatively to x.
 
-    Far from the origin, a root lies so close to the pole left of it that an x-value 1e-14 below the root, relatively,
-    would lie left of the pole. The test then evaluates ``zeta`` at half of the distance to the pole, on each side of
-    the root.
+    Far from the origin, a root lies so close to the pole left of it that an x-value smaller than the root by a relative
+    1e-14 would lie left of the pole. On each side of the root, the test then evaluates ``zeta`` at a distance of half
+    the gap between the pole and the root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_ZETA_FUNCTION_NUMBER)
@@ -120,8 +120,8 @@ def test_zeta_function_changes_sign_at_its_roots():
     ],
 )
 def test_formula_is_finite_at_its_poles(formula_number, highest_abs_value):
-    """At and next to the first, the middle and the last pole in or next to its interval, every fixed test problem is
-    finite.
+    """Every fixed test problem is finite at and next to 3 poles: the first, the middle and the last pole in or next to
+    its interval.
 
     The formula stays 2^-60 away from a pole, where ``p`` is about 2^120 and ``zeta`` about 2^60.
     """

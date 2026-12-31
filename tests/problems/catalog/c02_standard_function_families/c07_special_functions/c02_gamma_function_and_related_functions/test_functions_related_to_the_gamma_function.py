@@ -59,7 +59,7 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
     ids=["digamma_function", "log_gamma_function"],
 )
 def test_formula_is_finite_at_its_poles(formula_number):
-    """At and next to every pole in its interval, every fixed test problem is finite, and at most 2^121 in magnitude.
+    """Every fixed test problem is finite, and at most 2^121 in magnitude, at and next to every pole in its interval.
 
     The bound is 2^121, because a float64 lies at least about 2^-120 from each moved pole, and ``|psi|`` is about 1
     divided by that distance there.

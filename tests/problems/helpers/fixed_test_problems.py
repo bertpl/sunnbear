@@ -56,9 +56,9 @@ def load_fixed_test_problems(formula: Formula) -> list[CandidateTestProblem]:
         return test_problems
 
 
-def has_fixed_test_problems(formula: Formula) -> bool:
-    """Return whether the file has a test problem of the formula."""
-    return formula.stable_id in _read_param_tuples_by_stable_id(_FILE_PATH)
+def stable_ids_with_fixed_test_problems() -> set[str]:
+    """Return the stable id of each formula that has a test problem in the file."""
+    return set(_read_param_tuples_by_stable_id(_FILE_PATH))
 
 
 def write_fixed_test_problems(test_problems: Iterable[CandidateTestProblem]) -> None:

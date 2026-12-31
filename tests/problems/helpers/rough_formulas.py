@@ -15,13 +15,8 @@ flat, as a singular function is almost everywhere.
 The Weierstrass, Takagi-Landsberg and Cantor functions are not in the list, although most of their test problems are
 rough: `follows_effect_of_c` confirms them at their smooth test problems, which have few terms or steps.
 
-The formulas of the list are tested in 2 test modules:
-
-- the catalog's test of how a formula applies ``c`` skips them, and checks that `follows_effect_of_c` does not confirm
-  any of them;
-- the tests of their family check that ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit.
-
-Each of the 2 test modules asserts that the formulas that it tests include every formula of `ROUGH_FORMULA_NUMBERS`.
+The catalog's test of how a formula applies ``c`` skips the formulas of the list, so the tests of a listed formula's
+family must check instead that ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit.
 """
 
 ROUGH_FORMULA_NUMBERS = frozenset({(2, 16, 5), (2, 16, 6), (2, 16, 11)})

@@ -7,7 +7,6 @@ import pytest
 from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
-from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # The test accepts any ``|f|`` up to this value inside the interval, because an oscillating function can be larger at an
 # extremum inside the interval than at both bounds.
@@ -71,7 +70,7 @@ def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = load_fixed_test_problems(formula)
+    candidates = formula.build_all_candidates()
     c_ranges = [c_range_or_rejection_reason(candidate) for candidate in candidates]
     candidates_with_c_range = [
         (candidate, c_range)

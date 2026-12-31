@@ -708,8 +708,11 @@ def test_chirp_holds_the_classical_oscillations(alpha, beta, oscillation):
 
 
 def test_chirp_is_its_tiny_linear_term_where_the_phase_overflows():
-    """For every fixed test problem of `Chirp` whose band where ``abs(u)^(-beta)`` overflows is wider than bisection's
-    resolution, the function on that band is exactly ``TINY_LINEAR_TERM_SLOPE*u``, which is not 0."""
+    """On the band where ``abs(u)^(-beta)`` overflows, a fixed test problem of `Chirp` is exactly
+    ``TINY_LINEAR_TERM_SLOPE*u``, which is not 0.
+
+    The test checks each fixed test problem whose band is wider than bisection's resolution.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 7))
     # bisection's 40 halvings of the interval [-1, 1] leave an interval 2^-39 wide
@@ -1060,9 +1063,12 @@ def test_volterra_function_takes_its_lowest_value_at_one_half():
 
 
 def test_volterra_function_steps_beyond_20_change_f_by_less_than_2_to_the_minus_80():
-    """In the removed intervals of steps 21 to 26, Volterra's function after 20 steps is exactly 0, while after 26
-    steps, computed by mpmath, it lies within 2^-80 of 0, so f after 26 steps has the sign of f after 20 steps at every
-    level of the fixed test problems, the smallest of which is 2^-60."""
+    """In the removed intervals of steps 21 to 26, Volterra's function after 20 steps is exactly 0; after 26 steps,
+    computed by mpmath, it lies within 2^-80 of 0.
+
+    So f after 26 steps has the sign of f after 20 steps at every level of the fixed test problems, the smallest of
+    which is 2^-60.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 11))
     volterra = formula.bind_xc_fun((0.0,))
