@@ -33,7 +33,7 @@ jobs:
         # reach are measured too, and the coverage job combines their data.
         include:
           # The tests for Python 3.12 with jit off are divided over 2 jobs, because a single job that runs them all
-          # takes about twice as long as any other job. `all-other-tests` ignores exactly the folder that
+          # takes far longer than any other job. `all-other-tests` ignores exactly the folder that
           # `standard-function-family-tests` runs, so together the 2 jobs run every test, including the tests in any
           # folder that is added later.
           - python: "3.12"
