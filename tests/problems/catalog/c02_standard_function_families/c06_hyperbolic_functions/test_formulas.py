@@ -8,8 +8,6 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -79,46 +77,3 @@ def test_hyperbolic_tangent_keeps_full_precision_at_every_d():
                 expected = float(one_plus_tanh - d)
                 max_error = 8 * math.ulp(max(float(one_plus_tanh), d))
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
-
-
-def _half_line_position(x: float, c: float, r: float) -> mpmath.mpf:
-    """Return ``u``, which is ``x`` shifted or stretched by ``c``, in mpmath, for a function that is defined from 0 up
-    to infinity.
-    """
-    return mpmath_shifted_or_stretched_position(x, c, r, math.inf)
-
-
-@pytest.mark.parametrize("c_over_r", [0.0, 0.25, -0.25])
-@pytest.mark.parametrize(
-    "formula_number, mpmath_function, mpmath_position_fun",
-    [
-        pytest.param((2, 6, 4), mpmath.coth, _half_line_position, id="hyperbolic_cotangent"),
-        pytest.param((2, 6, 5), mpmath.sech, lambda x, c, r: mpmath.mpf(x) - mpmath.mpf(c), id="hyperbolic_secant"),
-        pytest.param((2, 6, 6), mpmath.csch, _half_line_position, id="hyperbolic_cosecant"),
-    ],
-)
-def test_formula_agrees_with_mpmath(formula_number, mpmath_function, mpmath_position_fun, c_over_r):
-    """At each recipe's first, middle and last tuple, each formula is within 1e-12 of mpmath, relatively, at x-values
-    from the bounds to a relative distance of ``10^-9`` from the root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        r = candidate.id.param_values[0]
-        c = c_over_r * r
-        root = r + c
-        x_values = (
-            candidate.a,
-            0.5 * (candidate.a + root),
-            root * (1.0 - 1e-9),
-            root * (1.0 + 1e-9),
-            2.0 * root,
-            candidate.b,
-        )
-        for x in x_values:
-            # coth(r) - 1 is about 2*exp(-2*r), so a large r needs more than MPMATH_DIGITS digits
-            with mpmath.workdps(200):
-                u = mpmath_position_fun(x, c, r)
-                expected = float(mpmath_function(u) - mpmath_function(mpmath.mpf(r)))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)

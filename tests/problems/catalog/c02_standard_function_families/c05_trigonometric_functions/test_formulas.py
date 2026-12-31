@@ -17,7 +17,6 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonom
 )
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -170,43 +169,6 @@ def test_secant_has_opposite_signs_at_the_floats_next_to_its_root():
         assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
         assert candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
-def test_secant_agrees_with_mpmath(c):
-    """At each recipe's first, middle and last tuple, `Secant` agrees with ``sec(u) - sec(r)`` from mpmath at x-values
-    from the bottom of the valley around ``x = 0`` to the upper bound, including 2 at a relative distance of ``10^-9``
-    from the root.
-
-    ``r`` is the root as the formula rounds it. For a large ``d``, that rounding changes the level ``1 + d`` by up to
-    about ``10^-8`` of its value, so ``1 + d`` itself would be a less precise reference.
-
-    The tolerance is a relative 1e-12, plus the effect of the formula's pole at the float ``0.5*pi``, which lies 6e-17
-    from ``pi/2``: that effect grows as ``u`` or ``r`` comes closer to the pole.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 5))
-
-    # --- act / assert -----------------
-    with mpmath.workdps(MPMATH_DIGITS):
-        half_pi = mpmath.pi / 2
-        for candidate in first_middle_and_last_candidate_per_recipe(formula):
-            r = mpmath.mpf(smallest_positive_root_of_secant_minus_level(candidate.id.param_values[1]))
-            root = float(r + c)
-            for x in (
-                0.0,
-                0.5 * root,
-                root * (1.0 - 1e-9),
-                root * (1.0 + 1e-9),
-                0.5 * (root + candidate.b),
-                candidate.b,
-            ):
-                # the helper stretches about 0 for a positive c, and the secant about its pole at pi/2 for a negative
-                # c, so the helper gets the distance pi/2 - x to the pole, and -c
-                u = half_pi - mpmath_shifted_or_stretched_position(half_pi - x, -c, half_pi - r, math.inf)
-                expected = float(mpmath.sec(u) - mpmath.sec(r))
-                rtol = 1e-12 + 2e-16 / float(half_pi - max(u, r))
-                assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=rtol, abs=0.0), (candidate.id, x)
 
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():

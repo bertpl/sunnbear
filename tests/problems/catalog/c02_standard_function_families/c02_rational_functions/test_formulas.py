@@ -1,15 +1,19 @@
-"""The rational functions agree with mpmath, change sign where their docstrings say, and keep their precision next to
-their roots."""
+"""These tests cover these properties of the rational functions:
+
+- the sign changes where their docstrings say;
+- the precision next to their roots;
+- the agreement of the rational Chebyshev function with mpmath, also where the formula switches between its 2 ways to
+  compute the value, and next to its last root;
+- the parameter conditions of the serpentine curve, which leave 1 root in the interval.
+"""
 
 import itertools
 import math
-from collections.abc import Callable
 
 import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 60
@@ -18,24 +22,6 @@ MPMATH_DIGITS = 60
 # ==================================================================================================
 #  Secular equation
 # ==================================================================================================
-@pytest.mark.parametrize("c", [0.0, 0.01])
-def test_secular_equation_agrees_with_mpmath(c):
-    """`SecularEquation` agrees with its sum in mpmath, to within a few ulps of the sum of the terms' magnitudes."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 2, 1))
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        n, w, a, b = candidate.id.param_values
-        for x in (a, math.sqrt(a * b), 0.3 * a + 0.7 * b, b):
-            with mpmath.workdps(MPMATH_DIGITS):
-                poles = [mpmath.mpf(0), *(i + mpmath.mpf(2) ** -60 for i in range(1, int(n)))]
-                terms = [mpmath.mpf(1), mpmath.mpf(c), *(mpmath.mpf(w) / (pole - mpmath.mpf(x)) for pole in poles)]
-                expected = float(mpmath.fsum(terms))
-                sum_of_magnitudes = float(mpmath.fsum(abs(term) for term in terms))
-            assert abs(candidate.xc_fun(x, c) - expected) <= 8 * math.ulp(sum_of_magnitudes), (candidate.id, x)
-
-
 def test_secular_equation_is_finite_at_the_integers_and_changes_sign_right_after_them():
     """At every integer inside the interval, `SecularEquation` is finite and positive, and at the next float it is
     negative, because the pole next to that integer lies between those 2 floats."""
@@ -147,32 +133,6 @@ def test_curve_minus_its_value_at_the_root_changes_sign_next_to_the_root(formula
         assert sign_at_a * candidate.xc_fun(root + distance, c) < 0.0, candidate.id
 
 
-@pytest.mark.parametrize("c", [0.0, 0.01])
-@pytest.mark.parametrize(
-    "formula_number, curve",
-    [
-        pytest.param((2, 2, 3), lambda x: x / (1 + x**2), id="serpentine_curve"),
-        pytest.param((2, 2, 4), lambda x: 1 / (1 + 25 * x**2), id="runges_function"),
-    ],
-)
-def test_curve_minus_its_value_at_the_root_agrees_with_mpmath(
-    formula_number, curve: Callable[[mpmath.mpf], mpmath.mpf], c
-):
-    """The formula is within a relative 1e-13 of the difference of 2 values of the curve in mpmath, also at ``10^-9``
-    from the root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b, r = candidate.a, candidate.b, candidate.id.param_values[0]
-        root = r + c
-        for x in (a, 0.5 * (a + root), root - 1e-9, root + 1e-9, 0.5 * (root + b), b):
-            with mpmath.workdps(MPMATH_DIGITS):
-                expected = float(curve(mpmath.mpf(x) - mpmath.mpf(c)) - curve(mpmath.mpf(r)))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=0.0), (candidate.id, x)
-
-
 def test_serpentine_curve_param_conditions_leave_1_root_in_the_interval():
     """On a grid of parameter values, the parameter conditions of `SerpentineCurve` accept exactly the tuples for
     which the function has 1 sign left of the root and the opposite sign right of it, at ``c = 0``."""
@@ -188,23 +148,3 @@ def test_serpentine_curve_param_conditions_leave_1_root_in_the_interval():
         signs_right = {math.copysign(1.0, f(r + share * d2, 0.0)) for share in shares}
         has_sign_change_only_at_root = len(signs_left) == len(signs_right) == 1 and signs_left != signs_right
         assert bool(formula.check_param_tuple_validity(r, d1, d2)) == has_sign_change_only_at_root, (r, d1, d2)
-
-
-# ==================================================================================================
-#  Hyperbola
-# ==================================================================================================
-@pytest.mark.parametrize("c", [0.0, 0.01, -0.5])
-def test_hyperbola_agrees_with_mpmath(c):
-    """`Hyperbola` is within a few ulps of its expression in mpmath, at both bounds, next to the root and next to the
-    pole."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 2, 5))
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        d, b = candidate.id.param_values
-        for x in (-1.0, -1.0 + 2.0**-40, 0.5 * (c - 1.0), c - 1e-9, c, c + 1e-9, 0.5 * b, b):
-            with mpmath.workdps(MPMATH_DIGITS):
-                w = 1 / (1 + mpmath.mpf(d))
-                expected = float((mpmath.mpf(x) - mpmath.mpf(c)) / (1 + w * mpmath.mpf(x)))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-15, abs=0.0), (candidate.id, x)

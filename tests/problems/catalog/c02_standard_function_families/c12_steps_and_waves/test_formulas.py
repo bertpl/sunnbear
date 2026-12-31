@@ -3,7 +3,7 @@
 - 1 jump of each of `HeavisideStep`, `FloorFunction` and `PulseWave`: ``c`` moves this jump, and the function is nonzero
   at the jump and at the floats next to it;
 - the sign changes of `SawtoothWave`, `PulseWave`, `RectifiedSineWave` and `SawtoothWaveFourierPartialSum`;
-- `TriangleWave` against mpmath, its sign changes next to its roots, and its values at the floats around the 1st root;
+- the sign changes of `TriangleWave` next to its roots, and its values at the floats around the 1st root;
 - the sums of `SquareWaveFourierPartialSum` and `SawtoothWaveFourierPartialSum` against mpmath;
 - the 1 root of `SquareWaveFourierPartialSum` at ``d = 0``;
 - `SawtoothWaveFourierPartialSum` at the floats next to a triple root;
@@ -171,22 +171,6 @@ def test_waves_change_sign_as_often_as_their_docstrings_say(
 # ==================================================================================================
 #  Triangle wave
 # ==================================================================================================
-def test_triangle_wave_agrees_with_mpmath():
-    """At ``c = 0``, every candidate of `TriangleWave` agrees to within 1e-15 with mpmath's value of
-    ``(2/pi)*asin(cos(pi*x)) - d``, whose 1st term is another form of the triangle wave."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 12, 5))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        d, b = candidate.id.param_values
-        for x in (0.0, 0.03 * b, 0.41 * b, 0.77 * b, b):
-            with mpmath.workdps(MPMATH_DIGITS):
-                wave = 2 / mpmath.pi * mpmath.asin(mpmath.cos(mpmath.pi * mpmath.mpf(x)))
-                expected = float(wave - mpmath.mpf(d))
-            assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-15), (candidate.id, x)
-
-
 def test_triangle_wave_changes_sign_at_a_root_on_each_line():
     """At ``c = 0``, `TriangleWave` crosses 0 on each side of each of its maxima, at the distance ``(1 - d)/2``: it is
     positive toward the maximum and negative away from it.

@@ -1,9 +1,8 @@
-"""The formulas of Kummer's function M and Tricomi's function U agree with mpmath, change sign at the floats next to a
-root, and M has as many roots as the formula's texts say."""
+"""The formulas of Kummer's function M and Tricomi's function U agree with mpmath at the floats next to a root, and M
+has as many roots as the formula's texts say."""
 
 import math
 
-import mpmath
 import numpy as np
 import pytest
 
@@ -11,64 +10,19 @@ from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
+from .mpmath_comparison_specs import kummer_function_m_in_mpmath, tricomi_function_u_in_mpmath
+
 _KUMMER_FUNCTION_M_NUMBER = (2, 7, 8, 1)
 _TRICOMI_FUNCTION_U_NUMBER = (2, 7, 8, 2)
-
-
-# ==================================================================================================
-#  Agreement with mpmath
-# ==================================================================================================
-def _kummer_function_m_reference(
-    x: float, c: float, alpha: float, beta: float, d: float, _a: float, _b: float
-) -> mpmath.mpf:
-    """Return ``M(alpha, beta, x - c) - d``.
-
-    An ``alpha`` of -2^-500 changes the value of ``M`` from the 151st digit on, and mpmath loses that change at 60
-    digits, so the reference takes 260.
-    """
-    with mpmath.workdps(260):
-        return mpmath.hyp1f1(alpha, beta, mpmath.mpf(x) - c) - d
-
-
-def _tricomi_function_u_reference(
-    x: float, c: float, alpha: float, beta: float, r: float, _a: float, _b: float
-) -> mpmath.mpf:
-    """Return ``U(alpha, beta, x*exp(-c)) - U(alpha, beta, r)``, with ``exp(-c)`` rounded to a float64 as in the
-    formula."""
-    with mpmath.workdps(60):
-        u = mpmath.mpf(x) * math.exp(-c)
-        return mpmath.hyperu(alpha, beta, u) - mpmath.hyperu(alpha, beta, r)
-
-
-_FORMULAS_WITH_REFERENCE = [
-    pytest.param(_KUMMER_FUNCTION_M_NUMBER, _kummer_function_m_reference, id="kummer_function_m"),
-    pytest.param(_TRICOMI_FUNCTION_U_NUMBER, _tricomi_function_u_reference, id="tricomi_function_u"),
+_FORMULAS = [
+    pytest.param(_KUMMER_FUNCTION_M_NUMBER, kummer_function_m_in_mpmath, id="kummer_function_m"),
+    pytest.param(_TRICOMI_FUNCTION_U_NUMBER, tricomi_function_u_in_mpmath, id="tricomi_function_u"),
 ]
 
 
-@pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
-@pytest.mark.parametrize("formula_number, reference", _FORMULAS_WITH_REFERENCE)
-def test_formula_agrees_with_mpmath(formula_number, reference, c):
-    """At each recipe's first, middle and last tuple, the formula agrees with mpmath within a relative error of 1e-13,
-    across the interval."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b = candidate.a, candidate.b
-        for share in (0.0, 1e-6, 0.03, 0.5, 0.96, 1.0):
-            x = a + share * (b - a)
-            expected = float(reference(x, c, *candidate.id.param_values))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-13, abs=0.0), (candidate.id, x)
-
-
-# ==================================================================================================
-#  Roots
-# ==================================================================================================
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
-@pytest.mark.parametrize("formula_number, reference", _FORMULAS_WITH_REFERENCE)
-def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number, reference, c):
+@pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
+def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number, mpmath_function, c):
     """At each recipe's first, middle and last tuple, the formula agrees with mpmath at the 2 floats next to a root.
 
     The allowed error is the larger of 2 values:
@@ -89,9 +43,9 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
     # --- act / assert -----------------
     for candidate in first_middle_and_last_candidate_per_recipe(formula):
         for x in floats_next_to_root(candidate, candidate.a, candidate.b, c=c):
-            expected = float(reference(x, c, *candidate.id.param_values))
+            expected = float(mpmath_function(x, c, *candidate.id.param_values))
             change_to_next_float = (
-                float(reference(math.nextafter(x, math.inf), c, *candidate.id.param_values)) - expected
+                float(mpmath_function(math.nextafter(x, math.inf), c, *candidate.id.param_values)) - expected
             )
             abs_tolerance = max(0.01 * abs(change_to_next_float), math.ulp(0.0))
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=abs_tolerance), (candidate.id, x)

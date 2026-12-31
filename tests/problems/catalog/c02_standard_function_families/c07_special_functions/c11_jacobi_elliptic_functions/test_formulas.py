@@ -1,4 +1,4 @@
-"""The formulas of the Jacobi elliptic functions cn and dn agree with mpmath, and change their sign at their roots."""
+"""The formulas of the Jacobi elliptic functions cn and dn change their sign at their roots."""
 
 import math
 
@@ -6,67 +6,19 @@ import mpmath
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.utils.math_functions import jacobi_quarter_period
-from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
-# m = 1 - m1 needs 302 digits to hold an m1 of 2^-1000.
-_MPMATH_DIGITS = 350
+from .mpmath_comparison_specs import cn_root, dn_root
 
-
-def _cn_root(param_values: tuple[float, ...], i_root: int) -> mpmath.mpf:
-    """Return the root of cn with index ``i_root`` at ``c = 0``: an odd multiple of the quarter period."""
-    m1, _, _, _ = param_values
-    return (2 * i_root + 1) * _quarter_period(m1)
-
-
-def _dn_root(param_values: tuple[float, ...], i_root: int) -> mpmath.mpf:
-    """Return the root of dn minus its level with index ``i_root`` at ``c = 0``: right or left of a crest."""
-    m1, _, d, _ = param_values
-    if d > 0.0:
-        r = mpmath.mpf(d)
-    else:
-        r = mpmath.mpf(jacobi_quarter_period(m1) + d)
-    if i_root % 2 == 0:
-        return i_root * _quarter_period(m1) + r
-    else:
-        return (i_root + 1) * _quarter_period(m1) - r
-
-
-def _quarter_period(m1: float) -> mpmath.mpf:
-    """Return the quarter period of sn and cn for the parameter ``1 - m1``."""
-    return mpmath.pi / (2 * mpmath.agm(1, mpmath.sqrt(m1)))
-
-
-# Each entry holds the number of a formula, its roots, and the name of its function in mpmath.
+# Each entry holds the number of a formula, and the function that gives its roots.
 _FORMULAS = [
-    pytest.param((2, 7, 11, 2), _cn_root, "cn", id="cn"),
-    pytest.param((2, 7, 11, 3), _dn_root, "dn", id="dn"),
+    pytest.param((2, 7, 11, 2), cn_root, id="cn"),
+    pytest.param((2, 7, 11, 3), dn_root, id="dn"),
 ]
 
 
-@pytest.mark.parametrize("formula_number, root_of, mpmath_name", _FORMULAS)
-def test_formula_agrees_with_mpmath(formula_number, root_of, mpmath_name):
-    """At each recipe's first, middle and last tuple, the formula is within 1e-12 of mpmath, relatively, at x-values
-    from the bounds to next to the first root."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b = candidate.a, candidate.b
-        with mpmath.workdps(_MPMATH_DIGITS):
-            m = 1 - mpmath.mpf(candidate.id.param_values[0])
-            root = root_of(candidate.id.param_values, 0)
-            level = mpmath.ellipfun(mpmath_name, root, m=m)
-            r = float(root)
-            for x in (a, 0.5 * (a + r), r - 1e-6 * (r - a), r + 1e-6 * (r - a), 0.5 * (r + b), b):
-                expected = mpmath.ellipfun(mpmath_name, x, m=m) - level
-                assert abs(candidate.xc_fun(x, 0.0) - expected) <= 1e-12 * abs(expected), (candidate.id, x)
-
-
-@pytest.mark.parametrize("formula_number, root_of, mpmath_name", _FORMULAS)
+@pytest.mark.parametrize("formula_number, root_of", _FORMULAS)
 @pytest.mark.parametrize("c", [0.0, 0.1])
-def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number, root_of, mpmath_name, c):
+def test_formula_changes_sign_at_its_first_middle_and_last_roots(formula_number, root_of, c):
     """Every candidate changes its sign within 4 ulps of its first 2 roots, its middle root and its last root, and keeps
     the new sign up to halfway to the closest other root."""
     # --- arrange ----------------------

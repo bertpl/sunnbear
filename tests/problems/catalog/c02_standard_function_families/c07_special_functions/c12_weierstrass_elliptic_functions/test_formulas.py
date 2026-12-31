@@ -1,5 +1,9 @@
-"""The formulas of the Weierstrass functions agree with mpmath, change sign next to their roots and are finite at their
-poles."""
+"""These tests cover these properties of the formulas of the Weierstrass functions:
+
+- the agreement with mpmath next to their roots;
+- the sign changes next to their roots;
+- the finite values at their poles.
+"""
 
 import math
 
@@ -9,11 +13,14 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root
-from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
 from tests.utils.math_functions.special_functions.mpmath_weierstrass_elliptic_functions import (
-    mpmath_weierstrass_p_difference,
-    mpmath_weierstrass_sigma,
     mpmath_weierstrass_zeta,
+)
+
+from .mpmath_comparison_specs import (
+    rel_tolerance_of_weierstrass_sigma_function,
+    weierstrass_elliptic_function_in_mpmath,
+    weierstrass_sigma_function_in_mpmath,
 )
 
 _ELLIPTIC_FUNCTION_NUMBER = (2, 7, 12, 1)
@@ -28,73 +35,6 @@ _LOG2_DISTANCE_FROM_ROOT = -44
 # ==================================================================================================
 #  Agreement with mpmath
 # ==================================================================================================
-def _argument_moved_off_poles(u: mpmath.mpf) -> mpmath.mpf:
-    """Return ``u``, or the nearest even number plus 2^-60 if ``u`` lies closer than 2^-60 to that even number."""
-    nearest_pole = 2 * mpmath.nint(u / 2)
-    if abs(u - nearest_pole) < 2.0**-60:
-        return nearest_pole + 2.0**-60
-    else:
-        return u
-
-
-def _elliptic_function_reference(x: float, c: float, q1: float, n: float, d: float, *_: float) -> mpmath.mpf:
-    """Return ``p(u) - p(r)``, with ``u`` stretched about the pole at 0 for ``n = 0`` and ``c > 0``."""
-    r = mpmath.mpf(d if d > 0.0 else 1.0 + d)
-    if n == 0.0:
-        u = mpmath_shifted_or_stretched_position(x, c, r, math.inf)
-    else:
-        u = mpmath.mpf(x) - c
-    return mpmath_weierstrass_p_difference(_argument_moved_off_poles(u), r, q1)
-
-
-def _zeta_function_reference(x: float, c: float, _n1: float, _n2: float, q1: float, *_: float) -> mpmath.mpf:
-    """Return ``zeta(x - c)``."""
-    return mpmath_weierstrass_zeta(_argument_moved_off_poles(mpmath.mpf(x) - c), q1)
-
-
-def _sigma_function_reference(x: float, c: float, _n1: float, _n2: float, q1: float, *_: float) -> mpmath.mpf:
-    """Return ``sigma(x - c)``."""
-    return mpmath_weierstrass_sigma(mpmath.mpf(x) - c, q1)
-
-
-def _relative_tolerance(formula_number: tuple[int, ...], x: float) -> float:
-    """Return 1e-12, or for the sigma function far from 0, the relative accuracy of `weierstrass_sigma`.
-
-    The relative error of `weierstrass_sigma` is at most 5e-12 at ``|x| = 42``, and grows in proportion to ``x^2``, as
-    the exponent of ``sigma`` does.
-    """
-    if formula_number == _SIGMA_FUNCTION_NUMBER:
-        return max(1e-12, 5e-12 * (x / 42.0) ** 2)
-    else:
-        return 1e-12
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
-@pytest.mark.parametrize(
-    "formula_number, reference",
-    [
-        pytest.param(_ELLIPTIC_FUNCTION_NUMBER, _elliptic_function_reference, id="elliptic_function"),
-        pytest.param(_ZETA_FUNCTION_NUMBER, _zeta_function_reference, id="zeta_function"),
-        pytest.param(_SIGMA_FUNCTION_NUMBER, _sigma_function_reference, id="sigma_function"),
-    ],
-)
-def test_formula_agrees_with_mpmath(formula_number, reference, c):
-    """At each recipe's first, middle and last tuple, the formula is within `_relative_tolerance` of mpmath across
-    the interval."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        a, b = candidate.a, candidate.b
-        for share in (0.0, 1e-9, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0):
-            x = a + share * (b - a)
-            with mpmath.workdps(_MPMATH_DIGITS):
-                expected = float(reference(x, c, *candidate.id.param_values))
-            tolerance = _relative_tolerance(formula_number, x)
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=tolerance, abs=0.0), (candidate.id, x)
-
-
 @pytest.mark.parametrize("c", [0.0, 2.0**-22, -(2.0**-22)])
 def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c):
     """At offsets from 1e-3 down to 1e-12 of the root's distance to the pole, the elliptic function's formula is within
@@ -112,11 +52,10 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
         r = d if d > 0.0 else 1.0 + d
         for relative_offset in (-1e-3, -1e-7, -1e-12, 1e-12, 1e-7, 1e-3):
             x = r * (1.0 + relative_offset) + c
-            with mpmath.workdps(_MPMATH_DIGITS):
-                expected = float(_elliptic_function_reference(x, c, *candidate.id.param_values))
-                value_at_next_float = float(
-                    _elliptic_function_reference(math.nextafter(x, math.inf), c, *candidate.id.param_values)
-                )
+            expected = float(weierstrass_elliptic_function_in_mpmath(x, c, *candidate.id.param_values))
+            value_at_next_float = float(
+                weierstrass_elliptic_function_in_mpmath(math.nextafter(x, math.inf), c, *candidate.id.param_values)
+            )
             is_next_to_2nd_root = d < 0.0 and abs(x - c - (1.0 - d)) < 0.1 * abs(x - c - r)
             if is_next_to_2nd_root:
                 abs_tolerance = abs(value_at_next_float - expected)
@@ -128,7 +67,7 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
     """At the 3 floats nearest to each root ``2*j + c``, the sigma function's formula is within
-    `_relative_tolerance` of mpmath."""
+    `rel_tolerance_of_weierstrass_sigma_function` of mpmath."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_SIGMA_FUNCTION_NUMBER)
 
@@ -142,8 +81,8 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
                     if mpmath.mpf(x) - c == 2 * j:
                         expected = 0.0
                     else:
-                        expected = float(_sigma_function_reference(x, c, *candidate.id.param_values))
-                tolerance = _relative_tolerance(_SIGMA_FUNCTION_NUMBER, x)
+                        expected = float(weierstrass_sigma_function_in_mpmath(x, c, *candidate.id.param_values))
+                tolerance = rel_tolerance_of_weierstrass_sigma_function(x)
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=tolerance, abs=0.0), (candidate.id, x)
 
 

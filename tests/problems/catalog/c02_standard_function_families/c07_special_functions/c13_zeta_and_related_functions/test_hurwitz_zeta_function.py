@@ -1,41 +1,14 @@
-"""The formula of the Hurwitz zeta function agrees with mpmath, changes its sign at its root, and is finite on the whole
-interval."""
+"""The formula of the Hurwitz zeta function changes its sign at its root, and is finite on the whole interval."""
 
 import math
 
-import mpmath
 import pytest
 
 from sunnbear._core.problems.core import CRange, FormulaRegistry
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.recipe_candidates import first_middle_and_last_candidate_per_recipe
 
-from .helpers import mpmath_shifted_or_stretched_argument
-
 _FORMULA_NUMBER = (2, 7, 13, 4)
-# On the flat tail, zeta falls to about 1e-150. mpmath's error of zeta is an absolute one, so such a small value needs
-# about 150 more digits.
-_MPMATH_DIGITS = 180
-
-
-@pytest.mark.parametrize("relative_root_shift", [0.0, 0.25, -0.25])
-def test_formula_agrees_with_mpmath(relative_root_shift):
-    """The formula is within a relative error of 1e-12 of mpmath, at each recipe's first, middle and last tuple."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in first_middle_and_last_candidate_per_recipe(formula):
-        q, d, d1, d2 = candidate.id.param_values
-        # c moves the root by `relative_root_shift` times the distance from the root to the nearer bound
-        c = relative_root_shift * min(d - d1, d2 - d)
-        a, b = candidate.a, candidate.b
-        root = 1.0 + (d + c)
-        for x in (a, 0.5 * (a + root), root - 2.0**-20 * (root - a), root + 2.0**-20 * (b - root), 0.5 * (root + b), b):
-            with mpmath.workdps(_MPMATH_DIGITS):
-                u = mpmath_shifted_or_stretched_argument(x, c, d)
-                expected = float(mpmath.zeta(u, q) - mpmath.zeta(1 + mpmath.mpf(d), q))
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=1e-12, abs=0.0), (candidate.id, x)
 
 
 @pytest.mark.parametrize("relative_root_shift", [0.0, 0.25, -0.25])
