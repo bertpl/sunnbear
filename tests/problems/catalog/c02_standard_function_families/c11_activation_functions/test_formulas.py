@@ -1,6 +1,5 @@
 """These tests cover these properties of the activation function formulas:
 
-- the full precision of every formula next to its root;
 - the agreement of `LogisticSigmoid` with mpmath;
 - the ratio of the 2 slopes of `LeakyReLU`;
 - the flat part of `ReLU`.
@@ -14,6 +13,7 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 
 from .mpmath_comparison_specs import MPMATH_ACTIVATIONS
+from .sign_change_specs import SIGN_CHANGE_SPECS
 
 _LEAKY_RELU_NUMBER = (2, 11, 7)
 _LOGISTIC_SIGMOID_NUMBER = (2, 11, 8)
@@ -22,7 +22,7 @@ _RELU_NUMBER = (2, 11, 9)
 
 def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
     """`MPMATH_ACTIVATIONS`, `_LEAKY_RELU_NUMBER`, `_LOGISTIC_SIGMOID_NUMBER` and `_RELU_NUMBER` name exactly the
-    formulas of the category "Activation functions"."""
+    formulas of the category "Activation functions", and `SIGN_CHANGE_SPECS` names the same formulas."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 11)
@@ -35,38 +35,7 @@ def test_the_tested_formulas_are_exactly_the_activation_function_formulas():
         _LOGISTIC_SIGMOID_NUMBER,
         _RELU_NUMBER,
     } == formula_numbers_in_category
-
-
-@pytest.mark.parametrize(
-    "formula_number, root_at_c_0_fun",
-    [
-        *((number, lambda *param_values: 0.0) for number in (*MPMATH_ACTIVATIONS, _LEAKY_RELU_NUMBER)),
-        (_LOGISTIC_SIGMOID_NUMBER, lambda r, d1, d2: r),
-        (_RELU_NUMBER, lambda d, d1: d),
-    ],
-)
-@pytest.mark.parametrize("c", [0.05, -0.07])
-def test_formula_changes_sign_at_the_floats_next_to_its_root(formula_number, root_at_c_0_fun, c):
-    """Every candidate has opposite signs at the 2 floats next to its root, and is 0 at the root itself if that root is
-    ``x = c``.
-
-    In the formulas of `MPMATH_ACTIVATIONS`, subtracting ``A(-x0)`` from ``A(x - c - x0)`` would make the function
-    exactly 0 on an interval around the root. The test leaves out ``c = 0``, where the floats next to a root ``x = c``
-    are subnormal.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root_at_c_0 = root_at_c_0_fun(*candidate.id.param_values)
-        root = root_at_c_0 + c
-        below = candidate.xc_fun(math.nextafter(root, -math.inf), c)
-        above = candidate.xc_fun(math.nextafter(root, math.inf), c)
-        assert below < 0.0 < above or above < 0.0 < below, candidate.id
-        # for any other root_at_c_0, the exact root is rarely a float, so f is not 0 at the rounded root
-        if root_at_c_0 == 0.0:
-            assert candidate.xc_fun(root, c) == 0.0, candidate.id
+    assert {spec.formula_number for spec in SIGN_CHANGE_SPECS} == formula_numbers_in_category
 
 
 @pytest.mark.parametrize("r", [0.0, -2.0, -20.0, -256.0])

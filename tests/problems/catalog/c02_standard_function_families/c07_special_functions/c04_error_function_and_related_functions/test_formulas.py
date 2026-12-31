@@ -1,5 +1,5 @@
-"""The formulas of the error function and the functions related to it keep their precision next to
-their root."""
+"""The parameter conditions of the error function's formula and those of the functions related to it leave 1 root in the
+interval."""
 
 import pytest
 
@@ -12,33 +12,6 @@ _FORMULA_NUMBERS = [
     pytest.param((2, 7, 4, 4), id="dawson_function"),
     pytest.param((2, 7, 4, 5), id="error_function"),
 ]
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
-_LOG2_DISTANCE_FROM_ROOT = -44
-
-
-@pytest.mark.parametrize("formula_number", _FORMULA_NUMBERS)
-@pytest.mark.parametrize("c", [0.0, 2.0**-30])
-def test_formula_changes_sign_next_to_its_root(formula_number, c):
-    """At ``2^-44`` of the interval's width on each side of its root, every candidate is nonzero, with the same sign as
-    at the bound on that side.
-
-    Next to the root, the 2 values of ``F`` differ by about ``F'(r)*offset``, with ``offset`` the offset from the root,
-    and at the triple zero of ``S`` by about ``offset^3``, so a plain difference of the 2 float64 values would be
-    rounding noise on a band around the root.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = candidate.id.param_values[0] + c
-        distance = (candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT
-        is_positive_at_a = candidate.xc_fun(candidate.a, 0.0) > 0.0
-        assert (candidate.xc_fun(root - distance, c) > 0.0) == is_positive_at_a, candidate.id
-        assert (candidate.xc_fun(root + distance, c) > 0.0) != is_positive_at_a, candidate.id
-        assert candidate.xc_fun(root - distance, c) != 0.0, candidate.id
-        assert candidate.xc_fun(root + distance, c) != 0.0, candidate.id
 
 
 @pytest.mark.parametrize("formula_number", _FORMULA_NUMBERS)

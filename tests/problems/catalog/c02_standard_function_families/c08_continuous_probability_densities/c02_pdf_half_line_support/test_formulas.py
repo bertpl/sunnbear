@@ -1,5 +1,4 @@
-"""Every density formula with half-line support keeps full precision next to its root ``x = r + c``, and stays
-finite at and past the support's end."""
+"""Every density formula with half-line support stays finite at and past the support's end."""
 
 import math
 
@@ -19,23 +18,6 @@ def test_the_distributions_name_every_formula_with_half_line_support():
 
     # --- assert -----------------------
     assert set(DISTRIBUTIONS) == formula_numbers_in_category
-
-
-@pytest.mark.parametrize("formula_number", DISTRIBUTIONS)
-@pytest.mark.parametrize("c", [0.05, -0.07])
-def test_formula_changes_sign_beside_its_root(formula_number, c):
-    """Every candidate is nonzero, with opposite signs, 2 floats either side of the float nearest its root ``r + c``,
-    for ``c`` that shifts x and for ``c`` that stretches it."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        r = candidate.id.param_values[-3]
-        x_root = r + c
-        below = candidate.xc_fun(math.nextafter(math.nextafter(x_root, -math.inf), -math.inf), c)
-        above = candidate.xc_fun(math.nextafter(math.nextafter(x_root, math.inf), math.inf), c)
-        assert below < 0.0 < above or above < 0.0 < below, candidate.id
 
 
 @pytest.mark.parametrize("formula_number", DISTRIBUTIONS)

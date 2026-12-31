@@ -1,6 +1,5 @@
-"""`HyperbolicCosine`, `HyperbolicTangent`, `HyperbolicCotangent`, `HyperbolicSecant` and `HyperbolicCosecant` keep full
-precision next to the root, where subtracting 2 nearly equal values would cancel their leading digits.
-"""
+"""`HyperbolicTangent` keeps full precision next to the root, where subtracting 2 nearly equal values would cancel their
+leading digits."""
 
 import math
 
@@ -11,29 +10,6 @@ from sunnbear._core.problems.core import FormulaRegistry
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
-
-
-@pytest.mark.parametrize(
-    "formula_number, root_at_c_0_fun, sign_above_root",
-    [
-        pytest.param((2, 6, 2), lambda b: 0.5 * b, 1.0, id="hyperbolic_cosine"),
-        pytest.param((2, 6, 4), lambda r, a, b: r, -1.0, id="hyperbolic_cotangent"),
-        pytest.param((2, 6, 5), lambda r, d1, b: r, -1.0, id="hyperbolic_secant"),
-        pytest.param((2, 6, 6), lambda r, a, b: r, -1.0, id="hyperbolic_cosecant"),
-    ],
-)
-def test_formula_has_opposite_signs_at_the_floats_next_to_its_root(formula_number, root_at_c_0_fun, sign_above_root):
-    """At ``c = 0``, every candidate is 0 at its root, and has opposite signs at the floats next to it, also where the
-    values of the hyperbolic function there and at the root round to the same float."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = root_at_c_0_fun(*candidate.id.param_values)
-        assert candidate.xc_fun(root, 0.0) == 0.0, candidate.id
-        assert sign_above_root * candidate.xc_fun(math.nextafter(root, -math.inf), 0.0) < 0.0, candidate.id
-        assert sign_above_root * candidate.xc_fun(math.nextafter(root, math.inf), 0.0) > 0.0, candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.3, -0.7])

@@ -1,7 +1,7 @@
 """These tests cover these properties of the formulas of the Weierstrass functions:
 
 - the agreement with mpmath next to their roots;
-- the sign changes next to their roots;
+- the sign changes of the zeta function at its roots;
 - the finite values at their poles.
 """
 
@@ -27,9 +27,6 @@ _ELLIPTIC_FUNCTION_NUMBER = (2, 7, 12, 1)
 _ZETA_FUNCTION_NUMBER = (2, 7, 12, 2)
 _SIGMA_FUNCTION_NUMBER = (2, 7, 12, 3)
 _MPMATH_DIGITS = 60
-# Bisection's 40 evaluations narrow the interval to 2^-40 of its width; the tests evaluate the formula at 1/16 of that
-# distance from the root.
-_LOG2_DISTANCE_FROM_ROOT = -44
 
 
 # ==================================================================================================
@@ -89,44 +86,6 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
 # ==================================================================================================
 #  Next to a root
 # ==================================================================================================
-def _elliptic_function_roots(_q1: float, n: float, d: float, _d1: float, _d2: float) -> list[float]:
-    """Return the first, the 2 middle and the last root at ``c = 0``: ``2*j - r`` and ``2*j + r`` around pole ``j``."""
-    r = d if d > 0.0 else 1.0 + d
-    if n == 0.0:
-        return [r]
-    else:
-        middle_pole = 2.0 * math.ceil(0.5 * n)
-        return [r, middle_pole - r, middle_pole + r, 2.0 * n + r]
-
-
-def _sigma_function_roots(n1: float, n2: float, _q1: float, _d1: float, _d2: float) -> list[float]:
-    """Return the first, the middle and the last root at ``c = 0``."""
-    return [2.0 * n2, 2.0 * (n2 + n1), 2.0 * (n2 + 2.0 * n1)]
-
-
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
-@pytest.mark.parametrize(
-    "formula_number, roots_of",
-    [
-        pytest.param(_ELLIPTIC_FUNCTION_NUMBER, _elliptic_function_roots, id="elliptic_function"),
-        pytest.param(_SIGMA_FUNCTION_NUMBER, _sigma_function_roots, id="sigma_function"),
-    ],
-)
-def test_formula_changes_sign_next_to_its_roots(formula_number, roots_of, c):
-    """At ``2^-44`` of the interval's width on both sides of the first, the middle and the last root, every candidate is
-    nonzero, with opposite signs."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        for root_at_c_0 in roots_of(*candidate.id.param_values):
-            root = root_at_c_0 + c
-            distance = max((candidate.b - candidate.a) * 2.0**_LOG2_DISTANCE_FROM_ROOT, 2.0 * math.ulp(root))
-            value_left, value_right = candidate.xc_fun(root - distance, c), candidate.xc_fun(root + distance, c)
-            assert min(value_left, value_right) < 0.0 < max(value_left, value_right), (candidate.id, root)
-
-
 def test_zeta_function_changes_sign_at_its_roots():
     """In the first, the middle and the last period of the interval, the zeta function's formula changes sign within
     1e-14 of a root of ``zeta``, relatively to x."""

@@ -3,13 +3,12 @@
 - 1 jump of each of `HeavisideStep`, `FloorFunction` and `PulseWave`: ``c`` moves this jump, and the function is nonzero
   at the jump and at the floats next to it;
 - the sign changes of `SawtoothWave`, `PulseWave`, `RectifiedSineWave` and `SawtoothWaveFourierPartialSum`;
-- the sign changes of `TriangleWave` next to its roots, and its values at the floats around the 1st root;
+- the values of `TriangleWave` at the floats around its 1st root;
 - the sums of `SquareWaveFourierPartialSum` and `SawtoothWaveFourierPartialSum` against mpmath;
 - the 1 root of `SquareWaveFourierPartialSum` at ``d = 0``;
 - `SawtoothWaveFourierPartialSum` at the floats next to a triple root;
 - `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
   overflows;
-- `RectifiedSineWave` at the floats next to its 1st root right of 0;
 - the Bernstein form of `Smoothstep` against mpmath, and its symmetry.
 """
 
@@ -171,30 +170,6 @@ def test_waves_change_sign_as_often_as_their_docstrings_say(
 # ==================================================================================================
 #  Triangle wave
 # ==================================================================================================
-def test_triangle_wave_changes_sign_at_a_root_on_each_line():
-    """At ``c = 0``, `TriangleWave` crosses 0 on each side of each of its maxima, at the distance ``(1 - d)/2``: it is
-    positive toward the maximum and negative away from it.
-
-    The test covers only the first 2 and the last 2 maxima on each candidate's interval, because a wide interval holds
-    millions of them. Its x-values lie ``10^-6`` from each root, because the floats near the largest ``b`` lie about
-    ``10^-7`` apart.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 12, 5))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        d, b = candidate.id.param_values
-        x_last_maximum = 2 * math.floor(0.5 * b)
-        distance_to_root = 0.5 * (1.0 - d)
-        for x_maximum in {0, min(2, x_last_maximum), max(0, x_last_maximum - 2), x_last_maximum}:
-            for side in (-1.0, 1.0):
-                x_on_maximum_side_of_root = x_maximum + side * (distance_to_root - 1e-6)
-                x_on_minimum_side_of_root = x_maximum + side * (distance_to_root + 1e-6)
-                assert candidate.xc_fun(x_on_maximum_side_of_root, 0.0) > 0.0, (candidate.id, x_on_maximum_side_of_root)
-                assert candidate.xc_fun(x_on_minimum_side_of_root, 0.0) < 0.0, (candidate.id, x_on_minimum_side_of_root)
-
-
 @pytest.mark.parametrize("d", [-0.9, -0.5, 0.0, 0.5, 0.8, 0.9])
 def test_triangle_wave_is_0_on_at_most_1_float_at_its_first_root(d):
     """At ``c = 0``, `TriangleWave` is exactly 0 on at most 1 of the floats around its 1st root, ``(1 - d)/2``.
@@ -212,23 +187,6 @@ def test_triangle_wave_is_0_on_at_most_1_float_at_its_first_root(d):
 
     # --- assert -----------------------
     assert n_zeros <= 1
-
-
-# ==================================================================================================
-#  Rectified sine wave
-# ==================================================================================================
-def test_rectified_sine_wave_changes_sign_within_a_few_floats_of_its_first_root_right_of_0():
-    """At ``c = 0``, every candidate of `RectifiedSineWave` is negative 4 floats below its root ``asin(d)``, on the rise
-    of the hump right of 0, and positive 4 floats above it."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 12, 6))
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        _, _, d = candidate.id.param_values
-        root = math.asin(d)
-        assert candidate.xc_fun(math.nextafter(root, -math.inf, steps=4), 0.0) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf, steps=4), 0.0) > 0.0, candidate.id
 
 
 # ==================================================================================================

@@ -38,28 +38,28 @@ def dn_root(param_values, i_root):
         return (i_root + 1) * mpmath_jacobi_quarter_period(m1) - r
 
 
-def jacobi_elliptic_function_in_mpmath(mpmath_name, root_of, x, _c, *param_values):
+def jacobi_elliptic_function_in_mpmath(mpmath_name, root_at_c_0_of, x, _c, *param_values):
     """Return the formula at ``c = 0``: mpmath's Jacobi elliptic function `mpmath_name`, minus its value at its first
     root."""
     with mpmath.workdps(MPMATH_DIGITS):
         m = 1 - mpmath.mpf(param_values[0])
-        level = mpmath.ellipfun(mpmath_name, root_of(param_values, 0), m=m)
+        level = mpmath.ellipfun(mpmath_name, root_at_c_0_of(param_values, 0), m=m)
         return mpmath.ellipfun(mpmath_name, x, m=m) - level
 
 
-def first_root_at_c_0(root_of, problem, _c):
+def first_root_at_c_0(root_at_c_0_of, problem, _c):
     """Return the first root at ``c = 0``, rounded to a float64."""
     with mpmath.workdps(MPMATH_DIGITS):
-        return float(root_of(problem.id.param_values, 0))
+        return float(root_at_c_0_of(problem.id.param_values, 0))
 
 
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
-        mpmath_function=functools.partial(jacobi_elliptic_function_in_mpmath, mpmath_name, root_of),
+        mpmath_function=functools.partial(jacobi_elliptic_function_in_mpmath, mpmath_name, root_at_c_0_of),
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
-            functools.partial(first_root_at_c_0, root_of),
+            functools.partial(first_root_at_c_0, root_at_c_0_of),
             x_values_close_to_root=lambda problem, root: (
                 root - 1e-6 * (root - problem.a),
                 root + 1e-6 * (root - problem.a),
@@ -67,5 +67,5 @@ MPMATH_COMPARISON_SPECS = tuple(
         ),
         rel_tolerance=1e-12,
     )
-    for formula_number, mpmath_name, root_of in (((2, 7, 11, 2), "cn", cn_root), ((2, 7, 11, 3), "dn", dn_root))
+    for formula_number, mpmath_name, root_at_c_0_of in (((2, 7, 11, 2), "cn", cn_root), ((2, 7, 11, 3), "dn", dn_root))
 )

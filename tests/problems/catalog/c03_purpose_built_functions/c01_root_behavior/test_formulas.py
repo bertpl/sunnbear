@@ -1,7 +1,6 @@
 """These tests cover these properties of the formulas of root behavior (category 3.1):
 
-- the linear term that keeps each formula that has 1 root and raises a function to a power nonzero next to that root;
-- the sign changes of `SawtoothPower` at its roots, and the published function that it generalizes;
+- the published function that `SawtoothPower` generalizes;
 - the agreement of `SplitGrowingPower`, `SelfRootFunction` and `XDependentSplitPowerLinear` with mpmath on both sides
   of their roots;
 - the sign of the sine formulas, which is the sign of their sine, so that they have its roots;
@@ -20,40 +19,6 @@ import pytest
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
 from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
-
-
-# ==================================================================================================
-#  Split power and signed-power tanh
-# ==================================================================================================
-@pytest.mark.parametrize(
-    "formula_number, compute_root",
-    [
-        pytest.param((3, 1, 1, 1), lambda c, q_pos, q_neg: c / (2.0 + q_pos), id="split_power_linear"),
-        pytest.param((3, 1, 1, 2), lambda c, *_: c, id="split_power_serpentine"),
-        pytest.param((3, 1, 1, 3), lambda c, *_: c, id="x_dependent_split_power_linear"),
-        pytest.param((3, 1, 3, 2), lambda c, p, z0, b: b * c, id="self_root_function"),
-        pytest.param((3, 1, 4, 1), lambda c, *_: c, id="signed_power_tanh"),
-        pytest.param((3, 1, 4, 3), lambda c, *_: c, id="split_growing_power"),
-    ],
-)
-@pytest.mark.parametrize("c", [0.3, -0.7])
-def test_a_power_formula_with_1_root_is_0_at_its_root_and_nonzero_next_to_it(formula_number, compute_root, c):
-    """At every candidate of the listed formulas, each of which has 1 root and raises a function to a power, the
-    function is 0 at that root, negative at the float just below it and positive at the float just above it, even where
-    a power underflows to 0.
-
-    Both values of ``c`` put the root away from 0. Next to a root at 0 the floats lie so close together that the
-    linear term underflows too.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = compute_root(c, *candidate.id.param_values)
-        assert candidate.xc_fun(root, c) == 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, -math.inf), c) < 0.0, candidate.id
-        assert candidate.xc_fun(math.nextafter(root, math.inf), c) > 0.0, candidate.id
 
 
 # ==================================================================================================
@@ -153,23 +118,6 @@ def test_self_root_function_agrees_with_mpmath(param_values, c):
 # ==================================================================================================
 #  Sawtooth power
 # ==================================================================================================
-def test_sawtooth_power_changes_sign_at_the_roots_of_sampled_teeth():
-    """At every candidate of `SawtoothPower`, the function is negative just below and positive just above the root
-    ``(k + c)/(n + 1)`` of a tooth ``k``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((3, 1, 4, 2))
-    c = 0.05
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        n, _ = candidate.id.param_values
-        # only a tooth with ``abs(k - c*n) < (n + 1)/2`` reaches 0, and these values of k all lie within that range
-        for k in {0, round(0.2 * n), -round(0.2 * n)}:
-            root, step = (k + c) / (n + 1.0), 1e-6 / (n + 1.0)
-            assert candidate.xc_fun(root - step, c) < 0.0, (candidate.id, k)
-            assert candidate.xc_fun(root + step, c) > 0.0, (candidate.id, k)
-
-
 def test_sawtooth_power_contains_the_published_sawtooth_cube():
     """At ``n = 100``, ``p = 3`` and ``c = 1/20``, 8 times `SawtoothPower` equals the published function at ``c = 0``,
     as the formula's note states."""

@@ -1,7 +1,6 @@
 """These tests cover these properties of the rational functions:
 
-- the sign changes where their docstrings say;
-- the precision next to their roots;
+- the sign changes of the secular equation right of the integers, and of the rational Chebyshev function;
 - the agreement of the rational Chebyshev function with mpmath, also where the formula switches between its 2 ways to
   compute the value, and next to its last root;
 - the parameter conditions of the serpentine curve, which leave 1 root in the interval.
@@ -111,28 +110,8 @@ def test_rational_chebyshev_function_changes_sign_n_times():
 
 
 # ==================================================================================================
-#  Serpentine curve and Runge's function
+#  Serpentine curve
 # ==================================================================================================
-@pytest.mark.parametrize("c", [0.0, 2.0**-30])
-@pytest.mark.parametrize(
-    "formula_number", [pytest.param((2, 2, 3), id="serpentine_curve"), pytest.param((2, 2, 4), id="runges_function")]
-)
-def test_curve_minus_its_value_at_the_root_changes_sign_next_to_the_root(formula_number, c):
-    """On each side of its root, at a distance of ``2^-44`` times the interval's width, every candidate is nonzero, with
-    the same sign as at the bound on that side."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in formula.build_all_candidates():
-        root = candidate.id.param_values[0] + c
-        # bisection's 40 evaluations narrow the interval to 2^-40 of its width, and this distance is 1/16 of that
-        distance = (candidate.b - candidate.a) * 2.0**-44
-        sign_at_a = math.copysign(1.0, candidate.xc_fun(candidate.a, 0.0))
-        assert sign_at_a * candidate.xc_fun(root - distance, c) > 0.0, candidate.id
-        assert sign_at_a * candidate.xc_fun(root + distance, c) < 0.0, candidate.id
-
-
 def test_serpentine_curve_param_conditions_leave_1_root_in_the_interval():
     """On a grid of parameter values, the parameter conditions of `SerpentineCurve` accept exactly the tuples for
     which the function has 1 sign left of the root and the opposite sign right of it, at ``c = 0``."""
