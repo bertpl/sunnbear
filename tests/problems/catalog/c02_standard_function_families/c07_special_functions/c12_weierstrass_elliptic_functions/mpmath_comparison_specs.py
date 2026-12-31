@@ -27,7 +27,7 @@ def argument_moved_off_poles(u):
         return u
 
 
-def elliptic_function_in_mpmath(x, c, q1, n, d, *_):
+def weierstrass_elliptic_function_in_mpmath(x, c, q1, n, d, *_):
     """Return ``p(u) - p(r)``, with ``r`` a root at ``c = 0``, and ``u`` the value ``x - c``, or ``x`` stretched about
     the pole at 0 for ``n = 0`` and ``c > 0``."""
     with mpmath.workdps(MPMATH_DIGITS):
@@ -42,19 +42,19 @@ def elliptic_function_in_mpmath(x, c, q1, n, d, *_):
         return mpmath_weierstrass_p_difference(argument_moved_off_poles(u), r, q1)
 
 
-def zeta_function_in_mpmath(x, c, _n1, _n2, q1, *_):
+def weierstrass_zeta_function_in_mpmath(x, c, _n1, _n2, q1, *_):
     """Return ``zeta(x - c)``."""
     with mpmath.workdps(MPMATH_DIGITS):
         return mpmath_weierstrass_zeta(argument_moved_off_poles(mpmath.mpf(x) - c), q1)
 
 
-def sigma_function_in_mpmath(x, c, _n1, _n2, q1, *_):
+def weierstrass_sigma_function_in_mpmath(x, c, _n1, _n2, q1, *_):
     """Return ``sigma(x - c)``."""
     with mpmath.workdps(MPMATH_DIGITS):
         return mpmath_weierstrass_sigma(mpmath.mpf(x) - c, q1)
 
 
-def rel_tolerance_of_sigma_function(x):
+def rel_tolerance_of_weierstrass_sigma_function(x):
     """Return 1e-12 near 0, and the relative accuracy of `weierstrass_sigma` far from 0.
 
     The relative error of `weierstrass_sigma` is at most 5e-12 at ``|x| = 42``, and grows in proportion to ``x^2``, as
@@ -72,12 +72,12 @@ MPMATH_COMPARISON_SPECS = tuple(
         rel_tolerance=rel_tolerance,
     )
     for formula_number, mpmath_function, rel_tolerance in (
-        ((2, 7, 12, 1), elliptic_function_in_mpmath, 1e-12),
-        ((2, 7, 12, 2), zeta_function_in_mpmath, 1e-12),
+        ((2, 7, 12, 1), weierstrass_elliptic_function_in_mpmath, 1e-12),
+        ((2, 7, 12, 2), weierstrass_zeta_function_in_mpmath, 1e-12),
         (
             (2, 7, 12, 3),
-            sigma_function_in_mpmath,
-            lambda _problem, x, _c, _expected: rel_tolerance_of_sigma_function(x),
+            weierstrass_sigma_function_in_mpmath,
+            lambda _problem, x, _c, _expected: rel_tolerance_of_weierstrass_sigma_function(x),
         ),
     )
 )

@@ -9,8 +9,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
 )
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
-    x_values_at_fraction_of_width_from_root,
     x_values_at_fractions_from_a_to_b,
+    x_values_close_to_root_at_fraction_of_width,
     x_values_from_bounds_to_root,
 )
 from tests.problems.helpers.shifted_or_stretched_position import (
@@ -41,10 +41,11 @@ def gamma_function_in_mpmath(x, c, n, d, _width):
 
 
 def abs_tolerance_of_gamma_function(problem, _x, _c, _expected):
-    """Return 1e-22 of ``Gamma`` at the root, the error bound of `gamma_function_difference`.
+    """Return 1e-22 times ``|Gamma(r)|``, with ``r`` the root at ``c = 0``: the error bound of
+    `gamma_function_difference`.
 
-    This tolerance matters only where the root lies close to the extremum, and only at the bound of the interval that is
-    the extremum.
+    One bound of the interval is an extremum of ``Gamma``. This tolerance matters only at that bound, and only where the
+    root lies close to it.
     """
     n, d, _ = problem.id.param_values
     with mpmath.workdps(60):
@@ -76,8 +77,11 @@ def digamma_function_in_mpmath(x, c, *_):
 
 
 def log_gamma_function_in_mpmath(x, c, n, _m, d, _width):
-    """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``r`` the root at ``c = 0``, and ``y`` the value ``x`` stretched
-    about the poles at ``-n`` and ``1 - n``."""
+    """Return ``ln|Gamma(y)| - ln|Gamma(r)|``, with ``r`` the root at ``c = 0``.
+
+    ``y`` is ``x``, stretched about the pole at ``-n`` for ``c > 0``, and about the pole at ``1 - n`` for ``c < 0``. For
+    ``n = 0``, there is no pole at ``1 - n``, so a negative ``c`` shifts ``x``.
+    """
     r = EXTREMUM_LOCATIONS[int(n)] + d
     if n == 0.0:
         upper_end = math.inf
@@ -101,14 +105,16 @@ def reciprocal_gamma_function_in_mpmath(x, c, d, *_):
 
 
 def hadamards_gamma_function_in_mpmath(x, c, r, _a, b):
-    """Return ``H(y) - H(r)``, with ``y`` stretched about ``b`` for ``c < 0``."""
+    """Return ``H(y) - H(r)``, with ``y`` the value ``x - c`` for ``c >= 0``, and ``x`` stretched about ``b`` for
+    ``c < 0``."""
     with mpmath.workdps(80):
         y = mpmath_position_shifted_or_stretched_about_upper_bound(x, c, r, b)
         return mpmath_hadamards_gamma_function(y) - mpmath_hadamards_gamma_function(mpmath.mpf(r))
 
 
 def polygamma_function_in_mpmath(x, c, n, m, r, _d, _b):
-    """Return ``psi^(n)(y) - psi^(n)(r)``, with ``y`` stretched about the pole at ``-m``, or at 0 for ``c, r < 0``."""
+    """Return ``psi^(n)(y) - psi^(n)(r)``, with ``y`` the value ``x`` stretched about 0 if both ``c`` and ``r``
+    are negative, and about the pole at ``-m`` otherwise."""
     with mpmath.workdps(80):
         x, c, r = mpmath.mpf(x), mpmath.mpf(c), mpmath.mpf(r)
         if c < 0 and r < 0:
@@ -130,7 +136,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: root_of_gamma_function_at_c_0(*problem.id.param_values[:2]),
-            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
+            x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
         rel_tolerance=1e-12,
         abs_tolerance=abs_tolerance_of_gamma_function,

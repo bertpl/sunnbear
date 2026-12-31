@@ -6,8 +6,8 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 
-# Each entry holds the number of a formula ``F(x - c) - F(r)``, and the parameter that picks the reference point of its
-# root.
+# Each entry holds the number of a formula ``F(x - c) - F(r)``, and the name of its parameter ``n`` or ``k``. That
+# parameter picks the multiple of ``pi/2`` from which ``d`` measures the root.
 _FORMULAS = [
     pytest.param((2, 7, 9, 1), "n", id="1st-kind"),
     pytest.param((2, 7, 9, 2), "n", id="2nd-kind"),

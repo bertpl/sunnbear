@@ -21,7 +21,7 @@ def root_of_binary_entropy_function(problem, c):
 
 
 def x_values_of_binary_entropy_function(problem, c):
-    """Return x-values across the interval, without those within ``10^-3`` of the root, and the x-values at a distance
+    """Return x-values across the interval that lie more than ``10^-3`` from the root, and the 2 x-values at a distance
     of ``10^-9`` from the root."""
     root = root_of_binary_entropy_function(problem, c)
     x_values_away_from_root = (x for x in (0.301, 0.5 * (problem.a + root), 0.5) if abs(x - root) > 1e-3)

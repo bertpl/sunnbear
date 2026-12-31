@@ -10,8 +10,8 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c07_special_
 )
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
-    x_values_at_fraction_of_width_from_root,
     x_values_at_fractions_from_a_to_b,
+    x_values_close_to_root_at_fraction_of_width,
     x_values_from_bounds_to_root,
 )
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_or_stretched_position
@@ -51,7 +51,7 @@ def bessel_function_y_in_mpmath(x, c, nu, n, _a):
 
 
 def abs_tolerance_of_bessel_function_y(problem, x, c, expected):
-    """Return a relative error of 1e-14, plus the effect of a relative error of 1e-15 in the scaled ``x``.
+    """Return 1e-14 times the size of mpmath's value, plus the effect of a relative error of 1e-15 in the scaled ``x``.
 
     That effect covers the rounding of the scaled ``x`` to a float64, which changes the phase of ``Y_nu`` noticeably for
     a large ``x``.
@@ -89,7 +89,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: root_of_bessel_function_j_at_c_0(*problem.id.param_values[:3]),
-            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
+            x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
         rel_tolerance=1e-13,
     ),

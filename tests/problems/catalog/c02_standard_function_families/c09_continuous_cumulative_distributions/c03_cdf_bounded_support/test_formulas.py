@@ -1,5 +1,9 @@
-"""Every CDF formula with bounded support keeps full precision next to its root ``x = r + c``, stays
-finite around its interval, and has recipes that share no tuple."""
+"""These tests cover these properties of the CDF formulas with bounded support:
+
+- the full precision of every formula next to its root ``x = r + c``;
+- the finite values around the interval;
+- the recipes, which share no tuple.
+"""
 
 import math
 

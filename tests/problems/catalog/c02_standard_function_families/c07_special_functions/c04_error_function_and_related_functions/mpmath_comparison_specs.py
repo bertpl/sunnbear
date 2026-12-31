@@ -6,7 +6,7 @@ import mpmath
 
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
-    x_values_at_fraction_of_width_from_root,
+    x_values_close_to_root_at_fraction_of_width,
     x_values_from_bounds_to_root,
 )
 
@@ -30,7 +30,7 @@ MPMATH_COMPARISON_SPECS = tuple(
         c_values=(0.0, 0.01),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: problem.id.param_values[0] + c,
-            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
+            x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
         rel_tolerance=1e-12,
     )

@@ -54,7 +54,7 @@ def quantile_function_formula_in_mpmath(mpmath_quantile, x, c, *param_values):
     """Return the quantile at ``x``, minus the mean of the quantiles at both bounds, plus ``c``."""
     *shape_params, d1, d2 = param_values
     with mpmath.workdps(50):
-        # 1 - d2 is exact here, while the upper bound b is its rounded value
+        # Here, 1 - d2 is exact, while the upper bound b is its rounded value
         value_at_a, value_at_b, value_at_x = (
             mpmath_quantile(p, *shape_params) for p in (mpmath.mpf(d1), 1 - mpmath.mpf(d2), mpmath.mpf(x))
         )
@@ -62,7 +62,7 @@ def quantile_function_formula_in_mpmath(mpmath_quantile, x, c, *param_values):
 
 
 def x_values(problem, _c):
-    """Return x-values at equal distances from ``a`` to ``b``."""
+    """Return equally spaced x-values from ``a`` to ``b``."""
     a, b = problem.a, problem.b
     return a, 0.75 * a + 0.25 * b, 0.5 * (a + b), 0.25 * a + 0.75 * b, b
 
@@ -73,7 +73,7 @@ MPMATH_COMPARISON_SPECS = tuple(
         mpmath_function=functools.partial(quantile_function_formula_in_mpmath, mpmath_quantile),
         c_values=(0.0, 0.01),
         x_values_at_each_c=x_values,
-        # The tolerance is 1e-14 of the largest value on the interval, at c = 0.
+        # The tolerance is relative to the formula's largest value on the interval, which it takes at the upper bound.
         abs_tolerance=lambda problem, _x, _c, _expected: 1e-14 * problem.xc_fun(problem.b, 0.0),
     )
     for formula_number, mpmath_quantile in MPMATH_QUANTILE_FUNCTIONS.items()

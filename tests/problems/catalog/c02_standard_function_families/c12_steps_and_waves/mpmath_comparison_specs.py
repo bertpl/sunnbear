@@ -6,7 +6,10 @@ from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_val
 
 
 def triangle_wave_in_mpmath(x, _c, d, _b):
-    """Return ``(2/pi)*asin(cos(pi*x)) - d``, whose 1st term is another form of the triangle wave."""
+    """Return ``(2/pi)*asin(cos(pi*x)) - d``, the formula at ``c = 0``.
+
+    Its 1st term is another form of the triangle wave.
+    """
     with mpmath.workdps(50):
         return 2 / mpmath.pi * mpmath.asin(mpmath.cos(mpmath.pi * mpmath.mpf(x))) - mpmath.mpf(d)
 

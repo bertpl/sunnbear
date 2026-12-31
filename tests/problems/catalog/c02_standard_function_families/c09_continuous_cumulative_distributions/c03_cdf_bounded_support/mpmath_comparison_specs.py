@@ -10,8 +10,8 @@ from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_
 from tests.utils.math_functions.distributions.mpmath_cdf_differences import MPMATH_CDF_DIFFERENCES
 
 # DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_CDF_DIFFERENCES`, and to a function that
-# gives the support's upper end from the shape parameters, or None for a distribution on the circle, which c only
-# shifts.
+# gives the support's upper end from the shape parameters. A distribution on the circle has None in place of that
+# function, because ``c`` only shifts it.
 DISTRIBUTIONS = {
     (2, 9, 3, 1): ("beta", lambda alpha, beta: 1.0),
     (2, 9, 3, 2): ("von_mises", None),
@@ -57,8 +57,8 @@ def x_values(problem, c):
     )
 
 
-# The relative tolerance is 1e-11 because of the far tails, where the rounding error of the density's exponent causes a
-# larger relative error in the value.
+# The far tails determine the relative tolerance: the rounding error of the density's exponent causes a larger relative
+# error in the value there.
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,

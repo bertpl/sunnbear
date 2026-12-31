@@ -1,5 +1,4 @@
-"""Every module with data for comparing the formulas with mpmath is collected, so none is left out because of its
-name."""
+"""Every module with data for comparing the formulas with mpmath is collected."""
 
 import importlib
 from pathlib import Path

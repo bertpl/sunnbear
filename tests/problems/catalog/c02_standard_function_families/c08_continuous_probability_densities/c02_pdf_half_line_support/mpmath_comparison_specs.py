@@ -28,7 +28,7 @@ def density_minus_its_value_at_the_root_in_mpmath(log_density, x, c, *param_valu
     """Return ``p(y) - p(r)``, or None where ``y`` lies at or below 0, outside the density's support.
 
     ``y`` is the position on the density's axis: ``x*r/(r + c)`` for ``c > 0``, ``x - c`` otherwise. The difference is
-    computed as ``p(r)*expm1(log p(y) - log p(r))``, so that 60 digits suffice where the level is close to 1.
+    computed as ``p(r)*expm1(log p(y) - log p(r))``, so that 60 digits suffice where ``p(r)`` is close to 1.
     """
     *shape_values, r, _, _ = param_values
     with mpmath.workdps(60):

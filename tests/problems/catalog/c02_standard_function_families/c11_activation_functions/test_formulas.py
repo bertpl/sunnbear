@@ -1,7 +1,7 @@
 """These tests cover these properties of the activation function formulas:
 
 - the full precision of every formula next to its root;
-- the agreement with mpmath of `LogisticSigmoid`;
+- the agreement of `LogisticSigmoid` with mpmath;
 - the ratio of the 2 slopes of `LeakyReLU`;
 - the flat part of `ReLU`.
 """

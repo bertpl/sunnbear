@@ -18,7 +18,7 @@ def first_root_at_c_0(d):
 
 
 def jacobi_theta_function_3_in_mpmath(x, _c, q1, _n, d, _d2):
-    """Return ``theta_3(x) - theta_3(r)``, with ``r`` the first root at ``c = 0``."""
+    """Return ``theta_3(x) - theta_3(r)``, the formula at ``c = 0``, with ``r`` its first root."""
     with mpmath.workdps(80):
         value_at_x = mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(x), q1)
         return value_at_x - mpmath_jacobi_theta_3_by_gaussian_sum(mpmath.mpf(first_root_at_c_0(d)), q1)

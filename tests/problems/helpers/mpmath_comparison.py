@@ -27,7 +27,7 @@ class MpmathComparisonSpec:
     is a function gets the test problem, ``x``, ``c`` and mpmath's value.
 
     Attributes:
-        formula_number: The number of the formula.
+        formula_number: The formula's number, as `FormulaRegistry.formula_from_number` takes it.
         mpmath_function: The same formula, computed by mpmath from ``x``, ``c`` and the parameter values. The
             function sets mpmath's number of digits itself, and returns None where there is nothing to compare.
         c_values: The values of ``c`` to compare at, or a function that gives them for a test problem.
@@ -35,8 +35,8 @@ class MpmathComparisonSpec:
             problem and a value of ``c``.
         rel_tolerance: The largest difference that is allowed, relative to mpmath's value.
         abs_tolerance: The largest absolute difference that is allowed.
-        takes_every_test_problem: Whether the shared test compares all test problems of the formula, or only the first,
-            the middle and the last of each recipe.
+        takes_every_test_problem: Whether `test_formula_agrees_with_mpmath` compares all test problems of the formula,
+            or only the first, the middle and the last of each recipe.
     """
 
     formula_number: tuple[int, ...]
@@ -108,7 +108,7 @@ def x_values_from_bounds_to_root(
     return x_values
 
 
-def x_values_at_fraction_of_width_from_root(
+def x_values_close_to_root_at_fraction_of_width(
     fraction: float,
 ) -> Callable[[CandidateTestProblem, float], tuple[float, float]]:
     """Return a function that gives the 2 x-values at a fraction of the interval's width from the root, for
@@ -129,9 +129,10 @@ def assert_agrees_with_mpmath(
 ) -> None:
     """Assert that the candidate's function at `c` agrees with `reference` within a relative tolerance of 1e-12 at the
     bounds, halfway to the root, and at ``10^-9`` of the interval's width on each side of the root."""
-    a, b = candidate.a, candidate.b
-    distance = 1e-9 * (b - a)
-    for x in (a, 0.5 * (a + root), root - distance, root + distance, 0.5 * (root + b), b):
+    x_values = x_values_from_bounds_to_root(
+        lambda _candidate, _c: root, x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-9)
+    )
+    for x in x_values(candidate, c):
         # The reference runs at 600 digits for `DoubleExponential`: next to its root at -600, both of its terms
         # exp(exp(.)) differ from 1 by less than 10^-250, so their difference needs far more than 250 digits.
         with mpmath.workdps(600):

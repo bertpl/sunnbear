@@ -4,7 +4,7 @@ import mpmath
 
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
-    x_values_at_fraction_of_width_from_root,
+    x_values_close_to_root_at_fraction_of_width,
     x_values_from_bounds_to_root,
 )
 
@@ -30,7 +30,7 @@ def mpmath_lanczos_kernel(x, n):
 
 
 def root_of_lanczos_kernel_at_c_0(n, r):
-    """Return the root at ``c = 0``: ``r``, or ``n + r`` for an ``r`` that is measured from ``n``."""
+    """Return the root at ``c = 0``: ``r`` if ``r`` is positive, and ``n + r`` otherwise."""
     if r > 0.0:
         return r
     else:
@@ -62,7 +62,7 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: sum(problem.id.param_values),
-            x_values_close_to_root=x_values_at_fraction_of_width_from_root(1e-6),
+            x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
         rel_tolerance=1e-13,
     ),

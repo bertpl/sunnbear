@@ -70,7 +70,8 @@ def cosine_integral_in_mpmath(x, c, n, _a):
 
 
 def abs_tolerance_of_sine_and_cosine_integral(_problem, _x, _c, expected):
-    """Return a relative error of 1e-14, plus the effect of a relative error of 1e-15 in the shifted or scaled ``x``.
+    """Return 1e-14 times the size of mpmath's value, plus the effect of a relative error of 1e-15 in the shifted or
+    scaled ``x``.
 
     That effect is at most 1e-15, because the slopes of ``Si`` and ``Ci`` are at most ``1/x``.
     """

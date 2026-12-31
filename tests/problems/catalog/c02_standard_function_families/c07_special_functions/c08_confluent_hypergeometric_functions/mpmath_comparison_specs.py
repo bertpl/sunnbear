@@ -16,7 +16,7 @@ def kummer_function_m_in_mpmath(x, c, alpha, beta, d, _a, _b):
     """Return ``M(alpha, beta, x - c) - d``.
 
     An ``alpha`` of -2^-500 changes the value of ``M`` from the 151st digit on, and mpmath loses that change at 60
-    digits, so the function takes 260.
+    digits, so this computation uses 260 digits.
     """
     with mpmath.workdps(260):
         return mpmath.hyp1f1(alpha, beta, mpmath.mpf(x) - c) - d

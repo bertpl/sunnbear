@@ -24,7 +24,7 @@ DISTRIBUTIONS = {
 
 def density_minus_its_value_at_the_root_in_mpmath(log_density, x, c, *param_values):
     """Return ``p(x - c) - p(r)``, computed as ``p(r)*expm1(log p(x - c) - log p(r))``, so that 60 digits suffice where
-    the level is close to 1."""
+    ``p(r)`` is close to 1."""
     *shape_values, r, _, _ = param_values
     with mpmath.workdps(60):
         log_density_at_root = log_density(mpmath.mpf(r), *shape_values)
@@ -33,7 +33,7 @@ def density_minus_its_value_at_the_root_in_mpmath(log_density, x, c, *param_valu
 
 
 def x_values(problem, c):
-    """Return x-values next to the root, at the mode where the interval holds it, and across the interval."""
+    """Return x-values next to the root, at 0 if the interval contains it, and across the interval."""
     values = x_values_from_bounds_to_root(
         lambda problem, c: problem.id.param_values[-3] + c,
         x_values_close_to_root=lambda _problem, root: (root * (1.0 - 1e-9), root * (1.0 + 1e-12)),

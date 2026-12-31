@@ -29,7 +29,7 @@ def riemann_zeta_function_in_mpmath(x, c, x0, d, *_):
 
 
 def c_values_of_riemann_zeta_function(problem):
-    """Return 0, and a quarter of each end of the c-range."""
+    """Return 0, and a quarter of the lowest and of the highest ``c`` in the c-range."""
     c_range = c_range_or_rejection_reason(problem)
     assert isinstance(c_range, CRange), problem.id
     return 0.25 * c_range.c_min, 0.0, 0.25 * c_range.c_max

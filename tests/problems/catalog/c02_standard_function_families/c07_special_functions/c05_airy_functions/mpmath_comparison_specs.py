@@ -13,8 +13,8 @@ X_OF_MAXIMUM_OF_GI = 0.609075417073051
 def function_minus_level_in_mpmath(function, x, _c, _n, r_or_d, _b, *, origin_of_d=0.0):
     """Return ``function(x) - function(r)`` with ``r = origin_of_d + r_or_d``, or ``function(x)`` if `r_or_d` is 0.
 
-    `origin_of_d` is the x from which the formula measures its parameter ``d``. For a formula with the parameter
-    ``r``, it is 0.
+    The result is the formula at ``c = 0``. `origin_of_d` is the x from which the formula measures its parameter ``d``.
+    For a formula with the parameter ``r``, it is 0.
     """
     with mpmath.workdps(50):
         if r_or_d == 0.0:
@@ -24,7 +24,7 @@ def function_minus_level_in_mpmath(function, x, _c, _n, r_or_d, _b, *, origin_of
 
 
 def scorer_function_hi_in_mpmath(x, _c, r, *_):
-    """Return ``Hi(x) - Hi(r)``."""
+    """Return ``Hi(x) - Hi(r)``, the formula at ``c = 0``."""
     with mpmath.workdps(50):
         return mpmath.scorerhi(mpmath.mpf(x)) - mpmath.scorerhi(mpmath.mpf(r))
 

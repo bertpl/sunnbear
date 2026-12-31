@@ -9,7 +9,8 @@ from tests.problems.helpers.shifted_or_stretched_position import mpmath_shifted_
 from tests.utils.math_functions.distributions.mpmath_log_densities import MPMATH_LOG_DENSITIES
 
 # DISTRIBUTIONS maps each formula number to its distribution's key in `MPMATH_LOG_DENSITIES`, and to a function that
-# gives the support's upper end from the shape parameters, or None for a periodic density, which c only shifts.
+# gives the support's upper end from the shape parameters. A periodic density has None in place of that function,
+# because ``c`` only shifts it.
 DISTRIBUTIONS = {
     (2, 8, 3, 1): ("beta", lambda alpha, beta: 1.0),
     (2, 8, 3, 2): ("von_mises", None),

@@ -3,7 +3,8 @@
 - the sign changes where their docstrings say;
 - the precision next to their roots;
 - the agreement of the rational Chebyshev function with mpmath, also where the formula switches between its 2 ways to
-  compute the value, and next to its last root.
+  compute the value, and next to its last root;
+- the parameter conditions of the serpentine curve, which leave 1 root in the interval.
 """
 
 import itertools

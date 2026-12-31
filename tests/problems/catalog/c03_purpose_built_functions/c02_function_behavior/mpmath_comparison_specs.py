@@ -11,8 +11,9 @@ from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 def log_scale_smooth_noise_formula_in_mpmath(expression, x, c, w, s):
     """Return the value of `expression` at ``u = x - c``, ``w`` and the noise.
 
-    The noise comes from `log_scale_smooth_noise`, whose own tests compare it with mpmath: noise computed by mpmath
-    would differ by the rounding of the noise's argument at a large ``s``.
+    The noise comes from `log_scale_smooth_noise`, whose own tests compare it with mpmath. Noise computed by mpmath
+    would differ from the formula's noise at a large ``s``, because the formula rounds the noise's argument to a
+    float64.
     """
     u = x - c
     with mpmath.workdps(50):
@@ -36,14 +37,11 @@ MPMATH_COMPARISON_SPECS = tuple(
         takes_every_test_problem=True,
     )
     for formula_number, mpmath_function in (
-        # This formula adds the noise.
         ((3, 2, 2, 3), functools.partial(log_scale_smooth_noise_formula_in_mpmath, lambda u, w, noise: u + w * noise)),
-        # This formula multiplies by the exponential of the noise.
         (
             (3, 2, 2, 4),
             functools.partial(log_scale_smooth_noise_formula_in_mpmath, lambda u, w, noise: u * mpmath.exp(w * noise)),
         ),
-        # This formula has the noise in the power.
         (
             (3, 2, 2, 5),
             functools.partial(

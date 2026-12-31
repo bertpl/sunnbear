@@ -11,7 +11,7 @@ from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_val
 MPMATH_DIGITS = 350
 
 
-def quarter_period(m1):
+def mpmath_jacobi_quarter_period(m1):
     """Return the quarter period of sn and cn for the parameter ``1 - m1``."""
     return mpmath.pi / (2 * mpmath.agm(1, mpmath.sqrt(m1)))
 
@@ -19,7 +19,7 @@ def quarter_period(m1):
 def cn_root(param_values, i_root):
     """Return the root of cn with index ``i_root`` at ``c = 0``: an odd multiple of the quarter period."""
     m1, _, _, _ = param_values
-    return (2 * i_root + 1) * quarter_period(m1)
+    return (2 * i_root + 1) * mpmath_jacobi_quarter_period(m1)
 
 
 def dn_root(param_values, i_root):
@@ -33,13 +33,14 @@ def dn_root(param_values, i_root):
     else:
         r = mpmath.mpf(jacobi_quarter_period(m1) + d)
     if i_root % 2 == 0:
-        return i_root * quarter_period(m1) + r
+        return i_root * mpmath_jacobi_quarter_period(m1) + r
     else:
-        return (i_root + 1) * quarter_period(m1) - r
+        return (i_root + 1) * mpmath_jacobi_quarter_period(m1) - r
 
 
 def jacobi_elliptic_function_in_mpmath(mpmath_name, root_of, x, _c, *param_values):
-    """Return the function that mpmath calls `mpmath_name`, minus its value at its first root."""
+    """Return the formula at ``c = 0``: mpmath's Jacobi elliptic function `mpmath_name`, minus its value at its first
+    root."""
     with mpmath.workdps(MPMATH_DIGITS):
         m = 1 - mpmath.mpf(param_values[0])
         level = mpmath.ellipfun(mpmath_name, root_of(param_values, 0), m=m)

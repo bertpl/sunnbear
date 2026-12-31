@@ -1,5 +1,9 @@
-"""The formulas of the Weierstrass functions agree with mpmath next to their roots, change sign there and are
-finite at their poles."""
+"""These tests cover these properties of the formulas of the Weierstrass functions:
+
+- the agreement with mpmath next to their roots;
+- the sign changes next to their roots;
+- the finite values at their poles.
+"""
 
 import math
 
@@ -14,9 +18,9 @@ from tests.utils.math_functions.special_functions.mpmath_weierstrass_elliptic_fu
 )
 
 from .mpmath_comparison_specs import (
-    elliptic_function_in_mpmath,
-    rel_tolerance_of_sigma_function,
-    sigma_function_in_mpmath,
+    rel_tolerance_of_weierstrass_sigma_function,
+    weierstrass_elliptic_function_in_mpmath,
+    weierstrass_sigma_function_in_mpmath,
 )
 
 _ELLIPTIC_FUNCTION_NUMBER = (2, 7, 12, 1)
@@ -48,9 +52,9 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
         r = d if d > 0.0 else 1.0 + d
         for relative_offset in (-1e-3, -1e-7, -1e-12, 1e-12, 1e-7, 1e-3):
             x = r * (1.0 + relative_offset) + c
-            expected = float(elliptic_function_in_mpmath(x, c, *candidate.id.param_values))
+            expected = float(weierstrass_elliptic_function_in_mpmath(x, c, *candidate.id.param_values))
             value_at_next_float = float(
-                elliptic_function_in_mpmath(math.nextafter(x, math.inf), c, *candidate.id.param_values)
+                weierstrass_elliptic_function_in_mpmath(math.nextafter(x, math.inf), c, *candidate.id.param_values)
             )
             is_next_to_2nd_root = d < 0.0 and abs(x - c - (1.0 - d)) < 0.1 * abs(x - c - r)
             if is_next_to_2nd_root:
@@ -63,7 +67,7 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
     """At the 3 floats nearest to each root ``2*j + c``, the sigma function's formula is within
-    `rel_tolerance_of_sigma_function` of mpmath."""
+    `rel_tolerance_of_weierstrass_sigma_function` of mpmath."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_SIGMA_FUNCTION_NUMBER)
 
@@ -77,8 +81,8 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
                     if mpmath.mpf(x) - c == 2 * j:
                         expected = 0.0
                     else:
-                        expected = float(sigma_function_in_mpmath(x, c, *candidate.id.param_values))
-                tolerance = rel_tolerance_of_sigma_function(x)
+                        expected = float(weierstrass_sigma_function_in_mpmath(x, c, *candidate.id.param_values))
+                tolerance = rel_tolerance_of_weierstrass_sigma_function(x)
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=tolerance, abs=0.0), (candidate.id, x)
 
 
