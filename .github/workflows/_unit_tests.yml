@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   core:
-    name: py${{ matrix.python }} / ${{ matrix.resolution }} / jit-${{ matrix.jit }}
+    name: py${{ matrix.python }} / ${{ matrix.resolution }} / jit-${{ matrix.jit }}${{ matrix.test_subset && format(' / {0}', matrix.test_subset) }}
     # The matrix runs on ARM, not x64, because the suite runs faster on GitHub's ARM runners and nothing in
     # the suite depends on the architecture. Every dependency ships an aarch64 wheel even at the lowest
     # version that pyproject.toml allows, so the matrix entries that install those lowest versions
@@ -32,7 +32,20 @@ jobs:
         # Every matrix job collects coverage, so the lines that only the only_with_numba_jit tests
         # reach are measured too, and the coverage job combines their data.
         include:
-          - { python: "3.12", resolution: lowest-direct, jit: "off" }
+          # The tests for Python 3.12 with jit off are divided over 2 jobs, because a single job that runs them all
+          # takes far longer than any other job. `all-other-tests` ignores exactly the folder that
+          # `standard-function-family-tests` runs, so together the 2 jobs run every test, including the tests in any
+          # folder that is added later.
+          - python: "3.12"
+            resolution: lowest-direct
+            jit: "off"
+            test_subset: standard-function-family-tests
+            test_selection: ./tests/problems/catalog/c02_standard_function_families
+          - python: "3.12"
+            resolution: lowest-direct
+            jit: "off"
+            test_subset: all-other-tests
+            test_selection: ./tests --ignore=./tests/problems/catalog/c02_standard_function_families
           - { python: "3.12", resolution: highest,       jit: "on"  }
           - { python: "3.13", resolution: highest,       jit: "on"  }
           - { python: "3.14", resolution: highest,       jit: "off" }
@@ -49,6 +62,11 @@ jobs:
           python_version: ${{ matrix.python }}
           dependency_resolution: ${{ matrix.resolution }}
           jit: ${{ matrix.jit }}
+          test_subset: ${{ matrix.test_subset }}
+          # For a matrix entry without a test_selection, `matrix.test_selection` alone would pass an empty string. The
+          # unit_test action applies its default only to an input that is not passed at all, so the action's default is
+          # repeated here.
+          test_selection: ${{ matrix.test_selection || './tests' }}
 
   coverage:
     name: coverage

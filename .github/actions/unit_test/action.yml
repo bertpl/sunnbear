@@ -18,6 +18,14 @@ inputs:
         required: false
         description: "'off' runs under NUMBA_DISABLE_JIT, so coverage measures the bodies of the numba-compiled functions as plain Python; 'on' (default) runs with JIT on."
         default: "on"
+    test_subset:
+        required: false
+        description: "Name of the subset of the tests that this job runs. The name is added to the job's cache key and to the names of its coverage and test-id files, so that 2 jobs that differ only in their subset don't overwrite each other's files. Empty (default) when the job runs all tests."
+        default: ""
+    test_selection:
+        required: false
+        description: "The pytest arguments that select the tests to run, separated by spaces. Don't pass an empty string: the default applies only when the input is not passed at all, so pytest would then search the whole repo for tests."
+        default: "./tests"
 
 runs:
     using: composite
@@ -28,7 +36,7 @@ runs:
           version: ${{ inputs.uv_version }}
           # Distinct cache key per combo (incl. Python, since wheels are cpXY-specific) so
           # parallel jobs don't race to save one shared key or restore the wrong interpreter's wheels.
-          cache-suffix: py${{ inputs.python_version }}-${{ inputs.dependency_resolution }}
+          cache-suffix: py${{ inputs.python_version }}-${{ inputs.dependency_resolution }}${{ inputs.test_subset && format('-{0}', inputs.test_subset) }}
 
       - name: Determine Python version and dependency resolution
         shell: bash
@@ -71,11 +79,13 @@ runs:
         shell: bash
         env:
           # distinct per-combo data file so the coverage job combines rather than overwrites
-          COVERAGE_FILE: .coverage.${{ inputs.python_version }}-${{ inputs.dependency_resolution }}-jit-${{ inputs.jit }}
+          COVERAGE_FILE: .coverage.${{ inputs.python_version }}-${{ inputs.dependency_resolution }}-jit-${{ inputs.jit }}${{ inputs.test_subset && format('-{0}', inputs.test_subset) }}
+          TEST_SELECTION: ${{ inputs.test_selection }}
         # --cov-fail-under=0: the coverage job applies the fail_under check to the combined data of all matrix jobs, so no single job applies it
         # --dist worksteal: an idle worker takes queued tests from a busy one. The default scheduling hands each worker batches of consecutive tests
         # ahead of time, so the slowest tests, which sit close together in file order, would all land on 1 worker.
-        run: uv run --group dev pytest ./tests -n auto --dist worksteal --cov --cov-report= --cov-fail-under=0 --durations=20
+        # TEST_SELECTION is unquoted, so that the shell splits it into separate arguments.
+        run: uv run --group dev pytest $TEST_SELECTION -n auto --dist worksteal --cov --cov-report= --cov-fail-under=0 --durations=20
 
       - name: Dump collected node-ids (for the cross-combo test-count union)
         shell: bash
@@ -83,15 +93,17 @@ runs:
           PY: ${{ env.UV_PYTHON }}
           RES: ${{ inputs.dependency_resolution }}
           JIT: ${{ inputs.jit }}
+          TEST_SUBSET: ${{ inputs.test_subset }}
+          TEST_SELECTION: ${{ inputs.test_selection }}
         run: |
           # each combo records its own collected set so the coverage job can union them
-          uv run --group dev pytest ./tests --collect-only -q \
-            | grep '::' > "test-ids-${PY}-${RES}-jit-${JIT}.txt"
+          uv run --group dev pytest $TEST_SELECTION --collect-only -q \
+            | grep '::' > "test-ids-${PY}-${RES}-jit-${JIT}${TEST_SUBSET:+-${TEST_SUBSET}}.txt"
 
       - name: Upload coverage + node-id data
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-data-${{ inputs.python_version }}-${{ inputs.dependency_resolution }}-jit-${{ inputs.jit }}
+          name: coverage-data-${{ inputs.python_version }}-${{ inputs.dependency_resolution }}-jit-${{ inputs.jit }}${{ inputs.test_subset && format('-{0}', inputs.test_subset) }}
           path: |
             .coverage.*
             test-ids-*.txt
