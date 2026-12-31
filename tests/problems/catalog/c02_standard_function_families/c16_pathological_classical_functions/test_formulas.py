@@ -1062,7 +1062,7 @@ def test_volterra_function_takes_its_lowest_value_at_one_half():
 def test_volterra_function_steps_beyond_20_change_f_by_less_than_2_to_the_minus_80():
     """In the removed intervals of steps 21 to 26, Volterra's function after 20 steps is exactly 0, while after 26
     steps, computed by mpmath, it lies within 2^-80 of 0, so f after 26 steps has the sign of f after 20 steps at every
-    level of the recipes, the smallest of which is 2^-60."""
+    level of the fixed test problems, the smallest of which is 2^-60."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 16, 11))
     volterra = formula.bind_xc_fun((0.0,))

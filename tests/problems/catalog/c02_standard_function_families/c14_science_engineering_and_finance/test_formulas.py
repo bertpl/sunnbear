@@ -144,7 +144,7 @@ def test_formula_agrees_with_its_equation(formula_number, value_and_level_fun, s
     """At each fixed test problem, and at x-values across the interval, the formula differs from its equation in mpmath
     by at most 1e-12 times the sum of the magnitudes of the function and its level.
 
-    A tuple without a c-range is left out, because its function can overflow on the interval.
+    A test problem without a c-range is left out, because its function can overflow on the interval.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)

@@ -18,9 +18,13 @@ A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.
 
-A test marked `slow_test` is skipped in both modes, unless pytest gets the option `--include-slow-tests`. With this
-option, `load_fixed_test_problems` also returns every test problem of a formula's recipes, so the tests of a formula run
-on all of them. Neither CI nor the Makefile passes the option, so pass it to pytest yourself.
+Pytest's option `--include-slow-tests` has 2 effects:
+
+- a test marked `slow_test` runs; without the option, it is skipped in both modes;
+- the tests of a formula run on every test problem of its recipes; without the option, `load_fixed_test_problems` gives
+  them only the formula's few test problems in `fixed_test_problems.csv`.
+
+Neither CI nor the Makefile passes the option, so pass it to pytest yourself.
 """
 
 import os
@@ -38,7 +42,7 @@ from sunnbear._core.utils.class_origin import is_sunnbear_module
 from sunnbear.solvers import SolverConfigRegistry
 from tests.problems.helpers import (
     # Importing the module registers the example formulas that the tests of the framework use, in every test process.
-    example_formulas,  # noqa: F401
+    example_formulas,
     fixed_test_problems,
 )
 
@@ -89,6 +93,18 @@ def isolated_solver_registries(monkeypatch):
     )
 
 
+@pytest.fixture
+def empty_fixed_test_problems_file(tmp_path, monkeypatch):
+    """Let the functions of `fixed_test_problems` read and write a temporary file without rows, and give the 2 example
+    formulas a stable id."""
+    path = tmp_path / "fixed_test_problems.csv"
+    path.touch()
+    monkeypatch.setattr(fixed_test_problems, "_FILE_PATH", path)
+    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
+    monkeypatch.setattr(example_formulas.ExampleCubic, "stable_id", "cubic")
+    monkeypatch.setattr(example_formulas.ExampleOddPower, "stable_id", "oddpower")
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     """Add the option `--include-slow-tests`, with which pytest also runs the tests marked `slow_test`."""
     parser.addoption("--include-slow-tests", action="store_true", help="also run the tests marked slow_test")
@@ -106,7 +122,7 @@ def pytest_configure(config: pytest.Config) -> None:
     `import_max_div_with_jit` has already compiled the functions in each process.
     """
     # xdist gives each worker the options of the test run, so this also sets the variable in the workers
-    fixed_test_problems.returns_every_test_problem = config.getoption("--include-slow-tests")
+    fixed_test_problems.needs_every_test_problem = config.getoption("--include-slow-tests")
 
     is_xdist_worker = hasattr(config, "workerinput")
     if (not is_xdist_worker) and (not config.option.collectonly) and (not numba.config.DISABLE_JIT):

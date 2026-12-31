@@ -55,7 +55,7 @@ def test_inverse_tangent_keeps_full_precision_at_every_d():
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 7))
-    # the formula has 1 form for a d of up to 0.5, and another above it
+    # the formula computes f with a different expression for d <= 0.5 than for d > 0.5, so the values cover both
     d_values = (2.0**-30, 2.0**-25, 2.0**-20, 2.0**-15, 2.0**-10, 0.01, 0.1, 0.3, 0.5, 0.51, 0.7, 0.9, 1.0)
 
     # --- act / assert -----------------
@@ -91,6 +91,7 @@ def _x_values_between_roots_and_poles_of_secant(candidate: CandidateTestProblem)
     return [*sorted(x for x in x_values if candidate.a <= x < candidate.b), candidate.b]
 
 
+# The parameter values have a small ``n``, which keeps the test fast.
 @pytest.mark.parametrize(
     "formula_number, param_tuples, x_values_fun",
     [
@@ -109,10 +110,8 @@ def _x_values_between_roots_and_poles_of_secant(candidate: CandidateTestProblem)
     ],
 )
 def test_formula_changes_sign_2_n_plus_1_times(formula_number, param_tuples, x_values_fun):
-    """At ``c = 0``, a formula with poles changes sign ``2*n + 1`` times on its interval: at its roots and at its poles.
-
-    The parameter values have an ``n`` of up to 64, which keeps the test fast.
-    """
+    """At ``c = 0``, a formula with poles changes sign ``2*n + 1`` times on its interval: at its roots and at its
+    poles."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
 
@@ -149,7 +148,7 @@ def test_tangent_across_poles_is_finite_at_its_poles():
 
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
-    """At ``c = 0`` and with 1 to 2^20 poles in the interval, `Secant` agrees with ``sec(x) - sec(r)`` from mpmath at
+    """At ``c = 0`` and with at least 1 pole in the interval, `Secant` agrees with ``sec(x) - sec(r)`` from mpmath at
     x-values near the lower bound.
 
     The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``x - r`` and

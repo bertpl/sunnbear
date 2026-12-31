@@ -22,7 +22,7 @@ from tests.problems.helpers.fixed_test_problems import (
 def test_every_formula_has_valid_fixed_test_problems(monkeypatch):
     """The file has test problems of exactly the shipped formulas, and each formula accepts its own."""
     # --- arrange ----------------------
-    monkeypatch.setattr(fixed_test_problems, "returns_every_test_problem", False)
+    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
     formulas = [formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)]
     stable_ids_in_file = fixed_test_problems._read_param_tuples_by_stable_id(fixed_test_problems._FILE_PATH).keys()
 
@@ -33,25 +33,13 @@ def test_every_formula_has_valid_fixed_test_problems(monkeypatch):
         "delete the rows of the formulas that sunnbear no longer has"
     )
     for formula in formulas:
-        load_fixed_test_problems(formula)  # raises if the formula rejects a test problem
+        load_fixed_test_problems(formula)  # this call raises if the formula rejects a test problem
 
 
 # ==================================================================================================
 #  Reading and writing
 # ==================================================================================================
-@pytest.fixture
-def empty_file(tmp_path, monkeypatch):
-    """Let the functions read and write a file without rows, and give the 2 example formulas a stable id."""
-    path = tmp_path / "fixed_test_problems.csv"
-    path.write_text("stable_id,param_values\n")
-    monkeypatch.setattr(fixed_test_problems, "_FILE_PATH", path)
-    monkeypatch.setattr(fixed_test_problems, "returns_every_test_problem", False)
-    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
-    monkeypatch.setattr(ExampleOddPower, "stable_id", "oddpower")
-    return path
-
-
-def test_a_parameter_value_is_read_as_the_float_that_was_written(empty_file):
+def test_a_parameter_value_is_read_as_the_float_that_was_written(empty_fixed_test_problems_file):
     """Reading gives back the same float for values that need all digits, and for the smallest and the largest."""
     # --- arrange ----------------------
     formula = ExampleCubic()
@@ -65,7 +53,7 @@ def test_a_parameter_value_is_read_as_the_float_that_was_written(empty_file):
     assert [value.hex() for value in read_values] == [value.hex() for value in values]
 
 
-def test_writing_replaces_the_rows_of_the_given_formulas_only(empty_file):
+def test_writing_replaces_the_rows_of_the_given_formulas_only(empty_fixed_test_problems_file):
     """Writing the test problems of 1 formula replaces its rows, and leaves the rows of another formula as they are."""
     # --- arrange ----------------------
     cubic, odd_power = ExampleCubic(), ExampleOddPower()
@@ -80,29 +68,30 @@ def test_writing_replaces_the_rows_of_the_given_formulas_only(empty_file):
     assert load_fixed_test_problems(odd_power) == odd_power_test_problems
 
 
-def test_loading_a_formula_without_rows_raises(empty_file):
+def test_loading_a_formula_without_rows_raises(empty_fixed_test_problems_file):
     """`load_fixed_test_problems` raises for a formula without rows, and says how to write them."""
     # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"no test problem of ExampleCubic.*generate_fixed_test_problems 99\.801"):
         load_fixed_test_problems(ExampleCubic())
 
 
-def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_file):
+def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_fixed_test_problems_file):
     """`load_fixed_test_problems` raises where a formula's conditions reject a row."""
     # --- arrange ----------------------
     formula = ExampleOddPower()
-    empty_file.write_text("stable_id,param_values\noddpower,2.0\n")
+    write_fixed_test_problems([formula.build_candidate((2.0,))])
 
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="whose parameter values the formula rejects"):
         load_fixed_test_problems(formula)
 
 
-def test_loading_returns_every_test_problem_with_the_option_for_slow_tests(empty_file, monkeypatch):
-    """With the variable that `--include-slow-tests` sets, the result is every test problem of the recipes."""
+def test_loading_needs_every_test_problem_with_the_option_for_slow_tests(empty_fixed_test_problems_file, monkeypatch):
+    """When `needs_every_test_problem` is True, `load_fixed_test_problems` returns every test problem of the formula's
+    recipes."""
     # --- arrange ----------------------
     formula = ExampleCubic()
-    monkeypatch.setattr(fixed_test_problems, "returns_every_test_problem", True)
+    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", True)
 
     # --- act / assert -----------------
     assert load_fixed_test_problems(formula) == list(formula.build_all_candidates())

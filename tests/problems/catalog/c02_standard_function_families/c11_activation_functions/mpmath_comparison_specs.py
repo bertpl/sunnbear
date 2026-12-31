@@ -30,8 +30,9 @@ MPMATH_ACTIVATIONS = {
 def activation_minus_its_value_at_the_root_in_mpmath(activation, x, c, *param_values):
     """Return ``A(x - c - x0) - A(-x0)``.
 
-    At ``x0 = 100``, softplus, ELU and Mish add a term of about 10^-43 to 1 or -1, and next to the root 2 such values
-    differ by about 10^-55. At 60 digits, mpmath would keep only a few digits of that difference.
+    At ``x0 = 100``, computing softplus, ELU or Mish adds a term of about 10^-43 to 1 or -1. Next to the root, the 2
+    values of ``A`` that are subtracted differ by only about 10^-55. The computation therefore uses 100 digits, which
+    leaves about 45 correct digits in that difference.
     """
     *alpha_values, x0, _, _ = param_values
     alpha = alpha_values[0] if alpha_values else None

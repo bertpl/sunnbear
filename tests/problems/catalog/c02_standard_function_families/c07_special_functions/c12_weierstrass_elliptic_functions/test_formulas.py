@@ -90,8 +90,9 @@ def test_zeta_function_changes_sign_at_its_roots():
     """In the first, the middle and the last period of the interval, the zeta function's formula changes sign within
     1e-14 of a root of ``zeta``, relatively to x.
 
-    Far from the origin, a root lies so close to the pole left of it that this margin would reach across the pole. The
-    margin is then half of the distance to the pole.
+    Far from the origin, a root lies so close to the pole left of it that an x-value 1e-14 below the root, relatively,
+    would lie left of the pole. The test then evaluates ``zeta`` at half of the distance to the pole, on each side of
+    the root.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_ZETA_FUNCTION_NUMBER)

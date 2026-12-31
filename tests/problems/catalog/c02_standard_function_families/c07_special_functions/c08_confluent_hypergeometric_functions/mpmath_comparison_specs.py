@@ -18,7 +18,7 @@ def kummer_function_m_in_mpmath(x, c, alpha, beta, d, _a, _b):
     The computation uses 400 digits, because mpmath would lose 2 small changes of the value of ``M`` at fewer digits:
 
     - an ``alpha`` of -2^-500 changes the value from the 151st digit on;
-    - the smallest float64 above 0, as the ``x`` next to a root at 0, changes the value from the 324th digit on.
+    - next to a root at 0, ``x`` can be the smallest float64 above 0, which changes the value from the 324th digit on.
     """
     with mpmath.workdps(400):
         return mpmath.hyp1f1(alpha, beta, mpmath.mpf(x) - c) - d

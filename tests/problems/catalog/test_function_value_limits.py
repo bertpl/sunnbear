@@ -64,9 +64,11 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
 @pytest.mark.slow_test
 @pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
 def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
-    """At each fixed test problem that has a c-range, ``|f|`` inside the interval exceeds
-    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` only where it is at most `_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS` times the largest
-    ``|f|`` at the bounds, and ``|f|`` at the bounds is at most `HIGHEST_ABS_FUNCTION_VALUE`."""
+    """At each test problem of the formula's recipes that has a c-range, ``|f|`` at the bounds is at most
+    `HIGHEST_ABS_FUNCTION_VALUE`. Inside the interval, ``|f|`` is at most the larger of
+    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` and `_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS` times the largest ``|f|`` at the
+    bounds.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
     candidates = load_fixed_test_problems(formula)

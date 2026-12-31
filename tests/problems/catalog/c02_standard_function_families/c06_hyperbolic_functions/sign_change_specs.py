@@ -33,7 +33,7 @@ SIGN_CHANGE_SPECS = (
             ((2, 6, 6), roots_to_check_of_falling_function),
         )
     ),
-    # the hyperbolic tangent formula at d = 1, where it is tanh(x - c), and 1 + tanh(x - c) rounds to 1 next to the root
+    # At d = 1, the hyperbolic tangent formula is tanh(x - c). Next to its root, 1 + tanh(x - c) rounds to 1.
     SignChangeSpec(
         formula_number=(2, 6, 3),
         c_values=(0.0, 0.3, -0.7),

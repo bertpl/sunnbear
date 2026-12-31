@@ -1,5 +1,5 @@
 """`ROUGH_FORMULA_NUMBERS` lists the shipped formulas that `follows_effect_of_c` cannot check, because at every test
-problem their functions are too rough for its finite differences.
+problem their functions are too rough for the check's finite differences.
 
 A function is rough here when it has a structure finer than the smallest step sizes of `follows_effect_of_c`, across
 its interval or next to some of that check's x-values:
@@ -15,9 +15,13 @@ flat, as a singular function is almost everywhere.
 The Weierstrass, Takagi-Landsberg and Cantor functions are not in the list, although most of their test problems are
 rough: `follows_effect_of_c` confirms them at their smooth test problems, which have few terms or steps.
 
-The catalog's test of how a formula applies ``c`` skips the formulas of the list and checks that `follows_effect_of_c`
-does not confirm any of them; the tests of their family check instead that ``f(x, c)`` equals ``f(x - c, 0)`` bit for
-bit. Each of those 2 test modules asserts that the formulas it tests include every formula of `ROUGH_FORMULA_NUMBERS`.
+The formulas of the list are tested in 2 test modules:
+
+- the catalog's test of how a formula applies ``c`` skips them, and checks that `follows_effect_of_c` does not confirm
+  any of them;
+- the tests of their family check that ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit.
+
+Each of the 2 test modules asserts that the formulas that it tests include every formula of `ROUGH_FORMULA_NUMBERS`.
 """
 
 ROUGH_FORMULA_NUMBERS = frozenset({(2, 16, 5), (2, 16, 6), (2, 16, 11)})

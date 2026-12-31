@@ -348,7 +348,7 @@ def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_s
     relative to the size of each value.
 
     At a high degree ``n``, the allowed error is the effect of rounding ``u = (x - c)/(1 + abs(c))`` by 1 float: next to
-    ``u = 1`` or ``u = -1``, the polynomial changes by a relative ``n^2/4`` times the change of ``u``.
+    ``u = 1`` or ``u = -1``, the relative change of the polynomial is ``n^2/4`` times the change of ``u``.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 1, 2, 11))

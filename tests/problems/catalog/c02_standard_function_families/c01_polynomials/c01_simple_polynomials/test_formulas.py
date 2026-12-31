@@ -30,7 +30,7 @@ def test_the_parametrization_names_every_simple_polynomial_formula():
 
 
 @pytest.mark.parametrize("formula_number, interval", SIMPLE_POLYNOMIAL_INTERVALS)
-def test_every_candidate_passes_through_the_same_points_at_the_bounds(formula_number, interval):
+def test_every_fixed_test_problem_passes_through_the_same_points_at_the_bounds(formula_number, interval):
     """At ``c = 0`` every fixed test problem of a formula has the same values at the bounds of its interval."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)

@@ -65,7 +65,8 @@ If no pair of scales decides, the check returns None. A pair of scales decides n
   float64 rounding;
 - the way does not fit, but halving the step sizes makes the residuals much smaller or much larger: they then come
   from the truncation error of the differences, which shrinks with the steps, or from the function's rounding error,
-  which weighs more in a smaller difference. The residuals of a wrong way stay about as large.
+  which is larger relative to a smaller difference. If the way is wrong, halving the step sizes leaves the residuals at
+  about the same size.
 """
 
 import math
@@ -180,17 +181,17 @@ def _follows_effect_of_c_at_step_scales(
 
     # --- fit of the way's form, per side --------
     x, f, difference_x, *differences_c = (np.array(column) for column in zip(*rows, strict=True))
-    residuals = [_largest_residual(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c]
-    if max(residuals) <= _RESIDUAL_RTOL:
+    largest_residual_per_side = [
+        _largest_residual(effect_of_c, x, f, difference_x, difference_c) for difference_c in differences_c
+    ]
+    if max(largest_residual_per_side) <= _RESIDUAL_RTOL:
         return True
 
     # --- the same fit at halved step sizes ------
     half_step_differences = _differences_at_half_steps(
         candidate, x, f, difference_x, differences_c, h_x=h_x, h_c=h_c, sides=sides
     )
-    if half_step_differences is not None and _is_misfit_at_half_steps(
-        effect_of_c, x, f, half_step_differences, residuals
-    ):
+    if _is_misfit_confirmed_by_half_steps(effect_of_c, x, f, half_step_differences, largest_residual_per_side):
         return False
     else:
         return None
@@ -228,20 +229,25 @@ def _differences_at_half_steps(
     return [np.array(column) for column in zip(*rows, strict=True)]
 
 
-def _is_misfit_at_half_steps(
+def _is_misfit_confirmed_by_half_steps(
     effect_of_c: EffectOfC,
     x: np.ndarray,
     f: np.ndarray,
-    half_step_differences: list[np.ndarray],
-    residuals: list[float],
+    half_step_differences: list[np.ndarray] | None,
+    largest_residual_per_side: list[float],
 ) -> bool:
-    """Return whether, on some side of ``c = 0``, the residual is too large, and about as large at halved step sizes."""
+    """Return whether, on some side of ``c = 0``, the residual is too large, and about as large at halved step sizes.
+
+    The result is False if `half_step_differences` is None, because the steps are then too coarse to tell.
+    """
+    if half_step_differences is None:
+        return False
     half_step_difference_x, *half_step_differences_c = half_step_differences
-    for residual, half_step_difference_c in zip(residuals, half_step_differences_c, strict=True):
+    for residual, half_step_difference_c in zip(largest_residual_per_side, half_step_differences_c, strict=True):
         half_step_residual = _largest_residual(effect_of_c, x, f, half_step_difference_x, half_step_difference_c)
-        lowest = residual / _MAX_RESIDUAL_CHANGE_FACTOR
-        highest = residual * _MAX_RESIDUAL_CHANGE_FACTOR
-        if residual > _RESIDUAL_RTOL and lowest <= half_step_residual <= highest:
+        min_similar_residual = residual / _MAX_RESIDUAL_CHANGE_FACTOR
+        max_similar_residual = residual * _MAX_RESIDUAL_CHANGE_FACTOR
+        if residual > _RESIDUAL_RTOL and min_similar_residual <= half_step_residual <= max_similar_residual:
             return True
     return False
 
@@ -264,8 +270,8 @@ def _difference_in_c(candidate: CandidateTestProblem, x: float, f: float, h_c: f
 def _largest_residual(
     effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, difference_x: np.ndarray, difference_c: np.ndarray
 ) -> float:
-    """Return the largest residual, relative to the difference in c at its x-value, of the fit of the differences in c
-    to the form of `effect_of_c`'s ``df/dc``.
+    """Fit the form of `effect_of_c`'s ``df/dc`` to the differences in c, and return the largest residual, where each
+    residual is relative to the difference in c at its x-value.
 
     For a way that moves x, the result is infinite if the fitted terms that move x are not significant.
 

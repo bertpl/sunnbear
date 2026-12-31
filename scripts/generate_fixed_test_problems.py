@@ -1,12 +1,14 @@
-"""Pick the fixed test problems of formulas, and write them to the file that the tests of the formulas read them from.
+"""Pick the test problems at which the tests evaluate each formula, and write them to `fixed_test_problems.csv`.
 
 The maintainer runs this script by hand after adding a formula, and after changing the parameters of a formula or the
 conditions on them. A change to a recipe needs no run.
 
-For each formula, the script picks test problems of the formula's recipes that together reach 5 evenly spread values of
-each parameter: the smallest, the largest, and those at a quarter, half and three quarters of the values that the
-recipes give the parameter. An error that shows in at least a quarter of the values of 1 parameter then shows in at
-least 1 of the picked test problems.
+For each formula, the script picks test problems of the formula's recipes that together reach 5 values of each
+parameter. In the sorted list of the parameter's distinct values in the recipes, these are the first, the last, and
+those 25%, 50% and 75% of the way through.
+
+An error that shows at a run of adjacent values of 1 parameter, covering at least 25% of that list, then shows in at
+least 1 of the picked test problems, if the error does not depend on the other parameters.
 
 Usage:
 
@@ -34,7 +36,10 @@ def main() -> None:
         nargs="*",
         type=Formula.parse_number,
         metavar="formula_number",
-        help="the number of a formula whose rows are replaced; by default, every formula without rows gets them",
+        help=(
+            "the number of a formula whose test problems in the file are replaced; without numbers, the script adds "
+            "test problems for every formula that has none in the file"
+        ),
     )
     args = parser.parse_args()
     if args.formula_numbers:
@@ -48,18 +53,18 @@ def main() -> None:
 
     test_problems = []
     for formula in formulas:
-        picked = pick_test_problems(formula.build_all_candidates())
-        print(f"{formula.label}: {len(picked)} test problems", flush=True)
-        test_problems += picked
+        picked_test_problems = pick_test_problems(formula.build_all_candidates())
+        print(f"{formula.label}: {len(picked_test_problems)} test problems", flush=True)
+        test_problems += picked_test_problems
     write_fixed_test_problems(test_problems)
     print(f"wrote {len(test_problems)} test problems of {len(formulas)} formulas")
 
 
 def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[CandidateTestProblem]:
-    """Return candidates that together reach the 5 evenly spread values of each parameter.
+    """Return candidates that together reach each parameter's values at `_SHARES_OF_VALUES` of its sorted values.
 
-    A greedy search picks, again and again, the first candidate that reaches the most values that are still missing. A
-    formula with 1 candidate gets that one.
+    A greedy search repeatedly picks the candidate with the most values that no picked candidate has yet; on a tie, it
+    picks the first one. If no parameter has more than 1 value, the result is the first candidate.
     """
     missing_values: set[tuple[int, float]] = set()
     for i_param, values_of_param in enumerate(zip(*(c.id.param_values for c in candidates), strict=True)):
@@ -68,13 +73,13 @@ def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[Candi
         if len(values) > 1:
             missing_values |= {(i_param, values[round(share * (len(values) - 1))]) for share in _SHARES_OF_VALUES}
 
-    picked = []
+    picked_test_problems = []
     while missing_values:
         best = max(candidates, key=lambda c: len(missing_values.intersection(enumerate(c.id.param_values))))
-        picked.append(best)
+        picked_test_problems.append(best)
         missing_values -= set(enumerate(best.id.param_values))
-    if picked:
-        return picked
+    if picked_test_problems:
+        return picked_test_problems
     else:
         return [candidates[0]]
 
