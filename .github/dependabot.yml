@@ -16,7 +16,7 @@ updates:
       time: "01:00"
       timezone: "Europe/Zurich"
     # `chore` prefix makes the PR title (and thus the squash commit on main) follow
-    # the repo's `<type>: <summary>` convention, so the preflight title check needs
+    # the repo's `<type>: <summary>` convention, so the PR-title check needs
     # no Dependabot exemption.
     commit-message:
       prefix: "chore"

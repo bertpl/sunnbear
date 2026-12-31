@@ -17,16 +17,18 @@ permissions:
 
 jobs:
   rerun-title-check:
-    # `edited` also fires when the PR's text or base branch changes.
+    # `edited` also fires when the PR's description or base branch changes.
     if: github.event.changes.title
     runs-on: ubuntu-latest
-    # This limit is longer than the 30 minutes of the other jobs, because this job
-    # waits for a whole run of pull_request.yml.
+    # This limit is longer than that of each job in pull_request.yml, because this
+    # job waits for a whole run of that workflow.
     timeout-minutes: 60
     permissions:
       actions: write  # rerun a job
-    # The concurrency group is set on the job, not on the workflow, so that an edit
-    # of the text cannot cancel a waiting rerun.
+    # The concurrency group is set on the job, not on the workflow. An edit of the
+    # PR's description starts this workflow too, and a group on the workflow would
+    # let that edit cancel a waiting rerun. The `if:` above skips this job for such
+    # an edit, and a skipped job cancels nothing.
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -37,8 +39,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           BRANCH: ${{ github.head_ref }}
         run: |
-          # GitHub can only rerun a job once its run has completed. A push starts a
-          # new run, so every pass looks up the last run again.
+          # GitHub can rerun a job only after the job's workflow run has completed.
+          # A push starts a new run, so every pass looks up the last run again.
           while true; do
             LAST_RUN=$(gh run list --workflow pull_request.yml --branch "$BRANCH" --limit 1 --json databaseId,status --jq '.[0]')
             if [[ "$(jq -r .status <<< "$LAST_RUN")" == "completed" ]]; then
@@ -46,6 +48,6 @@ jobs:
             fi
             sleep 20
           done
-          RUN_ID=$(jq -r .databaseId <<< "$LAST_RUN")
-          JOB_ID=$(gh run view "$RUN_ID" --json jobs --jq '.jobs[] | select(.name == "title-check") | .databaseId')
-          gh run rerun --job "$JOB_ID"
+          LAST_RUN_ID=$(jq -r .databaseId <<< "$LAST_RUN")
+          TITLE_CHECK_JOB_ID=$(gh run view "$LAST_RUN_ID" --json jobs --jq '.jobs[] | select(.name == "title-check") | .databaseId')
+          gh run rerun --job "$TITLE_CHECK_JOB_ID"

@@ -62,21 +62,23 @@ jobs:
           exit 1
 
   # The repo squash-merges, so the PR title becomes the commit subject on
-  # main — the CI complement to the local commit-msg hook. Dependabot PRs pass
-  # too: dependabot.yml sets the `chore` commit-message prefix. The scope pattern
-  # `(<scope>)` must accept every scope that CONTRIBUTING.md lists.
+  # main. This job checks that title in CI, as the local commit-msg hook checks
+  # the subject of a local commit. Dependabot PRs pass too: dependabot.yml sets
+  # the `chore` commit-message prefix. The scope pattern `(<scope>)` must accept
+  # every scope that CONTRIBUTING.md lists.
   #
-  # Only the CI gate may need this job. GitHub reruns a job together with every
-  # job that depends on it, so an edited title then reruns this check and the
-  # gate, and nothing else.
+  # No job other than the CI gate should list this job in its `needs`. After a
+  # title edit, pull_request_title_edited.yml reruns this job, and GitHub also
+  # reruns every job that depends on it.
   title-check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       pull-requests: read  # read the PR's title
     steps:
-      # The title comes from GitHub, not from `github.event`: a rerun gets the
-      # event of the original run, and so the title from before the edit.
+      # The step fetches the current title with `gh`, because a rerun gets the
+      # `github.event` of the original run, which holds the title from before the
+      # edit.
       - name: Check PR title
         env:
           GH_TOKEN: ${{ github.token }}
