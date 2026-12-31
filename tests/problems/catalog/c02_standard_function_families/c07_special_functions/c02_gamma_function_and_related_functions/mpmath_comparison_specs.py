@@ -150,7 +150,6 @@ MPMATH_COMPARISON_SPECS = (
             x_values_close_to_root=lambda _problem, root: (root * (1.0 - 1e-9), root * (1.0 + 1e-9)),
         ),
         rel_tolerance=1e-12,
-        abs_tolerance=1e-12,
     ),
     *(
         MpmathComparisonSpec(

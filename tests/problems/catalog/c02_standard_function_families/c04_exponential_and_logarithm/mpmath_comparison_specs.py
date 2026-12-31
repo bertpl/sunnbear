@@ -31,8 +31,8 @@ def x_values_of_binary_entropy_function(problem, c):
 def rel_tolerance_of_binary_entropy_function(problem, x, c, _expected):
     """Return 1e-12 away from the root, and 1e-9 close to it.
 
-    Close to the root, the function's values are so small that the spec's absolute tolerance is the larger one, so it
-    decides there.
+    Close to a root next to the maximum, a formula that subtracts 2 float64 values of the entropy would return mostly
+    rounding error.
     """
     if abs(x - root_of_binary_entropy_function(problem, c)) > 1e-3:
         return 1e-12
@@ -47,7 +47,6 @@ MPMATH_COMPARISON_SPECS = (
         c_values=(0.0, 2.0**-30, -(2.0**-30)),
         x_values_at_each_c=x_values_of_binary_entropy_function,
         rel_tolerance=rel_tolerance_of_binary_entropy_function,
-        abs_tolerance=1e-12,
         takes_every_test_problem=True,
     ),
 )
