@@ -296,9 +296,9 @@ EXAMPLE_SELECTION_ITERATIONS_PER_WORKER_BY_SUITE_SIZE = {size: 60 * size for siz
 # and give each series about 20 iterations per worker per candidate, or more, on the stage tests' pools of up to 256
 # candidates.
 EXAMPLE_SELECTION_HOURS_PER_SERIES_ID = {
-    SB_A_SERIES.series_id: 4e-3,
-    SB_B_SERIES.series_id: 4e-3,
-    PUB_SERIES.series_id: 5e-3,
+    SB_A_SERIES.series_id: 6e-3,
+    SB_B_SERIES.series_id: 6e-3,
+    PUB_SERIES.series_id: 6e-3,
 }
 
 

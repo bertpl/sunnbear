@@ -26,9 +26,11 @@ class SearchTimeEstimator:
 
     - for the selector class's `n_search_workers`;
     - on the maintainer's machine;
-    - with max-div 0.24.4, with which the constants of every selector class were measured, or with another version
-      whose searches are as fast;
-    - with the distance storage type of their measurement, or another storage type with which searches are as fast.
+    - with the max-div version of their measurement, which is 0.24.4 for every selector class, or another version whose
+      searches are as fast;
+    - with the distance storage type of their measurement, which is the one that the selector class sets in
+      `SuiteSelector._set_distance_storage`, or max-div's default where it sets none, or with another storage type with
+      which searches are as fast.
 
     By default, max-div stores the distances in 32-bit matrices as long as these take at most half of the machine's
     memory, and computes the other distances on demand.
