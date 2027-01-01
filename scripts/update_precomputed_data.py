@@ -2,7 +2,7 @@
 
 The maintainer runs this script, through ``make precomputed-data``, after changing a recipe, adding a formula, or
 changing how the tests compare a formula with mpmath, and then commits the changed files. A test fails when a file is
-stale, except after the changes that need ``--recompute-all``.
+stale, except after a change that the tests cannot detect; the option ``--recompute-all`` below lists those changes.
 
 The script updates 3 kinds of data, in this order:
 
@@ -13,8 +13,9 @@ The script updates 3 kinds of data, in this order:
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
 
-The script computes only what is missing or stale. It removes the parameter tuples and mpmath's values that no formula
-uses anymore, but not the fixed test problems of a removed formula: the maintainer deletes those rows by hand.
+The script computes only the data that is missing, and mpmath's values that are stale. It removes the parameter tuples
+and mpmath's values that no formula uses anymore, but not the fixed test problems of a removed formula: the maintainer
+deletes those rows by hand.
 
 The script computes more with either of these options:
 
@@ -22,11 +23,12 @@ The script computes more with either of these options:
   option is needed after a change that neither the script nor the tests can detect from the files:
 
   - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div;
-  - a change to a helper that an mpmath function calls, or to a constant that it reads, such as the number of digits, or
-    another version of mpmath.
+  - a change to a helper or a constant that the tests' mpmath version of a formula uses, such as the number of digits;
+  - another version of mpmath.
 
   The option can also change the tuples of an unchanged recipe, because max-div can pick slightly different ones on
-  another platform. It leaves the fixed test problems as they are, because any valid test problems serve the tests.
+  another platform. It leaves the fixed test problems as they are, because the tests can use them as long as the
+  formulas accept their parameter values.
 
 - **The number of a formula** makes the script pick that formula's fixed test problems again. Picking them again is
   needed after a change to the formula's parameters or to the conditions on them.
@@ -35,7 +37,7 @@ Usage:
 
     make precomputed-data
     make precomputed-data RECOMPUTE_ALL=1
-    uv run python -m scripts.update_precomputed_data 2.7.4.1    # also pick new fixed test problems for these formulas
+    uv run python -m scripts.update_precomputed_data 2.7.4.1    # also pick new fixed test problems for formula 2.7.4.1
 
 Run it as a module, with `-m`: as a file, it can't import from `tests/`.
 """
@@ -172,8 +174,7 @@ def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[Candi
     A formula can have an error that depends on only 1 parameter. If that error occurs at adjacent values that cover at
     least 25% of the parameter's sorted distinct values, at least 1 of the picked candidates shows the error.
 
-    A greedy search repeatedly picks the candidate with the most of these values that no picked candidate has yet; on a
-    tie, it picks the first one. If no parameter has more than 1 value, the result is the first candidate.
+    If no parameter has more than 1 value, the result is the first candidate.
     """
     unreached_values: set[tuple[int, float]] = set()
     for i_param, values_of_param in enumerate(zip(*(c.id.param_values for c in candidates), strict=True)):
@@ -183,6 +184,7 @@ def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[Candi
             unreached_values |= {(i_param, values[round(level * (len(values) - 1))]) for level in _QUANTILE_LEVELS}
 
     picked_test_problems = []
+    # greedy search: each pass picks the candidate that has the most unreached values, and on a tie the first one
     while unreached_values:
         best = max(candidates, key=lambda c: len(unreached_values.intersection(enumerate(c.id.param_values))))
         picked_test_problems.append(best)
@@ -197,9 +199,7 @@ def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[Candi
 #  mpmath's values
 # ==================================================================================================
 def update_precomputed_mpmath_values(*, needs_recompute_all: bool) -> None:
-    """Store mpmath's values of exactly the formulas with a spec, and print how many were computed and removed.
-
-    The function computes only the values that are missing or stale, unless `needs_recompute_all` is True.
+    """Store mpmath's values of every formula that has an `MpmathComparisonSpec`, and remove those of other formulas.
 
     Args:
         needs_recompute_all: Whether mpmath computes the values of every formula, also where they are up to date.
@@ -211,6 +211,7 @@ def update_precomputed_mpmath_values(*, needs_recompute_all: bool) -> None:
     for spec in collect_mpmath_comparison_specs():
         formula = FormulaRegistry.formula_from_number(spec.formula_number)
         old_values = old_values_by_stable_id.get(formula.stable_id)
+        # `_compute_mpmath_values_of_formula` validates the test problems of each formula whose values are computed
         test_problems = load_fixed_test_problems(formula, needs_validation=False)
         if needs_recompute_all or old_values is None or old_values.is_stale(spec, test_problems):
             formula_numbers_to_compute.append(spec.formula_number)

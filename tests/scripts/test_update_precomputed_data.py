@@ -127,8 +127,8 @@ def test_the_update_picks_test_problems_of_formulas_without_any(
 #  mpmath's values
 # ==================================================================================================
 def test_the_update_computes_missing_and_stale_values_of_mpmath(empty_fixed_test_problems_file, monkeypatch, capsys):
-    """Values are computed for a formula that has none, and again after its fixed test problems change or when all are
-    computed again. The values of a formula without a spec are removed."""
+    """mpmath's values of a formula are computed if they are missing, if its fixed test problems changed, or if
+    `needs_recompute_all` is True. The values of a formula without a spec are removed."""
     # --- arrange ----------------------
     cubic = ExampleCubic()
     spec = MpmathComparisonSpec(

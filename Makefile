@@ -19,7 +19,7 @@ help:
 	@echo '  splash       			        Build splash screen using current version of package.'
 	@echo '  benchmark-suites-build-details Run the benchmark suite pipeline; save and publish its build details artifact.'
 	@echo ''
-	@echo '  precomputed-data               Update the parameter tuples and the mpmath values that are precomputed for the shipped formulas.'
+	@echo '  precomputed-data               Update the precomputed data of the shipped formulas and of their tests.'
 	@echo ''
 	@echo '  release       		            Release a version: make release VERSION=X.Y.Z (validates, stamps, tags, pushes).'
 	@echo ''

@@ -3,11 +3,11 @@
 `test_formula_agrees_with_mpmath` compares each formula with these values, because computing them in every test run
 would take far longer than evaluating the formulas. ``make precomputed-data`` computes the values.
 
-Each family of formulas has 1 file, beside its module `mpmath_comparison_specs`. The file is an object with 1 key per
-formula, its `Formula.stable_id`, and has 1 line per value.
+Each family of formulas has 1 file, beside its module `mpmath_comparison_specs`. The file holds a JSON object
+whose keys are the formulas' stable ids (`Formula.stable_id`), and has 1 line per value of mpmath.
 
-The parameter values are stored as floats, not in their canonical spelling, such as ``2^9.6``: reading a spelling
-computes the power again, which can give another last digit on another platform.
+The parameter values are stored as floats, not as expressions such as ``2^9.6``, because evaluating an expression can
+give another last digit on another platform.
 """
 
 import functools
@@ -65,7 +65,7 @@ class PrecomputedMpmathValues:
         return False
 
     def to_json_values(self) -> dict[str, Any]:
-        """Return the JSON values from which `from_json_values` rebuilds these values."""
+        """Return these values as JSON values, which `from_json_values` converts back."""
         return {
             "mpmath_function_hash": self.mpmath_function_hash,
             "test_problems": [
@@ -169,7 +169,11 @@ def _find_path_of_family_file(formula: Formula) -> Path:
 
 
 def _format_json(json_values: Any, indent: str = "") -> str:
-    """Return the JSON text, with 1 line for each list or object that holds no other list or object."""
+    """Return the JSON text, with 1 line for each list or object that holds no other list or object.
+
+    A changed value is then 1 changed line in a diff. `json.dumps` can't write this layout: with its argument `indent`,
+    it puts every number on its own line.
+    """
     if isinstance(json_values, dict):
         opening, closing = "{", "}"
         items = [(f"{json.dumps(key)}: ", value) for key, value in json_values.items()]

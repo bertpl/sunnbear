@@ -72,8 +72,8 @@ def test_the_formula_is_compared_with_the_given_values():
 
 
 def test_the_hash_covers_the_code_and_the_values_that_a_function_holds():
-    """Functions with other code, other filled-in arguments or another variable of an outer function have different
-    hashes, and equal ones have the same hash."""
+    """Functions with other code, other bound arguments or another value of a closure variable have different hashes,
+    and equal ones have the same hash."""
     # --- arrange ----------------------
     functions = [
         _cubic_in_mpmath,
@@ -99,7 +99,7 @@ def test_the_hash_covers_the_code_and_the_values_that_a_function_holds():
 #  PrecomputedMpmathValues
 # ==================================================================================================
 @pytest.mark.parametrize(
-    "spec, param_values, is_stale_expected",
+    "spec, p1_values, is_stale_expected",
     [
         pytest.param(_make_spec(), [0.0, 1.0], False, id="unchanged"),
         pytest.param(_make_spec(c_values=(0.0, 0.1 * (1 + 1e-15))), [0.0, 1.0], False, id="c_rounded_differently"),
@@ -112,7 +112,7 @@ def test_the_hash_covers_the_code_and_the_values_that_a_function_holds():
         pytest.param(_make_spec(), [0.0, 0.5], True, id="other_test_problem"),
     ],
 )
-def test_values_are_stale_after_a_change_to_what_they_belong_to(spec, param_values, is_stale_expected):
+def test_values_are_stale_after_a_change_to_what_they_belong_to(spec, p1_values, is_stale_expected):
     """Values are stale for another function, test problem, x-value or value of ``c``, but not for a rounding error."""
     # --- arrange ----------------------
     formula = ExampleCubic()
@@ -121,7 +121,7 @@ def test_values_are_stale_after_a_change_to_what_they_belong_to(spec, param_valu
     )
 
     # --- act / assert -----------------
-    test_problems = [formula.build_candidate((p1,)) for p1 in param_values]
+    test_problems = [formula.build_candidate((p1,)) for p1 in p1_values]
     assert precomputed_values.is_stale(spec, test_problems) is is_stale_expected
 
 
@@ -148,7 +148,8 @@ def json_texts_by_path(tmp_path, monkeypatch):
 
 
 def test_writing_the_values_that_were_read_gives_the_same_files(json_texts_by_path):
-    """Reading all files and writing their values gives every file again, in the same place and with the same text."""
+    """After all files are read and deleted, writing their values creates every file again, in the same place and with
+    the same text."""
     # --- arrange ----------------------
     values_by_stable_id = load_precomputed_mpmath_values()
     for path in json_texts_by_path:

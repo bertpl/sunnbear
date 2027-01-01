@@ -45,8 +45,8 @@ class MpmathValue(NamedTuple):
 class MpmathComparisonSpec:
     """A spec holds the data for comparing 1 formula with mpmath, and finds where the 2 disagree.
 
-    Computing mpmath's values (`compute_mpmath_values`) takes nearly all of the time of a comparison, so it is a
-    separate step from comparing the formula with them (`find_disagreements`).
+    Computing mpmath's values (`compute_mpmath_values`) takes nearly all of the time of a comparison, so computing
+    them is a separate step from comparing the formula with them (`find_disagreements`).
 
     A disagreement is a difference that exceeds the larger of the relative and the absolute tolerance. A tolerance that
     is a function gets the test problem, ``x``, ``c`` and mpmath's value.
@@ -75,11 +75,14 @@ class MpmathComparisonSpec:
         The hash covers:
 
         - the source of the function, comments included;
-        - the arguments that a `functools.partial` fills in;
-        - the variables that a nested function takes from its outer function.
+        - the bound arguments of a `functools.partial`;
+        - the closure variables of a nested function.
 
-        It doesn't cover the code of other functions that the function calls, the constants of a module that it reads,
-        or the version of mpmath.
+        The hash doesn't cover:
+
+        - the code of other functions that the function calls;
+        - the module-level constants that the function reads;
+        - the version of mpmath.
         """
         return hashlib.sha256(self._describe_for_hash(self.mpmath_function).encode()).hexdigest()
 
@@ -136,8 +139,8 @@ class MpmathComparisonSpec:
             outer_values = [cell.cell_contents for cell in value.__closure__ or ()]
             return f"{inspect.getsource(value)} with {[cls._describe_for_hash(part) for part in outer_values]}"
         elif isinstance(value, types.MethodType):
-            # mpmath's functions are methods of its context. Before version 1.4, many of them have the same `__name__`,
-            # so this branch returns the name under which mpmath exports the function.
+            # mpmath's functions are methods of the object `mpmath.mp`. Before version 1.4, many of them have the same
+            # `__name__`, so this branch returns the name under which mpmath exports the function.
             return min(name for name, exported_object in vars(mpmath).items() if exported_object is value)
         else:
             return repr(value)

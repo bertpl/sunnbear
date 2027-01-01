@@ -35,7 +35,7 @@ def load_fixed_test_problems(formula: Formula, *, needs_validation: bool = True)
 
     Args:
         needs_validation: Whether to check that the formula accepts the test problems. The check evaluates the formula,
-            which compiles the functions that it calls. Over many formulas, this takes half a minute.
+            which compiles the functions that it calls. Over many formulas, this takes about 30 seconds.
 
     Raises:
         ValueError: If the file has no test problem of the formula, or if `needs_validation` is True and the file

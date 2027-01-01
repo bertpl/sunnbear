@@ -23,11 +23,7 @@ from .spec_collection import collect_mpmath_comparison_specs
     ids=lambda spec: FormulaTaxonomyNode.format_number(spec.formula_number),
 )
 def test_formula_agrees_with_mpmath(spec):
-    """At each fixed test problem, the formula is within the spec's tolerance of mpmath.
-
-    With pytest's option `--include-slow-tests`, the test runs on every test problem of the formula's recipes. mpmath's
-    values are then computed in the test, because the files hold only those of the fixed test problems.
-    """
+    """At each fixed test problem, the formula is within the spec's tolerance of mpmath."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(spec.formula_number)
     precomputed_values = load_precomputed_mpmath_values()[formula.stable_id]
@@ -35,6 +31,7 @@ def test_formula_agrees_with_mpmath(spec):
     # --- act / assert -----------------
     for test_problem in load_fixed_test_problems(formula):
         if fixed_test_problems.needs_every_test_problem:
+            # the files hold only the values of the fixed test problems
             mpmath_values = spec.compute_mpmath_values(test_problem)
         else:
             mpmath_values = precomputed_values.values_by_param_values[test_problem.id.param_values]
