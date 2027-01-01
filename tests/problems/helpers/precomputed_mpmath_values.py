@@ -1,7 +1,7 @@
 """This module reads and writes the files `precomputed_mpmath_values.json`, which hold mpmath's values of the formulas.
 
 `test_formula_agrees_with_mpmath` compares each formula with these values, because computing them in every test run
-would take far longer than evaluating the formulas. ``make precomputed-data`` computes them.
+would take far longer than evaluating the formulas. ``make precomputed-data`` computes the values.
 
 Each family of formulas has 1 file, beside its module `mpmath_comparison_specs`. The file is an object with 1 key per
 formula, its `Formula.stable_id`, and has 1 line per value.
@@ -65,7 +65,7 @@ class PrecomputedMpmathValues:
         return False
 
     def to_json_values(self) -> dict[str, Any]:
-        """Return the values as JSON values, 1 key per attribute."""
+        """Return the JSON values from which `from_json_values` rebuilds these values."""
         return {
             "mpmath_function_hash": self.mpmath_function_hash,
             "test_problems": [
@@ -81,18 +81,28 @@ class PrecomputedMpmathValues:
     def _has_other_x_or_c(
         mpmath_values: tuple[MpmathValue, ...], x_and_c_values: tuple[tuple[float, float], ...]
     ) -> bool:
-        """Return whether the values belong to other pairs ``(x, c)``, by more than a rounding error."""
+        """Return whether the values' pairs ``(x, c)`` differ from the given ones by more than a rounding error."""
         if len(mpmath_values) != len(x_and_c_values):
             return True
         for mpmath_value, (x, c) in zip(mpmath_values, x_and_c_values, strict=True):
-            for precomputed, expected in ((mpmath_value.x, x), (mpmath_value.c, c)):
-                if not math.isclose(precomputed, expected, rel_tol=_ROUNDING_ERROR_RTOL):
+            for precomputed_value, expected_value in ((mpmath_value.x, x), (mpmath_value.c, c)):
+                if not math.isclose(precomputed_value, expected_value, rel_tol=_ROUNDING_ERROR_RTOL):
                     return True
         return False
 
     # --------------------------------------------------------------------------
     #  Factory methods
     # --------------------------------------------------------------------------
+    @classmethod
+    def compute(cls, spec: MpmathComparisonSpec, test_problems: Iterable[CandidateTestProblem]) -> Self:
+        """Compute mpmath's values of the spec's formula at these test problems."""
+        return cls(
+            mpmath_function_hash=spec.mpmath_function_hash(),
+            values_by_param_values={
+                test_problem.id.param_values: spec.compute_mpmath_values(test_problem) for test_problem in test_problems
+            },
+        )
+
     @classmethod
     def from_json_values(cls, json_values: dict[str, Any]) -> Self:
         """Return the values rebuilt from the JSON values of `to_json_values`."""
@@ -121,11 +131,14 @@ def load_precomputed_mpmath_values() -> Mapping[str, PrecomputedMpmathValues]:
 
 
 def write_precomputed_mpmath_values(values_by_stable_id: Mapping[str, PrecomputedMpmathValues]) -> None:
-    """Write the files of all families, which then hold only these formulas."""
+    """Write the files of all families, which then hold only these formulas.
+
+    The file of a family without any of these formulas is deleted.
+    """
     json_values_by_path: dict[Path, dict[str, Any]] = {path: {} for path in _CATALOG_TESTS_PATH.rglob(_FILE_NAME)}
     for formula in FormulaRegistry.formulas():
         if formula.stable_id in values_by_stable_id:
-            json_values_of_family = json_values_by_path.setdefault(_find_path_of_family(formula), {})
+            json_values_of_family = json_values_by_path.setdefault(_find_path_of_family_file(formula), {})
             json_values_of_family[formula.stable_id] = values_by_stable_id[formula.stable_id].to_json_values()
     for path, json_values_of_family in json_values_by_path.items():
         if json_values_of_family:
@@ -138,10 +151,12 @@ def write_precomputed_mpmath_values(values_by_stable_id: Mapping[str, Precompute
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-def _find_path_of_family(formula: Formula) -> Path:
+def _find_path_of_family_file(formula: Formula) -> Path:
     """Return the path of the file that holds the formula.
 
-    It is in the nearest folder above the formula's place in the catalog that has a module `mpmath_comparison_specs`.
+    The tests' folders mirror the folders of the catalog. The search starts at the tests' folder that mirrors the
+    formula's own folder, and moves up to the first folder that has a module `mpmath_comparison_specs`. The file is in
+    that folder.
 
     Raises:
         ValueError: If no such folder exists.

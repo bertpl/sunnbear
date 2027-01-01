@@ -77,7 +77,8 @@ def test_loading_a_formula_without_rows_raises(empty_fixed_test_problems_file):
 
 
 def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_fixed_test_problems_file):
-    """`load_fixed_test_problems` raises where a formula's conditions reject a row, unless it leaves out this check."""
+    """`load_fixed_test_problems` raises where a formula's conditions reject a row, unless `needs_validation` is
+    False."""
     # --- arrange ----------------------
     formula = ExampleOddPower()
     write_fixed_test_problems([formula.build_candidate((2.0,))])

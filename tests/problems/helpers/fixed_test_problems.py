@@ -34,12 +34,12 @@ def load_fixed_test_problems(formula: Formula, *, needs_validation: bool = True)
     With pytest's option `--include-slow-tests`, the result holds every test problem of the formula's recipes.
 
     Args:
-        formula: The formula whose test problems to return.
         needs_validation: Whether to check that the formula accepts the test problems. The check evaluates the formula,
             which compiles the functions that it calls. Over many formulas, this takes half a minute.
 
     Raises:
-        ValueError: If the file has no test problem of the formula, or has one that the formula rejects.
+        ValueError: If the file has no test problem of the formula, or if `needs_validation` is True and the file
+            has one that the formula rejects.
     """
     if needs_every_test_problem:
         return list(formula.build_all_candidates())
@@ -52,12 +52,13 @@ def load_fixed_test_problems(formula: Formula, *, needs_validation: bool = True)
         if not param_tuples:
             raise ValueError(f"{_FILE_PATH.name} has no test problem of {formula.label}. {how_to_write_rows}")
         test_problems = [formula.build_candidate(param_values) for param_values in param_tuples]
-        for test_problem in test_problems:
-            if needs_validation and not formula.check_param_tuple_validity(*test_problem.id.param_values):
-                raise ValueError(
-                    f"{_FILE_PATH.name} has the test problem {test_problem.id}, whose parameter values the formula "
-                    f"rejects. {how_to_write_rows}"
-                )
+        if needs_validation:
+            for test_problem in test_problems:
+                if not formula.check_param_tuple_validity(*test_problem.id.param_values):
+                    raise ValueError(
+                        f"{_FILE_PATH.name} has the test problem {test_problem.id}, whose parameter values the formula "
+                        f"rejects. {how_to_write_rows}"
+                    )
         return test_problems
 
 

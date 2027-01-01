@@ -103,9 +103,9 @@ def test_the_picked_test_problems_reach_5_evenly_spread_values_of_each_parameter
     assert sorted(test_problem.id.param_values[0] for test_problem in picked_test_problems) == expected_values
 
 
-@pytest.mark.parametrize("numbers_to_pick_again, is_cubic_kept", [((), True), ((ExampleCubic.number,), False)])
+@pytest.mark.parametrize("formula_numbers_to_pick_again, is_cubic_kept", [((), True), ((ExampleCubic.number,), False)])
 def test_the_update_picks_test_problems_of_formulas_without_any(
-    empty_fixed_test_problems_file, capsys, numbers_to_pick_again, is_cubic_kept
+    empty_fixed_test_problems_file, capsys, formula_numbers_to_pick_again, is_cubic_kept
 ):
     """Test problems are picked for a formula that has none. Those of another formula stay as they are, unless its
     number is given."""
@@ -114,7 +114,7 @@ def test_the_update_picks_test_problems_of_formulas_without_any(
     write_fixed_test_problems([cubic.build_candidate((0.5,))])
 
     # --- act --------------------------
-    update_fixed_test_problems([cubic, odd_power], numbers_to_pick_again=numbers_to_pick_again)
+    update_fixed_test_problems([cubic, odd_power], formula_numbers_to_pick_again=formula_numbers_to_pick_again)
 
     # --- assert -----------------------
     param_values = [test_problem.id.param_values[0] for test_problem in load_fixed_test_problems(cubic)]

@@ -29,9 +29,8 @@ class MpmathValue(NamedTuple):
     """`MpmathValue` is mpmath's value of a formula at ``x`` and ``c``, for the parameter values of 1 test problem.
 
     Attributes:
-        x: The x-value.
-        c: The value of ``c``.
-        value: mpmath's value, rounded to float64, or None where there is nothing to compare.
+        value: mpmath's value, rounded to float64, or None where the formula is not compared, such as outside the
+            support of a probability density.
     """
 
     x: float
@@ -46,8 +45,8 @@ class MpmathValue(NamedTuple):
 class MpmathComparisonSpec:
     """A spec holds the data for comparing 1 formula with mpmath, and finds where the 2 disagree.
 
-    Computing mpmath's values (`compute_mpmath_values`) and comparing the formula with them (`find_disagreements`) are
-    separate steps, because computing them takes nearly all of the time. So the tests compare with precomputed values.
+    Computing mpmath's values (`compute_mpmath_values`) takes nearly all of the time of a comparison, so it is a
+    separate step from comparing the formula with them (`find_disagreements`).
 
     A disagreement is a difference that exceeds the larger of the relative and the absolute tolerance. A tolerance that
     is a function gets the test problem, ``x``, ``c`` and mpmath's value.
@@ -71,11 +70,16 @@ class MpmathComparisonSpec:
     abs_tolerance: _Tolerance = 0.0
 
     def mpmath_function_hash(self) -> str:
-        """Return the SHA-256 hash of the code of `mpmath_function`, which changes when that code changes.
+        """Return the SHA-256 hash of the code of `mpmath_function`.
 
-        The hash covers the source of the function, comments included, and the values that it holds: the arguments that
-        a `functools.partial` fills in, and the variables that a nested function takes from its outer function. It
-        covers neither the code of other functions that the function calls nor the version of mpmath.
+        The hash covers:
+
+        - the source of the function, comments included;
+        - the arguments that a `functools.partial` fills in;
+        - the variables that a nested function takes from its outer function.
+
+        It doesn't cover the code of other functions that the function calls, the constants of a module that it reads,
+        or the version of mpmath.
         """
         return hashlib.sha256(self._describe_for_hash(self.mpmath_function).encode()).hexdigest()
 
@@ -133,8 +137,8 @@ class MpmathComparisonSpec:
             return f"{inspect.getsource(value)} with {[cls._describe_for_hash(part) for part in outer_values]}"
         elif isinstance(value, types.MethodType):
             # mpmath's functions are methods of its context. Before version 1.4, many of them have the same `__name__`,
-            # so the name is the one under which mpmath exports the function.
-            return min(name for name, exported in vars(mpmath).items() if exported is value)
+            # so this branch returns the name under which mpmath exports the function.
+            return min(name for name, exported_object in vars(mpmath).items() if exported_object is value)
         else:
             return repr(value)
 

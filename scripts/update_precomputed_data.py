@@ -2,28 +2,34 @@
 
 The maintainer runs this script, through ``make precomputed-data``, after changing a recipe, adding a formula, or
 changing how the tests compare a formula with mpmath, and then commits the changed files. A test fails when a file is
-stale. The script updates 3 kinds of data, in this order:
+stale, except after the changes that need ``--recompute-all``.
+
+The script updates 3 kinds of data, in this order:
 
 - **the parameter tuples of every `ParamSubsetGrid`**, in the file `PRECOMPUTED_PARAM_GRID_SUBSETS_PATH`. A
   `ParamSubsetGrid` is a recipe whose parameter tuples are an evenly spread subset of a grid, which the library max-div
   picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
-- **mpmath's values of the formulas** at their fixed test problems, with which a test compares the formulas, in 1 file
-  `precomputed_mpmath_values.json` per family of formulas.
+- **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
+  family of formulas. A test compares the formulas with these values.
 
-The script computes only what is missing or stale, and removes what no formula uses anymore. 2 options make it compute
-more:
+The script computes only what is missing or stale. It removes the parameter tuples and mpmath's values that no formula
+uses anymore, but not the fixed test problems of a removed formula: the maintainer deletes those rows by hand.
+
+The script computes more with either of these options:
 
 - **``--recompute-all``** computes all parameter tuples and all of mpmath's values again, which takes a few minutes. The
-  option is needed after a change that the files don't show:
+  option is needed after a change that neither the script nor the tests can detect from the files:
 
   - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div;
-  - a change to a helper that an mpmath function calls, or another version of mpmath.
+  - a change to a helper that an mpmath function calls, or to a constant that it reads, such as the number of digits, or
+    another version of mpmath.
 
-  It leaves the fixed test problems as they are, because any valid test problems serve the tests.
+  The option can also change the tuples of an unchanged recipe, because max-div can pick slightly different ones on
+  another platform. It leaves the fixed test problems as they are, because any valid test problems serve the tests.
 
-- **The number of a formula** makes the script pick that formula's fixed test problems again. This is needed after a
-  change to the formula's parameters or to the conditions on them.
+- **The number of a formula** makes the script pick that formula's fixed test problems again. Picking them again is
+  needed after a change to the formula's parameters or to the conditions on them.
 
 Usage:
 
@@ -90,7 +96,7 @@ def main() -> None:
     update_precomputed_param_grid_subsets(
         PRECOMPUTED_PARAM_GRID_SUBSETS_PATH, shipped_subset_grids, needs_recompute_all=args.needs_recompute_all
     )
-    update_fixed_test_problems(shipped_formulas, numbers_to_pick_again=args.formula_numbers)
+    update_fixed_test_problems(shipped_formulas, formula_numbers_to_pick_again=args.formula_numbers)
     update_precomputed_mpmath_values(needs_recompute_all=args.needs_recompute_all)
 
 
@@ -147,21 +153,13 @@ def update_precomputed_param_grid_subsets(
 #  The fixed test problems
 # ==================================================================================================
 def update_fixed_test_problems(
-    formulas: Iterable[Formula], *, numbers_to_pick_again: Collection[tuple[int, ...]]
+    formulas: Iterable[Formula], *, formula_numbers_to_pick_again: Collection[tuple[int, ...]]
 ) -> None:
-    """Pick and write fixed test problems for the formulas that have none, and for those with the given numbers.
-
-    For each formula, the function picks test problems of the formula's recipes that together reach 5 values of each
-    parameter. In the sorted list of the parameter's distinct values in the recipes, these are the first, the last, and
-    those 25%, 50% and 75% of the way through.
-
-    A formula can have an error that depends on only 1 parameter. If that error occurs at adjacent values that cover at
-    least 25% of the parameter's sorted list, at least 1 of the picked test problems shows the error.
-    """
+    """Pick and write fixed test problems for the formulas that have none, and for those with the given numbers."""
     stable_ids_in_file = stable_ids_with_fixed_test_problems()
     picked_test_problems = []
     for formula in formulas:
-        if formula.number in numbers_to_pick_again or formula.stable_id not in stable_ids_in_file:
+        if formula.number in formula_numbers_to_pick_again or formula.stable_id not in stable_ids_in_file:
             test_problems_of_formula = pick_test_problems(formula.build_all_candidates())
             print(f"{formula.label}: picked {len(test_problems_of_formula)} fixed test problems")
             picked_test_problems += test_problems_of_formula
@@ -170,6 +168,9 @@ def update_fixed_test_problems(
 
 def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[CandidateTestProblem]:
     """Return candidates that together reach the quantiles of each parameter's distinct values at `_QUANTILE_LEVELS`.
+
+    A formula can have an error that depends on only 1 parameter. If that error occurs at adjacent values that cover at
+    least 25% of the parameter's sorted distinct values, at least 1 of the picked candidates shows the error.
 
     A greedy search repeatedly picks the candidate with the most of these values that no picked candidate has yet; on a
     tie, it picks the first one. If no parameter has more than 1 value, the result is the first candidate.
@@ -196,7 +197,9 @@ def pick_test_problems(candidates: Sequence[CandidateTestProblem]) -> list[Candi
 #  mpmath's values
 # ==================================================================================================
 def update_precomputed_mpmath_values(*, needs_recompute_all: bool) -> None:
-    """Compute mpmath's values of the formulas whose values are missing or stale, and print how many were computed.
+    """Store mpmath's values of exactly the formulas with a spec, and print how many were computed and removed.
+
+    The function computes only the values that are missing or stale, unless `needs_recompute_all` is True.
 
     Args:
         needs_recompute_all: Whether mpmath computes the values of every formula, also where they are up to date.
@@ -235,13 +238,7 @@ def _compute_mpmath_values_of_formula(formula_number: tuple[int, ...]) -> tuple[
     """
     spec = next(spec for spec in collect_mpmath_comparison_specs() if spec.formula_number == formula_number)
     formula = FormulaRegistry.formula_from_number(formula_number)
-    values_by_param_values = {
-        test_problem.id.param_values: spec.compute_mpmath_values(test_problem)
-        for test_problem in load_fixed_test_problems(formula)
-    }
-    return formula.stable_id, PrecomputedMpmathValues(
-        mpmath_function_hash=spec.mpmath_function_hash(), values_by_param_values=values_by_param_values
-    )
+    return formula.stable_id, PrecomputedMpmathValues.compute(spec, load_fixed_test_problems(formula))
 
 
 if __name__ == "__main__":
