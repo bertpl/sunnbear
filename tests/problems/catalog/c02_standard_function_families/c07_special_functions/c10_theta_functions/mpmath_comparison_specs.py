@@ -43,8 +43,7 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 7, 10, 2),
         mpmath_function=jacobi_theta_function_3_in_mpmath,
-        c_values=(0.0,),
         x_values_at_each_c=x_values_of_jacobi_theta_function_3,
-        rel_tolerance=1e-12,
+        is_compared_at_c_0_only=True,
     ),
 )

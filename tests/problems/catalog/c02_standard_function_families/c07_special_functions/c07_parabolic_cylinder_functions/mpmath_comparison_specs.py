@@ -33,9 +33,7 @@ MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=mpmath_function,
-        c_values=(0.0, 0.1),
         x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0),
-        rel_tolerance=1e-13,
     )
     for formula_number, mpmath_function in (
         ((2, 7, 7, 1), parabolic_cylinder_function_d_in_mpmath),

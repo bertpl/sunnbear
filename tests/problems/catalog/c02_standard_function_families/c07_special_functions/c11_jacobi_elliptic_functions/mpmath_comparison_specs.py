@@ -57,7 +57,6 @@ MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=functools.partial(jacobi_elliptic_function_in_mpmath, mpmath_name, root_at_c_0_of),
-        c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             functools.partial(first_root_at_c_0, root_at_c_0_of),
             x_values_close_to_root=lambda problem, root: (
@@ -65,7 +64,7 @@ MPMATH_COMPARISON_SPECS = tuple(
                 root + 1e-6 * (root - problem.a),
             ),
         ),
-        rel_tolerance=1e-12,
+        is_compared_at_c_0_only=True,
     )
     for formula_number, mpmath_name, root_at_c_0_of in (((2, 7, 11, 2), "cn", cn_root), ((2, 7, 11, 3), "dn", dn_root))
 )

@@ -4,6 +4,7 @@ import functools
 
 import mpmath
 
+from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.utils.math_functions.distributions.mpmath_quantiles import mpmath_generalized_extreme_value_quantile
 
@@ -50,15 +51,17 @@ MPMATH_QUANTILE_FUNCTIONS = {
 # ==================================================================================================
 #  Specs
 # ==================================================================================================
-def quantile_function_formula_in_mpmath(mpmath_quantile, x, c, *param_values):
-    """Return the quantile at ``x``, minus the mean of the quantiles at both bounds, plus ``c``."""
+def quantile_function_formula_in_mpmath(mpmath_quantile, slope_of_linear_term, x, c, *param_values):
+    """Return the quantile at ``x``, minus the mean of the quantiles at both bounds, plus ``c``, and plus a linear term
+    with the root 1/2."""
     *shape_params, d1, d2 = param_values
     with mpmath.workdps(50):
         # Here, 1 - d2 is exact, while the upper bound b is its rounded value
         value_at_a, value_at_b, value_at_x = (
             mpmath_quantile(p, *shape_params) for p in (mpmath.mpf(d1), 1 - mpmath.mpf(d2), mpmath.mpf(x))
         )
-        return value_at_x - (value_at_a + value_at_b) / 2 + c
+        linear_term = slope_of_linear_term * (mpmath.mpf(x) - 0.5)
+        return value_at_x - (value_at_a + value_at_b) / 2 + c + linear_term
 
 
 def x_values(problem, _c):
@@ -70,11 +73,13 @@ def x_values(problem, _c):
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
-        mpmath_function=functools.partial(quantile_function_formula_in_mpmath, mpmath_quantile),
-        c_values=(0.0, 0.01),
+        # Formula (2, 10, 1) adds a linear term, because its other terms can underflow to 0.
+        mpmath_function=functools.partial(
+            quantile_function_formula_in_mpmath,
+            mpmath_quantile,
+            TINY_LINEAR_TERM_SLOPE if formula_number == (2, 10, 1) else 0.0,
+        ),
         x_values_at_each_c=x_values,
-        # The tolerance is relative to the formula's largest value on the interval, which it takes at the upper bound.
-        abs_tolerance=lambda problem, _x, _c, _expected: 1e-14 * problem.xc_fun(problem.b, 0.0),
     )
     for formula_number, mpmath_quantile in MPMATH_QUANTILE_FUNCTIONS.items()
 )

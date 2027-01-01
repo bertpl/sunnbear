@@ -18,7 +18,6 @@ from tests.utils.math_functions.special_functions.mpmath_weierstrass_elliptic_fu
 )
 
 from .mpmath_comparison_specs import (
-    rel_tolerance_of_weierstrass_sigma_function,
     weierstrass_elliptic_function_in_mpmath,
     weierstrass_sigma_function_in_mpmath,
 )
@@ -63,8 +62,8 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
 
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
-    """At the 3 floats nearest to each root ``2*j + c``, the sigma function's formula is within
-    `rel_tolerance_of_weierstrass_sigma_function` of mpmath."""
+    """At the 3 floats nearest to each root ``2*j + c``, the sigma function's formula agrees with mpmath, within a
+    relative 1e-12 near 0, and within the relative accuracy of `weierstrass_sigma` far from 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_SIGMA_FUNCTION_NUMBER)
 
@@ -79,7 +78,7 @@ def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
                         expected = 0.0
                     else:
                         expected = float(weierstrass_sigma_function_in_mpmath(x, c, *candidate.id.param_values))
-                tolerance = rel_tolerance_of_weierstrass_sigma_function(x)
+                tolerance = max(1e-12, 5e-12 * (x / 42.0) ** 2)
                 assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=tolerance, abs=0.0), (candidate.id, x)
 
 

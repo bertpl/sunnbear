@@ -248,3 +248,14 @@ def abs_value_difference(y: float, dy: float) -> float:
         return -dy
     else:
         return 2.0 * y + dy
+
+
+@numba.njit
+def can_subtract_without_cancellation(a: float, b: float) -> bool:
+    """Return whether ``a - b`` loses at most 2 bits to cancellation.
+
+    That holds if the 2 values differ by at least a quarter of the larger one. For 2 values of 0, the result is False,
+    because both may have underflowed.
+    """
+    larger_magnitude = max(abs(a), abs(b))
+    return larger_magnitude > 0.0 and abs(a - b) >= 0.25 * larger_magnitude

@@ -44,13 +44,11 @@ MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=functools.partial(activation_minus_its_value_at_the_root_in_mpmath, activation),
-        c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda _problem, c: c,
             x_values_close_to_root=lambda _problem, root: (root - 1e-9, root + 1e-12),
         ),
-        rel_tolerance=1e-12,
-        abs_tolerance=1e-300,
+        is_compared_at_c_0_only=True,
     )
     for formula_number, activation in MPMATH_ACTIVATIONS.items()
 )

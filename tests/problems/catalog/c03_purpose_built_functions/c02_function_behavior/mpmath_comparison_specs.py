@@ -31,9 +31,7 @@ MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=mpmath_function,
-        c_values=(0.0, 0.25, -0.25),
         x_values_at_each_c=(-1.0, -0.3, 0.1, 0.7, 1.0),
-        rel_tolerance=1e-12,
     )
     for formula_number, mpmath_function in (
         ((3, 2, 2, 3), functools.partial(log_scale_smooth_noise_formula_in_mpmath, lambda u, w, noise: u + w * noise)),

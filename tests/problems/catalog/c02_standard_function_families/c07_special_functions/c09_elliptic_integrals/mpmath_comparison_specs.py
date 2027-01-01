@@ -85,20 +85,10 @@ def complete_integral_of_the_3rd_kind_in_mpmath(x, c, n1, d, *_):
     return complete_integral_minus_its_value_at_the_root(lambda m: mpmath.ellippi(1 - mpmath.mpf(n1), m), x, c, d)
 
 
-def d_of_complete_integral(problem):
-    """Return the parameter ``d``, the distance from the root to 1 at ``c = 0``."""
-    return problem.id.param_values[problem.id.param_names.index("d")]
-
-
-def c_values_of_complete_integral(problem):
-    """Return values of ``c`` as fractions of ``d``: 0, one that shifts ``x``, and one that stretches it."""
-    d = d_of_complete_integral(problem)
-    return 0.0, 0.25 * d, -0.25 * d
-
-
 def x_values_of_complete_integral(problem, c):
     """Return the bounds, and the x-value halfway between each of them and the root."""
-    a, b, root = problem.a, problem.b, 1.0 - d_of_complete_integral(problem) + c
+    d = problem.id.param_values[problem.id.param_names.index("d")]
+    a, b, root = problem.a, problem.b, 1.0 - d + c
     return a, 0.5 * (a + root), 0.5 * (root + b), b
 
 
@@ -110,12 +100,11 @@ MPMATH_COMPARISON_SPECS = (
         MpmathComparisonSpec(
             formula_number=formula_number,
             mpmath_function=mpmath_function,
-            c_values=(0.0,),
             x_values_at_each_c=x_values_from_bounds_to_root(
                 root_of_incomplete_integral,
                 x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
             ),
-            rel_tolerance=1e-12,
+            is_compared_at_c_0_only=True,
         )
         for formula_number, mpmath_function in (
             ((2, 7, 9, 1), incomplete_integral_of_the_1st_kind_in_mpmath),
@@ -127,9 +116,7 @@ MPMATH_COMPARISON_SPECS = (
         MpmathComparisonSpec(
             formula_number=formula_number,
             mpmath_function=mpmath_function,
-            c_values=c_values_of_complete_integral,
             x_values_at_each_c=x_values_of_complete_integral,
-            rel_tolerance=1e-12,
         )
         for formula_number, mpmath_function in (
             ((2, 7, 9, 3), complete_integral_of_the_1st_kind_in_mpmath),

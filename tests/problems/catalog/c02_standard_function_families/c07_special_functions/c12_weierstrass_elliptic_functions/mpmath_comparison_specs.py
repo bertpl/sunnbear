@@ -54,30 +54,15 @@ def weierstrass_sigma_function_in_mpmath(x, c, _n1, _n2, q1, *_):
         return mpmath_weierstrass_sigma(mpmath.mpf(x) - c, q1)
 
 
-def rel_tolerance_of_weierstrass_sigma_function(x):
-    """Return 1e-12 near 0, and the relative accuracy of `weierstrass_sigma` far from 0.
-
-    The relative error of `weierstrass_sigma` is at most 5e-12 at ``|x| = 42``, and grows in proportion to ``x^2``, as
-    the exponent of ``sigma`` does.
-    """
-    return max(1e-12, 5e-12 * (x / 42.0) ** 2)
-
-
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=mpmath_function,
-        c_values=(0.0, 2.0**-22, -(2.0**-22)),
         x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 1e-9, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0),
-        rel_tolerance=rel_tolerance,
     )
-    for formula_number, mpmath_function, rel_tolerance in (
-        ((2, 7, 12, 1), weierstrass_elliptic_function_in_mpmath, 1e-12),
-        ((2, 7, 12, 2), weierstrass_zeta_function_in_mpmath, 1e-12),
-        (
-            (2, 7, 12, 3),
-            weierstrass_sigma_function_in_mpmath,
-            lambda _problem, x, _c, _expected: rel_tolerance_of_weierstrass_sigma_function(x),
-        ),
+    for formula_number, mpmath_function in (
+        ((2, 7, 12, 1), weierstrass_elliptic_function_in_mpmath),
+        ((2, 7, 12, 2), weierstrass_zeta_function_in_mpmath),
+        ((2, 7, 12, 3), weierstrass_sigma_function_in_mpmath),
     )
 )

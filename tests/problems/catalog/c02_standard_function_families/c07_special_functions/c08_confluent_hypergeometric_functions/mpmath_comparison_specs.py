@@ -5,7 +5,6 @@ import math
 
 import mpmath
 
-from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_at_fractions_from_a_to_b
 
 
@@ -36,17 +35,9 @@ def tricomi_function_u_in_mpmath(x, c, alpha, beta, r, _a, _b):
 #  Whittaker functions
 # ==================================================================================================
 def whittaker_function_in_mpmath(function, x, c, kappa, mu, _a, _b):
-    """Return ``function(kappa, mu, x*exp(-c))``, with ``exp(-c)`` rounded to a float64 as in the formula.
-
-    Return None for a value above `HIGHEST_ABS_FUNCTION_VALUE`. The formula does not reach such a value for a ``c``
-    inside its c-range, and the formula of the Whittaker function M can return NaN there.
-    """
+    """Return ``function(kappa, mu, x*exp(-c))``, with ``exp(-c)`` rounded to a float64 as in the formula."""
     with mpmath.workdps(40):
-        value = function(kappa, mu, mpmath.mpf(x) * math.exp(-c))
-    if abs(float(value)) <= HIGHEST_ABS_FUNCTION_VALUE:
-        return value
-    else:
-        return None
+        return function(kappa, mu, mpmath.mpf(x) * math.exp(-c))
 
 
 # ==================================================================================================
@@ -57,9 +48,7 @@ MPMATH_COMPARISON_SPECS = (
         MpmathComparisonSpec(
             formula_number=formula_number,
             mpmath_function=mpmath_function,
-            c_values=(0.0, 0.1, -0.1),
             x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 1e-6, 0.03, 0.5, 0.96, 1.0),
-            rel_tolerance=1e-13,
         )
         for formula_number, mpmath_function in (
             ((2, 7, 8, 1), kummer_function_m_in_mpmath),
@@ -70,9 +59,7 @@ MPMATH_COMPARISON_SPECS = (
         MpmathComparisonSpec(
             formula_number=formula_number,
             mpmath_function=functools.partial(whittaker_function_in_mpmath, function),
-            c_values=(0.0, 0.1, -0.1),
             x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 1e-6, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0),
-            rel_tolerance=1e-12,
         )
         for formula_number, function in (((2, 7, 8, 3), mpmath.whitm), ((2, 7, 8, 4), mpmath.whitw))
     ),

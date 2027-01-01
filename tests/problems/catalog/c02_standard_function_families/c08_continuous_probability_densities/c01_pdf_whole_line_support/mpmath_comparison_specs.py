@@ -50,10 +50,8 @@ MPMATH_COMPARISON_SPECS = tuple(
         mpmath_function=functools.partial(
             density_minus_its_value_at_the_root_in_mpmath, MPMATH_LOG_DENSITIES[distribution]
         ),
-        c_values=(0.0,),
         x_values_at_each_c=x_values,
-        rel_tolerance=1e-12,
-        abs_tolerance=1e-300,
+        is_compared_at_c_0_only=True,
     )
     for formula_number, distribution in DISTRIBUTIONS.items()
 )

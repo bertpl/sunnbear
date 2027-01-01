@@ -2,8 +2,6 @@
 
 import mpmath
 
-from sunnbear._core.problems.core import CRange
-from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.mpmath_comparison import (
     MpmathComparisonSpec,
     x_values_at_fractions_from_a_to_b,
@@ -28,13 +26,6 @@ def riemann_zeta_function_in_mpmath(x, c, x0, d, *_):
             return mpmath.zeta(mpmath.mpf(x) - mpmath.mpf(c))
 
 
-def c_values_of_riemann_zeta_function(problem):
-    """Return 0, and a quarter of the lowest and of the highest ``c`` in the c-range."""
-    c_range = c_range_or_rejection_reason(problem)
-    assert isinstance(c_range, CRange), problem.id
-    return 0.25 * c_range.c_min, 0.0, 0.25 * c_range.c_max
-
-
 def x_values_of_riemann_zeta_function(problem, c):
     """Return the bounds, and x-values between the root and each bound."""
     x0, d, _, _ = problem.id.param_values
@@ -53,13 +44,6 @@ def hurwitz_zeta_function_in_mpmath(x, c, q, d, *_):
     with mpmath.workdps(180):
         u = mpmath_shifted_or_stretched_argument(x, c, d)
         return mpmath.zeta(u, q) - mpmath.zeta(1 + mpmath.mpf(d), q)
-
-
-def c_values_of_hurwitz_zeta_function(problem):
-    """Return values of ``c`` that move the root by a quarter of its distance to the nearer bound."""
-    _, d, d1, d2 = problem.id.param_values
-    distance = min(d - d1, d2 - d)
-    return 0.0, 0.25 * distance, -0.25 * distance
 
 
 # ==================================================================================================
@@ -85,14 +69,11 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 7, 13, 1),
         mpmath_function=riemann_zeta_function_in_mpmath,
-        c_values=c_values_of_riemann_zeta_function,
         x_values_at_each_c=x_values_of_riemann_zeta_function,
-        rel_tolerance=1e-12,
     ),
     MpmathComparisonSpec(
         formula_number=(2, 7, 13, 4),
         mpmath_function=hurwitz_zeta_function_in_mpmath,
-        c_values=c_values_of_hurwitz_zeta_function,
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: 1.0 + (problem.id.param_values[1] + c),
             x_values_close_to_root=lambda problem, root: (
@@ -100,20 +81,15 @@ MPMATH_COMPARISON_SPECS = (
                 root + 2.0**-20 * (problem.b - root),
             ),
         ),
-        rel_tolerance=1e-12,
     ),
     MpmathComparisonSpec(
         formula_number=(2, 7, 13, 5),
         mpmath_function=dirichlet_eta_function_in_mpmath,
-        c_values=(0.0, 2.0**-22, -(2.0**-22)),
         x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 1e-9, 0.003, 0.21, 0.45, 0.77, 0.999, 1.0),
-        rel_tolerance=1e-11,
     ),
     MpmathComparisonSpec(
         formula_number=(2, 7, 13, 6),
         mpmath_function=hardy_z_function_in_mpmath,
-        c_values=(0.0, -0.3),
         x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.003, 1.0),
-        abs_tolerance=1e-14,
     ),
 )

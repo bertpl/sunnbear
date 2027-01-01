@@ -40,18 +40,6 @@ def gamma_function_in_mpmath(x, c, n, d, _width):
         return mpmath.gamma(mpmath.mpf(x) - c) - mpmath.gamma(mpmath.mpf(root_of_gamma_function_at_c_0(n, d)))
 
 
-def abs_tolerance_of_gamma_function(problem, _x, _c, _expected):
-    """Return 1e-22 times ``|Gamma(r)|``, with ``r`` the root at ``c = 0``: the error bound of
-    `gamma_function_difference`.
-
-    One bound of the interval is an extremum of ``Gamma``. This tolerance matters only at that bound, and only where the
-    root lies close to it.
-    """
-    n, d, _ = problem.id.param_values
-    with mpmath.workdps(60):
-        return 1e-22 * abs(float(mpmath.gamma(mpmath.mpf(root_of_gamma_function_at_c_0(n, d)))))
-
-
 # ==================================================================================================
 #  Stirling's approximation
 # ==================================================================================================
@@ -133,31 +121,25 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 7, 2, 1),
         mpmath_function=gamma_function_in_mpmath,
-        c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: root_of_gamma_function_at_c_0(*problem.id.param_values[:2]),
             x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
-        rel_tolerance=1e-12,
-        abs_tolerance=abs_tolerance_of_gamma_function,
+        is_compared_at_c_0_only=True,
     ),
     MpmathComparisonSpec(
         formula_number=(2, 7, 2, 2),
         mpmath_function=stirlings_approximation_in_mpmath,
-        c_values=(0.0, 2.0**-22, -(2.0**-22)),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: problem.id.param_values[0] + c,
             x_values_close_to_root=lambda _problem, root: (root * (1.0 - 1e-9), root * (1.0 + 1e-9)),
         ),
-        rel_tolerance=1e-12,
     ),
     *(
         MpmathComparisonSpec(
             formula_number=formula_number,
             mpmath_function=mpmath_function,
-            c_values=(0.0, 2.0**-22, -(2.0**-22)),
             x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 1e-9, 0.003, 0.21, 0.5, 0.77, 0.999, 1.0),
-            rel_tolerance=1e-11,
         )
         for formula_number, mpmath_function in (
             ((2, 7, 2, 3), digamma_function_in_mpmath),

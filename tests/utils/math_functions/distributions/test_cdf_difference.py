@@ -9,6 +9,7 @@ from sunnbear._core.utils.math_functions import (
     beta_cdf_difference,
     cauchy_cdf_difference,
     exponentially_modified_gaussian_cdf_difference,
+    f_distribution_cdf_difference,
     gamma_log_density_derivative,
     gamma_log_density_ratio,
     generalized_normal_cdf_difference,
@@ -181,6 +182,16 @@ _CASES = {
         [-5.0, 1.0, 10.0],
         1e-12,
     ),
+    "EMG, lambda = 0.01": _whole_line_case(
+        "exponentially_modified_gaussian", exponentially_modified_gaussian_cdf_difference, (0.01,), [4.5], 1e-13
+    ),
+    "F, nu1 = 100 and nu2 = 1": (
+        lambda r, offset: f_distribution_cdf_difference(r + offset, offset, r, 100.0, 1.0),
+        lambda r, y: MPMATH_CDF_DIFFERENCES["f_distribution"](r, y, 100, 1),
+        [1.5],
+        (0.0, math.inf),
+        1e-13,
+    ),
     "gamma, k = 2000": (
         _make_gamma_difference(2000.0),
         lambda r, y: MPMATH_CDF_DIFFERENCES["gamma"](r, y, 2000),
@@ -315,6 +326,13 @@ def _offsets(r, lower_end, upper_end):
         for case, (_, _, roots, (lower_end, upper_end), _) in _CASES.items()
         for r in roots
         for offset in _offsets(r, lower_end, upper_end)
+    ]
+    + [
+        # the slope of the density's exponent changes within a short distance of r, and a quadrature from r to y misses
+        # that change
+        ("EMG, lambda = 0.01", 4.5, 45.5),
+        # the CDF at y is so close to 1 that ``F(y)`` itself has an error of about 1e-9
+        ("F, nu1 = 100 and nu2 = 1", 1.5, 1e12),
     ],
 )
 def test_cdf_difference_agrees_with_mpmath(case, r, offset):

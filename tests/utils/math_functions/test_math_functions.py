@@ -17,6 +17,7 @@ from sunnbear._core.utils.math_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    can_subtract_without_cancellation,
     centered_uniform_noise,
     csch,
     distributions,
@@ -131,6 +132,16 @@ def test_tiny_linear_term_is_lost_next_to_a_term_of_ordinary_size():
     assert TINY_LINEAR_TERM_SLOPE == 2.0**-918
     assert tiny_linear_term(-0.5) == -0.5 * TINY_LINEAR_TERM_SLOPE
     assert 1.0 + tiny_linear_term(1.0) == 1.0
+
+
+@pytest.mark.parametrize(
+    "a, b, expected",
+    [(4.0, 3.0, True), (3.0, 4.0, True), (4.0, 3.1, False), (-4.0, -3.1, False), (1.0, -1.0, True), (0.0, 0.0, False)],
+)
+def test_values_that_differ_by_at_least_a_quarter_can_be_subtracted_without_cancellation(a, b, expected):
+    """The 2 values can be subtracted without cancellation if they differ by at least a quarter of the larger one."""
+    # --- act / assert -----------------
+    assert can_subtract_without_cancellation(a, b) is expected
 
 
 @pytest.mark.parametrize(
