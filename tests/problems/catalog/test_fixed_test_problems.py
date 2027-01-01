@@ -28,7 +28,7 @@ def test_every_formula_has_valid_fixed_test_problems(monkeypatch):
 
     # --- act / assert -----------------
     formulas_without_rows = [formula.label for formula in formulas if formula.stable_id not in stable_ids_in_file]
-    assert formulas_without_rows == [], "write their rows with `uv run python -m scripts.generate_fixed_test_problems`"
+    assert formulas_without_rows == [], "Run `make precomputed-data`."
     assert stable_ids_in_file - {formula.stable_id for formula in formulas} == set(), (
         "delete the rows of the formulas that sunnbear no longer has"
     )
@@ -72,12 +72,12 @@ def test_writing_replaces_the_rows_of_the_given_formulas_only(empty_fixed_test_p
 def test_loading_a_formula_without_rows_raises(empty_fixed_test_problems_file):
     """`load_fixed_test_problems` raises for a formula without rows, and says how to write them."""
     # --- act / assert -----------------
-    with pytest.raises(ValueError, match=r"no test problem of ExampleCubic.*generate_fixed_test_problems 99\.801"):
+    with pytest.raises(ValueError, match=r"no test problem of ExampleCubic.*update_precomputed_data 99\.801"):
         load_fixed_test_problems(ExampleCubic())
 
 
 def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_fixed_test_problems_file):
-    """`load_fixed_test_problems` raises where a formula's conditions reject a row."""
+    """`load_fixed_test_problems` raises where a formula's conditions reject a row, unless it leaves out this check."""
     # --- arrange ----------------------
     formula = ExampleOddPower()
     write_fixed_test_problems([formula.build_candidate((2.0,))])
@@ -85,6 +85,7 @@ def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_fixed_test
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="whose parameter values the formula rejects"):
         load_fixed_test_problems(formula)
+    assert len(load_fixed_test_problems(formula, needs_validation=False)) == 1
 
 
 def test_loading_returns_every_test_problem_with_the_option_for_slow_tests(empty_fixed_test_problems_file, monkeypatch):

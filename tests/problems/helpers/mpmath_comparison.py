@@ -1,12 +1,18 @@
 """This module compares a test problem's function with an mpmath reference.
 
-- `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems.
+- `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems. It computes mpmath's values,
+  and compares the formula with them.
+- `MpmathValue` is 1 value that mpmath computes for such a comparison.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
-from collections.abc import Callable
+import functools
+import hashlib
+import inspect
+import types
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import mpmath
 import pytest
@@ -17,11 +23,31 @@ type _Tolerance = float | Callable[[CandidateTestProblem, float, float, float], 
 
 
 # ==================================================================================================
+#  MpmathValue
+# ==================================================================================================
+class MpmathValue(NamedTuple):
+    """`MpmathValue` is mpmath's value of a formula at ``x`` and ``c``, for the parameter values of 1 test problem.
+
+    Attributes:
+        x: The x-value.
+        c: The value of ``c``.
+        value: mpmath's value, rounded to float64, or None where there is nothing to compare.
+    """
+
+    x: float
+    c: float
+    value: float | None
+
+
+# ==================================================================================================
 #  MpmathComparisonSpec
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class MpmathComparisonSpec:
     """A spec holds the data for comparing 1 formula with mpmath, and finds where the 2 disagree.
+
+    Computing mpmath's values (`compute_mpmath_values`) and comparing the formula with them (`find_disagreements`) are
+    separate steps, because computing them takes nearly all of the time. So the tests compare with precomputed values.
 
     A disagreement is a difference that exceeds the larger of the relative and the absolute tolerance. A tolerance that
     is a function gets the test problem, ``x``, ``c`` and mpmath's value.
@@ -44,18 +70,42 @@ class MpmathComparisonSpec:
     rel_tolerance: _Tolerance = 0.0
     abs_tolerance: _Tolerance = 0.0
 
-    def find_disagreements(self, test_problem: CandidateTestProblem) -> list[tuple[float, float]]:
-        """Return each pair ``(x, c)`` at which the test problem's function and mpmath disagree."""
+    def mpmath_function_hash(self) -> str:
+        """Return the SHA-256 hash of the code of `mpmath_function`, which changes when that code changes.
+
+        The hash covers the source of the function, comments included, and the values that it holds: the arguments that
+        a `functools.partial` fills in, and the variables that a nested function takes from its outer function. It
+        covers neither the code of other functions that the function calls nor the version of mpmath.
+        """
+        return hashlib.sha256(self._describe_for_hash(self.mpmath_function).encode()).hexdigest()
+
+    def x_and_c_values(self, test_problem: CandidateTestProblem) -> tuple[tuple[float, float], ...]:
+        """Return each pair ``(x, c)`` to compare at."""
+        return tuple(
+            (x, c)
+            for c in self._value_of(self.c_values, test_problem)
+            for x in self._value_of(self.x_values_at_each_c, test_problem, c)
+        )
+
+    def compute_mpmath_values(self, test_problem: CandidateTestProblem) -> tuple[MpmathValue, ...]:
+        """Compute mpmath's value at each pair of `x_and_c_values`."""
+        mpmath_values = []
+        for x, c in self.x_and_c_values(test_problem):
+            value = self.mpmath_function(x, c, *test_problem.id.param_values)
+            mpmath_values.append(MpmathValue(x, c, None if value is None else float(value)))
+        return tuple(mpmath_values)
+
+    def find_disagreements(
+        self, test_problem: CandidateTestProblem, mpmath_values: Iterable[MpmathValue]
+    ) -> list[tuple[float, float]]:
+        """Return each pair ``(x, c)`` at which the test problem's function and the given mpmath value disagree."""
         disagreements = []
-        for c in self._value_of(self.c_values, test_problem):
-            for x in self._value_of(self.x_values_at_each_c, test_problem, c):
-                mpmath_value = self.mpmath_function(x, c, *test_problem.id.param_values)
-                if mpmath_value is not None:
-                    expected = float(mpmath_value)
-                    rel_tolerance = self._value_of(self.rel_tolerance, test_problem, x, c, expected)
-                    abs_tolerance = self._value_of(self.abs_tolerance, test_problem, x, c, expected)
-                    if test_problem.xc_fun(x, c) != pytest.approx(expected, rel=rel_tolerance, abs=abs_tolerance):
-                        disagreements.append((x, c))
+        for x, c, expected in mpmath_values:
+            if expected is not None:
+                rel_tolerance = self._value_of(self.rel_tolerance, test_problem, x, c, expected)
+                abs_tolerance = self._value_of(self.abs_tolerance, test_problem, x, c, expected)
+                if test_problem.xc_fun(x, c) != pytest.approx(expected, rel=rel_tolerance, abs=abs_tolerance):
+                    disagreements.append((x, c))
         return disagreements
 
     # --------------------------------------------------------------------------
@@ -68,6 +118,25 @@ class MpmathComparisonSpec:
             return field(*args)
         else:
             return field
+
+    @classmethod
+    def _describe_for_hash(cls, value: Any) -> str:
+        """Return a text that describes a function, or a value that a function holds, for `mpmath_function_hash`.
+
+        The text is the same for every version of Python and mpmath, and on every platform.
+        """
+        if isinstance(value, functools.partial):
+            parts = [value.func, *value.args, *(part for item in sorted(value.keywords.items()) for part in item)]
+            return f"partial of {[cls._describe_for_hash(part) for part in parts]}"
+        elif isinstance(value, types.FunctionType):
+            outer_values = [cell.cell_contents for cell in value.__closure__ or ()]
+            return f"{inspect.getsource(value)} with {[cls._describe_for_hash(part) for part in outer_values]}"
+        elif isinstance(value, types.MethodType):
+            # mpmath's functions are methods of its context. Before version 1.4, many of them have the same `__name__`,
+            # so the name is the one under which mpmath exports the function.
+            return min(name for name, exported in vars(mpmath).items() if exported is value)
+        else:
+            return repr(value)
 
 
 # ==================================================================================================
