@@ -1,16 +1,18 @@
 """This package holds everything about parameter values: their notations, the recipes that build them, and validity.
 
-- `ParamNotation` maps a continuous argument to a parameter value, and spells a value, in `param_values`.
-  `deduplicate_param_tuples`, in the same module, removes near-duplicate parameter tuples.
-- `ParamAxis` sweeps 1 parameter over a grid of values, and `ParamRounding` rounds the values of an axis, in
-  `param_axis`.
-- `ParamRecipe` is the base class of the recipes, which combine axes into parameter tuples, or list the tuples, in
-  `recipes`.
-- `GridSubsetSelector` picks the evenly spread subset of a `ParamSubsetGrid` with max-div, in `grid_subset_selector`.
-- `PrecomputedParamGridSubset` holds the tuples of such a subset that max-div picked before, in
-  `precomputed_param_grid_subsets`, with the functions that read and write the file of these subsets.
-  `PrecomputedParamGridSubsetRegistry` finds a precomputed subset by its `ParamGridSubsetSpec`.
-- `ParamTupleValidity` says whether a formula accepts a parameter tuple, in `param_tuple_validity`.
+- `ParamNotation`, in `param_values`, is a way to write a parameter value, such as a decimal or a power of 2. It builds
+  a value from a number, such as the exponent, and writes a value as text. `deduplicate_param_tuples`, in the same
+  module, removes near-duplicate parameter tuples.
+- `ParamAxis`, in `param_axis`, sweeps 1 parameter over a grid of values. `ParamRounding`, in the same module, rounds
+  the values of an axis.
+- `ParamRecipe`, in `recipes`, is the base class of the recipes, which combine axes into parameter tuples, or list the
+  tuples.
+- `GridSubsetSelector`, in `grid_subset_selector`, picks the evenly spread subset of a `ParamSubsetGrid` with max-div.
+- `PrecomputedParamGridSubset`, in `precomputed_param_grid_subsets`, holds the stored tuples of such a subset. The same
+  module has the functions that read and write the file of these subsets.
+- `PrecomputedParamGridSubsetRegistry`, in `precomputed_param_grid_subset_registry`, finds a precomputed subset by its
+  `ParamGridSubsetSpec`, which holds the axes of the grid and the number of tuples.
+- `ParamTupleValidity`, in `param_tuple_validity`, says whether a formula accepts a parameter tuple.
 
 This package imports nothing from the modules beside it, which import from this package.
 """

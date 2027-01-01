@@ -1,4 +1,4 @@
-"""The file of precomputed subsets has 1 line per subset, in a fixed order, and gives back what was written."""
+"""The file of precomputed subsets has 1 line per subset, in a fixed order, and reading it returns these subsets."""
 
 from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRounding
 from sunnbear._core.problems.core.params import (
@@ -11,9 +11,9 @@ _A_AXIS = ParamAxis("a", 0.0, 9.0, 1.0)
 _B_AXIS = ParamAxis("b", 0.0, 3.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
 
 
-def test_the_file_gives_back_the_subsets_sorted_by_axes_and_number_of_tuples(tmp_path):
-    """The subsets are read back equal, sorted by the text of their axes, then by their number of tuples, whatever the
-    order in which they were given."""
+def test_reading_the_file_returns_the_subsets_sorted_by_axes_and_number_of_tuples(tmp_path):
+    """Reading the file returns the subsets that were written, sorted by the text of their axes, then by their number of
+    tuples."""
     # --- arrange ----------------------
     path = tmp_path / "subsets.json"
     small_a_subset = PrecomputedParamGridSubset(axes=(_A_AXIS,), tuple_indices=(0, 9))

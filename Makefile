@@ -19,7 +19,7 @@ help:
 	@echo '  splash       			        Build splash screen using current version of package.'
 	@echo '  benchmark-suites-build-details Run the benchmark suite pipeline; save and publish its build details artifact.'
 	@echo ''
-	@echo '  precomputed-data               Update the precomputed data of the shipped formulas, after a change to a recipe.'
+	@echo '  precomputed-data               Update the precomputed parameter tuples of the shipped formulas, after a change to a recipe.'
 	@echo ''
 	@echo '  release       		            Release a version: make release VERSION=X.Y.Z (validates, stamps, tags, pushes).'
 	@echo ''
@@ -29,7 +29,7 @@ help:
 	@echo '  benchmark-suites-build-details - accepts `FIDELITY=<fidelity>`, a `PipelineFidelity` member name in lower case (default: low), to set how much work the pipeline does.'
 	@echo '                                 - accepts `N_WORKERS=<n>` to set the number of worker processes (default: 1 per logical CPU).'
 	@echo '                                 - accepts `DRAFT_SELECTION=1` to cut the fidelity'"'"'s hours of suite selection to a tenth, for a run whose benchmark suites are not used.'
-	@echo '  precomputed-data               - accepts `RECOMPUTE_ALL=1` to compute all data again, not only what is missing or stale.'
+	@echo '  precomputed-data               - accepts `RECOMPUTE_ALL=1` to pick all tuples again, not only those that the file lacks.'
 
 build:
 	uv build;

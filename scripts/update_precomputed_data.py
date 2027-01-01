@@ -7,9 +7,9 @@ shipped formula, and then commits the changed file. The script:
 - removes the subsets that no shipped recipe has any more;
 - keeps the tuples of all other subsets as they are, because max-div can pick slightly different ones on another
   platform;
-- with ``--recompute-all``, picks the tuples of every subset again, which takes 1 to 2 minutes. This is needed after a
-  change to the selection itself, such as another number of iterations or another version of max-div, because the file
-  doesn't show that it was written before such a change.
+- with ``--recompute-all``, picks the tuples of every subset again, which takes 1 to 2 minutes. The option is needed
+  after a change to the selection itself, such as another number of iterations or another version of max-div, because
+  the script cannot tell from the file how its tuples were picked.
 
 Usage:
 
@@ -38,7 +38,7 @@ def main() -> None:
     """Update the precomputed data of the shipped formulas, and print what changed."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
-        "--recompute-all", action="store_true", help="compute all data again, not only what is missing or stale"
+        "--recompute-all", action="store_true", help="pick all tuples again, not only those that the file lacks"
     )
     args = parser.parse_args()
     shipped_subset_grids = [
@@ -56,34 +56,36 @@ def main() -> None:
 def update_precomputed_param_grid_subsets(
     path: Path, subset_grids: Iterable[ParamSubsetGrid], *, needs_recompute_all: bool
 ) -> None:
-    """Write the tuples of these subset grids, and no others, to the file, and print how many tuples were picked.
+    """Store exactly the tuples of these subset grids in the file, and print how many subsets were picked and removed.
 
     Args:
         path: The file to update, which may not exist yet.
         subset_grids: The recipes whose tuples the file holds after the update.
         needs_recompute_all: Whether max-div picks the tuples of every recipe, also of those that the file has.
     """
-    # --- find what is missing -------------------
+    # --- find what to compute -------------------
     # recipes with the same spec share 1 entry
     subset_grids_by_spec = {subset_grid.subset_spec: subset_grid for subset_grid in subset_grids}
     if path.exists():
         old_subsets_by_spec = {subset.subset_spec: subset for subset in load_precomputed_param_grid_subsets(path)}
     else:
         old_subsets_by_spec = {}
-    missing_subset_grids = [
+    subset_grids_to_compute = [
         subset_grid
         for spec, subset_grid in subset_grids_by_spec.items()
         if needs_recompute_all or spec not in old_subsets_by_spec
     ]
 
-    # --- pick the missing tuples ----------------
+    # --- pick the tuples ------------------------
     new_subsets = []
-    if missing_subset_grids:
-        # the processes of the pool load the compiled functions of max-div from the disk
+    if subset_grids_to_compute:
+        # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
         max_div.numba_precompile()
         with ProcessPoolExecutor() as pool:
             for subset_grid, tuple_indices in zip(
-                missing_subset_grids, pool.map(ParamSubsetGrid.pick_tuple_indices, missing_subset_grids), strict=True
+                subset_grids_to_compute,
+                pool.map(ParamSubsetGrid.pick_tuple_indices, subset_grids_to_compute),
+                strict=True,
             ):
                 new_subsets.append(PrecomputedParamGridSubset(axes=subset_grid.axes, tuple_indices=tuple_indices))
 

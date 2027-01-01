@@ -28,7 +28,6 @@ An unmet constraint only makes the subset a little less even. A missing corner i
 
 max-div does not guarantee the same result on every platform, because the order in which its compiled code adds numbers
 can differ. A few grids can therefore get other cells on another platform, or with another version of max-div or numba.
-The tuples of the shipped recipes are therefore precomputed (`precomputed_param_grid_subsets`).
 """
 
 import functools
@@ -195,8 +194,8 @@ class GridSubsetSelector:
 class GridSubsetSelectionSettings:
     """`GridSubsetSelectionSettings` holds the settings that trade the evenness of a subset for the time of its solve.
 
-    Other settings pick other cells, so a change of the settings of `for_catalog` changes the parameter tuples of the
-    catalog.
+    Other settings pick other cells. The catalog's parameter tuples are precomputed, so a change of the settings of
+    `for_catalog` changes them only after ``make precomputed-data RECOMPUTE_ALL=1``.
 
     Attributes:
         preselection_size: The number of cells of the preselection of a large grid.

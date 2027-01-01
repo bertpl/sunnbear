@@ -7,11 +7,7 @@ from sunnbear._core.utils.class_origin import is_sunnbear_module
 
 
 def test_precomputed_param_grid_subsets_are_those_of_the_shipped_recipes():
-    """The file holds exactly the specs of the shipped subset grids.
-
-    The test doesn't notice a change to the selection itself, such as another version of max-div, because neither the
-    axes nor the number of tuples shows it.
-    """
+    """The file holds exactly the specs of the shipped subset grids."""
     # --- arrange ----------------------
     expected = {
         recipe.subset_spec

@@ -1,7 +1,7 @@
 """The registry of precomputed subsets finds the precomputed tuples of a `ParamSubsetGrid`.
 
-The registry itself knows no file: the package that holds the shipped formulas registers the file with the tuples of
-their recipes.
+The registry starts without files: the package of the shipped formulas registers the file that holds the tuples of the
+formulas' recipes.
 """
 
 from pathlib import Path

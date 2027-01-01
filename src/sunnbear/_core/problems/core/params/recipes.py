@@ -117,7 +117,7 @@ class ParamProductGrid(ParamGrid):
         yield from itertools.product(*self._values_per_axis)
 
     def tuple_index(self, index_per_axis: tuple[int, ...]) -> int:
-        """Return the position in `tuples` of the tuple with these indices on the axes."""
+        """Return the position of a tuple in the order of `tuples`, given the index of its value on each axis."""
         tuple_index = 0
         for index, values in zip(index_per_axis, self._values_per_axis, strict=True):
             tuple_index = tuple_index * len(values) + index
@@ -228,7 +228,7 @@ class ParamSubsetGrid(ParamGrid):
     The tuples of sunnbear's own formulas are precomputed (`PrecomputedParamGridSubsetRegistry`), so they are the same
     on every platform. max-div runs only for other subsets, whose tuples can differ slightly between platforms:
 
-    - the first of them after an installation takes about half a minute, because max-div then compiles its functions
+    - the first such subset after an installation takes about half a minute, because max-div then compiles its functions
       once;
     - after that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that
       max-div chose.
@@ -257,7 +257,10 @@ class ParamSubsetGrid(ParamGrid):
             )
 
     def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the subset's tuples in the order in which the axes' Cartesian product lists them."""
+        """Materialize the subset's tuples in the order in which the axes' Cartesian product lists them.
+
+        The tuples are the precomputed ones if the subset has them; otherwise, max-div picks them, which can take long.
+        """
         precomputed_subset = PrecomputedParamGridSubsetRegistry.find(self.subset_spec)
         if precomputed_subset is not None:
             tuple_indices = precomputed_subset.tuple_indices
@@ -269,13 +272,13 @@ class ParamSubsetGrid(ParamGrid):
 
     @property
     def subset_spec(self) -> ParamGridSubsetSpec:
-        """Return what identifies the subset's tuples: the axes and the number of tuples."""
+        """Return the spec that identifies the subset's tuples: the axes and the number of tuples."""
         return ParamGridSubsetSpec(axes=self.axes, n_tuples=self.n_tuples)
 
     def pick_tuple_indices(self) -> tuple[int, ...]:
-        """Let max-div pick the tuples, and return their indices into the tuples of the full grid, ascending.
+        """Let max-div pick the tuples, and return their positions in the axes' Cartesian product, in ascending order.
 
-        `tuples` calls this method only for a subset that has no precomputed tuples.
+        max-div picks them even if the subset has precomputed tuples.
         """
         varied_axis_indices = [i_axis for i_axis, axis in enumerate(self.axes) if len(axis.values()) > 1]
         selector = GridSubsetSelector(

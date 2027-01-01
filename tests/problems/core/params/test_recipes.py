@@ -239,8 +239,8 @@ def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
 
 
 def test_subset_grid_takes_the_cells_of_the_grid_subset_selector():
-    """The subset's tuples are the values at the cells that `GridSubsetSelector` picks for the axes that vary, in the
-    order of the full grid."""
+    """The subset holds the tuples of the cells that `GridSubsetSelector` picks for the axes with more than 1 value, in
+    the order of the axes' Cartesian product."""
     # --- arrange ----------------------
     grid = _subset_grid(20)
     a_axis, _, c_axis = grid.axes
@@ -272,7 +272,7 @@ def test_subset_grid_takes_its_precomputed_tuples(monkeypatch):
 
 
 def test_the_subset_spec_leaves_out_the_summary():
-    """2 subset grids that differ only in their summary have the same spec: their axes and number of tuples."""
+    """Subset grids that differ only in their summary have the same spec: their axes and number of tuples."""
     # --- arrange ----------------------
     grid = _subset_grid(20, summary="The spread.")
 

@@ -1,10 +1,10 @@
 """This module holds the precomputed tuples of a `ParamSubsetGrid`, and reads and writes the file that stores them.
 
 Precomputed tuples are those that max-div picked once, on 1 machine. Every installation of sunnbear then has the same
-tuples, while max-div's own picks can differ slightly between platforms, and between versions of max-div and numba.
+tuples. The tuples that max-div picks can differ slightly between platforms, and between versions of max-div and numba.
 
 The file is a JSON list with 1 line per subset, so that a changed recipe is 1 changed line in a diff. The lines are
-sorted by the text of their axes, then by the number of tuples.
+sorted, so that their order doesn't depend on the order of the recipes.
 """
 
 import json

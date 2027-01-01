@@ -1,7 +1,7 @@
 """A parameter axis sweeps 1 parameter of a formula over a grid of values, and `ParamRounding` rounds them to integers.
 
-`recipes` combines axes into parameter tuples. This module is separate from `recipes`, so that a module that `recipes`
-imports can use `ParamAxis` too.
+`recipes` combines axes into parameter tuples. This module is separate from `recipes` to avoid a circular
+import: `recipes` imports modules that use `ParamAxis` too.
 
 When an axis's notation builds each grid value (`ParamNotation.build_value_from_argument`),
 it rounds the notation's argument to `CANONICAL_DIGITS` significant digits, so values print
@@ -11,7 +11,7 @@ short, are easy for a person to scan, and reproduce exactly.
 import math
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
@@ -25,17 +25,6 @@ from .param_values import CANONICAL_DIGITS, ParamNotation, _round_argument
 # would erase anyway can fail alignment (the extra decade also covers the float error of the
 # ratio computation itself).
 _ALIGNMENT_TOL = 10.0 ** (1 - CANONICAL_DIGITS)
-
-
-def _decimal_places(x: float) -> int:
-    """Count the decimal places in `x`'s shortest round-trip form (0 for an integer).
-
-    Uses the float's `repr` — the shortest string that round-trips — so it
-    matches exactly how a spelling writes the argument, not the full binary
-    expansion (`0.1` reads as one place, not seventeen).
-    """
-    exponent = Decimal(repr(x)).normalize().as_tuple().exponent
-    return -exponent if isinstance(exponent, int) and exponent < 0 else 0
 
 
 # ==================================================================================================
@@ -203,9 +192,9 @@ class ParamAxis:
         if self.stop < self.start:
             raise ValueError(f"ParamAxis stop must be >= start (got {self.start}..{self.stop}).")
         if self.start != self.stop:
-            step_places = _decimal_places(_round_argument(self.step))
+            step_places = self._decimal_places(_round_argument(self.step))
             for name, endpoint in (("start", self.start), ("stop", self.stop)):
-                if _decimal_places(_round_argument(endpoint)) > step_places:
+                if self._decimal_places(_round_argument(endpoint)) > step_places:
                     raise ValueError(
                         f"ParamAxis {name}={endpoint} has more decimal places than step={self.step}; "
                         "grid values would display more precision than the step implies."
@@ -286,14 +275,7 @@ class ParamAxis:
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the axis as JSON values, 1 key per attribute."""
-        return {
-            "param_name": self.param_name,
-            "start": self.start,
-            "stop": self.stop,
-            "step": self.step,
-            "notation": self.notation.value,
-            "rounding": None if self.rounding is None else self.rounding.value,
-        }
+        return asdict(self)
 
     # --------------------------------------------------------------------------
     #  Texts for a reader
@@ -363,6 +345,20 @@ class ParamAxis:
         else:
             return ParamNotation.DECIMAL.spell_argument_in_latex(self.values()[0])
 
+    @staticmethod
+    def _decimal_places(x: float) -> int:
+        """Count the decimal places in `x`'s shortest round-trip form (0 for an integer).
+
+        Uses the float's `repr` — the shortest string that round-trips — so it
+        matches exactly how a spelling writes the argument, not the full binary
+        expansion (`0.1` reads as one place, not seventeen).
+        """
+        exponent = Decimal(repr(x)).normalize().as_tuple().exponent
+        if isinstance(exponent, int) and exponent < 0:
+            return -exponent
+        else:
+            return 0
+
     def _values_per_grid_point(self) -> tuple[float, ...]:
         """Return 1 value per grid point, repeated values included, rounded by the axis's `rounding` if it has one.
 
@@ -372,7 +368,9 @@ class ParamAxis:
         empty (``stop >= start`` with ``step > 0`` gives at least one point, which the coupled sweep relies on).
         """
         n_points = round((self.stop - self.start) / self.step) + 1
-        decimal_places = max(_decimal_places(_round_argument(self.step)), _decimal_places(_round_argument(self.start)))
+        decimal_places = max(
+            self._decimal_places(_round_argument(self.step)), self._decimal_places(_round_argument(self.start))
+        )
         values = [
             self.notation.build_value_from_argument(round(self.start + i * self.step, decimal_places))
             for i in range(n_points)
