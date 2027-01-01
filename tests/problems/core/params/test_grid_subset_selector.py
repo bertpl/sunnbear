@@ -39,6 +39,7 @@ _GRIDS = [
     pytest.param((12, 3, 9), 50, id="an_axis_of_3_values"),
     pytest.param((50, 40, 30), 100, id="large_grid"),
     pytest.param((100, 4), 60, id="an_axis_longer_than_the_subset"),
+    pytest.param((40, 2), 25, id="an_axis_of_2_values"),
 ]
 
 
@@ -66,9 +67,10 @@ def test_each_index_between_the_ends_is_used_at_least_its_average_number_of_time
 
     # --- assert -----------------------
     for i_axis, n_values in enumerate(shape):
-        average = min(n_tuples / n_values, (n_tuples - 2 ** len(shape)) / (n_values - 2))
-        counts = np.bincount(cells[:, i_axis], minlength=n_values)
-        assert counts[1:-1].min() >= math.floor(average)
+        if n_values > 2:  # an axis of 2 values has no index between its ends
+            average = min(n_tuples / n_values, (n_tuples - 2 ** len(shape)) / (n_values - 2))
+            counts = np.bincount(cells[:, i_axis], minlength=n_values)
+            assert counts[1:-1].min() >= math.floor(average)
 
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
