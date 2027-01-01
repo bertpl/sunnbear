@@ -21,7 +21,7 @@ def dd_lanczos_kernel(x: DoubleDouble, n: float) -> DoubleDouble:
     The difference of 2 values therefore keeps its accuracy where the 2 nearly cancel, such as next to the flat maximum
     at 0.
     """
-    # the comparison takes both parts of x, because x can lie below n where x.hi rounds to n
+    # the comparison uses both x.hi and x.lo, because |x.hi| can equal n while |x.hi + x.lo| is below n
     if x.hi < 0.0:
         distance_beyond_end = (-x.hi - n) - x.lo
     else:

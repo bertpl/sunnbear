@@ -160,12 +160,15 @@ class MpmathComparisonSpec:
     def _allowed_abs_error(mpmath_value: MpmathValue) -> float:
         """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 pair ``(x, c)``.
 
-        The limit includes the change of the exact function over ``dx``, because a formula rounds intermediate values
-        such as ``x - r``, which has about the effect of a small change of ``x``. A solver finds a root only to within
-        ``xtol``, so an error that matches a change of ``x`` by less than that is acceptable.
+        The limit includes the change of the exact function from ``x`` to the point at distance ``dx``, the smallest
+        ``xtol`` of the benchmark. A formula rounds intermediate values such as ``x - r``, which has about the effect
+        of a small change of ``x``.
+
+        A solver finds a root only to within ``xtol``, so an error is acceptable if a change of ``x`` by at most ``dx``
+        has the same effect.
         """
-        value_change_over_dx = abs(mpmath_value.value_at_distance_dx - mpmath_value.value)
-        return max(1e-10 * abs(mpmath_value.value), value_change_over_dx)
+        value_change_at_distance_dx = abs(mpmath_value.value_at_distance_dx - mpmath_value.value)
+        return max(1e-10 * abs(mpmath_value.value), value_change_at_distance_dx)
 
     @classmethod
     def _describe_for_hash(cls, value: Any) -> str:

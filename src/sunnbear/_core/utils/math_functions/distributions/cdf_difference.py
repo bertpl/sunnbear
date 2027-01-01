@@ -192,10 +192,12 @@ def _make_cdf_difference_on_whole_line(
 
     @numba.njit
     def whole_line_cdf_difference(offset: float, r: float, *params: float) -> float:
-        tail_difference, is_free_of_cancellation = _tail_difference(
+        tail_difference, can_subtract_tails_without_cancellation = _tail_difference(
             call_position_function, cdf, cdf_complement, r + offset, 0.0, r, 0.0, params
         )
-        if is_free_of_cancellation or not is_density_ratio_integral_accurate(log_density_derivative, offset, r, params):
+        if can_subtract_tails_without_cancellation or not is_density_ratio_integral_accurate(
+            log_density_derivative, offset, r, params
+        ):
             return tail_difference
         else:
             return density(r, *params) * density_ratio_integral(log_density_ratio, offset, r, params)
@@ -239,7 +241,7 @@ def _make_cdf_difference_on_support_with_end(
     @numba.njit
     def cdf_difference_on_support_with_end(y: float, yc: float, offset: float, r: float, params: tuple) -> float:
         rc = 1.0 - r
-        tail_difference, is_free_of_cancellation = _tail_difference(
+        tail_difference, can_subtract_tails_without_cancellation = _tail_difference(
             call_position_function, cdf, cdf_complement, y, yc, r, rc, params
         )
         # v is log(d(y)/d(r)), with d the distance to the end nearer to r; the integral runs over w = log(d(t)/d(r))
@@ -254,7 +256,10 @@ def _make_cdf_difference_on_support_with_end(
         # with s the derivative of log p
         s_w_r = signed_distance_r * call_position_function(log_density_derivative, r, rc, params) + 1.0
         s_w_y = signed_distance_y * call_position_function(log_density_derivative, y, yc, params) + 1.0
-        if is_free_of_cancellation or not abs(v) * max(abs(s_w_r), abs(s_w_y)) <= _LARGEST_METRIC_OF_INTEGRAL:
+        if (
+            can_subtract_tails_without_cancellation
+            or not abs(v) * max(abs(s_w_r), abs(s_w_y)) <= _LARGEST_METRIC_OF_INTEGRAL
+        ):
             return tail_difference
         else:
             integral = _density_ratio_integral_in_log_variable(
@@ -313,7 +318,7 @@ def _tail_difference(
     rc: float,
     params: tuple,
 ) -> tuple[float, bool]:
-    """Return ``F(y) - F(r)`` as the difference of 2 tail values, and whether that subtraction is free of cancellation.
+    """Return ``F(y) - F(r)`` as a difference of 2 tail values, and whether they can be subtracted without cancellation.
 
     The tail is the one on the side of `r`: ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise. ``yc`` and ``rc`` are
     the distances to the upper end, which `call_position_function` passes on only on a unit interval.
@@ -326,11 +331,11 @@ def _tail_difference(
         cdf_y = call_position_function(cdf, y, yc, params)
         if cdf_y > 0.5:
             cdf_y = 1.0 - call_position_function(cdf_complement, y, yc, params)
-        tail_value, subtracted_tail_value = cdf_y, cdf_r
+        tail_value, tail_value_to_subtract = cdf_y, cdf_r
     else:
         cdf_complement_y = call_position_function(cdf_complement, y, yc, params)
         if cdf_complement_y > 0.5:
             cdf_complement_y = 1.0 - call_position_function(cdf, y, yc, params)
-        tail_value, subtracted_tail_value = call_position_function(cdf_complement, r, rc, params), cdf_complement_y
-    tail_difference = tail_value - subtracted_tail_value
-    return tail_difference, can_subtract_without_cancellation(tail_value, subtracted_tail_value)
+        tail_value, tail_value_to_subtract = call_position_function(cdf_complement, r, rc, params), cdf_complement_y
+    tail_difference = tail_value - tail_value_to_subtract
+    return tail_difference, can_subtract_without_cancellation(tail_value, tail_value_to_subtract)

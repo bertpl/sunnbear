@@ -25,7 +25,8 @@ def test_dd_lanczos_kernel_agrees_with_mpmath(n):
         arguments.append(two_sum(x, rng.uniform(-1.0, 1.0) * 2.0**-54 * x))
         integer = float(rng.randint(0, min(int(n), 100)))
         arguments.append(two_sum(integer, -(2.0 ** -rng.randint(2, 45))))
-        # the smallest of these distances from the end are far below 1 ulp of n
+        # the smallest of these distances from the end are far below 1 ulp of n, so that the argument's `hi` rounds to n
+        # or -n, although the argument lies inside the kernel
         distance_from_end = 2.0 ** rng.uniform(math.log2(math.ulp(n)) - 20.0, -1.0)
         arguments += [two_sum(n, -distance_from_end), two_sum(-n, distance_from_end)]
 

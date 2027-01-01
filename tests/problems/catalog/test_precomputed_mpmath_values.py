@@ -81,7 +81,8 @@ def test_the_values_of_c_are_0_and_both_ends_of_the_c_range(
 
 def test_mpmath_computes_values_at_each_x_in_the_interval_and_at_a_distance_dx(monkeypatch):
     """mpmath's values cover only the x-values inside the interval ``[-2, 2]`` of `ExampleCubic`, and hold None where
-    there is nothing to compare. The distance ``dx`` goes to the right of x, and to the left at the upper bound."""
+    there is nothing to compare. The value at a distance ``dx``, the smallest ``xtol`` of the benchmark, is taken at
+    ``x + dx``, and at ``x - dx`` for x at the upper bound."""
     # --- arrange ----------------------
     monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: CRange(-0.125, 0.125))
     spec = _make_spec(x_values=(-2.5, 0.5, 1.0, 2.0, 2.5))
@@ -103,21 +104,23 @@ def test_mpmath_computes_values_at_each_x_in_the_interval_and_at_a_distance_dx(m
 
 
 @pytest.mark.parametrize(
-    "error, value_change_over_dx, is_disagreement_expected",
+    "error, value_change_at_distance_dx, is_disagreement_expected",
     [
         pytest.param(0.9e-10, 0.0, False, id="within_the_relative_limit"),
         pytest.param(-1.1e-10, 0.0, True, id="over_the_relative_limit"),
-        pytest.param(0.009, -0.01, False, id="within_the_change_over_dx"),
-        pytest.param(-0.011, 0.01, True, id="over_the_change_over_dx"),
+        pytest.param(0.009, -0.01, False, id="within_the_change_at_distance_dx"),
+        pytest.param(-0.011, 0.01, True, id="over_the_change_at_distance_dx"),
         pytest.param(math.nan, 0.01, True, id="nan"),
     ],
 )
-def test_the_formula_disagrees_where_its_error_exceeds_the_limit(error, value_change_over_dx, is_disagreement_expected):
-    """The formula and mpmath disagree where the formula's error exceeds both a relative 1e-10 and the change of
-    mpmath's value over ``dx``."""
+def test_the_formula_disagrees_where_its_error_exceeds_the_limit(
+    error, value_change_at_distance_dx, is_disagreement_expected
+):
+    """The formula and mpmath disagree where the formula's error exceeds both 1e-10 times mpmath's value and the
+    change of mpmath's value from ``x`` to the point at distance ``dx``."""
     # --- arrange ----------------------
     x, c, value = 1.0, 0.0, 1.0
-    mpmath_values = [MpmathValue(x, c, value, value + value_change_over_dx), MpmathValue(0.5, c, None, None)]
+    mpmath_values = [MpmathValue(x, c, value, value + value_change_at_distance_dx), MpmathValue(0.5, c, None, None)]
     # this object stands in for a test problem whose function has the given error
     test_problem = SimpleNamespace(xc_fun=lambda _x, _c: value + error)
 
