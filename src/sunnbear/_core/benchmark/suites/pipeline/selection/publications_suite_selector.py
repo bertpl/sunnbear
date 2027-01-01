@@ -41,17 +41,14 @@ class PublicationsSuiteSelector(SuiteSelector):
     """
 
     series = PUB_SERIES
-    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0. They also
-    # hold for max-div 0.24.1, because its searches are as fast. Another number of workers, or a max-div version with
-    # another speed, needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                512: SearchTimeConstants(setup_sec=3.7, sec_per_candidate=6.4e-7),
-                256: SearchTimeConstants(setup_sec=3.5, sec_per_candidate=1.3e-6),
-                128: SearchTimeConstants(setup_sec=3.5, sec_per_candidate=2.2e-6),
-                64: SearchTimeConstants(setup_sec=3.6, sec_per_candidate=3.6e-6),
+                512: SearchTimeConstants(setup_sec=7.4, sec_per_candidate=9.4e-7),
+                256: SearchTimeConstants(setup_sec=7.3, sec_per_candidate=1.6e-6),
+                128: SearchTimeConstants(setup_sec=7.4, sec_per_candidate=2.1e-6),
+                64: SearchTimeConstants(setup_sec=7.2, sec_per_candidate=3.7e-6),
             }
         )
     )
