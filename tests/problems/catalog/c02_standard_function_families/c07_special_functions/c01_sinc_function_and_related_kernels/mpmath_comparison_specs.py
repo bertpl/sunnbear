@@ -69,6 +69,5 @@ MPMATH_COMPARISON_SPECS = (
         formula_number=(2, 7, 1, 4),
         mpmath_function=lanczos_kernel_in_mpmath,
         x_values_at_each_c=x_values_of_lanczos_kernel,
-        # The formula subtracts its 2 values in double-double arithmetic, with an error of about 1e-30.
     ),
 )

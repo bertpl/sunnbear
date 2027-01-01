@@ -1,9 +1,14 @@
-"""These tests cover the comparison of a formula with mpmath, when mpmath's precomputed values are stale, and that
-writing the values to the files and reading them back leaves the values unchanged."""
+"""These tests cover mpmath's precomputed values, and the comparison of a formula with them:
+
+- the comparison finds where the formula's error exceeds the limit;
+- the values are stale after a change to what they belong to;
+- writing the values to the files and reading them back leaves the values unchanged.
+"""
 
 import functools
 import json
 import math
+from types import SimpleNamespace
 
 import mpmath
 import pytest
@@ -49,12 +54,6 @@ def _make_spec(mpmath_function=_cubic_in_mpmath, x_values=(0.5, 1.0), **kwargs) 
     )
 
 
-@pytest.fixture
-def fixed_c_range(monkeypatch):
-    """Give every test problem the same c-range, without calibration."""
-    monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: CRange(-0.125, 0.125))
-
-
 # ==================================================================================================
 #  MpmathComparisonSpec
 # ==================================================================================================
@@ -69,8 +68,8 @@ def fixed_c_range(monkeypatch):
 def test_the_values_of_c_are_0_and_both_ends_of_the_c_range(
     monkeypatch, is_compared_at_c_0_only, c_range_or_reason, expected_c_values
 ):
-    """The values of ``c`` are 0 and both ends of the c-range, and only 0 without a c-range or if the spec asks for
-    it."""
+    """The values of ``c`` are 0 and both ends of the c-range, or only 0 if there is no c-range or
+    `is_compared_at_c_0_only` is True."""
     # --- arrange ----------------------
     monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: c_range_or_reason)
     spec = _make_spec(is_compared_at_c_0_only=is_compared_at_c_0_only)
@@ -79,10 +78,11 @@ def test_the_values_of_c_are_0_and_both_ends_of_the_c_range(
     assert spec.compute_c_values(ExampleCubic().build_candidate((1.0,))) == expected_c_values
 
 
-def test_mpmath_computes_2_values_at_each_x_in_the_interval(fixed_c_range):
+def test_mpmath_computes_values_at_each_x_in_the_interval_and_at_the_next_float(monkeypatch):
     """mpmath's values cover only the x-values inside ``[-2, 2]``, and hold None where there is nothing to compare. The
-    2nd value belongs to the float above x, or below x at the upper bound."""
+    next float lies above x, and below x at the upper bound."""
     # --- arrange ----------------------
+    monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: CRange(-0.125, 0.125))
     spec = _make_spec(x_values=(-2.5, 0.5, 1.0, 2.0, 2.5))
 
     # --- act --------------------------
@@ -111,21 +111,16 @@ def test_mpmath_computes_2_values_at_each_x_in_the_interval(fixed_c_range):
     ],
 )
 def test_the_formula_disagrees_where_its_error_exceeds_the_limit(error, change_to_next_x, is_disagreement_expected):
-    """An error is allowed up to the larger of a relative 1e-10 and 4 times the change to the next float."""
+    """An error is allowed up to the larger of a relative 1e-10 and 4 times the change of mpmath's value to the next
+    float."""
     # --- arrange ----------------------
     x, c, value = 1.0, 0.0, 1.0
     mpmath_values = [MpmathValue(x, c, value, value + change_to_next_x), MpmathValue(0.5, c, None, None)]
-
-    class TestProblemWithError:
-        """This class stands in for a test problem whose function has the given error."""
-
-        @staticmethod
-        def xc_fun(x, c):
-            """Return mpmath's value plus the error."""
-            return value + error
+    # this object stands in for a test problem whose function has the given error
+    test_problem = SimpleNamespace(xc_fun=lambda _x, _c: value + error)
 
     # --- act --------------------------
-    disagreements = _make_spec().find_disagreements(TestProblemWithError(), mpmath_values)
+    disagreements = _make_spec().find_disagreements(test_problem, mpmath_values)
 
     # --- assert -----------------------
     assert disagreements == ([(x, c)] if is_disagreement_expected else [])
@@ -171,10 +166,11 @@ def test_the_hash_covers_the_code_and_the_values_that_a_function_holds():
         pytest.param(_make_spec(), [0.0, 0.5], True, id="other_test_problem"),
     ],
 )
-def test_values_are_stale_after_a_change_to_what_they_belong_to(fixed_c_range, spec, p1_values, is_stale_expected):
+def test_values_are_stale_after_a_change_to_what_they_belong_to(monkeypatch, spec, p1_values, is_stale_expected):
     """Values are stale for another function, test problem, x-value or `is_compared_at_c_0_only`, but not for a rounding
     error."""
     # --- arrange ----------------------
+    monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: CRange(-0.125, 0.125))
     formula = ExampleCubic()
     precomputed_values = PrecomputedMpmathValues.compute(
         _make_spec(), [formula.build_candidate((p1,)) for p1 in (0.0, 1.0)]

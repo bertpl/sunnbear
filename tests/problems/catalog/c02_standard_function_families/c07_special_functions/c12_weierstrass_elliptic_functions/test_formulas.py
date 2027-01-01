@@ -63,11 +63,7 @@ def test_elliptic_function_keeps_its_relative_precision_next_to_its_first_root(c
 @pytest.mark.parametrize("c", [0.0, 0.1, -0.1])
 def test_sigma_function_keeps_its_relative_precision_next_to_its_roots(c):
     """At the 3 floats nearest to each root ``2*j + c``, the sigma function's formula agrees with mpmath, within a
-    relative 1e-12 near 0, and within the relative accuracy of `weierstrass_sigma` far from 0.
-
-    The relative error of `weierstrass_sigma` is at most 5e-12 at ``|x| = 42``, and grows in proportion to ``x^2``, as
-    the exponent of ``sigma`` does.
-    """
+    relative 1e-12 near 0, and within the relative accuracy of `weierstrass_sigma` far from 0."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(_SIGMA_FUNCTION_NUMBER)
 

@@ -1,8 +1,8 @@
 """This module compares a test problem's function with an mpmath reference.
 
 - `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems. It computes mpmath's values,
-  and checks that the formula's error keeps to the limit that `FORMULA_DESIGN.md` sets for every formula.
-- `MpmathValue` is 1 value that mpmath computes for such a comparison.
+  and checks that the formula's error stays within the limit of `FORMULA_DESIGN.md`.
+- `MpmathValue` holds the 2 values that mpmath computes at 1 pair ``(x, c)`` of such a comparison.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
@@ -27,7 +27,7 @@ from .c_range import c_range_or_rejection_reason
 #  MpmathValue
 # ==================================================================================================
 class MpmathValue(NamedTuple):
-    """`MpmathValue` is mpmath's value of a formula at ``x`` and ``c``, for the parameter values of 1 test problem.
+    """`MpmathValue` holds mpmath's values of a formula at ``x`` and at the next float, for 1 ``c`` and 1 test problem.
 
     Attributes:
         value: mpmath's value, rounded to float64, or None where the formula is not compared, such as outside the
@@ -54,8 +54,8 @@ class MpmathComparisonSpec:
     them is a separate step from comparing the formula with them (`find_disagreements`).
 
     The comparison covers ``c = 0`` and both ends of the test problem's c-range, and only x-values in the interval
-    ``[a, b]``, because a solver evaluates the formula nowhere else. The 2 disagree where the formula's error exceeds
-    the limit of `FORMULA_DESIGN.md`, which is the same for every formula.
+    ``[a, b]``, because a solver evaluates the formula nowhere else. The formula and mpmath disagree where the
+    formula's error exceeds the limit of `FORMULA_DESIGN.md`, which is the same for every formula.
 
     Attributes:
         formula_number: The formula's number, as `FormulaRegistry.formula_from_number` takes it.
@@ -64,7 +64,7 @@ class MpmathComparisonSpec:
         x_values_at_each_c: The x-values to compare at for each value of ``c``, or a function that gives them for a test
             problem and a value of ``c``. Those outside the interval ``[a, b]`` are left out.
         is_compared_at_c_0_only: Whether the comparison covers only ``c = 0``, and not the ends of the c-range. An
-            `mpmath_function` that ignores ``c`` needs this.
+            `mpmath_function` that ignores ``c`` needs the value True.
     """
 
     formula_number: tuple[int, ...]
@@ -95,8 +95,7 @@ class MpmathComparisonSpec:
         The result is only 0 if `is_compared_at_c_0_only` is True, or if calibration rejects the test problem, which
         then has no c-range.
 
-        Computing the c-ranges of all fixed test problems takes several minutes without JIT, so a test takes the values
-        of ``c`` from the precomputed values.
+        Computing the c-ranges of all fixed test problems takes several minutes without JIT.
         """
         if self.is_compared_at_c_0_only:
             return (0.0,)
@@ -110,12 +109,14 @@ class MpmathComparisonSpec:
         self, test_problem: CandidateTestProblem, c_values: Iterable[float]
     ) -> tuple[tuple[float, float], ...]:
         """Return each pair ``(x, c)`` to compare at, for these values of ``c``."""
-        return tuple(
-            (x, c)
-            for c in c_values
-            for x in self._value_of(self.x_values_at_each_c, test_problem, c)
-            if test_problem.a <= x <= test_problem.b
-        )
+        x_and_c_values = []
+        for c in c_values:
+            if callable(self.x_values_at_each_c):
+                x_values = self.x_values_at_each_c(test_problem, c)
+            else:
+                x_values = self.x_values_at_each_c
+            x_and_c_values += [(x, c) for x in x_values if test_problem.a <= x <= test_problem.b]
+        return tuple(x_and_c_values)
 
     def compute_mpmath_values(self, test_problem: CandidateTestProblem) -> tuple[MpmathValue, ...]:
         """Compute mpmath's values at each pair of `x_and_c_values`, for the values of ``c`` of `compute_c_values`."""
@@ -143,7 +144,7 @@ class MpmathComparisonSpec:
             x, c, value, _ = mpmath_value
             if value is not None:
                 abs_error = abs(test_problem.xc_fun(x, c) - value)
-                # `not` in front of the comparison makes a NaN of the formula a disagreement
+                # the comparison is written with `not`, so that a NaN from the formula counts as a disagreement
                 if not abs_error <= self._allowed_abs_error(mpmath_value):
                     disagreements.append((x, c))
         return disagreements
@@ -155,20 +156,12 @@ class MpmathComparisonSpec:
     def _allowed_abs_error(mpmath_value: MpmathValue) -> float:
         """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 value of mpmath.
 
-        It is the larger of a relative error of 1e-10, and 4 times the change of the exact function between 2
-        neighboring floats. A formula rounds the position on its curve, so its error next to a root or on a steep curve
-        is often a few times that change.
+        The limit includes a multiple of the change of the exact function between 2 neighboring floats, because a
+        formula rounds intermediate values such as ``x - r``, which has about the effect of a small change of ``x``.
+        Next to a root or on a steep curve, its error is therefore often a few times that change.
         """
         change_to_next_x = abs(mpmath_value.value_at_next_x - mpmath_value.value)
         return max(1e-10 * abs(mpmath_value.value), 4.0 * change_to_next_x)
-
-    @staticmethod
-    def _value_of(field: Any, *args: Any) -> Any:
-        """Return the value of a field, or what it returns for `args` if it is a function."""
-        if callable(field):
-            return field(*args)
-        else:
-            return field
 
     @classmethod
     def _describe_for_hash(cls, value: Any) -> str:

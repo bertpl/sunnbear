@@ -40,8 +40,7 @@ class PrecomputedMpmathValues:
 
     Attributes:
         mpmath_function_hash: The `MpmathComparisonSpec.mpmath_function_hash` of the function that computed the values.
-        is_compared_at_c_0_only: The `MpmathComparisonSpec.is_compared_at_c_0_only` of the spec that the values were
-            computed for.
+        is_compared_at_c_0_only: The `MpmathComparisonSpec.is_compared_at_c_0_only` of the values' spec.
         values_by_param_values: The values of each fixed test problem, by its parameter values.
     """
 
@@ -52,11 +51,11 @@ class PrecomputedMpmathValues:
     def is_stale(self, spec: MpmathComparisonSpec, test_problems: Iterable[CandidateTestProblem]) -> bool:
         """Return whether the values have to be computed again, for this spec and these fixed test problems.
 
-        The values are stale if the code of the spec's function or its `is_compared_at_c_0_only` changed, or if they
-        belong to other parameter values or x-values. The check computes nothing with the spec's function.
+        The values are stale if the code of the spec's function or the spec's `is_compared_at_c_0_only` changed, or if
+        they belong to other parameter values or x-values. The check computes nothing with the spec's function.
 
-        The check takes the values of ``c`` from these values, because computing the c-ranges takes several minutes
-        without JIT. So it can't detect that a c-range changed.
+        The check takes the values of ``c`` from the precomputed values, because computing the c-ranges takes several
+        minutes without JIT. So it can't detect that a c-range changed.
         """
         if self.mpmath_function_hash != spec.mpmath_function_hash():
             return True

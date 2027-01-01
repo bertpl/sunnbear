@@ -47,10 +47,6 @@ MPMATH_QUANTILE_FUNCTIONS = {
     (2, 10, 5): mpmath_generalized_extreme_value_quantile,
 }
 
-# SLOPES_OF_LINEAR_TERM holds the slope of the linear term of each formula that adds one. Where the rest of the formula
-# underflows to 0, that term is all that is left.
-SLOPES_OF_LINEAR_TERM = {(2, 10, 1): TINY_LINEAR_TERM_SLOPE}
-
 
 # ==================================================================================================
 #  Specs
@@ -77,8 +73,11 @@ def x_values(problem, _c):
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
+        # Tukey's lambda quantile function adds a linear term, which is all that is left where the rest underflows to 0.
         mpmath_function=functools.partial(
-            quantile_function_formula_in_mpmath, mpmath_quantile, SLOPES_OF_LINEAR_TERM.get(formula_number, 0.0)
+            quantile_function_formula_in_mpmath,
+            mpmath_quantile,
+            TINY_LINEAR_TERM_SLOPE if formula_number == (2, 10, 1) else 0.0,
         ),
         x_values_at_each_c=x_values,
     )

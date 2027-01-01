@@ -17,12 +17,12 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.double_double import DoubleDouble, two_sum
+from sunnbear._core.utils.double_double import DD_PI, DoubleDouble, cosine_and_sine_of_double_double, two_sum
 from sunnbear._core.utils.math_functions import is_subtraction_free_of_cancellation, offset_from_root
 
-# The distance to the pole at ``pi/2`` is computed from both floats of ``pi/2``, because next to that pole, the rounding
-# error of 1 float is not small against the distance.
-_HALF_PI = DoubleDouble(1.5707963267948966, 6.123233995736766e-17)
+# `_DD_HALF_PI` is ``pi/2`` as the sum of 2 floats. Next to the pole at ``pi/2``, the rounding error of ``pi/2`` as 1
+# float is not small against the distance to that pole.
+_DD_HALF_PI = DoubleDouble(0.5 * DD_PI.hi, 0.5 * DD_PI.lo)
 
 
 class SecantParamConditions(ParamConditionsEnum):
@@ -82,14 +82,14 @@ class Secant(Formula):
         """Evaluate ``sec(u) - sec(r)``, as a product where the subtraction would cancel.
 
         The product is ``2*sin((u + r)/2)*sin((u - r)/2)*sec(u)*sec(r)``, which equals the difference. Next to the root,
-        only the product keeps full precision. Far from the root, its other factors enlarge the rounding error of
-        ``u - r``, so the function subtracts the 2 secants there.
+        only the product keeps full precision. Far from the root, the product's other factors enlarge the rounding error
+        of ``u - r``, so the function subtracts the 2 secants there.
 
-        Each secant is computed as 1 over the sine of the distance to the pole at ``pi/2``, which keeps full precision
-        next to that pole.
+        Each secant is computed as the reciprocal of the sine of the distance to the pole at ``pi/2``, which keeps full
+        precision next to that pole.
         """
         r = smallest_positive_root_of_secant_minus_level(d)
-        distance_from_root_to_pole = (_HALF_PI.hi - r) + _HALF_PI.lo
+        distance_from_root_to_pole = (_DD_HALF_PI.hi - r) + _DD_HALF_PI.lo
 
         # --- position of x and check of c -------
         # f is NaN for a c that moves the root next to the upper bound past that bound, or a pole past the lower bound,
@@ -100,12 +100,12 @@ class Secant(Formula):
         # it.
         if c >= 0.0:
             stretch_factor = 1.0
-            distance_from_u_to_pole = (_HALF_PI.hi - x) + c + _HALF_PI.lo
+            distance_from_u_to_pole = (_DD_HALF_PI.hi - x) + c + _DD_HALF_PI.lo
             # c is allowed as long as the root next to the upper bound stays inside the interval
             is_c_allowed = c <= distance_from_root_to_pole - d2
         else:
             stretch_factor = distance_from_root_to_pole / (distance_from_root_to_pole - c)
-            distance_from_u_to_pole = ((_HALF_PI.hi - x) + _HALF_PI.lo) * stretch_factor
+            distance_from_u_to_pole = ((_DD_HALF_PI.hi - x) + _DD_HALF_PI.lo) * stretch_factor
             # c is allowed as long as the leftmost pole, at x = pi/2 - n*pi/stretch_factor, stays inside the interval.
             # For n = 0, the condition rejects only a stretch_factor below about 1e-16, which could round
             # distance_from_u_to_pole to 0.
@@ -121,10 +121,10 @@ class Secant(Formula):
                 return sec_u - sec_r
             else:
                 half_offset = 0.5 * offset_from_root(x, c, r) * stretch_factor
-                # Far from 0, rounding ``(u + r)/2`` moves that factor away from the other one, which matters at the
-                # bottom of a valley, where f is flat. So the rounding error of the sum is added to its sine.
-                half_sum = two_sum(r, half_offset)
-                sin_of_half_sum = math.sin(half_sum.hi) + half_sum.lo * math.cos(half_sum.hi)
+                # Both sines of the product contain the rounding error of half_offset. At the bottom of a valley, where
+                # f is flat, its effects on the 2 sines cancel. Far from 0, rounding ``r + half_offset`` would change
+                # only 1 of the sines, and nothing would cancel that, so this sum is a double-double.
+                _, sin_of_half_sum = cosine_and_sine_of_double_double(two_sum(r, half_offset))
                 return 2.0 * sin_of_half_sum * math.sin(half_offset) * sec_u * sec_r
         else:
             return math.nan

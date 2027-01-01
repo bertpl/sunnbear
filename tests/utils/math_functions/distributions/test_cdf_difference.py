@@ -345,7 +345,8 @@ def test_cdf_difference_agrees_with_mpmath(case, r, offset):
             (100.0, 1.0),
             id="f_distribution",
         ),
-        # a quadrature from r to y would miss the bend of the density's exponent next to r
+        # the slope of the density's exponent changes within a short distance of r, which a quadrature from r to y
+        # misses
         pytest.param(
             "exponentially_modified_gaussian",
             exponentially_modified_gaussian_cdf_difference,

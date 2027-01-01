@@ -24,7 +24,7 @@ The script computes more with either of these options:
 
   - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div;
   - a change to a helper or a constant that the tests' mpmath version of a formula uses, such as the number of digits;
-  - a change to the c-range of a fixed test problem, because mpmath's values belong to the ends of that range;
+  - a change to the c-range of a fixed test problem, because mpmath's values are computed at its ends;
   - another version of mpmath.
 
   The option can also change the tuples of an unchanged recipe, because max-div can pick slightly different ones on
