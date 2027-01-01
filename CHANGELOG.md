@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Require max-div ≥ 0.24.4, and run more iterations of suite selection in the same time
+- Require max-div ≥ 0.24.4 to speed up suite selection of `sb-1024a` and `sb-1024b`
 
 ### Deprecated
 
