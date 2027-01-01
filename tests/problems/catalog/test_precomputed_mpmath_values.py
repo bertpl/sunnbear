@@ -1,13 +1,15 @@
-"""mpmath's precomputed values are stale after a change to their function, test problems, x-values or values of ``c``,
-and writing the values to the files and reading them back leaves the values unchanged."""
+"""These tests cover the comparison of a formula with mpmath, when mpmath's precomputed values are stale, and that
+writing the values to the files and reading them back leaves the values unchanged."""
 
 import functools
 import json
+import math
 
 import mpmath
 import pytest
 
-from tests.problems.helpers import precomputed_mpmath_values
+from sunnbear._core.problems.core import CRange
+from tests.problems.helpers import mpmath_comparison, precomputed_mpmath_values
 from tests.problems.helpers.example_formulas import ExampleCubic
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, MpmathValue
 from tests.problems.helpers.precomputed_mpmath_values import (
@@ -18,8 +20,8 @@ from tests.problems.helpers.precomputed_mpmath_values import (
 
 
 def _cubic_in_mpmath(x, c, p1):
-    """Return the value of `ExampleCubic` in mpmath, or None at ``x = 2``."""
-    if x == 2.0:
+    """Return the value of `ExampleCubic` in mpmath, or None at ``x = 1``."""
+    if x == 1.0:
         return None
     else:
         return mpmath.mpf(x) ** 3 - p1 * mpmath.mpf(x) - c
@@ -40,35 +42,93 @@ def _make_nested_function(factor):
     return nested_function
 
 
-def _make_spec(mpmath_function=_cubic_in_mpmath, c_values=(0.0, 0.1), x_values=(0.5, 2.0)) -> MpmathComparisonSpec:
-    """Return a spec that compares `ExampleCubic` at a few x-values and values of ``c``."""
+def _make_spec(mpmath_function=_cubic_in_mpmath, x_values=(0.5, 1.0), **kwargs) -> MpmathComparisonSpec:
+    """Return a spec that compares `ExampleCubic` at a few x-values."""
     return MpmathComparisonSpec(
-        formula_number=ExampleCubic.number,
-        mpmath_function=mpmath_function,
-        c_values=c_values,
-        x_values_at_each_c=x_values,
-        rel_tolerance=1e-15,
+        formula_number=ExampleCubic.number, mpmath_function=mpmath_function, x_values_at_each_c=x_values, **kwargs
     )
+
+
+@pytest.fixture
+def fixed_c_range(monkeypatch):
+    """Give every test problem the same c-range, without calibration."""
+    monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: CRange(-0.125, 0.125))
 
 
 # ==================================================================================================
 #  MpmathComparisonSpec
 # ==================================================================================================
-def test_the_formula_is_compared_with_the_given_values():
-    """The values of mpmath include None where there is nothing to compare, and a wrong value gives a disagreement."""
+@pytest.mark.parametrize(
+    "is_compared_at_c_0_only, c_range_or_reason, expected_c_values",
+    [
+        pytest.param(False, CRange(-0.1, 0.2), (0.0, -0.1, 0.2), id="both_ends_of_the_c_range"),
+        pytest.param(False, "no sign change", (0.0,), id="no_c_range"),
+        pytest.param(True, CRange(-0.1, 0.2), (0.0,), id="c_0_only"),
+    ],
+)
+def test_the_values_of_c_are_0_and_both_ends_of_the_c_range(
+    monkeypatch, is_compared_at_c_0_only, c_range_or_reason, expected_c_values
+):
+    """The values of ``c`` are 0 and both ends of the c-range, and only 0 without a c-range or if the spec asks for
+    it."""
     # --- arrange ----------------------
-    spec = _make_spec()
-    test_problem = ExampleCubic().build_candidate((1.0,))
+    monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: c_range_or_reason)
+    spec = _make_spec(is_compared_at_c_0_only=is_compared_at_c_0_only)
+
+    # --- act / assert -----------------
+    assert spec.compute_c_values(ExampleCubic().build_candidate((1.0,))) == expected_c_values
+
+
+def test_mpmath_computes_2_values_at_each_x_in_the_interval(fixed_c_range):
+    """mpmath's values cover only the x-values inside ``[-2, 2]``, and hold None where there is nothing to compare. The
+    2nd value belongs to the float above x, or below x at the upper bound."""
+    # --- arrange ----------------------
+    spec = _make_spec(x_values=(-2.5, 0.5, 1.0, 2.0, 2.5))
 
     # --- act --------------------------
-    mpmath_values = spec.compute_mpmath_values(test_problem)
-    wrong_value = mpmath_values[0]._replace(value=0.1)
+    mpmath_values = spec.compute_mpmath_values(ExampleCubic().build_candidate((0.0,)))
 
     # --- assert -----------------------
-    assert [(x, c) for x, c, _ in mpmath_values] == [(0.5, 0.0), (2.0, 0.0), (0.5, 0.1), (2.0, 0.1)]
-    assert [value is None for _, _, value in mpmath_values] == [False, True, False, True]
-    assert spec.find_disagreements(test_problem, mpmath_values) == []
-    assert spec.find_disagreements(test_problem, [wrong_value, *mpmath_values[1:]]) == [(0.5, 0.0)]
+    assert mpmath_values == tuple(
+        MpmathValue(x, c, value, value_at_next_x)
+        for c in (0.0, -0.125, 0.125)
+        for x, value, value_at_next_x in (
+            (0.5, 0.125 - c, float(mpmath.mpf(math.nextafter(0.5, 2.0)) ** 3 - c)),
+            (1.0, None, None),
+            (2.0, 8.0 - c, float(mpmath.mpf(math.nextafter(2.0, 0.0)) ** 3 - c)),
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "error, change_to_next_x, is_disagreement_expected",
+    [
+        pytest.param(0.9e-10, 0.0, False, id="within_the_relative_limit"),
+        pytest.param(-1.1e-10, 0.0, True, id="over_the_relative_limit"),
+        pytest.param(0.039, -0.01, False, id="within_4_times_the_change"),
+        pytest.param(-0.041, 0.01, True, id="over_4_times_the_change"),
+        pytest.param(math.nan, 0.01, True, id="nan"),
+    ],
+)
+def test_the_formula_disagrees_where_its_error_exceeds_the_limit(error, change_to_next_x, is_disagreement_expected):
+    """An error is allowed up to the larger of a relative 1e-10 and 4 times the change to the next float."""
+    # --- arrange ----------------------
+    x, c, value = 1.0, 0.0, 1.0
+    mpmath_values = [MpmathValue(x, c, value, value + change_to_next_x), MpmathValue(0.5, c, None, None)]
+
+    class TestProblemWithError:
+        """This class stands in for a test problem whose function has the given error."""
+
+        @staticmethod
+        def xc_fun(x, c):
+            """Return mpmath's value plus the error."""
+            return value + error
+
+    # --- act --------------------------
+    disagreements = _make_spec().find_disagreements(TestProblemWithError(), mpmath_values)
+
+    # --- assert -----------------------
+    assert disagreements == ([(x, c)] if is_disagreement_expected else [])
 
 
 def test_the_hash_covers_the_code_and_the_values_that_a_function_holds():
@@ -102,18 +162,18 @@ def test_the_hash_covers_the_code_and_the_values_that_a_function_holds():
     "spec, p1_values, is_stale_expected",
     [
         pytest.param(_make_spec(), [0.0, 1.0], False, id="unchanged"),
-        pytest.param(_make_spec(c_values=(0.0, 0.1 * (1 + 1e-15))), [0.0, 1.0], False, id="c_rounded_differently"),
-        pytest.param(_make_spec(x_values=(0.5, 2.0 * (1 + 1e-15))), [0.0, 1.0], False, id="x_rounded_differently"),
+        pytest.param(_make_spec(x_values=(0.5, 1.0 + 1e-15)), [0.0, 1.0], False, id="x_rounded_differently"),
         pytest.param(_make_spec(mpmath_function=_make_nested_function(1.0)), [0.0, 1.0], True, id="other_function"),
-        pytest.param(_make_spec(c_values=(0.0, 0.2)), [0.0, 1.0], True, id="other_c"),
-        pytest.param(_make_spec(x_values=(0.5, 2.5)), [0.0, 1.0], True, id="other_x"),
-        pytest.param(_make_spec(x_values=(0.5, 2.0, 2.5)), [0.0, 1.0], True, id="additional_x"),
+        pytest.param(_make_spec(is_compared_at_c_0_only=True), [0.0, 1.0], True, id="c_0_only"),
+        pytest.param(_make_spec(x_values=(0.5, 1.5)), [0.0, 1.0], True, id="other_x"),
+        pytest.param(_make_spec(x_values=(0.5, 1.0, 1.5)), [0.0, 1.0], True, id="additional_x"),
         pytest.param(_make_spec(), [0.0], True, id="1_test_problem_fewer"),
         pytest.param(_make_spec(), [0.0, 0.5], True, id="other_test_problem"),
     ],
 )
-def test_values_are_stale_after_a_change_to_what_they_belong_to(spec, p1_values, is_stale_expected):
-    """Values are stale for another function, test problem, x-value or value of ``c``, but not for a rounding error."""
+def test_values_are_stale_after_a_change_to_what_they_belong_to(fixed_c_range, spec, p1_values, is_stale_expected):
+    """Values are stale for another function, test problem, x-value or `is_compared_at_c_0_only`, but not for a rounding
+    error."""
     # --- arrange ----------------------
     formula = ExampleCubic()
     precomputed_values = PrecomputedMpmathValues.compute(
@@ -182,7 +242,10 @@ def test_a_value_is_read_as_the_float_that_was_written():
     # --- arrange ----------------------
     values = PrecomputedMpmathValues(
         mpmath_function_hash="0",
-        values_by_param_values={(0.1 + 0.2,): (MpmathValue(5e-324, 1.0 / 3.0, 1e22), MpmathValue(0.5, 0.0, None))},
+        is_compared_at_c_0_only=False,
+        values_by_param_values={
+            (0.1 + 0.2,): (MpmathValue(5e-324, 1.0 / 3.0, 1e22, -1.0), MpmathValue(0.5, 0.0, None, None))
+        },
     )
 
     # --- act / assert -----------------

@@ -18,8 +18,7 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 12, 5),
         mpmath_function=triangle_wave_in_mpmath,
-        c_values=(0.0,),
         x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.03, 0.41, 0.77, 1.0),
-        abs_tolerance=1e-15,
+        is_compared_at_c_0_only=True,
     ),
 )

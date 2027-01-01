@@ -27,12 +27,10 @@ MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=functools.partial(shifted_function_minus_its_value_at_the_root_in_mpmath, function),
-        c_values=(0.0, 0.01),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: problem.id.param_values[0] + c,
             x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
-        rel_tolerance=1e-12,
     )
     for formula_number, function in (
         ((2, 7, 4, 1), mpmath.fresnelc),

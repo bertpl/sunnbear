@@ -9,6 +9,7 @@ from sunnbear._core.utils.math_functions import (
     beta_cdf_difference,
     cauchy_cdf_difference,
     exponentially_modified_gaussian_cdf_difference,
+    f_distribution_cdf_difference,
     gamma_log_density_derivative,
     gamma_log_density_ratio,
     generalized_normal_cdf_difference,
@@ -330,6 +331,42 @@ def test_cdf_difference_agrees_with_mpmath(case, r, offset):
 
     # --- assert -----------------------
     assert value == pytest.approx(expected, rel=tolerance, abs=1e-300)
+
+
+@pytest.mark.parametrize(
+    "prefix, cdf_difference, r, y, shape",
+    [
+        # the CDF at y is so close to 1 that ``F(y)`` itself has an error of about 1e-9
+        pytest.param(
+            "f_distribution",
+            lambda offset, r, *shape: f_distribution_cdf_difference(r + offset, offset, r, *shape),
+            1.5,
+            1e12,
+            (100.0, 1.0),
+            id="f_distribution",
+        ),
+        # a quadrature from r to y would miss the bend of the density's exponent next to r
+        pytest.param(
+            "exponentially_modified_gaussian",
+            exponentially_modified_gaussian_cdf_difference,
+            4.5,
+            50.0,
+            (0.01,),
+            id="exponentially_modified_gaussian",
+        ),
+    ],
+)
+def test_cdf_difference_agrees_with_mpmath_over_a_long_interval(prefix, cdf_difference, r, y, shape):
+    """Between 2 positions far apart, the CDF difference is within a relative 1e-13 of mpmath's value."""
+    # --- arrange ----------------------
+    with mpmath.workdps(60):
+        expected = float(MPMATH_CDF_DIFFERENCES[prefix](mpmath.mpf(r), mpmath.mpf(y), *map(mpmath.mpf, shape)))
+
+    # --- act --------------------------
+    value = cdf_difference(y - r, r, *shape)
+
+    # --- assert -----------------------
+    assert value == pytest.approx(expected, rel=1e-13, abs=0.0)
 
 
 @pytest.mark.parametrize("case, r", [(case, roots[0]) for case, (_, _, roots, _, _) in _CASES.items()])

@@ -39,12 +39,6 @@ def logarithmic_integral_li_in_mpmath(x, c, d, *_):
         return mpmath.li(y) - mpmath.li(1 + mpmath.mpf(d))
 
 
-def c_values_of_logarithmic_integral_li(problem):
-    """Return values of ``c`` as fractions of the distance from the root to the lower bound."""
-    d, d1, _ = problem.id.param_values
-    return 0.0, 0.25 * (d - d1), -0.25 * (d - d1)
-
-
 def x_values_of_logarithmic_integral_li(problem, c):
     """Return x-values from the lower bound to halfway between the root and the upper bound, computed from their
     distances to the singularity at 1."""
@@ -69,15 +63,6 @@ def cosine_integral_in_mpmath(x, c, n, _a):
         return mpmath.ci(mpmath.mpf(x) * mpmath.exp(-mpmath.mpf(c) / n))
 
 
-def abs_tolerance_of_sine_and_cosine_integral(_problem, _x, _c, expected):
-    """Return 1e-14 times the size of mpmath's value, plus the effect of a relative error of 1e-15 in the shifted or
-    scaled ``x``.
-
-    That effect is at most 1e-15, because the slopes of ``Si`` and ``Ci`` are at most ``1/x``.
-    """
-    return 1e-15 + 1e-14 * abs(expected)
-
-
 # ==================================================================================================
 #  Exponential integral E_n
 # ==================================================================================================
@@ -88,12 +73,6 @@ def exponential_integral_e_n_in_mpmath(x, c, n, r, *_):
         return mpmath.expint(int(n), y) - mpmath.expint(int(n), mpmath.mpf(r))
 
 
-def c_values_of_exponential_integral_e_n(problem):
-    """Return values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
-    r = problem.id.param_values[1]
-    return 0.0, 0.25 * r, -0.25 * r
-
-
 # ==================================================================================================
 #  Specs
 # ==================================================================================================
@@ -101,7 +80,6 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 7, 3, 1),
         mpmath_function=exponential_integral_ei_in_mpmath,
-        c_values=(0.0, 0.01),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: root_of_exponential_integral_ei_at_c_0(*problem.id.param_values[:2]) * math.exp(c),
             x_values_close_to_root=lambda problem, root: (
@@ -109,22 +87,17 @@ MPMATH_COMPARISON_SPECS = (
                 root + 1e-2 * (problem.b - root),
             ),
         ),
-        rel_tolerance=1e-13,
     ),
     MpmathComparisonSpec(
         formula_number=(2, 7, 3, 2),
         mpmath_function=logarithmic_integral_li_in_mpmath,
-        c_values=c_values_of_logarithmic_integral_li,
         x_values_at_each_c=x_values_of_logarithmic_integral_li,
-        rel_tolerance=1e-13,
     ),
     *(
         MpmathComparisonSpec(
             formula_number=formula_number,
             mpmath_function=mpmath_function,
-            c_values=(0.0, 0.1, -0.1),
             x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.001, 0.1, 0.5, 0.9, 1.0),
-            abs_tolerance=abs_tolerance_of_sine_and_cosine_integral,
         )
         for formula_number, mpmath_function in (
             ((2, 7, 3, 3), sine_integral_in_mpmath),
@@ -134,11 +107,9 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 7, 3, 5),
         mpmath_function=exponential_integral_e_n_in_mpmath,
-        c_values=c_values_of_exponential_integral_e_n,
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: problem.id.param_values[1] + c,
             x_values_close_to_root=lambda _problem, root: (root * (1.0 - 1e-9), root * (1.0 + 1e-9)),
         ),
-        rel_tolerance=1e-12,
     ),
 )

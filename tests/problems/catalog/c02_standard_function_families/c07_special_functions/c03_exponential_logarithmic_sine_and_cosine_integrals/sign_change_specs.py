@@ -13,8 +13,6 @@ from tests.problems.helpers.sign_change import (
 )
 
 from .mpmath_comparison_specs import (
-    c_values_of_exponential_integral_e_n,
-    c_values_of_logarithmic_integral_li,
     root_of_exponential_integral_ei_at_c_0,
     sine_integral_in_mpmath,
 )
@@ -28,6 +26,12 @@ def roots_to_check_of_exponential_integral_ei(problem, c):
             problem, x=root_of_exponential_integral_ei_at_c_0(w, r) * math.exp(c)
         ),
     )
+
+
+def c_values_of_logarithmic_integral_li(problem):
+    """Return values of ``c`` as fractions of the distance from the root to the lower bound."""
+    d, d1, _ = problem.id.param_values
+    return 0.0, 0.25 * (d - d1), -0.25 * (d - d1)
 
 
 def roots_to_check_of_logarithmic_integral_li(problem, c):
@@ -51,6 +55,12 @@ def roots_to_check_of_cosine_integral(problem, c):
     with mpmath.workdps(30):
         root = float(mpmath.findroot(mpmath.ci, 0.6165) * mpmath.exp(mpmath.mpf(c) / n))
     return (RootToCheck(x=root, sign_right_of_root=1.0),)
+
+
+def c_values_of_exponential_integral_e_n(problem):
+    """Return values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
+    r = problem.id.param_values[1]
+    return 0.0, 0.25 * r, -0.25 * r
 
 
 def roots_to_check_of_exponential_integral_e_n(problem, c):

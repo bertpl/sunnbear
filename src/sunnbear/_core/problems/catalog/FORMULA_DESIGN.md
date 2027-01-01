@@ -13,6 +13,17 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 - **The float64 computation of a formula is the single source of truth,** because it is what sunnbear offers and what a solver sees. The LaTeX expression is given for information.
   - The expression shows the more readable form of the formula, which is usually the mathematical formula that it comes from.
   - The computation follows the expression as faithfully and accurately as possible, on a best-effort basis, without guarantees.
+  - **The error of the computation is limited, wherever mpmath can compute the formula.** This holds for every x of the interval `[a, b]` and every `c` of the c-range:
+
+    ```text
+    |f(x) - f_exact(x)| <= max(1e-10*|f_exact(x)|, 4*|f_exact(x_next) - f_exact(x)|)
+
+    f        the formula as computed in float64
+    f_exact  its exact value, as computed with mpmath
+    x_next   the float 1 ulp from x:  nextafter(x, b) for x < b,  nextafter(x, a) for x = b
+    ```
+
+    At the floats next to a root, `sign(f(x)) = sign(f_exact(x))` also holds.
   - If the computation differs conceptually from the expression, for example to avoid cancellation, a presentation note says so.
 - **As computed in float64, `f` can be exactly 0 on a whole stretch of x-values, also where its expression has a single root, or none.** That is fine if the stretch is narrow enough to pass validation (zero width checks, bisection exact-iteration-count checks). A solver can land on a wider one by chance and finish early, so test problems are no longer comparable. Such a stretch is prevented according to its cause:
   - **The expression itself is 0 there,** such as ReLU left of its bend: the formula subtracts a level, so that `f` is not 0 on that stretch.

@@ -1,4 +1,5 @@
-"""The formulas agree with mpmath, at the values from the families' ``mpmath_comparison_specs.py`` modules.
+"""The error of each formula keeps to the limit that ``FORMULA_DESIGN.md`` sets, measured against mpmath, at the
+x-values from the families' ``mpmath_comparison_specs.py`` modules.
 
 mpmath's values are precomputed, in the families' files ``precomputed_mpmath_values.json``.
 
@@ -23,7 +24,10 @@ from .spec_collection import collect_mpmath_comparison_specs
     ids=lambda spec: FormulaTaxonomyNode.format_number(spec.formula_number),
 )
 def test_formula_agrees_with_mpmath(spec):
-    """At each fixed test problem, the formula is within the spec's tolerance of mpmath."""
+    """At each fixed test problem, the formula's error keeps to the limit at ``c = 0`` and at both ends of the c-range.
+
+    Some specs cover only ``c = 0``.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(spec.formula_number)
     precomputed_values = load_precomputed_mpmath_values()[formula.stable_id]

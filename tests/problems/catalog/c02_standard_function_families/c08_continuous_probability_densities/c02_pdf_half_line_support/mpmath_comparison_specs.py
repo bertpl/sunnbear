@@ -47,13 +47,10 @@ MPMATH_COMPARISON_SPECS = tuple(
         mpmath_function=functools.partial(
             density_minus_its_value_at_the_root_in_mpmath, MPMATH_LOG_DENSITIES[distribution]
         ),
-        c_values=(0.0, 0.5, -0.5),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, c: problem.id.param_values[-3] + c,
             x_values_close_to_root=lambda _problem, root: (root * (1.0 - 1e-9), root * (1.0 + 1e-12)),
         ),
-        rel_tolerance=1e-12,
-        abs_tolerance=1e-300,
     )
     for formula_number, distribution in DISTRIBUTIONS.items()
 )

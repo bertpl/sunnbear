@@ -4,11 +4,11 @@ Next to ``offset = 0``, the 2 values of the CDF ``F`` are nearly equal, and subt
 digits. `make_cdf_difference` takes a distribution's functions once, at import, and returns a compiled function that
 computes the difference in 1 of 2 ways:
 
-- **next to ``offset = 0``,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log
-  p(r))`` over ``t`` from ``r`` to ``y = r + offset``, by Gauss-Legendre quadrature: the integrand is evaluated at fixed
-  positions inside the interval, the quadrature's nodes, and summed with fixed weights;
-- **elsewhere,** as the difference of the 2 tail values on the side of ``r``: ``F`` where ``F(r) <= 1/2``, and
-  ``1 - F`` otherwise.
+- **where that subtraction doesn't cancel,** as the difference of the 2 tail values on the side of ``r``: of ``F`` where
+  ``F(r) <= 1/2``, and of ``1 - F`` otherwise. `is_subtraction_free_of_cancellation` decides where that holds;
+- **elsewhere,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))`` over ``t``
+  from ``r`` to ``y = r + offset``, by Gauss-Legendre quadrature: the integrand is evaluated at fixed positions inside
+  the interval, the quadrature's nodes, and summed with fixed weights.
 
 On a support with an end, the integral runs over the logarithm of the distance to the end nearer to ``r``. In that
 variable, the integrand stays smooth also next to a pole of the density at that end, such as the gamma density's pole
@@ -17,9 +17,12 @@ at 0 for a shape below 1.
 The quadrature is accurate where the exponent of its integrand changes little over the interval. The metric ``M``
 measures that change: it is the interval's length in the integration variable times the largest absolute derivative of
 the exponent at the interval's 2 ends. ``M`` bounds that change only where the derivative's magnitude is monotone over
-the interval. The CDF difference integrates where ``M`` is at most `_LARGEST_METRIC_OF_INTEGRAL`, which lies below the
-largest ``M`` at which the integral with `_N_NODES` nodes keeps full precision. Above `_LARGEST_METRIC_OF_INTEGRAL`, the
-tail difference loses at most about 1 bit to cancellation, plus the tail functions' own error.
+the interval. The CDF difference integrates only where ``M`` is at most `_LARGEST_METRIC_OF_INTEGRAL`, and takes the
+tail difference above it, which then loses few bits to cancellation.
+
+A small ``M`` doesn't always make the quadrature accurate. Over an interval that is much longer than a bend of the
+exponent, `_N_NODES` nodes can miss that bend, such as the one of an exponentially modified Gaussian with a small
+``lambda``. Over such an interval, the tail values usually differ enough to be subtracted.
 """
 
 import math
@@ -29,7 +32,10 @@ from enum import Enum
 import numba
 import numpy as np
 
-from sunnbear._core.utils.math_functions.elementary_functions import log_position_ratio
+from sunnbear._core.utils.math_functions.elementary_functions import (
+    is_subtraction_free_of_cancellation,
+    log_position_ratio,
+)
 
 _N_NODES = 16
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(_N_NODES)
@@ -179,10 +185,13 @@ def _make_cdf_difference_on_whole_line(
 
     @numba.njit
     def whole_line_cdf_difference(offset: float, r: float, *params: float) -> float:
-        if is_density_ratio_integral_accurate(log_density_derivative, offset, r, params):
-            return density(r, *params) * density_ratio_integral(log_density_ratio, offset, r, params)
+        tail_difference, is_free_of_cancellation = _tail_difference(
+            call_position_function, cdf, cdf_complement, r + offset, 0.0, r, 0.0, params
+        )
+        if is_free_of_cancellation or not is_density_ratio_integral_accurate(log_density_derivative, offset, r, params):
+            return tail_difference
         else:
-            return _tail_difference(call_position_function, cdf, cdf_complement, r + offset, 0.0, r, 0.0, params)
+            return density(r, *params) * density_ratio_integral(log_density_ratio, offset, r, params)
 
     return whole_line_cdf_difference
 
@@ -223,6 +232,9 @@ def _make_cdf_difference_on_support_with_end(
     @numba.njit
     def cdf_difference_on_support_with_end(y: float, yc: float, offset: float, r: float, params: tuple) -> float:
         rc = 1.0 - r
+        tail_difference, is_free_of_cancellation = _tail_difference(
+            call_position_function, cdf, cdf_complement, y, yc, r, rc, params
+        )
         # v is log(d(y)/d(r)), with d the distance to the end nearer to r; the integral runs over w = log(d(t)/d(r))
         # from 0 to v
         if has_upper_end and rc < r:
@@ -235,13 +247,13 @@ def _make_cdf_difference_on_support_with_end(
         # with s the derivative of log p
         s_w_r = signed_distance_r * call_position_function(log_density_derivative, r, rc, params) + 1.0
         s_w_y = signed_distance_y * call_position_function(log_density_derivative, y, yc, params) + 1.0
-        if abs(v) * max(abs(s_w_r), abs(s_w_y)) <= _LARGEST_METRIC_OF_INTEGRAL:
+        if is_free_of_cancellation or not abs(v) * max(abs(s_w_r), abs(s_w_y)) <= _LARGEST_METRIC_OF_INTEGRAL:
+            return tail_difference
+        else:
             integral = _density_ratio_integral_in_log_variable(
                 adapted_log_density_ratio, v, r, rc, signed_distance_r, params
             )
             return call_position_function(density, r, rc, params) * integral
-        else:
-            return _tail_difference(call_position_function, cdf, cdf_complement, y, yc, r, rc, params)
 
     # The returned function takes the arguments of `log_density_ratio`, as `SupportType` lists them.
     if has_upper_end:
@@ -293,16 +305,25 @@ def _tail_difference(
     r: float,
     rc: float,
     params: tuple,
-) -> float:
-    """Return ``F(y) - F(r)`` as the difference of the 2 tail values on the side of `r`.
+) -> tuple[float, bool]:
+    """Return ``F(y) - F(r)`` as the difference of 2 tail values, and whether that subtraction is free of cancellation.
 
-    The tail is ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise; ``yc`` and ``rc`` are the distances to the upper
-    end, which `call_position_function` passes on only on a unit interval.
+    The tail is the one on the side of `r`: ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise. ``yc`` and ``rc`` are
+    the distances to the upper end, which `call_position_function` passes on only on a unit interval.
+
+    Where `y` lies on the other side, so that its tail value exceeds 1/2, that value is 1 minus the other tail. A tail
+    function can lose precision next to 1, such as the CDF of the F distribution, whose argument ``z`` is then a rounded
+    value next to 1.
     """
     cdf_r = call_position_function(cdf, r, rc, params)
     if cdf_r <= 0.5:
-        return call_position_function(cdf, y, yc, params) - cdf_r
+        cdf_y = call_position_function(cdf, y, yc, params)
+        if cdf_y > 0.5:
+            cdf_y = 1.0 - call_position_function(cdf_complement, y, yc, params)
+        minuend, subtrahend = cdf_y, cdf_r
     else:
-        return call_position_function(cdf_complement, r, rc, params) - call_position_function(
-            cdf_complement, y, yc, params
-        )
+        complement_y = call_position_function(cdf_complement, y, yc, params)
+        if complement_y > 0.5:
+            complement_y = 1.0 - call_position_function(cdf, y, yc, params)
+        minuend, subtrahend = call_position_function(cdf_complement, r, rc, params), complement_y
+    return minuend - subtrahend, is_subtraction_free_of_cancellation(minuend, subtrahend)

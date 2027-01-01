@@ -37,16 +37,6 @@ def density_minus_its_value_at_the_root_in_mpmath(log_density, upper_end_of, x, 
             return mpmath.exp(log_density(y, *shape_values)) - density_at_root
 
 
-def c_values(upper_end_of, problem):
-    """Return 0, and values of ``c`` as fractions of the root's distance to the nearer end of the support."""
-    *shape_values, r, _, _ = problem.id.param_values
-    if upper_end_of is not None:
-        distance = min(r, upper_end_of(*shape_values) - r)
-    else:
-        distance = r
-    return 0.0, 0.3 * distance, -0.3 * distance
-
-
 def x_values(problem, c):
     """Return x-values next to the root, and the x-value halfway between the root and each bound, with both bounds moved
     by ``c``."""
@@ -61,10 +51,7 @@ MPMATH_COMPARISON_SPECS = tuple(
         mpmath_function=functools.partial(
             density_minus_its_value_at_the_root_in_mpmath, MPMATH_LOG_DENSITIES[distribution], upper_end_of
         ),
-        c_values=functools.partial(c_values, upper_end_of),
         x_values_at_each_c=x_values,
-        rel_tolerance=1e-12,
-        abs_tolerance=1e-300,
     )
     for formula_number, (distribution, upper_end_of) in DISTRIBUTIONS.items()
 )

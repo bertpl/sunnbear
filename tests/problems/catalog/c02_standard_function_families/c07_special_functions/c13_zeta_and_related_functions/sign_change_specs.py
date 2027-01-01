@@ -6,8 +6,6 @@ import math
 
 from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec, x_value_pairs_at_ulps_from_root
 
-from .mpmath_comparison_specs import c_values_of_hurwitz_zeta_function
-
 # eta is lowest at this x between its roots at -4 and -2.
 X_OF_MINIMUM_OF_ETA_BETWEEN_MINUS_4_AND_MINUS_2 = -3.0433
 
@@ -39,6 +37,13 @@ def x_value_pairs_within_the_interval(problem, root):
 # ==================================================================================================
 #  Hurwitz zeta function and Dirichlet eta function
 # ==================================================================================================
+def c_values_of_hurwitz_zeta_function(problem):
+    """Return values of ``c`` that move the root by a quarter of its distance to the nearer bound."""
+    _, d, d1, d2 = problem.id.param_values
+    distance = min(d - d1, d2 - d)
+    return 0.0, 0.25 * distance, -0.25 * distance
+
+
 def roots_to_check_of_hurwitz_zeta_function(problem, c):
     """Return the root ``1 + d + c``, left of which the function has the sign that it has at the lower bound."""
     return (RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=1.0 + (problem.id.param_values[1] + c)),)

@@ -26,8 +26,8 @@ from .mpmath_comparison import MpmathComparisonSpec, MpmathValue
 
 _CATALOG_TESTS_PATH = Path(catalog_tests.__file__).parent
 _FILE_NAME = "precomputed_mpmath_values.json"
-# The x-values and the values of c are computed again to check a file. On another platform, they can differ from those
-# in the file by a rounding error, up to this relative difference.
+# The x-values are computed again to check a file. On another platform, they can differ from those in the file by a
+# rounding error, up to this relative difference.
 _ROUNDING_ERROR_RTOL = 1e-12
 
 
@@ -40,27 +40,35 @@ class PrecomputedMpmathValues:
 
     Attributes:
         mpmath_function_hash: The `MpmathComparisonSpec.mpmath_function_hash` of the function that computed the values.
+        is_compared_at_c_0_only: The `MpmathComparisonSpec.is_compared_at_c_0_only` of the spec that the values were
+            computed for.
         values_by_param_values: The values of each fixed test problem, by its parameter values.
     """
 
     mpmath_function_hash: str
+    is_compared_at_c_0_only: bool
     values_by_param_values: Mapping[tuple[float, ...], tuple[MpmathValue, ...]]
 
     def is_stale(self, spec: MpmathComparisonSpec, test_problems: Iterable[CandidateTestProblem]) -> bool:
         """Return whether the values have to be computed again, for this spec and these fixed test problems.
 
-        The values are stale if the code of the spec's function changed, or if they belong to other parameter values,
-        x-values or values of ``c``. The check computes nothing with the spec's function.
+        The values are stale if the code of the spec's function or its `is_compared_at_c_0_only` changed, or if they
+        belong to other parameter values or x-values. The check computes nothing with the spec's function.
+
+        The check takes the values of ``c`` from these values, because computing the c-ranges takes several minutes
+        without JIT. So it can't detect that a c-range changed.
         """
         if self.mpmath_function_hash != spec.mpmath_function_hash():
             return True
-        x_and_c_by_param_values = {
-            test_problem.id.param_values: spec.x_and_c_values(test_problem) for test_problem in test_problems
-        }
-        if self.values_by_param_values.keys() != x_and_c_by_param_values.keys():
+        if self.is_compared_at_c_0_only != spec.is_compared_at_c_0_only:
             return True
-        for param_values, x_and_c_values in x_and_c_by_param_values.items():
-            if self._has_other_x_or_c(self.values_by_param_values[param_values], x_and_c_values):
+        test_problems_by_param_values = {test_problem.id.param_values: test_problem for test_problem in test_problems}
+        if self.values_by_param_values.keys() != test_problems_by_param_values.keys():
+            return True
+        for param_values, test_problem in test_problems_by_param_values.items():
+            mpmath_values = self.values_by_param_values[param_values]
+            c_values = dict.fromkeys(mpmath_value.c for mpmath_value in mpmath_values)
+            if self._has_other_x_or_c(mpmath_values, spec.x_and_c_values(test_problem, c_values)):
                 return True
         return False
 
@@ -68,6 +76,7 @@ class PrecomputedMpmathValues:
         """Return these values as JSON values, which `from_json_values` converts back."""
         return {
             "mpmath_function_hash": self.mpmath_function_hash,
+            "is_compared_at_c_0_only": self.is_compared_at_c_0_only,
             "test_problems": [
                 {"param_values": list(param_values), "mpmath_values": [value._asdict() for value in mpmath_values]}
                 for param_values, mpmath_values in self.values_by_param_values.items()
@@ -98,6 +107,7 @@ class PrecomputedMpmathValues:
         """Compute mpmath's values of the spec's formula at these test problems."""
         return cls(
             mpmath_function_hash=spec.mpmath_function_hash(),
+            is_compared_at_c_0_only=spec.is_compared_at_c_0_only,
             values_by_param_values={
                 test_problem.id.param_values: spec.compute_mpmath_values(test_problem) for test_problem in test_problems
             },
@@ -108,6 +118,7 @@ class PrecomputedMpmathValues:
         """Return the values rebuilt from the JSON values of `to_json_values`."""
         return cls(
             mpmath_function_hash=json_values["mpmath_function_hash"],
+            is_compared_at_c_0_only=json_values["is_compared_at_c_0_only"],
             values_by_param_values={
                 tuple(test_problem["param_values"]): tuple(
                     MpmathValue(**mpmath_value) for mpmath_value in test_problem["mpmath_values"]

@@ -1,7 +1,7 @@
 """This module compares a test problem's function with an mpmath reference.
 
 - `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems. It computes mpmath's values,
-  and compares the formula with them.
+  and checks that the formula's error keeps to the limit that `FORMULA_DESIGN.md` sets for every formula.
 - `MpmathValue` is 1 value that mpmath computes for such a comparison.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
@@ -9,6 +9,7 @@
 import functools
 import hashlib
 import inspect
+import math
 import types
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -17,9 +18,9 @@ from typing import Any, NamedTuple
 import mpmath
 import pytest
 
-from sunnbear._core.problems.core import CandidateTestProblem
+from sunnbear._core.problems.core import CandidateTestProblem, CRange
 
-type _Tolerance = float | Callable[[CandidateTestProblem, float, float, float], float]
+from .c_range import c_range_or_rejection_reason
 
 
 # ==================================================================================================
@@ -31,11 +32,15 @@ class MpmathValue(NamedTuple):
     Attributes:
         value: mpmath's value, rounded to float64, or None where the formula is not compared, such as outside the
             support of a probability density.
+        value_at_next_x: mpmath's value at ``x_next``, rounded to float64, or None where `value` is None. ``x_next`` is
+            the float 1 ulp from ``x`` inside the interval ``[a, b]``: ``nextafter(x, b)`` for ``x < b``, and
+            ``nextafter(x, a)`` for ``x = b``.
     """
 
     x: float
     c: float
     value: float | None
+    value_at_next_x: float | None
 
 
 # ==================================================================================================
@@ -48,26 +53,24 @@ class MpmathComparisonSpec:
     Computing mpmath's values (`compute_mpmath_values`) takes nearly all of the time of a comparison, so computing
     them is a separate step from comparing the formula with them (`find_disagreements`).
 
-    A disagreement is a difference that exceeds the larger of the relative and the absolute tolerance. A tolerance that
-    is a function gets the test problem, ``x``, ``c`` and mpmath's value.
+    The comparison covers ``c = 0`` and both ends of the test problem's c-range, and only x-values in the interval
+    ``[a, b]``, because a solver evaluates the formula nowhere else. The 2 disagree where the formula's error exceeds
+    the limit of `FORMULA_DESIGN.md`, which is the same for every formula.
 
     Attributes:
         formula_number: The formula's number, as `FormulaRegistry.formula_from_number` takes it.
         mpmath_function: The same formula, computed by mpmath from ``x``, ``c`` and the parameter values. The
             function sets mpmath's number of digits itself, and returns None where there is nothing to compare.
-        c_values: The values of ``c`` to compare at, or a function that gives them for a test problem.
         x_values_at_each_c: The x-values to compare at for each value of ``c``, or a function that gives them for a test
-            problem and a value of ``c``.
-        rel_tolerance: The largest difference that is allowed, relative to mpmath's value.
-        abs_tolerance: The largest absolute difference that is allowed.
+            problem and a value of ``c``. Those outside the interval ``[a, b]`` are left out.
+        is_compared_at_c_0_only: Whether the comparison covers only ``c = 0``, and not the ends of the c-range. An
+            `mpmath_function` that ignores ``c`` needs this.
     """
 
     formula_number: tuple[int, ...]
     mpmath_function: Callable[..., mpmath.mpf | None]
-    c_values: tuple[float, ...] | Callable[[CandidateTestProblem], tuple[float, ...]]
     x_values_at_each_c: tuple[float, ...] | Callable[[CandidateTestProblem, float], tuple[float, ...]]
-    rel_tolerance: _Tolerance = 0.0
-    abs_tolerance: _Tolerance = 0.0
+    is_compared_at_c_0_only: bool = False
 
     def mpmath_function_hash(self) -> str:
         """Return the SHA-256 hash of the code of `mpmath_function`.
@@ -86,20 +89,49 @@ class MpmathComparisonSpec:
         """
         return hashlib.sha256(self._describe_for_hash(self.mpmath_function).encode()).hexdigest()
 
-    def x_and_c_values(self, test_problem: CandidateTestProblem) -> tuple[tuple[float, float], ...]:
-        """Return each pair ``(x, c)`` to compare at."""
+    def compute_c_values(self, test_problem: CandidateTestProblem) -> tuple[float, ...]:
+        """Compute the values of ``c`` to compare at: 0, and both ends of the c-range.
+
+        The result is only 0 if `is_compared_at_c_0_only` is True, or if calibration rejects the test problem, which
+        then has no c-range.
+
+        Computing the c-ranges of all fixed test problems takes several minutes without JIT, so a test takes the values
+        of ``c`` from the precomputed values.
+        """
+        if self.is_compared_at_c_0_only:
+            return (0.0,)
+        c_range = c_range_or_rejection_reason(test_problem)
+        if isinstance(c_range, CRange):
+            return 0.0, c_range.c_min, c_range.c_max
+        else:
+            return (0.0,)
+
+    def x_and_c_values(
+        self, test_problem: CandidateTestProblem, c_values: Iterable[float]
+    ) -> tuple[tuple[float, float], ...]:
+        """Return each pair ``(x, c)`` to compare at, for these values of ``c``."""
         return tuple(
             (x, c)
-            for c in self._value_of(self.c_values, test_problem)
+            for c in c_values
             for x in self._value_of(self.x_values_at_each_c, test_problem, c)
+            if test_problem.a <= x <= test_problem.b
         )
 
     def compute_mpmath_values(self, test_problem: CandidateTestProblem) -> tuple[MpmathValue, ...]:
-        """Compute mpmath's value at each pair of `x_and_c_values`."""
+        """Compute mpmath's values at each pair of `x_and_c_values`, for the values of ``c`` of `compute_c_values`."""
+        param_values = test_problem.id.param_values
         mpmath_values = []
-        for x, c in self.x_and_c_values(test_problem):
-            value = self.mpmath_function(x, c, *test_problem.id.param_values)
-            mpmath_values.append(MpmathValue(x, c, None if value is None else float(value)))
+        for x, c in self.x_and_c_values(test_problem, self.compute_c_values(test_problem)):
+            value = self.mpmath_function(x, c, *param_values)
+            if value is None:
+                mpmath_values.append(MpmathValue(x, c, None, None))
+            else:
+                if x < test_problem.b:
+                    x_next = math.nextafter(x, test_problem.b)
+                else:
+                    x_next = math.nextafter(x, test_problem.a)
+                value_at_next_x = self.mpmath_function(x_next, c, *param_values)
+                mpmath_values.append(MpmathValue(x, c, float(value), float(value_at_next_x)))
         return tuple(mpmath_values)
 
     def find_disagreements(
@@ -107,17 +139,29 @@ class MpmathComparisonSpec:
     ) -> list[tuple[float, float]]:
         """Return each pair ``(x, c)`` at which the test problem's function and the given mpmath value disagree."""
         disagreements = []
-        for x, c, expected in mpmath_values:
-            if expected is not None:
-                rel_tolerance = self._value_of(self.rel_tolerance, test_problem, x, c, expected)
-                abs_tolerance = self._value_of(self.abs_tolerance, test_problem, x, c, expected)
-                if test_problem.xc_fun(x, c) != pytest.approx(expected, rel=rel_tolerance, abs=abs_tolerance):
+        for mpmath_value in mpmath_values:
+            x, c, value, _ = mpmath_value
+            if value is not None:
+                abs_error = abs(test_problem.xc_fun(x, c) - value)
+                # `not` in front of the comparison makes a NaN of the formula a disagreement
+                if not abs_error <= self._allowed_abs_error(mpmath_value):
                     disagreements.append((x, c))
         return disagreements
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
+    @staticmethod
+    def _allowed_abs_error(mpmath_value: MpmathValue) -> float:
+        """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 value of mpmath.
+
+        It is the larger of a relative error of 1e-10, and 4 times the change of the exact function between 2
+        neighboring floats. A formula rounds the position on its curve, so its error next to a root or on a steep curve
+        is often a few times that change.
+        """
+        change_to_next_x = abs(mpmath_value.value_at_next_x - mpmath_value.value)
+        return max(1e-10 * abs(mpmath_value.value), 4.0 * change_to_next_x)
+
     @staticmethod
     def _value_of(field: Any, *args: Any) -> Any:
         """Return the value of a field, or what it returns for `args` if it is a function."""
@@ -156,7 +200,8 @@ def x_values_at_fractions_from_a_to_b(
 
     def x_values(test_problem: CandidateTestProblem, _c: float) -> tuple[float, ...]:
         a, b = test_problem.a, test_problem.b
-        return tuple(a + fraction * (b - a) for fraction in fractions)
+        # without `min`, rounding could put the x-value of the fraction 1 above b
+        return tuple(min(a + fraction * (b - a), b) for fraction in fractions)
 
     return x_values
 

@@ -150,13 +150,9 @@ def test_tangent_across_poles_is_finite_at_its_poles():
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
     """At ``c = 0`` and with at least 1 pole in the interval, `Secant` agrees with ``sec(x) - sec(r)`` from mpmath at
-    x-values near the lower bound.
+    x-values near the lower bound, which include the bottom of a valley.
 
-    The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``x - r`` and
-    ``pi/2 - x``.
-
-    The allowed error also grows with the size of f, because the formula computes f as a product with the factor
-    ``sin((x - r)/2)``, so the rounding error of ``x - r`` is multiplied by the other factors.
+    The allowed error is about the effect of a change of x by a few floats, because the formula rounds ``pi/2 - x``.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
@@ -166,6 +162,7 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
         (64.0, 2.0**5.5, 2.0**-9),
         (1449.0, 2.0**-15, 2.0**-16),
         (46341.0, 2.0**-18.5, 2.0**-15),
+        (1048576.0, 0.25, 0.25),
         (1048577.0, 2.0**-20, 2.0**-20),
     ]
 
@@ -173,10 +170,10 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
     with mpmath.workdps(MPMATH_DIGITS):
         for candidate in map(formula.build_candidate, param_tuples):
             r = mpmath.mpf(smallest_positive_root_of_secant_minus_level(candidate.id.param_values[1]))
-            for x in (candidate.a, candidate.a + 0.7, candidate.a + 1.4, candidate.a + 2.5):
+            for x in (candidate.a, *(candidate.a + offset for offset in (0.7, 1.4, 2.5, math.pi))):
                 expected = float(mpmath.sec(x) - mpmath.sec(r))
                 slope = abs(float(mpmath.sec(x) * mpmath.tan(x)))
-                max_error = 4.0 * math.ulp(x) * max(1.0, slope, abs(expected)) + 1e-12 * abs(expected)
+                max_error = 4.0 * math.ulp(x) * slope + 1e-12 * abs(expected)
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
 
 

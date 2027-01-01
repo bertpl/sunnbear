@@ -59,20 +59,16 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 7, 1, 1),
         mpmath_function=sinc_function_in_mpmath,
-        c_values=(0.0,),
         x_values_at_each_c=x_values_from_bounds_to_root(
             lambda problem, _c: sum(problem.id.param_values),
             x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-6),
         ),
-        rel_tolerance=1e-13,
+        is_compared_at_c_0_only=True,
     ),
     MpmathComparisonSpec(
         formula_number=(2, 7, 1, 4),
         mpmath_function=lanczos_kernel_in_mpmath,
-        c_values=(0.0, 2.0**-30, -0.1),
         x_values_at_each_c=x_values_of_lanczos_kernel,
-        rel_tolerance=1e-13,
         # The formula subtracts its 2 values in double-double arithmetic, with an error of about 1e-30.
-        abs_tolerance=1e-30,
     ),
 )

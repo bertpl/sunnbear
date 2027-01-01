@@ -17,7 +17,12 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import offset_from_root
+from sunnbear._core.utils.double_double import DoubleDouble, two_sum
+from sunnbear._core.utils.math_functions import is_subtraction_free_of_cancellation, offset_from_root
+
+# The distance to the pole at ``pi/2`` is computed from both floats of ``pi/2``, because next to that pole, the rounding
+# error of 1 float is not small against the distance.
+_HALF_PI = DoubleDouble(1.5707963267948966, 6.123233995736766e-17)
 
 
 class SecantParamConditions(ParamConditionsEnum):
@@ -74,13 +79,17 @@ class Secant(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, d: float, d2: float) -> float:
-        """Evaluate ``sec(u) - sec(r)`` as ``2*sin((u + r)/2)*sin((u - r)/2)/(cos(u)*cos(r))``.
+        """Evaluate ``sec(u) - sec(r)``, as a product where the subtraction would cancel.
 
-        The 2 forms are equal, and only the product keeps full precision next to the root. Each cosine is computed as
-        the sine of the distance to the pole at ``pi/2``, which keeps full precision next to that pole.
+        The product is ``2*sin((u + r)/2)*sin((u - r)/2)*sec(u)*sec(r)``, which equals the difference. Next to the root,
+        only the product keeps full precision. Far from the root, its other factors enlarge the rounding error of
+        ``u - r``, so the function subtracts the 2 secants there.
+
+        Each secant is computed as 1 over the sine of the distance to the pole at ``pi/2``, which keeps full precision
+        next to that pole.
         """
         r = smallest_positive_root_of_secant_minus_level(d)
-        distance_from_root_to_pole = 0.5 * math.pi - r
+        distance_from_root_to_pole = (_HALF_PI.hi - r) + _HALF_PI.lo
 
         # --- position of x and check of c -------
         # f is NaN for a c that moves the root next to the upper bound past that bound, or a pole past the lower bound,
@@ -91,12 +100,12 @@ class Secant(Formula):
         # it.
         if c >= 0.0:
             stretch_factor = 1.0
-            distance_from_u_to_pole = (0.5 * math.pi - x) + c
+            distance_from_u_to_pole = (_HALF_PI.hi - x) + c + _HALF_PI.lo
             # c is allowed as long as the root next to the upper bound stays inside the interval
             is_c_allowed = c <= distance_from_root_to_pole - d2
         else:
             stretch_factor = distance_from_root_to_pole / (distance_from_root_to_pole - c)
-            distance_from_u_to_pole = (0.5 * math.pi - x) * stretch_factor
+            distance_from_u_to_pole = ((_HALF_PI.hi - x) + _HALF_PI.lo) * stretch_factor
             # c is allowed as long as the leftmost pole, at x = pi/2 - n*pi/stretch_factor, stays inside the interval.
             # For n = 0, the condition rejects only a stretch_factor below about 1e-16, which could round
             # distance_from_u_to_pole to 0.
@@ -106,13 +115,17 @@ class Secant(Formula):
         if is_c_allowed:
             # distance_from_u_to_pole is above 0 on the whole interval, and no float above 0 is a multiple of pi, so
             # sin(distance_from_u_to_pole) is never 0
-            offset = offset_from_root(x, c, r) * stretch_factor
-            return (
-                2.0
-                * math.sin(r + 0.5 * offset)
-                * math.sin(0.5 * offset)
-                / (math.sin(distance_from_u_to_pole) * math.sin(distance_from_root_to_pole))
-            )
+            sec_u = 1.0 / math.sin(distance_from_u_to_pole)
+            sec_r = 1.0 / math.sin(distance_from_root_to_pole)
+            if is_subtraction_free_of_cancellation(sec_u, sec_r):
+                return sec_u - sec_r
+            else:
+                half_offset = 0.5 * offset_from_root(x, c, r) * stretch_factor
+                # Far from 0, rounding ``(u + r)/2`` moves that factor away from the other one, which matters at the
+                # bottom of a valley, where f is flat. So the rounding error of the sum is added to its sine.
+                half_sum = two_sum(r, half_offset)
+                sin_of_half_sum = math.sin(half_sum.hi) + half_sum.lo * math.cos(half_sum.hi)
+                return 2.0 * sin_of_half_sum * math.sin(half_offset) * sec_u * sec_r
         else:
             return math.nan
 
@@ -321,9 +334,9 @@ class SecantPresentation(FormulaPresentation, formula=Secant):
         r"$\arcsin\left(\frac{1}{1 + \param{d}}\right)$ is the distance from $r$ to that pole.",
         r"A $\c$ that moves the root next to the upper bound past that bound, or a pole past the lower bound, is not "
         r"used, because the interval would then hold a different number of roots or poles.",
-        r"$f$ is computed as $$\frac{2 \sin\left(\frac{\tmp{u} + r}{2}\right) \sin\left(\frac{\tmp{u} - r}{2}\right)}"
-        r"{\cos(\tmp{u}) \cos(r)},$$ which keeps full precision next to $\tmp{u} = r$, where $\sec(\tmp{u})$ and the "
-        r"level cancel. No $\x$ lies exactly on a pole in float64, so $f$ is always finite.",
+        r"Where $\sec(\tmp{u})$ and the level nearly cancel, $f$ is computed as $$\frac{2 \sin\left(\frac{\tmp{u} + "
+        r"r}{2}\right) \sin\left(\frac{\tmp{u} - r}{2}\right)}{\cos(\tmp{u}) \cos(r)},$$ which keeps full precision "
+        r"next to $\tmp{u} = r$. No $\x$ lies exactly on a pole in float64, so $f$ is always finite.",
         r"The recipes take no $\param{d}$ above $2^{25}$, at which the root lies only about $2^{-25}$ from the pole, "
         r"because the upper bound has to lie between the root and the pole.",
     )

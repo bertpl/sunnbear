@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fix a loss of accuracy in the secant, the F CDF and the exponentially modified Gaussian CDF, for a few test problems
+
 ### Security
 
 ## 0.4.58 (2027-01-01)

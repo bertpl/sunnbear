@@ -134,8 +134,8 @@ def test_the_update_computes_missing_and_stale_values_of_mpmath(empty_fixed_test
     spec = MpmathComparisonSpec(
         formula_number=cubic.number,
         mpmath_function=lambda x, c, p1: mpmath.mpf(x) ** 3 - p1 * mpmath.mpf(x) - c,
-        c_values=(0.0,),
-        x_values_at_each_c=(0.5, 1.0),
+        x_values_at_each_c=(0.5,),
+        is_compared_at_c_0_only=True,
     )
     stored_values = {"no_spec": None}
 
@@ -159,6 +159,6 @@ def test_the_update_computes_missing_and_stale_values_of_mpmath(empty_fixed_test
         update_precomputed_mpmath_values(needs_recompute_all=needs_recompute_all)
         assert f"1 formulas, {n_computed} computed now; {n_removed} removed" in capsys.readouterr().out
         assert stored_values.keys() == {"cubic"}
-        assert stored_values["cubic"].values_by_param_values == {
-            (p1,): ((0.5, 0.0, 0.125 - 0.5 * p1), (1.0, 0.0, 1.0 - p1))
-        }
+        [(param_values, [mpmath_value])] = stored_values["cubic"].values_by_param_values.items()
+        assert param_values == (p1,)
+        assert mpmath_value[:3] == (0.5, 0.0, 0.125 - 0.5 * p1)
