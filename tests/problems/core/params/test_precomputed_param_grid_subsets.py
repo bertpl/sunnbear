@@ -7,8 +7,8 @@ from sunnbear._core.problems.core.params import (
     write_precomputed_param_grid_subsets,
 )
 
-_A_AXIS = ParamAxis("a", 0.0, 9.0, 1.0)
-_B_AXIS = ParamAxis("b", 0.0, 3.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
+_AXIS_OF_A = ParamAxis("a", 0.0, 9.0, 1.0)
+_AXIS_OF_B = ParamAxis("b", 0.0, 3.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
 
 
 def test_reading_the_file_returns_the_subsets_sorted_by_axes_and_number_of_tuples(tmp_path):
@@ -16,15 +16,21 @@ def test_reading_the_file_returns_the_subsets_sorted_by_axes_and_number_of_tuple
     tuples."""
     # --- arrange ----------------------
     path = tmp_path / "subsets.json"
-    small_a_subset = PrecomputedParamGridSubset(axes=(_A_AXIS,), tuple_indices=(0, 9))
-    large_a_subset = PrecomputedParamGridSubset(axes=(_A_AXIS,), tuple_indices=(0, 1, 2, 3, 4, 5, 6, 7, 8, 9))
-    b_subset = PrecomputedParamGridSubset(axes=(_B_AXIS, _A_AXIS), tuple_indices=(0, 9, 30, 59))
+    small_subset_of_axis_a = PrecomputedParamGridSubset(axes=(_AXIS_OF_A,), tuple_indices=(0, 9))
+    large_subset_of_axis_a = PrecomputedParamGridSubset(
+        axes=(_AXIS_OF_A,), tuple_indices=(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+    )
+    subset_of_axes_b_and_a = PrecomputedParamGridSubset(axes=(_AXIS_OF_B, _AXIS_OF_A), tuple_indices=(0, 9, 30, 59))
 
     # --- act --------------------------
-    write_precomputed_param_grid_subsets(path, [b_subset, large_a_subset, small_a_subset])
+    write_precomputed_param_grid_subsets(path, [subset_of_axes_b_and_a, large_subset_of_axis_a, small_subset_of_axis_a])
 
     # --- assert -----------------------
-    assert load_precomputed_param_grid_subsets(path) == [small_a_subset, large_a_subset, b_subset]
+    assert load_precomputed_param_grid_subsets(path) == [
+        small_subset_of_axis_a,
+        large_subset_of_axis_a,
+        subset_of_axes_b_and_a,
+    ]
 
 
 def test_the_file_has_1_line_per_subset(tmp_path):
@@ -32,8 +38,8 @@ def test_the_file_has_1_line_per_subset(tmp_path):
     # --- arrange ----------------------
     path = tmp_path / "subsets.json"
     subsets = [
-        PrecomputedParamGridSubset(axes=(_A_AXIS,), tuple_indices=(0, 9)),
-        PrecomputedParamGridSubset(axes=(_B_AXIS,), tuple_indices=(0, 5)),
+        PrecomputedParamGridSubset(axes=(_AXIS_OF_A,), tuple_indices=(0, 9)),
+        PrecomputedParamGridSubset(axes=(_AXIS_OF_B,), tuple_indices=(0, 5)),
     ]
 
     # --- act --------------------------

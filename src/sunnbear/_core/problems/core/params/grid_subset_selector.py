@@ -195,7 +195,7 @@ class GridSubsetSelectionSettings:
     """`GridSubsetSelectionSettings` holds the settings that trade the evenness of a subset for the time of its solve.
 
     Other settings pick other cells. The catalog's parameter tuples are precomputed, so a change of the settings of
-    `for_catalog` changes them only after ``make precomputed-data RECOMPUTE_ALL=1``.
+    `for_catalog` changes those tuples only after ``make precomputed-data RECOMPUTE_ALL=1``.
 
     Attributes:
         preselection_size: The number of cells of the preselection of a large grid.

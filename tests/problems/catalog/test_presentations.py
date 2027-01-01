@@ -60,8 +60,8 @@ _FORMULAS_TO_CHECK_FOR_C = [
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
     and not isinstance(presentation_of_shipped_formula(formula).effect_of_c, (ShiftsSinePhase, OtherEffectOfC))
 ]
-# _PARAM_VALUES_TO_JUDGE_C_AT holds, by formula number, parameter values at which follows_effect_of_c can judge a
-# formula, for each formula that it can judge at none of its fixed test problems.
+# follows_effect_of_c cannot judge any fixed test problem of these formulas. For each formula number,
+# _PARAM_VALUES_TO_JUDGE_C_AT holds the parameter values of a test problem that it can judge.
 _PARAM_VALUES_TO_JUDGE_C_AT = {
     (2, 6, 4): (1.0, 0.25, 2.0),  # the fixed test problems of the hyperbolic cotangent are flat almost everywhere
 }
@@ -320,8 +320,8 @@ def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shar
 def test_formula_applies_c_as_declared(formula):
     """At its fixed test problems, a formula applies ``c`` as its presentation's `effect_of_c` says.
 
-    `follows_effect_of_c` cannot judge every test problem, such as one whose function is flat almost everywhere. For a
-    formula that it can judge at none of the fixed ones, `_PARAM_VALUES_TO_JUDGE_C_AT` adds a test problem.
+    `follows_effect_of_c` cannot judge every test problem, such as one whose function is flat almost everywhere. If it
+    can judge none of a formula's fixed test problems, `_PARAM_VALUES_TO_JUDGE_C_AT` adds a test problem.
 
     A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
     declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at

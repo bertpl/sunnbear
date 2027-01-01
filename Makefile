@@ -29,7 +29,7 @@ help:
 	@echo '  benchmark-suites-build-details - accepts `FIDELITY=<fidelity>`, a `PipelineFidelity` member name in lower case (default: low), to set how much work the pipeline does.'
 	@echo '                                 - accepts `N_WORKERS=<n>` to set the number of worker processes (default: 1 per logical CPU).'
 	@echo '                                 - accepts `DRAFT_SELECTION=1` to cut the fidelity'"'"'s hours of suite selection to a tenth, for a run whose benchmark suites are not used.'
-	@echo '  precomputed-data               - accepts `RECOMPUTE_ALL=1` to pick all tuples again, not only those that the file lacks.'
+	@echo '  precomputed-data               - accepts `RECOMPUTE_ALL=1` to pick all tuples, also those that were already precomputed.'
 
 build:
 	uv build;

@@ -1,10 +1,14 @@
 """Update the precomputed data of the shipped formulas: the tuples of every `ParamSubsetGrid`.
 
+A `ParamSubsetGrid` is a recipe whose parameter tuples are an evenly spread subset of a grid, which the library max-div
+picks.
+
 The maintainer runs this script, through ``make precomputed-data``, after adding or changing a `ParamSubsetGrid` of a
 shipped formula, and then commits the changed file. The script:
 
-- lets max-div pick the tuples of each subset grid that the file `PRECOMPUTED_PARAM_GRID_SUBSETS_PATH` lacks;
-- removes the subsets that no shipped recipe has any more;
+- lets max-div pick the tuples of each `ParamSubsetGrid` whose subset is missing from the file
+  `PRECOMPUTED_PARAM_GRID_SUBSETS_PATH`;
+- removes the subsets that no shipped recipe has anymore;
 - keeps the tuples of all other subsets as they are, because max-div can pick slightly different ones on another
   platform;
 - with ``--recompute-all``, picks the tuples of every subset again, which takes 1 to 2 minutes. The option is needed
@@ -38,7 +42,10 @@ def main() -> None:
     """Update the precomputed data of the shipped formulas, and print what changed."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
-        "--recompute-all", action="store_true", help="pick all tuples again, not only those that the file lacks"
+        "--recompute-all",
+        action="store_true",
+        dest="needs_recompute_all",
+        help="pick all tuples, also those that the file already holds",
     )
     args = parser.parse_args()
     shipped_subset_grids = [
@@ -49,7 +56,7 @@ def main() -> None:
         if isinstance(recipe, ParamSubsetGrid)
     ]
     update_precomputed_param_grid_subsets(
-        PRECOMPUTED_PARAM_GRID_SUBSETS_PATH, shipped_subset_grids, needs_recompute_all=args.recompute_all
+        PRECOMPUTED_PARAM_GRID_SUBSETS_PATH, shipped_subset_grids, needs_recompute_all=args.needs_recompute_all
     )
 
 
@@ -61,7 +68,7 @@ def update_precomputed_param_grid_subsets(
     Args:
         path: The file to update, which may not exist yet.
         subset_grids: The recipes whose tuples the file holds after the update.
-        needs_recompute_all: Whether max-div picks the tuples of every recipe, also of those that the file has.
+        needs_recompute_all: Whether max-div picks the tuples of every recipe, also where the file already holds them.
     """
     # --- find what to compute -------------------
     # recipes with the same spec share 1 entry
@@ -77,7 +84,7 @@ def update_precomputed_param_grid_subsets(
     ]
 
     # --- pick the tuples ------------------------
-    new_subsets = []
+    picked_subsets = []
     if subset_grids_to_compute:
         # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
         max_div.numba_precompile()
@@ -87,14 +94,14 @@ def update_precomputed_param_grid_subsets(
                 pool.map(ParamSubsetGrid.pick_tuple_indices, subset_grids_to_compute),
                 strict=True,
             ):
-                new_subsets.append(PrecomputedParamGridSubset(axes=subset_grid.axes, tuple_indices=tuple_indices))
+                picked_subsets.append(PrecomputedParamGridSubset(axes=subset_grid.axes, tuple_indices=tuple_indices))
 
     # --- write the file -------------------------
     subsets_by_spec = {spec: subset for spec, subset in old_subsets_by_spec.items() if spec in subset_grids_by_spec}
-    subsets_by_spec |= {subset.subset_spec: subset for subset in new_subsets}
+    subsets_by_spec |= {subset.subset_spec: subset for subset in picked_subsets}
     write_precomputed_param_grid_subsets(path, subsets_by_spec.values())
     print(
-        f"{path.name}: {len(subsets_by_spec)} subsets, {len(new_subsets)} of them picked now; "
+        f"{path.name}: {len(subsets_by_spec)} subsets, {len(picked_subsets)} of them picked now; "
         f"{len(old_subsets_by_spec.keys() - subset_grids_by_spec.keys())} removed"
     )
 

@@ -136,7 +136,8 @@ class ParamProductGrid(ParamGrid):
             reversed_param_tuple.append(values[index])
         if remaining_index != 0:
             raise IndexError(f"The grid has no tuple with the index {tuple_index}.")
-        return tuple(reversed(reversed_param_tuple))
+        else:
+            return tuple(reversed(reversed_param_tuple))
 
     # --------------------------------------------------------------------------
     #  Helpers
@@ -259,7 +260,7 @@ class ParamSubsetGrid(ParamGrid):
     def tuples(self) -> Iterator[tuple[float, ...]]:
         """Materialize the subset's tuples in the order in which the axes' Cartesian product lists them.
 
-        The tuples are the precomputed ones if the subset has them; otherwise, max-div picks them, which can take long.
+        If the subset is precomputed, these are the stored tuples; otherwise, max-div picks them, which can take long.
         """
         precomputed_subset = PrecomputedParamGridSubsetRegistry.find(self.subset_spec)
         if precomputed_subset is not None:
@@ -278,7 +279,7 @@ class ParamSubsetGrid(ParamGrid):
     def pick_tuple_indices(self) -> tuple[int, ...]:
         """Let max-div pick the tuples, and return their positions in the axes' Cartesian product, in ascending order.
 
-        max-div picks them even if the subset has precomputed tuples.
+        max-div picks the tuples even if the subset has precomputed ones.
         """
         varied_axis_indices = [i_axis for i_axis, axis in enumerate(self.axes) if len(axis.values()) > 1]
         selector = GridSubsetSelector(

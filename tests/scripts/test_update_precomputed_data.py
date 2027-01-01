@@ -16,8 +16,8 @@ from sunnbear._core.problems.core.params import (
 def no_precompile(monkeypatch):
     """Leave out the compilation of max-div, because picking only the corners of a grid needs no max-div solve.
 
-    The compilation would fail in a test run without JIT, because the processes that it starts then have plain Python
-    functions.
+    The compilation would fail in a test run without JIT. It starts processes that import max-div with JIT disabled, so
+    they have plain Python functions where the compilation expects functions that numba can compile.
     """
     monkeypatch.setattr(max_div, "numba_precompile", lambda: None)
 

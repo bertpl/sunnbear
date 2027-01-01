@@ -1,7 +1,7 @@
 """A parameter axis sweeps 1 parameter of a formula over a grid of values, and `ParamRounding` rounds them to integers.
 
 `recipes` combines axes into parameter tuples. This module is separate from `recipes` to avoid a circular
-import: `recipes` imports modules that use `ParamAxis` too.
+import: `recipes` imports modules that themselves import `ParamAxis`.
 
 When an axis's notation builds each grid value (`ParamNotation.build_value_from_argument`),
 it rounds the notation's argument to `CANONICAL_DIGITS` significant digits, so values print
@@ -349,9 +349,9 @@ class ParamAxis:
     def _decimal_places(x: float) -> int:
         """Count the decimal places in `x`'s shortest round-trip form (0 for an integer).
 
-        Uses the float's `repr` — the shortest string that round-trips — so it
+        The count uses the float's `repr` — the shortest string that round-trips — so it
         matches exactly how a spelling writes the argument, not the full binary
-        expansion (`0.1` reads as one place, not seventeen).
+        expansion (`0.1` reads as 1 place, not 17).
         """
         exponent = Decimal(repr(x)).normalize().as_tuple().exponent
         if isinstance(exponent, int) and exponent < 0:

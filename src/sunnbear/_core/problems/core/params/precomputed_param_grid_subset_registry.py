@@ -22,7 +22,11 @@ class PrecomputedParamGridSubsetRegistry:
 
     @classmethod
     def register_file(cls, path: Path) -> None:
-        """Let `find` search this file. The file is read at the first search."""
+        """Let `find` search this file.
+
+        The next search reads every registered file, also those that an earlier search read. If 2 files have a subset
+        with the same spec, `find` returns the one from the file that was registered last.
+        """
         cls._paths = (*cls._paths, path)
         cls._subsets_by_spec = None
 
