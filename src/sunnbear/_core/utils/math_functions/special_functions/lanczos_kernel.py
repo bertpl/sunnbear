@@ -20,10 +20,13 @@ def dd_lanczos_kernel(x: DoubleDouble, n: float) -> DoubleDouble:
 
     The difference of 2 values therefore keeps its accuracy where the 2 nearly cancel, such as next to the flat maximum
     at 0.
-
-    The result is 0 also where ``|x|`` is below ``n`` and rounds to it as a float64; the kernel is below 2^-106 there.
     """
-    if abs(x.hi) >= n:
+    # the comparison takes both parts of x, because x can lie below n where x.hi rounds to n
+    if x.hi < 0.0:
+        distance_beyond_end = (-x.hi - n) - x.lo
+    else:
+        distance_beyond_end = (x.hi - n) + x.lo
+    if distance_beyond_end >= 0.0:
         return DoubleDouble(0.0, 0.0)
     else:
         return dd_mul(dd_sinc(x), dd_sinc(dd_div_float(x, n)))

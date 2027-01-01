@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import mpmath
 import pytest
 
+from sunnbear._core.benchmark import DEFAULT_N_BISECTION_FEVALS, compute_xtol_range
 from sunnbear._core.problems.core import CRange
 from tests.problems.helpers import mpmath_comparison, precomputed_mpmath_values
 from tests.problems.helpers.example_formulas import ExampleCubic
@@ -78,46 +79,45 @@ def test_the_values_of_c_are_0_and_both_ends_of_the_c_range(
     assert spec.compute_c_values(ExampleCubic().build_candidate((1.0,))) == expected_c_values
 
 
-def test_mpmath_computes_values_at_each_x_in_the_interval_and_at_the_next_float(monkeypatch):
+def test_mpmath_computes_values_at_each_x_in_the_interval_and_at_a_distance_dx(monkeypatch):
     """mpmath's values cover only the x-values inside the interval ``[-2, 2]`` of `ExampleCubic`, and hold None where
-    there is nothing to compare. The next float lies above x, and below x at the upper bound."""
+    there is nothing to compare. The distance ``dx`` goes to the right of x, and to the left at the upper bound."""
     # --- arrange ----------------------
     monkeypatch.setattr(mpmath_comparison, "c_range_or_rejection_reason", lambda _test_problem: CRange(-0.125, 0.125))
     spec = _make_spec(x_values=(-2.5, 0.5, 1.0, 2.0, 2.5))
+    dx, _ = compute_xtol_range(a=-2.0, b=2.0, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
 
     # --- act --------------------------
     mpmath_values = spec.compute_mpmath_values(ExampleCubic().build_candidate((0.0,)))
 
     # --- assert -----------------------
     assert mpmath_values == tuple(
-        MpmathValue(x, c, value, value_at_next_x)
+        MpmathValue(x, c, value, value_at_distance_dx)
         for c in (0.0, -0.125, 0.125)
-        for x, value, value_at_next_x in (
-            (0.5, 0.125 - c, float(mpmath.mpf(math.nextafter(0.5, 2.0)) ** 3 - c)),
+        for x, value, value_at_distance_dx in (
+            (0.5, 0.125 - c, float(mpmath.mpf(0.5 + dx) ** 3 - c)),
             (1.0, None, None),
-            (2.0, 8.0 - c, float(mpmath.mpf(math.nextafter(2.0, 0.0)) ** 3 - c)),
+            (2.0, 8.0 - c, float(mpmath.mpf(2.0 - dx) ** 3 - c)),
         )
     )
 
 
 @pytest.mark.parametrize(
-    "error, value_change_to_next_x, is_disagreement_expected",
+    "error, value_change_over_dx, is_disagreement_expected",
     [
         pytest.param(0.9e-10, 0.0, False, id="within_the_relative_limit"),
         pytest.param(-1.1e-10, 0.0, True, id="over_the_relative_limit"),
-        pytest.param(0.039, -0.01, False, id="within_4_times_the_change"),
-        pytest.param(-0.041, 0.01, True, id="over_4_times_the_change"),
+        pytest.param(0.009, -0.01, False, id="within_the_change_over_dx"),
+        pytest.param(-0.011, 0.01, True, id="over_the_change_over_dx"),
         pytest.param(math.nan, 0.01, True, id="nan"),
     ],
 )
-def test_the_formula_disagrees_where_its_error_exceeds_the_limit(
-    error, value_change_to_next_x, is_disagreement_expected
-):
-    """The formula and mpmath disagree where the formula's error exceeds both a relative 1e-10 and 4 times the change of
-    mpmath's value from ``x`` to the next float."""
+def test_the_formula_disagrees_where_its_error_exceeds_the_limit(error, value_change_over_dx, is_disagreement_expected):
+    """The formula and mpmath disagree where the formula's error exceeds both a relative 1e-10 and the change of
+    mpmath's value over ``dx``."""
     # --- arrange ----------------------
     x, c, value = 1.0, 0.0, 1.0
-    mpmath_values = [MpmathValue(x, c, value, value + value_change_to_next_x), MpmathValue(0.5, c, None, None)]
+    mpmath_values = [MpmathValue(x, c, value, value + value_change_over_dx), MpmathValue(0.5, c, None, None)]
     # this object stands in for a test problem whose function has the given error
     test_problem = SimpleNamespace(xc_fun=lambda _x, _c: value + error)
 

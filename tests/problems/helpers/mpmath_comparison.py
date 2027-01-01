@@ -9,7 +9,6 @@
 import functools
 import hashlib
 import inspect
-import math
 import types
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -18,6 +17,7 @@ from typing import Any, NamedTuple
 import mpmath
 import pytest
 
+from sunnbear._core.benchmark import DEFAULT_N_BISECTION_FEVALS, compute_xtol_range
 from sunnbear._core.problems.core import CandidateTestProblem, CRange
 
 from .c_range import c_range_or_rejection_reason
@@ -27,20 +27,21 @@ from .c_range import c_range_or_rejection_reason
 #  MpmathValue
 # ==================================================================================================
 class MpmathValue(NamedTuple):
-    """`MpmathValue` holds mpmath's values of a formula at ``x`` and at the next float, for 1 ``c`` and 1 test problem.
+    """`MpmathValue` holds mpmath's values of a formula at ``x`` and at a distance ``dx`` from it, for 1 ``c`` and 1
+    test problem.
 
     Attributes:
         value: mpmath's value, rounded to float64, or None where the formula is not compared, such as outside the
             support of a probability density.
-        value_at_next_x: mpmath's value at ``x_next``, rounded to float64, or None where `value` is None. ``x_next`` is
-            the float 1 ulp from ``x`` inside the interval ``[a, b]``: ``nextafter(x, b)`` for ``x < b``, and
-            ``nextafter(x, a)`` for ``x = b``.
+        value_at_distance_dx: mpmath's value at ``x + dx``, or at ``x - dx`` where ``x + dx`` lies above the interval,
+            rounded to float64. ``dx`` is the smallest ``xtol`` with which the benchmark solves the test problem. The
+            attribute is None where `value` is None.
     """
 
     x: float
     c: float
     value: float | None
-    value_at_next_x: float | None
+    value_at_distance_dx: float | None
 
 
 # ==================================================================================================
@@ -123,19 +124,19 @@ class MpmathComparisonSpec:
 
     def compute_mpmath_values(self, test_problem: CandidateTestProblem) -> tuple[MpmathValue, ...]:
         """Compute mpmath's values at each pair of `x_and_c_values`, for the values of ``c`` of `compute_c_values`."""
-        param_values = test_problem.id.param_values
+        a, b, param_values = test_problem.a, test_problem.b, test_problem.id.param_values
+        dx, _ = compute_xtol_range(a=a, b=b, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
         mpmath_values = []
         for x, c in self.x_and_c_values(test_problem, self.compute_c_values(test_problem)):
             value = self.mpmath_function(x, c, *param_values)
             if value is None:
                 mpmath_values.append(MpmathValue(x, c, None, None))
             else:
-                if x < test_problem.b:
-                    x_next = math.nextafter(x, test_problem.b)
+                if x + dx <= b:
+                    value_at_distance_dx = self.mpmath_function(x + dx, c, *param_values)
                 else:
-                    x_next = math.nextafter(x, test_problem.a)
-                value_at_next_x = self.mpmath_function(x_next, c, *param_values)
-                mpmath_values.append(MpmathValue(x, c, float(value), float(value_at_next_x)))
+                    value_at_distance_dx = self.mpmath_function(x - dx, c, *param_values)
+                mpmath_values.append(MpmathValue(x, c, float(value), float(value_at_distance_dx)))
         return tuple(mpmath_values)
 
     def find_disagreements(
@@ -159,13 +160,12 @@ class MpmathComparisonSpec:
     def _allowed_abs_error(mpmath_value: MpmathValue) -> float:
         """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 pair ``(x, c)``.
 
-        The limit includes a multiple of the change of the exact function between 2 neighboring floats, because a
-        formula rounds intermediate values such as ``x - r``, which has about the effect of a small change of ``x``.
-        Next to a root or on a steep curve, the formula's error is therefore often a few times the change between the 2
-        floats.
+        The limit includes the change of the exact function over ``dx``, because a formula rounds intermediate values
+        such as ``x - r``, which has about the effect of a small change of ``x``. A solver finds a root only to within
+        ``xtol``, so an error that matches a change of ``x`` by less than that is acceptable.
         """
-        value_change_to_next_x = abs(mpmath_value.value_at_next_x - mpmath_value.value)
-        return max(1e-10 * abs(mpmath_value.value), 4.0 * value_change_to_next_x)
+        value_change_over_dx = abs(mpmath_value.value_at_distance_dx - mpmath_value.value)
+        return max(1e-10 * abs(mpmath_value.value), value_change_over_dx)
 
     @classmethod
     def _describe_for_hash(cls, value: Any) -> str:
