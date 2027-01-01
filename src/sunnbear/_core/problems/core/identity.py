@@ -28,7 +28,7 @@ tuples happens *before* identities are built (`deduplicate_param_tuples`).
 import re
 from dataclasses import dataclass
 
-from .param_values import ParamNotation
+from .params import ParamNotation
 from .taxonomy import FormulaTaxonomyNode
 
 # A rendered identity is ``f`` + a dotted number, then optionally ``[name=value,...]``.

@@ -53,22 +53,21 @@ from .c_range import CRange
 from .category import USER_DEFINED_FORMULA_CATEGORY_NUMBER, FormulaCategory
 from .formula import Formula
 from .identity import ProblemId
-from .param_tuple_validity import ParamConditionsEnum, ParamTupleValidity
-from .param_values import (
+from .params import (
     CANONICAL_DIGITS,
     DEDUP_DIGITS,
-    ParamNotation,
-    deduplicate_param_tuples,
-)
-from .recipes import (
     ParamAxis,
+    ParamConditionsEnum,
     ParamCoupledGrid,
     ParamGrid,
+    ParamNotation,
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
     ParamSubsetGrid,
     ParamTable,
+    ParamTupleValidity,
+    deduplicate_param_tuples,
 )
 from .registry import FormulaRegistry
 from .test_cases import FormulaTestCase

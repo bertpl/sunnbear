@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core import grid_subset_selector
-from sunnbear._core.problems.core.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
+from sunnbear._core.problems.core.params import grid_subset_selector
+from sunnbear._core.problems.core.params.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 
 _FAST_SELECTION_ENV_VAR = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
 
