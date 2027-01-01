@@ -47,10 +47,6 @@ from tests.problems.helpers import (
     fixed_test_problems,
 )
 
-# The recipes that pick their parameter tuples with max-div use faster settings in the tests, also in the processes that
-# a test starts. The tuples differ from those of the catalog.
-os.environ["SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"] = "1"
-
 
 @pytest.fixture
 def isolated_formula_registry(monkeypatch):

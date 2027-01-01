@@ -28,9 +28,7 @@ import numba
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 from .identity import ProblemId
-from .param_tuple_validity import ParamConditionsEnum, ParamTupleValidity
-from .param_values import DEDUP_DIGITS, deduplicate_param_tuples
-from .recipes import ParamRecipe
+from .params import DEDUP_DIGITS, ParamConditionsEnum, ParamRecipe, ParamTupleValidity, deduplicate_param_tuples
 from .registry import FormulaRegistry
 from .taxonomy import FormulaTaxonomyNode
 from .test_cases import FormulaTestCase

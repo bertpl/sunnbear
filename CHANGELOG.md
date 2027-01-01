@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Ship precomputed tuples for every `ParamSubsetGrid` of the catalog, to give every platform the same test problems
+
 ### Deprecated
 
 ### Removed

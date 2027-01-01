@@ -7,10 +7,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core import grid_subset_selector
-from sunnbear._core.problems.core.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
-
-_FAST_SELECTION_ENV_VAR = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
+from sunnbear._core.problems.core.params import grid_subset_selector
+from sunnbear._core.problems.core.params.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 
 
 def _selector(
@@ -41,6 +39,7 @@ _GRIDS = [
     pytest.param((12, 3, 9), 50, id="an_axis_of_3_values"),
     pytest.param((50, 40, 30), 100, id="large_grid"),
     pytest.param((100, 4), 60, id="an_axis_longer_than_the_subset"),
+    pytest.param((40, 2), 25, id="an_axis_of_2_values"),
 ]
 
 
@@ -68,9 +67,10 @@ def test_each_index_between_the_ends_is_used_at_least_its_average_number_of_time
 
     # --- assert -----------------------
     for i_axis, n_values in enumerate(shape):
-        average = min(n_tuples / n_values, (n_tuples - 2 ** len(shape)) / (n_values - 2))
-        counts = np.bincount(cells[:, i_axis], minlength=n_values)
-        assert counts[1:-1].min() >= math.floor(average)
+        if n_values > 2:  # an axis of 2 values has no index between its ends
+            average = min(n_tuples / n_values, (n_tuples - 2 ** len(shape)) / (n_values - 2))
+            counts = np.bincount(cells[:, i_axis], minlength=n_values)
+            assert counts[1:-1].min() >= math.floor(average)
 
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
@@ -158,27 +158,3 @@ def test_a_missing_corner_raises(monkeypatch):
     # --- act / assert -----------------
     with pytest.raises(RuntimeError, match="left out a corner"):
         _selector((6, 5), n_tuples=11).select_cells()
-
-
-# ==================================================================================================
-#  GridSubsetSelectionSettings
-# ==================================================================================================
-@pytest.mark.parametrize(
-    "value, expected",
-    [
-        (None, GridSubsetSelectionSettings.for_catalog()),
-        ("0", GridSubsetSelectionSettings.for_catalog()),
-        ("1", GridSubsetSelectionSettings.for_tests()),
-    ],
-)
-def test_only_the_environment_variable_of_the_tests_switches_to_their_settings(monkeypatch, value, expected):
-    """The value ``1`` of the variable gives the settings of the tests; no value, or ``0``, gives those of the
-    catalog."""
-    # --- arrange ----------------------
-    if value is None:
-        monkeypatch.delenv(_FAST_SELECTION_ENV_VAR)
-    else:
-        monkeypatch.setenv(_FAST_SELECTION_ENV_VAR, value)
-
-    # --- act / assert -----------------
-    assert GridSubsetSelectionSettings.from_environment() == expected

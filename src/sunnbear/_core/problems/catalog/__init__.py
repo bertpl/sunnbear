@@ -16,8 +16,15 @@ The package `presentation_notes` holds the presentation notes that formulas of s
 `FORMULA_DESIGN.md` in this folder gives the guidelines for designing a formula and its recipes, and
 `PARAMETER_NAMES.md` is the guide to the names of the formulas' parameters.
 
-Importing this package registers every shipped formula and category.
+The file `precomputed_param_grid_subsets.json` holds the tuples of every `ParamSubsetGrid` of the shipped formulas.
+`make precomputed-data` updates the file after a change to a recipe.
+
+Importing this package registers every shipped formula and category, and the file with the precomputed tuples.
 """
+
+from pathlib import Path
+
+from sunnbear._core.problems.core.params import PrecomputedParamGridSubsetRegistry
 
 # The formulas' presentations look up the shared functions, so this import precedes those of the categories.
 from . import shared_function_presentations  # isort: split
@@ -28,3 +35,6 @@ from . import (
     c03_purpose_built_functions,
     c99_user_defined_functions,
 )
+
+PRECOMPUTED_PARAM_GRID_SUBSETS_PATH = Path(__file__).with_name("precomputed_param_grid_subsets.json")
+PrecomputedParamGridSubsetRegistry.register_file(PRECOMPUTED_PARAM_GRID_SUBSETS_PATH)
