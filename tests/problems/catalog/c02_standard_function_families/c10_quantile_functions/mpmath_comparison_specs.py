@@ -73,7 +73,7 @@ def x_values(problem, _c):
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
-        # Tukey's lambda quantile function adds a linear term, which is all that is left where the rest underflows to 0.
+        # Formula (2, 10, 1) adds a linear term, because its other terms can underflow to 0.
         mpmath_function=functools.partial(
             quantile_function_formula_in_mpmath,
             mpmath_quantile,

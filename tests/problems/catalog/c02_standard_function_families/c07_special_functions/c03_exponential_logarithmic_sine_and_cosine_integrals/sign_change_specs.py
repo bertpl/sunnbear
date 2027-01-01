@@ -29,7 +29,7 @@ def roots_to_check_of_exponential_integral_ei(problem, c):
 
 
 def c_values_of_logarithmic_integral_li(problem):
-    """Return values of ``c`` as fractions of the distance from the root to the lower bound."""
+    """Return 0, and plus and minus a quarter of the distance from the root to the lower bound."""
     d, d1, _ = problem.id.param_values
     return 0.0, 0.25 * (d - d1), -0.25 * (d - d1)
 
@@ -58,7 +58,7 @@ def roots_to_check_of_cosine_integral(problem, c):
 
 
 def c_values_of_exponential_integral_e_n(problem):
-    """Return values of ``c`` as fractions of the root ``r`` at ``c = 0``."""
+    """Return 0, and plus and minus a quarter of ``r``, the root at ``c = 0``."""
     r = problem.id.param_values[1]
     return 0.0, 0.25 * r, -0.25 * r
 

@@ -54,8 +54,8 @@ class PrecomputedMpmathValues:
         The values are stale if the code of the spec's function or the spec's `is_compared_at_c_0_only` changed, or if
         they belong to other parameter values or x-values. The check computes nothing with the spec's function.
 
-        The check takes the values of ``c`` from the precomputed values, because computing the c-ranges takes several
-        minutes without JIT. So it can't detect that a c-range changed.
+        The check takes the values of ``c`` from the precomputed values, because computing them again is slow, as
+        `MpmathComparisonSpec.compute_c_values` says. So it can't detect that a c-range changed.
         """
         if self.mpmath_function_hash != spec.mpmath_function_hash():
             return True

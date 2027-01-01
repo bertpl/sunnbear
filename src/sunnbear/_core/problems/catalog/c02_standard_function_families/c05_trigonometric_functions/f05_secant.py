@@ -122,8 +122,9 @@ class Secant(Formula):
             else:
                 half_offset = 0.5 * offset_from_root(x, c, r) * stretch_factor
                 # Both sines of the product contain the rounding error of half_offset. At the bottom of a valley, where
-                # f is flat, its effects on the 2 sines cancel. Far from 0, rounding ``r + half_offset`` would change
-                # only 1 of the sines, and nothing would cancel that, so this sum is a double-double.
+                # f is flat, the effects of that error on the 2 sines cancel. Far from 0, rounding ``r + half_offset``
+                # to 1 float would change only 1 of the sines, and nothing would cancel that change, so the sum is
+                # computed as a double-double.
                 _, sin_of_half_sum = cosine_and_sine_of_double_double(two_sum(r, half_offset))
                 return 2.0 * sin_of_half_sum * math.sin(half_offset) * sec_u * sec_r
         else:

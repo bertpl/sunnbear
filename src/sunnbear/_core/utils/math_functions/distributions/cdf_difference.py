@@ -4,12 +4,12 @@ Next to ``offset = 0``, the 2 values of the CDF ``F`` are nearly equal, and subt
 digits. `make_cdf_difference` takes a distribution's functions once, at import, and returns a compiled function that
 computes the difference in 1 of 2 ways:
 
-- **where that subtraction doesn't cancel,** as the difference of the 2 tail values on the side of ``r``: of ``F`` where
-  ``F(r) <= 1/2``, and of ``1 - F`` otherwise. `is_subtraction_free_of_cancellation` decides where the subtraction
-  doesn't cancel;
-- **elsewhere, if the quadrature below is accurate,** as the density at ``r`` times the integral of the density ratio
-  ``exp(log p(t) - log p(r))`` over ``t`` from ``r`` to ``y = r + offset``, by Gauss-Legendre quadrature: the integrand
-  is evaluated at fixed positions inside the interval, the quadrature's nodes, and summed with fixed weights.
+- **where subtracting 2 tail values doesn't cancel,** as the difference of the tail values at ``r`` and at
+  ``y = r + offset``. The tail is the one on the side of ``r``: ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise.
+  `is_subtraction_free_of_cancellation` decides where the subtraction doesn't cancel;
+- **elsewhere,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))`` over ``t``
+  from ``r`` to ``y``, by Gauss-Legendre quadrature, if that is accurate. The quadrature evaluates the integrand at
+  fixed positions inside the interval, its nodes, and sums the values with fixed weights.
 
 On a support with an end, the integral runs over the logarithm of the distance to the end nearer to ``r``. In that
 variable, the integrand stays smooth also next to a pole of the density at that end, such as the gamma density's pole
@@ -20,13 +20,14 @@ measures that change: it is the interval's length in the integration variable ti
 the exponent at the interval's 2 ends.
 
 ``M`` bounds that change only where the derivative's magnitude is monotone over the interval. The CDF difference
-integrates only where ``M`` is at most `_LARGEST_METRIC_OF_INTEGRAL`. Where ``M`` is larger, it takes the tail
-difference, which loses few bits to cancellation there.
+integrates only where ``M`` is at most `_LARGEST_METRIC_OF_INTEGRAL`. Where ``M`` is larger, the CDF difference is the
+difference of the 2 tail values, which loses few bits to cancellation there.
 
 A small ``M`` doesn't always make the quadrature accurate. The slope of the exponent can change within a short part of
-the interval, as it does for an exponentially modified Gaussian with a small ``lambda``. If the interval is much longer
-than that part, the `_N_NODES` nodes can miss the change. Over such an interval, the tail values usually differ enough
-to be subtracted.
+the interval, as it does for an exponentially modified Gaussian with a small ``lambda``.
+
+If the interval is much longer than that short part, the `_N_NODES` nodes can miss the change. Over such an interval,
+the tail values usually differ enough to be subtracted.
 """
 
 import math
@@ -44,7 +45,9 @@ from sunnbear._core.utils.math_functions.elementary_functions import (
 _N_NODES = 16
 _GAUSS_LEGENDRE_NODES, _GAUSS_LEGENDRE_WEIGHTS = np.polynomial.legendre.leggauss(_N_NODES)
 
-# The CDF difference integrates only where the metric M of the module docstring is at most this value.
+# The CDF difference integrates only where the metric M of the module docstring is at most this value. Where M bounds
+# the change of the exponent, this value lies below the largest M at which the integral with `_N_NODES` nodes keeps full
+# precision.
 _LARGEST_METRIC_OF_INTEGRAL = 2.0
 
 
@@ -315,9 +318,9 @@ def _tail_difference(
     The tail is the one on the side of `r`: ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise. ``yc`` and ``rc`` are
     the distances to the upper end, which `call_position_function` passes on only on a unit interval.
     """
-    # A tail function can lose precision where its value is close to 1. The CDF of the F distribution is an example: it
-    # is computed from an argument that is then a rounded value next to 1. So a tail value above 1/2 at y is computed as
-    # 1 minus the other tail.
+    # A tail function can lose precision where its value is close to 1. The CDF of the F distribution is an example:
+    # where it is close to 1, it is computed from an argument that is also close to 1, and rounding that argument loses
+    # precision. So a tail value above 1/2 at y is computed as 1 minus the other tail.
     cdf_r = call_position_function(cdf, r, rc, params)
     if cdf_r <= 0.5:
         cdf_y = call_position_function(cdf, y, yc, params)

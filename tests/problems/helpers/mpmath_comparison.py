@@ -2,7 +2,7 @@
 
 - `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems. It computes mpmath's values,
   and checks that the formula's error stays within the limit of `FORMULA_DESIGN.md`.
-- `MpmathValue` holds the 2 values that mpmath computes at 1 pair ``(x, c)`` of such a comparison.
+- `MpmathValue` holds mpmath's 2 values at 1 pair ``(x, c)`` of such a comparison.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
@@ -54,17 +54,20 @@ class MpmathComparisonSpec:
     them is a separate step from comparing the formula with them (`find_disagreements`).
 
     The comparison covers ``c = 0`` and both ends of the test problem's c-range, and only x-values in the interval
-    ``[a, b]``, because a solver evaluates the formula nowhere else. The formula and mpmath disagree where the
-    formula's error exceeds the limit of `FORMULA_DESIGN.md`, which is the same for every formula.
+    ``[a, b]``, because a solver evaluates the formula nowhere else.
+
+    The formula and mpmath disagree where the formula's error exceeds the limit of `FORMULA_DESIGN.md`, which is the
+    same for every formula.
 
     Attributes:
         formula_number: The formula's number, as `FormulaRegistry.formula_from_number` takes it.
         mpmath_function: The same formula, computed by mpmath from ``x``, ``c`` and the parameter values. The
             function sets mpmath's number of digits itself, and returns None where there is nothing to compare.
         x_values_at_each_c: The x-values to compare at for each value of ``c``, or a function that gives them for a test
-            problem and a value of ``c``. Those outside the interval ``[a, b]`` are left out.
+            problem and a value of ``c``. The x-values outside the interval ``[a, b]`` are left out.
         is_compared_at_c_0_only: Whether the comparison covers only ``c = 0``, and not the ends of the c-range. An
-            `mpmath_function` that ignores ``c`` needs the value True.
+            `mpmath_function` that ignores ``c`` needs the value True. A spec can also take True where ``c`` only shifts
+            ``x``, because other tests cover the shifts of every formula.
     """
 
     formula_number: tuple[int, ...]
@@ -92,7 +95,7 @@ class MpmathComparisonSpec:
     def compute_c_values(self, test_problem: CandidateTestProblem) -> tuple[float, ...]:
         """Compute the values of ``c`` to compare at: 0, and both ends of the c-range.
 
-        The result is only 0 if `is_compared_at_c_0_only` is True, or if calibration rejects the test problem, which
+        The result holds 0 alone if `is_compared_at_c_0_only` is True, or if calibration rejects the test problem, which
         then has no c-range.
 
         Computing the c-ranges of all fixed test problems takes several minutes without JIT.
@@ -154,14 +157,15 @@ class MpmathComparisonSpec:
     # --------------------------------------------------------------------------
     @staticmethod
     def _allowed_abs_error(mpmath_value: MpmathValue) -> float:
-        """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 value of mpmath.
+        """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 pair ``(x, c)``.
 
         The limit includes a multiple of the change of the exact function between 2 neighboring floats, because a
         formula rounds intermediate values such as ``x - r``, which has about the effect of a small change of ``x``.
-        Next to a root or on a steep curve, its error is therefore often a few times that change.
+        Next to a root or on a steep curve, the formula's error is therefore often a few times the change between the 2
+        floats.
         """
-        change_to_next_x = abs(mpmath_value.value_at_next_x - mpmath_value.value)
-        return max(1e-10 * abs(mpmath_value.value), 4.0 * change_to_next_x)
+        value_change_to_next_x = abs(mpmath_value.value_at_next_x - mpmath_value.value)
+        return max(1e-10 * abs(mpmath_value.value), 4.0 * value_change_to_next_x)
 
     @classmethod
     def _describe_for_hash(cls, value: Any) -> str:

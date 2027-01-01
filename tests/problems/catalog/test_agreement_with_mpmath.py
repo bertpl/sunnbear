@@ -24,8 +24,7 @@ from .spec_collection import collect_mpmath_comparison_specs
     ids=lambda spec: FormulaTaxonomyNode.format_number(spec.formula_number),
 )
 def test_formula_agrees_with_mpmath(spec):
-    """At each fixed test problem, the formula's error stays within the limit at each x and ``c`` that the spec
-    covers."""
+    """At each fixed test problem, the formula's error stays within the limit at each x and ``c`` of the spec."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(spec.formula_number)
     precomputed_values = load_precomputed_mpmath_values()[formula.stable_id]
