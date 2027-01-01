@@ -6,7 +6,7 @@ computes the difference in 1 of 2 ways:
 
 - **where subtracting 2 tail values doesn't cancel,** as the difference of the tail values at ``r`` and at
   ``y = r + offset``. The tail is the one on the side of ``r``: ``F`` where ``F(r) <= 1/2``, and ``1 - F`` otherwise.
-  `is_subtraction_free_of_cancellation` decides where the subtraction doesn't cancel;
+  `can_subtract_without_cancellation` decides where the subtraction doesn't cancel;
 - **elsewhere,** as the density at ``r`` times the integral of the density ratio ``exp(log p(t) - log p(r))`` over ``t``
   from ``r`` to ``y``, by Gauss-Legendre quadrature, if that is accurate. The quadrature evaluates the integrand at
   fixed positions inside the interval, its nodes, and sums the values with fixed weights.
@@ -38,7 +38,7 @@ import numba
 import numpy as np
 
 from sunnbear._core.utils.math_functions.elementary_functions import (
-    is_subtraction_free_of_cancellation,
+    can_subtract_without_cancellation,
     log_position_ratio,
 )
 
@@ -326,10 +326,11 @@ def _tail_difference(
         cdf_y = call_position_function(cdf, y, yc, params)
         if cdf_y > 0.5:
             cdf_y = 1.0 - call_position_function(cdf_complement, y, yc, params)
-        minuend, subtrahend = cdf_y, cdf_r
+        tail_value, subtracted_tail_value = cdf_y, cdf_r
     else:
         cdf_complement_y = call_position_function(cdf_complement, y, yc, params)
         if cdf_complement_y > 0.5:
             cdf_complement_y = 1.0 - call_position_function(cdf, y, yc, params)
-        minuend, subtrahend = call_position_function(cdf_complement, r, rc, params), cdf_complement_y
-    return minuend - subtrahend, is_subtraction_free_of_cancellation(minuend, subtrahend)
+        tail_value, subtracted_tail_value = call_position_function(cdf_complement, r, rc, params), cdf_complement_y
+    tail_difference = tail_value - subtracted_tail_value
+    return tail_difference, can_subtract_without_cancellation(tail_value, subtracted_tail_value)

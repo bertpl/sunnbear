@@ -18,7 +18,7 @@ from sunnbear._core.problems.core import (
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
 from sunnbear._core.utils.double_double import DD_PI, DoubleDouble, cosine_and_sine_of_double_double, two_sum
-from sunnbear._core.utils.math_functions import is_subtraction_free_of_cancellation, offset_from_root
+from sunnbear._core.utils.math_functions import can_subtract_without_cancellation, offset_from_root
 
 # `_DD_HALF_PI` is ``pi/2`` as the sum of 2 floats. Next to the pole at ``pi/2``, the rounding error of ``pi/2`` as 1
 # float is not small against the distance to that pole.
@@ -117,7 +117,7 @@ class Secant(Formula):
             # sin(distance_from_u_to_pole) is never 0
             sec_u = 1.0 / math.sin(distance_from_u_to_pole)
             sec_r = 1.0 / math.sin(distance_from_root_to_pole)
-            if is_subtraction_free_of_cancellation(sec_u, sec_r):
+            if can_subtract_without_cancellation(sec_u, sec_r):
                 return sec_u - sec_r
             else:
                 half_offset = 0.5 * offset_from_root(x, c, r) * stretch_factor

@@ -17,13 +17,13 @@ from sunnbear._core.utils.math_functions import (
     bessel_j1,
     bessel_y0,
     bessel_y1,
+    can_subtract_without_cancellation,
     centered_uniform_noise,
     csch,
     distributions,
     elementary_functions,
     expm1_minus_argument,
     finance,
-    is_subtraction_free_of_cancellation,
     log1p_minus_argument,
     log_scale_smooth_noise,
     logistic,
@@ -135,13 +135,13 @@ def test_tiny_linear_term_is_lost_next_to_a_term_of_ordinary_size():
 
 
 @pytest.mark.parametrize(
-    "minuend, subtrahend, expected",
+    "a, b, expected",
     [(4.0, 3.0, True), (3.0, 4.0, True), (4.0, 3.1, False), (-4.0, -3.1, False), (1.0, -1.0, True), (0.0, 0.0, False)],
 )
-def test_a_subtraction_is_free_of_cancellation_at_a_difference_of_at_least_a_quarter(minuend, subtrahend, expected):
-    """The subtraction is free of cancellation if the 2 values differ by at least a quarter of the larger one."""
+def test_values_that_differ_by_at_least_a_quarter_can_be_subtracted_without_cancellation(a, b, expected):
+    """The 2 values can be subtracted without cancellation if they differ by at least a quarter of the larger one."""
     # --- act / assert -----------------
-    assert is_subtraction_free_of_cancellation(minuend, subtrahend) is expected
+    assert can_subtract_without_cancellation(a, b) is expected
 
 
 @pytest.mark.parametrize(
