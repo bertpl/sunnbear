@@ -5,21 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
-
-### Added
+## 0.4.58 (2027-01-01)
 
 ### Changed
 
 - Require max-div ≥ 0.24.4 to speed up suite selection of `sb-1024a` and `sb-1024b`
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## 0.4.57 (2026-12-31)
 
