@@ -31,20 +31,15 @@ class SunnbearASuiteSelector(SunnbearSuiteSelector):
     """A `SunnbearASuiteSelector` selects the suites of the a-series, the largest one from all candidates."""
 
     series = SB_A_SERIES
-    # The `SearchTimeEstimator`'s constants were measured at this `n_search_workers` and with max-div 0.23.0. They also
-    # hold for max-div 0.24.1, because its searches are as fast. Another number of workers, or a max-div version with
-    # another speed, needs new constants.
     n_search_workers = 32
     search_time_estimator = SearchTimeEstimator(
         constants_by_suite_size=MappingProxyType(
             {
-                # The constants for 1024 were measured with 32 bits per stored distance. The search stores 16 bits per
-                # distance, and max-div is about as fast with 16 bits as with 32.
-                1024: SearchTimeConstants(setup_sec=37.0, sec_per_candidate=1.6e-7),
-                512: SearchTimeConstants(setup_sec=3.8, sec_per_candidate=5.8e-7),
-                256: SearchTimeConstants(setup_sec=3.6, sec_per_candidate=9.6e-7),
-                128: SearchTimeConstants(setup_sec=3.5, sec_per_candidate=1.7e-6),
-                64: SearchTimeConstants(setup_sec=3.6, sec_per_candidate=3.0e-6),
+                1024: SearchTimeConstants(setup_sec=96.0, sec_per_candidate=1.2e-7),
+                512: SearchTimeConstants(setup_sec=7.5, sec_per_candidate=6.2e-7),
+                256: SearchTimeConstants(setup_sec=7.4, sec_per_candidate=1.0e-6),
+                128: SearchTimeConstants(setup_sec=7.4, sec_per_candidate=1.8e-6),
+                64: SearchTimeConstants(setup_sec=7.3, sec_per_candidate=3.2e-6),
             }
         )
     )
