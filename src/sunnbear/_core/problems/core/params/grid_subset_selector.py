@@ -28,12 +28,12 @@ An unmet constraint only makes the subset a little less even. A missing corner i
 
 max-div does not guarantee the same result on every platform, because the order in which its compiled code adds numbers
 can differ. A few grids can therefore get other cells on another platform, or with another version of max-div or numba.
+The tuples of the shipped recipes are therefore precomputed (`precomputed_param_grid_subsets`).
 """
 
 import functools
 import itertools
 import math
-import os
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import TYPE_CHECKING
@@ -55,9 +55,6 @@ if TYPE_CHECKING:
     # max-div exports no public name for the state that it passes to an initialization strategy
     from max_div._core.solver._solver_state import SolverState
 
-# This environment variable, set to ``1``, switches to `GridSubsetSelectionSettings.for_tests`. Only the test suite
-# sets it. An environment variable also reaches the processes that a test starts.
-_FAST_SELECTION_ENV_VAR = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
 # The constraint on the corners outweighs the constraints on the indices of the axes, so max-div meets it first.
 _CORNER_CONSTRAINT_WEIGHT = 10.0
 _SEED = 1
@@ -213,22 +210,9 @@ class GridSubsetSelectionSettings:
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
-    def from_environment(cls) -> "GridSubsetSelectionSettings":
-        """Return the settings of the catalog, or those of the tests if the test suite's environment variable is set."""
-        if os.environ.get(_FAST_SELECTION_ENV_VAR) == "1":
-            return cls.for_tests()
-        else:
-            return cls.for_catalog()
-
-    @classmethod
     def for_catalog(cls) -> "GridSubsetSelectionSettings":
         """Return the settings that pick the parameter tuples of sunnbear's test problems."""
         return cls(preselection_size=10_000, n_iterations_per_tuple=10)
-
-    @classmethod
-    def for_tests(cls) -> "GridSubsetSelectionSettings":
-        """Return faster settings, for tests that need valid tuples of a recipe, but not the best-spread ones."""
-        return cls(preselection_size=1_000, n_iterations_per_tuple=1)
 
 
 # ==================================================================================================

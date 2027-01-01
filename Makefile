@@ -19,6 +19,8 @@ help:
 	@echo '  splash       			        Build splash screen using current version of package.'
 	@echo '  benchmark-suites-build-details Run the benchmark suite pipeline; save and publish its build details artifact.'
 	@echo ''
+	@echo '  precomputed-data               Update the precomputed data of the shipped formulas, after a change to a recipe.'
+	@echo ''
 	@echo '  release       		            Release a version: make release VERSION=X.Y.Z (validates, stamps, tags, pushes).'
 	@echo ''
 	@echo 'Options:'
@@ -27,6 +29,7 @@ help:
 	@echo '  benchmark-suites-build-details - accepts `FIDELITY=<fidelity>`, a `PipelineFidelity` member name in lower case (default: low), to set how much work the pipeline does.'
 	@echo '                                 - accepts `N_WORKERS=<n>` to set the number of worker processes (default: 1 per logical CPU).'
 	@echo '                                 - accepts `DRAFT_SELECTION=1` to cut the fidelity'"'"'s hours of suite selection to a tenth, for a run whose benchmark suites are not used.'
+	@echo '  precomputed-data               - accepts `RECOMPUTE_ALL=1` to compute all data again, not only what is missing or stale.'
 
 build:
 	uv build;
@@ -62,6 +65,9 @@ splash:
 
 benchmark-suites-build-details:
 	uv run python scripts/generate_benchmark_suites_build_details.py --workspace script_outputs/benchmark_suites_build_details --fidelity $(FIDELITY) $(if $(N_WORKERS),--n-workers $(N_WORKERS)) $(if $(filter 1,$(DRAFT_SELECTION)),--draft-selection)
+
+precomputed-data:
+	uv run python -m scripts.update_precomputed_data $(if $(filter 1,$(RECOMPUTE_ALL)),--recompute-all)
 
 release:
 	@test -n "$(VERSION)" || (echo "Usage: make release VERSION=X.Y.Z" && exit 1)

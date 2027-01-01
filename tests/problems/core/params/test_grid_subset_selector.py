@@ -10,8 +10,6 @@ import pytest
 from sunnbear._core.problems.core.params import grid_subset_selector
 from sunnbear._core.problems.core.params.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 
-_FAST_SELECTION_ENV_VAR = "SUNNBEAR_TESTS_FAST_GRID_SUBSET_SELECTION"
-
 
 def _selector(
     shape: tuple[int, ...], *, n_tuples: int, settings: GridSubsetSelectionSettings | None = None
@@ -158,27 +156,3 @@ def test_a_missing_corner_raises(monkeypatch):
     # --- act / assert -----------------
     with pytest.raises(RuntimeError, match="left out a corner"):
         _selector((6, 5), n_tuples=11).select_cells()
-
-
-# ==================================================================================================
-#  GridSubsetSelectionSettings
-# ==================================================================================================
-@pytest.mark.parametrize(
-    "value, expected",
-    [
-        (None, GridSubsetSelectionSettings.for_catalog()),
-        ("0", GridSubsetSelectionSettings.for_catalog()),
-        ("1", GridSubsetSelectionSettings.for_tests()),
-    ],
-)
-def test_only_the_environment_variable_of_the_tests_switches_to_their_settings(monkeypatch, value, expected):
-    """The value ``1`` of the variable gives the settings of the tests; no value, or ``0``, gives those of the
-    catalog."""
-    # --- arrange ----------------------
-    if value is None:
-        monkeypatch.delenv(_FAST_SELECTION_ENV_VAR)
-    else:
-        monkeypatch.setenv(_FAST_SELECTION_ENV_VAR, value)
-
-    # --- act / assert -----------------
-    assert GridSubsetSelectionSettings.from_environment() == expected

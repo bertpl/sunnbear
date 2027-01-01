@@ -11,6 +11,11 @@ from sunnbear._core.problems.core import (
     ParamSubsetGrid,
     ParamTable,
 )
+from sunnbear._core.problems.core.params import (
+    ParamGridSubsetSpec,
+    PrecomputedParamGridSubset,
+    PrecomputedParamGridSubsetRegistry,
+)
 from sunnbear._core.problems.core.params.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 
 
@@ -23,6 +28,36 @@ def test_product_grid():
 
     # --- act / assert -----------------
     assert list(grid.tuples()) == [(0.0, 5.0), (0.0, 6.0), (1.0, 5.0), (1.0, 6.0)]
+
+
+def test_product_grid_finds_each_tuple_by_its_index():
+    """`tuple_at` gives the same tuples as `tuples`, and `tuple_index` is its inverse."""
+    # --- arrange ----------------------
+    grid = ParamProductGrid(
+        axes=(
+            ParamAxis("p1", 0.0, 1.0, 1.0),
+            ParamAxis("p2", 5.0, 5.0, 1.0),
+            ParamAxis("p3", 0.0, 3.0, 1.0, ParamNotation.POW2),
+            ParamAxis("p4", 0.0, 2.0, 1.0),
+        )
+    )
+    tuples = list(grid.tuples())
+
+    # --- act / assert -----------------
+    assert [grid.tuple_at(tuple_index) for tuple_index in range(len(tuples))] == tuples
+    cells = itertools.product(range(2), range(1), range(4), range(3))
+    assert [grid.tuple_index(cell) for cell in cells] == list(range(len(tuples)))
+
+
+@pytest.mark.parametrize("tuple_index", [-1, 6])
+def test_product_grid_rejects_an_index_outside_its_tuples(tuple_index):
+    """An index below 0, or at or above the number of tuples, raises an `IndexError`."""
+    # --- arrange ----------------------
+    grid = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 0.0, 2.0, 1.0)))
+
+    # --- act / assert -----------------
+    with pytest.raises(IndexError, match=f"no tuple with the index {tuple_index}"):
+        grid.tuple_at(tuple_index)
 
 
 def test_coupled_grid_same_lengths():
@@ -188,7 +223,7 @@ def _subset_grid(n_tuples: int, summary: str | None = None) -> ParamSubsetGrid:
 
 @pytest.mark.parametrize("n_tuples", [12, 25])
 def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
-    """The subset holds the corners first and every value of every axis; an axis with 1 value keeps it throughout."""
+    """The subset holds the corners and every value of every axis; an axis with 1 value keeps it throughout."""
     # --- arrange ----------------------
     grid = _subset_grid(n_tuples)
 
@@ -197,28 +232,52 @@ def test_subset_grid_spreads_over_the_axes_with_more_than_1_value(n_tuples):
 
     # --- assert -----------------------
     assert len(set(tuples)) == n_tuples
-    assert tuples[:4] == [(0.0, 5.0, 0.0), (0.0, 5.0, 0.9), (9.0, 5.0, 0.0), (9.0, 5.0, 0.9)]
+    assert {(0.0, 5.0, 0.0), (0.0, 5.0, 0.9), (9.0, 5.0, 0.0), (9.0, 5.0, 0.9)} <= set(tuples)
     assert {t[0] for t in tuples} == set(grid.axes[0].values())
     assert {t[1] for t in tuples} == {5.0}
     assert {t[2] for t in tuples} == set(grid.axes[2].values())
 
 
 def test_subset_grid_takes_the_cells_of_the_grid_subset_selector():
-    """The subset's tuples are the values at the cells that `GridSubsetSelector` picks for the axes that vary."""
+    """The subset's tuples are the values at the cells that `GridSubsetSelector` picks for the axes that vary, in the
+    order of the full grid."""
     # --- arrange ----------------------
     grid = _subset_grid(20)
     a_axis, _, c_axis = grid.axes
     selector = GridSubsetSelector(
         positions_per_axis=(a_axis.values_scaled_to_unit_interval(), c_axis.values_scaled_to_unit_interval()),
         n_tuples=20,
-        settings=GridSubsetSelectionSettings.from_environment(),
+        settings=GridSubsetSelectionSettings.for_catalog(),
     )
 
     # --- act --------------------------
     tuples = list(grid.tuples())
 
     # --- assert -----------------------
-    assert tuples == [(a_axis.values()[i], 5.0, c_axis.values()[k]) for i, k in selector.select_cells()]
+    assert tuples == [(a_axis.values()[i], 5.0, c_axis.values()[k]) for i, k in sorted(selector.select_cells())]
+
+
+def test_subset_grid_takes_its_precomputed_tuples(monkeypatch):
+    """Where a subset is precomputed, `tuples` takes those tuples, and max-div doesn't run."""
+    # --- arrange ----------------------
+    grid = _subset_grid(4)
+    precomputed_subset = PrecomputedParamGridSubset(axes=grid.axes, tuple_indices=(0, 1, 50, 99))
+    monkeypatch.setattr(
+        PrecomputedParamGridSubsetRegistry, "_subsets_by_spec", {precomputed_subset.subset_spec: precomputed_subset}
+    )
+    monkeypatch.setattr(ParamSubsetGrid, "pick_tuple_indices", lambda _self: pytest.fail("max-div ran"))
+
+    # --- act / assert -----------------
+    assert list(grid.tuples()) == [(0.0, 5.0, 0.0), (0.0, 5.0, 0.1), (5.0, 5.0, 0.0), (9.0, 5.0, 0.9)]
+
+
+def test_the_subset_spec_leaves_out_the_summary():
+    """2 subset grids that differ only in their summary have the same spec: their axes and number of tuples."""
+    # --- arrange ----------------------
+    grid = _subset_grid(20, summary="The spread.")
+
+    # --- act / assert -----------------
+    assert grid.subset_spec == _subset_grid(20).subset_spec == ParamGridSubsetSpec(axes=grid.axes, n_tuples=20)
 
 
 @pytest.mark.parametrize(

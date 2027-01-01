@@ -31,6 +31,7 @@ names must match the formula's declared `param_names`, which is what fixes the
 meaning of tuple position (`Formula._validate_recipes`).
 """
 
+import functools
 import itertools
 import math
 from abc import ABC, abstractmethod
@@ -39,7 +40,9 @@ from dataclasses import dataclass
 
 from .grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 from .param_axis import ParamAxis
+from .param_grid_subset_spec import ParamGridSubsetSpec
 from .param_values import CANONICAL_DIGITS, ParamNotation
+from .precomputed_param_grid_subset_registry import PrecomputedParamGridSubsetRegistry
 
 
 # ==================================================================================================
@@ -111,7 +114,37 @@ class ParamProductGrid(ParamGrid):
 
     def tuples(self) -> Iterator[tuple[float, ...]]:
         """Materialize every combination of the axes' values, the last axis varying fastest."""
-        yield from itertools.product(*(axis.values() for axis in self.axes))
+        yield from itertools.product(*self._values_per_axis)
+
+    def tuple_index(self, index_per_axis: tuple[int, ...]) -> int:
+        """Return the position in `tuples` of the tuple with these indices on the axes."""
+        tuple_index = 0
+        for index, values in zip(index_per_axis, self._values_per_axis, strict=True):
+            tuple_index = tuple_index * len(values) + index
+        return tuple_index
+
+    def tuple_at(self, tuple_index: int) -> tuple[float, ...]:
+        """Return the tuple at this position in `tuples`, without listing the others.
+
+        Raises:
+            IndexError: If `tuples` has no such position.
+        """
+        remaining_index = tuple_index
+        reversed_param_tuple = []
+        for values in reversed(self._values_per_axis):
+            remaining_index, index = divmod(remaining_index, len(values))
+            reversed_param_tuple.append(values[index])
+        if remaining_index != 0:
+            raise IndexError(f"The grid has no tuple with the index {tuple_index}.")
+        return tuple(reversed(reversed_param_tuple))
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @functools.cached_property
+    def _values_per_axis(self) -> tuple[tuple[float, ...], ...]:
+        """Return the values of each axis. They are cached, because `tuple_at` needs them for every tuple."""
+        return tuple(axis.values() for axis in self.axes)
 
 
 # ==================================================================================================
@@ -192,9 +225,13 @@ class ParamSubsetGrid(ParamGrid):
 
     An axis with 1 value keeps that value in every tuple and takes no part in choosing the subset.
 
-    The first subset after an installation takes about half a minute, because max-div then compiles its functions once.
-    After that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that it
-    chose.
+    The tuples of sunnbear's own formulas are precomputed (`PrecomputedParamGridSubsetRegistry`), so they are the same
+    on every platform. max-div runs only for other subsets, whose tuples can differ slightly between platforms:
+
+    - the first of them after an installation takes about half a minute, because max-div then compiles its functions
+      once;
+    - after that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that
+      max-div chose.
 
     Attributes:
         n_tuples: The number of tuples: at least the number of corners, `2^d`, and at most the number of combinations of
@@ -220,21 +257,42 @@ class ParamSubsetGrid(ParamGrid):
             )
 
     def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the subset's tuples in the order of `GridSubsetSelector.select_cells`, the corners first."""
-        values_per_axis = [axis.values() for axis in self.axes]
-        varied_axis_indices = [i_axis for i_axis, values in enumerate(values_per_axis) if len(values) > 1]
+        """Materialize the subset's tuples in the order in which the axes' Cartesian product lists them."""
+        precomputed_subset = PrecomputedParamGridSubsetRegistry.find(self.subset_spec)
+        if precomputed_subset is not None:
+            tuple_indices = precomputed_subset.tuple_indices
+        else:
+            tuple_indices = self.pick_tuple_indices()
+        full_grid = ParamProductGrid(axes=self.axes)
+        for tuple_index in tuple_indices:
+            yield full_grid.tuple_at(tuple_index)
+
+    @property
+    def subset_spec(self) -> ParamGridSubsetSpec:
+        """Return what identifies the subset's tuples: the axes and the number of tuples."""
+        return ParamGridSubsetSpec(axes=self.axes, n_tuples=self.n_tuples)
+
+    def pick_tuple_indices(self) -> tuple[int, ...]:
+        """Let max-div pick the tuples, and return their indices into the tuples of the full grid, ascending.
+
+        `tuples` calls this method only for a subset that has no precomputed tuples.
+        """
+        varied_axis_indices = [i_axis for i_axis, axis in enumerate(self.axes) if len(axis.values()) > 1]
         selector = GridSubsetSelector(
             positions_per_axis=tuple(
                 self.axes[i_axis].values_scaled_to_unit_interval() for i_axis in varied_axis_indices
             ),
             n_tuples=self.n_tuples,
-            settings=GridSubsetSelectionSettings.from_environment(),
+            settings=GridSubsetSelectionSettings.for_catalog(),
         )
+        full_grid = ParamProductGrid(axes=self.axes)
+        tuple_indices = []
         for cell in selector.select_cells():
-            param_tuple = [values[0] for values in values_per_axis]
+            index_per_axis = [0] * len(self.axes)
             for i_axis, index in zip(varied_axis_indices, cell, strict=True):
-                param_tuple[i_axis] = values_per_axis[i_axis][index]
-            yield tuple(param_tuple)
+                index_per_axis[i_axis] = index
+            tuple_indices.append(full_grid.tuple_index(tuple(index_per_axis)))
+        return tuple(sorted(tuple_indices))
 
     # --------------------------------------------------------------------------
     #  Texts for a reader

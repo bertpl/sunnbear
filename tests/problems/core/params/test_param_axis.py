@@ -1,3 +1,4 @@
+import json
 import math
 from fractions import Fraction
 
@@ -392,3 +393,24 @@ def test_axis_values_label_and_summary(axis, label, summary):
 def test_axis_is_logarithmic_as_its_notation(notation):
     """An axis is logarithmic exactly when its notation is."""
     assert ParamAxis("p", 0.0, 1.0, 0.5, notation).is_logarithmic is notation.is_logarithmic
+
+
+# ==================================================================================================
+#  JSON values
+# ==================================================================================================
+@pytest.mark.parametrize(
+    "axis",
+    [
+        ParamAxis("p", -0.4, 2.0, 0.2),
+        ParamAxis("n", 0.0, 3.0, 0.02, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER),
+    ],
+)
+def test_axis_survives_a_round_trip_through_json(axis):
+    """An axis is rebuilt from the JSON text of its values, with the members of its enums."""
+    # --- act --------------------------
+    rebuilt_axis = ParamAxis.from_json_values(json.loads(json.dumps(axis.to_json_values())))
+
+    # --- assert -----------------------
+    assert rebuilt_axis == axis
+    assert type(rebuilt_axis.notation) is ParamNotation
+    assert type(rebuilt_axis.rounding) is type(axis.rounding)

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
-from typing import NamedTuple, assert_never
+from typing import Any, NamedTuple, Self, assert_never
 
 from .param_values import CANONICAL_DIGITS, ParamNotation, _round_argument
 
@@ -284,6 +284,17 @@ class ParamAxis:
             i_first = i_next
         return tuple(value_position_ranges)
 
+    def to_json_values(self) -> dict[str, Any]:
+        """Return the axis as JSON values, 1 key per attribute."""
+        return {
+            "param_name": self.param_name,
+            "start": self.start,
+            "stop": self.stop,
+            "step": self.step,
+            "notation": self.notation.value,
+            "rounding": None if self.rounding is None else self.rounding.value,
+        }
+
     # --------------------------------------------------------------------------
     #  Texts for a reader
     # --------------------------------------------------------------------------
@@ -370,3 +381,23 @@ class ParamAxis:
             return tuple(values)
         else:
             return self.rounding.round_values(values)
+
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def from_json_values(cls, json_values: dict[str, Any]) -> Self:
+        """Return the axis rebuilt from the JSON values of `to_json_values`.
+
+        Raises:
+            ValueError: If the values don't form a valid axis.
+        """
+        rounding = json_values["rounding"]
+        return cls(
+            param_name=json_values["param_name"],
+            start=json_values["start"],
+            stop=json_values["stop"],
+            step=json_values["step"],
+            notation=ParamNotation(json_values["notation"]),
+            rounding=None if rounding is None else ParamRounding(rounding),
+        )
