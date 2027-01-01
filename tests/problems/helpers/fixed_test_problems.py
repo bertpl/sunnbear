@@ -2,7 +2,7 @@
 test problems at which the tests of the formula evaluate it.
 
 The tests of a formula don't take its test problems from its recipes, so a change to a recipe breaks no test of the
-formula itself. `scripts/generate_fixed_test_problems.py` picks the test problems and writes them with this module.
+formula itself. `scripts/update_precomputed_data.py` picks the test problems and writes them with this module.
 
 The file has 1 row per test problem, sorted by stable id. Its columns are:
 
@@ -28,31 +28,37 @@ needs_every_test_problem = False
 # ==================================================================================================
 #  Main API
 # ==================================================================================================
-def load_fixed_test_problems(formula: Formula) -> list[CandidateTestProblem]:
+def load_fixed_test_problems(formula: Formula, *, needs_validation: bool = True) -> list[CandidateTestProblem]:
     """Return the formula's test problems from the file.
 
     With pytest's option `--include-slow-tests`, the result holds every test problem of the formula's recipes.
 
+    Args:
+        needs_validation: Whether to check that the formula accepts the test problems. The check evaluates the formula,
+            which compiles the functions that it calls. Over many formulas, this takes about 30 seconds.
+
     Raises:
-        ValueError: If the file has no test problem of the formula, or has one that the formula rejects.
+        ValueError: If the file has no test problem of the formula, or if `needs_validation` is True and the file
+            has one that the formula rejects.
     """
     if needs_every_test_problem:
         return list(formula.build_all_candidates())
     else:
         how_to_write_rows = (
-            "Write its rows with `uv run python -m scripts.generate_fixed_test_problems "
+            "Write its rows with `uv run python -m scripts.update_precomputed_data "
             f"{formula.format_number(formula.number)}`."
         )
         param_tuples = _read_param_tuples_by_stable_id(_FILE_PATH).get(formula.stable_id, [])
         if not param_tuples:
             raise ValueError(f"{_FILE_PATH.name} has no test problem of {formula.label}. {how_to_write_rows}")
         test_problems = [formula.build_candidate(param_values) for param_values in param_tuples]
-        for test_problem in test_problems:
-            if not formula.check_param_tuple_validity(*test_problem.id.param_values):
-                raise ValueError(
-                    f"{_FILE_PATH.name} has the test problem {test_problem.id}, whose parameter values the formula "
-                    f"rejects. {how_to_write_rows}"
-                )
+        if needs_validation:
+            for test_problem in test_problems:
+                if not formula.check_param_tuple_validity(*test_problem.id.param_values):
+                    raise ValueError(
+                        f"{_FILE_PATH.name} has the test problem {test_problem.id}, whose parameter values the formula "
+                        f"rejects. {how_to_write_rows}"
+                    )
         return test_problems
 
 
