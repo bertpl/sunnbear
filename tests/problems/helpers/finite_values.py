@@ -9,11 +9,12 @@ from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 @dataclass(frozen=True, kw_only=True)
 class FiniteValuesSpec:
-    """A spec holds the x-values at which 1 formula could return infinity or NaN, and finds where it does, or where
-    ``abs(f)`` exceeds `highest_abs_value`.
+    """A spec holds the x-values at which 1 formula could return infinity or NaN, and finds those at which the formula
+    does so, or at which ``abs(f)`` exceeds `highest_abs_value`.
 
-    Such an x-value is a pole, or an end of the function's domain. Candidate validation can miss it, because validation
-    evaluates a function at some x-values only, and the function can be infinite or NaN at a single float.
+    Such an x-value is, for example, a pole or an end of the function's domain. Candidate validation can miss an
+    infinite or NaN value, because validation evaluates a function at some x-values only, and the function can have such
+    a value at a single float.
 
     Attributes:
         formula_number: The formula's number, as `FormulaRegistry.formula_from_number` takes it.

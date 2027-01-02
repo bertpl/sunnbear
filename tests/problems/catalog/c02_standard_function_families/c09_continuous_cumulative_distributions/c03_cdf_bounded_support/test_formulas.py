@@ -1,4 +1,4 @@
-"""`DISTRIBUTIONS` names every CDF formula with bounded support, and the recipes of each share no tuple."""
+"""`DISTRIBUTIONS` names every CDF formula with bounded support, and no 2 recipes of the same formula share a tuple."""
 
 import pytest
 

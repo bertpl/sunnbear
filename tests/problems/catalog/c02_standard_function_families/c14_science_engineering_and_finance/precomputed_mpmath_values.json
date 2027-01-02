@@ -236,7 +236,7 @@
     ]
   },
   "lvlqjtcx": {
-    "mpmath_function_hash": "0a635f01ac75e0dc86cbbdfb689428f34acc0fe442dd5cadd36514c05687e593",
+    "mpmath_function_hash": "6609c4e8eb7ddda86722b77f209cb8ab85c989254a6a3e81d32bc778bd88fc7c",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -921,7 +921,7 @@
     ]
   },
   "s347iu3o": {
-    "mpmath_function_hash": "6bfb5d35410bdbbcce4df93a1d714ad43790800167d8e4b7a344bb6801fca5d2",
+    "mpmath_function_hash": "29f7dc14825634f6ecf1c707485ac84a5f541a48393fc2b0a0508d4fd704eb87",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -1677,7 +1677,7 @@
     ]
   },
   "w4y4lido": {
-    "mpmath_function_hash": "6c0db4645cba7a853e41d8724f64c6071d0d324ee7c6f854bb459d8d6a1056e4",
+    "mpmath_function_hash": "cb02567e1a3fadd73f7db03719076bfdc8dab15d1b20d024fa8be5db1ce502bc",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -1844,7 +1844,7 @@
     ]
   },
   "wqul46ze": {
-    "mpmath_function_hash": "78b01aa5154c36dbfd63375c8c173654a969d666b9dd8cfbcef351268bc924be",
+    "mpmath_function_hash": "2a6c6e6c6bbef5483126c8bc5a6081106cd594fdb6a49afbe0b1c53d4a5f37fe",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -2080,7 +2080,7 @@
     ]
   },
   "xavrdmno": {
-    "mpmath_function_hash": "27c8cc1c26815784ff875e6cb77a1074f8886576cf9204c755bdc48e6ba643ca",
+    "mpmath_function_hash": "9d6750fdff43d603285bc26d4a87e5381fd6f31f7c81e466b2b69b8f4b85eb27",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -2223,7 +2223,7 @@
     ]
   },
   "ytaa577d": {
-    "mpmath_function_hash": "3ce4c15aee428fadb1fffa4e58871c2cbe637f4a11893e230062a68289498355",
+    "mpmath_function_hash": "ba05db5c41e300d17507c2569098dd72c2dba789de5d19fa21add406eb4a0f67",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {

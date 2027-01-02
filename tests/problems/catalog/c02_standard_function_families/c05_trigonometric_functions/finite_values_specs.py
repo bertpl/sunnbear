@@ -30,12 +30,14 @@ def x_and_c_values_of_tangent_across_poles(problem):
 # ==================================================================================================
 #  Secant
 # ==================================================================================================
-def poles_of_secant(problem):
+def poles_of_secant_with_index_and_c(problem):
     """Yield the index ``i`` of a pole, a value of ``c``, and the pole's x-value at that ``c``.
 
     - The poles are the 1st, the 2nd and the last one of the interval, counted from the upper bound.
     - The values of ``c`` are 0 and both ends of the c-range. For a test problem without a c-range, which candidate
       validation rejects, ``c`` is only 0.
+
+    A test problem with ``n = 0`` has no pole in its interval, so this function yields nothing for it.
     """
     n, d, _ = problem.id.param_values
     if n < 1.0:
@@ -59,8 +61,8 @@ def poles_of_secant(problem):
 
 
 def x_and_c_values_of_secant(problem):
-    """Yield the 9 floats around each pole of `poles_of_secant`."""
-    for _, c, pole in poles_of_secant(problem):
+    """Yield each pole of `poles_of_secant_with_index_and_c` and the floats next to it, on both sides."""
+    for _, c, pole in poles_of_secant_with_index_and_c(problem):
         for n_ulps in range(-4, 5):
             yield pole + n_ulps * math.ulp(pole), c
 

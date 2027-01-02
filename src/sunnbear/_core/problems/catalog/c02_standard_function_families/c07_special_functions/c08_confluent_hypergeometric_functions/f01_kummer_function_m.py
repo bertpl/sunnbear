@@ -74,8 +74,8 @@ class KummerFunctionM(Formula):
     A tuple is valid only when the function has opposite signs at both bounds, and its size there is within 2 limits:
 
     - at most `HIGHEST_ABS_FUNCTION_VALUE`, which limits ``b`` to between about 250 and 450 for most parameters;
-    - at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, which limits how far to the left ``a`` can lie, where ``M`` falls
-      like an exponential to the left.
+    - at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, which limits how far below 0 ``a`` can lie if ``M`` falls toward 0
+      like an exponential on that side.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.

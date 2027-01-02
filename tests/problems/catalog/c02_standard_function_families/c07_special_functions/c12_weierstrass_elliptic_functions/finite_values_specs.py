@@ -5,7 +5,8 @@ import math
 
 from tests.problems.helpers.finite_values import FiniteValuesSpec
 
-# The formulas stay 2^-60 away from a pole, so the offsets include values below and above that distance.
+# An argument closer than 2^-60 to a pole is moved to that distance from it (`argument_moved_off_poles`), so the offsets
+# include values below and above that distance.
 _OFFSETS_FROM_A_POLE = (
     0.0,
     *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-61, 2.0**-60, 2.0**-52)),

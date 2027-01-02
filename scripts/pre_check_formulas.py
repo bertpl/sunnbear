@@ -25,7 +25,7 @@ formula:
 - the agreement of the function's values with those computed by mpmath;
 - the sign of the function next to its roots, which has to be opposite on the 2 sides of a root;
 - the effect of ``c`` that the formula's presentation declares;
-- the size of the function's values where it could return infinity or NaN, such as at a pole;
+- the size of the function's values where the function could return infinity or NaN, such as at a pole;
 - the size of the function's values at both bounds, which shows whether the function underflows toward a bound.
 
 The report goes to the console and to ``script_outputs/pre_check/report.txt``. The script exits with status 1 if a check
@@ -490,7 +490,7 @@ def _has_expected_signs_next_to_roots(
 def _is_finite_where_it_could_fail(
     test_problem: CandidateTestProblem, *, finite_values_spec: FiniteValuesSpec | None
 ) -> bool | None:
-    """Return whether ``abs(f)`` stays within the spec's limit at each of its x and ``c``, or None without a spec."""
+    """Return whether ``abs(f)`` is within the limit at each pair ``(x, c)`` of the spec, or None without a spec."""
     if finite_values_spec is None:
         return None
     else:

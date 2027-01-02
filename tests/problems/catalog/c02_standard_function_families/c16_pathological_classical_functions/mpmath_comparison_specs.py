@@ -19,7 +19,7 @@ MPMATH_COMPARISON_SPECS = (
     MpmathComparisonSpec(
         formula_number=(2, 16, 8),
         mpmath_function=log_periodic_oscillation_in_mpmath,
-        # the distances from c go from a large to an extremely small one
+        # the function oscillates at every scale around x = c, so the distances from c differ by orders of magnitude
         x_values_at_each_c=lambda _problem, c: tuple(c + u for u in (-0.3, 1e-8, 1e-3, 0.123, 0.5, 0.9)),
     ),
 )

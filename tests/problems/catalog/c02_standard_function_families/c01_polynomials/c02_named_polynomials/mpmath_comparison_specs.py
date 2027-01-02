@@ -47,7 +47,7 @@ def gegenbauer_in_mpmath(x, c, n, alpha):
     """Return the Gegenbauer polynomial at ``x - c/n^2``, divided by its value at 1, computed with `jacobi_in_mpmath`.
 
     The Jacobi polynomial with both parameters equal to ``alpha - 1/2`` is a multiple of the Gegenbauer polynomial, so
-    the 2 quotients are equal.
+    dividing each polynomial by its value at 1 gives the same result.
 
     mpmath's Gegenbauer polynomial is 0 everywhere at ``alpha = 0``, so it cannot be divided by its value at 1.
     """
@@ -55,8 +55,10 @@ def gegenbauer_in_mpmath(x, c, n, alpha):
 
 
 def associated_legendre_in_mpmath(x, c, n, m, _d1, _d2):
-    """Return ``N*P_l^m(u)`` with ``u = (x - c)/(1 + abs(c))``, as mpmath's Gegenbauer polynomial times a power and a
-    constant.
+    """Return ``N*P_l^m(u)`` with ``l = n + m``, ``u = (x - c)/(1 + abs(c))`` and the constant ``N`` of
+    `AssociatedLegendrePolynomial`.
+
+    The value is computed as mpmath's Gegenbauer polynomial times a power and a constant.
 
     The ``m``-th derivative of ``P_l`` is ``1*3*5*...*(2*m - 1)`` times the Gegenbauer polynomial of degree
     ``n = l - m`` with the parameter ``m + 1/2``.

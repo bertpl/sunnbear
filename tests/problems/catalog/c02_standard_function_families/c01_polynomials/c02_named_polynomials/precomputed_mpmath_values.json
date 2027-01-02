@@ -1765,7 +1765,7 @@
     ]
   },
   "s650jh4g": {
-    "mpmath_function_hash": "c8bfed40f813b25051f8061ab8c9c0e84e5e724e7604c5fa6e5fefafff446442",
+    "mpmath_function_hash": "4a54c2c4c212bfd9326065ebf76b369722d1ca834931bcb514298c4009002a38",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -2154,7 +2154,7 @@
     ]
   },
   "tajcqnkn": {
-    "mpmath_function_hash": "d17ace979cda8e3abd7d34977a2e9a6ddf8ba223d4cb80a01ad1281af6c844df",
+    "mpmath_function_hash": "dde284d54275d4ae2ec36cb0ce82a38127e2f623c092429853ed55553f4c68a5",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {

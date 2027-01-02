@@ -29,7 +29,7 @@ LOWEST_LOG_DENSITY_AT_ROOT = math.log(LOWEST_ABS_VALUE_AWAY_FROM_ROOTS)
 LOWEST_ABS_ROOT_NEAR_ORIGIN = 1e-6
 
 
-def check_distribution_param_tuple_validity(  # noqa: C901 — each branch is 1 condition, in the order of the checks
+def check_distribution_param_tuple_validity(  # noqa: C901 — each branch checks 1 condition
     compiled_formula: Callable[..., float],
     param_values: tuple[float, ...],
     *,

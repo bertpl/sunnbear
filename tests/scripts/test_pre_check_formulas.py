@@ -212,7 +212,7 @@ def _raise_value_error(*_args: float) -> mpmath.mpf:
 @pytest.fixture
 def set_specs(monkeypatch):
     """Return a function that sets `ExampleCubic`'s mpmath function, if any, its expected sign to the right of 0, and
-    the x-values, if any, at which it has to be finite."""
+    the x-values, if any, at which the formula has to be finite."""
 
     def set_specs(
         mpmath_function, *, sign_right_of_root: float = 1.0, x_values_to_be_finite_at: tuple[float, ...] = ()
@@ -318,12 +318,12 @@ def test_the_values_at_the_bounds_are_checked_except_for_published_test_problems
     # --- act --------------------------
     results = check_formula(ExampleCubic(), [(0.0,)])
     monkeypatch.setattr(pre_check_formulas, "_PUBLISHED_TEST_PROBLEMS_CATEGORY_NUMBER", ExampleCubic.number[0])
-    results_of_published = check_formula(ExampleCubic(), [(0.0,)])
+    results_of_published_test_problem = check_formula(ExampleCubic(), [(0.0,)])
 
     # --- assert -----------------------
     assert "values at the bounds" in [name for name, _ in results.errors]
-    assert "values at the bounds" not in [name for name, _ in results_of_published.errors]
-    assert results_of_published.n_not_judged_per_check["values at the bounds"] == 1
+    assert "values at the bounds" not in [name for name, _ in results_of_published_test_problem.errors]
+    assert results_of_published_test_problem.n_not_judged_per_check["values at the bounds"] == 1
 
 
 @pytest.mark.only_with_numba_jit

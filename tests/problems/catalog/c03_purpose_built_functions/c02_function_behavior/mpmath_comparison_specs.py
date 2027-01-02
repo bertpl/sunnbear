@@ -42,7 +42,8 @@ def line_times_exponential_in_mpmath(x, c, s):
 def line_times_stepped_exponential_in_mpmath(x, c, n, s):
     """Return ``(x - c)*exp(s*k/n)``, with the step ``k = floor(n*x + 1/2)`` computed in float64.
 
-    Next to a jump, float64 can round ``n*x + 1/2`` onto the next step, so this function uses that step.
+    Next to a jump, float64 can round ``n*x + 1/2`` onto the next step. The formula then uses that next step, so this
+    function has to use it too.
     """
     k = math.floor(n * x + 0.5)
     with mpmath.workdps(50):

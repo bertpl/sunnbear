@@ -18,18 +18,18 @@ from .sign_change_specs import planck_x_of_maximum
 
 
 def diode_equation(x, s, d):
-    """Return the voltage over the diode plus the one over the resistor, minus the supply voltage."""
+    """Return the voltage over the diode plus the voltage over the resistor, minus the supply voltage."""
     return mpmath.exp(s * x) - 1 + x - d
 
 
 def annuity_value_difference(x, n, r, _b):
-    """Return the value of an annuity at the rate ``x``, minus the one at the rate ``r``."""
+    """Return the value of an annuity at the rate ``x``, minus the value at the rate ``r``."""
     value_at_x, value_at_r = ((1 - (1 + rate) ** (-n)) / rate if rate != 0 else n for rate in (x, r))
     return value_at_x - value_at_r
 
 
 def black_scholes_price_difference(x, k, r, _b):
-    """Return the price of an option at the volatility ``x``, minus the one at the volatility ``r``."""
+    """Return the price of an option at the volatility ``x``, minus the price at the volatility ``r``."""
     price_at_x, price_at_r = (
         mpmath.ncdf(-k / s + s / 2) - mpmath.exp(k) * mpmath.ncdf(-k / s - s / 2) if s > 0 else mpmath.mpf(0)
         for s in (x, r)
@@ -38,7 +38,7 @@ def black_scholes_price_difference(x, k, r, _b):
 
 
 def van_der_waals_pressure_difference(x, temperature, d, _a, _b):
-    """Return the pressure at the volume ``x``, minus the one at the volume ``1 + d``."""
+    """Return the pressure at the volume ``x``, minus the pressure at the volume ``1 + d``."""
     pressure_at_x, pressure_at_root = (8 * temperature / (3 * v - 1) - 3 / v**2 for v in (x, 1 + d))
     return pressure_at_x - pressure_at_root
 
@@ -75,14 +75,18 @@ def planck_law_difference(x, d, _d1, _d2):
 
 
 def morse_potential_difference(x, r, _a, _b):
-    """Return the energy at the distance ``x``, minus the one at the distance ``r``."""
-    # the energy is exp(-2*u) - 2*exp(-u), because far out on the tail (1 - exp(-u))^2 - 1 would need more digits
+    """Return the energy at the distance ``x``, minus the energy at the distance ``r``."""
+    # the energy (1 - exp(-u))^2 - 1 is computed as exp(-2*u) - 2*exp(-u), because subtracting 1 would cancel the
+    # leading digits far out on the tail
     energy_at_x, energy_at_r = (mpmath.exp(-2 * u) - 2 * mpmath.exp(-u) for u in (x, r))
     return energy_at_x - energy_at_r
 
 
 def rachford_rice_equation(x, r, k_1, k_2):
-    """Return the sum of the terms of the 2 components."""
+    """Return the sum of the Rachford-Rice equation for 2 components, in which x is the share that evaporates.
+
+    The share of the 1st component in the mixture follows from ``r``, so that the sum is 0 at ``x = r``.
+    """
     share_1 = (1 + r * (k_1 - 1)) * (1 - k_2) / (k_1 - k_2)
     return share_1 * (k_1 - 1) / (1 + x * (k_1 - 1)) + (1 - share_1) * (k_2 - 1) / (1 + x * (k_2 - 1))
 
@@ -90,8 +94,8 @@ def rachford_rice_equation(x, r, k_1, k_2):
 # ==================================================================================================
 #  How c acts
 # ==================================================================================================
-# Each function takes an x, a ``c`` and the parameters, and returns the x and the parameters at which the equation at
-# ``c = 0`` gives the value of f.
+# Each function takes an x, a ``c`` and the parameters of f. It returns another x and other parameters, at which the
+# equation for ``c = 0`` has the same value as f at the given x and ``c``.
 
 
 def _shift_x(x, c, *params):

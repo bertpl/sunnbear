@@ -19,7 +19,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonom
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
-from .finite_values_specs import poles_of_secant
+from .finite_values_specs import poles_of_secant_with_index_and_c
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -158,7 +158,7 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
 
 def test_secant_changes_sign_across_its_poles():
     """At each fixed test problem with a pole, `Secant` has opposite signs 4 ulps left and right of the poles that
-    `poles_of_secant` gives."""
+    `poles_of_secant_with_index_and_c` gives."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
     candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[0] >= 1.0]
@@ -166,7 +166,7 @@ def test_secant_changes_sign_across_its_poles():
     # --- act / assert -----------------
     assert candidates
     for candidate in candidates:
-        for i, c, pole in poles_of_secant(candidate):
+        for i, c, pole in poles_of_secant_with_index_and_c(candidate):
             value_left, value_right = (candidate.xc_fun(pole + k * math.ulp(pole), c) for k in (-4, 4))
             # right of every pole with an odd i lies a valley, in which f goes to infinity next to the pole
             sign_right_of_pole = 1.0 if i % 2 == 1 else -1.0
