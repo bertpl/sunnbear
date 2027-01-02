@@ -1,6 +1,6 @@
 {
   "bqgck3do": {
-    "mpmath_function_hash": "6399e6512daa9dc53160226df09bda96d90b4cb57ee98040d01703281fb3d5b3",
+    "mpmath_function_hash": "74d3636bfc58fb481061403da3e8094b539578d6f32a14d55bead2d0ad9b6fe3",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
@@ -236,7 +236,7 @@
     ]
   },
   "ihkjgf4u": {
-    "mpmath_function_hash": "9c899f7c15fa5119a04a88a86cb5e8c50eee002f168574bdbe030a41d07fce24",
+    "mpmath_function_hash": "baea940e2299353becbbd6148787b1bd65c1385a2bad72dca426fe60b5e1ee03",
     "is_compared_at_c_0_only": false,
     "test_problems": [
       {
