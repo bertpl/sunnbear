@@ -1,8 +1,5 @@
 """A parameter axis sweeps 1 parameter of a formula over a grid of values, and `ParamRounding` rounds them to integers.
 
-`recipes` combines axes into parameter tuples. This module is separate from `recipes` to avoid a circular
-import: `recipes` imports modules that themselves import `ParamAxis`.
-
 When an axis's notation builds each grid value (`ParamNotation.build_value_from_argument`),
 it rounds the notation's argument to `CANONICAL_DIGITS` significant digits, so values print
 short, are easy for a person to scan, and reproduce exactly.
@@ -15,7 +12,7 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
-from typing import Any, NamedTuple, Self, assert_never
+from typing import Any, NamedTuple, assert_never
 
 from .param_values import CANONICAL_DIGITS, ParamNotation, _round_argument
 
@@ -379,23 +376,3 @@ class ParamAxis:
             return tuple(values)
         else:
             return self.rounding.round_values(values)
-
-    # --------------------------------------------------------------------------
-    #  Factory methods
-    # --------------------------------------------------------------------------
-    @classmethod
-    def from_json_values(cls, json_values: dict[str, Any]) -> Self:
-        """Return the axis rebuilt from the JSON values of `to_json_values`.
-
-        Raises:
-            ValueError: If the values don't form a valid axis.
-        """
-        rounding = json_values["rounding"]
-        return cls(
-            param_name=json_values["param_name"],
-            start=json_values["start"],
-            stop=json_values["stop"],
-            step=json_values["step"],
-            notation=ParamNotation(json_values["notation"]),
-            rounding=None if rounding is None else ParamRounding(rounding),
-        )

@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
@@ -92,7 +92,7 @@ class HadamardsGammaFunction(Formula):
         - On the flat tail: ``r`` from -160 to 0, with ``a`` from -2^30 to -1 and ``b`` from 1 to 40.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 2.5, 60.0, 0.5),
                     ParamAxis("a", 1.0, 1.0, 1.0),
@@ -104,7 +104,7 @@ class HadamardsGammaFunction(Formula):
                     "interval reaches, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.3, 1.8, 0.01),
                     ParamAxis("a", -10.0, 0.8, 0.1),
@@ -116,7 +116,7 @@ class HadamardsGammaFunction(Formula):
                     "where the function is nearly flat."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -160.0, 0.0, 1.0),
                     ParamAxis("a", 0.0, 30.0, 0.25, ParamNotation.NEG_POW2),

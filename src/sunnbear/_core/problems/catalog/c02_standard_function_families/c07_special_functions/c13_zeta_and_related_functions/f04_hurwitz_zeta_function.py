@@ -14,8 +14,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -133,7 +133,7 @@ class HurwitzZetaFunction(Formula):
           to -2^-30.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", 0.0, 6.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
@@ -146,7 +146,7 @@ class HurwitzZetaFunction(Formula):
                     "the flat tail. A larger shift hardly changes the difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", 1.0, 10.0, 0.1),
                     ParamAxis("d", 0.0, 9.0, 0.25, ParamNotation.POW2),
@@ -159,7 +159,7 @@ class HurwitzZetaFunction(Formula):
                     "root and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", -20.0, -0.5, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -2.0, 6.0, 0.25, ParamNotation.POW2),
@@ -172,7 +172,7 @@ class HurwitzZetaFunction(Formula):
                     "further the interval reaches up that growth, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
@@ -185,7 +185,7 @@ class HurwitzZetaFunction(Formula):
                     "before the function reaches the level again. In the others, the root lies right of the minimum."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", -40.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.NEG_POW2),

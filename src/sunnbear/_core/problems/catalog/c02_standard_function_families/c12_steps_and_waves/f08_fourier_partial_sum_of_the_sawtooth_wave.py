@@ -11,9 +11,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -117,7 +117,7 @@ class SawtoothWaveFourierPartialSum(Formula):
         one_further_climb_axis = ParamAxis("m", 1.0, 1.0, 1.0)
         zero_level_axis = ParamAxis("d", 0.0, 0.0, 1.0)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_axis,
                     no_further_climb_axis,
@@ -130,7 +130,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                     "function crosses 0 again. Steeper climbs are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_axis,
                     no_further_climb_axis,
@@ -140,7 +140,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                 n_tuples=230,
                 summary="The interval holds 1 climb, with a root above its center. Steeper climbs are harder.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_axis,
                     ParamAxis("m", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
@@ -153,7 +153,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                     "falling line between them. More climbs are harder, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 12.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     one_further_climb_axis,
@@ -166,7 +166,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                     "These test problems are easy."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 12.0, 1.0, ParamNotation.POW2),
                     one_further_climb_axis,

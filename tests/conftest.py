@@ -35,7 +35,9 @@ import numba
 import pytest
 
 import sunnbear
+from sunnbear._core.artifacts import ArtifactStore
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core.precomputed_param_tuples import PrecomputedParamTuplesStore
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry, SharedFunctionPresentationRegistry
 from sunnbear._core.solvers.presentation import SolverPresentationRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
@@ -100,6 +102,13 @@ def empty_fixed_test_problems_file(tmp_path, monkeypatch):
     monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
     monkeypatch.setattr(example_formulas.ExampleCubic, "stable_id", "cubic")
     monkeypatch.setattr(example_formulas.ExampleOddPower, "stable_id", "oddpower")
+
+
+@pytest.fixture
+def temporary_precomputed_param_tuples_store(tmp_path, monkeypatch):
+    """Let `PrecomputedParamTuplesStore` read and write an artifact that doesn't exist yet, in a temporary folder."""
+    monkeypatch.setattr(ArtifactStore, "_builtin_artifacts_dir", staticmethod(lambda: tmp_path / "builtin"))
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", None)
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

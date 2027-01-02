@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -86,7 +85,7 @@ class GramacyLeeFunction(Formula):
                     "to above all ripples."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.1, 2.5, 0.1),
                     ParamAxis("a", 0.5, 0.5, 1.0),

@@ -12,7 +12,7 @@ is a spread subset of its parameters, with every axis running over powers of 10 
 far beyond a bound, the function on the interval is the line or the tail of the activation alone.
 """
 
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # Every axis of the recipes runs over powers of 10 whose exponents lie this far apart.
 LOG10_STEP = 0.05
@@ -67,12 +67,12 @@ def activation_recipes(
     if remarks is not None:
         summaries = [f"{summary} {remark}" for summary, remark in zip(summaries, remarks, strict=True)]
     return (
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(*leading_axes, ParamAxis("x0", -1.0, 2.0, LOG10_STEP, ParamNotation.NEG_POW10), a_axis, b_axis),
             n_tuples=n_tuples_right_of_origin,
             summary=summaries[0],
         ),
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(
                 *leading_axes,
                 ParamAxis("x0", -1.0, highest_log10_x0_left_of_origin, LOG10_STEP, ParamNotation.POW10),
@@ -82,7 +82,7 @@ def activation_recipes(
             n_tuples=n_tuples_left_of_origin,
             summary=summaries[1],
         ),
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(*leading_axes, ParamAxis("x0", 0.0, 0.0, 1.0), a_axis, b_axis),
             n_tuples=n_tuples_at_origin,
             summary=summaries[2],

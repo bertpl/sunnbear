@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -99,7 +99,7 @@ class ParabolicCylinderFunctionV(Formula):
         In the invalid tuples, the function has the same sign at both bounds, or a value at a bound that is too large.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -30.0, 0.0, 0.1),
                     ParamAxis("a", -40.0, -1.0, 0.5),
@@ -112,7 +112,7 @@ class ParabolicCylinderFunctionV(Formula):
                     "them do not make the test problems harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", 1.0, 30.0, 0.1),
                     ParamAxis("a", -40.0, -1.0, 0.5),
@@ -124,7 +124,7 @@ class ParabolicCylinderFunctionV(Formula):
                     "flatter part in the middle. The difficulty hardly rises beyond an order of about 20."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -500.0, -10.0, 10.0, ParamNotation.NEG_POW2),
                     ParamAxis("a", -40.0, -10.0, 0.5),

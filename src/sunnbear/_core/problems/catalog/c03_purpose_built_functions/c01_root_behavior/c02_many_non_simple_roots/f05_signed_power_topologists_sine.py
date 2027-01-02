@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsSinePhase
@@ -78,12 +78,12 @@ class SignedPowerTopologistsSine(Formula):
         """
         k_axis = ParamAxis("k", 0.0, 9.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("p", -4.0, -1.0, 0.1, ParamNotation.POW2), k_axis),
                 n_tuples=100,
                 summary="Very steep roots. The difficulty levels off toward the steepest ones.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("p", 0.5, 1.0, 0.01), k_axis),
                 n_tuples=100,
                 summary=(
@@ -91,12 +91,12 @@ class SignedPowerTopologistsSine(Formula):
                     "the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("p", 1.0, 2.0, 0.02), k_axis),
                 n_tuples=100,
                 summary="Slightly to moderately flat roots. The difficulty rises fastest here.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("p", 1.0, 5.0, 0.1, ParamNotation.POW2), k_axis),
                 n_tuples=100,
                 summary=(

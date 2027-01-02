@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamGrid,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTable,
 )
 
@@ -23,13 +22,13 @@ class RecipeDescription:
     """`RecipeDescription` holds what a reader sees of 1 recipe of a formula.
 
     Attributes:
-        recipe: The recipe itself, which gives its parameter tuples.
-        kind: How the recipe builds its parameter tuples.
+        recipe: The recipe itself, which `Formula.build_param_tuples` turns into parameter tuples.
+        kind: How the recipe combines parameter values.
         summary: The recipe's summary, rendered with the symbols of the formula's parameters, or None for a recipe
             without a summary.
         axis_descriptions: The description of each axis of a grid recipe, in order; empty for a table.
-        subset_summary: The sentence on the subset that a `ParamSubsetGrid` takes of its grid, as
-            `ParamSubsetGrid.subset_summary` builds it; None for every other kind.
+        subset_summary: The sentence on the recipe's evenly spread subset, as `ParamRecipe.subset_summary` builds it;
+            None for a recipe without an `n_tuples`.
     """
 
     recipe: ParamRecipe
@@ -62,16 +61,12 @@ class RecipeDescription:
             axis_descriptions = tuple(ParamAxisDescription.from_axis(axis) for axis in recipe.axes)
         else:
             axis_descriptions = ()
-        if isinstance(recipe, ParamSubsetGrid):
-            subset_summary = recipe.subset_summary
-        else:
-            subset_summary = None
         return cls(
             recipe=recipe,
             kind=RecipeKind.of(recipe),
             summary=summary,
             axis_descriptions=axis_descriptions,
-            subset_summary=subset_summary,
+            subset_summary=recipe.subset_summary,
         )
 
 
@@ -116,11 +111,10 @@ class ParamAxisDescription:
 #  RecipeKind
 # ==================================================================================================
 class RecipeKind(StrEnum):
-    """`RecipeKind` names how a recipe builds its parameter tuples, with 1 member per concrete recipe class."""
+    """`RecipeKind` names how a recipe combines parameter values, with 1 member per concrete recipe class."""
 
     PRODUCT_GRID = "product_grid"
     COUPLED_GRID = "coupled_grid"
-    SUBSET_GRID = "subset_grid"
     TABLE = "table"
 
     # --------------------------------------------------------------------------
@@ -145,6 +139,5 @@ class RecipeKind(StrEnum):
 _KIND_BY_RECIPE_CLS: dict[type[ParamRecipe], RecipeKind] = {
     ParamProductGrid: RecipeKind.PRODUCT_GRID,
     ParamCoupledGrid: RecipeKind.COUPLED_GRID,
-    ParamSubsetGrid: RecipeKind.SUBSET_GRID,
     ParamTable: RecipeKind.TABLE,
 }

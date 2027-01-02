@@ -39,7 +39,7 @@ The family holds 2 kinds of distributions, whose recipes differ:
 
 from enum import Enum
 
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # This is the presentation note of the distributions on the circle.
 CIRCLE_NOTE = (
@@ -99,7 +99,9 @@ class TwoEndedRecipeKind(Enum):
             r_axis: The axis of ``r``.
             n_tuples: The number of tuples.
         """
-        return ParamSubsetGrid(axes=(*shape_axes, r_axis, *self.distance_axes), n_tuples=n_tuples, summary=self.summary)
+        return ParamProductGrid(
+            axes=(*shape_axes, r_axis, *self.distance_axes), n_tuples=n_tuples, summary=self.summary
+        )
 
 
 # ==================================================================================================
@@ -149,12 +151,12 @@ def circle_recipes(
         *_distance_axes((0.05, 3.5), (0.05, 3.5)),
     )
     return (
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(shape_axis, *near_linear_axes),
             n_tuples=n_tuples_near_linear,
             summary=f"The root lies just left of the median. {remark_near_linear}",
         ),
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(shape_axis, *body_axes),
             n_tuples=n_tuples_body,
             summary=(
@@ -162,7 +164,7 @@ def circle_recipes(
                 "clearly curved."
             ),
         ),
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(shape_axis, *tail_axes),
             n_tuples=n_tuples_tail,
             summary=(
@@ -170,7 +172,7 @@ def circle_recipes(
                 f"median. {remark_tail}"
             ),
         ),
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(concentrated_shape_axis, *step_axes),
             n_tuples=n_tuples_step,
             summary=(

@@ -12,8 +12,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -89,17 +89,17 @@ class SplitPowerSerpentine(Formula):
         b_axis = ParamAxis("b", 0.0, 4.0, 0.2, ParamNotation.POW10)
         remark = "The difficulty rises with the flatness of the right side, and then levels off."
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(q_pos_axis, ParamAxis("q_neg", -1.0, -0.1, 0.1, ParamNotation.NEG_POW10), b_axis),
                 n_tuples=200,
                 summary=f"A root that is steep on its left and flat to very flat on its right. {remark}",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(q_pos_axis, ParamAxis("q_neg", 0.0, 0.0, 1.0), b_axis),
                 n_tuples=50,
                 summary=f"A root that is straight on its left and flat to very flat on its right. {remark}",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(q_pos_axis, ParamAxis("q_neg", -1.0, 0.2, 0.2, ParamNotation.POW10), b_axis),
                 n_tuples=80,
                 summary=f"A root that is flat on both sides, more so on its right. {remark}",

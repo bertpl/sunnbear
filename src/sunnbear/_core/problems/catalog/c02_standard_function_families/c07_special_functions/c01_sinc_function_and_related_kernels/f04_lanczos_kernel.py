@@ -12,7 +12,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -130,7 +129,7 @@ class LanczosKernel(Formula):
                     "the end of the kernel. The more waves it holds, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_up_to_2_pow_20_axis,
                     ParamAxis("r", -20.0, -2.0, 0.5, ParamNotation.POW2),
@@ -142,7 +141,7 @@ class LanczosKernel(Formula):
                     "wider interval would give easier test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_up_to_2_pow_20_axis, ParamAxis("r", 0.3, 1.0, 0.05), d_up_to_2_pow_40_axis),
                 n_tuples=100,
                 summary=(
@@ -150,7 +149,7 @@ class LanczosKernel(Formula):
                     "the kernel is 0. The wider the interval, the harder the test problems tend to be."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", 2.0, 100.0, 0.25),
@@ -163,7 +162,7 @@ class LanczosKernel(Formula):
                     "problems tend to be. Crossing even more waves would hardly make them harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 20.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("r", -40.0, -2.0, 0.5, ParamNotation.NEG_POW2),

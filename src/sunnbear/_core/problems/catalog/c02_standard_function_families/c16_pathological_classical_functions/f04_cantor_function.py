@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -155,7 +154,7 @@ class CantorFunction(Formula):
                     "root. The closer the level, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 25.0, 1.0),
                     ParamAxis("y0", 0.0, 0.0, 1.0),
@@ -167,7 +166,7 @@ class CantorFunction(Formula):
                     "make the test problems harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 25.0, 1.0),
                     ParamAxis("y0", 0.25, 0.25, 1.0),

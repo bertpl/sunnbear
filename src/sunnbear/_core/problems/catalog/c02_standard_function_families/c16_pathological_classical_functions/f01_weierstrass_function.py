@@ -9,7 +9,6 @@ from sunnbear._core.problems.core import (
     ParamConditionsEnum,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -94,7 +93,7 @@ class WeierstrassFunction(Formula):
                     "rough functions are much harder than the smooth ones."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 26.0, 1.0), ParamAxis("alpha", 0.025, 1.5, 0.025)),
                 n_tuples=375,
                 summary=(

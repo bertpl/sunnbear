@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -126,7 +126,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
         the interval ranges from part of a period to 5 periods.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("k", 1.0, 1.0, 1.0),
                     ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
@@ -138,7 +138,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
                 n_tuples=110,
                 summary="The root lies on a step, up to extremely steep steps. Steeper steps are harder.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("k", 0.0, 0.0, 1.0),
                     ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
@@ -153,7 +153,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
                     "easy."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("k", 1.0, 1.0, 1.0),
                     ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
@@ -168,7 +168,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
                     "step, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("k", 0.0, 0.0, 1.0),
                     ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
@@ -184,7 +184,7 @@ class IncompleteEllipticIntegralOfTheThirdKind(Formula):
                     "difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("k", 1.0, 1.0, 1.0),
                     ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),

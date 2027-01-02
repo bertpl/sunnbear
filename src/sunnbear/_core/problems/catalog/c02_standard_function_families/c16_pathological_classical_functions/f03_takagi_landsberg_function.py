@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTable,
     ParamTupleValidity,
 )
@@ -155,7 +154,7 @@ class TakagiLandsbergFunction(Formula):
                     "irregularly with the growth factor."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 41.0, 1.0),
                     ParamAxis("r", 2.0, 2.0, 1.0),

@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -91,7 +90,7 @@ class DaubechiesD4Wavelet(Formula):
                 ),
                 summary="The root lies on the wavelet's rough rise to its highest peak.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -1.2, 1.6, 0.1),
                     ParamAxis("a", 1.5, 1.5, 1.0),

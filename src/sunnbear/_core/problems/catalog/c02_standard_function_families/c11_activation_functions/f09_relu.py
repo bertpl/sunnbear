@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -71,7 +71,7 @@ class ReLU(Formula):
           and the flat part is at most as long as the line.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -40.0, -5.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -10.0, 30.0, 0.5, ParamNotation.POW2),
@@ -82,7 +82,7 @@ class ReLU(Formula):
                     "The closer, the harder the test problems. Even longer flat parts would make most of them easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", 0.05, 1.0, 0.05), ParamAxis("d1", 2.0, 40.0, 0.5, ParamNotation.POW2)),
                 n_tuples=110,
                 summary=(

@@ -27,7 +27,6 @@ from .core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTable,
     ParamTupleValidity,
     ProblemId,

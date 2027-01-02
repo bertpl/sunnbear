@@ -9,7 +9,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -86,7 +85,7 @@ class DawsonFunction(Formula):
           maximum, and the upper bound up to 4096 from the root.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -2.0, 10.0, 0.5, ParamNotation.POW2),
@@ -109,7 +108,7 @@ class DawsonFunction(Formula):
                     "the interval reaches further left."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.0, 6.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -3.0, 0.0, 0.5, ParamNotation.POW2),

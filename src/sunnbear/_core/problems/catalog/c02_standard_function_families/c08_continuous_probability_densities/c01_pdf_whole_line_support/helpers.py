@@ -22,7 +22,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
 )
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # This is the presentation note of every symmetric density.
 SYMMETRIC_DENSITY_NOTE = (
@@ -36,8 +36,8 @@ HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK = "Test problems get harder further out i
 HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK = "Test problems get harder further out in the right tail."
 MODE_RIGHT_OF_ORIGIN_REMARK = "The mode also lies right of the origin, so the root can lie on either flank."
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of an axis only if it
-# has more tuples than the axis has values, so the distance from the root to the bound on the side
+# These are the steps of the recipes' logarithmic axes. A recipe with an `n_tuples` uses every value of an axis only if
+# it has more tuples than the axis has values, so the distance from the root to the bound on the side
 # away from the origin, which spans by far the widest range, takes a coarser step.
 LOG10_STEP = 0.05
 LOG10_STEP_AWAY_FROM_ORIGIN = 0.2
@@ -127,7 +127,7 @@ def whole_line_recipes(
                 toward_name: ParamAxis(toward_name, *toward_range, LOG10_STEP, ParamNotation.POW10),
             }
             recipes.append(
-                ParamSubsetGrid(
+                ParamProductGrid(
                     axes=(*shape_axes, r_axis, distance_axes["d1"], distance_axes["d2"]),
                     n_tuples=n_tuples,
                     summary=f"{summary_start} {remark} {LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}",

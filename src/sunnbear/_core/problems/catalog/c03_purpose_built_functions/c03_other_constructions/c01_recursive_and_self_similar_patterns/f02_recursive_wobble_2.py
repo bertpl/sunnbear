@@ -8,7 +8,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -83,7 +82,7 @@ class RecursiveWobble2(Formula):
                     "both extremes, most of all toward the flattest roots."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 2.0, 40.0, 1.0), ParamAxis("q", 2.0, 3.0, 0.05), p_axis),
                 n_tuples=220,
                 summary=(
@@ -91,7 +90,7 @@ class RecursiveWobble2(Formula):
                     "roots easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 2.0, 5.0, 1.0), ParamAxis("q", 2.0, 10.0, 0.25, ParamNotation.POW2), p_axis),
                 n_tuples=130,
                 summary=(

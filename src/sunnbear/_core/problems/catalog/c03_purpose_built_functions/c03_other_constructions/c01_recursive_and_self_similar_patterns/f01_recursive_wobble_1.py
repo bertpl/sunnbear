@@ -7,7 +7,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTable,
     ParamTupleValidity,
 )
@@ -80,7 +79,7 @@ class RecursiveWobble1(Formula):
                     "The line gets a single wobble, which gives 3 roots and the easiest test problem of this formula."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 2.0, 40.0, 1.0), ParamAxis("q", 2.0, 3.0, 0.05)),
                 n_tuples=130,
                 summary=(
@@ -88,7 +87,7 @@ class RecursiveWobble1(Formula):
                     "hardest test problems of this formula."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 2.0, 12.0, 1.0), ParamAxis("q", 4.0, 10.0, 0.1)),
                 n_tuples=143,
                 summary=f"{FAST_SHRINKING_WOBBLES_SENTENCE} More wobbles are harder.",

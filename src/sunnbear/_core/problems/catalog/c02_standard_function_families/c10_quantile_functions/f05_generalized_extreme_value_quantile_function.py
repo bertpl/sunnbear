@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -111,7 +111,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
           values of ``xi`` lie closer together near 0. They stop shortly before `_HIGHEST_XI_AT_D2_0`.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", 0.0, 3.0, 0.1),
                     ParamAxis("d1", -30.0, -1.0, 0.5, ParamNotation.POW2),
@@ -123,7 +123,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
                     "closer an interval ends to 1, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", 0.0, 3.0, 0.05),
                     ParamAxis("d1", 0.0, 0.0, 1.0),
@@ -135,7 +135,7 @@ class GeneralizedExtremeValueQuantileFunction(Formula):
                     "and its slope is infinite."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", -1.5, 1.0, 0.05, ParamNotation.NEG_POW10),
                     ParamAxis("d1", -50.0, -1.0, 1.0, ParamNotation.POW2),

@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -76,14 +76,14 @@ class LogPeriodicSwings(Formula):
         """
         beta_axis = ParamAxis("beta", 0.0, 2.0, 0.1, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("log_amplitude", 0.0, 2.4, 0.1, ParamNotation.POW10), beta_axis),
                 n_tuples=120,
                 summary=(
                     "Moderate to extremely large swings. Larger swings are harder, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("log_amplitude", 1.4, 2.4, 0.05, ParamNotation.POW10), beta_axis),
                 n_tuples=100,
                 summary=(

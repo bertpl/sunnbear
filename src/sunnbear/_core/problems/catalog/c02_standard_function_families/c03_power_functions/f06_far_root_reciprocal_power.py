@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -84,7 +84,7 @@ class FarRootReciprocalPower(Formula):
         than `LOG10_POWER_STEP` would.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     power_axis(-1.0, 1.0, log10_power_step=FINE_LOG10_POWER_STEP),
                     ParamAxis("d", -12.0, 0.0, 0.25, ParamNotation.POW10),

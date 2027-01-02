@@ -13,8 +13,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -134,7 +134,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
           grows above 1, and as ``d`` grows above about 2^25.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", -30.0, -2.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -20.0, 1.0, 0.5, ParamNotation.POW2),
@@ -147,7 +147,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
                     "closer still. The closer the root, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", -30.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -20.0, 1.0, 0.5, ParamNotation.POW2),
@@ -160,7 +160,7 @@ class CompleteEllipticIntegralOfTheThirdKind(Formula):
                     "far to the left, over the slow rise. The further it reaches, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", -30.0, 20.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", 1.0, 30.0, 0.5, ParamNotation.POW2),

@@ -1,6 +1,7 @@
 """`scripts/update_precomputed_data.py` computes only the data that is missing or stale, unless it has to compute all
 again."""
 
+import importlib.metadata
 from concurrent.futures import ThreadPoolExecutor
 
 import max_div
@@ -12,13 +13,13 @@ from scripts.update_precomputed_data import (
     pick_test_problems,
     update_fixed_test_problems,
     update_precomputed_mpmath_values,
-    update_precomputed_param_grid_subsets,
+    update_precomputed_param_tuples,
 )
-from sunnbear._core.problems.core import ParamAxis, ParamSubsetGrid
-from sunnbear._core.problems.core.params import (
-    PrecomputedParamGridSubset,
-    load_precomputed_param_grid_subsets,
-    write_precomputed_param_grid_subsets,
+from sunnbear._core.problems.core import ParamAxis, ParamProductGrid
+from sunnbear._core.problems.core.precomputed_param_tuples import (
+    PrecomputedParamTuples,
+    PrecomputedParamTuplesEntry,
+    PrecomputedParamTuplesStore,
 )
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems, write_fixed_test_problems
@@ -34,50 +35,87 @@ def no_other_processes(monkeypatch):
 
 
 # ==================================================================================================
-#  The parameter tuples of the subset grids
+#  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-@pytest.mark.parametrize("needs_recompute_all, tuple_indices_of_kept_grid", [(False, (3, 4)), (True, (0, 9))])
-def test_the_update_adds_missing_subsets_and_removes_unused_ones(
-    tmp_path, capsys, needs_recompute_all, tuple_indices_of_kept_grid
+def _tuples_of_cubic(combination_indices_per_recipe) -> PrecomputedParamTuples:
+    """Return precomputed tuples with an entry for each of these recipes of a formula with the stable id "cubic"."""
+    return PrecomputedParamTuples(
+        entries=tuple(
+            PrecomputedParamTuplesEntry.from_recipe(
+                recipe, formula_stable_id="cubic", combination_indices=combination_indices
+            )
+            for recipe, combination_indices in combination_indices_per_recipe.items()
+        )
+    )
+
+
+@pytest.mark.parametrize("needs_recompute_all, combination_indices_of_kept_recipe", [(False, (3, 4)), (True, (0, 9))])
+def test_the_update_adds_missing_tuples_and_removes_unused_ones(
+    temporary_precomputed_param_tuples_store,
+    capsys,
+    monkeypatch,
+    needs_recompute_all,
+    combination_indices_of_kept_recipe,
 ):
-    """The subset that the file lacks is added, and the one that no recipe has is removed. The tuples of a subset that
-    the file already has stay as they are, unless all are picked again."""
+    """The missing tuples are added, and those that no recipe uses are removed. The other stored tuples stay as they
+    are, unless all are picked again. A recipe without an `n_tuples` gets no entry."""
     # --- arrange ----------------------
-    path = tmp_path / "subsets.json"
-    # picking the 2 tuples of a grid again would give the corners of its only axis, which are the indices 0 and 9
-    kept_grid, missing_grid, unused_grid = (
-        ParamSubsetGrid(axes=(ParamAxis(param_name, 0.0, 9.0, 1.0),), n_tuples=2) for param_name in ("a", "b", "c")
+    # picking the 2 tuples of a recipe again would give the corners of its only axis, which are the indices 0 and 9
+    kept_recipe, missing_recipe, unused_recipe = (
+        ParamProductGrid(axes=(ParamAxis("p1", start, start + 9.0, 1.0),), n_tuples=2) for start in (0.0, 10.0, 20.0)
     )
-    write_precomputed_param_grid_subsets(
-        path, [PrecomputedParamGridSubset(axes=grid.axes, tuple_indices=(3, 4)) for grid in (kept_grid, unused_grid)]
-    )
+    recipe_without_subset = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 9.0, 1.0),))
+    formula = ExampleCubic()
+    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
+    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (kept_recipe, recipe_without_subset, missing_recipe))
+    PrecomputedParamTuplesStore.save(_tuples_of_cubic({kept_recipe: (3, 4), unused_recipe: (3, 4)}))
 
     # --- act --------------------------
-    update_precomputed_param_grid_subsets(
-        path, [kept_grid, missing_grid, missing_grid], needs_recompute_all=needs_recompute_all
-    )
+    update_precomputed_param_tuples([formula], needs_recompute_all=needs_recompute_all)
 
     # --- assert -----------------------
-    assert load_precomputed_param_grid_subsets(path) == [
-        PrecomputedParamGridSubset(axes=kept_grid.axes, tuple_indices=tuple_indices_of_kept_grid),
-        PrecomputedParamGridSubset(axes=missing_grid.axes, tuple_indices=(0, 9)),
-    ]
-    assert "1 removed" in capsys.readouterr().out
+    assert PrecomputedParamTuplesStore.load() == _tuples_of_cubic(
+        {kept_recipe: combination_indices_of_kept_recipe, missing_recipe: (0, 9)}
+    )
+    output = capsys.readouterr().out
+    assert f"2 recipes, {2 if needs_recompute_all else 1} of them picked now; 1 removed" in output
+    assert "is installed" not in output
 
 
-def test_the_update_writes_a_new_file(tmp_path):
-    """Without a file, the update picks the tuples of every recipe."""
+@pytest.mark.parametrize("needs_recompute_all, n_saves", [(False, 0), (True, 1)])
+def test_unchanged_tuples_are_saved_only_if_all_are_picked_again(
+    temporary_precomputed_param_tuples_store, monkeypatch, needs_recompute_all, n_saves
+):
+    """Without anything to pick or to remove, the artifact is not written. Picking all tuples again always writes it."""
     # --- arrange ----------------------
-    path = tmp_path / "subsets.json"
-    subset_grid = ParamSubsetGrid(axes=(ParamAxis("a", 0.0, 9.0, 1.0),), n_tuples=2)
+    recipe = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 9.0, 1.0),), n_tuples=2)
+    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
+    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (recipe,))
+    PrecomputedParamTuplesStore.save(_tuples_of_cubic({recipe: (0, 9)}))
+    saved_tuples = []
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "save", saved_tuples.append)
 
     # --- act --------------------------
-    update_precomputed_param_grid_subsets(path, [subset_grid], needs_recompute_all=False)
+    update_precomputed_param_tuples([ExampleCubic()], needs_recompute_all=needs_recompute_all)
 
     # --- assert -----------------------
-    assert load_precomputed_param_grid_subsets(path) == [
-        PrecomputedParamGridSubset(axes=subset_grid.axes, tuple_indices=(0, 9))
-    ]
+    assert saved_tuples == n_saves * [_tuples_of_cubic({recipe: (0, 9)})]
+
+
+def test_the_update_reports_another_version_of_max_div(temporary_precomputed_param_tuples_store, capsys, monkeypatch):
+    """A max-div version other than the one that picked the stored tuples is reported, and nothing is picked again."""
+    # --- arrange ----------------------
+    PrecomputedParamTuplesStore.save(_tuples_of_cubic({}))
+    version_of_last_save = importlib.metadata.version("max-div")
+    monkeypatch.setattr(importlib.metadata, "version", lambda _name: "999.0.0")
+
+    # --- act --------------------------
+    update_precomputed_param_tuples([], needs_recompute_all=False)
+
+    # --- assert -----------------------
+    output = capsys.readouterr().out
+    assert f"last saved with max-div {version_of_last_save}, and 999.0.0 is installed" in output
+    assert "0 of them picked now" in output
 
 
 # ==================================================================================================

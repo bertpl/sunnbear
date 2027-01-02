@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -81,7 +81,7 @@ class ColebrookEquation(Formula):
         relative_roughness_axis = ParamAxis("eps", 0.0, 0.05, 0.005)
         reynolds_number_axis = ParamAxis("Re", 4.0, 8.0, 0.25, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     relative_roughness_axis,
                     reynolds_number_axis,
@@ -91,7 +91,7 @@ class ColebrookEquation(Formula):
                 n_tuples=65,
                 summary=("The interval is one that an engineer would use, and the function on it is a gentle curve."),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     relative_roughness_axis,
                     reynolds_number_axis,

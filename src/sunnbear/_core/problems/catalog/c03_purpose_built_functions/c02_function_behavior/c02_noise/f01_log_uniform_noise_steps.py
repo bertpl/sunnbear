@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -76,7 +76,7 @@ class LogUniformNoiseSteps(Formula):
         - ``decades`` starts at 1, because at fewer decades f is close to a jump between 2 constants.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 14.0, 0.25, ParamNotation.POW10),
                     ParamAxis("decades", 0.0, 2.4, 0.2, ParamNotation.POW10),
@@ -87,7 +87,7 @@ class LogUniformNoiseSteps(Formula):
                     "are harder, and so are larger differences, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 11.0, 14.0, 0.1, ParamNotation.POW10),
                     ParamAxis("decades", 1.0, 2.4, 0.1, ParamNotation.POW10),

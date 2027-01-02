@@ -11,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -105,7 +105,7 @@ class StyblinskiTangFunction(Formula):
         tolerance, a fixed fraction of the interval's width, is no longer small compared with the width of the valleys.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", -30.0, -2.0, 0.5, ParamNotation.POW2),
@@ -118,7 +118,7 @@ class StyblinskiTangFunction(Formula):
                     "some width, beyond which they get easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 2.0, 1.0),
                     ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.POW2),
@@ -131,7 +131,7 @@ class StyblinskiTangFunction(Formula):
                     "On intervals wider than those of this recipe, the test problems get easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 2.0, 1.0),
                     ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.NEG_POW2),
@@ -144,7 +144,7 @@ class StyblinskiTangFunction(Formula):
                     "recipe, the test problems get easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", 0.0, 100.0, 2.0),
@@ -156,7 +156,7 @@ class StyblinskiTangFunction(Formula):
                     "above the local maximum. These test problems are easy."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("d", 0.0, 20.0, 0.25, ParamNotation.POW2),

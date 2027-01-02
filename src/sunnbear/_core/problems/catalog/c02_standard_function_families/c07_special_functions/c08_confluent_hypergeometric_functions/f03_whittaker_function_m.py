@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -95,7 +95,7 @@ class WhittakerFunctionM(Formula):
         In both, ``a`` runs from 2^-40 to 1, and ``b`` from 8 to 1024.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("kappa", 0.5, 30.0, 0.1),
                     ParamAxis("mu", 0.0, 1.5, 0.25),
@@ -109,7 +109,7 @@ class WhittakerFunctionM(Formula):
                     "off. More roots don't make them harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("kappa", 2.0, 30.0, 0.1),
                     ParamAxis("mu", 2.0, 10.0, 0.25),

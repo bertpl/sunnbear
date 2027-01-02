@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -107,7 +106,7 @@ class FresnelIntegralS(Formula):
                 ),
                 summary="The root is the function's triple zero, where the function is very flat.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -30.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d1", -4.0, 6.0, 0.5, ParamNotation.POW2),

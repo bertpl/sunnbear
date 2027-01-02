@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -98,7 +98,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
         5 periods. The recipe across many flat points is the exception: its upper bound lies further away.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
@@ -112,7 +112,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
                     "there, and the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -30.0, 0.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -123,7 +123,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
                 n_tuples=40,
                 summary="The root lies halfway between 2 flat points, where the function is steepest.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),
@@ -137,7 +137,7 @@ class IncompleteEllipticIntegralOfTheSecondKind(Formula):
                     "the flat point, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -30.0, -2.0, 1.0, ParamNotation.POW10),
                     ParamAxis("n", 1.0, 1.0, 1.0),

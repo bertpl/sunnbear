@@ -13,7 +13,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTable,
 )
 
@@ -51,7 +50,7 @@ def test_a_recipe_of_an_unknown_class_has_no_kind():
     [
         (ParamProductGrid(axes=_AXES, summary=r"All pairs of $\param{m}$."), RecipeKind.PRODUCT_GRID, 2, False),
         (ParamCoupledGrid(axes=_AXES, summary=r"The pairs of $\param{m}$."), RecipeKind.COUPLED_GRID, 2, False),
-        (ParamSubsetGrid(axes=_AXES, n_tuples=30, summary=r"Some of $\param{m}$."), RecipeKind.SUBSET_GRID, 2, True),
+        (ParamProductGrid(axes=_AXES, n_tuples=30, summary=r"Some of $\param{m}$."), RecipeKind.PRODUCT_GRID, 2, True),
         (
             ParamTable(names=("m", "b"), rows=((1.0, 2.0),), summary=r"1 row of $\param{m}$."),
             RecipeKind.TABLE,
@@ -62,7 +61,7 @@ def test_a_recipe_of_an_unknown_class_has_no_kind():
 )
 def test_description_holds_the_recipe_s_kind_summary_and_axes(recipe, kind, n_axes, has_subset_summary):
     """A description holds its recipe, and the recipe's kind, rendered summary, axes where the recipe is a grid, and
-    subset summary only for a `ParamSubsetGrid`."""
+    subset summary only for a recipe with an `n_tuples`."""
     # --- act --------------------------
     description = RecipeDescription.from_recipe(recipe, render_text=lambda text: text.replace(r"\param{m}", "M"))
 

@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -87,7 +87,7 @@ class JacobiThetaFunction1(Formula):
           around each root. The difficulty levels off at a ``q1`` of about 10^-7.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.2, 0.9, 0.1),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -100,7 +100,7 @@ class JacobiThetaFunction1(Formula):
                     "smallest nomes, and clearly narrower for the largest."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -7.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -114,7 +114,7 @@ class JacobiThetaFunction1(Formula):
                     "again, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.2, 0.9, 0.1),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),
@@ -127,7 +127,7 @@ class JacobiThetaFunction1(Formula):
                     "peaks are as wide as those of a sine for the smallest nomes, and clearly narrower for the largest."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -7.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),

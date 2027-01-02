@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -87,7 +86,7 @@ class RickerWavelet(Formula):
                     "the extremely flat tail, the harder the test problems, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.05, 0.95, 0.05),
                     ParamAxis("a", 0.0, 0.0, 1.0),
@@ -99,7 +98,7 @@ class RickerWavelet(Formula):
                     "level, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -40.0, -5.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", 0.0, 0.0, 1.0),
@@ -111,7 +110,7 @@ class RickerWavelet(Formula):
                     "comes extremely close to the level."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -40.0, -2.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("a", 1.75, 1.75, 1.0),

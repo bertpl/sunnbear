@@ -12,7 +12,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -91,7 +90,7 @@ class DirichletKernel(Formula):
                 axes=(n_up_to_2_pow_20_axis, ParamAxis("m", 0.0, 4.0, 1.0), ParamAxis("d", 0.0, 0.0, 1.0)),
                 summary="The level is 0, so every wave between the peaks crosses it.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_up_to_2_pow_20_axis, ParamAxis("m", 0.0, 0.0, 1.0), ParamAxis("d", 0.05, 0.95, 0.05)),
                 n_tuples=130,
                 summary=(
@@ -99,7 +98,7 @@ class DirichletKernel(Formula):
                     "of the small waves beside it."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 12.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("m", 0.0, 20.0, 1.0, ParamNotation.POW2),
@@ -111,7 +110,7 @@ class DirichletKernel(Formula):
                     "of them."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_up_to_2_pow_20_axis,
                     ParamAxis("m", 0.0, 4.0, 1.0),

@@ -9,9 +9,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -102,7 +102,7 @@ class EulerPolynomial(Formula):
         at one of them.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 7.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("a", -19.5, 0.5, 0.2),
@@ -115,7 +115,7 @@ class EulerPolynomial(Formula):
                     "sides of 1/2, the middle of the waves, up to equally far from it."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 7.0, 9.0, 0.1, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("a", -100.0, 0.0, 1.0),
@@ -128,7 +128,7 @@ class EulerPolynomial(Formula):
                     "sides of 1/2, the middle of the waves, up to equally far from it."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 5.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("a", -1.5, 0.5, 0.2),

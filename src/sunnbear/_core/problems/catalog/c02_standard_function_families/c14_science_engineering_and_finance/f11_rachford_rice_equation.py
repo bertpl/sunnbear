@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -102,7 +102,7 @@ class RachfordRiceEquation(Formula):
         """
         root_axis = ParamAxis("r", 0.0, 1.0, 0.05)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(root_axis, ParamAxis("K1", 1.0, 2.0, 0.05), ParamAxis("K2", 0.5, 1.0, 0.05)),
                 n_tuples=120,
                 summary=(
@@ -110,7 +110,7 @@ class RachfordRiceEquation(Formula):
                     "the function is a gentle curve."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     root_axis,
                     ParamAxis("K1", 1.0, 40.0, 0.5, ParamNotation.POW2),
@@ -122,7 +122,7 @@ class RachfordRiceEquation(Formula):
                     "lie to the 2 bounds, in some test problems extremely close."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, -5.0, 0.5, ParamNotation.POW2),
                     ParamAxis("K1", 10.0, 40.0, 0.5, ParamNotation.POW2),

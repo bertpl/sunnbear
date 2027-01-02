@@ -10,8 +10,8 @@ from sunnbear._core.problems.core import (
     ParamConditionsEnum,
     ParamCoupledGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -107,7 +107,7 @@ class DoubleExponential(Formula):
                 ),
                 summary=f"The root lies near the lower bound. {remark}",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -4.0, 5.0, 1.0),
                     ParamAxis("d1", -1.0, 1.0, 0.25, ParamNotation.POW10),
@@ -119,7 +119,7 @@ class DoubleExponential(Formula):
                     "are hardest in the steepest growth."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -5.0, 5.0, 1.0),
                     ParamAxis("d1", 1.0, 6.0, 0.25, ParamNotation.POW10),

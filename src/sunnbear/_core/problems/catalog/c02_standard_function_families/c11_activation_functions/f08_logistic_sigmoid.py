@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -83,7 +83,7 @@ class LogisticSigmoid(Formula):
         """
         left_tail_r_axis = ParamAxis("r", 1.0, 8.0, 0.25, ParamNotation.NEG_POW2)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -2.0, 10.0, 0.5, ParamNotation.POW2),
@@ -95,7 +95,7 @@ class LogisticSigmoid(Formula):
                     "is up to extremely far away. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     left_tail_r_axis,
                     ParamAxis("d1", -2.0, 4.0, 0.5, ParamNotation.POW2),
@@ -107,7 +107,7 @@ class LogisticSigmoid(Formula):
                     "bound. A root even further out hardly changes the difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     left_tail_r_axis,
                     ParamAxis("d1", 10.0, 40.0, 0.5, ParamNotation.POW2),

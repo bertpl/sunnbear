@@ -1,6 +1,6 @@
 """This formula is the quintic ``x + w2*(x^2 - 1) + w3*(x^3 - x) + w4*(x^4 - x^2) + w5*(x^5 - x^3) + c``."""
 
-from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import Formula, FormulaTestCase, ParamAxis, ParamProductGrid, ParamRecipe
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 
 
@@ -55,7 +55,7 @@ class Quintic(Formula):
         would add little.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w2", 0.0, 10.0, 0.2),
                     ParamAxis("w3", -10.0, 10.0, 0.2),

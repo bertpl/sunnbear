@@ -12,7 +12,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -95,7 +94,7 @@ class RectifiedSineWave(Formula):
                 axes=(both_forms_axis, no_further_wave_axis, ParamAxis("d", 0.05, 0.95, 0.05)),
                 summary="The interval holds the hump right of 0 and, in the full-wave form, the hump left of it.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     both_forms_axis,
                     ParamAxis("n", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
@@ -104,7 +103,7 @@ class RectifiedSineWave(Formula):
                 n_tuples=250,
                 summary="The interval holds from a few humps to billions, and the level crosses each of them.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     half_wave_form_axis,
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),

@@ -18,6 +18,7 @@ What a reader sees of a formula, such as its LaTeX, is declared in a separate cl
 test problems.
 """
 
+import functools
 import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -28,7 +29,9 @@ import numba
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 from .identity import ProblemId
+from .param_tuple_building import ParamTupleBuilder
 from .params import DEDUP_DIGITS, ParamConditionsEnum, ParamRecipe, ParamTupleValidity, deduplicate_param_tuples
+from .precomputed_param_tuples import PrecomputedParamTuplesStore
 from .registry import FormulaRegistry
 from .taxonomy import FormulaTaxonomyNode
 from .test_cases import FormulaTestCase
@@ -143,7 +146,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
     @abstractmethod
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes, grids or tables, that materialize candidate parameter tuples.
+        """Return the recipes, grids or tables, that describe the candidate parameter tuples.
 
         The order matters where recipes overlap: among near-duplicate tuples, the one from the
         first recipe is kept (see `build_all_candidates`).
@@ -251,16 +254,48 @@ class Formula(FormulaTaxonomyNode, ABC):
 
         return x_fun
 
+    @property
+    def param_tuple_builder(self) -> ParamTupleBuilder:
+        """Return the builder that selects the combinations of a recipe that this formula may turn into tuples.
+
+        The builder never uses the precomputed tuples; `build_param_tuples` uses them where they exist.
+        """
+        return ParamTupleBuilder(check_validity=self.check_param_tuple_validity)
+
+    def build_param_tuples(self, recipe: ParamRecipe) -> tuple[tuple[float, ...], ...]:
+        """Return the valid parameter tuples of 1 of the formula's recipes, in the order of the recipe's combinations.
+
+        For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset, so
+        they can be fewer than `n_tuples`.
+
+        The subset is the precomputed one that sunnbear ships, if there is any. Otherwise, the library max-div picks it
+        at the first call for the recipe on this formula object, which can take about half a minute, and the subset can
+        differ slightly between platforms.
+
+        Raises:
+            ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
+        """
+        if recipe.n_tuples is None or self.stable_id is None:
+            precomputed_entry = None
+        else:
+            precomputed_entry = PrecomputedParamTuplesStore.load().find(self.stable_id, recipe)
+        if precomputed_entry is not None:
+            combination_indices = precomputed_entry.combination_indices
+        else:
+            combination_indices = self._select_combination_indices(recipe)
+        combinations = map(recipe.combination_at, combination_indices)
+        return tuple(combination for combination in combinations if self.check_param_tuple_validity(*combination))
+
     def build_all_candidates(self, digits: int = DEDUP_DIGITS) -> "tuple[CandidateTestProblem, ...]":
         """Build every candidate this formula defines: recipe tuples, filtered and deduplicated.
 
-        Candidates come back in the order the recipes generate their tuples, and **among
+        Candidates come back in the order of the recipes and of each recipe's tuples, and **among
         near-duplicates the tuple from the earliest recipe in `recipes` is kept**. The tuples go
         through 3 passes, in this order:
 
-        1. **Validity.** Tuples the formula rejects are dropped first, so a
-           rejected tuple can never displace a valid near-twin by arriving ahead
-           of it in the next pass.
+        1. **Validity.** First, `build_param_tuples` drops the tuples that the
+           formula rejects. Otherwise, the next pass could keep a rejected tuple
+           and drop a valid near-duplicate that comes after it.
         2. **Near-duplicate removal** at `digits` significant digits
            (`deduplicate_param_tuples`), which collapses values that differ
            only because of float rounding error. This happens on the parameter tuples, before identities
@@ -278,18 +313,24 @@ class Formula(FormulaTaxonomyNode, ABC):
                 the same test problem.
 
         Raises:
-            ValueError: If a recipe disagrees with `param_names`, if
-                `param_names` disagrees with `parametrized_fun`'s signature, or
-                if no candidate survives `check_param_tuple_validity`.
+            ValueError: In any of these cases:
+
+                - a recipe disagrees with `param_names`;
+                - `param_names` disagrees with `parametrized_fun`'s signature;
+                - a recipe that is not a `ParamProductGrid` has an `n_tuples`;
+                - no candidate passes `check_param_tuple_validity`.
         """
         recipes = self.recipes()
         self._validate_recipes(recipes)
         self._validate_param_name_consistency()
 
-        param_tuples = (p for recipe in recipes for p in recipe.tuples()) if recipes else iter([()])
-        valid_tuples = (param_values for param_values in param_tuples if self.check_param_tuple_validity(*param_values))
+        if recipes:
+            param_tuples = [p for recipe in recipes for p in self.build_param_tuples(recipe)]
+        else:
+            # a formula without parameters has 1 parameter tuple, the empty one
+            param_tuples = [()]
         candidates = [
-            self.build_candidate(param_values) for param_values in deduplicate_param_tuples(valid_tuples, digits)
+            self.build_candidate(param_values) for param_values in deduplicate_param_tuples(param_tuples, digits)
         ]
 
         if not candidates:
@@ -359,6 +400,13 @@ class Formula(FormulaTaxonomyNode, ABC):
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
+    # The cache is not an attribute of the formula, because a formula is pickled with each test problem that is sent to
+    # another process, and the cache would then be pickled too.
+    @functools.cache  # noqa: B019 -- the formulas that the cache keeps alive are few
+    def _select_combination_indices(self, recipe: ParamRecipe) -> tuple[int, ...]:
+        """Return the indices that `param_tuple_builder` selects for this recipe, selected once per formula object."""
+        return self.param_tuple_builder.select_combination_indices(recipe)
+
     def _has_opposite_signs_at_bounds(self, *params: float) -> bool:
         """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``.
 

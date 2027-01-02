@@ -13,8 +13,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -90,7 +90,7 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
         1 makes them harder.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", 0.0, 0.5, 0.1),
@@ -98,7 +98,7 @@ class CompleteEllipticIntegralOfTheSecondKind(Formula):
                 n_tuples=58,
                 summary="The root lies close to the end of the function at 1, where its slope is infinite.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 1.0, 30.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2),

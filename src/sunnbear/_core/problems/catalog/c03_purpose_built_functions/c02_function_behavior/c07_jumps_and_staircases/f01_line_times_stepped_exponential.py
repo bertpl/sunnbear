@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -62,7 +62,7 @@ class LineTimesSteppedExponential(Formula):
         """
         n_axis = ParamAxis("n", 0.0, 10.0, 1.0, ParamNotation.POW2)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_axis, ParamAxis("s", -10.0, -8.0, 0.05, ParamNotation.POW10)),
                 n_tuples=100,
                 summary=(
@@ -70,7 +70,7 @@ class LineTimesSteppedExponential(Formula):
                     "formula."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_axis, ParamAxis("s", -8.0, 0.0, 0.1, ParamNotation.POW10)),
                 n_tuples=100,
                 summary=(
@@ -78,7 +78,7 @@ class LineTimesSteppedExponential(Formula):
                     "growth is harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_axis, ParamAxis("s", 0.0, 2.0, 0.01, ParamNotation.POW10)),
                 n_tuples=300,
                 summary=(

@@ -7,8 +7,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core.params import grid_subset_selector
-from sunnbear._core.problems.core.params.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
+from sunnbear._core.problems.core.param_tuple_building import grid_subset_selector
+from sunnbear._core.problems.core.param_tuple_building.grid_subset_selector import (
+    GridSubsetSelectionSettings,
+    GridSubsetSelector,
+)
 
 
 def _selector(
@@ -98,13 +101,12 @@ def test_the_cells_are_spread_more_evenly_than_random_cells(shape, n_tuples):
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
 def test_a_second_solve_picks_the_same_cells(shape, n_tuples):
-    """The solve itself is repeatable: the test compares a call that bypasses the cache of `select_cells` with a normal
-    call."""
+    """A selector picks the same cells at each call."""
     # --- arrange ----------------------
     selector = _selector(shape, n_tuples=n_tuples)
 
     # --- act / assert -----------------
-    assert GridSubsetSelector.select_cells.__wrapped__(selector) == selector.select_cells()
+    assert selector.select_cells() == selector.select_cells()
 
 
 # ==================================================================================================

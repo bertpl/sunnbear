@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     FormulaTestCase,
     ParamAxis,
     ParamConditionsEnum,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -109,7 +109,7 @@ class WeierstrassSigmaFunction(Formula):
         because the function is too large or too close to 0 at a bound.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
@@ -123,7 +123,7 @@ class WeierstrassSigmaFunction(Formula):
                     "0.2. Most of these test problems are easy."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
@@ -137,7 +137,7 @@ class WeierstrassSigmaFunction(Formula):
                     "sides."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 1.0, 20.0, 1.0),
@@ -151,7 +151,7 @@ class WeierstrassSigmaFunction(Formula):
                     "to many orders of magnitude."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 1.0, 20.0, 1.0),
                     ParamAxis("n2", 0.0, 20.0, 1.0),

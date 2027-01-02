@@ -3,9 +3,8 @@
 How the pieces tie together, from authored code to a solvable function::
 
     Formula (subclass, auto-registered on definition)
-      │ build_all_candidates() ── ParamRecipe grids and tables ──▶ p-tuples,
-      │                          validated against param_names,
-      │                          filtered by check_param_tuple_validity(),
+      │ build_all_candidates() ── ParamRecipe grids and tables, validated against param_names
+      │                          ── build_param_tuples() ──▶ p-tuples accepted by check_param_tuple_validity(),
       │                          then near-duplicates dropped (deduplicate_param_tuples)
       │ build_candidate(p) [framework: carries the formula + identity, so the
       ▼                  callable forms are derived on demand; + interval_bounds(p)]
@@ -64,7 +63,6 @@ from .params import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTable,
     ParamTupleValidity,
     deduplicate_param_tuples,

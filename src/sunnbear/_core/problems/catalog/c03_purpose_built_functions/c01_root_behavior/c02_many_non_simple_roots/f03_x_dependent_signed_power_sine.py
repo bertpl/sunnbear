@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -79,7 +79,7 @@ class XDependentSignedPowerSine(Formula):
         """
         few_roots_n_axis = ParamAxis("n", 3.0, 31.0, 2.0)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(few_roots_n_axis, ParamAxis("s", 0.1, 5.0, 0.05)),
                 n_tuples=250,
                 summary=(
@@ -88,7 +88,7 @@ class XDependentSignedPowerSine(Formula):
                     "and a strong contrast."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 5.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("s", 0.1, 5.0, 0.1),
@@ -100,7 +100,7 @@ class XDependentSignedPowerSine(Formula):
                     "levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(few_roots_n_axis, ParamAxis("s", -3.0, -1.0, 0.1, ParamNotation.POW10)),
                 n_tuples=50,
                 summary=(

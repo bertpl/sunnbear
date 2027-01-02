@@ -11,9 +11,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -140,7 +140,7 @@ class AssociatedLegendrePolynomial(Formula):
         number of roots, and those whose bounds lie too close to an end of the domain for their order.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("m", 1.0, 200.0, 1.0),
@@ -153,7 +153,7 @@ class AssociatedLegendrePolynomial(Formula):
                     "higher the order, the flatter these ends and the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("m", 1.0, 200.0, 1.0),
@@ -167,7 +167,7 @@ class AssociatedLegendrePolynomial(Formula):
                     "because each root adds to the time that a function value takes."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 6.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("m", 5.0, 12.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),

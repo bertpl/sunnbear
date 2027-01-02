@@ -6,8 +6,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -73,12 +73,12 @@ class LineWithCurvedEnds(Formula):
         tiny_w_axis = ParamAxis("w", -10.0, -8.0, 0.05, ParamNotation.POW10)
         d_axis = ParamAxis("d", -2.0, 1.0, 0.25, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(p_axis, ParamAxis("alpha", 1.0, 1.0, 1.0), tiny_w_axis, d_axis),
                 n_tuples=120,
                 summary="Almost a straight line, whose 2 ends bend away from it by the same tiny amount.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(p_axis, alpha_axis, tiny_w_axis, d_axis),
                 n_tuples=120,
                 summary=(
@@ -86,7 +86,7 @@ class LineWithCurvedEnds(Formula):
                     "unequal."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(p_axis, alpha_axis, ParamAxis("w", -8.0, 0.0, 0.1, ParamNotation.POW10), d_axis),
                 n_tuples=200,
                 summary=(

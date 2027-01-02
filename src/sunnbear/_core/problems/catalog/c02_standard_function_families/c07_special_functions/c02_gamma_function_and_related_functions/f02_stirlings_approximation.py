@@ -17,7 +17,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -83,7 +82,7 @@ class StirlingsApproximation(Formula):
           above ``-r``.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, -4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 6.0, 0.25, ParamNotation.POW2),

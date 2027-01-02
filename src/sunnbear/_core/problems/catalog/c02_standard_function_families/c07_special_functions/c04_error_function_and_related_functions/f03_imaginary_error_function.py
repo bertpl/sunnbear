@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -64,7 +64,7 @@ class ImaginaryErrorFunction(Formula):
           on the other side of the zero, and the upper bound up to 8, so that it is at most 16.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -4.0, 4.0, 0.5, ParamNotation.POW2),
@@ -76,7 +76,7 @@ class ImaginaryErrorFunction(Formula):
                     "the fast growth on either side."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -4.0, 4.0, 0.5, ParamNotation.POW2),

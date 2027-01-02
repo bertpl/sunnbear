@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -93,7 +92,7 @@ class KeplersEquation(Formula):
                 ),
                 summary="The orbit has eccentricity 1, and the root lies at 0, where the function has a triple root.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", -20.0, -1.0, 0.5, ParamNotation.POW10),
                     ParamAxis("r", 0.0, 0.0, 1.0),
@@ -106,7 +105,7 @@ class KeplersEquation(Formula):
                     "a triple root to a solver, and the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", 0.1, 0.9, 0.1),
                     ParamAxis("r", 0.25, 3.0, 0.25),
@@ -119,7 +118,7 @@ class KeplersEquation(Formula):
                     "ranges from part of a turn to many turns."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q", 0.0, 0.0, 1.0),
                     ParamAxis("r", -30.0, -1.0, 1.0, ParamNotation.POW2),

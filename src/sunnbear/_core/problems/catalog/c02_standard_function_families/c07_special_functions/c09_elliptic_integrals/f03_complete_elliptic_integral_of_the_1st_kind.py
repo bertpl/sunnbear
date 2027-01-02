@@ -13,8 +13,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -107,7 +107,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
           grows.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, 1.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -2.0, 0.5, ParamNotation.POW2),
@@ -119,7 +119,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
                     "closer, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, 1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -2.0, 0.5, ParamNotation.POW2),
@@ -131,7 +131,7 @@ class CompleteEllipticIntegralOfTheFirstKind(Formula):
                     "far to the left, over the slow rise. The further it reaches, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 1.0, 30.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d2", -20.0, 0.0, 0.5, ParamNotation.POW2),

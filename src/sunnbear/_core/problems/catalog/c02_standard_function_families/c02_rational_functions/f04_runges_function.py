@@ -11,8 +11,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -90,7 +90,7 @@ class RungesFunction(Formula):
         """
         d1_axis = ParamAxis("d1", -1.0, 1.0, 0.1)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, -4.0, 0.5, ParamNotation.POW2),
                     d1_axis,
@@ -102,7 +102,7 @@ class RungesFunction(Formula):
                     "harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.05, 1.0, 0.05),
                     d1_axis,
@@ -114,7 +114,7 @@ class RungesFunction(Formula):
                     "the interval, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.0, 10.0, 0.25, ParamNotation.POW2),
                     d1_axis,

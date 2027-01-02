@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -76,7 +75,7 @@ class GriewankFunction(Formula):
                     "level."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", 0.05, 2.0, 0.05), ParamAxis("b", 7.0, 30.0, 1.0, ParamNotation.POW2)),
                 n_tuples=140,
                 summary=(
@@ -84,7 +83,7 @@ class GriewankFunction(Formula):
                     "widest intervals give the hardest test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 1.0, 8.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 11.0, 30.0, 0.5, ParamNotation.POW2),

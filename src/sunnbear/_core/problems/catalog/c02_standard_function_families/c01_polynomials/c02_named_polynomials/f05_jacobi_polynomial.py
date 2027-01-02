@@ -5,8 +5,8 @@ from sunnbear._core.problems.core import (
     FormulaTestCase,
     ParamAxis,
     ParamConditionsEnum,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -105,7 +105,7 @@ class JacobiPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha, beta)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 subset grid of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid ranges of ``alpha`` and ``beta``.
+        """Return 1 recipe: a subset of a grid over the degree ``n`` and the valid ranges of ``alpha`` and ``beta``.
 
         ``alpha`` and ``beta`` start 1 step above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and
         end at `ALPHA_BETA_INCLUSIVE_UPPER_LIMIT`, the highest value at which the tests check the interval bounds.
@@ -124,7 +124,9 @@ class JacobiPolynomial(Formula):
             "other. Test problems tend to get harder with more roots."
         )
         return (
-            ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=500, summary=summary),
+            ParamProductGrid(
+                axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis, beta_axis), n_tuples=500, summary=summary
+            ),
         )
 
     def check_param_tuple_validity(self, n: float, alpha: float, beta: float) -> ParamTupleValidity:

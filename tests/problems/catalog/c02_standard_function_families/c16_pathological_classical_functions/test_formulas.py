@@ -274,7 +274,7 @@ def test_takagi_landsberg_sweep_of_r_takes_the_largest_n_per_base():
     (table,) = [recipe for recipe in formula.recipes() if isinstance(recipe, ParamTable)]
 
     # --- act --------------------------
-    rows = list(table.tuples())
+    rows = list(table.combinations())
 
     # --- assert -----------------------
     assert [r for _, r, _, _ in rows] == [float(r) for r in range(2, 21)]

@@ -43,7 +43,7 @@ def test_recipes_share_no_tuple(formula_number):
     formula = FormulaRegistry.formula_from_number(formula_number)
 
     # --- act --------------------------
-    tuple_sets = [set(recipe.tuples()) for recipe in formula.recipes()]
+    tuple_sets = [set(formula.build_param_tuples(recipe)) for recipe in formula.recipes()]
 
     # --- assert -----------------------
     assert sum(len(tuples) for tuples in tuple_sets) == len(set().union(*tuple_sets))

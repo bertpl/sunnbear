@@ -9,7 +9,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -115,7 +114,7 @@ class BesselFunctionOfTheFirstKind(Formula):
           distance of about ``pi/2`` between a zero far from the origin and the extrema next to it.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 20.0, 1.25),
                     ParamAxis("m", 0.0, 4.0, 1.0, ParamNotation.POW2),
@@ -143,7 +142,7 @@ class BesselFunctionOfTheFirstKind(Formula):
                     "start."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 20.0, 1.25),
                     ParamAxis("m", 0.0, 4.0, 1.0, ParamNotation.POW2),

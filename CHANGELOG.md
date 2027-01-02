@@ -9,13 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add an optional `n_tuples` to every `ParamRecipe`, to keep an evenly spread subset of its tuples
+
 ### Changed
 
-- Ship precomputed tuples for every `ParamSubsetGrid` of the catalog, to give every platform the same test problems
+- Ship precomputed tuples for every recipe of the catalog with `n_tuples`, to give every platform the same test problems
+- Replace `ParamRecipe.tuples` with `Formula.build_param_tuples`, to leave out tuples that the formula rejects
 
 ### Deprecated
 
 ### Removed
+
+- Remove `ParamSubsetGrid` and `RecipeKind.SUBSET_GRID` in favor of `ParamProductGrid` with `n_tuples`
 
 ### Fixed
 

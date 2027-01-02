@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -77,7 +77,7 @@ class ErrorFunction(Formula):
           because a larger ``r`` hardly changes the difficulty.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -2.0, 20.0, 0.5, ParamNotation.POW2),
@@ -89,7 +89,7 @@ class ErrorFunction(Formula):
                     "usually reaches much further on 1 side than on the other."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.25, 2.0, 0.25),
                     ParamAxis("d1", -2.0, 40.0, 0.5, ParamNotation.POW2),
@@ -101,7 +101,7 @@ class ErrorFunction(Formula):
                     "step."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 2.5, 16.0, 0.5),
                     ParamAxis("d1", 0.0, 40.0, 0.5, ParamNotation.POW2),

@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -95,7 +94,7 @@ class SecularEquation(Formula):
           lies right of the first root, or ``w`` is at least 1/4 and the function is still negative at ``b``.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("w", -60.0, -4.0, 2.0, ParamNotation.POW2),
@@ -117,7 +116,7 @@ class SecularEquation(Formula):
                 ),
                 summary="The root lies in the gap between 2 neighboring poles, not extremely close to either.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 64.0, 64.0, 1.0),
                     ParamAxis("w", -20.0, 2.0, 2.0, ParamNotation.POW2),

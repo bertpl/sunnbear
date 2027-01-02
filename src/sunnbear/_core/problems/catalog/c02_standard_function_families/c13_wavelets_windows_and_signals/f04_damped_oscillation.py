@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -77,7 +77,7 @@ class DampedOscillation(Formula):
         ``d2 = -d*exp(zeta*pi)`` lies above 0.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("zeta", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -89,7 +89,7 @@ class DampedOscillation(Formula):
                     "The waves may fade by many orders of magnitude."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("zeta", -10.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", 0.05, 0.95, 0.05),

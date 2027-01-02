@@ -6,9 +6,8 @@ stale, except after a change that the tests cannot detect; the option ``--recomp
 
 The script updates 3 kinds of data, in this order:
 
-- **the parameter tuples of every `ParamSubsetGrid`**, in the file `PRECOMPUTED_PARAM_GRID_SUBSETS_PATH`. A
-  `ParamSubsetGrid` is a recipe whose parameter tuples are an evenly spread subset of a grid, which the library max-div
-  picks;
+- **the parameter tuples of every recipe with an `n_tuples`**, in the data artifact `precomputed_param_tuples`. The
+  tuples of such a recipe are an evenly spread subset of its combinations, which the library max-div picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
@@ -20,9 +19,11 @@ deletes those rows by hand.
 The script computes more with either of these options:
 
 - **``--recompute-all``** computes all parameter tuples and all of mpmath's values again, which takes a few minutes. The
-  option is needed after a change that neither the script nor the tests can detect from the files:
+  option is needed after a change that makes stored data stale, if no test fails and the script doesn't compute the data
+  again by itself:
 
-  - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div;
+  - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div,
+    for which the script only prints a message;
   - a change to a helper or a constant that the tests' mpmath version of a formula uses, such as the number of digits;
   - a change to the c-range of a fixed test problem, because mpmath's values are computed at the ends of the c-range;
   - a change to the smallest `xtol` of the benchmark, because mpmath's values are also computed at that distance from
@@ -46,18 +47,18 @@ Run it as a module, with `-m`: as a file, it can't import from `tests/`.
 """
 
 import argparse
+import importlib.metadata
 from collections.abc import Collection, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import max_div
 
-from sunnbear._core.problems.catalog import PRECOMPUTED_PARAM_GRID_SUBSETS_PATH
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, ParamSubsetGrid
-from sunnbear._core.problems.core.params import (
-    PrecomputedParamGridSubset,
-    load_precomputed_param_grid_subsets,
-    write_precomputed_param_grid_subsets,
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
+from sunnbear._core.problems.core.precomputed_param_tuples import (
+    PrecomputedParamTuples,
+    PrecomputedParamTuplesDeclaration,
+    PrecomputedParamTuplesEntry,
+    PrecomputedParamTuplesStore,
 )
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs
@@ -95,63 +96,80 @@ def main() -> None:
     shipped_formulas = [
         formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)
     ]
-    shipped_subset_grids = [
-        recipe for formula in shipped_formulas for recipe in formula.recipes() if isinstance(recipe, ParamSubsetGrid)
-    ]
-    update_precomputed_param_grid_subsets(
-        PRECOMPUTED_PARAM_GRID_SUBSETS_PATH, shipped_subset_grids, needs_recompute_all=args.needs_recompute_all
-    )
+    update_precomputed_param_tuples(shipped_formulas, needs_recompute_all=args.needs_recompute_all)
     update_fixed_test_problems(shipped_formulas, formula_numbers_to_pick_again=args.formula_numbers)
     update_precomputed_mpmath_values(needs_recompute_all=args.needs_recompute_all)
 
 
 # ==================================================================================================
-#  The parameter tuples of the subset grids
+#  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-def update_precomputed_param_grid_subsets(
-    path: Path, subset_grids: Iterable[ParamSubsetGrid], *, needs_recompute_all: bool
-) -> None:
-    """Store exactly the tuples of these subset grids in the file, and print how many subsets were picked and removed.
+def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recompute_all: bool) -> None:
+    """Store exactly the tuples of these formulas' recipes with an `n_tuples`, and print what changed.
 
     Args:
-        path: The file to update, which may not exist yet.
-        subset_grids: The recipes whose tuples the file holds after the update.
-        needs_recompute_all: Whether max-div picks the tuples of every recipe, also where the file already holds them.
+        formulas: The formulas to store tuples of. Each one that has a recipe with an `n_tuples` needs a stable id.
+        needs_recompute_all: Whether max-div picks the tuples of every recipe, also where they are stored already.
+
+    Raises:
+        ArtifactError: If the artifact is missing, or its manifest is malformed.
     """
+    stored_tuples = PrecomputedParamTuplesStore.load()
+    _report_other_max_div_version()
+
     # --- find what to compute -------------------
-    # recipes with the same spec share 1 entry
-    subset_grids_by_spec = {subset_grid.subset_spec: subset_grid for subset_grid in subset_grids}
-    if path.exists():
-        old_subsets_by_spec = {subset.subset_spec: subset for subset in load_precomputed_param_grid_subsets(path)}
-    else:
-        old_subsets_by_spec = {}
-    subset_grids_to_compute = [
-        subset_grid
-        for spec, subset_grid in subset_grids_by_spec.items()
-        if needs_recompute_all or spec not in old_subsets_by_spec
-    ]
+    entries, formula_recipe_pairs_to_compute = [], []
+    n_found = 0
+    for formula in formulas:
+        for recipe in formula.recipes():
+            if recipe.n_tuples is not None:
+                entry = stored_tuples.find(formula.stable_id, recipe)
+                n_found += entry is not None
+                if entry is None or needs_recompute_all:
+                    formula_recipe_pairs_to_compute.append((formula, recipe))
+                else:
+                    entries.append(entry)
+    n_removed = len(stored_tuples.entries) - n_found
 
     # --- pick the tuples ------------------------
-    picked_subsets = []
-    if subset_grids_to_compute:
+    if formula_recipe_pairs_to_compute:
         # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
         max_div.numba_precompile()
         with ProcessPoolExecutor() as pool:
-            for subset_grid, tuple_indices in zip(
-                subset_grids_to_compute,
-                pool.map(ParamSubsetGrid.pick_tuple_indices, subset_grids_to_compute),
-                strict=True,
-            ):
-                picked_subsets.append(PrecomputedParamGridSubset(axes=subset_grid.axes, tuple_indices=tuple_indices))
+            futures = [
+                pool.submit(formula.param_tuple_builder.select_combination_indices, recipe)
+                for formula, recipe in formula_recipe_pairs_to_compute
+            ]
+            for (formula, recipe), future in zip(formula_recipe_pairs_to_compute, futures, strict=True):
+                entries.append(
+                    PrecomputedParamTuplesEntry.from_recipe(
+                        recipe, formula_stable_id=formula.stable_id, combination_indices=future.result()
+                    )
+                )
 
-    # --- write the file -------------------------
-    subsets_by_spec = {spec: subset for spec, subset in old_subsets_by_spec.items() if spec in subset_grids_by_spec}
-    subsets_by_spec |= {subset.subset_spec: subset for subset in picked_subsets}
-    write_precomputed_param_grid_subsets(path, subsets_by_spec.values())
+    # --- store them -----------------------------
+    if formula_recipe_pairs_to_compute or n_removed > 0:
+        PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=tuple(entries)))
     print(
-        f"{path.name}: {len(subsets_by_spec)} subsets, {len(picked_subsets)} of them picked now; "
-        f"{len(old_subsets_by_spec.keys() - subset_grids_by_spec.keys())} removed"
+        f"{PrecomputedParamTuplesDeclaration.name}: the tuples of {len(entries)} recipes, "
+        f"{len(formula_recipe_pairs_to_compute)} of them picked now; {n_removed} removed"
     )
+
+
+def _report_other_max_div_version() -> None:
+    """Print a message if the stored tuples were last saved with another version of max-div than the installed one.
+
+    The artifact records 1 version, that of the last save. After a save for only some of the recipes, the tuples of the
+    others can come from an older version.
+    """
+    version_of_last_save = PrecomputedParamTuplesStore.load_max_div_version()
+    installed_version = importlib.metadata.version("max-div")
+    if version_of_last_save != installed_version:
+        print(
+            f"{PrecomputedParamTuplesDeclaration.name}: last saved with max-div {version_of_last_save}, and "
+            f"{installed_version} is installed. Some tuples can come from an even older version, because a save can "
+            "pick only some of them. The option --recompute-all picks all tuples again."
+        )
 
 
 # ==================================================================================================

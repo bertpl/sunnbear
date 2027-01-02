@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -85,7 +84,7 @@ class DaubechiesD4ScalingFunction(Formula):
                 ),
                 summary="The root lies on the function's rough rise from 0 to its peak.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.05, 1.35, 0.05),
                     ParamAxis("a", 1.0, 1.0, 1.0),

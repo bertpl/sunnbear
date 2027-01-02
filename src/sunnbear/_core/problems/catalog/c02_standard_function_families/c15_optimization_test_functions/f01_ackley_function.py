@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -88,7 +87,7 @@ class AckleyFunction(Formula):
             bottom of a wave is invalid.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -16.0, 1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 20.0, 1.0, ParamNotation.POW2),
@@ -99,7 +98,7 @@ class AckleyFunction(Formula):
                     "first wave. A wider interval makes the test problems somewhat harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", 4.0, 19.5, 0.25), ParamAxis("b", 4.0, 30.0, 1.0, ParamNotation.POW2)),
                 n_tuples=150,
                 summary=(

@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -83,7 +83,7 @@ class ReciprocalGammaFunction(Formula):
         - A level across the waves: ``d`` from 2 to 2^40, with ``a`` from -40 to -3 and ``b`` from 2 to 2^30.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", -0.95, -0.05, 0.05),
@@ -95,7 +95,7 @@ class ReciprocalGammaFunction(Formula):
                     "to 0 extremely fast. The further right it ends, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 0.0, 1.0),
                     ParamAxis("a", -90.0, -2.0, 0.4),
@@ -107,7 +107,7 @@ class ReciprocalGammaFunction(Formula):
                     "that reaches even further right hardly changes the difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -40.0, -1.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", 1.0, 2.0, 1.0),
@@ -119,7 +119,7 @@ class ReciprocalGammaFunction(Formula):
                     "tail, where the function gets nearly flat. The wider the interval, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 1.0, 40.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -40.0, -3.0, 0.2),

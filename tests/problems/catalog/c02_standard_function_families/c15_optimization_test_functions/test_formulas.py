@@ -338,10 +338,10 @@ def test_recipe_gives_the_number_of_roots_that_its_docstring_states(formula_numb
     """At ``c = 0``, every test problem of the recipe changes sign `n_roots` times at x-values 1/400 apart."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number(formula_number)
-    valid_param_tuples = [t for t in formula.recipes()[i_recipe].tuples() if formula.check_param_tuple_validity(*t)]
+    param_tuples = formula.build_param_tuples(formula.recipes()[i_recipe])
 
     # --- act / assert -----------------
-    for candidate in (formula.build_candidate(param_values) for param_values in valid_param_tuples):
+    for candidate in (formula.build_candidate(param_values) for param_values in param_tuples):
         # where the interval reaches beyond x = 8, the function lies above these recipes' levels there
         x_end = min(candidate.b, 8.0)
         n_steps = math.ceil(400 * (x_end - candidate.a))
@@ -374,7 +374,8 @@ def test_styblinski_tang_level_below_the_local_maximum_has_3_roots():
     lowest minimum, the local maximum, the higher minimum and the upper bound."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 15, 10))
-    candidates = [formula.build_candidate(param_values) for param_values in formula.recipes()[2].tuples()]
+    param_tuples = formula.build_param_tuples(formula.recipes()[2])
+    candidates = [formula.build_candidate(param_values) for param_values in param_tuples]
     local_maximum_x, higher_minimum_x = (float(_mpmath_styblinski_tang_stationary_x(x)) for x in (0.16, 2.7))
 
     # --- act / assert -----------------

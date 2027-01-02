@@ -17,8 +17,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -126,7 +126,7 @@ class PlancksLaw(Formula):
         and those whose interval holds both points at which ``F`` takes the value ``F(m + d)``.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", 0.0, 0.0, 1.0),
@@ -139,7 +139,7 @@ class PlancksLaw(Formula):
                     "close to the maximum, intervals wider than those of this recipe are easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("d1", 0.0, 1.0, 0.05),
@@ -151,7 +151,7 @@ class PlancksLaw(Formula):
                     "closer, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 8.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", -2.0, 1.0, 0.1),
@@ -164,7 +164,7 @@ class PlancksLaw(Formula):
                     "lower bound still further right of the maximum hardly changes the difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -3.0, 0.0, 0.1),
                     ParamAxis("d1", 1.0, 1.0, 1.0),

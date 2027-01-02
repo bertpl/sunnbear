@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -81,7 +81,7 @@ class BesselFunctionOfTheSecondKind(Formula):
           up to about 2^30 crests, and hardly beyond.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 20.0, 0.5),
                     ParamAxis("n", 1.0, 1.0, 1.0),
@@ -93,7 +93,7 @@ class BesselFunctionOfTheSecondKind(Formula):
                     "The higher the order, the steeper the pole, and the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 20.0, 2.5),
                     ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2),

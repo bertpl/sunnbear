@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -97,7 +96,7 @@ class FarEdgePower(Formula):
                     "the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     power_axis(-1.0, 2.0, log10_power_step=FINE_LOG10_POWER_STEP),
                     ParamAxis("d", 0.0, 2.0, 0.1, ParamNotation.POW10),

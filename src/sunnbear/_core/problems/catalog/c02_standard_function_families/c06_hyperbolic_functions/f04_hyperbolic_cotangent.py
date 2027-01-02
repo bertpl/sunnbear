@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -98,7 +98,7 @@ class HyperbolicCotangent(Formula):
           stops at 2^7, because a larger ``r`` hardly changes the difficulty.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -30.0, -2.0, 0.5, ParamNotation.POW2),
@@ -110,7 +110,7 @@ class HyperbolicCotangent(Formula):
                     "intervals are harder, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.0, 7.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", -30.0, 0.0, 0.5, ParamNotation.POW2),

@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -78,7 +78,7 @@ class MorletWavelet(Formula):
           difficulty peaks.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("omega", 5.0, 40.0, 1.0),
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -90,7 +90,7 @@ class MorletWavelet(Formula):
                     "further they fade, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("omega", 5.0, 50.0, 1.0),
                     ParamAxis("d", 0.05, 0.95, 0.05),

@@ -13,7 +13,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -131,7 +130,7 @@ class SelfRootFunction(Formula):
                     "get easier toward both ends of its range."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", -2.0, 2.0, 0.1, ParamNotation.POW10),
                     ParamAxis("z0", 1.0, 1.0, 1.0),

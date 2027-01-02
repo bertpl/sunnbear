@@ -9,9 +9,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -107,7 +107,7 @@ class FejerKernel(Formula):
         n_up_to_2_pow_20_axis = ParamAxis("n", 1.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         level_on_peak_axis = ParamAxis("d", 0.0, 1.0, 0.05)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_up_to_2_pow_20_axis, ParamAxis("m", 0.0, 0.0, 1.0), level_on_peak_axis),
                 n_tuples=90,
                 summary=(
@@ -115,7 +115,7 @@ class FejerKernel(Formula):
                     "beside the peak, if there are any that high."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_up_to_2_pow_20_axis,
                     ParamAxis("m", 0.0, 24.0, 1.0, ParamNotation.POW2),
@@ -127,7 +127,7 @@ class FejerKernel(Formula):
                     "of them."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     # the start of the axis rounds to m = 0
@@ -141,7 +141,7 @@ class FejerKernel(Formula):
                     "below every wave, test problems with more waves are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 10.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_EVEN_INTEGER),
                     ParamAxis("m", 0.0, 4.0, 1.0),

@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -109,7 +108,7 @@ class NonAnalyticSmoothFunction(Formula):
                     "bound. The flatter the function at the root, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", -8.0, 3.0, 0.1, ParamNotation.POW2),
                     ParamAxis("d", -128.0, -1.5, 0.5, ParamNotation.POW2),

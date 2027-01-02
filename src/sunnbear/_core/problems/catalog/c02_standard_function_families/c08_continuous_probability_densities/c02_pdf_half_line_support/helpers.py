@@ -4,7 +4,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
 )
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # These are sentences of the 2 recipes' summaries, for a density that has a pole at the support's end at
 # some values of its shape parameters.
@@ -16,8 +16,8 @@ REMARK_INSIDE_OF_DENSITY_WITH_POLES = "That also allows densities with a pole at
 # This is a shared sentence of the densities' recipe summaries.
 HARDER_NEAR_NORMAL_BELL_REMARK = "Test problems get harder as the density gets closer to a normal bell."
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of an axis only if it
-# has more tuples than the axis has values, so ``d2``, which spans by far the widest range, takes a coarser
+# These are the steps of the recipes' logarithmic axes. A recipe with an `n_tuples` uses every value of an axis only if
+# it has more tuples than the axis has values, so ``d2``, which spans by far the widest range, takes a coarser
 # step.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_D2 = 0.2
@@ -57,7 +57,7 @@ def half_line_recipes(
     """
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2, LOG10_STEP_OF_D2, ParamNotation.POW10)
     return (
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(
                 *shape_axes_at_end,
                 ParamAxis("r", -2.0, highest_log10_r_at_end, LOG10_STEP, ParamNotation.POW10),
@@ -70,7 +70,7 @@ def half_line_recipes(
                 "root, on the density's other flank, is left out."
             ),
         ),
-        ParamSubsetGrid(
+        ParamProductGrid(
             axes=(
                 *shape_axes_inside,
                 ParamAxis("r", -2.0, highest_log10_r_inside, LOG10_STEP, ParamNotation.POW10),

@@ -11,9 +11,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -137,7 +137,7 @@ class PolygammaFunction(Formula):
         """
         m_up_to_2_pow_10_axis = ParamAxis("m", 0.0, 10.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 1.0),
                     ParamAxis("m", 0.0, 0.0, 1.0),
@@ -151,7 +151,7 @@ class PolygammaFunction(Formula):
                     "problems tend to be."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 1.0),
                     ParamAxis("m", 0.0, 0.0, 1.0),
@@ -165,7 +165,7 @@ class PolygammaFunction(Formula):
                     "still further out is easier to find."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 6.0, 2.0),
                     m_up_to_2_pow_10_axis,
@@ -179,7 +179,7 @@ class PolygammaFunction(Formula):
                     "changes sign. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 2.0),
                     m_up_to_2_pow_10_axis,
@@ -193,7 +193,7 @@ class PolygammaFunction(Formula):
                     "interval holds from 3 to many roots. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 7.0, 2.0),
                     m_up_to_2_pow_10_axis,
@@ -207,7 +207,7 @@ class PolygammaFunction(Formula):
                     "only root lies right of the poles. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 6.0, 2.0),
                     ParamAxis("m", 1.0, 1.0, 1.0),

@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -72,7 +72,7 @@ class SignedPowerTanh(Formula):
         with a flatter root, and easier with longer flat ends.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 1.0, 5.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 6.0, 0.25, ParamNotation.POW10),
@@ -83,7 +83,7 @@ class SignedPowerTanh(Formula):
                     "problems get harder with a flatter root, and easier with longer flat ends."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 3.0, 5.0, 0.1, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 2.0, 0.1, ParamNotation.POW10),

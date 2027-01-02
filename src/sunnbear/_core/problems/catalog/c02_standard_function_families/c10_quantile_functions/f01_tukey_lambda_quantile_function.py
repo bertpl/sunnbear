@@ -13,7 +13,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -96,7 +95,7 @@ class TukeyLambdaQuantileFunction(Formula):
         - Poles: ``lambda_`` from -3 to -0.1, with both bounds at a distance of 2^-30 to 1/4 from 0 and 1.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("lambda_", 0.05, 0.95, 0.05),
                     ParamAxis("d1", -52.0, -2.0, 2.0, ParamNotation.POW2),
@@ -120,7 +119,7 @@ class TukeyLambdaQuantileFunction(Formula):
                     "the harder the test problems. An even flatter function would leave too narrow a range of $c$."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("lambda_", -3.0, -0.1, 0.1),
                     ParamAxis("d1", -30.0, -2.0, 2.0, ParamNotation.POW2),

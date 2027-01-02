@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamConditionsEnum,
     ParamCoupledGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -135,7 +135,7 @@ class SalemSingularFunction(Formula):
                     "slightly to extremely so. The stronger that contrast, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", -12.0, -1.0, 0.2, ParamNotation.POW10)),
                 n_tuples=500,
                 summary=(
@@ -143,7 +143,7 @@ class SalemSingularFunction(Formula):
                     "lower levels, and for functions further from a straight line."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("q", 0.01, 0.49, 0.01), ParamAxis("d", 0.05, 0.95, 0.025)),
                 n_tuples=400,
                 summary=(

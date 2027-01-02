@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -71,7 +71,7 @@ class ClausenFunction(Formula):
         - Many roots: ``n`` from 1 to 2^20. More roots than that add little to the difficulty of the test problems.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", 1.1, 3.0, 0.1),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -84,7 +84,7 @@ class ClausenFunction(Formula):
                     "order. The steeper the root, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", 1.1, 3.0, 0.1),
                     ParamAxis("n", 0.0, 20.0, 1.0, ParamNotation.POW2),

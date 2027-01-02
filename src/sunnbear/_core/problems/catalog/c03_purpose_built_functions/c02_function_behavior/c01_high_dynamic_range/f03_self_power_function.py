@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -75,7 +75,7 @@ class SelfPowerFunction(Formula):
         ``abs(f)`` exceeds `HIGHEST_ABS_FUNCTION_VALUE` at the upper bound.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -10.0, -7.0, 0.05, ParamNotation.POW10),
                     ParamAxis("d2", -10.0, -7.0, 0.05, ParamNotation.POW10),
@@ -83,7 +83,7 @@ class SelfPowerFunction(Formula):
                 n_tuples=120,
                 summary="Almost exactly a straight line, which gives the easiest test problems of this formula.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -7.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", -7.0, -1.0, 0.1, ParamNotation.POW10),
@@ -91,7 +91,7 @@ class SelfPowerFunction(Formula):
                 n_tuples=80,
                 summary="From almost a straight line to a slightly bent one, as the interval gets wider.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", 0.05, 0.95, 0.05),
                     ParamAxis("d2", -1.0, 2.0, 0.05, ParamNotation.POW10),
@@ -102,7 +102,7 @@ class SelfPowerFunction(Formula):
                     "Stronger growth is harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -5.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d2", 0.0, 2.0, 0.05, ParamNotation.POW10),

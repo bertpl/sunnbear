@@ -28,7 +28,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
 )
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # This is the presentation note of every symmetric distribution.
 SYMMETRIC_DISTRIBUTION_NOTE = (
@@ -42,8 +42,8 @@ HEAVY_TAILS_STEP_REMARK = (
     "intervals are harder."
 )
 
-# These are the steps of the recipes' logarithmic axes. A `ParamSubsetGrid` uses every value of an axis only if it
-# has more tuples than the axis has values, so the axes that span 3 decades or more step by
+# These are the steps of the recipes' logarithmic axes. A recipe with an `n_tuples` uses every value of an axis only if
+# it has more tuples than the axis has values, so the axes that span 3 decades or more step by
 # `LOG10_STEP_OF_WIDE_AXES`, and the distances that reach along a tail step by `LOG10_STEP_OF_DISTANCES_ALONG_TAIL`.
 LOG10_STEP = 0.05
 LOG10_STEP_OF_WIDE_AXES = 0.1
@@ -161,23 +161,23 @@ def whole_line_recipes(
         else:
             root_position_text_of_tail = remarks.root_position_text_of_tail
         recipes += [
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(*shape_axes_next_to_origin, near_linear_r_axis, *near_linear_distance_axes),
                 n_tuples=spec.tuple_counts.near_linear,
                 summary=f"The root lies just {side} of {origin_name}. {remarks.near_linear}",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(*shape_axes_next_to_origin, body_and_step_r_axis, *body_distance_axes),
                 n_tuples=spec.tuple_counts.body,
                 summary=f"The root lies further {side} of {origin_name}. {remarks.body}",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(*shape_axes, tail_r_axis, tail_distance_axes["d1"], tail_distance_axes["d2"]),
                 n_tuples=spec.tuple_counts.tail,
                 summary=f"The root lies {root_position_text_of_tail}, where the CDF is nearly flat. {remarks.tail} "
                 f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(*shape_axes, body_and_step_r_axis, *step_distance_axes),
                 n_tuples=spec.tuple_counts.step,
                 summary=(
