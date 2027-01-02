@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.59 (2027-01-02)
 
 ### Added
 
@@ -20,8 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lower the `n_tuples` of 75 recipes of category 2, to limit the growth of the catalog
 - Change the steps or the size of 22 `ParamProductGrid` recipes, to make their test problems differ more
 
-### Deprecated
-
 ### Removed
 
 - Remove `ParamSubsetGrid` and `RecipeKind.SUBSET_GRID` in favor of `ParamProductGrid` with `n_tuples`
@@ -30,8 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix a loss of accuracy in the secant, Planck's law, the F CDF and the exponentially modified Gaussian CDF, for a few test problems
 - Fix the parameter conditions of 7 formulas to keep function values from underflowing toward the bounds of the interval, replacing many test problems of 11 recipes
-
-### Security
 
 ## 0.4.58 (2027-01-01)
 
