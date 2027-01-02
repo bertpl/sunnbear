@@ -15,7 +15,7 @@ _TUPLES, _OTHER_TUPLES = (
     PrecomputedParamTuples(
         entries=tuple(
             PrecomputedParamTuplesEntry.from_recipe(
-                _RECIPE, formula_stable_id=stable_id, combination_indices=(0, last_index)
+                _RECIPE, formula_stable_id=stable_id, pool_hash="0123abcd", combination_indices=(0, last_index)
             )
             for stable_id in ("id1", "id2")
         )

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Ship precomputed tuples for every recipe of the catalog with `n_tuples`, to give every platform the same test problems
 - Replace `ParamRecipe.tuples` with `Formula.build_param_tuples`, to leave out tuples that the formula rejects
+- Pick the tuples of a recipe with `n_tuples` only from valid combinations, and spread them evenly along each parameter, replacing most test problems of categories 2 and 3
+- Lower the smallest `n_tuples` from `2^d` to `2*d`, for `d` parameters with several values
 
 ### Deprecated
 

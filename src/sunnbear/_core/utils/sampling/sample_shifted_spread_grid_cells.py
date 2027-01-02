@@ -10,7 +10,7 @@ def sample_shifted_spread_grid_cells(
 ) -> np.ndarray:
     """Return `n_samples` random samples, each of `n_selected` distinct cells spread evenly over a grid of `shape`.
 
-    Every sample holds the cells of `select_spread_grid_cells` without corners, moved by a shift of its own: 1 uniform
+    Every sample holds the cells of `select_spread_grid_cells`, moved by a shift of its own: 1 uniform
     random number of indices per axis, added to the index of every cell on that axis, modulo the axis's length.
 
     The shift makes each sample random, and keeps the properties of the selected cells:
@@ -36,6 +36,6 @@ def sample_shifted_spread_grid_cells(
         RuntimeError: If `select_spread_grid_cells` raises it, which happens only when `n_selected` is close to the
             number of cells of the grid.
     """
-    cells = select_spread_grid_cells(n_selected=n_selected, shape=shape, include_corners=False)
+    cells = select_spread_grid_cells(n_selected=n_selected, shape=shape)
     shifts = rng.integers(0, shape, size=(n_samples, len(shape)))
     return (cells[None, :, :] + shifts[:, None, :]) % np.array(shape, dtype=np.int64)

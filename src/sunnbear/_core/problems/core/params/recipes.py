@@ -22,11 +22,12 @@ A `ParamRecipe` numbers its combinations, so that each one can be looked up by i
 - **`ParamTable`** lists its combinations one by one, for parameter values that form no grid, such as a paper's
   published values.
 
-A recipe only describes combinations, and a formula can reject some of them. A recipe can also have an `n_tuples`:
-a formula then uses only an evenly spread subset of that many combinations.
+A recipe only describes combinations, and a formula can reject some of them; the others are the recipe's valid
+combinations. A recipe can also have an `n_tuples`: the formula then keeps only an evenly spread subset of that many
+valid combinations.
 
-`Formula.build_param_tuples` turns a recipe into parameter tuples: it takes the combinations of the subset, or every
-combination if the recipe has no `n_tuples`, and drops the combinations that the formula rejects.
+So `Formula.build_param_tuples` gives the recipe's parameter tuples: all its valid combinations or, with an `n_tuples`,
+the evenly spread subset of them.
 
 A formula holds a *tuple* of recipes and its candidates are their concatenation,
 so recipes are additive: anything the small grammar above cannot express is
@@ -52,7 +53,7 @@ from .param_values import CANONICAL_DIGITS, ParamNotation
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamRecipe(ABC):
-    r"""`ParamRecipe` describes combinations of parameter values, and can ask for an evenly spread subset of them.
+    r"""`ParamRecipe` describes combinations of parameter values, and how many of the valid ones to keep.
 
     Attributes:
         summary: A text for a reader that says which behavior the recipe covers, or what sets it apart from the
@@ -64,15 +65,42 @@ class ParamRecipe(ABC):
             It is written in sunnbear's LaTeX notation (`sunnbear._core.problems.presentation`), with its math as
             ``$…$`` inline and ``$$…$$`` for display. The catalog's tests require a summary of every recipe of a
             shipped formula.
-        n_tuples: The number of combinations in the evenly spread subset to use, or None to use every combination. The
-            formula then drops the combinations that it rejects, so it can get fewer tuples than `n_tuples`.
+        n_tuples: The number of valid combinations in the evenly spread subset to keep, or None to keep every valid
+            combination. It is at least ``2*d``, for the `d` parameters with several values, and at most the number of
+            combinations.
 
-            Only a `ParamProductGrid` can have a subset; for another recipe with an `n_tuples`,
-            `Formula.build_param_tuples` raises a `ValueError`.
+            If fewer valid combinations are found, building the tuples raises a `ValueError`. Only part of the
+            combinations of a very large recipe is checked, so the error can occur although enough of them are valid.
+
+            The tuples of sunnbear's own formulas are precomputed. For any other formula, the library max-div picks the
+            subset the first time that a formula object needs it, which takes from less than a second to about 40
+            seconds.
+
+            The first subset after an installation takes about half a minute longer, because max-div then compiles its
+            functions.
     """
 
     summary: str | None = None
     n_tuples: int | None = None
+
+    def __post_init__(self) -> None:
+        """Check that `n_tuples`, if it is given, lies within its limits.
+
+        With ``2*d`` tuples, the subset can use the lowest and the highest value of each of the `d` parameters with
+        several values, whichever combinations are valid.
+
+        Raises:
+            ValueError: If `n_tuples` lies outside its limits.
+        """
+        if self.n_tuples is not None:
+            n_varied_params = sum(len(values) > 1 for values in self.distinct_values_per_param())
+            min_tuples = max(1, 2 * n_varied_params)
+            if not min_tuples <= self.n_tuples <= self.n_combinations:
+                raise ValueError(
+                    f"The n_tuples of this recipe must lie between {min_tuples:_} and {self.n_combinations:_}, because "
+                    f"it has {n_varied_params} parameters with several values and {self.n_combinations:_} combinations "
+                    f"(got n_tuples={self.n_tuples:_})."
+                )
 
     # --------------------------------------------------------------------------
     #  Combinations
@@ -84,7 +112,7 @@ class ParamRecipe(ABC):
     @property
     @abstractmethod
     def n_combinations(self) -> int:
-        """Return the number of combinations, including those that a formula rejects or that lie outside the subset."""
+        """Return the number of all combinations, also those that a formula rejects; `n_tuples` doesn't change it."""
 
     @abstractmethod
     def combination_at(self, index: int) -> tuple[float, ...]:
@@ -97,10 +125,14 @@ class ParamRecipe(ABC):
     def combinations(self) -> Iterator[tuple[float, ...]]:
         """Yield every combination in the order of its index.
 
-        These include the combinations that a formula rejects, and those outside the subset of `n_tuples`.
+        These include the combinations that a formula rejects, and `n_tuples` doesn't limit them.
         """
         for index in range(self.n_combinations):
             yield self.combination_at(index)
+
+    @abstractmethod
+    def distinct_values_per_param(self) -> tuple[tuple[float, ...], ...]:
+        """Return the sorted distinct values of each parameter."""
 
     @abstractmethod
     def definition_to_json_values(self) -> dict[str, Any]:
@@ -119,7 +151,9 @@ class ParamRecipe(ABC):
         if self.n_tuples is None:
             return None
         else:
-            return f"An evenly spread subset of {self.n_tuples} of the {self._combinations_phrase}."
+            return (
+                f"An evenly spread subset of {self.n_tuples} valid combinations, out of {self._n_combinations_phrase}."
+            )
 
     def texts_for_a_reader(self) -> tuple[str, ...]:
         """Return the recipe's texts for a reader: its summary and the sentence on its subset, if it has them."""
@@ -129,9 +163,9 @@ class ParamRecipe(ABC):
     #  Helpers
     # --------------------------------------------------------------------------
     @property
-    def _combinations_phrase(self) -> str:
-        """Return the number of combinations as a phrase for a reader, such as "40 combinations"."""
-        return f"{self.n_combinations} combinations"
+    def _n_combinations_phrase(self) -> str:
+        """Return the number of combinations as a text for a reader, such as "40"."""
+        return str(self.n_combinations)
 
     def _check_combination_index(self, index: int) -> None:
         """Check that the recipe has a combination with this index.
@@ -161,6 +195,10 @@ class ParamGrid(ParamRecipe):
         """Return the axis names, in tuple position order."""
         return tuple(axis.param_name for axis in self.axes)
 
+    def distinct_values_per_param(self) -> tuple[tuple[float, ...], ...]:
+        """Return the sorted values of each axis, because the combinations of every kind of grid use all of them."""
+        return tuple(tuple(sorted(axis.values())) for axis in self.axes)
+
     def definition_to_json_values(self) -> dict[str, Any]:
         """Return the grid's kind, its `n_tuples` and its axes."""
         return {
@@ -180,47 +218,9 @@ class ParamGrid(ParamRecipe):
 # ==================================================================================================
 @dataclass(frozen=True)
 class ParamProductGrid(ParamGrid):
-    """`ParamProductGrid` combines its axes into their Cartesian product, the last axis varying fastest.
-
-    With an `n_tuples`, only an evenly spread subset of the product is used, which the library max-div picks
-    (`GridSubsetSelector`):
-
-    - max-div puts the combinations as far apart as it can, on the scale of each axis, linear or logarithmic;
-    - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
-      first and last values;
-    - on an axis of ``n`` values, each value between the ends is used in at least ``n_tuples // n`` combinations, unless
-      `n_tuples` is too small to reach this minimum on all axes at once.
-
-    An axis with 1 value keeps that value in every combination and takes no part in choosing the subset.
-
-    The subsets of sunnbear's own formulas are precomputed, so they are the same on every platform. For any other
-    subset, max-div runs when the formula builds its parameter tuples (`Formula.build_param_tuples`). That can take
-    about half a minute, and the picked combinations can differ slightly between platforms.
-
-    Attributes:
-        n_tuples: The number of combinations in the subset, or None for the whole product. It is at least the number of
-            corners, `2^d`, and at most the number of combinations.
-
-            An axis of ``n > 1`` values can have all of them in the subset only if `n_tuples` is at least
-            ``n + 2^d - 2``; with a smaller subset, some values stay unused.
-    """
+    """`ParamProductGrid` combines its axes into their Cartesian product, the last axis varying fastest."""
 
     _kind_in_definition: ClassVar[str] = "product_grid"
-
-    def __post_init__(self) -> None:
-        """Check that `n_tuples`, if it is given, lies between the number of corners and the number of combinations.
-
-        Raises:
-            ValueError: If `n_tuples` lies outside these limits.
-        """
-        if self.n_tuples is not None:
-            axis_lengths = tuple(len(values) for values in self._values_per_axis)
-            min_tuples = 2 ** sum(n_values > 1 for n_values in axis_lengths)
-            if not min_tuples <= self.n_tuples <= self.n_combinations:
-                raise ValueError(
-                    f"A subset of a ParamProductGrid of axes of lengths {axis_lengths} takes between {min_tuples} and "
-                    f"{self.n_combinations} tuples (got n_tuples={self.n_tuples})."
-                )
 
     @property
     def n_combinations(self) -> int:
@@ -241,24 +241,17 @@ class ParamProductGrid(ParamGrid):
             reversed_combination.append(values[index_on_axis])
         return tuple(reversed(reversed_combination))
 
-    def tuple_index(self, index_per_axis: tuple[int, ...]) -> int:
-        """Return the index of a combination, given the index of its value on each axis."""
-        tuple_index = 0
-        for index, values in zip(index_per_axis, self._values_per_axis, strict=True):
-            tuple_index = tuple_index * len(values) + index
-        return tuple_index
-
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
     @property
-    def _combinations_phrase(self) -> str:
+    def _n_combinations_phrase(self) -> str:
         r"""Return the shape of the axes' product as a phrase for a reader.
 
-        An example is "$100 \times 125$ combinations of the parameters' values".
+        An example is "the $100 \times 125$ combinations of the parameters' values".
         """
         shape = r" \times ".join(str(len(values)) for values in self._values_per_axis)
-        return f"${shape}$ combinations of the parameters' values"
+        return f"the ${shape}$ combinations of the parameters' values"
 
     @functools.cached_property
     def _values_per_axis(self) -> tuple[tuple[float, ...], ...]:
@@ -372,11 +365,15 @@ class ParamTable(ParamRecipe):
     rows: tuple[tuple[float, ...], ...]
 
     def __post_init__(self) -> None:
-        """Check that the table has rows, that each row has 1 value per name, and that every value is valid.
+        """Check the table's rows, their values and its `n_tuples`.
 
         Raises:
-            ValueError: If the table has no rows, a row's length differs from the number of names, or a value is
-                not a valid parameter value.
+            ValueError: If one of these holds:
+
+                - the table has no rows;
+                - a row's length differs from the number of names;
+                - a value is not a valid parameter value;
+                - `n_tuples` lies outside its limits.
         """
         if not self.rows:
             raise ValueError("A ParamTable needs at least 1 row.")
@@ -389,6 +386,7 @@ class ParamTable(ParamRecipe):
                         f"ParamTable value {value!r} is not a valid parameter value: no notation spells it with "
                         f"{CANONICAL_DIGITS} significant digits or fewer."
                     )
+        super().__post_init__()
 
     def param_names(self) -> tuple[str, ...]:
         """Return the names of the table's parameters, in tuple position order."""
@@ -407,6 +405,10 @@ class ParamTable(ParamRecipe):
         """
         self._check_combination_index(index)
         return tuple(float(value) for value in self.rows[index])
+
+    def distinct_values_per_param(self) -> tuple[tuple[float, ...], ...]:
+        """Return the sorted distinct values of each column, as floats."""
+        return tuple(tuple(sorted(set(map(float, column)))) for column in zip(*self.rows, strict=True))
 
     def definition_to_json_values(self) -> dict[str, Any]:
         """Return the table's kind, its `n_tuples`, the names of its parameters and its rows."""

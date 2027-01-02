@@ -21,7 +21,7 @@ def test_each_sample_holds_the_selected_cells_moved_by_its_own_shift(n_selected,
     """Each of 50 samples is the cells of `select_spread_grid_cells` plus 1 shift per axis, modulo the axis's length,
     and the samples take different shifts wherever the grid has more than 1 cell."""
     # --- arrange ----------------------
-    selected = select_spread_grid_cells(n_selected=n_selected, shape=shape, include_corners=False)
+    selected = select_spread_grid_cells(n_selected=n_selected, shape=shape)
 
     # --- act --------------------------
     samples = sample_shifted_spread_grid_cells(

@@ -1,5 +1,4 @@
 import json
-import math
 from fractions import Fraction
 
 import pytest
@@ -314,32 +313,6 @@ def test_axis_accepts_offset_but_clean_grid():
 
     # --- assert -----------------------
     assert values == (1.0, 3.0, 5.0, 7.0)
-
-
-@pytest.mark.parametrize(
-    "axis, expected",
-    [
-        (ParamAxis("p", 2.0, 4.0, 0.5), (0.0, 0.25, 0.5, 0.75, 1.0)),
-        (ParamAxis("p", -10.0, 10.0, 5.0, ParamNotation.POW2), (0.0, 0.25, 0.5, 0.75, 1.0)),
-        (ParamAxis("p", -4.0, 0.0, 2.0, ParamNotation.NEG_POW10), (0.0, 0.5, 1.0)),
-        # 1, 2, 3, 4, 6, 8: the rounded values are not evenly spaced on the logarithmic scale
-        (
-            ParamAxis("p", 0.0, 3.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
-            tuple(math.log(value) / math.log(8.0) for value in (1.0, 2.0, 3.0, 4.0, 6.0, 8.0)),
-        ),
-        # 0, 2, 4, 8: the value 0 counts as 1/2
-        (
-            ParamAxis("p", -1.0, 3.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_EVEN_INTEGER),
-            (0.0, 0.5, 0.75, 1.0),
-        ),
-        (ParamAxis("p", 3.0, 3.0, 1.0), (0.0,)),
-    ],
-)
-def test_axis_scales_its_values_to_the_unit_interval(axis, expected):
-    """The positions are linear in the value for a decimal axis, and in its logarithm for an axis of a power
-    notation."""
-    # --- act / assert -----------------
-    assert axis.values_scaled_to_unit_interval() == pytest.approx(expected, rel=1e-15, abs=1e-15)
 
 
 def test_axis_grid_with_large_magnitude_values():

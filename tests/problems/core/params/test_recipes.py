@@ -25,42 +25,6 @@ def test_product_grid():
     assert list(grid.combinations()) == [(0.0, 5.0), (0.0, 6.0), (1.0, 5.0), (1.0, 6.0)]
 
 
-def test_product_grid_finds_the_index_of_a_combination():
-    """`tuple_index` gives the index of a combination from the index of its value on each axis."""
-    # --- arrange ----------------------
-    grid = ParamProductGrid(
-        axes=(
-            ParamAxis("p1", 0.0, 1.0, 1.0),
-            ParamAxis("p2", 5.0, 5.0, 1.0),
-            ParamAxis("p3", 0.0, 3.0, 1.0, ParamNotation.POW2),
-            ParamAxis("p4", 0.0, 2.0, 1.0),
-        )
-    )
-    cells = itertools.product(range(2), range(1), range(4), range(3))
-
-    # --- act / assert -----------------
-    assert [grid.tuple_index(cell) for cell in cells] == list(range(grid.n_combinations))
-
-
-@pytest.mark.parametrize(
-    "axes, min_tuples, max_tuples",
-    [
-        ((ParamAxis("a", 0.0, 9.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0), ParamAxis("c", 0.0, 9.0, 1.0)), 4, 100),
-        ((ParamAxis("a", 1.0, 40.0, 1.0), ParamAxis("b", 5.0, 5.0, 1.0)), 2, 40),
-        ((ParamAxis("a", 1.0, 1.0, 1.0),), 1, 1),
-    ],
-)
-def test_product_grid_takes_an_n_tuples_from_the_corners_to_all_combinations(axes, min_tuples, max_tuples):
-    """An `n_tuples` is valid from the number of corners up to the number of combinations, and any other value raises a
-    `ValueError`."""
-    # --- act / assert -----------------
-    for n_tuples in (min_tuples, max_tuples):
-        assert ParamProductGrid(axes=axes, n_tuples=n_tuples).n_tuples == n_tuples
-    for n_tuples in (min_tuples - 1, max_tuples + 1):
-        with pytest.raises(ValueError, match=f"between {min_tuples} and {max_tuples} tuples"):
-            ParamProductGrid(axes=axes, n_tuples=n_tuples)
-
-
 def test_coupled_grid_same_lengths():
     """A coupled grid of 2 axes with 2 values each gives 2 combinations, because the axes advance together."""
     # --- arrange ----------------------
@@ -274,11 +238,56 @@ def test_recipe_gives_each_combination_by_its_index(recipe, n_combinations):
 
 
 @pytest.mark.parametrize(
+    "recipe_cls, arguments, min_tuples, max_tuples",
+    [
+        (ParamProductGrid, {"axes": _AXES}, 4, 100),
+        (ParamProductGrid, {"axes": (ParamAxis("a", 1.0, 1.0, 1.0),)}, 1, 1),
+        (ParamCoupledGrid, {"axes": _AXES}, 4, 10),
+        (ParamTable, {"names": ("a", "b"), "rows": ((1.0, 2.0), (1.0, 3.0), (1.0, 4.0))}, 2, 3),
+    ],
+)
+def test_recipe_takes_an_n_tuples_from_2_per_varied_parameter_to_all_combinations(
+    recipe_cls, arguments, min_tuples, max_tuples
+):
+    """An `n_tuples` is valid from 2 per parameter with several values (at least 1) to the number of combinations."""
+    # --- act / assert -----------------
+    for n_tuples in (min_tuples, max_tuples):
+        assert recipe_cls(**arguments, n_tuples=n_tuples).n_tuples == n_tuples
+    for n_tuples in (min_tuples - 1, max_tuples + 1):
+        with pytest.raises(ValueError, match=f"between {min_tuples} and {max_tuples}, because"):
+            recipe_cls(**arguments, n_tuples=n_tuples)
+
+
+@pytest.mark.parametrize(
+    "recipe, expected",
+    [
+        (
+            ParamProductGrid(
+                axes=(ParamAxis("a", -1.0, 1.0, 1.0, ParamNotation.NEG_POW10), ParamAxis("b", 5.0, 5.0, 1.0))
+            ),
+            ((-10.0, -1.0, -0.1), (5.0,)),
+        ),
+        (
+            ParamCoupledGrid(axes=(ParamAxis("a", 0.0, 2.0, 1.0), ParamAxis("b", 0.0, 1.0, 1.0))),
+            ((0.0, 1.0, 2.0), (0.0, 1.0)),
+        ),
+        (
+            ParamTable(names=("a", "b"), rows=((20, 0.5), (1, 0.5), (5, 0.25), (1, 0.25))),
+            ((1.0, 5.0, 20.0), (0.25, 0.5)),
+        ),
+    ],
+)
+def test_recipe_gives_the_sorted_distinct_values_of_each_parameter(recipe, expected):
+    """Each parameter's values come in ascending order, and each value once."""
+    assert recipe.distinct_values_per_param() == expected
+
+
+@pytest.mark.parametrize(
     "recipe, kind, other_keys",
     [
         (ParamProductGrid(axes=_AXES, n_tuples=20, summary="A."), "product_grid", {"axes"}),
         (ParamCoupledGrid(axes=_AXES, summary="A."), "coupled_grid", {"axes"}),
-        (ParamTable(names=("a",), rows=((1,), (0.25,)), n_tuples=1, summary="A."), "table", {"param_names", "rows"}),
+        (ParamTable(names=("a",), rows=((1,), (0.25,)), n_tuples=2, summary="A."), "table", {"param_names", "rows"}),
     ],
 )
 def test_recipe_definition_survives_a_round_trip_through_json(recipe, kind, other_keys):
@@ -339,8 +348,8 @@ def test_recipe_holds_its_summary(recipe, expected):
             ParamProductGrid(axes=_AXES, n_tuples=20, summary="The spread."),
             (
                 "The spread.",
-                r"An evenly spread subset of 20 of the $10 \times 1 \times 10$ combinations of the "
-                "parameters' values.",
+                r"An evenly spread subset of 20 valid combinations, out of the $10 \times 1 \times 10$ combinations of "
+                "the parameters' values.",
                 r"$0 \rightarrow 9$",
                 "All values from $0$ to $9$ in steps of $1$.",
                 "$5$",
@@ -351,7 +360,7 @@ def test_recipe_holds_its_summary(recipe, expected):
         ),
         (
             ParamTable(names=("n",), rows=((1.0,), (2.0,), (3.0,)), n_tuples=2),
-            ("An evenly spread subset of 2 of the 3 combinations.",),
+            ("An evenly spread subset of 2 valid combinations, out of 3.",),
         ),
         (ParamTable(names=("n",), rows=((1.0,),), summary="The published values."), ("The published values.",)),
         (ParamTable(names=("n",), rows=((1.0,),)), ()),

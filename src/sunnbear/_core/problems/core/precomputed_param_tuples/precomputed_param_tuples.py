@@ -17,12 +17,13 @@ class PrecomputedParamTuplesEntry:
         formula_stable_id: The stable id of the formula that has the recipe.
         recipe_definition: The values that determine the recipe's tuples, as `ParamRecipe.definition_to_json_values`
             gives them.
-        combination_indices: The picked combinations, as ascending indices for `ParamRecipe.combination_at`. They
-            include those that the formula rejects, which `Formula.build_param_tuples` leaves out.
+        pool_hash: The hash of the pool from which the combinations were picked (`ParamTuplePool.compute_hash`).
+        combination_indices: The picked combinations, as ascending indices for `ParamRecipe.combination_at`.
     """
 
     formula_stable_id: str
     recipe_definition: dict[str, Any]
+    pool_hash: str
     combination_indices: tuple[int, ...]
 
     def to_json_values(self) -> dict[str, Any]:
@@ -30,6 +31,7 @@ class PrecomputedParamTuplesEntry:
         return {
             "formula_stable_id": self.formula_stable_id,
             "recipe": self.recipe_definition,
+            "pool_hash": self.pool_hash,
             "combination_indices": list(self.combination_indices),
         }
 
@@ -37,11 +39,14 @@ class PrecomputedParamTuplesEntry:
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
-    def from_recipe(cls, recipe: ParamRecipe, *, formula_stable_id: str, combination_indices: tuple[int, ...]) -> Self:
+    def from_recipe(
+        cls, recipe: ParamRecipe, *, formula_stable_id: str, pool_hash: str, combination_indices: tuple[int, ...]
+    ) -> Self:
         """Return a new entry, which `PrecomputedParamTuples.find` finds by the stable id and the recipe."""
         return cls(
             formula_stable_id=formula_stable_id,
             recipe_definition=recipe.definition_to_json_values(),
+            pool_hash=pool_hash,
             combination_indices=combination_indices,
         )
 
@@ -51,6 +56,7 @@ class PrecomputedParamTuplesEntry:
         return cls(
             formula_stable_id=json_values["formula_stable_id"],
             recipe_definition=json_values["recipe"],
+            pool_hash=json_values["pool_hash"],
             combination_indices=tuple(json_values["combination_indices"]),
         )
 

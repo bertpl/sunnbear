@@ -2,6 +2,7 @@
 again."""
 
 import importlib.metadata
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import max_div
@@ -37,75 +38,90 @@ def no_other_processes(monkeypatch):
 # ==================================================================================================
 #  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-def _tuples_of_cubic(combination_indices_per_recipe) -> PrecomputedParamTuples:
-    """Return precomputed tuples with an entry for each of these recipes of a formula with the stable id "cubic"."""
-    return PrecomputedParamTuples(
-        entries=tuple(
-            PrecomputedParamTuplesEntry.from_recipe(
-                recipe, formula_stable_id="cubic", combination_indices=combination_indices
-            )
-            for recipe, combination_indices in combination_indices_per_recipe.items()
-        )
+# These recipes have as many valid combinations as their `n_tuples`, so all are picked without a max-div solve.
+_KEPT_RECIPE, _STALE_RECIPE, _MISSING_RECIPE, _UNUSED_RECIPE = (
+    ParamProductGrid(axes=(ParamAxis("p1", start, start + 1.0, 1.0),), n_tuples=2) for start in (0.0, 10.0, 20.0, 30.0)
+)
+# Every recipe above has this pool hash, because the hash covers only the indices of the valid combinations.
+_POOL_HASH = ExampleCubic().param_tuple_builder.build_pool(_KEPT_RECIPE).compute_hash()
+
+
+def _entry_of_cubic(recipe, combination_indices, *, pool_hash: str = _POOL_HASH) -> PrecomputedParamTuplesEntry:
+    """Return an entry for `recipe` of a formula with the stable id "cubic", from its present pool by default."""
+    return PrecomputedParamTuplesEntry.from_recipe(
+        recipe, formula_stable_id="cubic", pool_hash=pool_hash, combination_indices=combination_indices
     )
 
 
-@pytest.mark.parametrize("needs_recompute_all, combination_indices_of_kept_recipe", [(False, (3, 4)), (True, (0, 9))])
-def test_the_update_adds_missing_tuples_and_removes_unused_ones(
+@pytest.fixture
+def cubic(monkeypatch) -> ExampleCubic:
+    """Return a formula with the stable id "cubic", and let `find_stale_recipes` work in this process."""
+    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
+    monkeypatch.setattr(os, "cpu_count", lambda: 1)
+    return ExampleCubic()
+
+
+@pytest.mark.parametrize(
+    "needs_recompute_all, combination_indices_of_kept_recipe, n_picked", [(False, (1, 1), 2), (True, (0, 1), 3)]
+)
+def test_the_update_picks_missing_and_stale_tuples_and_removes_unused_ones(
     temporary_precomputed_param_tuples_store,
     capsys,
     monkeypatch,
+    cubic,
     needs_recompute_all,
     combination_indices_of_kept_recipe,
+    n_picked,
 ):
-    """The missing tuples are added, and those that no recipe uses are removed. The other stored tuples stay as they
-    are, unless all are picked again. A recipe without an `n_tuples` gets no entry."""
+    """Missing and stale tuples are picked, or all tuples on request, and the unused entries are removed."""
     # --- arrange ----------------------
-    # picking the 2 tuples of a recipe again would give the corners of its only axis, which are the indices 0 and 9
-    kept_recipe, missing_recipe, unused_recipe = (
-        ParamProductGrid(axes=(ParamAxis("p1", start, start + 9.0, 1.0),), n_tuples=2) for start in (0.0, 10.0, 20.0)
+    recipe_without_subset = ParamProductGrid(axes=_KEPT_RECIPE.axes)
+    recipes = (_KEPT_RECIPE, recipe_without_subset, _STALE_RECIPE, _MISSING_RECIPE)
+    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: recipes)
+    stored_entries = (
+        _entry_of_cubic(_KEPT_RECIPE, (1, 1)),  # picking them again gives other indices
+        _entry_of_cubic(_STALE_RECIPE, (1, 1), pool_hash="of another pool"),
+        _entry_of_cubic(_UNUSED_RECIPE, (1, 1)),
     )
-    recipe_without_subset = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 9.0, 1.0),))
-    formula = ExampleCubic()
-    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
-    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (kept_recipe, recipe_without_subset, missing_recipe))
-    PrecomputedParamTuplesStore.save(_tuples_of_cubic({kept_recipe: (3, 4), unused_recipe: (3, 4)}))
+    PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=stored_entries))
 
     # --- act --------------------------
-    update_precomputed_param_tuples([formula], needs_recompute_all=needs_recompute_all)
+    update_precomputed_param_tuples([cubic], needs_recompute_all=needs_recompute_all)
 
     # --- assert -----------------------
-    assert PrecomputedParamTuplesStore.load() == _tuples_of_cubic(
-        {kept_recipe: combination_indices_of_kept_recipe, missing_recipe: (0, 9)}
+    assert PrecomputedParamTuplesStore.load().entries == (
+        _entry_of_cubic(_KEPT_RECIPE, combination_indices_of_kept_recipe),
+        _entry_of_cubic(_STALE_RECIPE, (0, 1)),
+        _entry_of_cubic(_MISSING_RECIPE, (0, 1)),
     )
     output = capsys.readouterr().out
-    assert f"2 recipes, {2 if needs_recompute_all else 1} of them picked now; 1 removed" in output
+    assert f"3 recipes, {n_picked} of them picked now; 1 removed" in output
     assert "is installed" not in output
 
 
 @pytest.mark.parametrize("needs_recompute_all, n_saves", [(False, 0), (True, 1)])
 def test_unchanged_tuples_are_saved_only_if_all_are_picked_again(
-    temporary_precomputed_param_tuples_store, monkeypatch, needs_recompute_all, n_saves
+    temporary_precomputed_param_tuples_store, monkeypatch, cubic, needs_recompute_all, n_saves
 ):
     """Without anything to pick or to remove, the artifact is not written. Picking all tuples again always writes it."""
     # --- arrange ----------------------
-    recipe = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 9.0, 1.0),), n_tuples=2)
-    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
-    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (recipe,))
-    PrecomputedParamTuplesStore.save(_tuples_of_cubic({recipe: (0, 9)}))
+    precomputed_param_tuples = PrecomputedParamTuples(entries=(_entry_of_cubic(_KEPT_RECIPE, (0, 1)),))
+    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (_KEPT_RECIPE,))
+    PrecomputedParamTuplesStore.save(precomputed_param_tuples)
     saved_tuples = []
     monkeypatch.setattr(PrecomputedParamTuplesStore, "save", saved_tuples.append)
 
     # --- act --------------------------
-    update_precomputed_param_tuples([ExampleCubic()], needs_recompute_all=needs_recompute_all)
+    update_precomputed_param_tuples([cubic], needs_recompute_all=needs_recompute_all)
 
     # --- assert -----------------------
-    assert saved_tuples == n_saves * [_tuples_of_cubic({recipe: (0, 9)})]
+    assert saved_tuples == n_saves * [precomputed_param_tuples]
 
 
 def test_the_update_reports_another_version_of_max_div(temporary_precomputed_param_tuples_store, capsys, monkeypatch):
     """A max-div version other than the one that picked the stored tuples is reported, and nothing is picked again."""
     # --- arrange ----------------------
-    PrecomputedParamTuplesStore.save(_tuples_of_cubic({}))
+    PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=()))
     version_of_last_save = importlib.metadata.version("max-div")
     monkeypatch.setattr(importlib.metadata, "version", lambda _name: "999.0.0")
 

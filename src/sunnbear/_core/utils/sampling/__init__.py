@@ -1,4 +1,4 @@
-"""This package holds the sampling helpers of sunnbear: random values of high entropy, and samplers of a grid.
+"""This package holds the sampling helpers of sunnbear: random values of high entropy, and evenly spread samples.
 
 **Random values of high entropy** (`high_entropy`): `sample_high_entropy_floats` draws uniform random float64 values
 whose entropy, as `compute_entropy_bits` measures it, is at least a given number of bits. The entropy of a value is the
@@ -6,11 +6,12 @@ length of its shortest exact description, so such a value has no short binary, d
 value that a short formula reproduces would make a test or a set of values less random than it looks, as for the
 values of the MC tuple set.
 
-**Samplers of a grid**, each with its own properties:
+**Samplers of a grid or a sequence**, each with its own properties:
 
+- `GoldenRatioWalk` is deterministic: it visits all indices of a sequence. If its method `new_walks` built the walk,
+  the visited indices are evenly spread at any point. Use it where the number of items to visit is not known in advance.
 - `select_spread_grid_cells` is deterministic: it picks distinct cells of a grid of any dimension, spread evenly over
-  it, with each index of each axis used about equally often, and the grid's corners on request. Use it for a fixed,
-  evenly spread part of a large grid.
+  it, with each index of each axis used about equally often. Use it for a fixed, evenly spread part of a large grid.
 - `sample_shifted_spread_grid_cells` is random: each sample that it gives holds all the cells of
   `select_spread_grid_cells`, moved by a random shift of its own, which wraps around the grid's edges. Use it for many
   random samples that each cover a grid evenly, as the MC tuple construction's refinement does for its
@@ -23,6 +24,7 @@ values of the MC tuple set.
 """
 
 from .compute_r_d_points import compute_generalized_golden_ratio, compute_r_d_points
+from .golden_ratio_walk import GoldenRatioWalk
 from .high_entropy import (
     compute_binary_entropy_bits,
     compute_decimal_entropy_bits,
@@ -32,4 +34,4 @@ from .high_entropy import (
 )
 from .sample_shifted_spread_grid_cells import sample_shifted_spread_grid_cells
 from .select_edge_biased_indices import select_edge_biased_indices
-from .select_spread_grid_cells import MAX_SHARE_OF_SPREAD_GRID_CELLS, select_spread_grid_cells
+from .select_spread_grid_cells import select_spread_grid_cells

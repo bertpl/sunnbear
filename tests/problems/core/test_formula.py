@@ -156,7 +156,7 @@ def test_build_param_tuples_takes_the_precomputed_tuples(monkeypatch, recipes_pa
     """Where a recipe has precomputed tuples, the valid ones are returned, and nothing is computed."""
     # --- arrange ----------------------
     entry = PrecomputedParamTuplesEntry.from_recipe(
-        _RECIPE_WITH_SUBSET, formula_stable_id="oddpower", combination_indices=(4, 5, 8)
+        _RECIPE_WITH_SUBSET, formula_stable_id="oddpower", pool_hash="", combination_indices=(4, 5, 8)
     )
     monkeypatch.setattr(ExampleOddPower, "stable_id", "oddpower")
     monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", PrecomputedParamTuples(entries=(entry,)))
