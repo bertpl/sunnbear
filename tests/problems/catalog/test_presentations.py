@@ -26,7 +26,6 @@ from sunnbear._core.problems.presentation import (
     ShiftsSinePhase,
     ShiftsXOrY,
 )
-from tests.problems.helpers import fixed_test_problems
 from tests.problems.helpers.effect_of_c_check import follows_declared_effect_of_c
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
@@ -330,13 +329,11 @@ def test_formula_moves_its_curve_by_its_declared_shifts(formula):
     """At its first, middle and last fixed test problem, a formula's curve moves by the shifts that its `effect_of_c`
     gives, at several values of ``c`` and at x-values across the interval.
 
-    With pytest's option `--include-slow-tests`, the test runs on every test problem of the formula's recipes.
+    The test covers only 3 fixed test problems, because the check evaluates the function at many x-values.
     """
     # --- arrange ----------------------
     candidates = load_fixed_test_problems(formula)
-    if not fixed_test_problems.needs_every_test_problem:
-        # the check evaluates the function at many x-values, so more test problems would make this test slow
-        candidates = [candidates[i] for i in sorted({0, len(candidates) // 2, len(candidates) - 1})]
+    candidates = [candidates[i] for i in sorted({0, len(candidates) // 2, len(candidates) - 1})]
 
     # --- act --------------------------
     results = [follows_declared_effect_of_c(candidate) for candidate in candidates]

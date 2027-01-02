@@ -13,6 +13,7 @@ from sunnbear._core.problems.core import (
     ParamRecipe,
     ParamTupleValidity,
 )
+from sunnbear._core.problems.core.values_at_bounds import has_large_enough_abs_values_at_bounds
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.double_double import DoubleDouble, dd_sub_float, two_sum
 from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, dd_kummer_m
@@ -38,6 +39,9 @@ class KummerFunctionMParamConditions(ParamConditionsEnum):
     A_IS_BELOW_B = r"$\param{a} < \param{b}$"
     VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT = (
         r"$|f| \le 10^{150}$ at both bounds, for $\c = 0$, so that $f$ stays far from overflow"
+    )
+    FUNCTION_IS_NONZERO_AT_BOUNDS = (
+        r"$|f| \ge 2^{-1000}$ at both bounds, for $\c = 0$, so that $f$ does not underflow to 0 toward a bound"
     )
     AT_POSITIVE_LEVELS_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT = (
         r"$\param{d} = 0$ or $\param{d} \ge 2^{-1000}$, so that $f$ stays nonzero on both sides of the root"
@@ -68,8 +72,9 @@ class KummerFunctionM(Formula):
     - ``a`` and ``b`` are the bounds of the interval.
 
     A tuple is valid only when the function has opposite signs at both bounds, and is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` in size there. This maximum limits ``b`` to between about 250 and 450 for most
-    parameters.
+    `HIGHEST_ABS_FUNCTION_VALUE` and at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` in size there. The maximum limits ``b``
+    to between about 250 and 450 for most parameters. The minimum limits how far ``a`` lies to the left where ``M``
+    falls like an exponential there.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.
@@ -181,6 +186,10 @@ class KummerFunctionM(Formula):
             return ParamTupleValidity.new_invalid(conditions.A_IS_BELOW_B)
         elif not self._has_values_within_limit_at_bounds(alpha, beta, d, a, b):
             return ParamTupleValidity.new_invalid(conditions.VALUES_AT_BOUNDS_ARE_WITHIN_LIMIT)
+        elif not has_large_enough_abs_values_at_bounds(
+            lambda x, c: self.parametrized_fun(x, c, alpha, beta, d, a, b), a, b
+        ):
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_AT_BOUNDS)
         elif not (d == 0.0 or d >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS):
             return ParamTupleValidity.new_invalid(
                 conditions.AT_POSITIVE_LEVELS_FUNCTION_IS_NONZERO_ON_BOTH_SIDES_OF_ROOT
@@ -248,6 +257,8 @@ class KummerFunctionM(Formula):
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 0.0, "a": 0.0, "b": 800.0}),  # M overflows
         # M underflows to 0 at the lower bound: M(2, 1, x) = (1 + x)*exp(x)
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -800.0, "b": 1.0}),
+        # about -5*10^-304 at the lower bound, below 2^-1000
+        FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -705.0, "b": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": -8.0, "b": 4.0}, expected=(-8.0, 4.0)
         ),

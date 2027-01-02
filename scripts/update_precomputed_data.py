@@ -6,7 +6,7 @@ stale, with 2 exceptions:
 
 - **A change to the conditions on a formula's parameters, or to how `ParamTuplePool` finds the valid combinations,**
   after which the library max-div picks the parameter tuples from other combinations. This script detects such a change,
-  and so do the release script and a test that runs only with pytest's option ``--include-slow-tests``.
+  and so does the release script.
 - **The changes that the option ``--recompute-all`` below lists,** after which no test fails, and this script doesn't
   compute the data again by itself.
 

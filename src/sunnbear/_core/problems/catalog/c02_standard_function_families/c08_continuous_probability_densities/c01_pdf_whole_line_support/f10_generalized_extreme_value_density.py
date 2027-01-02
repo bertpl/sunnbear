@@ -216,6 +216,8 @@ class GeneralizedExtremeValueDensity(Formula):
         FormulaTestCase.invalid(params={"xi": 0.5, "r": -1.0, "d1": -0.5, "d2": 0.5}),  # d1 < 0
         FormulaTestCase.invalid(params={"xi": 0.0, "r": -1.0, "d1": 1.0, "d2": 6.0}),  # the 2nd root, near 1.5, inside
         FormulaTestCase.invalid(params={"xi": 0.0, "r": -7.0, "d1": 0.1, "d2": 0.1}),  # the level below 2^-1000
+        # f is about 9*10^-304 at the lower bound and -9*10^-304 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"xi": 0.5, "r": 1e-302, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"xi": 0.5, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

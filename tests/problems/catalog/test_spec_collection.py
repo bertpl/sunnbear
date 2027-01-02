@@ -7,7 +7,7 @@ import pytest
 
 import tests.problems.catalog as catalog_tests
 
-from .spec_collection import collect_mpmath_comparison_specs, collect_sign_change_specs
+from .spec_collection import collect_finite_values_specs, collect_mpmath_comparison_specs, collect_sign_change_specs
 
 
 @pytest.mark.parametrize(
@@ -15,6 +15,7 @@ from .spec_collection import collect_mpmath_comparison_specs, collect_sign_chang
     [
         ("MPMATH_COMPARISON_SPECS", collect_mpmath_comparison_specs),
         ("SIGN_CHANGE_SPECS", collect_sign_change_specs),
+        ("FINITE_VALUES_SPECS", collect_finite_values_specs),
     ],
 )
 def test_no_module_with_data_is_left_out(constant_name, collect_specs):

@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fix a loss of accuracy in the secant, the F CDF and the exponentially modified Gaussian CDF, for a few test problems
+- Fix the parameter conditions of 7 formulas to keep function values from underflowing toward the bounds of the interval, replacing many test problems of 11 recipes
 
 ### Security
 

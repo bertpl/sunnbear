@@ -28,6 +28,7 @@ from scripts.pre_check_formulas import (
 )
 from sunnbear._core.problems.core import CRange, ParamAxis, ParamProductGrid
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
+from tests.problems.helpers.finite_values import FiniteValuesSpec
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.problems.helpers.sign_change import RootToCheck, SignChangeSpec
 
@@ -210,9 +211,12 @@ def _raise_value_error(*_args: float) -> mpmath.mpf:
 
 @pytest.fixture
 def set_specs(monkeypatch):
-    """Return a function that sets `ExampleCubic`'s mpmath function, if any, and its expected sign to the right of 0."""
+    """Return a function that sets `ExampleCubic`'s mpmath function, if any, its expected sign to the right of 0, and
+    the x-values, if any, at which it has to be finite."""
 
-    def set_specs(mpmath_function, *, sign_right_of_root: float = 1.0) -> None:
+    def set_specs(
+        mpmath_function, *, sign_right_of_root: float = 1.0, x_values_to_be_finite_at: tuple[float, ...] = ()
+    ) -> None:
         """Replace the specs of the shipped formulas by those of `ExampleCubic`."""
         mpmath_specs = []
         if mpmath_function is not None:
@@ -228,6 +232,15 @@ def set_specs(monkeypatch):
             x_value_pairs_around_root=lambda _problem, _root: [(-0.1, 0.1)],
             is_checked=lambda problem: problem.id.param_values == (0.0,),
         )
+        finite_values_specs = []
+        if x_values_to_be_finite_at:
+            finite_values_specs.append(
+                FiniteValuesSpec(
+                    formula_number=ExampleCubic.number,
+                    x_and_c_values=lambda _problem: [(x, 0.0) for x in x_values_to_be_finite_at],
+                )
+            )
+        monkeypatch.setattr(pre_check_formulas, "collect_finite_values_specs", lambda: finite_values_specs)
         monkeypatch.setattr(pre_check_formulas, "collect_mpmath_comparison_specs", lambda: mpmath_specs)
         monkeypatch.setattr(pre_check_formulas, "collect_sign_change_specs", lambda: [sign_change_spec])
 
@@ -270,6 +283,47 @@ def test_each_check_runs_on_every_test_problem(
     assert results.n_not_judged_per_check.get("sign next to a root", 0) == 1
     assert results.n_not_judged_per_check.get("effect of c", 0) == 0
     assert [(name, problem_id.param_values[0]) for name, problem_id in results.errors] == expected_errors
+
+
+@pytest.mark.only_with_numba_jit
+@pytest.mark.parametrize(
+    "x_values, n_not_judged, n_errors",
+    [
+        pytest.param((), 2, 0, id="no_spec"),
+        pytest.param((0.0, 1.5), 0, 0, id="finite"),
+        pytest.param((0.0, math.nan), 0, 2, id="nan"),
+    ],
+)
+def test_the_values_are_checked_where_the_function_could_fail(set_specs, x_values, n_not_judged, n_errors):
+    """A test problem with a value that is not finite is an error, and without a spec, no test problem is judged."""
+    # --- arrange ----------------------
+    set_specs(None, x_values_to_be_finite_at=x_values)
+
+    # --- act --------------------------
+    results = check_formula(ExampleCubic(), [(0.0,), (0.2,)])
+
+    # --- assert -----------------------
+    assert results.n_not_judged_per_check.get("finite values", 0) == n_not_judged
+    assert [name for name, _ in results.errors] == n_errors * ["finite values"]
+
+
+@pytest.mark.only_with_numba_jit
+def test_the_values_at_the_bounds_are_checked_except_for_published_test_problems(set_specs, monkeypatch):
+    """A test problem whose function underflows at a bound is an error, unless it is a published one."""
+    # --- arrange ----------------------
+    set_specs(None)
+    # at p1 = 0, the cubic is x^3, which underflows to 0 at 10^-110
+    monkeypatch.setattr(ExampleCubic, "interval_bounds", lambda _self, p1: (-1.0, 1e-110))
+
+    # --- act --------------------------
+    results = check_formula(ExampleCubic(), [(0.0,)])
+    monkeypatch.setattr(pre_check_formulas, "_PUBLISHED_TEST_PROBLEMS_CATEGORY_NUMBER", ExampleCubic.number[0])
+    results_of_published = check_formula(ExampleCubic(), [(0.0,)])
+
+    # --- assert -----------------------
+    assert "values at the bounds" in [name for name, _ in results.errors]
+    assert "values at the bounds" not in [name for name, _ in results_of_published.errors]
+    assert results_of_published.n_not_judged_per_check["values at the bounds"] == 1
 
 
 @pytest.mark.only_with_numba_jit

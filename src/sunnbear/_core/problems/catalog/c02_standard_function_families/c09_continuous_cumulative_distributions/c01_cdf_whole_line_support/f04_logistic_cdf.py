@@ -80,6 +80,8 @@ class LogisticCDF(Formula):
         # the density at the root, about e^-800, below 2^-1000
         FormulaTestCase.invalid(params={"r": -800.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"r": -1.5, "d1": 1e-20, "d2": 0.5}),  # the lower bound rounds to the root
+        # f is about -10^-303 at the lower bound and 10^-303 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"r": 1e-302, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

@@ -4,6 +4,9 @@ import math
 
 import pytest
 
+from sunnbear._core.problems.catalog.c02_standard_function_families.distribution_formula_helpers import (
+    DensityParamConditions,
+)
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
 from sunnbear._core.problems.core.test_cases import IntervalBoundsTestCase, InvalidTestCase, ValueTestCase
@@ -39,11 +42,21 @@ def test_formula_test_case(formula, test_case):
             assert math.isclose(got_hi, hi, rel_tol=rtol, abs_tol=atol)
 
 
+# The check of a parameter tuple names only the 1st violated condition. For these formulas, a tuple that violates the
+# given conditions always violates an earlier one too, so no test case can name them.
+_CONDITIONS_NEVER_VIOLATED_FIRST = {
+    # Where the Cauchy density is as low as 2^-1000, its formula is exactly 0 at the bounds, because both factors of its
+    # denominator overflow. The function then doesn't have opposite signs at the bounds.
+    (2, 8, 1, 3): {DensityParamConditions.FUNCTION_IS_NONZERO_AT_BOUNDS},
+}
+
+
 @pytest.mark.parametrize(
     "formula", FormulaRegistry.formulas(), ids=lambda formula: f"f{FormulaTaxonomyNode.format_number(formula.number)}"
 )
 def test_invalid_test_cases_violate_each_condition(formula):
-    """The formula's invalid test cases violate each condition of its `param_conditions`, and no other condition."""
+    """The formula's invalid test cases violate each condition of its `param_conditions`, and no other condition, apart
+    from a condition of `_CONDITIONS_NEVER_VIOLATED_FIRST`."""
     # --- arrange ----------------------
     declared_conditions = set(formula.all_param_conditions())
     invalid_param_tuples = [
@@ -58,7 +71,7 @@ def test_invalid_test_cases_violate_each_condition(formula):
     }
 
     # --- assert -----------------------
-    assert violated_conditions == declared_conditions
+    assert violated_conditions == declared_conditions - _CONDITIONS_NEVER_VIOLATED_FIRST.get(formula.number, set())
 
 
 def test_param_dict_to_tuple_rejects_unknown_params():

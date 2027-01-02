@@ -1,4 +1,6 @@
-"""This module holds the data for comparing the trigonometric functions with mpmath."""
+"""This module holds the data for comparing the cosine and the secant with mpmath."""
+
+import math
 
 import mpmath
 
@@ -9,6 +11,26 @@ from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.problems.helpers.shifted_or_stretched_position import mpmath_position_shifted_or_stretched_about_upper_bound
 
 
+# ==================================================================================================
+#  Cosine
+# ==================================================================================================
+def cosine_in_mpmath(x, c, d):
+    """Return ``cos(pi*u/2) - cos(pi*d/2)`` with ``u = x*exp(-c)``."""
+    with mpmath.workdps(60):
+        half_pi = mpmath.pi / 2
+        return mpmath.cos(half_pi * mpmath.mpf(x) * mpmath.exp(-mpmath.mpf(c))) - mpmath.cos(half_pi * mpmath.mpf(d))
+
+
+def x_values_of_cosine(problem, c):
+    """Return x-values around the root, whose distance from 0 can be extremely small, and the upper bound."""
+    [d] = problem.id.param_values
+    root = d * math.exp(c)
+    return 0.5 * root, root * (1.0 - 1e-6), root * (1.0 + 1e-6), 1.5 * root, problem.b
+
+
+# ==================================================================================================
+#  Secant
+# ==================================================================================================
 def secant_in_mpmath(x, c, _n, d, _d2):
     """Return ``sec(u) - sec(r)``, with ``u`` the shifted or stretched ``x``, and ``r`` the root as the formula rounds
     it.
@@ -29,7 +51,15 @@ def x_values_of_secant(problem, c):
     return 0.0, 0.5 * root, root * (1.0 - 1e-9), root * (1.0 + 1e-9), 0.5 * (root + problem.b), problem.b
 
 
+# ==================================================================================================
+#  Specs
+# ==================================================================================================
 MPMATH_COMPARISON_SPECS = (
+    MpmathComparisonSpec(
+        formula_number=(2, 5, 2),
+        mpmath_function=cosine_in_mpmath,
+        x_values_at_each_c=x_values_of_cosine,
+    ),
     MpmathComparisonSpec(
         formula_number=(2, 5, 5),
         mpmath_function=secant_in_mpmath,

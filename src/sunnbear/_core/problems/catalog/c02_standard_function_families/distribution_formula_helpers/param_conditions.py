@@ -18,6 +18,9 @@ class DensityParamConditions(ParamConditionsEnum):
         r"$f$ has opposite signs at the 2 bounds at $\c = 0$, so that the interval leaves out the 2nd root, at the "
         r"same level on the density's other flank"
     )
+    FUNCTION_IS_NONZERO_AT_BOUNDS = (
+        r"$|f| \ge 2^{-1000}$ at the 2 bounds at $\c = 0$, so that $f$ does not underflow to 0 toward a bound"
+    )
 
 
 class DensityRootAwayFromOriginParamConditions(ParamConditionsEnum):
@@ -66,6 +69,9 @@ class CDFParamConditions(ParamConditionsEnum):
         r"sides of the root"
     )
     BOUNDS_HAVE_OPPOSITE_SIGNS = r"$f$ has opposite signs at the 2 bounds at $\c = 0$"
+    FUNCTION_IS_NONZERO_AT_BOUNDS = (
+        r"$|f| \ge 2^{-1000}$ at the 2 bounds at $\c = 0$, so that $f$ does not underflow to 0 toward a bound"
+    )
 
 
 class CDFSupportEndParamConditions(ParamConditionsEnum):

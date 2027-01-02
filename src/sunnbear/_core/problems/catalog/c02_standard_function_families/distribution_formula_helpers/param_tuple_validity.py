@@ -4,6 +4,7 @@ import math
 from collections.abc import Callable
 
 from sunnbear._core.problems.core import ParamTupleValidity
+from sunnbear._core.problems.core.values_at_bounds import has_large_enough_abs_values_at_bounds
 from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
 from .param_conditions import (
@@ -28,7 +29,7 @@ LOWEST_LOG_DENSITY_AT_ROOT = math.log(LOWEST_ABS_VALUE_AWAY_FROM_ROOTS)
 LOWEST_ABS_ROOT_NEAR_ORIGIN = 1e-6
 
 
-def check_distribution_param_tuple_validity(
+def check_distribution_param_tuple_validity(  # noqa: C901 — each branch is 1 condition, in the order of the checks
     compiled_formula: Callable[..., float],
     param_values: tuple[float, ...],
     *,
@@ -96,6 +97,8 @@ def check_distribution_param_tuple_validity(
         return ParamTupleValidity.new_invalid(conditions.DENSITY_AT_ROOT_IS_LARGE_ENOUGH)
     elif not _has_opposite_signs_at_bounds(compiled_formula, param_values, interval):
         return ParamTupleValidity.new_invalid(conditions.BOUNDS_HAVE_OPPOSITE_SIGNS)
+    elif not has_large_enough_abs_values_at_bounds(lambda x, c: compiled_formula(x, c, *param_values), a, b):
+        return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_AT_BOUNDS)
     else:
         return ParamTupleValidity.new_valid()
 

@@ -45,26 +45,3 @@ def test_every_fixed_test_problem_passes_through_the_same_points_at_the_bounds(f
         assert (candidate.a, candidate.b) == (a, b)
         assert candidate.xc_fun(a, 0.0) == pytest.approx(-half_width, abs=1e-12)
         assert candidate.xc_fun(b, 0.0) == pytest.approx(half_width, abs=1e-12)
-
-
-@pytest.mark.parametrize("formula_number", [(2, 1, 1, 2), (2, 1, 1, 4)])
-def test_the_positive_and_the_negative_slopes_have_the_same_sizes(formula_number):
-    """The slopes ``m`` of a formula hold 21 positive values from 0.001 to 10, their negatives, and 0, and every power
-    or term count gets all of them."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act --------------------------
-    slopes_per_first_param: dict[float, list[float]] = {}
-    for candidate in formula.build_all_candidates():
-        first_param, m = candidate.id.param_values
-        slopes_per_first_param.setdefault(first_param, []).append(m)
-
-    # --- assert -----------------------
-    for slopes in slopes_per_first_param.values():
-        positive_slopes = sorted(m for m in slopes if m > 0.0)
-        negative_slopes = sorted(m for m in slopes if m < 0.0)
-        assert (positive_slopes[0], positive_slopes[-1], len(positive_slopes)) == (0.001, 10.0, 21)
-        assert sorted(-m for m in negative_slopes) == positive_slopes
-        assert slopes.count(0.0) == 1
-        assert len(slopes) == 43

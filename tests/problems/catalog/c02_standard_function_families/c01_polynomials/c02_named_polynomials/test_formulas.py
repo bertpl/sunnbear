@@ -1,9 +1,9 @@
-"""The named polynomial formulas agree with mpmath, and their intervals hold the documented zeros."""
+"""The intervals of the named polynomial formulas hold the documented zeros, and 2 of the formulas agree with mpmath
+where they are hardest to compute."""
 
 import itertools
 import math
 
-import mpmath
 import numpy as np
 import pytest
 
@@ -22,126 +22,14 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomi
     helpers as named_polynomial_helpers,
 )
 from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
-from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_at_fractions_from_a_to_b
 
-# The reference functions compute with this many decimal digits.
-MPMATH_DIGITS = 50
-
-# mpmath sums a series until the sum reaches the requested relative precision. Where a polynomial is exactly 0, as
-# ``U_2(1/2)`` is, the sum never reaches that precision. With `zeroprec` set to this many bits, mpmath returns 0 for a
-# sum whose terms cancel to less than ``2^-ZEROPREC_BITS`` times their size.
-ZEROPREC_BITS = 1000
-
-
-def _chebyshev_first_kind(x: float, c: float, n: float) -> float:
-    """Return mpmath's ``T_n(x) + c``."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.chebyt(int(n), mpmath.mpf(x), zeroprec=ZEROPREC_BITS) + mpmath.mpf(c))
-
-
-def _chebyshev_second_kind(x: float, c: float, n: float) -> float:
-    """Return mpmath's ``U_n(x - c/n^2)``, at the argument rounded to a float as the formula rounds it."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.chebyu(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS))
-
-
-def _legendre(x: float, c: float, n: float) -> float:
-    """Return mpmath's ``P_n(x - c/n^2)``, at the argument rounded to a float as the formula rounds it."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.legendre(int(n), mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS))
-
-
-def _jacobi(x: float, c: float, n: float, alpha: float, beta: float) -> float:
-    """Return mpmath's Jacobi polynomial, divided by its value at 1, at ``x - c/n^2`` rounded to a float as the formula
-    rounds it."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        value_at_argument = mpmath.jacobi(int(n), alpha, beta, mpmath.mpf(x - c / n**2), zeroprec=ZEROPREC_BITS)
-        return float(value_at_argument / mpmath.jacobi(int(n), alpha, beta, 1))
-
-
-def _gegenbauer(x: float, c: float, n: float, alpha: float) -> float:
-    """Return the divided Gegenbauer polynomial at ``x - c/n^2``, as mpmath's divided Jacobi polynomial.
-
-    mpmath's Gegenbauer polynomial is 0 everywhere at ``alpha = 0``, so it cannot be divided by its value at 1.
-    """
-    return _jacobi(x, c, n, alpha - 0.5, alpha - 0.5)
-
-
-def _hermite(x: float, c: float, n: float) -> float:
-    """Return mpmath's ``H_n``, divided by its norm ``sqrt(2^n * n! * sqrt(pi))``, at ``x - c`` rounded to a float as
-    the formula rounds it."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        norm = mpmath.sqrt(mpmath.mpf(2) ** int(n) * mpmath.factorial(int(n)) * mpmath.sqrt(mpmath.pi))
-        return float(mpmath.hermite(int(n), mpmath.mpf(x - c), zeroprec=ZEROPREC_BITS) / norm)
-
-
-def _laguerre(x: float, c: float, n: float) -> float:
-    """Return mpmath's ``L_n(x - c)``, at the argument rounded to a float as the formula rounds it."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.laguerre(int(n), 0, mpmath.mpf(x - c), zeroprec=ZEROPREC_BITS))
-
-
-def _bernoulli(x: float, c: float, n: float, a: float, b: float) -> float:
-    """Return mpmath's ``B_n(x - c)``."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.bernpoly(int(n), mpmath.mpf(x) - mpmath.mpf(c)))
-
-
-def _associated_legendre(x: float, c: float, n: float, m: float, d1: float, d2: float) -> float:
-    """Return ``N*P_l^m((x - c)/(1 + abs(c)))``, as mpmath's Gegenbauer polynomial times a power and a constant.
-
-    The ``m``-th derivative of ``P_l`` is ``1*3*5*...*(2*m - 1)`` times the Gegenbauer polynomial of degree
-    ``n = l - m`` with the parameter ``m + 1/2``.
-
-    The function is odd for an odd ``n``, so the Gegenbauer polynomial is computed at ``abs(u)``. For a negative ``u``
-    and a high degree, the terms of its series would cancel too strongly.
-    """
-    order, degree = int(m), int(m + n)
-    with mpmath.workdps(MPMATH_DIGITS):
-        u = (mpmath.mpf(x) - mpmath.mpf(c)) / (1 + abs(mpmath.mpf(c)))
-        factorial_ratio = mpmath.factorial(degree - order) / mpmath.factorial(degree + order)
-        factor = mpmath.sqrt((2 * degree + 1) * factorial_ratio / 2) * mpmath.fac2(2 * order - 1)
-        gegenbauer = mpmath.gegenbauer(int(n), order + mpmath.mpf(0.5), abs(u), zeroprec=ZEROPREC_BITS)
-        return float(mpmath.sign(u) * factor * (1 - u**2) ** (mpmath.mpf(order) / 2) * gegenbauer)
-
-
-def _generalized_laguerre(x: float, c: float, n: float, alpha: float, reach: float) -> float:
-    """Return mpmath's ``L_n^(alpha)(x - c)``, divided by its value at 0, the binomial coefficient of ``n + alpha`` over
-    ``n``."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        value_at_argument = mpmath.laguerre(int(n), alpha, mpmath.mpf(x) - mpmath.mpf(c), zeroprec=ZEROPREC_BITS)
-        return float(value_at_argument / mpmath.binomial(mpmath.mpf(n) + mpmath.mpf(alpha), int(n)))
-
-
-def _euler(x: float, c: float, n: float, a: float, b: float) -> float:
-    """Return mpmath's ``E_n(x - c)``, times ``pi^(n + 1)/(4*n!)``."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        factor = mpmath.pi ** (int(n) + 1) / (4 * mpmath.factorial(int(n)))
-        return float(mpmath.eulerpoly(int(n), mpmath.mpf(x) - mpmath.mpf(c)) * factor)
-
-
-def _wilkinson(x: float, c: float, n: float) -> float:
-    """Return the product over ``k = 1..n`` of ``(u - k)/k`` at ``u = x - c``, as mpmath's ``binomial(u - 1, n)``."""
-    with mpmath.workdps(MPMATH_DIGITS):
-        return float(mpmath.binomial(mpmath.mpf(x) - mpmath.mpf(c) - 1, int(n)))
-
-
-def _second_wilkinson(x: float, c: float, n: float) -> float:
-    """Return the product over ``k = 1..n`` of ``(x - 2^-(k + c))``, through mpmath's q-Pochhammer symbol.
-
-    The product equals ``x^n`` times the product over ``k = 0..n-1`` of ``(1 - z*q^k)``, with ``z = 2^-(1 + c)/x`` and
-    ``q = 1/2``, and that second product is the q-Pochhammer symbol.
-    """
-    with mpmath.workdps(MPMATH_DIGITS):
-        x_exact = mpmath.mpf(x)
-        z = mpmath.mpf(2) ** (-(1 + mpmath.mpf(c))) / x_exact
-        return float(x_exact ** int(n) * mpmath.qp(z, mpmath.mpf(1) / 2, int(n)))
-
-
-def _bernoulli_amplitude(n: float, a: float, b: float) -> float:
-    """Return ``2*n!/(2*pi)^n``, the amplitude of ``B_n`` between its outermost real zeros."""
-    return 2.0 * math.factorial(int(n)) / (2.0 * math.pi) ** n
+from .mpmath_comparison_specs import (
+    MPMATH_COMPARISON_SPECS,
+    associated_legendre_in_mpmath,
+    generalized_laguerre_in_mpmath,
+)
 
 
 def _value_range_ratio(formula, n: int) -> float:
@@ -168,30 +56,6 @@ def _value_range_ratio(formula, n: int) -> float:
     return float(np.abs(values).max()) / lowest_peak
 
 
-# Each entry holds, for a named polynomial formula:
-# - its number;
-# - the function that gives the formula's value from mpmath;
-# - the function that gives the scale of a candidate's values near its zeros, from its parameters.
-#
-# `test_every_formula_agrees_with_its_reference` scales its absolute tolerance by that scale. For a formula that is a
-# product of factors, the scale is 0, so only the relative tolerance applies: its values span many orders of magnitude,
-# and each is accurate relative to its own size.
-NAMED_POLYNOMIAL_FORMULAS = [
-    pytest.param((2, 1, 2, 1), _chebyshev_first_kind, lambda *params: 1.0, id="chebyshev_1st_kind"),
-    pytest.param((2, 1, 2, 2), _chebyshev_second_kind, lambda *params: 1.0, id="chebyshev_2nd_kind"),
-    pytest.param((2, 1, 2, 3), _legendre, lambda *params: 1.0, id="legendre"),
-    pytest.param((2, 1, 2, 4), _gegenbauer, lambda *params: 1.0, id="gegenbauer"),
-    pytest.param((2, 1, 2, 5), _jacobi, lambda *params: 1.0, id="jacobi"),
-    pytest.param((2, 1, 2, 6), _hermite, lambda *params: 1.0, id="hermite"),
-    pytest.param((2, 1, 2, 7), _laguerre, lambda *params: 1.0, id="laguerre"),
-    pytest.param((2, 1, 2, 8), _bernoulli, _bernoulli_amplitude, id="bernoulli"),
-    pytest.param((2, 1, 2, 9), _wilkinson, lambda *params: 0.0, id="wilkinson"),
-    pytest.param((2, 1, 2, 10), _second_wilkinson, lambda *params: 0.0, id="second_wilkinson"),
-    pytest.param((2, 1, 2, 11), _associated_legendre, lambda *params: 1.0, id="associated_legendre"),
-    pytest.param((2, 1, 2, 12), _generalized_laguerre, lambda *params: 1.0, id="generalized_laguerre"),
-    pytest.param((2, 1, 2, 13), _euler, lambda *params: 1.0, id="euler"),
-]
-
 # The interval of these formulas does not follow the rule that an even degree leaves out the lowest zero.
 FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES = {(2, 1, 2, 8), (2, 1, 2, 11), (2, 1, 2, 12), (2, 1, 2, 13)}
 
@@ -203,24 +67,25 @@ JACOBI_UPPER_LIMIT = f05_jacobi_polynomial.ALPHA_BETA_INCLUSIVE_UPPER_LIMIT
 GEGENBAUER_UPPER_LIMIT = f04_gegenbauer_polynomial.ALPHA_INCLUSIVE_UPPER_LIMIT - 0.5
 
 
-def test_the_parametrization_names_every_named_polynomial_formula():
-    """`NAMED_POLYNOMIAL_FORMULAS` names exactly the formulas of the category "Named polynomials"."""
+def test_the_specs_name_every_named_polynomial_formula():
+    """`MPMATH_COMPARISON_SPECS` names exactly the formulas of the category "Named polynomials"."""
     # --- act --------------------------
     formula_numbers_in_category = {
         formula.number for formula in FormulaRegistry.formulas() if formula.number[:3] == (2, 1, 2)
     }
 
     # --- assert -----------------------
-    assert {param.values[0] for param in NAMED_POLYNOMIAL_FORMULAS} == formula_numbers_in_category
+    assert {spec.formula_number for spec in MPMATH_COMPARISON_SPECS} == formula_numbers_in_category
 
 
 @pytest.mark.parametrize(
     "formula_number",
     [
-        pytest.param(param.values[0], id=param.id)
-        for param in NAMED_POLYNOMIAL_FORMULAS
-        if param.values[0] not in FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES
+        spec.formula_number
+        for spec in MPMATH_COMPARISON_SPECS
+        if spec.formula_number not in FORMULAS_WITHOUT_INTERVAL_RULE_FOR_EVEN_DEGREES
     ],
+    ids=FormulaTaxonomyNode.format_number,
 )
 def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number):
     """From the lower bound of the next odd degree's interval to an even degree's lower bound, the sign changes once."""
@@ -242,22 +107,6 @@ def test_the_interval_of_an_even_degree_leaves_out_1_zero(formula_number):
         is_positive_per_x = [value > 0.0 for x in x_values if (value := candidate.xc_fun(x, 0.0)) != 0.0]
         n_sign_changes = sum(1 for before, after in itertools.pairwise(is_positive_per_x) if before != after)
         assert n_sign_changes == 1, candidate.id
-
-
-@pytest.mark.parametrize("formula_number, reference_fun, abs_tolerance_scale_fun", NAMED_POLYNOMIAL_FORMULAS)
-def test_every_formula_agrees_with_its_reference(formula_number, reference_fun, abs_tolerance_scale_fun):
-    """At each fixed test problem, a formula equals its reference across the interval, for 3 values of c."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        abs_tolerance = 1e-9 * abs_tolerance_scale_fun(*candidate.id.param_values)
-        for x in np.linspace(candidate.a, candidate.b, 7):
-            for c in (0.0, 0.4, -0.3):
-                expected = reference_fun(float(x), c, *candidate.id.param_values)
-                value = candidate.xc_fun(float(x), c)
-                assert value == pytest.approx(expected, rel=1e-9, abs=abs_tolerance), (candidate.id, x, c)
 
 
 @pytest.mark.parametrize("n", [2, 4, 6, 8, 16, 32, 64, 128, 1024])
@@ -344,26 +193,6 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_the_associated_legendre_polynomial_agrees_with_mpmath_across_the_interval(c):
-    """At each fixed test problem, and at the highest order, the formula's error stays within the limit of
-    `MpmathValue.allowed_abs_error` across the interval."""
-    # --- arrange ----------------------
-    spec = MpmathComparisonSpec(
-        formula_number=(2, 1, 2, 11),
-        mpmath_function=_associated_legendre,
-        x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.03, 0.37, 0.77, 1.0),
-    )
-    formula = FormulaRegistry.formula_from_number(spec.formula_number)
-    candidates = load_fixed_test_problems(formula)
-    candidates += [formula.build_candidate((n, 4096.0, 0.85, 0.85)) for n in (3.0, 65.0)]
-
-    # --- act / assert -----------------
-    for candidate in candidates:
-        mpmath_values = spec.compute_mpmath_values(candidate, c_values=(c,))
-        assert spec.find_disagreements(candidate, mpmath_values) == [], candidate.id
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
 @pytest.mark.parametrize("n", [1.0, 1025.0])
 @pytest.mark.parametrize(
     "m, distances",
@@ -383,7 +212,7 @@ def test_the_associated_legendre_polynomial_agrees_with_mpmath_next_to_both_ends
     # --- act / assert -----------------
     for distance in distances:
         for x in (-1.0 + distance, 1.0 - distance):
-            expected = _associated_legendre(x, c, *params)
+            expected = float(associated_legendre_in_mpmath(x, c, *params))
             assert f(x, c) == pytest.approx(expected, rel=1e-10, abs=0.0), x
 
 
@@ -431,7 +260,7 @@ def test_the_generalized_laguerre_polynomial_agrees_with_mpmath_on_its_low_waves
     # the zeros lie within a few times sqrt(alpha) of alpha
     for i in range(-3, 13):
         x = alpha + i * math.sqrt(alpha)
-        expected = _generalized_laguerre(x, c, n, alpha, 1.0)
+        expected = float(generalized_laguerre_in_mpmath(x, c, n, alpha, 1.0))
         assert f(x, c) == pytest.approx(expected, rel=1e-11, abs=0.0), x
 
 

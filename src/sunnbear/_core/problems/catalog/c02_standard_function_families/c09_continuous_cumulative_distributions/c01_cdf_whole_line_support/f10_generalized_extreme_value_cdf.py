@@ -214,6 +214,8 @@ class GeneralizedExtremeValueCDF(Formula):
         FormulaTestCase.invalid(params={"xi": 0.0, "r": -7.0, "d1": 0.5, "d2": 0.5}),
         # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"xi": 0.5, "r": 1.0, "d1": 1e-20, "d2": 1.0}),
+        # f is about -2*10^-304 at the lower bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"xi": 0.0, "r": -6.55, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"xi": 0.5, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

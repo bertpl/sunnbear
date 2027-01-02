@@ -151,6 +151,8 @@ class LogitNormalDensity(Formula):
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),  # r >= 1
         # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"mu": 0.5, "sigma": 1.0, "r": 0.5, "d1": 2.0, "d2": 0.5}),
+        # f is about -6*10^-304 at the lower bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"mu": 30.0, "sigma": 1.0, "r": 0.001, "d1": 1e-12, "d2": 1e-12}),
         FormulaTestCase.interval_bounds(
             params={"mu": 0.0, "sigma": 1.0, "r": 0.4, "d1": 1.0, "d2": 1.0}, expected=(0.0, 1.0)
         ),

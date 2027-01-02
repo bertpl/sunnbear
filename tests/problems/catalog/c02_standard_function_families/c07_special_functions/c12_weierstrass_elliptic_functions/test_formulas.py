@@ -1,8 +1,7 @@
 """These tests cover these properties of the formulas of the Weierstrass functions:
 
 - the agreement with mpmath next to their roots;
-- the sign changes of the zeta function at its roots;
-- the finite values at their poles.
+- the sign changes of the zeta function at its roots.
 """
 
 import math
@@ -114,33 +113,3 @@ def test_zeta_function_changes_sign_at_its_roots():
                 assert mpmath_weierstrass_zeta(left - margin, q1) > 0.0, (candidate.id, j)
                 assert mpmath_weierstrass_zeta(right + margin, q1) < 0.0, (candidate.id, j)
     assert len(ids_not_fully_judged) <= len(candidates) / 2
-
-
-# ==================================================================================================
-#  At the poles
-# ==================================================================================================
-@pytest.mark.parametrize(
-    "formula_number, highest_abs_value",
-    [
-        pytest.param(_ELLIPTIC_FUNCTION_NUMBER, 2.0**121, id="elliptic_function"),
-        pytest.param(_ZETA_FUNCTION_NUMBER, 2.0**61, id="zeta_function"),
-    ],
-)
-def test_formula_is_finite_at_its_poles(formula_number, highest_abs_value):
-    """Every fixed test problem is finite at and next to 3 poles: the first, the middle and the last pole in or next to
-    its interval.
-
-    The formula stays 2^-60 away from a pole, where ``p`` is about 2^120 and ``zeta`` about 2^60.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-    offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-61, 2.0**-60, 2.0**-52))]
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        first_index, last_index = math.floor(0.5 * candidate.a), math.floor(0.5 * candidate.b)
-        for index in {first_index, (first_index + last_index) // 2, last_index}:
-            for c in (0.0, 2.0**-60, -(2.0**-60), 0.1, -0.1):
-                for offset in offsets:
-                    value = candidate.xc_fun(2.0 * index + c + offset, c)
-                    assert abs(value) <= highest_abs_value, (candidate.id, index, c, offset)

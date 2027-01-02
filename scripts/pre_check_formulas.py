@@ -24,7 +24,9 @@ formula:
   few test problems that validation rejects;
 - the agreement of the function's values with those computed by mpmath;
 - the sign of the function next to its roots, which has to be opposite on the 2 sides of a root;
-- the effect of ``c`` that the formula's presentation declares.
+- the effect of ``c`` that the formula's presentation declares;
+- the size of the function's values where it could return infinity or NaN, such as at a pole;
+- the size of the function's values at both bounds, which a tail may not let underflow.
 
 The report goes to the console and to ``script_outputs/pre_check/report.txt``. The script exits with status 1 if a check
 finds errors. Changed outputs alone never make the script fail, because only the designer can say whether the changes
@@ -63,10 +65,16 @@ from sunnbear._core.benchmark.suites.pipeline.stages import CandidateValidationS
 from sunnbear._core.benchmark.suites.pipeline.state import IntervalBounds, PipelineState
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, ParamRecipe, ParamTupleValidity, ProblemId
 from sunnbear._core.problems.core.param_tuple_building import ParamTupleBuilder
+from sunnbear._core.problems.core.values_at_bounds import has_large_enough_abs_values_at_bounds
 from sunnbear._core.utils.stdout import use_line_buffered_stdout
 from sunnbear._core.utils.worker_pool import WorkerPool
-from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs, collect_sign_change_specs
+from tests.problems.catalog.spec_collection import (
+    collect_finite_values_specs,
+    collect_mpmath_comparison_specs,
+    collect_sign_change_specs,
+)
 from tests.problems.helpers.effect_of_c_check import follows_declared_effect_of_c
+from tests.problems.helpers.finite_values import FiniteValuesSpec
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.problems.helpers.sign_change import SignChangeSpec
 
@@ -85,7 +93,18 @@ _MAX_REPORTED_ERRORS_PER_CHECK = 10
 _MPMATH_CHECK_NAME = "mpmath"
 _SIGN_CHECK_NAME = "sign next to a root"
 _EFFECT_OF_C_CHECK_NAME = "effect of c"
-_CHECK_NAMES = (_MPMATH_CHECK_NAME, _SIGN_CHECK_NAME, _EFFECT_OF_C_CHECK_NAME)
+_FINITE_VALUES_CHECK_NAME = "finite values"
+_VALUES_AT_BOUNDS_CHECK_NAME = "values at the bounds"
+_CHECK_NAMES = (
+    _MPMATH_CHECK_NAME,
+    _SIGN_CHECK_NAME,
+    _EFFECT_OF_C_CHECK_NAME,
+    _FINITE_VALUES_CHECK_NAME,
+    _VALUES_AT_BOUNDS_CHECK_NAME,
+)
+
+# The guidelines of `FORMULA_DESIGN.md` don't apply to the formulas of this category.
+_PUBLISHED_TEST_PROBLEMS_CATEGORY_NUMBER = 1
 
 # Under this key, `FormulaCheckResults.n_per_validation_result` holds the number of test problems that pass validation.
 _PASS = "pass"
@@ -433,10 +452,17 @@ def _create_checks(formula: Formula) -> dict[str, Callable[[CandidateTestProblem
     sign_change_spec = next(
         (spec for spec in collect_sign_change_specs() if spec.formula_number == formula.number), None
     )
+    finite_values_spec = next(
+        (spec for spec in collect_finite_values_specs() if spec.formula_number == formula.number), None
+    )
     return {
         _MPMATH_CHECK_NAME: functools.partial(_agrees_with_mpmath, mpmath_spec=mpmath_spec),
         _SIGN_CHECK_NAME: functools.partial(_has_expected_signs_next_to_roots, sign_change_spec=sign_change_spec),
         _EFFECT_OF_C_CHECK_NAME: follows_declared_effect_of_c,
+        _FINITE_VALUES_CHECK_NAME: functools.partial(
+            _is_finite_where_it_could_fail, finite_values_spec=finite_values_spec
+        ),
+        _VALUES_AT_BOUNDS_CHECK_NAME: _has_large_enough_values_at_bounds,
     }
 
 
@@ -459,6 +485,27 @@ def _has_expected_signs_next_to_roots(
         return None
     else:
         return sign_change_spec.find_sign_errors(test_problem) == []
+
+
+def _is_finite_where_it_could_fail(
+    test_problem: CandidateTestProblem, *, finite_values_spec: FiniteValuesSpec | None
+) -> bool | None:
+    """Return whether the function is finite at each x-value of the spec, or None without a spec."""
+    if finite_values_spec is None:
+        return None
+    else:
+        return finite_values_spec.find_values_beyond_limit(test_problem) == []
+
+
+def _has_large_enough_values_at_bounds(test_problem: CandidateTestProblem) -> bool | None:
+    """Return whether the function does not underflow at a bound, or None for a formula of category 1.
+
+    Category 1 reproduces published test problems as they are, and some of these have a root at a bound.
+    """
+    if test_problem.formula.number[0] == _PUBLISHED_TEST_PROBLEMS_CATEGORY_NUMBER:
+        return None
+    else:
+        return has_large_enough_abs_values_at_bounds(test_problem.xc_fun, test_problem.a, test_problem.b)
 
 
 def _count_validation_results(test_problems: Iterable[CandidateTestProblem]) -> Counter[str]:

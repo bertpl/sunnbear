@@ -116,6 +116,8 @@ class WrappedCauchyDensity(Formula):
         FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
         # the density at the root is below 2^-1000
         FormulaTestCase.invalid(params={"gamma": 700.0, "r": 1.5, "d1": 0.5, "d2": 0.5}),
+        # f is about 5*10^-303 at the lower bound and -8*10^-303 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"gamma": 0.5, "r": 1e-152, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"gamma": 0.5, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 
