@@ -1,4 +1,5 @@
 file_path=
+BASE=main
 FIDELITY=low
 N_WORKERS=
 
@@ -20,6 +21,7 @@ help:
 	@echo '  benchmark-suites-build-details Run the benchmark suite pipeline; save and publish its build details artifact.'
 	@echo ''
 	@echo '  precomputed-data               Update the precomputed data of the shipped formulas and of their tests.'
+	@echo '  pre-check-formulas             Find the formulas that changed since a base version, and run every check on their test problems.'
 	@echo ''
 	@echo '  release       		            Release a version: make release VERSION=X.Y.Z (validates, stamps, tags, pushes).'
 	@echo ''
@@ -30,6 +32,8 @@ help:
 	@echo '                                 - accepts `N_WORKERS=<n>` to set the number of worker processes (default: 1 per logical CPU).'
 	@echo '                                 - accepts `DRAFT_SELECTION=1` to cut the fidelity'"'"'s hours of suite selection to a tenth, for a run whose benchmark suites are not used.'
 	@echo '  precomputed-data               - accepts `RECOMPUTE_ALL=1` to compute all tuples and mpmath values, also those that are up to date.'
+	@echo '  pre-check-formulas             - accepts `BASE=<version>`, a git tag, branch or commit (default: main), to set the version to compare with.'
+	@echo '                                 - accepts `FORMULAS="<numbers>"`, such as "2.7.1.4 3.2", to also check all test problems of these formulas or families.'
 
 build:
 	uv build;
@@ -68,6 +72,9 @@ benchmark-suites-build-details:
 
 precomputed-data:
 	uv run python -m scripts.update_precomputed_data $(if $(filter 1,$(RECOMPUTE_ALL)),--recompute-all)
+
+pre-check-formulas:
+	uv run python -m scripts.pre_check_formulas --base $(BASE) $(if $(FORMULAS),--formulas $(FORMULAS))
 
 release:
 	@test -n "$(VERSION)" || (echo "Usage: make release VERSION=X.Y.Z" && exit 1)

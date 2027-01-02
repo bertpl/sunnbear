@@ -14,8 +14,8 @@ from sunnbear._core.problems.presentation import (
     ShiftsXOrY,
 )
 from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
-from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
-from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
+from tests.problems.helpers.effect_of_c_check import follows_declared_effect_of_c, follows_effect_of_c
+from tests.problems.helpers.example_formulas import ExampleCubic, ExampleCubicPresentation, ExampleOddPower
 from tests.problems.helpers.presentations import define_presentation
 
 # ==================================================================================================
@@ -275,6 +275,31 @@ def test_check_rejects_a_way_that_it_does_not_judge(effect_of_c):
     # --- act / assert -----------------
     with pytest.raises(ValueError, match="does not judge"):
         follows_effect_of_c(candidate, effect_of_c)
+
+
+def test_each_formula_follows_its_declared_way(formula_cls):
+    """`follows_declared_effect_of_c` accepts a formula that applies ``c`` as its presentation declares."""
+    assert follows_declared_effect_of_c(formula_cls().build_all_candidates()[-1]) is True
+
+
+@pytest.mark.parametrize(
+    "effect_of_c, expected",
+    [
+        # the way is right, so only the check of the declared shifts rejects the wrong amount
+        (ShiftsXOrY(y_shift_per_unit_of_c=-2.0), False),
+        (ScalesX(), False),
+        (ShiftsSinePhase(), None),
+        (OtherEffectOfC(sentence="Rotates the function."), None),
+    ],
+)
+def test_the_declared_way_decides_which_check_runs(monkeypatch, effect_of_c, expected):
+    """`follows_declared_effect_of_c` checks the exact shifts where they are declared, and can't judge a way that states
+    no change of the function's values."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(ExampleCubicPresentation, "effect_of_c", effect_of_c)
+
+    # --- act / assert -----------------
+    assert follows_declared_effect_of_c(ExampleCubic().build_all_candidates()[-1]) is expected
 
 
 # ==================================================================================================
