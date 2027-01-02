@@ -17,18 +17,16 @@ _GRID = ParamProductGrid(
 _TABLE = ParamTable(names=("n",), rows=((1,), (5.0,), (20.0,)), n_tuples=2)
 
 
-def _entry(formula_stable_id, recipe, combination_indices) -> PrecomputedParamTuplesEntry:
-    """Return an entry for `recipe`."""
-    return PrecomputedParamTuplesEntry(
-        formula_stable_id=formula_stable_id,
-        recipe_definition=recipe.definition_to_json_values(),
-        combination_indices=combination_indices,
+_ENTRY_OF_GRID, _ENTRY_OF_GRID_OF_OTHER_FORMULA, _ENTRY_OF_TABLE = (
+    PrecomputedParamTuplesEntry.from_recipe(
+        recipe, formula_stable_id=formula_stable_id, combination_indices=combination_indices
     )
-
-
-_ENTRY_OF_GRID = _entry("id1", _GRID, (0, 5, 54, 59))
-_ENTRY_OF_GRID_OF_OTHER_FORMULA = _entry("id2", _GRID, (0, 6, 54, 59))
-_ENTRY_OF_TABLE = _entry("id1", _TABLE, (0, 2))
+    for recipe, formula_stable_id, combination_indices in (
+        (_GRID, "id1", (0, 5, 54, 59)),
+        (_GRID, "id2", (0, 6, 54, 59)),
+        (_TABLE, "id1", (0, 2)),
+    )
+)
 _ENTRIES = (_ENTRY_OF_GRID_OF_OTHER_FORMULA, _ENTRY_OF_TABLE, _ENTRY_OF_GRID)
 
 

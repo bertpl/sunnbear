@@ -139,7 +139,7 @@ _RECIPE_WITH_SUBSET = ParamProductGrid(axes=(ParamAxis("p1", 1.0, 9.0, 1.0),), n
 
 
 @pytest.fixture
-def computed_recipes(monkeypatch):
+def recipes_passed_to_builder(monkeypatch):
     """Let each `ParamTupleBuilder` select the indices 0, 1 and 2, and return the list of the recipes that it gets."""
     recipes = []
 
@@ -152,43 +152,43 @@ def computed_recipes(monkeypatch):
     return recipes
 
 
-def test_build_param_tuples_takes_the_precomputed_tuples(monkeypatch, computed_recipes):
+def test_build_param_tuples_takes_the_precomputed_tuples(monkeypatch, recipes_passed_to_builder):
     """Where a recipe has precomputed tuples, the valid ones are returned, and nothing is computed."""
     # --- arrange ----------------------
-    entry = PrecomputedParamTuplesEntry(
-        formula_stable_id="oddpower",
-        recipe_definition=_RECIPE_WITH_SUBSET.definition_to_json_values(),
-        combination_indices=(4, 5, 8),
+    entry = PrecomputedParamTuplesEntry.from_recipe(
+        _RECIPE_WITH_SUBSET, formula_stable_id="oddpower", combination_indices=(4, 5, 8)
     )
     monkeypatch.setattr(ExampleOddPower, "stable_id", "oddpower")
-    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded", PrecomputedParamTuples(entries=(entry,)))
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", PrecomputedParamTuples(entries=(entry,)))
 
     # --- act --------------------------
     param_tuples = ExampleOddPower().build_param_tuples(_RECIPE_WITH_SUBSET)
 
     # --- assert -----------------------
     assert param_tuples == ((5.0,), (9.0,))  # the even power 6 is not valid
-    assert computed_recipes == []
+    assert recipes_passed_to_builder == []
 
 
 @pytest.mark.parametrize("stable_id", [None, "oddpower"])
-def test_build_param_tuples_computes_other_tuples_once(monkeypatch, computed_recipes, stable_id):
+def test_build_param_tuples_computes_other_tuples_once(monkeypatch, recipes_passed_to_builder, stable_id):
     """Without precomputed tuples, the builder computes them at the first call only, and the valid ones are returned."""
     # --- arrange ----------------------
     monkeypatch.setattr(ExampleOddPower, "stable_id", stable_id)
-    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded", PrecomputedParamTuples(entries=()))
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", PrecomputedParamTuples(entries=()))
     formula = ExampleOddPower()
 
     # --- act / assert -----------------
     for _ in range(2):
         assert formula.build_param_tuples(_RECIPE_WITH_SUBSET) == ((1.0,), (3.0,))
-    assert computed_recipes == [_RECIPE_WITH_SUBSET]
+    assert recipes_passed_to_builder == [_RECIPE_WITH_SUBSET]
 
 
 @pytest.mark.parametrize(
     "stable_id, recipe", [(None, _RECIPE_WITH_SUBSET), ("oddpower", ParamProductGrid(axes=_RECIPE_WITH_SUBSET.axes))]
 )
-def test_the_precomputed_tuples_are_loaded_only_where_they_can_exist(monkeypatch, computed_recipes, stable_id, recipe):
+def test_the_precomputed_tuples_are_loaded_only_where_they_can_exist(
+    monkeypatch, recipes_passed_to_builder, stable_id, recipe
+):
     """A formula without a stable id, or a recipe without an `n_tuples`, doesn't load the precomputed tuples."""
     # --- arrange ----------------------
     monkeypatch.setattr(ExampleOddPower, "stable_id", stable_id)

@@ -1,4 +1,4 @@
-"""`ParamTupleBuilder` computes which combinations of a recipe become parameter tuples of a formula."""
+"""`ParamTupleBuilder` selects the combinations of a recipe from which a formula takes its parameter tuples."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -13,9 +13,9 @@ from .grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelecto
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamTupleBuilder:
-    """`ParamTupleBuilder` computes which combinations of a formula's recipes become its parameter tuples.
+    """`ParamTupleBuilder` selects the combinations of a recipe from which a formula takes its parameter tuples.
 
-    It computes them anew at each call. For a recipe with an `n_tuples`, the library max-div picks the combinations,
+    It selects them anew at each call. For a recipe with an `n_tuples`, the library max-div picks the combinations,
     which can differ slightly between platforms and can take long:
 
     - the first such recipe after an installation takes about half a minute, because max-div then compiles its functions
@@ -29,10 +29,10 @@ class ParamTupleBuilder:
     check_validity: Callable[..., ParamTupleValidity]
 
     def select_combination_indices(self, recipe: ParamRecipe) -> tuple[int, ...]:
-        """Return the indices of the combinations that the recipe keeps: all valid ones, or `n_tuples` of them.
+        """Return the indices of the recipe's combinations to use: all valid ones, or those of its subset.
 
-        The indices are in ascending order. With an `n_tuples`, the combinations are picked before the check, so they
-        can include invalid ones.
+        The indices are in ascending order. The subset is picked before the formula's check, so it can include invalid
+        combinations.
 
         Raises:
             ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.

@@ -256,9 +256,9 @@ class Formula(FormulaTaxonomyNode, ABC):
 
     @property
     def param_tuple_builder(self) -> ParamTupleBuilder:
-        """Return the builder that computes which combinations of a recipe become parameter tuples of this formula.
+        """Return the builder that selects the combinations from which this formula takes a recipe's parameter tuples.
 
-        It always computes them, also where `build_param_tuples` takes precomputed ones.
+        The builder never uses the precomputed tuples; `build_param_tuples` uses them where they exist.
         """
         return ParamTupleBuilder(check_validity=self.check_param_tuple_validity)
 
@@ -266,8 +266,10 @@ class Formula(FormulaTaxonomyNode, ABC):
         """Return the valid parameter tuples of 1 of the formula's recipes, in the order of the recipe's combinations.
 
         For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset, so
-        they can be fewer than `n_tuples`. The subset is the precomputed one, if there is any. Otherwise, max-div picks
-        it at the first call for the recipe, which can take long.
+        they can be fewer than `n_tuples`.
+
+        The subset is the precomputed one, if there is any. Otherwise, max-div picks it at the first call for the
+        recipe, which can take about half a minute, and the subset can differ slightly between platforms.
 
         Raises:
             ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
@@ -279,7 +281,7 @@ class Formula(FormulaTaxonomyNode, ABC):
         if precomputed_entry is not None:
             combination_indices = precomputed_entry.combination_indices
         else:
-            combination_indices = self._compute_combination_indices(recipe)
+            combination_indices = self._select_combination_indices(recipe)
         combinations = map(recipe.combination_at, combination_indices)
         return tuple(combination for combination in combinations if self.check_param_tuple_validity(*combination))
 
@@ -310,10 +312,12 @@ class Formula(FormulaTaxonomyNode, ABC):
                 the same test problem.
 
         Raises:
-            ValueError: If a recipe disagrees with `param_names`, if
-                `param_names` disagrees with `parametrized_fun`'s signature, if
-                a recipe that is not a `ParamProductGrid` has an `n_tuples`, or
-                if no candidate survives `check_param_tuple_validity`.
+            ValueError: In any of these cases:
+
+                - a recipe disagrees with `param_names`;
+                - `param_names` disagrees with `parametrized_fun`'s signature;
+                - a recipe that is not a `ParamProductGrid` has an `n_tuples`;
+                - no candidate survives `check_param_tuple_validity`.
         """
         recipes = self.recipes()
         self._validate_recipes(recipes)
@@ -395,11 +399,11 @@ class Formula(FormulaTaxonomyNode, ABC):
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    # The cache is not an attribute of the formula, because a test problem that is sent to another process takes its
-    # formula along.
+    # The cache is not an attribute of the formula, because a formula is pickled with each test problem that is sent to
+    # another process, and the cache would then be pickled too.
     @functools.cache  # noqa: B019 -- the formulas that the cache keeps alive are few
-    def _compute_combination_indices(self, recipe: ParamRecipe) -> tuple[int, ...]:
-        """Return what `param_tuple_builder` computes for this recipe, computed once per process."""
+    def _select_combination_indices(self, recipe: ParamRecipe) -> tuple[int, ...]:
+        """Return the indices that `param_tuple_builder` selects for this recipe, selected once per formula object."""
         return self.param_tuple_builder.select_combination_indices(recipe)
 
     def _has_opposite_signs_at_bounds(self, *params: float) -> bool:

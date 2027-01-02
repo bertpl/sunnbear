@@ -17,6 +17,7 @@ from sunnbear._core.problems.core import (
 #  ParamProductGrid and ParamCoupledGrid
 # ==================================================================================================
 def test_product_grid():
+    """A product grid gives every combination of its axes' values, the last axis varying fastest."""
     # --- arrange ----------------------
     grid = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 5.0, 6.0, 1.0)))
 
@@ -61,6 +62,7 @@ def test_product_grid_takes_an_n_tuples_from_the_corners_to_all_combinations(axe
 
 
 def test_coupled_grid_same_lengths():
+    """Two axes of 2 values each advance together, which gives 2 combinations."""
     # --- arrange ----------------------
     grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 5.0, 6.0, 1.0)),
@@ -104,6 +106,7 @@ def test_coupled_grid_covers_every_value(n_p1, n_p2):
 
 
 def test_coupled_grid_equal_lengths_is_a_zip():
+    """Axes of equal length are combined value by value, as `zip` does."""
     # --- arrange ----------------------
     grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 3.0, 1.0), ParamAxis("p2", 10.0, 13.0, 1.0)),
@@ -119,6 +122,7 @@ def test_coupled_grid_equal_lengths_is_a_zip():
 
 
 def test_coupled_grid_all_single_value_axes():
+    """Axes with 1 value each give exactly 1 combination."""
     # --- arrange ----------------------
     grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 3.0, 3.0, 1.0), ParamAxis("p2", 7.0, 7.0, 1.0)),
@@ -175,6 +179,7 @@ def test_product_grid_mixed_notations_survive_combining_into_tuples():
 
 
 def test_coupled_grid_three_axes():
+    """A coupled grid of 3 axes of different lengths uses every value of each axis."""
     # --- arrange ----------------------
     grid = ParamCoupledGrid(
         axes=(
@@ -196,6 +201,7 @@ def test_coupled_grid_three_axes():
 
 
 def test_coupled_sweep_with_tiny_magnitude_axis():
+    """An axis whose only value is -1e-05 keeps that exact value in every combination."""
     # --- arrange ----------------------
     grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 2.0, 1.0), ParamAxis("p2", -1e-05, -1e-05, 1.0)),

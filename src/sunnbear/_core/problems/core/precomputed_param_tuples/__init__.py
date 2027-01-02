@@ -6,8 +6,8 @@ ships the stored ones, which are the same in every installation.
 
 - `PrecomputedParamTuplesEntry` holds the tuples of 1 recipe of 1 formula, and `PrecomputedParamTuples` holds the
   entries of all formulas.
-- `PrecomputedParamTuplesDeclaration` declares them as the data artifact `precomputed_param_tuples`.
-- `PrecomputedParamTuplesStore` loads and saves the artifact. No other code reads or writes it.
+- `PrecomputedParamTuplesDeclaration` declares the data artifact `precomputed_param_tuples`, which stores these entries.
+- `PrecomputedParamTuplesStore` loads and saves the artifact. No other code reads or writes the stored tuples.
 
 This package only stores tuples: it imports nothing from the package `param_tuple_building`, which computes them.
 """

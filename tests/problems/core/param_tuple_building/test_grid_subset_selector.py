@@ -101,7 +101,7 @@ def test_the_cells_are_spread_more_evenly_than_random_cells(shape, n_tuples):
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
 def test_a_second_solve_picks_the_same_cells(shape, n_tuples):
-    """Equal solves pick the same cells."""
+    """A selector picks the same cells at each call."""
     # --- arrange ----------------------
     selector = _selector(shape, n_tuples=n_tuples)
 

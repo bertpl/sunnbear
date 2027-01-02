@@ -1,7 +1,7 @@
 """`PrecomputedParamTuples` holds the precomputed tuples of all formulas, 1 `PrecomputedParamTuplesEntry` per recipe."""
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
 
 from sunnbear._core.problems.core.params import ParamRecipe
 
@@ -11,7 +11,7 @@ from sunnbear._core.problems.core.params import ParamRecipe
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class PrecomputedParamTuplesEntry:
-    """`PrecomputedParamTuplesEntry` holds the tuples of 1 recipe of 1 formula, as indices into its combinations.
+    """`PrecomputedParamTuplesEntry` holds the tuples of 1 recipe, as indices into that recipe's combinations.
 
     Attributes:
         formula_stable_id: The stable id of the formula that has the recipe.
@@ -24,6 +24,18 @@ class PrecomputedParamTuplesEntry:
     formula_stable_id: str
     recipe_definition: dict[str, Any]
     combination_indices: tuple[int, ...]
+
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def from_recipe(cls, recipe: ParamRecipe, *, formula_stable_id: str, combination_indices: tuple[int, ...]) -> Self:
+        """Return the entry that `PrecomputedParamTuples.find` finds for this recipe of this formula."""
+        return cls(
+            formula_stable_id=formula_stable_id,
+            recipe_definition=recipe.definition_to_json_values(),
+            combination_indices=combination_indices,
+        )
 
 
 # ==================================================================================================

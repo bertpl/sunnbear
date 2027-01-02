@@ -41,10 +41,8 @@ def _tuples_of_cubic(combination_indices_per_recipe) -> PrecomputedParamTuples:
     """Return precomputed tuples with an entry for each of these recipes of a formula with the stable id "cubic"."""
     return PrecomputedParamTuples(
         entries=tuple(
-            PrecomputedParamTuplesEntry(
-                formula_stable_id="cubic",
-                recipe_definition=recipe.definition_to_json_values(),
-                combination_indices=combination_indices,
+            PrecomputedParamTuplesEntry.from_recipe(
+                recipe, formula_stable_id="cubic", combination_indices=combination_indices
             )
             for recipe, combination_indices in combination_indices_per_recipe.items()
         )

@@ -6,17 +6,16 @@ from sunnbear._core.artifacts import ArtifactStore
 from sunnbear._core.problems.core import ParamAxis, ParamProductGrid
 from sunnbear._core.problems.core.precomputed_param_tuples import (
     PrecomputedParamTuples,
-    PrecomputedParamTuplesDeclaration,
     PrecomputedParamTuplesEntry,
     PrecomputedParamTuplesStore,
 )
 
-_RECIPE_DEFINITION = ParamProductGrid(axes=(ParamAxis("a", 0.0, 9.0, 1.0),), n_tuples=2).definition_to_json_values()
+_RECIPE = ParamProductGrid(axes=(ParamAxis("a", 0.0, 9.0, 1.0),), n_tuples=2)
 _TUPLES, _OTHER_TUPLES = (
     PrecomputedParamTuples(
         entries=tuple(
-            PrecomputedParamTuplesEntry(
-                formula_stable_id=stable_id, recipe_definition=_RECIPE_DEFINITION, combination_indices=(0, last_index)
+            PrecomputedParamTuplesEntry.from_recipe(
+                _RECIPE, formula_stable_id=stable_id, combination_indices=(0, last_index)
             )
             for stable_id in ("id1", "id2")
         )
@@ -31,8 +30,7 @@ def test_saved_tuples_are_loaded_and_the_manifest_records_the_version_of_max_div
     for precomputed_param_tuples in (_TUPLES, _OTHER_TUPLES):
         PrecomputedParamTuplesStore.save(precomputed_param_tuples)
         assert PrecomputedParamTuplesStore.load() == precomputed_param_tuples
-    manifest = ArtifactStore.load_manifest(PrecomputedParamTuplesDeclaration)
-    assert manifest.built_with["max-div"] == importlib.metadata.version("max-div")
+    assert PrecomputedParamTuplesStore.load_max_div_version() == importlib.metadata.version("max-div")
 
 
 def test_unchanged_tuples_are_not_saved_again(empty_precomputed_param_tuples_store, monkeypatch):

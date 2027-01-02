@@ -23,10 +23,10 @@ A `ParamRecipe` numbers its combinations, so that each one can be looked up by i
   published values.
 
 A recipe only describes combinations, and a formula can reject some of them. A recipe can also have an `n_tuples`, the
-size of an evenly spread subset of its combinations to use in place of all of them.
+size of an evenly spread subset of its combinations to use.
 
-So `Formula.build_param_tuples` gives the recipe's parameter tuples: the valid ones among all its combinations or, with
-an `n_tuples`, among those of the subset.
+`Formula.build_param_tuples` turns a recipe into parameter tuples: it takes the combinations of the subset, or every
+combination if the recipe has no `n_tuples`, and drops the combinations that the formula rejects.
 
 A formula holds a *tuple* of recipes and its candidates are their concatenation,
 so recipes are additive: anything the small grammar above cannot express is
@@ -84,7 +84,7 @@ class ParamRecipe(ABC):
     @property
     @abstractmethod
     def n_combinations(self) -> int:
-        """Return the number of combinations, also those that a formula rejects or that lie outside the subset."""
+        """Return the number of combinations, including those that a formula rejects or that lie outside the subset."""
 
     @abstractmethod
     def combination_at(self, index: int) -> tuple[float, ...]:
@@ -170,7 +170,7 @@ class ParamGrid(ParamRecipe):
         }
 
     def texts_for_a_reader(self) -> tuple[str, ...]:
-        """Return the grid's texts for a reader: those of every recipe, then each axis's label and summary."""
+        """Return the texts for a reader that every recipe has, then the label and the summary of each axis."""
         axis_texts = (text for axis in self.axes for text in (axis.values_label, axis.values_summary))
         return (*super().texts_for_a_reader(), *axis_texts)
 

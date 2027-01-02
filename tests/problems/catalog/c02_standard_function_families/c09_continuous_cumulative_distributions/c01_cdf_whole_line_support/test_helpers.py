@@ -47,7 +47,7 @@ def test_whole_line_recipes_share_no_tuple(shape_axes_next_to_origin):
     )
 
     # --- assert -----------------------
-    # grids share no combination if the values of 1 of their parameters have nothing in common
+    # a pair of grids shares no combination if they have no value in common for 1 of the parameters
     for recipe, other_recipe in itertools.combinations(recipes, 2):
         pairs_of_axes = zip(recipe.axes, other_recipe.axes, strict=True)
         assert any(set(axis.values()).isdisjoint(other_axis.values()) for axis, other_axis in pairs_of_axes)

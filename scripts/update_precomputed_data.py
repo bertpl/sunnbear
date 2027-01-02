@@ -19,10 +19,11 @@ deletes those rows by hand.
 The script computes more with either of these options:
 
 - **``--recompute-all``** computes all parameter tuples and all of mpmath's values again, which takes a few minutes. The
-  option is needed after a change that neither the script nor the tests can detect from the files:
+  option is needed after a change that makes stored data stale without a failing test, and without the script computing
+  it again:
 
   - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div,
-    which the script reports;
+    for which the script only prints a message;
   - a change to a helper or a constant that the tests' mpmath version of a formula uses, such as the number of digits;
   - a change to the c-range of a fixed test problem, because mpmath's values are computed at the ends of the c-range;
   - a change to the smallest `xtol` of the benchmark, because mpmath's values are also computed at that distance from
@@ -52,7 +53,6 @@ from concurrent.futures import ProcessPoolExecutor
 
 import max_div
 
-from sunnbear._core.artifacts.listing import artifact_manifest
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
 from sunnbear._core.problems.core.precomputed_param_tuples import (
     PrecomputedParamTuples,
@@ -139,10 +139,8 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
             ]
             for (formula, recipe), future in zip(formula_recipe_pairs_to_pick, futures, strict=True):
                 entries.append(
-                    PrecomputedParamTuplesEntry(
-                        formula_stable_id=formula.stable_id,
-                        recipe_definition=recipe.definition_to_json_values(),
-                        combination_indices=future.result(),
+                    PrecomputedParamTuplesEntry.from_recipe(
+                        recipe, formula_stable_id=formula.stable_id, combination_indices=future.result()
                     )
                 )
 
@@ -156,7 +154,7 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
 
 def _report_other_max_div_version() -> None:
     """Print a message if the stored tuples were picked with another version of max-div than the installed one."""
-    version_of_stored_tuples = artifact_manifest(PrecomputedParamTuplesDeclaration.name).built_with["max-div"]
+    version_of_stored_tuples = PrecomputedParamTuplesStore.load_max_div_version()
     installed_version = importlib.metadata.version("max-div")
     if version_of_stored_tuples != installed_version:
         print(
