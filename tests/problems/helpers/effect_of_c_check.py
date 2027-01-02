@@ -1,7 +1,10 @@
-"""`follows_effect_of_c` checks, by evaluating a test problem's function, whether it applies ``c`` in a given way.
+"""This module checks whether a test problem's function applies ``c`` in a given way, by evaluating the function.
 
-The check judges the way alone, not a declared amount: `follows_curve_shifts` checks the declared shifts of a
-`ShiftsXOrY`.
+`follows_declared_effect_of_c` checks the way that the formula's presentation declares. It uses `follows_curve_shifts`
+for a `ShiftsXOrY`, whose shifts are declared exactly, and `follows_effect_of_c` for the other ways that can be checked.
+
+`follows_effect_of_c` is the check that the rest of this docstring describes. It judges the way alone, not a declared
+amount.
 
 For each way that the check judges, the derivative ``df/dc`` at ``c = 0`` takes a known form in terms of ``f`` and
 ``df/dx``:
@@ -43,7 +46,17 @@ from collections.abc import Callable
 import numpy as np
 
 from sunnbear._core.problems.core import CandidateTestProblem
-from sunnbear._core.problems.presentation import EffectOfC, ScalesX, ShiftsOrStretchesX, ShiftsXOrY
+from sunnbear._core.problems.presentation import (
+    EffectOfC,
+    OtherEffectOfC,
+    ScalesX,
+    ShiftsOrStretchesX,
+    ShiftsSinePhase,
+    ShiftsXOrY,
+)
+
+from .curve_shifts_check import follows_curve_shifts
+from .presentations import presentation_of_shipped_formula
 
 # _X_FRACTIONS places the x-values in the interval, away from its bounds and from its midpoint, where many functions
 # have a root or an extremum.
@@ -70,6 +83,26 @@ _RESIDUAL_RTOL = 1e-4
 # ==================================================================================================
 #  Main API
 # ==================================================================================================
+def follows_declared_effect_of_c(candidate: CandidateTestProblem) -> bool | None:
+    """Return whether `candidate`'s function applies ``c`` as the presentation of its formula declares.
+
+    Returns:
+        True or False, or None if the check can't judge the candidate. The result is always None for a `ShiftsSinePhase`
+        or an `OtherEffectOfC`, because neither states a change of the function's values that could be compared with its
+        values at ``c = 0``.
+    """
+    presentation = presentation_of_shipped_formula(candidate.formula)
+    match presentation.effect_of_c:
+        case ShiftsXOrY():
+            # the declared shifts are known exactly, so the stricter check applies
+            shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
+            return follows_curve_shifts(candidate, shifts)
+        case ShiftsSinePhase() | OtherEffectOfC():
+            return None
+        case effect_of_c:
+            return follows_effect_of_c(candidate, effect_of_c)
+
+
 def follows_effect_of_c(candidate: CandidateTestProblem, effect_of_c: EffectOfC) -> bool | None:
     """Return whether `candidate`'s function applies ``c`` as `effect_of_c` says, judged across its interval.
 

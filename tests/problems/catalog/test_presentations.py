@@ -27,8 +27,7 @@ from sunnbear._core.problems.presentation import (
     ShiftsXOrY,
 )
 from tests.problems.helpers import fixed_test_problems
-from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
-from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
+from tests.problems.helpers.effect_of_c_check import follows_declared_effect_of_c
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
 
@@ -48,9 +47,9 @@ _FORMULAS_WITH_CURVE_SHIFTS = [
     for formula in _SHIPPED_FORMULAS
     if isinstance(presentation_of_shipped_formula(formula).effect_of_c, ShiftsXOrY)
 ]
-# _FORMULAS_TO_CHECK_FOR_C holds the formulas whose way of applying c is checked by follows_effect_of_c; a formula that
-# declares the shifts of its curve gets the stricter check of follows_curve_shifts instead, and only the formula's own
-# test cases check a ShiftsSinePhase or an OtherEffectOfC
+# _FORMULAS_TO_CHECK_FOR_C holds the formulas that are not in _FORMULAS_WITH_CURVE_SHIFTS and whose declared effect_of_c
+# can be checked. A ShiftsSinePhase or an OtherEffectOfC can't be checked here; only the formula's own test cases check
+# it. The formulas of category 1 are left out, because the tests of the package c01_published_test_problems check them.
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
@@ -312,19 +311,11 @@ def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shar
 def test_formula_applies_c_as_declared(formula):
     """At its fixed test problems, a formula applies ``c`` as its presentation's `effect_of_c` says.
 
-    `follows_effect_of_c` cannot judge some test problems, such as one whose function is flat almost everywhere. The
-    test fails if `follows_effect_of_c` can judge none of a formula's fixed test problems.
-
-    A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
-    declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at
-    ``c = 0``.
+    `follows_declared_effect_of_c` cannot judge some test problems, such as one whose function is flat almost
+    everywhere. The test fails if the check can judge none of a formula's fixed test problems.
     """
-    # --- arrange ----------------------
-    effect_of_c = presentation_of_shipped_formula(formula).effect_of_c
-    candidates = load_fixed_test_problems(formula)
-
     # --- act --------------------------
-    results = [follows_effect_of_c(candidate, effect_of_c) for candidate in candidates]
+    results = [follows_declared_effect_of_c(candidate) for candidate in load_fixed_test_problems(formula)]
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]
@@ -342,17 +333,13 @@ def test_formula_moves_its_curve_by_its_declared_shifts(formula):
     With pytest's option `--include-slow-tests`, the test runs on every test problem of the formula's recipes.
     """
     # --- arrange ----------------------
-    presentation = presentation_of_shipped_formula(formula)
     candidates = load_fixed_test_problems(formula)
     if not fixed_test_problems.needs_every_test_problem:
         # the check evaluates the function at many x-values, so more test problems would make this test slow
         candidates = [candidates[i] for i in sorted({0, len(candidates) // 2, len(candidates) - 1})]
 
     # --- act --------------------------
-    results = []
-    for candidate in candidates:
-        shifts = presentation.compute_curve_shifts_per_unit_of_c(candidate.id.param_values)
-        results.append(follows_curve_shifts(candidate, shifts))
+    results = [follows_declared_effect_of_c(candidate) for candidate in candidates]
 
     # --- assert -----------------------
     judged = [result for result in results if result is not None]
