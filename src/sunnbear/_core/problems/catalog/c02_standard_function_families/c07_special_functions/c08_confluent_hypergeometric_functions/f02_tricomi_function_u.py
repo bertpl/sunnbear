@@ -126,7 +126,7 @@ class TricomiFunctionU(Formula):
                     ParamAxis("a", -40.0, -6.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 5.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=340,
+                n_tuples=250,
                 summary=(
                     "The roots, in general on waves, lie between the singularity at 0 and the growth at a large x. A "
                     "steeper singularity and a wider interval make the test problems harder, but an extremely wide "

@@ -115,7 +115,7 @@ class DirichletEtaFunction(Formula):
                     ParamAxis("d1", 0.5, 120.0, 0.5),
                     ParamAxis("d2", 0.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=270,
+                n_tuples=100,
                 summary=(
                     "The level is 0, so the roots lie at the negative even integers, on waves that grow extremely fast "
                     "to the left. More waves and wider intervals are harder."

@@ -176,7 +176,7 @@ class WeierstrassEllipticFunction(Formula):
                     ParamAxis("d1", -30.0, -4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=120,
+                n_tuples=50,
                 summary=(
                     "The root lies in a valley between 2 poles, whose bottom is round for the smallest nomes and "
                     "nearly flat for the largest."
@@ -190,7 +190,7 @@ class WeierstrassEllipticFunction(Formula):
                     ParamAxis("d1", -30.0, -4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", 1.0, 1.0, 1.0),
                 ),
-                n_tuples=300,
+                n_tuples=150,
                 summary=(
                     "The root lies beside a narrow pole, up to extremely narrow, and the interval reaches to the "
                     "middle of the wide valley with its flat bottom. The narrower the pole, the harder the test "
@@ -218,7 +218,7 @@ class WeierstrassEllipticFunction(Formula):
                     ParamAxis("d1", -20.0, -4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", 1.0, 1.0, 1.0),
                 ),
-                n_tuples=370,
+                n_tuples=250,
                 summary=(
                     "The interval holds from 1 to extremely many narrow poles, with 2 roots in each whole valley. The "
                     "narrower the poles, the harder the test problems. With more poles than here, the "

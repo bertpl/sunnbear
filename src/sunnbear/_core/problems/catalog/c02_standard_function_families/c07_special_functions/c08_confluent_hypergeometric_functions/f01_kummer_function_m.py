@@ -116,7 +116,7 @@ class KummerFunctionM(Formula):
                     ParamAxis("a", 0.0, 0.0, 1.0),
                     ParamAxis("b", 10.0, 400.0, 5.0),
                 ),
-                n_tuples=310,
+                n_tuples=120,
                 summary=(
                     "The function starts at 1, has 1 to 30 roots, which lie on waves if there are several, and then "
                     "grows in size like an exponential. The further the interval reaches into the growth, the harder "
@@ -146,7 +146,7 @@ class KummerFunctionM(Formula):
                     ParamAxis("a", 5.0, 40.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("b", 0.0, 400.0, 5.0),
                 ),
-                n_tuples=410,
+                n_tuples=150,
                 summary=(
                     "The roots lie on waves left of the exponential growth, and the interval reaches past them into "
                     "the tail, in some test problems extremely far. In general, that tail falls slowly, like a power. "
@@ -161,7 +161,7 @@ class KummerFunctionM(Formula):
                     ParamAxis("a", 0.0, 40.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("b", 50.0, 400.0, 10.0),
                 ),
-                n_tuples=180,
+                n_tuples=90,
                 summary=(
                     "The function is almost constant on a plateau, in some test problems an extremely wide one, and "
                     "then falls steeply toward minus infinity at the right end of the interval. The difficulty hardly "

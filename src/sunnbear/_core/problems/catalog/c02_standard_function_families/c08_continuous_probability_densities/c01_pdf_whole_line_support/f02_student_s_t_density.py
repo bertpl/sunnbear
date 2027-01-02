@@ -76,7 +76,7 @@ class StudentsTDensity(Formula):
             shape_axes=(ParamAxis("nu", -1.0, 2.5, 0.02, ParamNotation.POW10),),
             left=WholeLineSideSpec(
                 n_tuples_before_origin=200,
-                n_tuples_past_origin=300,
+                n_tuples_past_origin=120,
                 remark_before_origin=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
                 remark_past_origin=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
             ),

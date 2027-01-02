@@ -89,8 +89,8 @@ class ChiSquaredDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("nu", 0.3, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
             shape_axes_inside=(ParamAxis("nu", 0.0, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),),
-            n_tuples_at_end=260,
-            n_tuples_inside=390,
+            n_tuples_at_end=90,
+            n_tuples_inside=200,
             highest_log10_r_at_end=1.5,
             remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,
             remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,

@@ -102,7 +102,7 @@ class LambertWEquation(Formula):
                     ParamAxis("d", 2.0, 100.0, 1.0),
                     ParamAxis("b", 1.0, 3.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=180,
+                n_tuples=80,
                 summary=(
                     "The root lies further up the exponential growth, which goes on far beyond the root in the wider "
                     "intervals. Wider intervals are harder. The difficulty levels off for a root still further up."

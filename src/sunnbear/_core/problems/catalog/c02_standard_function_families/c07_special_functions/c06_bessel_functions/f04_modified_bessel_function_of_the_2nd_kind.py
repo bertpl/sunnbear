@@ -138,7 +138,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                     ParamAxis("a", -10.0, -1.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 1.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=230,
+                n_tuples=90,
                 summary=(
                     "The order is at least 21, so the pole at 0 is steep, and the root lies close to it. The function "
                     "is nearly flat right of the root. The wider the interval, the harder the test problems. At a much "

@@ -160,7 +160,7 @@ class MorsePotential(Formula):
                     a_on_steep_side_axis,
                     ParamAxis("b", 0.0, 32.0, 0.5),
                 ),
-                n_tuples=100,
+                n_tuples=50,
                 summary=(
                     "The root lies on the steep side, and the interval ends at the minimum or on the first part of the "
                     "tail. The further the interval reaches up the steep side, the harder the test problems."
@@ -172,7 +172,7 @@ class MorsePotential(Formula):
                     a_on_steep_side_axis,
                     ParamAxis("b", 5.0, 40.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=140,
+                n_tuples=60,
                 summary=(
                     "The root lies on the steep side, and the interval also holds the minimum and an extremely long "
                     "flat tail. The longer the tail, the harder the test problems."

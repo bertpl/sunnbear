@@ -111,7 +111,7 @@ class GeneralizedExtremeValueDensity(Formula):
                     d1_axis_up_to_origin,
                     d2_axis_up_to_far_right,
                 ),
-                n_tuples=180,
+                n_tuples=120,
                 summary=(
                     "The root lies right of the density's origin. The tail falls exponentially, or the density ends "
                     "at a finite point, which many of the intervals reach past. "
@@ -139,7 +139,7 @@ class GeneralizedExtremeValueDensity(Formula):
                     ParamAxis("d1", 0.05, 1.0, 0.05, ParamNotation.POW10),
                     d2_axis_up_to_far_right,
                 ),
-                n_tuples=120,
+                n_tuples=50,
                 summary=(
                     "The root lies right of the density's origin, and the interval reaches past it. About half of the "
                     "intervals hold the density's maximum. "
@@ -153,7 +153,7 @@ class GeneralizedExtremeValueDensity(Formula):
                     d1_axis_up_to_far_left,
                     ParamAxis("d2", 0.05, 1.0, 0.05, ParamNotation.POW10),
                 ),
-                n_tuples=200,
+                n_tuples=70,
                 summary=(
                     "The root lies left of the density's origin, and the interval reaches past it. Most of the "
                     "intervals hold the density's maximum. "

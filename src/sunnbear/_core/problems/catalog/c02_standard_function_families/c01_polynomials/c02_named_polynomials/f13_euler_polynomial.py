@@ -108,7 +108,7 @@ class EulerPolynomial(Formula):
                     ParamAxis("a", -19.5, 0.5, 0.2),
                     ParamAxis("b", 0.5, 20.5, 0.2),
                 ),
-                n_tuples=500,
+                n_tuples=200,
                 summary=(
                     "The interval holds from 1 to many roots on the waves in the middle. In some test problems, it "
                     "holds all roots and a part beyond them, where the function grows fast. The bounds lie on both "

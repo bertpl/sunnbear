@@ -147,7 +147,7 @@ class AssociatedLegendrePolynomial(Formula):
                     ParamAxis("d1", -40.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -40.0, -1.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=310,
+                n_tuples=120,
                 summary=(
                     "The root lies in the middle, between 2 waves that fade to 0 at both ends of the domain. The "
                     "higher the order, the flatter these ends and the harder the test problems."
@@ -160,7 +160,7 @@ class AssociatedLegendrePolynomial(Formula):
                     ParamAxis("d1", -40.0, -4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -40.0, -4.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=400,
+                n_tuples=150,
                 summary=(
                     "The interval holds from a few to about 1000 roots, on waves that fade to 0 at both ends of the "
                     "domain. Test problems get harder with a higher order. Test problems with more roots are left out, "
@@ -174,7 +174,7 @@ class AssociatedLegendrePolynomial(Formula):
                     ParamAxis("d1", 0.0, 1.0, 0.05),
                     ParamAxis("d2", 0.0, 1.0, 0.05),
                 ),
-                n_tuples=470,
+                n_tuples=200,
                 summary=(
                     "The high order squeezes the waves toward the middle, in some test problems so strongly that the "
                     "rest of the interval is nearly flat. The closer the bounds to the ends of the domain, the harder "

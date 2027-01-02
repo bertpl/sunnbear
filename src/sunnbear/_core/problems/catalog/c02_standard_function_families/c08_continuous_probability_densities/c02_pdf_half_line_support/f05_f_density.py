@@ -99,7 +99,7 @@ class FDensity(Formula):
                 ParamAxis("nu1", 0.0, 2.0, 0.05, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
                 nu2_axis,
             ),
-            n_tuples_at_end=520,
+            n_tuples_at_end=200,
             n_tuples_inside=260,
             remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,
             remark_inside=REMARK_INSIDE_OF_DENSITY_WITH_POLES,

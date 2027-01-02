@@ -131,7 +131,7 @@ class WeierstrassZetaFunction(Formula):
                     ParamAxis("d1", -20.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -20.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=140,
+                n_tuples=60,
                 summary=(
                     "The interval lies between 2 poles further from 0. The further out, the closer the root lies to 1 "
                     "of these poles, up to extremely close."
@@ -145,7 +145,7 @@ class WeierstrassZetaFunction(Formula):
                     ParamAxis("d1", -20.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -20.0, -1.0, 1.0, ParamNotation.POW2),
                 ),
-                n_tuples=340,
+                n_tuples=150,
                 summary=(
                     "The interval holds from 1 to about 1 million poles, with 1 root between each 2 neighboring poles. "
                     "More poles are harder, up to some thousands, from where on the difficulty levels off."

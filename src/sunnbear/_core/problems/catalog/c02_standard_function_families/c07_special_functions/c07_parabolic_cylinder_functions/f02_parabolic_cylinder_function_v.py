@@ -105,7 +105,7 @@ class ParabolicCylinderFunctionV(Formula):
                     ParamAxis("a", -40.0, -1.0, 0.5),
                     ParamAxis("b", 1.0, 40.0, 0.5),
                 ),
-                n_tuples=330,
+                n_tuples=150,
                 summary=(
                     "The function has 1 to many roots on its waves in the middle. It grows extremely fast on the right "
                     "of the waves and, in most test problems, on the left of them too. Beyond a few roots, more of "
@@ -118,7 +118,7 @@ class ParabolicCylinderFunctionV(Formula):
                     ParamAxis("a", -40.0, -1.0, 0.5),
                     ParamAxis("b", 1.0, 40.0, 0.5),
                 ),
-                n_tuples=340,
+                n_tuples=120,
                 summary=(
                     "The function rises from minus infinity to plus infinity, and its only root lies on the much "
                     "flatter part in the middle. The difficulty hardly rises beyond an order of about 20."

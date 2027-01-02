@@ -72,6 +72,7 @@ class GaussianErrorLinearUnit(Formula):
         return activation_recipes(
             highest_log10_x0_left_of_origin=1.5,
             n_tuples_right_of_origin=375,
+            n_tuples_left_of_origin=120,
             remarks=(
                 EASIER_FURTHER_OUT_REMARK,
                 "Test problems get harder further out in the left tail.",

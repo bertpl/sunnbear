@@ -110,7 +110,7 @@ class LambertWFunction(Formula):
                     ParamAxis("d", 0.25, 40.0, 0.25),
                     ParamAxis("b", 0.0, 60.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=170,
+                n_tuples=80,
                 summary=(
                     "The root lies further along the main branch, up to where the branch grows extremely slowly. Wide "
                     "intervals are harder, but the difficulty levels off toward the widest ones."

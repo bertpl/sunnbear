@@ -137,7 +137,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                     ParamAxis("d", 0.05, 1.0, 0.05),
                     ParamAxis("d2", 0.0, 0.5, 0.01),
                 ),
-                n_tuples=230,
+                n_tuples=90,
                 summary="The interval holds 1 climb, with a root above its center. Steeper climbs are harder.",
             ),
             ParamProductGrid(
@@ -147,7 +147,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                     ParamAxis("d", 0.0, 1.0, 0.05),
                     ParamAxis("d2", 0.0, 0.5, 0.05),
                 ),
-                n_tuples=300,
+                n_tuples=250,
                 summary=(
                     "The interval holds from 2 to about 1 billion climbs, with a root on each climb and on each "
                     "falling line between them. More climbs are harder, until the difficulty levels off."
@@ -160,7 +160,7 @@ class SawtoothWaveFourierPartialSum(Formula):
                     ParamAxis("d", 0.0, 1.0, 0.05),
                     ParamAxis("d2", 0.5, 1.0, 0.01),
                 ),
-                n_tuples=110,
+                n_tuples=50,
                 summary=(
                     "The interval lies between 2 climbs, where the function falls along a slanted line with ripples. "
                     "These test problems are easy."

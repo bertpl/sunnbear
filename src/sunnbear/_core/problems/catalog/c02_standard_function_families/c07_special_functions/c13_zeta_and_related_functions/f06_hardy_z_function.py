@@ -116,7 +116,7 @@ class HardyZFunction(Formula):
                     ParamAxis("b", 14.5, 100.0, 1.5),
                     ParamAxis("d", -1.0, 2.0, 0.25),
                 ),
-                n_tuples=120,
+                n_tuples=50,
                 summary=(
                     "The interval holds the long first stretch, on which $Z$ stays below 0, and ends among the first "
                     "waves. Few of these waves reach a level further from 0 than the levels here."
@@ -168,7 +168,7 @@ class HardyZFunction(Formula):
                     ParamAxis("b", 2.0, 20.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d", -3.0, 3.0, 0.25),
                 ),
-                n_tuples=330,
+                n_tuples=120,
                 summary=(
                     "The interval holds from a few waves to an extremely large number, and the level crosses only "
                     "those that are high enough. More waves are harder. Few waves reach a level further from 0 than "

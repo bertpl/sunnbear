@@ -108,7 +108,7 @@ class ScorerFunctionHi(Formula):
             ),
             ParamProductGrid(
                 axes=(r_on_growth_axis, ParamAxis("a", -8.0, -1.0, 1.0), b_up_to_64_axis),
-                n_tuples=80,
+                n_tuples=50,
                 summary=(
                     "The root lies on the growth, up to where the function is extremely large, and the interval "
                     "starts near 0."

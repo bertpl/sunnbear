@@ -91,7 +91,7 @@ class ExponentiallyModifiedGaussianDensity(Formula):
             ),
             right=WholeLineSideSpec(
                 n_tuples_before_origin=300,
-                n_tuples_past_origin=180,
+                n_tuples_past_origin=90,
                 remark_before_origin="Test problems get harder as the interval extends further into the right tail.",
                 remark_past_origin=MODE_RIGHT_OF_ORIGIN_REMARK,
             ),

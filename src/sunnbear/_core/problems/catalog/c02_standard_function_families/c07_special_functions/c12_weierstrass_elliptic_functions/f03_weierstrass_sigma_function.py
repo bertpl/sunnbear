@@ -131,7 +131,7 @@ class WeierstrassSigmaFunction(Formula):
                     ParamAxis("d1", 0.0, 2.0, 0.25),
                     ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=310,
+                n_tuples=120,
                 summary=(
                     "The interval holds only the root at 0, between 2 narrow waves that fall off fast on their outer "
                     "sides."
@@ -145,7 +145,7 @@ class WeierstrassSigmaFunction(Formula):
                     ParamAxis("d1", 0.0, 2.0, 0.25),
                     ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=300,
+                n_tuples=100,
                 summary=(
                     "The interval holds 1 root further from 0, where the waves on its 2 sides differ in height, by up "
                     "to many orders of magnitude."
@@ -159,7 +159,7 @@ class WeierstrassSigmaFunction(Formula):
                     ParamAxis("d1", 0.0, 2.0, 0.25),
                     ParamAxis("d2", 0.0, 2.0, 0.25),
                 ),
-                n_tuples=950,
+                n_tuples=350,
                 summary=(
                     "The interval holds several roots, and the waves between them grow or shrink with the distance "
                     "from 0, up to extremely fast."

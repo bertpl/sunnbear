@@ -155,7 +155,7 @@ class LanczosKernel(Formula):
                     ParamAxis("r", 2.0, 100.0, 0.25),
                     d_up_to_2_pow_40_axis,
                 ),
-                n_tuples=400,
+                n_tuples=150,
                 summary=(
                     "The level lies at the height of one of the small waves beside the central hump, and also crosses "
                     "the hump and the higher waves before that wave. The wider the interval, the harder the test "

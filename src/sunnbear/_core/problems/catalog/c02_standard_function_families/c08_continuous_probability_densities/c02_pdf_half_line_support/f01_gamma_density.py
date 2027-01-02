@@ -88,7 +88,7 @@ class GammaDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("k", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("k", -1.0, 5.0, 0.05, ParamNotation.POW2),),
-            n_tuples_at_end=600,
+            n_tuples_at_end=200,
             n_tuples_inside=270,
             highest_log10_r_at_end=1.5,
             highest_log10_r_inside=2.5,

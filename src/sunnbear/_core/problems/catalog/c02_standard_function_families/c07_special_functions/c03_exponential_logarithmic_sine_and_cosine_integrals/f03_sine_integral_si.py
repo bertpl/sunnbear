@@ -111,7 +111,7 @@ class SineIntegralSi(Formula):
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=180,
+                n_tuples=70,
                 summary=(
                     "The level lies just above the function's limit, so only the function's first waves cross the "
                     "level, and the interval ends at one of those waves."

@@ -60,14 +60,14 @@ class GumbelDensity(Formula):
         return whole_line_recipes(
             left=WholeLineSideSpec(
                 n_tuples_before_origin=150,
-                n_tuples_past_origin=150,
+                n_tuples_past_origin=60,
                 remark_before_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
                 remark_past_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
                 highest_log10_r=0.8,
             ),
             right=WholeLineSideSpec(
                 n_tuples_before_origin=170,
-                n_tuples_past_origin=170,
+                n_tuples_past_origin=60,
                 remark_before_origin=HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK,
                 remark_past_origin=(
                     "The root never lies very far out in the right tail, because the interval would then also hold "

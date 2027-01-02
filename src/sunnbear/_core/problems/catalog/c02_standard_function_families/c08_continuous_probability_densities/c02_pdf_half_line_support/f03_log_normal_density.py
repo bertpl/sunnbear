@@ -83,7 +83,7 @@ class LogNormalDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("sigma", -1.5, 0.5, 0.02, ParamNotation.POW10),),
             shape_axes_inside=(ParamAxis("sigma", -1.5, 0.5, 0.02, ParamNotation.POW10),),
-            n_tuples_at_end=920,
+            n_tuples_at_end=350,
             n_tuples_inside=260,
             remark_at_end=HARDER_NEAR_NORMAL_BELL_REMARK,
             remark_inside=HARDER_WHEN_INTERVAL_EXTENDS_INTO_TAIL_REMARK,
