@@ -67,10 +67,10 @@ class DampedOscillation(Formula):
         `check_param_tuple_validity` rejects the tuples with f positive at the upper bound, and those at ``d = 0`` whose
         waves would underflow to 0.
 
-        - The zeros: 200 pairs of ``zeta`` from 2^-20 to 1 and ``b`` from 2 to 2^30, at ``d = 0``. ``b`` grows
+        - The zeros: pairs of ``zeta`` from 2^-20 to 1 and ``b`` from 2 to 2^30, at ``d = 0``. ``b`` grows
           in small steps, factors of 2^0.1, so that enough pairs remain: about half of the pairs are invalid, because
           the cosine is positive at ``b``.
-        - A level above 0: 200 triples of ``zeta`` from 2^-10 to 1, ``d`` from 0.05 to 0.95 and ``b`` from 4 to 2^20.
+        - A level above 0: triples of ``zeta`` from 2^-10 to 1, ``d`` from 0.05 to 0.95 and ``b`` from 4 to 2^20.
 
         No recipe takes a level below 0. It is valid, but f is then a shifted and scaled copy of f at a level above 0:
         with ``u = v + pi``, f equals ``-exp(-zeta*pi)*(exp(-zeta*v)*cos(v) - d2)``, where the level

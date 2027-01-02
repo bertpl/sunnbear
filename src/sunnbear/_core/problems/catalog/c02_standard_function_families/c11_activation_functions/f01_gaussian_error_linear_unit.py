@@ -67,7 +67,8 @@ class GaussianErrorLinearUnit(Formula):
         last ``x0`` with valid candidates is ``10^1.55``; the recipe ends 1 step below it, at the rounder exponent 1.5.
 
         The recipe with the root right of the origin holds more tuples, because the benchmark suites pick those
-        candidates far more often than a random draw within each difficulty bin would.
+        candidates far more often than a random draw within each difficulty bin would. The recipe with the root left of
+        the origin holds fewer tuples than by default, to limit the size of the catalog.
         """
         return activation_recipes(
             highest_log10_x0_left_of_origin=1.5,
