@@ -68,7 +68,7 @@ class FadingLogPeriodicSwings(Formula):
 
         - The 3 recipes with clear swings keep ``d`` small, and smaller for larger swings, so that f is nearly a line
           outside a narrow zone around the root. `LogPeriodicSwings` covers large swings over the whole interval.
-        - ``d`` is not much smaller than 2^-15 in the recipe of moderate swings, because candidate validation then
+        - ``d`` stops at 2^-15 in the recipe of moderate swings, because at a much smaller ``d``, candidate validation
           rejects most test problems as linear.
         - The recipe with hardly any swings starts at a ``log_amplitude`` of 10^-8, where the difficulty has leveled
           off, and takes a large ``d``, because f would otherwise be too close to a line.

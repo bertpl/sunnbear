@@ -30,12 +30,12 @@ class AlternatingPower(Formula):
     ``q^k`` up to ``q^(k+1)``, so the layers shrink toward the root by the factor ``q``.
 
     - In the layers with an even ``k``, the power is ``1/p``, so f looks like a function with a steep root.
-    - In those with an odd ``k``, the power is ``p``, so f looks like a function with a flat root.
+    - In the layers with an odd ``k``, the power is ``p``, so f looks like a function with a flat root.
 
     f jumps at each border between 2 layers, and never changes sign there, so its only root is ``x = c``.
 
-    Neither power is 1. If one of them were, f would be a line in every other layer, and a solver that draws a line
-    through 2 x-values in such layers would find the root at once.
+    Neither power is 1. If the powers were ``p`` and 1, f would be a line in every other layer, and a solver that draws
+    a line through 2 x-values in such layers would find the root at once.
 
     ``c`` shifts x, so the root and the layers move with it.
 
@@ -77,7 +77,7 @@ class AlternatingPower(Formula):
 
         - ``p`` stops at 2^2 in the recipe of powers moderately far from 1 and in the one with wide layers, because
           larger powers make the size of f vary by many orders of magnitude over much of the interval. The recipe of
-          the powers furthest from 1 covers those.
+          the powers furthest from 1 covers the larger powers.
         - ``p`` stops at 2^5 in that last recipe, because the test problems get easier again at a larger ``p``.
         """
         return (
@@ -161,7 +161,7 @@ class AlternatingPower(Formula):
             rtol=1e-12,
             atol=0.0,
         ),
-        FormulaTestCase.invalid(params={"p": 1.0, "q": 2.0}),  # a straight line
+        FormulaTestCase.invalid(params={"p": 1.0, "q": 2.0}),  # f is a straight line
         FormulaTestCase.invalid(params={"p": 2.0, "q": 1.0}),
         FormulaTestCase.interval_bounds(params={"p": 2.0, "q": 2.0}, expected=(-1.0, 1.0)),
     )

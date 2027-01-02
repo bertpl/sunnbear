@@ -26,7 +26,8 @@ def fading_log_periodic_swings_in_mpmath(x, c, log_amplitude, beta, d):
 def accelerating_swings_in_mpmath(x, c, w, d):
     """Return ``u*exp(w*cos(d/u))`` with ``u = x - c``, and 0 at ``u = 0``.
 
-    ``d/u`` is rounded to a float64, as in the formula, which moves the cosine's phase close to the root.
+    ``u`` and ``d/u`` are computed in float64, as in the formula. Close to the root, ``d/u`` is so large that its
+    rounding error shifts the phase of the cosine, so an exact quotient would give another value than the formula.
     """
     u = x - c
     if u == 0.0:
@@ -39,8 +40,9 @@ def accelerating_swings_in_mpmath(x, c, w, d):
 def alternating_power_in_mpmath(x, c, p, q):
     """Return the signed power of ``u = x - c`` plus the linear term, and 0 at ``u = 0``.
 
-    The number of the layer is computed in float64. Next to a border between 2 layers, float64 can put ``u`` in the
-    other layer. The formula then uses that layer's power, so this function has to use it too.
+    The power depends on the layer of distances to the root that holds ``u``, as `AlternatingPower` explains. The number
+    of that layer is computed in float64. Next to a border between 2 layers, float64 can put ``u`` in the other layer.
+    The formula then uses that layer's power, so this function has to use it too.
     """
     u = x - c
     if u == 0.0:
@@ -77,7 +79,8 @@ _x_values_of_irregular_root = x_values_from_bounds_to_root(
 def x_values_of_swings_and_notches(problem, c):
     """Return the x-values from the bounds to the root ``x = c``, and those at the distances ``d`` and ``d/4`` from it.
 
-    ``d`` is the last parameter of the formulas with swings or notches, which lie at about this distance or closer.
+    ``d`` is the last parameter of the formulas with swings or notches. The swings or notches lie at about the distance
+    ``d`` from the root, or closer to it.
     """
     d = problem.id.param_values[-1]
     return *_x_values_of_irregular_root(problem, c), c - d, c - 0.25 * d, c + 0.25 * d, c + d

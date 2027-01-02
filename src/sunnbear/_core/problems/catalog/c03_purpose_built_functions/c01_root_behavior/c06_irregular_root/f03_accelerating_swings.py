@@ -167,7 +167,7 @@ class AcceleratingSwingsPresentation(FormulaPresentation, formula=AcceleratingSw
         ParamPresentation(
             "w",
             latex_symbol="w",
-            meaning=r"The strength of the swings: the factor lies within $e^{-\param{w}}$ and $e^{\param{w}}$.",
+            meaning=r"The strength of the swings: the factor lies between $e^{-\param{w}}$ and $e^{\param{w}}$.",
         ),
         ParamPresentation(
             "d",

@@ -43,8 +43,8 @@ class LineWithNotches(Formula):
     - in the middle of a notch, at the distance ``d/4^i`` from the root, the factor is ``eps``;
     - far from the notch, on both sides of it, the factor is nearly 1.
 
-    Farther from the root than the outermost pair and closer to it than the innermost one, f is nearly a line. The
-    factors are positive, so f changes sign only at its root.
+    f is nearly a line farther from the root than the outermost pair of notches, and also closer to the root than the
+    innermost pair. The factors are positive, so f changes sign only at its root.
 
     The ratio 4 between the distances of 2 neighboring pairs is fixed, because a parameter for it would only spread the
     same notches differently.
@@ -66,14 +66,14 @@ class LineWithNotches(Formula):
         value = u
         for i in range(int(n)):
             notch_distance_to_root = d * 4.0**-i
-            # A factor stays the same if 1/t_i replaces t_i, so t is the one of the 2 that is at most 1, whose square
-            # can't overflow.
-            smaller = min(distance_to_root, notch_distance_to_root)
-            larger = max(distance_to_root, notch_distance_to_root)
-            t = smaller / larger
+            # A factor has the same value for abs(t_i) and for 1/abs(t_i), so t is the smaller of these 2 values. It is
+            # at most 1, so its square can't overflow.
+            smaller_distance = min(distance_to_root, notch_distance_to_root)
+            larger_distance = max(distance_to_root, notch_distance_to_root)
+            t = smaller_distance / larger_distance
             # r is (1 - t^2)/(1 + t^2). Its part 1 - t is computed from the 2 distances, because rounding t first would
             # lose digits of 1 - t in the middle of a notch, where t is close to 1.
-            r = ((larger - smaller) / larger) * (1.0 + t) / (1.0 + t * t)
+            r = ((larger_distance - smaller_distance) / larger_distance) * (1.0 + t) / (1.0 + t * t)
             s = 2.0 * t / (1.0 + t * t)
             # r^2 + s^2 is 1, so the factor 1 - (1 - eps)*s^2 equals r^2 + eps*s^2, a sum of 2 terms that can't cancel.
             value *= r * r + eps * s * s
@@ -106,16 +106,16 @@ class LineWithNotches(Formula):
                 axes=(many_notches_axis, ParamAxis("eps", -10.0, -1.0, 0.5, ParamNotation.POW2), d_axis),
                 n_tuples=100,
                 summary=(
-                    "Many shallow notches, up to so many that the innermost ones lie as close to the root as the "
-                    "closest x-values that a solver evaluates. Deeper notches are harder."
+                    "Many shallow notches. At the largest number of notches, the innermost ones lie about as close to "
+                    "the root as the closest x-values that a solver evaluates. Deeper notches are harder."
                 ),
             ),
             ParamProductGrid(
                 axes=(many_notches_axis, ParamAxis("eps", -200.0, -10.0, 5.0, ParamNotation.POW2), d_axis),
                 n_tuples=90,
                 summary=(
-                    "Many deep notches, in which the function nearly touches 0. Notches deeper than the deepest ones "
-                    "here are hardly harder."
+                    "Many deep notches, in which the function nearly touches 0. Even deeper notches would make the "
+                    "test problems only slightly harder."
                 ),
             ),
         )
@@ -130,11 +130,13 @@ class LineWithNotches(Formula):
         elif not 0.0 < d <= 1.0:
             return ParamTupleValidity.new_invalid(conditions.D_IS_IN_RANGE)
 
-        distance_of_innermost_notch = d * 4.0 ** (1.0 - n)
-        if distance_of_innermost_notch < LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
-            # ``abs(f)`` is at most the distance to the root, and the distance itself may have underflowed to 0
+        x_of_innermost_notch = d * 4.0 ** (1.0 - n)
+        if x_of_innermost_notch < LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+            # ``abs(f)`` is at most the distance to the root, which is this x at ``c = 0``, so it is too small here as
+            # well. This check comes first, because the distance may have underflowed to 0, and `parametrized_fun` would
+            # then divide by 0.
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_IN_INNERMOST_NOTCHES)
-        elif not self.parametrized_fun(distance_of_innermost_notch, 0.0, n, eps, d) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
+        elif not self.parametrized_fun(x_of_innermost_notch, 0.0, n, eps, d) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_IN_INNERMOST_NOTCHES)
         else:
             return ParamTupleValidity.new_valid()
@@ -211,8 +213,8 @@ class LineWithNotchesPresentation(FormulaPresentation, formula=LineWithNotches):
     )
     notes = (
         r"Every factor is positive, so $f$ changes sign only at its root $\x = \c$.",
-        "Farther from the root than the outermost pair of notches, and closer to it than the innermost pair, the "
-        "function is nearly a line.",
+        "The function is nearly a line farther from the root than the outermost pair of notches, and also closer to "
+        "the root than the innermost pair.",
         r"The formula computes each factor as $$\left(\frac{1 - \tmp{t}_i^2}{1 + \tmp{t}_i^2}\right)^2 + \param{eps} "
         r"\left(\frac{2 \tmp{t}_i}{1 + \tmp{t}_i^2}\right)^2,$$ which keeps full precision in a deep notch.",
     )
