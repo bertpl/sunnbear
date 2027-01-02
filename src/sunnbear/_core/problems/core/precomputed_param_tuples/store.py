@@ -3,7 +3,7 @@
 import importlib.metadata
 from typing import ClassVar
 
-from sunnbear._core.artifacts import ArtifactError, ArtifactStore
+from sunnbear._core.artifacts import ArtifactStore
 
 from .declaration import PrecomputedParamTuplesDeclaration
 from .precomputed_param_tuples import PrecomputedParamTuples
@@ -13,7 +13,7 @@ from .precomputed_param_tuples import PrecomputedParamTuples
 #  PrecomputedParamTuplesStore
 # ==================================================================================================
 class PrecomputedParamTuplesStore:
-    """`PrecomputedParamTuplesStore` loads and saves the artifact, and keeps the loaded tuples in memory."""
+    """`PrecomputedParamTuplesStore` loads and saves the artifact of the precomputed tuples, and caches them."""
 
     _loaded_tuples: ClassVar[PrecomputedParamTuples | None] = None
 
@@ -39,19 +39,13 @@ class PrecomputedParamTuplesStore:
 
     @classmethod
     def save(cls, precomputed_param_tuples: PrecomputedParamTuples) -> None:
-        """Save the tuples if they differ from the stored ones, and let the next `load` read the file again.
+        """Save the tuples, and let the next `load` read the file again.
 
-        The order of the entries makes no difference. Saving other tuples records the installed version of max-div in
-        the artifact's manifest. Equal tuples leave the recorded version as it is, also if another version picked them.
+        The artifact's manifest records the installed version of max-div.
         """
-        try:
-            stored_files = PrecomputedParamTuplesDeclaration.to_files(cls.load())
-        except ArtifactError:
-            stored_files = None  # the artifact is missing, or its manifest is malformed
-        if PrecomputedParamTuplesDeclaration.to_files(precomputed_param_tuples) != stored_files:
-            ArtifactStore.save(
-                PrecomputedParamTuplesDeclaration,
-                precomputed_param_tuples,
-                built_with={"max-div": importlib.metadata.version("max-div")},
-            )
-            cls._loaded_tuples = None
+        ArtifactStore.save(
+            PrecomputedParamTuplesDeclaration,
+            precomputed_param_tuples,
+            built_with={"max-div": importlib.metadata.version("max-div")},
+        )
+        cls._loaded_tuples = None

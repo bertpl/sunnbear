@@ -171,7 +171,7 @@ def test_build_param_tuples_takes_the_precomputed_tuples(monkeypatch, recipes_pa
 
 @pytest.mark.parametrize("stable_id", [None, "oddpower"])
 def test_build_param_tuples_computes_other_tuples_once(monkeypatch, recipes_passed_to_builder, stable_id):
-    """Without precomputed tuples, the builder computes them at the first call only, and the valid ones are returned."""
+    """Otherwise, the builder selects combinations at the first call only, of which the valid ones are kept."""
     # --- arrange ----------------------
     monkeypatch.setattr(ExampleOddPower, "stable_id", stable_id)
     monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", PrecomputedParamTuples(entries=()))

@@ -105,8 +105,8 @@ def empty_fixed_test_problems_file(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def empty_precomputed_param_tuples_store(tmp_path, monkeypatch):
-    """Let `PrecomputedParamTuplesStore` read and write an artifact in a temporary folder, which doesn't exist yet."""
+def temporary_precomputed_param_tuples_store(tmp_path, monkeypatch):
+    """Let `PrecomputedParamTuplesStore` read and write an artifact that doesn't exist yet, in a temporary folder."""
     monkeypatch.setattr(ArtifactStore, "_builtin_artifacts_dir", staticmethod(lambda: tmp_path / "builtin"))
     monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", None)
 

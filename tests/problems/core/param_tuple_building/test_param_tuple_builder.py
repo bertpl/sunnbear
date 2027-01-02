@@ -59,7 +59,7 @@ def test_a_subset_spreads_over_the_axes_with_more_than_1_value(builder, n_tuples
 
 
 def test_a_subset_holds_the_cells_of_the_grid_subset_selector(builder):
-    """`GridSubsetSelector` picks cells of the axes with more than 1 value, and the subset holds their combinations."""
+    """`GridSubsetSelector` picks cells of the axes with more than 1 value, and the subset holds these cells."""
     # --- arrange ----------------------
     a_axis, _, c_axis = _AXES
     selector = GridSubsetSelector(

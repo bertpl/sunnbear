@@ -45,8 +45,8 @@ def test_the_file_has_1_line_per_entry_in_an_order_that_does_not_depend_on_the_i
 
 
 def test_an_entry_read_from_the_file_is_found_by_its_formula_and_recipe():
-    """An entry is found for its recipe of its formula, and not for another formula, for a formula without a stable id,
-    or for another `n_tuples` or other axes."""
+    """An entry is found only by its own formula and recipe. With another formula, no stable id, another `n_tuples` or
+    other axes, `find` returns None."""
     # --- arrange ----------------------
     files = PrecomputedParamTuplesDeclaration.to_files(PrecomputedParamTuples(entries=_ENTRIES))
 

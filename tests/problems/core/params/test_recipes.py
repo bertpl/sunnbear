@@ -51,8 +51,8 @@ def test_product_grid_finds_the_index_of_a_combination():
     ],
 )
 def test_product_grid_takes_an_n_tuples_from_the_corners_to_all_combinations(axes, min_tuples, max_tuples):
-    """The number of corners and the number of combinations are valid sizes, and a size below the first or above
-    the second raises a `ValueError`."""
+    """An `n_tuples` is valid from the number of corners up to the number of combinations, and any other value raises a
+    `ValueError`."""
     # --- act / assert -----------------
     for n_tuples in (min_tuples, max_tuples):
         assert ParamProductGrid(axes=axes, n_tuples=n_tuples).n_tuples == n_tuples
@@ -62,7 +62,7 @@ def test_product_grid_takes_an_n_tuples_from_the_corners_to_all_combinations(axe
 
 
 def test_coupled_grid_same_lengths():
-    """Two axes of 2 values each advance together, which gives 2 combinations."""
+    """A coupled grid of 2 axes with 2 values each gives 2 combinations, because the axes advance together."""
     # --- arrange ----------------------
     grid = ParamCoupledGrid(
         axes=(ParamAxis("p1", 0.0, 1.0, 1.0), ParamAxis("p2", 5.0, 6.0, 1.0)),

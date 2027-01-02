@@ -25,27 +25,11 @@ class PrecomputedParamTuplesDeclaration(ArtifactDeclaration[PrecomputedParamTupl
     @classmethod
     def to_files(cls, value: PrecomputedParamTuples) -> dict[str, bytes]:
         """Return the JSON file, whose bytes don't depend on the order of the entries."""
-        lines = sorted(
-            json.dumps(
-                {
-                    "formula_stable_id": entry.formula_stable_id,
-                    "recipe": entry.recipe_definition,
-                    "combination_indices": entry.combination_indices,
-                }
-            )
-            for entry in value.entries
-        )
+        lines = sorted(json.dumps(entry.to_json_values()) for entry in value.entries)
         return {_JSON_FILE_NAME: ("[\n" + ",\n".join(lines) + "\n]\n").encode()}
 
     @classmethod
     def from_files(cls, files: Mapping[str, bytes]) -> PrecomputedParamTuples:
         """Rebuild the precomputed tuples from the JSON file."""
-        entries = (
-            PrecomputedParamTuplesEntry(
-                formula_stable_id=json_values["formula_stable_id"],
-                recipe_definition=json_values["recipe"],
-                combination_indices=tuple(json_values["combination_indices"]),
-            )
-            for json_values in json.loads(files[_JSON_FILE_NAME])
-        )
+        entries = map(PrecomputedParamTuplesEntry.from_json_values, json.loads(files[_JSON_FILE_NAME]))
         return PrecomputedParamTuples(entries=tuple(entries))

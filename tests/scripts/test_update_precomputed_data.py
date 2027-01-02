@@ -51,7 +51,11 @@ def _tuples_of_cubic(combination_indices_per_recipe) -> PrecomputedParamTuples:
 
 @pytest.mark.parametrize("needs_recompute_all, combination_indices_of_kept_recipe", [(False, (3, 4)), (True, (0, 9))])
 def test_the_update_adds_missing_tuples_and_removes_unused_ones(
-    empty_precomputed_param_tuples_store, capsys, monkeypatch, needs_recompute_all, combination_indices_of_kept_recipe
+    temporary_precomputed_param_tuples_store,
+    capsys,
+    monkeypatch,
+    needs_recompute_all,
+    combination_indices_of_kept_recipe,
 ):
     """The missing tuples are added, and those that no recipe uses are removed. The other stored tuples stay as they
     are, unless all are picked again. A recipe without an `n_tuples` gets no entry."""
@@ -78,11 +82,31 @@ def test_the_update_adds_missing_tuples_and_removes_unused_ones(
     assert "is installed" not in output
 
 
-def test_the_update_reports_another_version_of_max_div(empty_precomputed_param_tuples_store, capsys, monkeypatch):
+@pytest.mark.parametrize("needs_recompute_all, n_saves", [(False, 0), (True, 1)])
+def test_unchanged_tuples_are_saved_only_if_all_are_picked_again(
+    temporary_precomputed_param_tuples_store, monkeypatch, needs_recompute_all, n_saves
+):
+    """Without anything to pick or to remove, the artifact is not written. Picking all tuples again always writes it."""
+    # --- arrange ----------------------
+    recipe = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 9.0, 1.0),), n_tuples=2)
+    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
+    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (recipe,))
+    PrecomputedParamTuplesStore.save(_tuples_of_cubic({recipe: (0, 9)}))
+    saved_tuples = []
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "save", saved_tuples.append)
+
+    # --- act --------------------------
+    update_precomputed_param_tuples([ExampleCubic()], needs_recompute_all=needs_recompute_all)
+
+    # --- assert -----------------------
+    assert saved_tuples == n_saves * [_tuples_of_cubic({recipe: (0, 9)})]
+
+
+def test_the_update_reports_another_version_of_max_div(temporary_precomputed_param_tuples_store, capsys, monkeypatch):
     """A max-div version other than the one that picked the stored tuples is reported, and nothing is picked again."""
     # --- arrange ----------------------
     PrecomputedParamTuplesStore.save(_tuples_of_cubic({}))
-    picked_with_version = importlib.metadata.version("max-div")
+    version_of_last_save = importlib.metadata.version("max-div")
     monkeypatch.setattr(importlib.metadata, "version", lambda _name: "999.0.0")
 
     # --- act --------------------------
@@ -90,7 +114,7 @@ def test_the_update_reports_another_version_of_max_div(empty_precomputed_param_t
 
     # --- assert -----------------------
     output = capsys.readouterr().out
-    assert f"picked with max-div {picked_with_version}, and 999.0.0 is installed" in output
+    assert f"last saved with max-div {version_of_last_save}, and 999.0.0 is installed" in output
     assert "0 of them picked now" in output
 
 

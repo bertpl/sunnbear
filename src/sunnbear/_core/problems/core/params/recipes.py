@@ -22,8 +22,8 @@ A `ParamRecipe` numbers its combinations, so that each one can be looked up by i
 - **`ParamTable`** lists its combinations one by one, for parameter values that form no grid, such as a paper's
   published values.
 
-A recipe only describes combinations, and a formula can reject some of them. A recipe can also have an `n_tuples`, the
-size of an evenly spread subset of its combinations to use.
+A recipe only describes combinations, and a formula can reject some of them. A recipe can also have an `n_tuples`:
+a formula then uses only an evenly spread subset of that many combinations.
 
 `Formula.build_param_tuples` turns a recipe into parameter tuples: it takes the combinations of the subset, or every
 combination if the recipe has no `n_tuples`, and drops the combinations that the formula rejects.
@@ -52,7 +52,7 @@ from .param_values import CANONICAL_DIGITS, ParamNotation
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamRecipe(ABC):
-    r"""`ParamRecipe` describes combinations of parameter values, and the size of the subset to take of them, if any.
+    r"""`ParamRecipe` describes combinations of parameter values, and can ask for an evenly spread subset of them.
 
     Attributes:
         summary: A text for a reader that says which behavior the recipe covers, or what sets it apart from the
@@ -185,13 +185,17 @@ class ParamProductGrid(ParamGrid):
     With an `n_tuples`, only an evenly spread subset of the product is used, which the library max-div picks
     (`GridSubsetSelector`):
 
-    - it puts the combinations as far apart as it can, on the scale of each axis, linear or logarithmic;
+    - max-div puts the combinations as far apart as it can, on the scale of each axis, linear or logarithmic;
     - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
       first and last values;
     - on an axis of ``n`` values, each value between the ends is used in at least ``n_tuples // n`` combinations, unless
       `n_tuples` is too small to reach this minimum on all axes at once.
 
     An axis with 1 value keeps that value in every combination and takes no part in choosing the subset.
+
+    The subsets of sunnbear's own formulas are precomputed, so they are the same on every platform. For any other
+    subset, max-div runs when the formula builds its parameter tuples (`Formula.build_param_tuples`). That can take
+    about half a minute, and the picked combinations can differ slightly between platforms.
 
     Attributes:
         n_tuples: The number of combinations in the subset, or None for the whole product. It is at least the number of

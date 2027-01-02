@@ -1,7 +1,7 @@
-"""This package selects the combinations of a formula's recipes from which the formula takes its parameter tuples.
+"""This package selects the combinations of a recipe that a formula may turn into parameter tuples.
 
-A recipe only describes combinations of parameter values. Its `n_tuples` is the size of the subset of them to use, or
-None to use all of them. `ParamTupleBuilder` selects these combinations:
+A recipe only describes combinations of parameter values. Its `n_tuples` is the size of the subset of these
+combinations that a formula uses, or None if the formula uses every combination. `ParamTupleBuilder` selects them:
 
 - **without an `n_tuples`**, every combination that the formula accepts;
 - **with an `n_tuples`**, an evenly spread subset of that size, which `GridSubsetSelector`, in `grid_subset_selector`,

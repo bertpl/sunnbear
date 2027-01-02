@@ -25,16 +25,33 @@ class PrecomputedParamTuplesEntry:
     recipe_definition: dict[str, Any]
     combination_indices: tuple[int, ...]
 
+    def to_json_values(self) -> dict[str, Any]:
+        """Return the entry as JSON values, 1 key per attribute."""
+        return {
+            "formula_stable_id": self.formula_stable_id,
+            "recipe": self.recipe_definition,
+            "combination_indices": list(self.combination_indices),
+        }
+
     # --------------------------------------------------------------------------
     #  Factory methods
     # --------------------------------------------------------------------------
     @classmethod
     def from_recipe(cls, recipe: ParamRecipe, *, formula_stable_id: str, combination_indices: tuple[int, ...]) -> Self:
-        """Return the entry that `PrecomputedParamTuples.find` finds for this recipe of this formula."""
+        """Return a new entry, which `PrecomputedParamTuples.find` finds by the stable id and the recipe."""
         return cls(
             formula_stable_id=formula_stable_id,
             recipe_definition=recipe.definition_to_json_values(),
             combination_indices=combination_indices,
+        )
+
+    @classmethod
+    def from_json_values(cls, json_values: dict[str, Any]) -> Self:
+        """Return the entry rebuilt from the JSON values of `to_json_values`."""
+        return cls(
+            formula_stable_id=json_values["formula_stable_id"],
+            recipe_definition=json_values["recipe"],
+            combination_indices=tuple(json_values["combination_indices"]),
         )
 
 

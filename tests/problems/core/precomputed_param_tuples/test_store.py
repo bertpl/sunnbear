@@ -1,4 +1,4 @@
-"""`PrecomputedParamTuplesStore` reads the artifact once per process, and writes it only if the tuples changed."""
+"""`PrecomputedParamTuplesStore` reads the artifact once per process, and again after a `save`."""
 
 import importlib.metadata
 
@@ -24,8 +24,10 @@ _TUPLES, _OTHER_TUPLES = (
 )
 
 
-def test_saved_tuples_are_loaded_and_the_manifest_records_the_version_of_max_div(empty_precomputed_param_tuples_store):
-    """The first save creates the artifact, and a later one with other tuples replaces them for the next `load`."""
+def test_saved_tuples_are_loaded_with_their_version_of_max_div(
+    temporary_precomputed_param_tuples_store,
+):
+    """A save creates or replaces the artifact that `load` reads, and records the installed version of max-div."""
     # --- act / assert -----------------
     for precomputed_param_tuples in (_TUPLES, _OTHER_TUPLES):
         PrecomputedParamTuplesStore.save(precomputed_param_tuples)
@@ -33,18 +35,7 @@ def test_saved_tuples_are_loaded_and_the_manifest_records_the_version_of_max_div
     assert PrecomputedParamTuplesStore.load_max_div_version() == importlib.metadata.version("max-div")
 
 
-def test_unchanged_tuples_are_not_saved_again(empty_precomputed_param_tuples_store, monkeypatch):
-    """Saving the stored tuples writes nothing, also if their entries are in another order."""
-    # --- arrange ----------------------
-    PrecomputedParamTuplesStore.save(_TUPLES)
-    monkeypatch.setattr(ArtifactStore, "save", None)  # a call would raise
-
-    # --- act / assert -----------------
-    PrecomputedParamTuplesStore.save(_TUPLES)
-    PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=_TUPLES.entries[::-1]))
-
-
-def test_the_artifact_is_read_once(empty_precomputed_param_tuples_store, monkeypatch):
+def test_the_artifact_is_read_once(temporary_precomputed_param_tuples_store, monkeypatch):
     """A second `load` returns the same object, without reading the artifact again."""
     # --- arrange ----------------------
     PrecomputedParamTuplesStore.save(_TUPLES)

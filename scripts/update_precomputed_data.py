@@ -19,8 +19,8 @@ deletes those rows by hand.
 The script computes more with either of these options:
 
 - **``--recompute-all``** computes all parameter tuples and all of mpmath's values again, which takes a few minutes. The
-  option is needed after a change that makes stored data stale without a failing test, and without the script computing
-  it again:
+  option is needed after a change that makes stored data stale, if no test fails and the script doesn't compute the data
+  again by itself:
 
   - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div,
     for which the script only prints a message;
@@ -110,12 +110,15 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
     Args:
         formulas: The formulas to store tuples of. Each one that has a recipe with an `n_tuples` needs a stable id.
         needs_recompute_all: Whether max-div picks the tuples of every recipe, also where they are stored already.
+
+    Raises:
+        ArtifactError: If the artifact is missing, or its manifest is malformed.
     """
     stored_tuples = PrecomputedParamTuplesStore.load()
     _report_other_max_div_version()
 
-    # --- find what to pick ----------------------
-    entries, formula_recipe_pairs_to_pick = [], []
+    # --- find what to compute -------------------
+    entries, formula_recipe_pairs_to_compute = [], []
     n_found = 0
     for formula in formulas:
         for recipe in formula.recipes():
@@ -123,21 +126,21 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
                 entry = stored_tuples.find(formula.stable_id, recipe)
                 n_found += entry is not None
                 if entry is None or needs_recompute_all:
-                    formula_recipe_pairs_to_pick.append((formula, recipe))
+                    formula_recipe_pairs_to_compute.append((formula, recipe))
                 else:
                     entries.append(entry)
     n_removed = len(stored_tuples.entries) - n_found
 
     # --- pick the tuples ------------------------
-    if formula_recipe_pairs_to_pick:
+    if formula_recipe_pairs_to_compute:
         # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
         max_div.numba_precompile()
         with ProcessPoolExecutor() as pool:
             futures = [
                 pool.submit(formula.param_tuple_builder.select_combination_indices, recipe)
-                for formula, recipe in formula_recipe_pairs_to_pick
+                for formula, recipe in formula_recipe_pairs_to_compute
             ]
-            for (formula, recipe), future in zip(formula_recipe_pairs_to_pick, futures, strict=True):
+            for (formula, recipe), future in zip(formula_recipe_pairs_to_compute, futures, strict=True):
                 entries.append(
                     PrecomputedParamTuplesEntry.from_recipe(
                         recipe, formula_stable_id=formula.stable_id, combination_indices=future.result()
@@ -145,21 +148,27 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
                 )
 
     # --- store them -----------------------------
-    PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=tuple(entries)))
+    if formula_recipe_pairs_to_compute or n_removed > 0:
+        PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=tuple(entries)))
     print(
         f"{PrecomputedParamTuplesDeclaration.name}: the tuples of {len(entries)} recipes, "
-        f"{len(formula_recipe_pairs_to_pick)} of them picked now; {n_removed} removed"
+        f"{len(formula_recipe_pairs_to_compute)} of them picked now; {n_removed} removed"
     )
 
 
 def _report_other_max_div_version() -> None:
-    """Print a message if the stored tuples were picked with another version of max-div than the installed one."""
-    version_of_stored_tuples = PrecomputedParamTuplesStore.load_max_div_version()
+    """Print a message if the stored tuples were last saved with another version of max-div than the installed one.
+
+    The artifact records 1 version, that of the last save. After a save for only some of the recipes, the tuples of the
+    others can come from an older version.
+    """
+    version_of_last_save = PrecomputedParamTuplesStore.load_max_div_version()
     installed_version = importlib.metadata.version("max-div")
-    if version_of_stored_tuples != installed_version:
+    if version_of_last_save != installed_version:
         print(
-            f"{PrecomputedParamTuplesDeclaration.name}: picked with max-div {version_of_stored_tuples}, and "
-            f"{installed_version} is installed; the option --recompute-all picks all tuples again"
+            f"{PrecomputedParamTuplesDeclaration.name}: last saved with max-div {version_of_last_save}, and "
+            f"{installed_version} is installed. Some tuples can come from an even older version, because a save can "
+            "pick only some of them. The option --recompute-all picks all tuples again."
         )
 
 

@@ -104,7 +104,7 @@ class GegenbauerPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha - 0.5, alpha - 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 recipe, a subset of the grid of the degree ``n`` and the valid range of ``alpha``.
+        """Return 1 recipe: a subset of a grid over the degree ``n`` and the valid range of ``alpha``.
 
         ``alpha`` starts 1 step above `ALPHA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and ends at
         `ALPHA_INCLUSIVE_UPPER_LIMIT`, the highest ``alpha`` at which the tests check the interval bounds.

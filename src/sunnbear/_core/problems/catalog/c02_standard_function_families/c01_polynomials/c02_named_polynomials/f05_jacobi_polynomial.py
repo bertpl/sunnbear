@@ -105,7 +105,7 @@ class JacobiPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha, beta)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 recipe, a subset of the grid of the degree ``n`` and the valid ranges of ``alpha`` and ``beta``.
+        """Return 1 recipe: a subset of a grid over the degree ``n`` and the valid ranges of ``alpha`` and ``beta``.
 
         ``alpha`` and ``beta`` start 1 step above `ALPHA_BETA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and
         end at `ALPHA_BETA_INCLUSIVE_UPPER_LIMIT`, the highest value at which the tests check the interval bounds.

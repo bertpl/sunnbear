@@ -1,7 +1,5 @@
 """A parameter axis sweeps 1 parameter of a formula over a grid of values, and `ParamRounding` rounds them to integers.
 
-`recipes` combines the values of several axes into combinations of parameter values.
-
 When an axis's notation builds each grid value (`ParamNotation.build_value_from_argument`),
 it rounds the notation's argument to `CANONICAL_DIGITS` significant digits, so values print
 short, are easy for a person to scan, and reproduce exactly.

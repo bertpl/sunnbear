@@ -1,4 +1,4 @@
-"""This package stores the precomputed parameter tuples of the shipped formulas, as a data artifact.
+"""This package stores the precomputed parameter tuples of the shipped formulas, as a data artifact (`artifacts`).
 
 Precomputed tuples are those that the library max-div picked once, on 1 machine, for the recipes with an `n_tuples`. The
 tuples that max-div picks can differ slightly between platforms, and between versions of max-div and numba, so sunnbear

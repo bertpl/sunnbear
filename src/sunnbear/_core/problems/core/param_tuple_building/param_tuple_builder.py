@@ -1,4 +1,4 @@
-"""`ParamTupleBuilder` selects the combinations of a recipe from which a formula takes its parameter tuples."""
+"""`ParamTupleBuilder` selects the combinations of a recipe that a formula may turn into parameter tuples."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -13,10 +13,10 @@ from .grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelecto
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamTupleBuilder:
-    """`ParamTupleBuilder` selects the combinations of a recipe from which a formula takes its parameter tuples.
+    """`ParamTupleBuilder` selects the combinations of a recipe that a formula may turn into parameter tuples.
 
-    It selects them anew at each call. For a recipe with an `n_tuples`, the library max-div picks the combinations,
-    which can differ slightly between platforms and can take long:
+    It selects them anew at each call. For a recipe with an `n_tuples`, the library max-div picks the combinations.
+    The picked combinations can differ slightly between platforms, and picking them can take long:
 
     - the first such recipe after an installation takes about half a minute, because max-div then compiles its functions
       once;
@@ -42,7 +42,7 @@ class ParamTupleBuilder:
                 index for index, combination in enumerate(recipe.combinations()) if self.check_validity(*combination)
             )
         elif isinstance(recipe, ParamProductGrid):
-            return self._pick_subset(recipe, n_tuples=recipe.n_tuples)
+            return self._select_subset_indices(recipe, n_tuples=recipe.n_tuples)
         else:
             raise ValueError(f"Only a ParamProductGrid can have an n_tuples (got {recipe}).")
 
@@ -50,8 +50,9 @@ class ParamTupleBuilder:
     #  Helpers
     # --------------------------------------------------------------------------
     @staticmethod
-    def _pick_subset(recipe: ParamProductGrid, *, n_tuples: int) -> tuple[int, ...]:
+    def _select_subset_indices(recipe: ParamProductGrid, *, n_tuples: int) -> tuple[int, ...]:
         """Let max-div pick `n_tuples` combinations of the grid, and return their indices, in ascending order."""
+        # an axis with 1 value takes no part in the selection, and keeps the index 0 in every combination
         varied_axis_indices = [i_axis for i_axis, axis in enumerate(recipe.axes) if len(axis.values()) > 1]
         selector = GridSubsetSelector(
             positions_per_axis=tuple(

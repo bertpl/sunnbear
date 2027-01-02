@@ -256,7 +256,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
     @property
     def param_tuple_builder(self) -> ParamTupleBuilder:
-        """Return the builder that selects the combinations from which this formula takes a recipe's parameter tuples.
+        """Return the builder that selects the combinations of a recipe that this formula may turn into tuples.
 
         The builder never uses the precomputed tuples; `build_param_tuples` uses them where they exist.
         """
@@ -268,8 +268,9 @@ class Formula(FormulaTaxonomyNode, ABC):
         For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset, so
         they can be fewer than `n_tuples`.
 
-        The subset is the precomputed one, if there is any. Otherwise, max-div picks it at the first call for the
-        recipe, which can take about half a minute, and the subset can differ slightly between platforms.
+        The subset is the precomputed one that sunnbear ships, if there is any. Otherwise, the library max-div picks it
+        at the first call for the recipe on this formula object, which can take about half a minute, and the subset can
+        differ slightly between platforms.
 
         Raises:
             ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
@@ -317,7 +318,7 @@ class Formula(FormulaTaxonomyNode, ABC):
                 - a recipe disagrees with `param_names`;
                 - `param_names` disagrees with `parametrized_fun`'s signature;
                 - a recipe that is not a `ParamProductGrid` has an `n_tuples`;
-                - no candidate survives `check_param_tuple_validity`.
+                - no candidate passes `check_param_tuple_validity`.
         """
         recipes = self.recipes()
         self._validate_recipes(recipes)
