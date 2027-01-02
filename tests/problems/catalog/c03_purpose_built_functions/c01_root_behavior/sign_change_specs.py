@@ -1,5 +1,9 @@
-"""This module holds the data for checking the sign of the formulas with 1 root that raise a function to a power, and of
-the sawtooth power function, next to their roots."""
+"""This module holds the data for checking the sign of these formulas next to their roots:
+
+- the formulas with 1 root that raise a function to a power;
+- the sawtooth power function;
+- the formulas with an irregular root, whose sign is also checked far from the root.
+"""
 
 import functools
 
@@ -51,4 +55,5 @@ SIGN_CHANGE_SPECS = (
         roots_to_check=roots_to_check_of_sawtooth_power,
         x_value_pairs_around_root=x_value_pairs_of_sawtooth_power,
     ),
+    *(SignChangeSpec.for_sign_of_x_minus_c((3, 1, 6, i)) for i in range(1, 6)),
 )

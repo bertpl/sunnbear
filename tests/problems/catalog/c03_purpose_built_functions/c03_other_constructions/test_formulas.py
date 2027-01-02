@@ -2,8 +2,7 @@
 
 - the recursive wobbles have the roots of their recursion, and cross 0 at each root as a simple root (recursive wobble
   1) or like the distance to the root to the power ``p`` (recursive wobble 2);
-- recursive wobble 2 is the signed power of recursive wobble 1;
-- the log-periodic swings are the same curve at every scale.
+- recursive wobble 2 is the signed power of recursive wobble 1.
 """
 
 import itertools
@@ -17,7 +16,6 @@ from sunnbear._core.utils.math_functions import signed_power
 
 _RECURSIVE_WOBBLE_1_NUMBER = (3, 3, 1, 1)
 _RECURSIVE_WOBBLE_2_NUMBER = (3, 3, 1, 2)
-_LOG_PERIODIC_SWINGS_NUMBER = (3, 3, 1, 3)
 
 # Each entry holds a recursive wobble's formula number, and its parameter values after ``n`` and ``q``.
 _RECURSIVE_WOBBLE_CASES = [
@@ -121,16 +119,3 @@ def test_recursive_wobble_2_is_the_signed_power_of_recursive_wobble_1(n, q, p):
     for c in (0.0, 0.3):
         for x in np.linspace(-3.0, 3.0, 41).tolist():
             assert wobble_2.xc_fun(x, c) == pytest.approx(signed_power(wobble_1.xc_fun(x, c), p), rel=1e-12), (x, c)
-
-
-@pytest.mark.parametrize("log_amplitude, beta", [(1.0, 1.0), (5.0, 3.0), (100.0, 10.0)])
-def test_log_periodic_swings_are_the_same_curve_at_every_scale(log_amplitude, beta):
-    """Dividing the distance to the root by ``exp(2*pi/beta)`` divides the function by the same factor."""
-    # --- arrange ----------------------
-    candidate = FormulaRegistry.formula_from_number(_LOG_PERIODIC_SWINGS_NUMBER).build_candidate((log_amplitude, beta))
-    zoom_factor = math.exp(2.0 * math.pi / beta)
-
-    # --- act / assert -----------------
-    for x in (-0.9, -0.3, 0.05, 0.7):
-        value, value_one_swing_closer = candidate.xc_fun(x, 0.0), candidate.xc_fun(x / zoom_factor, 0.0)
-        assert value_one_swing_closer * zoom_factor == pytest.approx(value, rel=1e-10), x

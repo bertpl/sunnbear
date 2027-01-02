@@ -2,7 +2,13 @@
 
 from sunnbear._core.problems.core import FormulaCategory
 
-from . import c01_asymmetric_root, c02_many_non_simple_roots, c03_discontinuous_root, c04_flat_roots
+from . import (
+    c01_asymmetric_root,
+    c02_many_non_simple_roots,
+    c03_discontinuous_root,
+    c04_flat_roots,
+    c06_irregular_root,
+)
 
 
 class RootBehavior(FormulaCategory):
