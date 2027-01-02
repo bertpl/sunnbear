@@ -35,7 +35,7 @@ def test_formula_is_finite_where_it_could_fail(spec):
 
 
 def test_a_spec_finds_each_kind_of_value_beyond_the_limit():
-    """Values beyond the default `highest_abs_value`, infinity, NaN and the errors of plain Python are all found."""
+    """Values beyond `HIGHEST_ABS_FUNCTION_VALUE`, infinity, NaN and the errors of plain Python are all found."""
     # --- arrange ----------------------
     function_by_x = {
         0.0: lambda: 1e150,

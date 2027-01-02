@@ -141,37 +141,23 @@ def equation_in_mpmath(equation, x_and_params_at_c_0, x, c, *param_values):
             return None
 
 
-_x_values_across_interval = x_values_at_fractions_from_a_to_b(0.0, 0.001, 0.1, 0.5, 0.9, 1.0)
-
-
-def _x_values_of_planck_law(problem, c):
-    """Return x-values across the interval, without a bound that lies on the function's maximum.
-
-    Where the root lies close to the maximum, the function's value at the maximum is extremely small, because the curve
-    is flat there. The formula's error is negligible compared with the function's values elsewhere, but it exceeds
-    `MpmathValue.allowed_abs_error`, which is relative to the value at that x.
-    """
-    x_of_maximum = float(planck_x_of_maximum())
-    return tuple(x for x in _x_values_across_interval(problem, c) if abs(x - x_of_maximum) > 1e-12)
-
-
 MPMATH_COMPARISON_SPECS = tuple(
     MpmathComparisonSpec(
         formula_number=formula_number,
         mpmath_function=functools.partial(equation_in_mpmath, equation, x_and_params_at_c_0),
-        x_values_at_each_c=x_values_at_each_c,
+        x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.001, 0.1, 0.5, 0.9, 1.0),
     )
-    for formula_number, equation, x_and_params_at_c_0, x_values_at_each_c in (
-        ((2, 14, 1), diode_equation, _shift_x, _x_values_across_interval),
-        ((2, 14, 2), annuity_value_difference, _shift_x, _x_values_across_interval),
-        ((2, 14, 3), black_scholes_price_difference, _shift_x, _x_values_across_interval),
-        ((2, 14, 4), van_der_waals_pressure_difference, _shift_x, _x_values_across_interval),
-        ((2, 14, 5), lennard_jones_equation, _scale_x, _x_values_across_interval),
-        ((2, 14, 6), kepler_equation, _shift_x, _x_values_across_interval),
-        ((2, 14, 7), colebrook_equation, _shift_x, _x_values_across_interval),
-        ((2, 14, 8), tan_x_equals_x_equation, _shift_x, _x_values_across_interval),
-        ((2, 14, 9), planck_law_difference, _shift_or_stretch_x_of_planck_law, _x_values_of_planck_law),
-        ((2, 14, 10), morse_potential_difference, _shift_x, _x_values_across_interval),
-        ((2, 14, 11), rachford_rice_equation, _add_c_to_first_param, _x_values_across_interval),
+    for formula_number, equation, x_and_params_at_c_0 in (
+        ((2, 14, 1), diode_equation, _shift_x),
+        ((2, 14, 2), annuity_value_difference, _shift_x),
+        ((2, 14, 3), black_scholes_price_difference, _shift_x),
+        ((2, 14, 4), van_der_waals_pressure_difference, _shift_x),
+        ((2, 14, 5), lennard_jones_equation, _scale_x),
+        ((2, 14, 6), kepler_equation, _shift_x),
+        ((2, 14, 7), colebrook_equation, _shift_x),
+        ((2, 14, 8), tan_x_equals_x_equation, _shift_x),
+        ((2, 14, 9), planck_law_difference, _shift_or_stretch_x_of_planck_law),
+        ((2, 14, 10), morse_potential_difference, _shift_x),
+        ((2, 14, 11), rachford_rice_equation, _add_c_to_first_param),
     )
 )
