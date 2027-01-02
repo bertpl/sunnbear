@@ -1,6 +1,7 @@
 """`scripts/update_precomputed_data.py` computes only the data that is missing or stale, unless it has to compute all
 again."""
 
+import importlib.metadata
 from concurrent.futures import ThreadPoolExecutor
 
 import max_div
@@ -15,10 +16,10 @@ from scripts.update_precomputed_data import (
     update_precomputed_param_tuples,
 )
 from sunnbear._core.problems.core import ParamAxis, ParamProductGrid
-from sunnbear._core.problems.core.param_tuple_building import (
+from sunnbear._core.problems.core.precomputed_param_tuples import (
     PrecomputedParamTuples,
-    load_precomputed_param_tuples,
-    write_precomputed_param_tuples,
+    PrecomputedParamTuplesEntry,
+    PrecomputedParamTuplesStore,
 )
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems, write_fixed_test_problems
@@ -36,23 +37,27 @@ def no_other_processes(monkeypatch):
 # ==================================================================================================
 #  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-def _precomputed_tuples(formula_stable_id, recipe, combination_indices) -> PrecomputedParamTuples:
-    """Return precomputed tuples of `recipe`."""
+def _tuples_of_cubic(combination_indices_per_recipe) -> PrecomputedParamTuples:
+    """Return precomputed tuples with an entry for each of these recipes of a formula with the stable id "cubic"."""
     return PrecomputedParamTuples(
-        formula_stable_id=formula_stable_id,
-        recipe_definition=recipe.definition_to_json_values(),
-        combination_indices=combination_indices,
+        entries=tuple(
+            PrecomputedParamTuplesEntry(
+                formula_stable_id="cubic",
+                recipe_definition=recipe.definition_to_json_values(),
+                combination_indices=combination_indices,
+            )
+            for recipe, combination_indices in combination_indices_per_recipe.items()
+        )
     )
 
 
 @pytest.mark.parametrize("needs_recompute_all, combination_indices_of_kept_recipe", [(False, (3, 4)), (True, (0, 9))])
 def test_the_update_adds_missing_tuples_and_removes_unused_ones(
-    tmp_path, capsys, monkeypatch, needs_recompute_all, combination_indices_of_kept_recipe
+    empty_precomputed_param_tuples_store, capsys, monkeypatch, needs_recompute_all, combination_indices_of_kept_recipe
 ):
-    """The tuples that the file lacks are added, and those that no recipe uses are removed. The tuples that the file
-    already has stay as they are, unless all are picked again. A recipe without an `n_tuples` gets no entry."""
+    """The missing tuples are added, and those that no recipe uses are removed. The other stored tuples stay as they
+    are, unless all are picked again. A recipe without an `n_tuples` gets no entry."""
     # --- arrange ----------------------
-    path = tmp_path / "tuples.json"
     # picking the 2 tuples of a recipe again would give the corners of its only axis, which are the indices 0 and 9
     kept_recipe, missing_recipe, unused_recipe = (
         ParamProductGrid(axes=(ParamAxis("p1", start, start + 9.0, 1.0),), n_tuples=2) for start in (0.0, 10.0, 20.0)
@@ -61,34 +66,34 @@ def test_the_update_adds_missing_tuples_and_removes_unused_ones(
     formula = ExampleCubic()
     monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
     monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (kept_recipe, recipe_without_subset, missing_recipe))
-    write_precomputed_param_tuples(
-        path, [_precomputed_tuples("cubic", recipe, (3, 4)) for recipe in (kept_recipe, unused_recipe)]
+    PrecomputedParamTuplesStore.save(_tuples_of_cubic({kept_recipe: (3, 4), unused_recipe: (3, 4)}))
+
+    # --- act --------------------------
+    update_precomputed_param_tuples([formula], needs_recompute_all=needs_recompute_all)
+
+    # --- assert -----------------------
+    assert PrecomputedParamTuplesStore.load() == _tuples_of_cubic(
+        {kept_recipe: combination_indices_of_kept_recipe, missing_recipe: (0, 9)}
     )
-
-    # --- act --------------------------
-    update_precomputed_param_tuples(path, [formula], needs_recompute_all=needs_recompute_all)
-
-    # --- assert -----------------------
-    assert load_precomputed_param_tuples(path) == [
-        _precomputed_tuples("cubic", kept_recipe, combination_indices_of_kept_recipe),
-        _precomputed_tuples("cubic", missing_recipe, (0, 9)),
-    ]
-    assert f"2 recipes, {2 if needs_recompute_all else 1} of them picked now; 1 removed" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert f"2 recipes, {2 if needs_recompute_all else 1} of them picked now; 1 removed" in output
+    assert "is installed" not in output
 
 
-def test_the_update_writes_a_new_file(tmp_path, monkeypatch):
-    """Without a file, the update picks the tuples of every recipe."""
+def test_the_update_reports_another_version_of_max_div(empty_precomputed_param_tuples_store, capsys, monkeypatch):
+    """A max-div version other than the one that picked the stored tuples is reported, and nothing is picked again."""
     # --- arrange ----------------------
-    path = tmp_path / "tuples.json"
-    recipe = ParamProductGrid(axes=(ParamAxis("p1", 0.0, 9.0, 1.0),), n_tuples=2)
-    monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
-    monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (recipe,))
+    PrecomputedParamTuplesStore.save(_tuples_of_cubic({}))
+    picked_with_version = importlib.metadata.version("max-div")
+    monkeypatch.setattr(importlib.metadata, "version", lambda _name: "999.0.0")
 
     # --- act --------------------------
-    update_precomputed_param_tuples(path, [ExampleCubic()], needs_recompute_all=False)
+    update_precomputed_param_tuples([], needs_recompute_all=False)
 
     # --- assert -----------------------
-    assert load_precomputed_param_tuples(path) == [_precomputed_tuples("cubic", recipe, (0, 9))]
+    output = capsys.readouterr().out
+    assert f"picked with max-div {picked_with_version}, and 999.0.0 is installed" in output
+    assert "0 of them picked now" in output
 
 
 # ==================================================================================================

@@ -18,6 +18,7 @@ What a reader sees of a formula, such as its LaTeX, is declared in a separate cl
 test problems.
 """
 
+import functools
 import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -30,6 +31,7 @@ from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from .identity import ProblemId
 from .param_tuple_building import ParamTupleBuilder
 from .params import DEDUP_DIGITS, ParamConditionsEnum, ParamRecipe, ParamTupleValidity, deduplicate_param_tuples
+from .precomputed_param_tuples import PrecomputedParamTuplesStore
 from .registry import FormulaRegistry
 from .taxonomy import FormulaTaxonomyNode
 from .test_cases import FormulaTestCase
@@ -252,20 +254,34 @@ class Formula(FormulaTaxonomyNode, ABC):
 
         return x_fun
 
+    @property
+    def param_tuple_builder(self) -> ParamTupleBuilder:
+        """Return the builder that computes which combinations of a recipe become parameter tuples of this formula.
+
+        It always computes them, also where `build_param_tuples` takes precomputed ones.
+        """
+        return ParamTupleBuilder(check_validity=self.check_param_tuple_validity)
+
     def build_param_tuples(self, recipe: ParamRecipe) -> tuple[tuple[float, ...], ...]:
         """Return the valid parameter tuples of 1 of the formula's recipes, in the order of the recipe's combinations.
 
         For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset, so
-        they can be fewer than `n_tuples`. If the formula has no precomputed tuples for the recipe, max-div picks the
-        subset, which can take long.
+        they can be fewer than `n_tuples`. The subset is the precomputed one, if there is any. Otherwise, max-div picks
+        it at the first call for the recipe, which can take long.
 
         Raises:
             ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
         """
-        builder = ParamTupleBuilder(
-            check_validity=self.check_param_tuple_validity, formula_stable_id=type(self).stable_id
-        )
-        return builder.build(recipe)
+        if recipe.n_tuples is None or self.stable_id is None:
+            precomputed_entry = None
+        else:
+            precomputed_entry = PrecomputedParamTuplesStore.load().find(self.stable_id, recipe)
+        if precomputed_entry is not None:
+            combination_indices = precomputed_entry.combination_indices
+        else:
+            combination_indices = self._compute_combination_indices(recipe)
+        combinations = map(recipe.combination_at, combination_indices)
+        return tuple(combination for combination in combinations if self.check_param_tuple_validity(*combination))
 
     def build_all_candidates(self, digits: int = DEDUP_DIGITS) -> "tuple[CandidateTestProblem, ...]":
         """Build every candidate this formula defines: recipe tuples, filtered and deduplicated.
@@ -379,6 +395,13 @@ class Formula(FormulaTaxonomyNode, ABC):
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
+    # The cache is not an attribute of the formula, because a test problem that is sent to another process takes its
+    # formula along.
+    @functools.cache  # noqa: B019 -- the formulas that the cache keeps alive are few
+    def _compute_combination_indices(self, recipe: ParamRecipe) -> tuple[int, ...]:
+        """Return what `param_tuple_builder` computes for this recipe, computed once per process."""
+        return self.param_tuple_builder.select_combination_indices(recipe)
+
     def _has_opposite_signs_at_bounds(self, *params: float) -> bool:
         """Return whether ``f`` is negative at one bound of the interval and positive at the other, at ``c = 0``.
 

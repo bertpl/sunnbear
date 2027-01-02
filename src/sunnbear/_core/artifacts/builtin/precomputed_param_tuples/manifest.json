@@ -1,0 +1,17 @@
+{
+  "build_date": "2027-01-02",
+  "built_with": {
+    "max-div": "0.24.4",
+    "sunnbear": "0.4.58+dev"
+  },
+  "content_hash": "2f995b125499a03b424d5279d7bb19ee55f2fed38af8c6a63ae9eb7cf2bb5902",
+  "files": [
+    {
+      "path": "precomputed_param_tuples.json",
+      "sha256": "ac66f5cc54dd4121b5c8bff25ca7f3a0699492e06c32de66a091b08ffe6b06e9",
+      "size_bytes": 1015604
+    }
+  ],
+  "input_artifact_hashes": {},
+  "name": "precomputed_param_tuples"
+}

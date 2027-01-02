@@ -6,8 +6,8 @@ stale, except after a change that the tests cannot detect; the option ``--recomp
 
 The script updates 3 kinds of data, in this order:
 
-- **the parameter tuples of every recipe with an `n_tuples`**, in the file `PRECOMPUTED_PARAM_TUPLES_PATH`. The tuples
-  of such a recipe are an evenly spread subset of its combinations, which the library max-div picks;
+- **the parameter tuples of every recipe with an `n_tuples`**, in the data artifact `precomputed_param_tuples`. The
+  tuples of such a recipe are an evenly spread subset of its combinations, which the library max-div picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
@@ -21,7 +21,8 @@ The script computes more with either of these options:
 - **``--recompute-all``** computes all parameter tuples and all of mpmath's values again, which takes a few minutes. The
   option is needed after a change that neither the script nor the tests can detect from the files:
 
-  - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div;
+  - a change to how max-div selects the tuples, such as another number of iterations, or another version of max-div,
+    which the script reports;
   - a change to a helper or a constant that the tests' mpmath version of a formula uses, such as the number of digits;
   - a change to the c-range of a fixed test problem, because mpmath's values are computed at the ends of the c-range;
   - a change to the smallest `xtol` of the benchmark, because mpmath's values are also computed at that distance from
@@ -45,19 +46,19 @@ Run it as a module, with `-m`: as a file, it can't import from `tests/`.
 """
 
 import argparse
+import importlib.metadata
 from collections.abc import Collection, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import max_div
 
-from sunnbear._core.problems.catalog import PRECOMPUTED_PARAM_TUPLES_PATH
+from sunnbear._core.artifacts.listing import artifact_manifest
 from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
-from sunnbear._core.problems.core.param_tuple_building import (
-    ParamTupleBuilder,
-    find_precomputed_param_tuples,
-    load_precomputed_param_tuples,
-    write_precomputed_param_tuples,
+from sunnbear._core.problems.core.precomputed_param_tuples import (
+    PrecomputedParamTuples,
+    PrecomputedParamTuplesDeclaration,
+    PrecomputedParamTuplesEntry,
+    PrecomputedParamTuplesStore,
 )
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs
@@ -95,9 +96,7 @@ def main() -> None:
     shipped_formulas = [
         formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)
     ]
-    update_precomputed_param_tuples(
-        PRECOMPUTED_PARAM_TUPLES_PATH, shipped_formulas, needs_recompute_all=args.needs_recompute_all
-    )
+    update_precomputed_param_tuples(shipped_formulas, needs_recompute_all=args.needs_recompute_all)
     update_fixed_test_problems(shipped_formulas, formula_numbers_to_pick_again=args.formula_numbers)
     update_precomputed_mpmath_values(needs_recompute_all=args.needs_recompute_all)
 
@@ -105,51 +104,65 @@ def main() -> None:
 # ==================================================================================================
 #  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-def update_precomputed_param_tuples(path: Path, formulas: Iterable[Formula], *, needs_recompute_all: bool) -> None:
-    """Make the file hold only the tuples of these formulas' recipes with an `n_tuples`, and print what changed.
+def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recompute_all: bool) -> None:
+    """Store exactly the tuples of these formulas' recipes with an `n_tuples`, and print what changed.
 
     Args:
-        path: The file to update, which may not exist yet.
         formulas: The formulas to store tuples of. Each one that has a recipe with an `n_tuples` needs a stable id.
-        needs_recompute_all: Whether max-div picks the tuples of every recipe, also where the file already holds them.
+        needs_recompute_all: Whether max-div picks the tuples of every recipe, also where they are stored already.
     """
-    # --- find the stored tuples -----------------
-    if path.exists():
-        old_entries = load_precomputed_param_tuples(path)
-    else:
-        old_entries = []
-    builders, recipes, old_entry_per_recipe = [], [], []
+    stored_tuples = PrecomputedParamTuplesStore.load()
+    _report_other_max_div_version()
+
+    # --- find what to pick ----------------------
+    entries, formula_recipe_pairs_to_pick = [], []
+    n_found = 0
     for formula in formulas:
-        builder = ParamTupleBuilder(
-            check_validity=formula.check_param_tuple_validity, formula_stable_id=formula.stable_id
-        )
         for recipe in formula.recipes():
             if recipe.n_tuples is not None:
-                builders.append(builder)
-                recipes.append(recipe)
-                old_entry_per_recipe.append(
-                    find_precomputed_param_tuples(old_entries, formula_stable_id=formula.stable_id, recipe=recipe)
+                entry = stored_tuples.find(formula.stable_id, recipe)
+                n_found += entry is not None
+                if entry is None or needs_recompute_all:
+                    formula_recipe_pairs_to_pick.append((formula, recipe))
+                else:
+                    entries.append(entry)
+    n_removed = len(stored_tuples.entries) - n_found
+
+    # --- pick the tuples ------------------------
+    if formula_recipe_pairs_to_pick:
+        # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
+        max_div.numba_precompile()
+        with ProcessPoolExecutor() as pool:
+            futures = [
+                pool.submit(formula.param_tuple_builder.select_combination_indices, recipe)
+                for formula, recipe in formula_recipe_pairs_to_pick
+            ]
+            for (formula, recipe), future in zip(formula_recipe_pairs_to_pick, futures, strict=True):
+                entries.append(
+                    PrecomputedParamTuplesEntry(
+                        formula_stable_id=formula.stable_id,
+                        recipe_definition=recipe.definition_to_json_values(),
+                        combination_indices=future.result(),
+                    )
                 )
 
-    # --- pick the missing tuples ----------------
-    if needs_recompute_all:
-        reusable_entry_per_recipe = [None] * len(recipes)
-    else:
-        reusable_entry_per_recipe = old_entry_per_recipe
-    # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
-    max_div.numba_precompile()
-    with ProcessPoolExecutor() as pool:
-        futures = [
-            pool.submit(builder.precompute_tuples, recipe, stored=entry)
-            for builder, recipe, entry in zip(builders, recipes, reusable_entry_per_recipe, strict=True)
-        ]
-        new_entries = [future.result() for future in futures]
+    # --- store them -----------------------------
+    PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=tuple(entries)))
+    print(
+        f"{PrecomputedParamTuplesDeclaration.name}: the tuples of {len(entries)} recipes, "
+        f"{len(formula_recipe_pairs_to_pick)} of them picked now; {n_removed} removed"
+    )
 
-    # --- write the file -------------------------
-    write_precomputed_param_tuples(path, new_entries)
-    n_picked = reusable_entry_per_recipe.count(None)
-    n_removed = len(old_entries) - sum(old_entry is not None for old_entry in old_entry_per_recipe)
-    print(f"{path.name}: the tuples of {len(recipes)} recipes, {n_picked} of them picked now; {n_removed} removed")
+
+def _report_other_max_div_version() -> None:
+    """Print a message if the stored tuples were picked with another version of max-div than the installed one."""
+    version_of_stored_tuples = artifact_manifest(PrecomputedParamTuplesDeclaration.name).built_with["max-div"]
+    installed_version = importlib.metadata.version("max-div")
+    if version_of_stored_tuples != installed_version:
+        print(
+            f"{PrecomputedParamTuplesDeclaration.name}: picked with max-div {version_of_stored_tuples}, and "
+            f"{installed_version} is installed; the option --recompute-all picks all tuples again"
+        )
 
 
 # ==================================================================================================

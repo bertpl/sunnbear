@@ -101,13 +101,12 @@ def test_the_cells_are_spread_more_evenly_than_random_cells(shape, n_tuples):
 
 @pytest.mark.parametrize("shape, n_tuples", _GRIDS)
 def test_a_second_solve_picks_the_same_cells(shape, n_tuples):
-    """The solve itself is repeatable: the test compares a call that bypasses the cache of `select_cells` with a normal
-    call."""
+    """Equal solves pick the same cells."""
     # --- arrange ----------------------
     selector = _selector(shape, n_tuples=n_tuples)
 
     # --- act / assert -----------------
-    assert GridSubsetSelector.select_cells.__wrapped__(selector) == selector.select_cells()
+    assert selector.select_cells() == selector.select_cells()
 
 
 # ==================================================================================================

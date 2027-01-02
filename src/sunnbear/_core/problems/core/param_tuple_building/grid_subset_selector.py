@@ -30,7 +30,6 @@ max-div does not guarantee the same result on every platform, because the order 
 can differ. A few grids can therefore get other cells on another platform, or with another version of max-div or numba.
 """
 
-import functools
 import itertools
 import math
 from dataclasses import dataclass
@@ -81,12 +80,11 @@ class GridSubsetSelector:
     # --------------------------------------------------------------------------
     #  Main API
     # --------------------------------------------------------------------------
-    @functools.cache  # noqa: B019 -- the few hundred selectors of the catalog are small, and equal ones share 1 result
     def select_cells(self) -> tuple[tuple[int, ...], ...]:
         """Return the picked cells, each as 1 index per axis: the corners first, then the others in a fixed order.
 
         The solve has a fixed seed and a fixed number of iterations, so equal selectors pick the same cells on 1
-        machine. Each process caches the cells of the selectors that it ran.
+        machine.
 
         Raises:
             RuntimeError: If max-div leaves out a corner of the grid.

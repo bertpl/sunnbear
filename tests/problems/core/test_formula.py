@@ -6,7 +6,13 @@ import math
 import pytest
 
 from sunnbear._core.problems.core import Formula, ParamAxis, ParamProductGrid, ParamRecipe
-from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPowerParamConditions
+from sunnbear._core.problems.core.param_tuple_building import ParamTupleBuilder
+from sunnbear._core.problems.core.precomputed_param_tuples import (
+    PrecomputedParamTuples,
+    PrecomputedParamTuplesEntry,
+    PrecomputedParamTuplesStore,
+)
+from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower, ExampleOddPowerParamConditions
 
 
 def _define_formula(declared_param_names: object = ("p1",), declared_param_conditions: object = ()):
@@ -124,3 +130,69 @@ def test_values_at_bounds_are_not_within_limit_where_f_overflows(monkeypatch):
 
     # --- act / assert -----------------
     assert ExampleCubic()._has_values_within_limit_at_bounds(0.0) is False
+
+
+# ==================================================================================================
+#  Parameter tuples
+# ==================================================================================================
+_RECIPE_WITH_SUBSET = ParamProductGrid(axes=(ParamAxis("p1", 1.0, 9.0, 1.0),), n_tuples=3)
+
+
+@pytest.fixture
+def computed_recipes(monkeypatch):
+    """Let each `ParamTupleBuilder` select the indices 0, 1 and 2, and return the list of the recipes that it gets."""
+    recipes = []
+
+    def select_first_combinations(_self: ParamTupleBuilder, recipe: ParamRecipe) -> tuple[int, ...]:
+        """Return the indices 0, 1 and 2, and add the recipe to the list."""
+        recipes.append(recipe)
+        return (0, 1, 2)
+
+    monkeypatch.setattr(ParamTupleBuilder, "select_combination_indices", select_first_combinations)
+    return recipes
+
+
+def test_build_param_tuples_takes_the_precomputed_tuples(monkeypatch, computed_recipes):
+    """Where a recipe has precomputed tuples, the valid ones are returned, and nothing is computed."""
+    # --- arrange ----------------------
+    entry = PrecomputedParamTuplesEntry(
+        formula_stable_id="oddpower",
+        recipe_definition=_RECIPE_WITH_SUBSET.definition_to_json_values(),
+        combination_indices=(4, 5, 8),
+    )
+    monkeypatch.setattr(ExampleOddPower, "stable_id", "oddpower")
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded", PrecomputedParamTuples(entries=(entry,)))
+
+    # --- act --------------------------
+    param_tuples = ExampleOddPower().build_param_tuples(_RECIPE_WITH_SUBSET)
+
+    # --- assert -----------------------
+    assert param_tuples == ((5.0,), (9.0,))  # the even power 6 is not valid
+    assert computed_recipes == []
+
+
+@pytest.mark.parametrize("stable_id", [None, "oddpower"])
+def test_build_param_tuples_computes_other_tuples_once(monkeypatch, computed_recipes, stable_id):
+    """Without precomputed tuples, the builder computes them at the first call only, and the valid ones are returned."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(ExampleOddPower, "stable_id", stable_id)
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded", PrecomputedParamTuples(entries=()))
+    formula = ExampleOddPower()
+
+    # --- act / assert -----------------
+    for _ in range(2):
+        assert formula.build_param_tuples(_RECIPE_WITH_SUBSET) == ((1.0,), (3.0,))
+    assert computed_recipes == [_RECIPE_WITH_SUBSET]
+
+
+@pytest.mark.parametrize(
+    "stable_id, recipe", [(None, _RECIPE_WITH_SUBSET), ("oddpower", ParamProductGrid(axes=_RECIPE_WITH_SUBSET.axes))]
+)
+def test_the_precomputed_tuples_are_loaded_only_where_they_can_exist(monkeypatch, computed_recipes, stable_id, recipe):
+    """A formula without a stable id, or a recipe without an `n_tuples`, doesn't load the precomputed tuples."""
+    # --- arrange ----------------------
+    monkeypatch.setattr(ExampleOddPower, "stable_id", stable_id)
+    monkeypatch.setattr(PrecomputedParamTuplesStore, "load", lambda: pytest.fail("the tuples were loaded"))
+
+    # --- act / assert -----------------
+    assert ExampleOddPower().build_param_tuples(recipe) == ((1.0,), (3.0,))

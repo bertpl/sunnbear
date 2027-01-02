@@ -1,28 +1,16 @@
-"""This package builds the valid parameter tuples of a formula from its recipes.
+"""This package computes which combinations of a formula's recipes become its parameter tuples.
 
 A recipe only describes combinations of parameter values. Its `n_tuples` is the size of the subset of them to use, or
-None to use all of them. `ParamTupleBuilder` turns the combinations into parameter tuples:
+None to use all of them. `ParamTupleBuilder` says which combinations the recipe keeps:
 
-- **without an `n_tuples`**, it keeps every combination that the formula accepts;
-- **with an `n_tuples`**, it first reduces the combinations to an evenly spread subset of that size, and then keeps
-  those that the formula accepts.
+- **without an `n_tuples`**, every combination that the formula accepts;
+- **with an `n_tuples`**, an evenly spread subset of that size, which `GridSubsetSelector`, in `grid_subset_selector`,
+  picks with the library max-div. The subset can hold combinations that the formula rejects, which
+  `Formula.build_param_tuples` leaves out.
 
-The other modules pick the subset, or store and find it:
-
-- `GridSubsetSelector`, in `grid_subset_selector`, picks the subset with the library max-div.
-- `PrecomputedParamTuples`, in `precomputed_param_tuples`, holds the stored subset of 1 recipe. The same module has the
-  functions that read and write the file of these subsets.
-- `PrecomputedParamTuplesRegistry`, in `precomputed_param_tuples_registry`, finds the stored subset of a recipe.
-
-This package imports from the package `params` beside it, and not from the modules beside it, such as `formula`. That is
-why a `ParamTupleBuilder` takes what it needs of a formula as separate values, and not the formula itself.
+This package only computes: it imports nothing from the package `precomputed_param_tuples`, which stores the computed
+tuples of the shipped formulas. Nor does it import from the modules beside it, such as `formula`, so a
+`ParamTupleBuilder` takes the formula's check as a function, and not the formula itself.
 """
 
 from .param_tuple_builder import ParamTupleBuilder
-from .precomputed_param_tuples import (
-    PrecomputedParamTuples,
-    find_precomputed_param_tuples,
-    load_precomputed_param_tuples,
-    write_precomputed_param_tuples,
-)
-from .precomputed_param_tuples_registry import PrecomputedParamTuplesRegistry
