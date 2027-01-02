@@ -91,16 +91,18 @@ class SplitPowerLinear(Formula):
             ),
             ParamProductGrid(
                 axes=(
-                    ParamAxis("q_pos", 0.0, 1.4, 0.2, ParamNotation.POW10),
-                    ParamAxis("q_neg", -2.0, -0.2, 0.2, ParamNotation.POW10),
+                    ParamAxis("q_pos", 0.0, 1.4, 0.1, ParamNotation.POW10),
+                    ParamAxis("q_neg", -2.0, -0.2, 0.1, ParamNotation.POW10),
                 ),
+                n_tuples=80,
                 summary="A root with a slightly to moderately flat left side and a moderately to very flat right side.",
             ),
             ParamProductGrid(
                 axes=(
-                    ParamAxis("q_pos", 0.0, 1.4, 0.2, ParamNotation.POW10),
-                    ParamAxis("q_neg", -1.0, -0.1, 0.1, ParamNotation.NEG_POW10),
+                    ParamAxis("q_pos", 0.0, 1.4, 0.1, ParamNotation.POW10),
+                    ParamAxis("q_neg", -1.0, -0.1, 0.05, ParamNotation.NEG_POW10),
                 ),
+                n_tuples=80,
                 summary=(
                     "A root with a steep left side and a moderately to very flat right side. This gives the hardest "
                     "test problems of this formula, and the flatter the right side, the harder they get."

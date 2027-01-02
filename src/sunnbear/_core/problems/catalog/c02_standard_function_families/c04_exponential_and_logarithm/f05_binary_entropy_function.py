@@ -98,6 +98,7 @@ class BinaryEntropyFunction(Formula):
                     ParamAxis("d", -19.0, -3.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", 0.0, 0.3, 0.3),
                 ),
+                n_tuples=70,
                 summary=(
                     "The root lies left of the maximum, at a moderate to an extremely small distance. The closer the "
                     "root is to the maximum, the harder the test problems."

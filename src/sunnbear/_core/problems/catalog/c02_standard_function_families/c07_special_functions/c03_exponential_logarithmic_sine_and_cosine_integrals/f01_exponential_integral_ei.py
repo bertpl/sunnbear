@@ -114,7 +114,7 @@ class ExponentialIntegralEi(Formula):
           0.09 down to the singularity, and the upper bound up to 256.1.
         - Left of the singularity: ``r`` from -1/8 to -2^-15, where ``Ei`` is also close to ``gamma + ln|x|``, with
           ``d1`` from 1/8 to 8 and ``d2`` from 2^-20 to 1/16.
-        - Where Ei grows: ``r`` at 1, 4, 16 and 64, where ``Ei`` grows about as ``exp(x)/x``, with ``d2`` up to 2^8;
+        - Where Ei grows: ``r`` from 1 to 64, where ``Ei`` grows about as ``exp(x)/x``, with ``d2`` up to 2^8;
           the EDI rises with ``d2``.
         - On the tail: ``r`` from -1/8 to -2^8, where ``Ei`` approaches 0 about as ``-exp(x)/|x|``; the EDI rises with
           ``d1``.
@@ -165,10 +165,11 @@ class ExponentialIntegralEi(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
-                    ParamAxis("r", 0.0, 6.0, 2.0, ParamNotation.POW2),
-                    ParamAxis("d1", -2.0, 2.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d2", -2.0, 8.0, 2.0, ParamNotation.POW2),
+                    ParamAxis("r", 0.0, 6.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d1", -2.0, 2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("d2", -2.0, 8.0, 0.5, ParamNotation.POW2),
                 ),
+                n_tuples=100,
                 summary=(
                     r"The root lies further right of the singularity, up to where $\operatorname{Ei}$ grows almost "
                     "exponentially. Test problems get harder as the interval extends further beyond the root."

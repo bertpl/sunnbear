@@ -54,7 +54,7 @@ class OneSidedLinearPlusPower(Formula):
         return (0.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipe that combines every power with every weight from 10^-6 to 10^6.
+        """Return the recipe that combines the powers with weights from 10^-6 to 10^6.
 
         The powers run from `LOWEST_POWER` to `HIGHEST_POWER` in steps of 1, and the weights with the exponent in steps
         of 0.5.
@@ -68,7 +68,7 @@ class OneSidedLinearPlusPower(Formula):
             "From nearly a straight line to nearly a pure power. The difficulty rises until the power dominates, and "
             "then levels off."
         )
-        return (ParamProductGrid(axes=(power_axis, weight_axis), summary=summary),)
+        return (ParamProductGrid(axes=(power_axis, weight_axis), n_tuples=110, summary=summary),)
 
     def check_param_tuple_validity(self, p: float, w: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""

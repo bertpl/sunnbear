@@ -87,7 +87,8 @@ class LevyFunction(Formula):
                 summary=("The root lies close to the smooth minimum. The closer to it, the harder the test problems."),
             ),
             ParamProductGrid(
-                axes=(ParamAxis("d", 1.0, 6.0, 1.0), ParamAxis("b", 5.0, 25.0, 2.0)),
+                axes=(ParamAxis("d", 1.0, 6.0, 0.25), ParamAxis("b", 5.0, 25.0, 0.5)),
+                n_tuples=50,
                 summary="The interval holds a few waves on the parabola, and some of them cross the level.",
             ),
             ParamProductGrid(

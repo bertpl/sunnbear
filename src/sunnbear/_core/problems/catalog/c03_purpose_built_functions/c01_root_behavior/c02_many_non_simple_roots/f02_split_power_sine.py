@@ -83,9 +83,10 @@ class SplitPowerSine(Formula):
             ParamProductGrid(
                 axes=(
                     n_axis,
-                    ParamAxis("q_pos", 0.0, 1.2, 0.4, ParamNotation.POW10),
-                    ParamAxis("q_neg", -0.7, -0.1, 0.2, ParamNotation.NEG_POW10),
+                    ParamAxis("q_pos", 0.0, 1.2, 0.1, ParamNotation.POW10),
+                    ParamAxis("q_neg", -0.7, -0.1, 0.05, ParamNotation.NEG_POW10),
                 ),
+                n_tuples=60,
                 summary=(
                     "Roots with a steep side and a moderately to very flat side. The steep side adds hardly any "
                     "difficulty to that of the flat side."

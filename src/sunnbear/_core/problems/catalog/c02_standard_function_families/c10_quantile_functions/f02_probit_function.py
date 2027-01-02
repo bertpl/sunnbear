@@ -85,6 +85,7 @@ class ProbitFunction(Formula):
                     ParamAxis("d1", -53.0, -30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -53.0, -29.0, 4.0, ParamNotation.POW2),
                 ),
+                n_tuples=80,
                 summary=(
                     "Both bounds lie extremely close to the ends, so the function is very steep at both sides of the "
                     "interval."
