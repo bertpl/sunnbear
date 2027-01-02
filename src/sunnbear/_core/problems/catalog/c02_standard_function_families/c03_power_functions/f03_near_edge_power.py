@@ -64,8 +64,9 @@ class NearEdgePower(Formula):
         - Near the edge: ``d`` from 10^-9 to 10^-1, with ``p`` up to 1. Above ``p = 1`` the function is flat near the
           edge, so a small ``d`` barely changes it.
 
-        Near the edge, ``d`` takes only whole decades, because the benchmark suites pick that recipe's candidates far
-        less often than a random draw within each difficulty bin would.
+        The near-edge recipe is kept small: ``d`` takes only whole decades, and only part of the combinations is kept.
+        The reason is that the benchmark suites pick far fewer candidates from this recipe than a random draw within
+        each difficulty bin would.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
         `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more
@@ -84,6 +85,7 @@ class NearEdgePower(Formula):
                     power_axis(LOWEST_LOG10_POWER, 0.0, log10_power_step=FINE_LOG10_POWER_STEP),
                     ParamAxis("d", -9.0, -1.0, 1.0, ParamNotation.POW10),
                 ),
+                n_tuples=100,
                 summary=(
                     "The interval starts just inside the edge, which limits the steepness there. Functions that are "
                     "flat at the edge are left out, because starting the interval just inside "

@@ -69,7 +69,8 @@ class GriewankFunction(Formula):
         """
         return (
             ParamProductGrid(
-                axes=(ParamAxis("d", 0.1, 1.5, 0.1), ParamAxis("b", 4.0, 46.0, 6.0)),
+                axes=(ParamAxis("d", 0.1, 1.5, 0.05), ParamAxis("b", 4.0, 46.0, 1.0)),
+                n_tuples=120,
                 summary=(
                     "The interval holds at most a few waves of nearly equal height, and some or all of them cross the "
                     "level."

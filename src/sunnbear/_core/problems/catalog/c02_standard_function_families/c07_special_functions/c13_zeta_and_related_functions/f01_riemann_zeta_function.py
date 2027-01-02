@@ -171,9 +171,10 @@ class RiemannZetaFunction(Formula):
                 axes=(
                     ParamAxis("x0", 1.0, 8.0, 0.5, ParamNotation.NEG_POW2, ParamRounding.NEAREST_EVEN_INTEGER),
                     no_level_axis,
-                    ParamAxis("d1", -2.0, 0.0, 0.5),
-                    ParamAxis("d2", 0.0, 2.0, 0.5),
+                    ParamAxis("d1", -2.0, 0.0, 0.1),
+                    ParamAxis("d2", 0.0, 2.0, 0.1),
                 ),
+                n_tuples=60,
                 summary=(
                     "The root is a root of $\\zeta$ itself, between 2 waves. From $-8$ leftward, test problems get "
                     "harder, because the wave left of the root increasingly outgrows the one on its right."

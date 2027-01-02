@@ -107,7 +107,8 @@ class AckleyFunction(Formula):
                 ),
             ),
             ParamProductGrid(
-                axes=(ParamAxis("d", 20.5, 22.0, 0.5), ParamAxis("b", 4.0, 30.0, 0.2, ParamNotation.POW2)),
+                axes=(ParamAxis("d", 20.5, 22.0, 0.1), ParamAxis("b", 4.0, 30.0, 0.2, ParamNotation.POW2)),
+                n_tuples=120,
                 summary=(
                     "The level lies above the height at which the trend flattens out, so every wave far enough from "
                     "the cusp crosses it. The wider the interval, the harder the test problems."

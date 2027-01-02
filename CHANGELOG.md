@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pick the tuples of a recipe with `n_tuples` only from valid combinations, and spread them evenly along each parameter, replacing most test problems of categories 2 and 3
 - Lower the smallest `n_tuples` from `2^d` to `2*d`, for `d` parameters with several values
 - Lower the `n_tuples` of 75 recipes of category 2, to limit the growth of the catalog
+- Change the steps or the size of 22 `ParamProductGrid` recipes, to make their test problems differ more
 
 ### Deprecated
 

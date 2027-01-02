@@ -89,10 +89,11 @@ class SerpentineCurve(Formula):
             ),
             ParamProductGrid(
                 axes=(
-                    ParamAxis("r", 0.2, 0.8, 0.2),
-                    ParamAxis("d1", -4.0, 30.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("r", 0.2, 0.8, 0.05),
+                    ParamAxis("d1", -4.0, 30.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 0.2, 0.2, 1.0),
                 ),
+                n_tuples=140,
                 summary=(
                     "The root lies on the rise to the maximum, close to the upper bound. Test problems get harder as "
                     "the interval reaches further left."

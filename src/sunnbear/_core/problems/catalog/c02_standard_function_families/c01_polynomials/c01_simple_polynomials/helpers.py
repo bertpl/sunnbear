@@ -38,12 +38,15 @@ def term_count_axis(lowest_power: int) -> ParamAxis:
     return ParamAxis("n", 2.0, float(highest_term_count), 1.0)
 
 
-def weight_recipes(first_axis: ParamAxis, *, power_term_name: str) -> tuple[ParamRecipe, ...]:
+def weight_recipes(
+    first_axis: ParamAxis, *, power_term_name: str, n_tuples_main: int | None = None
+) -> tuple[ParamRecipe, ...]:
     """Return the recipes of a formula whose parameters are that of `first_axis` and a weight ``w``.
 
-    The recipes combine every value of `first_axis` with 2 sets of weights ``w``:
+    The recipes combine the values of `first_axis` with 2 sets of weights ``w``:
 
-    - from 10^-3 to 10^3, with the exponent in steps of 0.2;
+    - from 10^-3 to 10^3, with the exponent in steps of 0.2. This main recipe keeps `n_tuples_main` of its combinations,
+      or all of them if that argument is None;
     - from 10^-9 to 10^-3.5, with the exponent in steps of 0.5. At these small weights the function is nearly linear
       and neighboring weights give candidates that behave more alike than at larger weights, so a coarser step
       suffices. Below 10^-9, a smaller weight no longer changes how many evaluations the solvers need.
@@ -55,6 +58,7 @@ def weight_recipes(first_axis: ParamAxis, *, power_term_name: str) -> tuple[Para
     return (
         ParamProductGrid(
             axes=(first_axis, main_weight_axis),
+            n_tuples=n_tuples_main,
             summary=f"Slightly bent lines, up to functions dominated by their {power_term_name}.",
         ),
         ParamProductGrid(

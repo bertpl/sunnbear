@@ -110,10 +110,11 @@ class SecularEquation(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 4.0, 4.0, 1.0),
-                    ParamAxis("w", -4.0, 4.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("a", -12.0, -2.0, 2.0, ParamNotation.POW2),
-                    ParamAxis("b", 0.5, 0.9, 0.4),
+                    ParamAxis("w", -4.0, 4.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("a", -12.0, -2.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("b", 0.5, 0.9, 0.1),
                 ),
+                n_tuples=100,
                 summary="The root lies in the gap between 2 neighboring poles, not extremely close to either.",
             ),
             ParamProductGrid(

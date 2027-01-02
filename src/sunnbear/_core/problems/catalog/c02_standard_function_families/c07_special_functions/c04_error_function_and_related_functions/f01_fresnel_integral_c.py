@@ -120,10 +120,11 @@ class FresnelIntegralC(Formula):
             ),
             ParamProductGrid(
                 axes=(
-                    ParamAxis("r", 1.1, 1.25, 0.05),
-                    ParamAxis("d1", 0.05, 0.1, 0.05),
-                    ParamAxis("d2", -4.0, 6.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("r", 1.1, 1.25, 0.01),
+                    ParamAxis("d1", 0.05, 0.1, 0.01),
+                    ParamAxis("d2", -4.0, 6.0, 0.5, ParamNotation.POW2),
                 ),
+                n_tuples=90,
                 summary=(
                     "The root lies just right of the first maximum, close to the lower bound. Test problems get harder "
                     "as the interval reaches further into the ripples on the right."

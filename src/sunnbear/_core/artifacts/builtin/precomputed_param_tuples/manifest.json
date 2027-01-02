@@ -4,12 +4,12 @@
     "max-div": "0.24.4",
     "sunnbear": "0.4.58+dev"
   },
-  "content_hash": "cbf68b14114e4ef49cd8079167fbd978075dc861916c2f3c70a731e317d20041",
+  "content_hash": "06cb5269f246cc0d9ae30d081584697a3d81fd35e83f663ee161515cebb8dd41",
   "files": [
     {
       "path": "precomputed_param_tuples.json",
-      "sha256": "d722921e190a06c6d760de95264ad4a65bb0c1466100831f8256e34615419669",
-      "size_bytes": 925560
+      "sha256": "1dfe14fb319b402b0719885ec4fd89d3b4475d3564332179a76fd9d8269a9722",
+      "size_bytes": 943510
     }
   ],
   "input_artifact_hashes": {},

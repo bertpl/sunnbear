@@ -136,6 +136,7 @@ class BesselFunctionOfTheFirstKind(Formula):
                     ParamAxis("d1", 4.0, 24.0, 2.0),
                     ParamAxis("d2", -1.0, 1.0, 2.0, ParamNotation.POW2),
                 ),
+                n_tuples=100,
                 summary=(
                     "The root is the first zero, and the interval also holds the function's first maximum. Test "
                     "problems get harder as the interval reaches further left, up to deep into the function's flat "

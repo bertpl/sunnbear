@@ -92,9 +92,10 @@ class GammaFunction(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
-                    ParamAxis("d", -20.0, 6.0, 2.0, ParamNotation.POW2),
-                    ParamAxis("width", -1.0, 7.0, 1.0, ParamNotation.POW2),
+                    ParamAxis("d", -20.0, 6.0, 0.5, ParamNotation.POW2),
+                    ParamAxis("width", -1.0, 7.0, 0.5, ParamNotation.POW2),
                 ),
+                n_tuples=110,
                 summary=(
                     r"The root lies right of the minimum on $\x > 0$, from next to it to far out. Test problems get "
                     "harder as the interval reaches further into the function's fast growth."
@@ -117,6 +118,7 @@ class GammaFunction(Formula):
                     ParamAxis("d", -20.0, -2.0, 3.0, ParamNotation.POW2),
                     ParamAxis("width", 0.2, 0.5, 0.15),
                 ),
+                n_tuples=50,
                 summary=(
                     r"The root lies right of an extremum on $\x < 0$, between it and the next pole. The closer to the "
                     "extremum, the harder the test problems."
@@ -125,9 +127,10 @@ class GammaFunction(Formula):
             ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 4.0, 1.0, ParamNotation.POW2),
-                    ParamAxis("d", -20.0, -2.0, 3.0, ParamNotation.NEG_POW2),
-                    ParamAxis("width", 0.2, 0.25, 0.05),
+                    ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.NEG_POW2),
+                    ParamAxis("width", 0.2, 0.25, 0.01),
                 ),
+                n_tuples=60,
                 summary=(
                     r"The root lies left of an extremum on $\x < 0$, where the next pole is closer than on the right. "
                     "The closer to the extremum, the harder the test problems."

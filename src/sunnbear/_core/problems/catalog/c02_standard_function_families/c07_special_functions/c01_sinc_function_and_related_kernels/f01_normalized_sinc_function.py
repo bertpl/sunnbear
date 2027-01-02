@@ -108,6 +108,7 @@ class NormalizedSincFunction(Formula):
                     ParamAxis("n", 0.0, 4.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -0.4, 0.3, 0.05),
                 ),
+                n_tuples=60,
                 summary=(
                     "The root lies at a zero of the sinc function or on the flank of a lobe next to that zero. The "
                     "root stays clear of the extremum right of the zero, so that the interval holds no 2nd root."

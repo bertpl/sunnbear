@@ -91,7 +91,7 @@ class RectifiedSineWave(Formula):
                 ),
             ),
             ParamProductGrid(
-                axes=(both_forms_axis, no_further_wave_axis, ParamAxis("d", 0.05, 0.95, 0.05)),
+                axes=(both_forms_axis, no_further_wave_axis, ParamAxis("d", 0.05, 0.95, 0.025)),
                 summary="The interval holds the hump right of 0 and, in the full-wave form, the hump left of it.",
             ),
             ParamProductGrid(
