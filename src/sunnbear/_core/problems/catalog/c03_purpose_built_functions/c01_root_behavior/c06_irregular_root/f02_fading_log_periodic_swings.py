@@ -72,7 +72,7 @@ class FadingLogPeriodicSwings(Formula):
         - ``d`` is not much smaller than 2^-15 in the recipe of moderate swings, because candidate validation then
           rejects most test problems as linear.
         - The recipe with hardly any swings adds the easiest test problems. It starts at a ``log_amplitude`` of 10^-8,
-          where the difficulty has levelled off, and takes a large ``d``, because f would otherwise be too close to a
+          where the difficulty has leveled off, and takes a large ``d``, because f would otherwise be too close to a
           line.
         """
         beta_axis = ParamAxis("beta", 0.0, 2.0, 0.1, ParamNotation.POW10)

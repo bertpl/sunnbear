@@ -107,7 +107,10 @@ class AlternatingPower(Formula):
                     ParamAxis("q", 4.0, 16.0, 0.5, ParamNotation.POW2),
                 ),
                 n_tuples=50,
-                summary=("The function changes between flat and steep only a few times between a bound and the root."),
+                summary=(
+                    "The function switches between flat and steep less often, down to only a few times between a bound "
+                    "and the root."
+                ),
             ),
             ParamProductGrid(
                 axes=(
@@ -126,8 +129,8 @@ class AlternatingPower(Formula):
                 ),
                 n_tuples=40,
                 summary=(
-                    "The root is extremely flat and extremely steep in turn, and the function is irregular far from "
-                    "the root too. This holds the hardest test problems of this formula."
+                    "The root is very to extremely flat and very to extremely steep in turn, which gives the hardest "
+                    "test problems of this formula."
                 ),
             ),
         )

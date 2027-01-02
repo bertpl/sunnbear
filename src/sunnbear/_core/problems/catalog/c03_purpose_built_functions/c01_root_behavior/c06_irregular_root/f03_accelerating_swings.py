@@ -73,7 +73,7 @@ class AcceleratingSwings(Formula):
           outside a narrow zone around the root. In a wide zone, large swings would make the size of f vary by many
           orders of magnitude over much of the interval.
         - The recipe with hardly any swings adds the easiest test problems. It starts at a ``w`` of 10^-8, where the
-          difficulty has levelled off, and takes a large ``d``, because f would otherwise be too close to a line.
+          difficulty has leveled off, and takes a large ``d``, because f would otherwise be too close to a line.
         """
         return (
             ParamProductGrid(
