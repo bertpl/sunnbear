@@ -1,26 +1,12 @@
-"""This module builds the specs for checking that the densities and the CDFs with bounded support are finite."""
+"""This module gives the x-values for checking that the densities and the CDFs with bounded support are finite."""
 
 import math
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 
 from sunnbear._core.problems.core import CandidateTestProblem
-from tests.problems.helpers.finite_values import FiniteValuesSpec
 
 
-def finite_values_specs_with_bounded_support(
-    formula_numbers: Iterable[tuple[int, ...]],
-) -> tuple[FiniteValuesSpec, ...]:
-    """Return 1 spec per formula, which checks at the ends of the support, past them, and far from the interval."""
-    return tuple(
-        FiniteValuesSpec(formula_number=formula_number, x_and_c_values=_x_and_c_values_around_interval)
-        for formula_number in formula_numbers
-    )
-
-
-# ==================================================================================================
-#  Helpers
-# ==================================================================================================
-def _x_and_c_values_around_interval(problem: CandidateTestProblem) -> Iterator[tuple[float, float]]:
+def x_and_c_values_around_interval(problem: CandidateTestProblem) -> Iterator[tuple[float, float]]:
     """Yield x-values for ``c = 0``, and for a ``c`` that shifts x and a ``c`` that stretches it.
 
     The x-values include both ends of each support: 0 and 1, or ``-pi`` and ``pi``. Only the upper end ``n`` of the

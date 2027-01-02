@@ -384,6 +384,7 @@ def test_formula_yielding_no_candidates_is_rejected():
 def test_every_catalog_formula_validates():
     """In each formula, the parameter names of the recipes and of the methods agree, and each recipe has a valid
     combination, which gives a test problem."""
+    # --- act / assert -----------------
     for formula in FormulaRegistry.formulas():
         formula._validate_recipes(formula.recipes())
         formula._validate_param_name_consistency()

@@ -1,4 +1,4 @@
-"""This module holds the lower limit on the size of a formula's values at the bounds of the interval."""
+"""This module checks that a formula's values at the bounds of the interval are not too close to 0."""
 
 from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 

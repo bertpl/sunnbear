@@ -104,8 +104,8 @@ def test_formula_changes_sign_2_n_plus_1_times(formula_number, param_tuples, x_v
 
 
 def test_tangent_across_poles_is_large_at_its_poles():
-    """At ``c = 0``, `TangentAcrossPoles` is at least about as large at the odd integers, where its poles lie, as the
-    rounding of ``0.5*pi*x`` allows.
+    """At ``c = 0``, `TangentAcrossPoles` is large at the odd integers, where its poles lie: its absolute value exceeds
+    0.99 divided by 1 ulp of ``0.5*pi*x``.
 
     The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others.
     """

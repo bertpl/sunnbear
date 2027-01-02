@@ -146,7 +146,8 @@ class BetaCDF(Formula):
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 2.0, "r": 0.5, "d1": 1.5, "d2": 0.5}),
         # the density at the root, about r^999*1000, below 2^-1000
         FormulaTestCase.invalid(params={"alpha": 1000.0, "beta": 1.0, "r": 0.25, "d1": 0.5, "d2": 0.5}),
-        # F(r) = r^1000 is below 2^-1000, and the density at the root is not
+        # f is about -F(r) = -r^1000 at the lower bound, closer to 0 than 2^-1000, while the density at the root is
+        # large enough
         FormulaTestCase.invalid(params={"alpha": 1000.0, "beta": 1.0, "r": 0.499, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 4.0, "r": 0.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
         # the lower bound rounds to the root

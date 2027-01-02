@@ -26,7 +26,7 @@ formula:
 - the sign of the function next to its roots, which has to be opposite on the 2 sides of a root;
 - the effect of ``c`` that the formula's presentation declares;
 - the size of the function's values where it could return infinity or NaN, such as at a pole;
-- the size of the function's values at both bounds, which a tail may not let underflow.
+- the size of the function's values at both bounds, which shows whether the function underflows toward a bound.
 
 The report goes to the console and to ``script_outputs/pre_check/report.txt``. The script exits with status 1 if a check
 finds errors. Changed outputs alone never make the script fail, because only the designer can say whether the changes
@@ -462,7 +462,7 @@ def _create_checks(formula: Formula) -> dict[str, Callable[[CandidateTestProblem
         _FINITE_VALUES_CHECK_NAME: functools.partial(
             _is_finite_where_it_could_fail, finite_values_spec=finite_values_spec
         ),
-        _VALUES_AT_BOUNDS_CHECK_NAME: _has_large_enough_values_at_bounds,
+        _VALUES_AT_BOUNDS_CHECK_NAME: _has_large_enough_abs_values_at_bounds,
     }
 
 
@@ -490,14 +490,14 @@ def _has_expected_signs_next_to_roots(
 def _is_finite_where_it_could_fail(
     test_problem: CandidateTestProblem, *, finite_values_spec: FiniteValuesSpec | None
 ) -> bool | None:
-    """Return whether the function is finite at each x-value of the spec, or None without a spec."""
+    """Return whether ``abs(f)`` stays within the spec's limit at each of its x and ``c``, or None without a spec."""
     if finite_values_spec is None:
         return None
     else:
         return finite_values_spec.find_values_beyond_limit(test_problem) == []
 
 
-def _has_large_enough_values_at_bounds(test_problem: CandidateTestProblem) -> bool | None:
+def _has_large_enough_abs_values_at_bounds(test_problem: CandidateTestProblem) -> bool | None:
     """Return whether the function does not underflow at a bound, or None for a formula of category 1.
 
     Category 1 reproduces published test problems as they are, and some of these have a root at a bound.

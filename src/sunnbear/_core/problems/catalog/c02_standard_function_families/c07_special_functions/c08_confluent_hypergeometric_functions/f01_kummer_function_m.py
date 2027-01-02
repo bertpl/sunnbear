@@ -71,10 +71,11 @@ class KummerFunctionM(Formula):
       falls to 0. If ``d = 0``, the roots are the zeros of ``M``.
     - ``a`` and ``b`` are the bounds of the interval.
 
-    A tuple is valid only when the function has opposite signs at both bounds, and is at most
-    `HIGHEST_ABS_FUNCTION_VALUE` and at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` in size there. The maximum limits ``b``
-    to between about 250 and 450 for most parameters. The minimum limits how far ``a`` lies to the left where ``M``
-    falls like an exponential there.
+    A tuple is valid only when the function has opposite signs at both bounds, and its size there is within 2 limits:
+
+    - at most `HIGHEST_ABS_FUNCTION_VALUE`, which limits ``b`` to between about 250 and 450 for most parameters;
+    - at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS`, which limits how far to the left ``a`` can lie, where ``M`` falls
+      like an exponential to the left.
 
     ``c`` shifts x. The formula computes ``x - c`` as a double-double, and subtracts ``d`` from a double-double value of
     ``M``, because the 2 nearly cancel next to a root.
@@ -257,7 +258,7 @@ class KummerFunctionM(Formula):
         FormulaTestCase.invalid(params={"alpha": -0.5, "beta": 0.5, "d": 0.0, "a": 0.0, "b": 800.0}),  # M overflows
         # M underflows to 0 at the lower bound: M(2, 1, x) = (1 + x)*exp(x)
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -800.0, "b": 1.0}),
-        # about -5*10^-304 at the lower bound, below 2^-1000
+        # f is about -5*10^-304 at the lower bound, closer to 0 than 2^-1000
         FormulaTestCase.invalid(params={"alpha": 2.0, "beta": 1.0, "d": 0.0, "a": -705.0, "b": 1.0}),
         FormulaTestCase.interval_bounds(
             params={"alpha": 1.0, "beta": 2.0, "d": 2.0, "a": -8.0, "b": 4.0}, expected=(-8.0, 4.0)

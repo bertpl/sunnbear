@@ -1,5 +1,5 @@
-"""A formula whose values are largest inside the interval keeps them at or below `HIGHEST_ABS_FUNCTION_VALUE` itself,
-because the search for the c-range checks only the interval's bounds."""
+"""A formula whose values are largest inside the interval has a parameter condition that keeps them at or below
+`HIGHEST_ABS_FUNCTION_VALUE`, because the search for the c-range checks only the interval's bounds."""
 
 import numpy as np
 import pytest

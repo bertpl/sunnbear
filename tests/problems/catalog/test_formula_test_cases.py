@@ -42,8 +42,9 @@ def test_formula_test_case(formula, test_case):
             assert math.isclose(got_hi, hi, rel_tol=rtol, abs_tol=atol)
 
 
-# The check of a parameter tuple names only the 1st violated condition. For these formulas, a tuple that violates the
-# given conditions always violates an earlier one too, so no test case can name them.
+# The check of a parameter tuple names only the 1st violated condition. For each formula in this dict, a tuple that
+# violates one of the listed conditions always violates an earlier condition too, so the check never names the listed
+# condition.
 _CONDITIONS_NEVER_VIOLATED_FIRST = {
     # Where the Cauchy density is as low as 2^-1000, its formula is exactly 0 at the bounds, because both factors of its
     # denominator overflow. The function then doesn't have opposite signs at the bounds.

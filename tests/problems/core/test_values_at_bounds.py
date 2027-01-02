@@ -18,7 +18,8 @@ from sunnbear._core.problems.core.values_at_bounds import has_large_enough_abs_v
     ],
 )
 def test_has_large_enough_abs_values_at_bounds(value_at_a, value_at_b, expected):
-    """The result is True exactly if ``abs(f)`` is at least 2^-1000 at both bounds, at ``c = 0``."""
+    """The result is True exactly if ``abs(f)`` is at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` at both bounds, at
+    ``c = 0``."""
     # --- arrange ----------------------
     value_by_x_and_c = {(-3.0, 0.0): value_at_a, (4.0, 0.0): value_at_b}
 

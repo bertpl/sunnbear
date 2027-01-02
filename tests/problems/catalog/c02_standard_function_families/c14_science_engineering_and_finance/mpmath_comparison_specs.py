@@ -125,8 +125,8 @@ def _shift_or_stretch_x_of_planck_law(x, c, d, *params):
 def equation_in_mpmath(equation, x_and_params_at_c_0, x, c, *param_values):
     """Return the value of `equation` at the x and the parameters that `x_and_params_at_c_0` gives.
 
-    The result is None where the value exceeds `HIGHEST_ABS_FUNCTION_VALUE`, and the formula can overflow. Candidate
-    validation rejects a test problem with such values.
+    The result is None where the value exceeds `HIGHEST_ABS_FUNCTION_VALUE`, because the formula can overflow there.
+    Candidate validation rejects a test problem with such values.
     """
     with mpmath.workdps(60):
         x_at_c_0, params_at_c_0 = x_and_params_at_c_0(*map(mpmath.mpf, (x, c, *param_values)))
@@ -143,8 +143,9 @@ _x_values_across_interval = x_values_at_fractions_from_a_to_b(0.0, 0.001, 0.1, 0
 def _x_values_of_planck_law(problem, c):
     """Return x-values across the interval, without a bound that lies on the function's maximum.
 
-    Where the root lies about 10^-6 from the maximum, the error of the formula's value on the maximum is up to 2*10^-9
-    of that value, above the limit. The value is then below 10^-11, and its error about 10^-22 of the function's size.
+    Where the root lies close to the maximum, the function's value at the maximum is extremely small, because the curve
+    is flat there. The formula's error is negligible compared with the function's values elsewhere, but it exceeds
+    `MpmathValue.allowed_abs_error`, which is relative to the value at that x.
     """
     x_of_maximum = float(planck_x_of_maximum())
     return tuple(x for x in _x_values_across_interval(problem, c) if abs(x - x_of_maximum) > 1e-12)

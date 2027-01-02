@@ -40,8 +40,9 @@ FINITE_VALUES_SPECS = (
     FiniteValuesSpec(formula_number=(2, 7, 2, 3), x_and_c_values=x_and_c_values_at_shifted_poles),
     # This spec covers the log-gamma function.
     FiniteValuesSpec(formula_number=(2, 7, 2, 4), x_and_c_values=x_and_c_values_at_shifted_poles),
-    # At the 1 or 2 floats closest to a pole, the polygamma function of a high order exceeds the limit of the other
-    # formulas. Its condition on ``n`` only keeps it finite there.
+    # At the 1 or 2 floats closest to a pole, the polygamma function of a high order exceeds
+    # `HIGHEST_ABS_FUNCTION_VALUE`, the limit of the other formulas. The formula's condition on ``n`` ensures no more
+    # than that the function is finite there.
     FiniteValuesSpec(
         formula_number=(2, 7, 2, 8),
         x_and_c_values=x_and_c_values_of_polygamma_function,

@@ -601,7 +601,7 @@ def test_the_command_passes_if_no_check_finds_an_error(monkeypatch, capsys, curr
     report = pre_check_formulas._REPORT_PATH.read_text()
     assert report in capsys.readouterr().out + "\n"
     assert "only the new ones, 1 of 6 test problems" in report
-    assert "errors:      none   (effect of c)" in report
+    assert "errors:      none   (effect of c, values at the bounds)" in report
     assert _rows_of_table(report) == [
         "f98.1 Removed formula removed 4 0 0 4 0 0",
         "f99.801 Example cubic changed 5 6 1 0 1 0",

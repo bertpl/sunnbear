@@ -1,5 +1,5 @@
-"""The intervals of the named polynomial formulas hold the documented zeros, and 2 of the formulas agree with mpmath
-where they are hardest to compute."""
+"""The intervals of the named polynomial formulas hold the documented zeros, and the associated Legendre and the
+generalized Laguerre polynomial agree with mpmath where they are hardest to compute."""
 
 import itertools
 import math

@@ -2,9 +2,13 @@
 interval."""
 
 from tests.problems.catalog.c02_standard_function_families.distribution_formula_helpers.finite_values import (
-    finite_values_specs_with_bounded_support,
+    x_and_c_values_around_interval,
 )
+from tests.problems.helpers.finite_values import FiniteValuesSpec
 
 from .mpmath_comparison_specs import DISTRIBUTIONS
 
-FINITE_VALUES_SPECS = finite_values_specs_with_bounded_support(DISTRIBUTIONS)
+FINITE_VALUES_SPECS = tuple(
+    FiniteValuesSpec(formula_number=formula_number, x_and_c_values=x_and_c_values_around_interval)
+    for formula_number in DISTRIBUTIONS
+)
