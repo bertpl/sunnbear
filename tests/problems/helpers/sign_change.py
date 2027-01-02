@@ -167,6 +167,24 @@ def x_value_pairs_at_floats_from_root(
     return x_value_pairs
 
 
+def x_value_pairs_at_each_float_next_to_root(
+    n_pairs: int,
+) -> Callable[[CandidateTestProblem, RootToCheck], tuple[tuple[float, float], ...]]:
+    """Return a function that gives `n_pairs` pairs: for each ``i`` from 0, the float ``i`` steps below the root and
+    the float ``i + 1`` steps above it.
+
+    The pair for ``i = 0`` holds the root itself and the next float, so no float lies between the 2 floats of that pair.
+    """
+
+    def x_value_pairs(_test_problem: CandidateTestProblem, root: RootToCheck) -> tuple[tuple[float, float], ...]:
+        return tuple(
+            (math.nextafter(root.x, -math.inf, steps=i), math.nextafter(root.x, math.inf, steps=i + 1))
+            for i in range(n_pairs)
+        )
+
+    return x_value_pairs
+
+
 def x_value_pairs_at_fraction_of_width_from_root(
     fraction: float = 2.0**-44, *, min_ulps: int = 0
 ) -> Callable[[CandidateTestProblem, RootToCheck], tuple[tuple[float, float], ...]]:

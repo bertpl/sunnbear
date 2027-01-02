@@ -2,7 +2,6 @@
 
 - the formulas of a high dynamic range (3.2.1) whose interval reaches ``d1`` left of the root and ``d2`` right of it
   agree with mpmath across the ranges of their recipes;
-- the line times exponential (3.2.1.4) agrees with mpmath across the ranges of its recipes;
 - the absolute value of the log-uniform noise steps (3.2.2.1) is constant on each step, the x-values with the same
   ``floor(n*x)``, and log-uniform over the steps;
 - the additive noise of the line with noise (3.2.2.2) fills the range from ``-w2`` to ``w2`` around the line;
@@ -13,8 +12,7 @@
 - the tanh - topologist's sine (3.2.5.1) agrees with mpmath around its highest root, and is flat at 1 or -1 away from
   its roots at a large ``s``;
 - the generalized topologist's sine (3.2.6.1) agrees with mpmath around its highest root;
-- the line times stepped exponential (3.2.7.1) agrees with mpmath across the ranges of its recipes, and is a straight
-  line on each step.
+- the line times stepped exponential (3.2.7.1) is a straight line on each step.
 """
 
 import itertools
@@ -31,7 +29,6 @@ from tests.problems.helpers.mpmath_comparison import assert_agrees_with_mpmath
 _DOUBLE_EXPONENTIAL_NUMBER = (3, 2, 1, 1)
 _SIGNED_POWER_EXPONENTIAL_NUMBER = (3, 2, 1, 2)
 _SELF_POWER_FUNCTION_NUMBER = (3, 2, 1, 3)
-_LINE_TIMES_EXPONENTIAL_NUMBER = (3, 2, 1, 4)
 _LOG_UNIFORM_NOISE_STEPS_NUMBER = (3, 2, 2, 1)
 _LINE_WITH_NOISE_NUMBER = (3, 2, 2, 2)
 _LOG_SCALE_SMOOTH_NOISE_ADDITIVE_NUMBER = (3, 2, 2, 3)
@@ -130,23 +127,6 @@ def test_self_power_function_agrees_with_mpmath(param_values, fraction_of_distan
 
     # --- act / assert -----------------
     assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_times_exponential_agrees_with_mpmath(c):
-    """At every fixed test problem, the function agrees with ``(x - c)*exp(s*x)``, computed by mpmath."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_EXPONENTIAL_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        (s,) = candidate.id.param_values
-
-        def reference(x: mpmath.mpf, s: float = s) -> mpmath.mpf:
-            """Return the line times the exponential."""
-            return (x - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * x)
-
-        assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
 
 
 def test_log_uniform_noise_steps_have_1_absolute_value_per_step_and_change_sign_at_c():
@@ -343,26 +323,6 @@ def test_generalized_topologists_sine_agrees_with_mpmath(param_values, c):
 
     # --- act / assert -----------------
     assert_agrees_with_mpmath(candidate, c=c, root=root, reference=reference)
-
-
-@pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_line_times_stepped_exponential_agrees_with_mpmath(c):
-    """At every fixed test problem, the function agrees with ``(x - c)*exp(s*k/n)``, computed by mpmath from the float64
-    step ``k = floor(n*x + 1/2)``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_LINE_TIMES_STEPPED_EXPONENTIAL_NUMBER)
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        n, s = candidate.id.param_values
-
-        def reference(x: mpmath.mpf, n: float = n, s: float = s) -> mpmath.mpf:
-            """Return the line times the exponential of the step k that float64 computes."""
-            # Next to a jump, float64 can round n*x + 1/2 onto the next step, so the reference uses that step.
-            k = math.floor(n * float(x) + 0.5)
-            return (x - mpmath.mpf(c)) * mpmath.exp(mpmath.mpf(s) * k / mpmath.mpf(n))
-
-        assert_agrees_with_mpmath(candidate, c=c, root=c, reference=reference)
 
 
 def test_line_times_stepped_exponential_is_a_straight_line_on_each_step():

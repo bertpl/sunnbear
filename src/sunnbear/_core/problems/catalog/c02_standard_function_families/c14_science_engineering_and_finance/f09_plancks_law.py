@@ -22,7 +22,7 @@ from sunnbear._core.problems.core import (
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
-from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
+from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, expm1_minus_argument
 
 # `_X_OF_MAXIMUM` is the x-value of the maximum of ``F``, the positive solution of ``x = 3*(1 - exp(-x))``, accurate to
 # 1 unit in the last place.
@@ -93,20 +93,28 @@ class PlancksLaw(Formula):
     def parametrized_fun(x: float, c: float, d: float, d1: float, d2: float) -> float:
         """Evaluate ``F(u) - F(r)`` with ``r = m + d``.
 
-        Next to the root, the difference is computed as ``F(r)*expm1(log(F(u)/F(r)))``.
+        Next to the root, the difference is computed as ``F(r)*(F(u)/F(r) - 1)``, from the offset ``q = u - r``:
+
+        - ``F(u)/F(r)`` is ``(1 + s)^3/(1 + k*expm1(q))``, with ``s = q/r`` and ``k = 1/(1 - exp(-r))``;
+        - so ``F(u)/F(r) - 1`` is ``(q*(3/r - k) + 3*s^2 + s^3 - k*(expm1(q) - q))/(1 + k*expm1(q))``.
         """
         r = _X_OF_MAXIMUM + d
         u, _, offset = shifted_or_stretched_position_and_offsets(x, c, r, math.inf)
         planck_value_at_root = _planck_function(r)
         if abs(offset) > 1.0 or abs(offset) > 0.5 * r:
             # Further from the root, ``F(u)`` and ``F(r)`` differ enough to subtract them. The form in the `else` branch
-            # fails there: both of its logarithms are infinite at u = 0, and expm1(offset) overflows on a wide interval.
+            # fails there, because expm1(offset) overflows on a wide interval.
             return _planck_function(u) - planck_value_at_root
         else:
-            # Next to the root, subtracting the 2 values would cancel their leading digits. Both logarithms are computed
-            # from the offset and are 0 at the root, so f changes sign exactly there.
-            log_ratio = 3.0 * math.log1p(offset / r) - math.log1p(math.expm1(offset) / -math.expm1(-r))
-            return planck_value_at_root * math.expm1(log_ratio)
+            # Next to the root, subtracting the 2 values would cancel their leading digits. The numerator is computed
+            # from the offset and is 0 at the root, so f changes sign exactly there.
+            k = -1.0 / math.expm1(-r)
+            # This is 3/r - k. Its 2 terms nearly cancel next to the maximum, so it is computed from d, with the
+            # equation m = 3*(1 - exp(-m)) of the maximum.
+            first_order_factor = k * (-d - (3.0 - _X_OF_MAXIMUM) * math.expm1(-d)) / r
+            s = offset / r
+            numerator = offset * first_order_factor + s * s * (3.0 + s) - k * expm1_minus_argument(offset)
+            return planck_value_at_root * numerator / (1.0 + k * math.expm1(offset))
 
     def interval_bounds(self, d: float, d1: float, d2: float) -> tuple[float, float]:
         """Return the interval ``[m*(1 - d1), m + d2]``."""
@@ -305,9 +313,10 @@ class PlancksLawPresentation(FormulaPresentation, formula=PlancksLaw):
         "would be positive again.",
         shifts_or_stretches_x_note(),
         shifted_or_stretched_position_and_offsets_note(root_latex=r"\tmp{r}"),
-        r"Next to the root, $f$ is computed as $$\fn{F}(\tmp{r}) \left(e^{D} - 1\right),$$ with $$D = 3 \ln\left(1 + "
-        r"\frac{\Delta}{\tmp{r}}\right) - \ln\left(1 + \frac{e^{\Delta} - 1}{1 - e^{-\tmp{r}}}\right).$$ $D$ equals "
-        r"$\ln(\fn{F}(\tmp{u})) - \ln(\fn{F}(\tmp{r}))$, so 2 nearly equal values of $\fn{F}$ are never subtracted.",
+        r"Next to the root, $f$ is computed as $$\fn{F}(\tmp{r}) \frac{A \Delta + 3 s^2 + s^3 - k (e^{\Delta} - 1 - "
+        r"\Delta)}{1 + k (e^{\Delta} - 1)},$$ with $s = \frac{\Delta}{\tmp{r}}$, $k = \frac{1}{1 - e^{-\tmp{r}}}$ and "
+        r"$A = \frac{3}{\tmp{r}} - k$, so 2 nearly equal values of $\fn{F}$ are never subtracted. $A$ is 0 for a root "
+        r"at the maximum, so it is computed from $\param{d}$ in a form without cancellation.",
     )
     effect_of_c = ShiftsOrStretchesX()
 

@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from types import ModuleType
 
 import tests.problems.catalog as catalog_tests
+from tests.problems.helpers.finite_values import FiniteValuesSpec
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.problems.helpers.sign_change import SignChangeSpec
 
@@ -25,6 +26,13 @@ def collect_sign_change_specs() -> Iterator[SignChangeSpec]:
     `test_formula_changes_sign_next_to_its_roots` checks."""
     for module in _import_modules_named("sign_change_specs"):
         yield from module.SIGN_CHANGE_SPECS
+
+
+def collect_finite_values_specs() -> Iterator[FiniteValuesSpec]:
+    """Yield the entries of every module ``finite_values_specs`` below the catalog's tests: 1 spec for each formula that
+    `test_formula_is_finite_where_it_could_fail` checks."""
+    for module in _import_modules_named("finite_values_specs"):
+        yield from module.FINITE_VALUES_SPECS
 
 
 # ==================================================================================================

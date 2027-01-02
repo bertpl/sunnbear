@@ -1,11 +1,8 @@
-"""Every CDF formula with bounded support stays finite around its interval, and has recipes that share no tuple."""
-
-import math
+"""`DISTRIBUTIONS` names every CDF formula with bounded support, and no 2 recipes of the same formula share a tuple."""
 
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 from .mpmath_comparison_specs import DISTRIBUTIONS
 
@@ -19,21 +16,6 @@ def test_the_distributions_name_every_formula_with_bounded_support():
 
     # --- assert -----------------------
     assert set(DISTRIBUTIONS) == formula_numbers_in_category
-
-
-@pytest.mark.parametrize("formula_number", DISTRIBUTIONS)
-def test_formula_is_finite_everywhere_around_its_interval(formula_number):
-    """At each fixed test problem, ``f`` is finite and does not raise at the support's ends, past them
-    and far from the interval, for ``c`` that shifts and that stretches."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        a, b = candidate.a, candidate.b
-        for c in (-0.5 * (b - a), 0.0, 0.5 * (b - a)):
-            for x in (0.0, c, a, b, math.pi, -math.pi, a - 1.0, b + 1.0, 1e3 * (b + 1.0), -1e300, 1e300):
-                assert math.isfinite(candidate.xc_fun(x, c)), (candidate.id, x, c)
 
 
 @pytest.mark.parametrize("formula_number", DISTRIBUTIONS)

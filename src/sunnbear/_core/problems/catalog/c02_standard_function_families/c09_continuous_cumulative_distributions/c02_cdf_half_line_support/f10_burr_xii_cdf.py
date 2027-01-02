@@ -189,6 +189,8 @@ class BurrXIICDF(Formula):
         FormulaTestCase.invalid(params={"beta": 2.0, "k": 2.0, "r": 1.0, "d1": 2.0**-60, "d2": 0.5}),
         # the lower bound below 0
         FormulaTestCase.invalid(params={"beta": 2.0, "k": 2.0, "r": 1.0, "d1": 1.5, "d2": 0.5}),
+        # f is about 8*10^-304 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"beta": 300.0, "k": 2.0, "r": 3.2, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(
             params={"beta": 2.0, "k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)
         ),

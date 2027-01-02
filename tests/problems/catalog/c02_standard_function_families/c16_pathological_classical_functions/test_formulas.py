@@ -1,6 +1,5 @@
 """These tests cover what the formulas of the pathological classical functions add to their test cases:
 
-- that ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, for every formula;
 - the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath,
   their symmetries, the known values of `TakagiLandsbergFunction`, and that f is not exactly 0 throughout any band
   around their roots;
@@ -26,34 +25,11 @@ import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry, ParamNotation, ParamTable
-from sunnbear._core.problems.presentation import FormulaPresentationRegistry, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
-
-
-# ==================================================================================================
-#  Every formula
-# ==================================================================================================
-_FAMILY_FORMULAS = [formula for formula in FormulaRegistry.formulas() if formula.number[:2] == (2, 16)]
-
-
-@pytest.mark.parametrize("formula", _FAMILY_FORMULAS, ids=[formula.label for formula in _FAMILY_FORMULAS])
-def test_c_shifts_x_by_c_itself(formula):
-    """At every fixed test problem, ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, at x-values across the interval and
-    values of ``c`` in ``[-0.1, 0.1]``, so the formula shifts x by ``c`` itself, as its `effect_of_c` says."""
-    # --- arrange ----------------------
-    candidates = load_fixed_test_problems(formula)
-
-    # --- act / assert -----------------
-    presentation = FormulaPresentationRegistry.presentation_of(formula)
-    assert presentation.effect_of_c == ShiftsXOrY(x_shift_per_unit_of_c=1.0)
-    for candidate in candidates:
-        for x in np.linspace(candidate.a, candidate.b, 11):
-            for c in (-0.1, -0.01, 0.0, 0.003, 0.1):
-                assert candidate.xc_fun(float(x), c) == candidate.xc_fun(float(x) - c, 0.0), (candidate.id, x, c)
 
 
 # ==================================================================================================
@@ -719,44 +695,6 @@ def test_chirp_is_its_tiny_linear_term_where_the_phase_overflows():
             assert value == TINY_LINEAR_TERM_SLOPE * u, (candidate.id, u)
             assert math.copysign(1.0, value) == math.copysign(1.0, u)
             assert value != 0.0
-
-
-# ==================================================================================================
-#  Log-periodic oscillation
-# ==================================================================================================
-def test_log_periodic_oscillation_is_the_real_part_of_a_complex_power():
-    """For ``u > 0``, every fixed test problem of `LogPeriodicOscillation` agrees with the real part of
-    ``u^(alpha + i*beta)``, computed by mpmath, to within 1e-10 of the amplitude ``u^alpha``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 16, 8))
-
-    # --- act / assert -----------------
-    with mpmath.workdps(MPMATH_DIGITS):
-        for candidate in load_fixed_test_problems(formula):
-            alpha, beta = candidate.id.param_values
-            for u in (0.9, 0.5, 0.123, 1e-3, 1e-8):
-                expected = float(mpmath.re(mpmath.power(mpmath.mpf(u), mpmath.mpc(alpha, beta))))
-                assert candidate.xc_fun(u, 0.0) == pytest.approx(expected, rel=0.0, abs=1e-10 * u**alpha), (
-                    candidate.id,
-                    u,
-                )
-
-
-def test_log_periodic_oscillation_is_log_periodic():
-    """For every fixed test problem of `LogPeriodicOscillation`, ``g(u*exp(-2*pi/beta)) = exp(-2*pi*alpha/beta)*g(u)``,
-    to within 1e-9 of the amplitude at ``u*exp(-2*pi/beta)``."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 16, 8))
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        alpha, beta = candidate.id.param_values
-        factor = math.exp(-2.0 * math.pi / beta)
-        for u in (0.9, 0.5, -0.3, 0.07):
-            scaled_u = u * factor
-            expected = factor**alpha * candidate.xc_fun(u, 0.0)
-            tolerance = 1e-9 * abs(scaled_u) ** alpha
-            assert candidate.xc_fun(scaled_u, 0.0) == pytest.approx(expected, rel=0.0, abs=tolerance), (candidate.id, u)
 
 
 # ==================================================================================================

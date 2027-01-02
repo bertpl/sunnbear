@@ -1,8 +1,14 @@
-"""This module holds the data for checking the sign of the sinc function and the Lanczos kernel next to their root."""
+"""This module holds the data for checking the sign of the sinc function, the Dirichlet kernel, the Fejér kernel and the
+Lanczos kernel next to their root."""
 
+import functools
+import math
+
+from tests.problems.helpers.roots_of_candidates import floats_next_to_root
 from tests.problems.helpers.sign_change import (
     RootToCheck,
     SignChangeSpec,
+    x_value_pairs_at_each_float_next_to_root,
     x_value_pairs_at_fraction_of_width_from_root,
     x_value_pairs_at_ulps_from_root,
 )
@@ -14,6 +20,17 @@ def roots_to_check_of_sinc_function(problem, c):
     """Return the root ``n + d + c``, left of which the function has the sign that it has at the lower bound."""
     n, d = problem.id.param_values
     return (RootToCheck.with_sign_left_of_root_from_lower_bound(problem, x=n + d + c),)
+
+
+def roots_to_check_of_peaked_kernel(end_of_fall_in_pi_over_n, problem, c):
+    """Return the root closest to the peak of the Dirichlet or the Fejér kernel, on its right, rounded down to a float.
+
+    Each formula is its kernel minus a level. The kernel decreases from its peak at ``x = c`` to
+    ``x = c + end_of_fall_in_pi_over_n*pi/n``, and passes through every level that the formula accepts.
+    """
+    n, _, _ = problem.id.param_values
+    left, _ = floats_next_to_root(problem, c, c + end_of_fall_in_pi_over_n * math.pi / n, c=c)
+    return (RootToCheck(x=left, sign_right_of_root=-1.0),)
 
 
 def roots_to_check_of_lanczos_kernel(problem, c):
@@ -31,6 +48,18 @@ SIGN_CHANGE_SPECS = (
         # ``pi^2*d*offset/3``, with ``r`` the root and ``offset`` the offset from it. Subtracting their float64 values
         # would give 0 on a band around the root that is wider than the distance to these x-values.
         x_value_pairs_around_root=x_value_pairs_at_fraction_of_width_from_root(),
+    ),
+    *(
+        SignChangeSpec(
+            formula_number=formula_number,
+            c_values=(0.0, 2.0**-30),
+            roots_to_check=functools.partial(roots_to_check_of_peaked_kernel, end_of_fall_in_pi_over_n),
+            # Next to a root close to a peak, the kernel changes by less than 1 unit in the last place from 1 float of x
+            # to the next, so a plain difference of the kernel and the level would be 0 at several floats there.
+            x_value_pairs_around_root=x_value_pairs_at_each_float_next_to_root(10),
+        )
+        # The Dirichlet kernel has a minimum below 0 close to ``3*pi/n``, and the Fejér kernel is 0 at ``2*pi/n``.
+        for formula_number, end_of_fall_in_pi_over_n in (((2, 7, 1, 2), 3.0), ((2, 7, 1, 3), 2.0))
     ),
     SignChangeSpec(
         formula_number=(2, 7, 1, 4),

@@ -15,6 +15,7 @@ from sunnbear._core.problems.core import (
     ProblemId,
 )
 from sunnbear._core.problems.core.exceptions import InvalidParamsError, UnknownFormulaError
+from sunnbear._core.problems.core.precomputed_param_tuples import PrecomputedParamTuplesStore
 from sunnbear._core.publications import Publication
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower, ExampleOddPowerParamConditions
 from tests.problems.helpers.example_taxonomy_nodes import define_category_cls, define_formula_cls
@@ -381,9 +382,25 @@ def test_formula_yielding_no_candidates_is_rejected():
 
 
 def test_every_catalog_formula_validates():
-    """Guards the catalog itself: a malformed formula module fails here, not in a pipeline run."""
+    """In each formula, the parameter names of the recipes and of the methods agree, and each recipe has a valid
+    combination, which gives a test problem."""
+    # --- act / assert -----------------
     for formula in FormulaRegistry.formulas():
-        assert formula.build_all_candidates(), formula.name
+        formula._validate_recipes(formula.recipes())
+        formula._validate_param_name_consistency()
+        for i_recipe, recipe in enumerate(formula.recipes(), start=1):
+            # a recipe with precomputed tuples can start with so many invalid combinations that it takes minutes to find
+            # the 1st valid one
+            entry = PrecomputedParamTuplesStore.load().find(formula.stable_id, recipe)
+            if entry is not None:
+                combinations = map(recipe.combination_at, entry.combination_indices)
+            else:
+                combinations = recipe.combinations()
+            valid_combination = next(
+                (combination for combination in combinations if formula.check_param_tuple_validity(*combination)), None
+            )
+            assert valid_combination is not None, f"Recipe {i_recipe} of {formula.label} has no valid combination."
+            formula.build_candidate(valid_combination)
 
 
 # ==================================================================================================

@@ -17,14 +17,6 @@ A test marked `only_with_numba_jit` is skipped with JIT off, for 1 of 2 reasons:
 
 Mark a test this way only when every line inside sunnbear's numba-compiled functions that the test
 runs is also run by a test with JIT off, so that skipping it loses no coverage.
-
-Pytest's option `--include-slow-tests` has 2 effects:
-
-- a test marked `slow_test` runs; without the option, it is skipped in both modes;
-- the tests of a formula run on every test problem of its recipes; without the option, `load_fixed_test_problems` gives
-  them only the formula's few test problems in `fixed_test_problems.csv`.
-
-Neither CI nor the Makefile passes the option, so pass it to pytest yourself.
 """
 
 import os
@@ -99,7 +91,6 @@ def empty_fixed_test_problems_file(tmp_path, monkeypatch):
     path = tmp_path / "fixed_test_problems.csv"
     path.touch()
     monkeypatch.setattr(fixed_test_problems, "_FILE_PATH", path)
-    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
     monkeypatch.setattr(example_formulas.ExampleCubic, "stable_id", "cubic")
     monkeypatch.setattr(example_formulas.ExampleOddPower, "stable_id", "oddpower")
 
@@ -111,20 +102,8 @@ def temporary_precomputed_param_tuples_store(tmp_path, monkeypatch):
     monkeypatch.setattr(PrecomputedParamTuplesStore, "_loaded_tuples", None)
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
-    """Add the option `--include-slow-tests`, with which pytest also runs the tests marked `slow_test`, and runs the
-    tests of a formula on every test problem of its recipes."""
-    parser.addoption(
-        "--include-slow-tests",
-        action="store_true",
-        help="also run the tests marked slow_test, and test each formula on every test problem of its recipes",
-    )
-
-
 def pytest_configure(config: pytest.Config) -> None:
-    """Pass the option `--include-slow-tests` on to `load_fixed_test_problems`, and compile max-div's numba functions.
-
-    The functions are compiled once, in the process that starts the test run, before any test runs.
+    """Compile max-div's numba functions once, in the process that starts the test run, before any test runs.
 
     The compiled code is written to numba's disk cache, from which every xdist worker and every max-div worker
     process loads it; without this step, max-div compiles each function inside the first solve that calls it.
@@ -132,9 +111,6 @@ def pytest_configure(config: pytest.Config) -> None:
     A collect-only run runs no test, so it skips the compilation. A run without JIT skips it too, because
     `import_max_div_with_jit` has already compiled the functions in each process.
     """
-    # xdist gives each worker the options of the test run, so the assignment also sets the variable in the workers
-    fixed_test_problems.needs_every_test_problem = config.getoption("--include-slow-tests")
-
     is_xdist_worker = hasattr(config, "workerinput")
     if (not is_xdist_worker) and (not config.option.collectonly) and (not numba.config.DISABLE_JIT):
         max_div.numba_precompile()
@@ -154,8 +130,7 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Skip `only_with_numba_jit` tests when numba runs with JIT disabled, and `slow_test` tests unless pytest gets the
-    option `--include-slow-tests`.
+    """Skip `only_with_numba_jit` tests when numba runs with JIT disabled.
 
     The check for JIT reads `numba.config.DISABLE_JIT`, numba's own parsed value of `NUMBA_DISABLE_JIT`, so a
     value such as `0` does not skip tests.
@@ -164,9 +139,4 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         skip_marker = pytest.mark.skip(reason="requires numba JIT (running with NUMBA_DISABLE_JIT)")
         for item in items:
             if "only_with_numba_jit" in item.keywords:
-                item.add_marker(skip_marker)
-    if not config.getoption("--include-slow-tests"):
-        skip_marker = pytest.mark.skip(reason="slow test (running without --include-slow-tests)")
-        for item in items:
-            if "slow_test" in item.keywords:
                 item.add_marker(skip_marker)

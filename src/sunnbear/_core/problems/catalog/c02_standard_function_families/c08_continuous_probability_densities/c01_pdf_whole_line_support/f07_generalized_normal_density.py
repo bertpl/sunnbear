@@ -133,6 +133,8 @@ class GeneralizedNormalDensity(Formula):
         FormulaTestCase.invalid(params={"beta": 50.0, "r": -1.5, "d1": 1.0, "d2": 0.5}),
         # |r|^beta = 10^-310, which is subnormal
         FormulaTestCase.invalid(params={"beta": 310.0, "r": -0.1, "d1": 10.0, "d2": 0.5}),
+        # |r|^beta = 10^-301 is large enough, but p(r + d2*|r|) - p(r) = 3*10^-303 is not
+        FormulaTestCase.invalid(params={"beta": 301.0, "r": -0.1, "d1": 10.0, "d2": 1e-4}),
         # the root closer to 0 than 10^-6
         FormulaTestCase.invalid(params={"beta": 3.0, "r": -9e-7, "d1": 1e6, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"beta": 3.0, "r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),

@@ -1,9 +1,9 @@
 """These tests cover what the trigonometric function formulas add to the plain functions:
 
-- the precision of `Cosine` and `InverseTangent` next to the root, where subtracting 2 nearly equal values would cancel
-  their leading digits;
+- the precision of `InverseTangent` next to the root, where subtracting 2 nearly equal values would cancel their leading
+  digits;
 - the agreement of `Secant` with mpmath far from its upper bound;
-- the sign changes of `TangentAcrossPoles` and `Secant`, and their finite values at or next to their poles;
+- the sign changes of `TangentAcrossPoles` and `Secant`, and the size of the tangent at its poles;
 - the values of ``c`` for which `Secant` is NaN.
 """
 
@@ -16,35 +16,13 @@ import pytest
 from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonometric_functions.f05_secant import (
     smallest_positive_root_of_secant_minus_level,
 )
-from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry
-from tests.problems.helpers.c_range import c_range_or_rejection_reason
+from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
+
+from .finite_values_specs import poles_of_secant_with_index_and_c
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
-
-
-def test_cosine_keeps_full_precision_next_to_its_root():
-    """At ``c = 0`` and every ``d``, `Cosine` agrees with ``cos(pi*x/2) - cos(pi*d/2)`` from mpmath next to its root
-    ``x = d``, to within a relative 1e-8.
-
-    The tolerance covers the rounding of ``pi*x/2``, which at a relative distance of 1e-6 from the root changes
-    ``pi*x/2 - pi*d/2`` by up to about 1e-10 of its value.
-
-    Computed as the difference of 2 cosines, the function would have an error of about 1e-16, which for a small ``d`` is
-    many orders of magnitude larger than the function's value at a relative distance of 1e-6 from the root.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 5, 2))
-
-    # --- act / assert -----------------
-    with mpmath.workdps(MPMATH_DIGITS):
-        for candidate in load_fixed_test_problems(formula):
-            [d] = candidate.id.param_values
-            for x in (0.5 * d, d * (1.0 - 1e-6), d * (1.0 + 1e-6), 1.5 * d):
-                half_pi = mpmath.pi / 2
-                expected = float(mpmath.cos(half_pi * mpmath.mpf(x)) - mpmath.cos(half_pi * mpmath.mpf(d)))
-                assert candidate.xc_fun(x, 0.0) == pytest.approx(expected, rel=1e-8, abs=0.0), (candidate.id, x)
 
 
 def test_inverse_tangent_keeps_full_precision_at_every_d():
@@ -125,9 +103,9 @@ def test_formula_changes_sign_2_n_plus_1_times(formula_number, param_tuples, x_v
         assert n_sign_changes == 2 * n + 1, candidate.id
 
 
-def test_tangent_across_poles_is_finite_at_its_poles():
-    """At ``c = 0``, `TangentAcrossPoles` is finite at the odd integers, where its poles lie, and at least about as
-    large there as the rounding of ``0.5*pi*x`` allows.
+def test_tangent_across_poles_is_large_at_its_poles():
+    """At ``c = 0``, `TangentAcrossPoles` is large at the odd integers, where its poles lie: its absolute value exceeds
+    0.99 divided by 1 ulp of ``0.5*pi*x``.
 
     The function does not depend on ``n``, so the candidate with the widest interval covers the poles of all others.
     """
@@ -146,7 +124,7 @@ def test_tangent_across_poles_is_finite_at_its_poles():
     assert n == 2.0**30
     for k, value in zip(odd_integers, values, strict=True):
         # 0.5*pi*k is rounded by at most 1 ulp in all, and next to a pole, the tangent is 1 over the distance to it
-        assert 0.99 / math.ulp(0.5 * math.pi * k) < abs(value) < math.inf, k
+        assert 0.99 / math.ulp(0.5 * math.pi * k) < abs(value), k
 
 
 def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
@@ -178,51 +156,21 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
 
 
-def test_secant_is_finite_and_changes_sign_next_to_its_poles():
-    """At each fixed test problem with a pole, `Secant` is finite next to its poles, and has opposite signs on the 2
-    sides of each.
-
-    The test covers:
-
-    - the 1st, the 2nd and the last pole of the interval, counted from the upper bound;
-    - the 9 floats around each of these poles;
-    - ``c = 0`` and both ends of the c-range.
-
-    The benchmark's candidate validation rejects a test problem without a c-range, so the test checks it only for
-    ``c = 0``. The test fails if more than half of the test problems with a pole have no c-range, because it would then
-    check too little.
-    """
+def test_secant_changes_sign_across_its_poles():
+    """At each fixed test problem with a pole, `Secant` has opposite signs 4 ulps left and right of the poles that
+    `poles_of_secant_with_index_and_c` gives."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
     candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[0] >= 1.0]
 
     # --- act / assert -----------------
     assert candidates
-    n_without_c_range = 0
     for candidate in candidates:
-        n, d, _ = candidate.id.param_values
-        c_range = c_range_or_rejection_reason(candidate)
-        if isinstance(c_range, CRange):
-            c_values = (c_range.c_min, 0.0, c_range.c_max)
-        else:
-            c_values = (0.0,)
-            n_without_c_range += 1
-        for c, i in itertools.product(c_values, {i for i in (1, 2, int(n)) if i <= n}):
-            # Where the root lies close to the pole at pi/2, computing the i-th pole in float64 would give a value that
-            # is off by more than the 4 floats that the test evaluates on each side of the i-th pole.
-            with mpmath.workdps(MPMATH_DIGITS):
-                if c >= 0.0:
-                    stretch_factor = 1
-                else:
-                    distance_from_root_to_pole = mpmath.pi / 2 - smallest_positive_root_of_secant_minus_level(d)
-                    stretch_factor = distance_from_root_to_pole / (distance_from_root_to_pole - c)
-                pole = float(mpmath.pi / 2 - i * mpmath.pi / stretch_factor + max(c, 0.0))
-            values = [candidate.xc_fun(pole + k * math.ulp(pole), c) for k in range(-4, 5)]
-            assert all(math.isfinite(value) for value in values), (candidate.id, i, c)
+        for i, c, pole in poles_of_secant_with_index_and_c(candidate):
+            value_left, value_right = (candidate.xc_fun(pole + k * math.ulp(pole), c) for k in (-4, 4))
             # right of every pole with an odd i lies a valley, in which f goes to infinity next to the pole
             sign_right_of_pole = 1.0 if i % 2 == 1 else -1.0
-            assert sign_right_of_pole * values[0] < 0.0 < sign_right_of_pole * values[-1], (candidate.id, i, c)
-    assert n_without_c_range <= len(candidates) / 2
+            assert sign_right_of_pole * value_left < 0.0 < sign_right_of_pole * value_right, (candidate.id, i, c)
 
 
 def test_secant_is_nan_for_a_c_that_moves_its_root_or_a_pole_across_a_bound():

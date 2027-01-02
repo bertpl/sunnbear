@@ -238,7 +238,6 @@ ignore-words-list = "annote,intoto,ned,nome,nomes,trough"
 addopts = "--strict-markers"
 markers = [
     "only_with_numba_jit: the test needs numba's JIT, so it skips when NUMBA_DISABLE_JIT is set (tests/conftest.py)",
-    "slow_test: the test takes long, so CI leaves it out; it runs only with --include-slow-tests (tests/conftest.py)",
 ]
 # With numba's JIT disabled, the noise functions' splitmix64 runs as numpy uint64 arithmetic, whose overflow wraps
 # around as splitmix64 needs. noise.py sets its own filter on import, but pytest restores its warning filters after

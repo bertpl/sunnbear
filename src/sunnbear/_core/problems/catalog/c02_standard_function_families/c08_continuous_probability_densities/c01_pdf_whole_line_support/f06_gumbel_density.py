@@ -108,6 +108,8 @@ class GumbelDensity(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 6.0}),  # the 2nd root, near 1.5, inside
         FormulaTestCase.invalid(params={"r": -7.0, "d1": 0.1, "d2": 0.1}),  # the level exp(7 - e^7), below 2^-1000
         FormulaTestCase.invalid(params={"r": -9e-7, "d1": 1e6, "d2": 0.5}),  # the root closer to 0 than 10^-6
+        # f is about -9*10^-302 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"r": 679.0, "d1": 0.5, "d2": 1e-09}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

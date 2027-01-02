@@ -1,5 +1,6 @@
-"""The formulas of the functions related to the gamma function keep their precision next to their zeros, are finite at
-their poles, and neither exceed `HIGHEST_ABS_FUNCTION_VALUE` nor underflow at their bounds."""
+"""The formulas of the functions related to the gamma function keep their precision next to their zeros, and their
+conditions accept exactly the tuples whose values neither exceed `HIGHEST_ABS_FUNCTION_VALUE` nor underflow at the
+bounds."""
 
 import math
 
@@ -9,16 +10,12 @@ import pytest
 from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE, LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
-from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 from .mpmath_comparison_specs import barnes_g_function_in_mpmath, reciprocal_gamma_function_in_mpmath
 
-_DIGAMMA_FUNCTION_NUMBER = (2, 7, 2, 3)
-_LOG_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 4)
 _BARNES_G_FUNCTION_NUMBER = (2, 7, 2, 5)
 _RECIPROCAL_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 6)
 _HADAMARDS_GAMMA_FUNCTION_NUMBER = (2, 7, 2, 7)
-_POLYGAMMA_FUNCTION_NUMBER = (2, 7, 2, 8)
 
 
 # ==================================================================================================
@@ -53,47 +50,6 @@ def test_formula_keeps_its_relative_precision_next_to_its_zeros(formula_number, 
 # ==================================================================================================
 #  Size of the values
 # ==================================================================================================
-@pytest.mark.parametrize(
-    "formula_number",
-    [_DIGAMMA_FUNCTION_NUMBER, _LOG_GAMMA_FUNCTION_NUMBER],
-    ids=["digamma_function", "log_gamma_function"],
-)
-def test_formula_is_finite_at_its_poles(formula_number):
-    """Every fixed test problem is finite, and at most 2^121 in magnitude, at and next to every pole in its interval.
-
-    The bound is 2^121, because a float64 lies at least about 2^-120 from each moved pole, and ``|psi|`` is about 1
-    divided by that distance there.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-    offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-60, 2.0**-52, 2.0**-40))]
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        for pole in range(math.ceil(candidate.a), min(math.floor(candidate.b), 0) + 1):
-            for c in (0.0, 2.0**-60, -(2.0**-60), 0.1, -0.1):
-                for offset in offsets:
-                    value = candidate.xc_fun(pole + c + offset, c)
-                    assert abs(value) <= 2.0**121, (candidate.id, pole, c, offset)
-
-
-def test_polygamma_function_is_finite_at_its_poles():
-    """The polygamma function is finite at and next to the poles in its interval, also where ``c`` moves them."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_POLYGAMMA_FUNCTION_NUMBER)
-    offsets = [0.0, *(side * offset for side in (-1.0, 1.0) for offset in (5e-324, 2.0**-60, 2.0**-52, 2.0**-40))]
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        _, m, r, _, b = candidate.id.param_values
-        if m > 0.0 and b > 0.0:
-            for pole in (1.0 - m, 0.0):
-                for c in (0.0, 2.0**-60, -(2.0**-60), 0.1, -0.1):
-                    moved_pole = -m + (pole + m) * (r + m + c) / (r + m)
-                    for offset in offsets:
-                        assert math.isfinite(candidate.xc_fun(moved_pole + offset, c)), (candidate.id, pole, c, offset)
-
-
 def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tuple[float, float]:
     """Return the highest ``|f|`` on the interval and the lowest ``|f|`` at its bounds, over the calibrated c-range.
 
@@ -110,24 +66,6 @@ def _extreme_abs_values_over_the_c_range(candidate: CandidateTestProblem) -> tup
     highest_abs_value = max(abs(f(float(x), c)) for x in np.linspace(a, b, 101) for c in c_values)
     lowest_abs_value_at_bounds = min(abs(f(bound, c)) for bound in (a, b) for c in c_values)
     return highest_abs_value, lowest_abs_value_at_bounds
-
-
-@pytest.mark.parametrize(
-    "formula_number",
-    [_BARNES_G_FUNCTION_NUMBER, _RECIPROCAL_GAMMA_FUNCTION_NUMBER, _HADAMARDS_GAMMA_FUNCTION_NUMBER],
-    ids=["barnes_g_function", "reciprocal_gamma_function", "hadamards_gamma_function"],
-)
-def test_values_neither_exceed_the_limit_nor_underflow(formula_number):
-    """At each fixed test problem, for every ``c`` of the c-range, ``|f|`` is at most `HIGHEST_ABS_FUNCTION_VALUE` on
-    the interval, and at least `LOWEST_ABS_VALUE_AWAY_FROM_ROOTS` at its bounds."""
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-
-    # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
-        highest_abs_value, lowest_abs_value_at_bounds = _extreme_abs_values_over_the_c_range(candidate)
-        assert highest_abs_value <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
-        assert lowest_abs_value_at_bounds >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS, candidate.id
 
 
 @pytest.mark.parametrize(

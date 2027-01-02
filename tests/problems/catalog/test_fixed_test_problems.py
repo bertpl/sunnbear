@@ -5,9 +5,8 @@ import math
 
 import pytest
 
-from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
 from sunnbear._core.utils.class_origin import is_sunnbear_module
-from tests.problems.helpers import fixed_test_problems
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 from tests.problems.helpers.fixed_test_problems import (
     load_fixed_test_problems,
@@ -15,25 +14,41 @@ from tests.problems.helpers.fixed_test_problems import (
     write_fixed_test_problems,
 )
 
+_SHIPPED_FORMULAS = [formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)]
+
 
 # ==================================================================================================
 #  The file
 # ==================================================================================================
-def test_every_formula_has_valid_fixed_test_problems(monkeypatch):
+def test_every_formula_has_valid_fixed_test_problems():
     """The file has test problems of exactly the shipped formulas, and each formula accepts its own."""
     # --- arrange ----------------------
-    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
-    formulas = [formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)]
     stable_ids_in_file = stable_ids_with_fixed_test_problems()
 
     # --- act / assert -----------------
-    formulas_without_rows = [formula.label for formula in formulas if formula.stable_id not in stable_ids_in_file]
+    formulas_without_rows = [
+        formula.label for formula in _SHIPPED_FORMULAS if formula.stable_id not in stable_ids_in_file
+    ]
     assert formulas_without_rows == [], "Run `make precomputed-data`."
-    assert stable_ids_in_file - {formula.stable_id for formula in formulas} == set(), (
+    assert stable_ids_in_file - {formula.stable_id for formula in _SHIPPED_FORMULAS} == set(), (
         "delete the rows of the formulas that sunnbear no longer has"
     )
-    for formula in formulas:
+    for formula in _SHIPPED_FORMULAS:
         load_fixed_test_problems(formula)  # this call raises if the formula rejects a test problem
+
+
+@pytest.mark.parametrize(
+    "formula",
+    # category 1 reproduces published test problems as they are, and some of these have no sign change
+    [formula for formula in _SHIPPED_FORMULAS if formula.number[0] in (2, 3)],
+    ids=lambda formula: formula.format_number(formula.number),
+)
+def test_fixed_test_problems_have_opposite_signs_at_the_bounds(formula):
+    """At ``c = 0``, each fixed test problem is negative at one bound of its interval and positive at the other."""
+    # --- act / assert -----------------
+    for test_problem in load_fixed_test_problems(formula):
+        value_at_a, value_at_b = (_value_or_infinity(test_problem, x) for x in (test_problem.a, test_problem.b))
+        assert min(value_at_a, value_at_b) < 0.0 < max(value_at_a, value_at_b), test_problem.id
 
 
 # ==================================================================================================
@@ -89,12 +104,16 @@ def test_loading_a_test_problem_that_the_formula_rejects_raises(empty_fixed_test
     assert len(load_fixed_test_problems(formula, needs_validation=False)) == 1
 
 
-def test_loading_returns_every_test_problem_with_the_option_for_slow_tests(empty_fixed_test_problems_file, monkeypatch):
-    """When `needs_every_test_problem` is True, `load_fixed_test_problems` returns every test problem of the formula's
-    recipes."""
-    # --- arrange ----------------------
-    formula = ExampleCubic()
-    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", True)
+# ==================================================================================================
+#  Helpers
+# ==================================================================================================
+def _value_or_infinity(test_problem: CandidateTestProblem, x: float) -> float:
+    """Return the function's value at `x` and ``c = 0``, or infinity where it overflows.
 
-    # --- act / assert -----------------
-    assert load_fixed_test_problems(formula) == list(formula.build_all_candidates())
+    On overflow, a numba-compiled formula returns infinity, while plain Python raises. The infinity returned here is
+    positive, because every formula that overflows at a bound does so at a positive value.
+    """
+    try:
+        return test_problem.xc_fun(x, 0.0)
+    except OverflowError:
+        return math.inf

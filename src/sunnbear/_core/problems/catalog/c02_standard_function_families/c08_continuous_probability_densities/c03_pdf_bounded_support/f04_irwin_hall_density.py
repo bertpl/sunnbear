@@ -148,6 +148,8 @@ class IrwinHallDensity(Formula):
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 0.0, "d2": 0.4}),  # d1 <= 0
         # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"n": 3.0, "r": 1.0, "d1": 2.0, "d2": 0.4}),
+        # f is about -10^-303 at the lower bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"n": 3.0, "r": 1e-150, "d1": 0.001, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"n": 3.0, "r": 1.0, "d1": 1.0, "d2": 1.0}, expected=(0.0, 3.0)),
     )
 

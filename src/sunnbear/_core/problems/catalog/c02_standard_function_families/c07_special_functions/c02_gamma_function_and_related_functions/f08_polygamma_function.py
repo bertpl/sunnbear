@@ -24,6 +24,9 @@ from .extremum_locations_and_pole_offset import POLE_OFFSET
 
 # `_HIGHEST_M` limits the number of steps of the recurrence in `dd_polygamma`: each further pole adds 1 step.
 _HIGHEST_M = 1024
+# `_argument_moved_off_poles` keeps this distance from the poles. At this distance, the function of the highest order is
+# about 7!*2^480, which is 1.6*10^148 and so just below `HIGHEST_ABS_FUNCTION_VALUE`.
+_LOWEST_DISTANCE_FROM_POLE = 2.0**-60
 # `_ZETA_3` is the value of the Riemann zeta function at 3, which gives psi'' in closed form in the test cases.
 _ZETA_3 = 1.2020569031595942
 
@@ -32,7 +35,8 @@ class PolygammaFunctionParamConditions(ParamConditionsEnum):
     """`PolygammaFunctionParamConditions` holds the conditions on the parameters of `PolygammaFunction`."""
 
     N_IS_INTEGER_IN_RANGE = (
-        r"$\param{n}$ is an integer from 1 to 7: up to this order, $f$ is finite even at the float closest to a pole"
+        r"$\param{n}$ is an integer from 1 to 7: up to this order, $|f| \le 10^{150}$ holds at every float next to a "
+        "pole"
     )
     M_IS_INTEGER_IN_RANGE = (
         r"$\param{m}$ is an integer from 0 to 1024, because each further pole makes $f$ slower to evaluate"
@@ -84,6 +88,8 @@ class PolygammaFunction(Formula):
     The formula moves every pole right by `POLE_OFFSET`, so that the function is finite at every x: it computes ``F(u)``
     as ``psi^(n)(u - POLE_OFFSET)``, with ``psi`` the digamma function.
 
+    Next to a pole, `_argument_moved_off_poles` keeps ``abs(f)`` at or below `HIGHEST_ABS_FUNCTION_VALUE`.
+
     The 2 values of ``F`` are subtracted as double-doubles, because they nearly cancel next to the root.
 
     References:
@@ -100,15 +106,8 @@ class PolygammaFunction(Formula):
     def parametrized_fun(x: float, c: float, n: float, m: float, r: float, d: float, b: float) -> float:
         """Evaluate ``F(u) - F(r)``; NaN where ``c`` moves a positive root to the pole at ``-m`` or left of it."""
         u = _stretched_x(x, c, m, r)
-        # Where the hi part of u is the float64 2^-60, its lo part is left out, because it could place u on a pole, or
-        # so close to one that F overflows: `POLE_OFFSET` moves the pole at 0 to 2^-60 + 2^-120.
-        #
-        # - Every other u lies at least 2^-120 from each pole, and F is finite there for each order n.
-        # - f has no root at 2^-60: F is so large there that no r of a valid tuple has the same value of F.
-        if u.hi == POLE_OFFSET.hi:
-            u = DoubleDouble(u.hi, 0.0)
         order = int(n)
-        value_at_u = dd_polygamma(order, dd_sub(u, POLE_OFFSET))
+        value_at_u = dd_polygamma(order, _argument_moved_off_poles(dd_sub(u, POLE_OFFSET)))
         value_at_r = dd_polygamma(order, dd_sub(DoubleDouble(r, 0.0), POLE_OFFSET))
         return dd_sub(value_at_u, value_at_r).hi
 
@@ -298,21 +297,21 @@ class PolygammaFunction(Formula):
         FormulaTestCase.value(
             params={"n": 2.0, "m": 2.0, "r": 1.0, "d": 0.25, "b": 8.0}, x=0.0, c=0.0, expected=2.0**181, rtol=1e-15
         ),
-        # at x = 2^-60, the pole at 2^-60 + 2^-120 lies 2^-120 right of x
+        # at x = 2^-60, the pole at 2^-60 + 2^-120 lies 2^-120 right of x, and the formula evaluates F 2^-60 left of it
         FormulaTestCase.value(
             params={"n": 7.0, "m": 1.0, "r": 1.0, "d": 0.25, "b": 8.0},
             x=2.0**-60,
             c=0.0,
-            expected=math.factorial(7) * 2.0**960,
+            expected=math.factorial(7) * 2.0**480,
             rtol=1e-15,
         ),
         # c stretches x to a u at a distance of about 2^-150 from the pole at 2^-60 + 2^-120, so u is closer to the pole
-        # than any float64 is; the formula evaluates F at 2^-60 instead
+        # than any float64 is; the formula evaluates F at a distance of 2^-60 from the pole
         FormulaTestCase.value(
             params={"n": 7.0, "m": 0.0, "r": 1.0, "d": 0.25, "b": 8.0},
             x=2.0**-60 + 2.0**-90,
             c=2.0**-30 - 2.0**-60,
-            expected=math.factorial(7) * 2.0**960,
+            expected=math.factorial(7) * 2.0**480,
             rtol=1e-15,
         ),
         FormulaTestCase.invalid(params={"n": 0.0, "m": 0.0, "r": 1.0, "d": 0.25, "b": 8.0}),
@@ -345,7 +344,7 @@ class PolygammaFunction(Formula):
 # ==================================================================================================
 #  Helpers
 # ==================================================================================================
-# This function stands outside the formula's class, because numba compiles no methods.
+# These functions stand outside the formula's class, because numba compiles no methods.
 @numba.njit
 def _stretched_x(x: float, c: float, m: float, r: float) -> DoubleDouble:
     """Return ``u``, which is x stretched about a pole such that ``x = r + c`` gives ``u = r``.
@@ -363,6 +362,24 @@ def _stretched_x(x: float, c: float, m: float, r: float) -> DoubleDouble:
         return dd_add_float(dd_mul(two_sum(x, m), stretch_factor), -m)
     else:
         return DoubleDouble(math.nan, math.nan)
+
+
+@numba.njit
+def _argument_moved_off_poles(v: DoubleDouble) -> DoubleDouble:
+    """Return ``v``, or if it lies closer than 2^-60 to a pole of ``psi^(n)``, the point at that distance from the pole.
+
+    That point lies on the same side of the pole as ``v``, so that the function keeps its sign there.
+    """
+    # the poles are 0 and the negative integers; a NaN takes the `else` branch, and stays NaN
+    if v.hi < 0.5:
+        nearest_pole = float(math.floor(v.hi + 0.5))
+    else:
+        nearest_pole = 0.0
+    distance = dd_add_float(v, -nearest_pole).hi
+    if abs(distance) < _LOWEST_DISTANCE_FROM_POLE:
+        return two_sum(nearest_pole, math.copysign(_LOWEST_DISTANCE_FROM_POLE, distance))
+    else:
+        return v
 
 
 # ==================================================================================================
@@ -432,6 +449,8 @@ class PolygammaFunctionPresentation(FormulaPresentation, formula=PolygammaFuncti
         r"on both sides of a pole, so the pole would add roots without changing the signs at the bounds.",
         r"$\tmp{\delta}$ moves the poles of $f$, so that no float lies on a pole and $f$ is finite at every $\x$. "
         r"$\tmp{\delta}$ has 2 terms, because $2^{-60}$ alone would move the pole at 0 to a float.",
+        r"Where the argument of $\psi^{(\param{n})}$ lies closer than $2^{-60}$ to a pole, the formula evaluates the "
+        r"function at that distance from the pole, on the same side, so that $|f| \le 10^{150}$.",
         r"The 2 values of $\fn{F}$ nearly cancel next to the root. They are computed and subtracted with about 80 "
         r"correct bits, so that $f$ stays accurate there.",
     )

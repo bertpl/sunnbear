@@ -134,6 +134,8 @@ class InverseGaussianDensity(Formula):
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
         # the lower bound lies outside the support
         FormulaTestCase.invalid(params={"lambda_": 1.0, "r": 1.5, "d1": 2.0, "d2": 1.0}),
+        # f is about -10^-302 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"lambda_": 30.0, "r": 47.0, "d1": 0.5, "d2": 1e-09}),
         FormulaTestCase.interval_bounds(params={"lambda_": 1.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 

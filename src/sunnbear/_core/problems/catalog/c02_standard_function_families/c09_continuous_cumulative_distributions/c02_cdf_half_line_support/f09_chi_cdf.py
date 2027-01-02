@@ -137,6 +137,8 @@ class ChiCDF(Formula):
         FormulaTestCase.invalid(params={"k": 3.0, "r": 1.5, "d1": 0.0, "d2": 1.0}),  # d1 <= 0
         # the lower bound rounds to the root
         FormulaTestCase.invalid(params={"k": 3.0, "r": 1.5, "d1": 1e-20, "d2": 1.0}),
+        # f is about -4*10^-303 at the lower bound and 6*10^-303 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"k": 2.0, "r": 1e-151, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"k": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 

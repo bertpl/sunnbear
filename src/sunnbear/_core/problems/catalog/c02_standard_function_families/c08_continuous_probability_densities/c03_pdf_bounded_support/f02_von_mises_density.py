@@ -113,6 +113,8 @@ class VonMisesDensity(Formula):
         FormulaTestCase.invalid(params={"kappa": 1000.0, "r": 3.0, "d1": 0.01, "d2": 0.01}),
         FormulaTestCase.invalid(params={"kappa": 2.0, "r": 4.0, "d1": 0.5, "d2": 0.5}),  # r > pi
         FormulaTestCase.invalid(params={"kappa": 2.0, "r": 1.5, "d1": 0.0, "d2": 0.5}),  # d1 <= 0
+        # f is about 7*10^-303 at the lower bound and -10^-302 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"kappa": 2.0, "r": 1e-151, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"kappa": 2.0, "r": 1.0, "d1": 1.0, "d2": 1.5}, expected=(0.0, 2.5)),
     )
 

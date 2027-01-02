@@ -9,7 +9,7 @@
 - `SawtoothWaveFourierPartialSum` at the floats next to a triple root;
 - `ButterworthFilterGain` and `ChebyshevFilterGain` against mpmath, and their form beyond the cutoff, which never
   overflows;
-- the Bernstein form of `Smoothstep` against mpmath, and its symmetry.
+- the symmetry of the Bernstein form of `Smoothstep`.
 """
 
 import itertools
@@ -326,30 +326,6 @@ def test_filter_gain_is_minus_d_far_beyond_the_cutoff_at_its_highest_order(formu
 # ==================================================================================================
 #  Smoothstep
 # ==================================================================================================
-def test_smoothstep_agrees_with_mpmath():
-    """At every order of the fixed test problems, the Bernstein form of `Smoothstep` at the level 0 agrees with mpmath's
-    regularized incomplete beta function ``I_t(n + 1, n + 1)``, which equals the generalized smoothstep ``S_n(t)`` of
-    order ``n``, to within a relative 1e-10.
-
-    The tolerance covers the rounding of the binomial coefficients, which the formula computes from ``lgamma``, with a
-    margin for Linux, whose ``lgamma`` rounds differently than macOS's. A value of ``S_n`` that underflows in float64
-    is compared with an absolute tolerance of 1e-300.
-    """
-    # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 12, 11))
-    orders = sorted({candidate.id.param_values[0] for candidate in load_fixed_test_problems(formula)})
-
-    # --- act / assert -----------------
-    for n in orders:
-        smoothstep_n = formula.bind_xc_fun((n, 4.0, 0.0))
-        for x in (1e-6 - 0.5, -0.4, -0.25, -0.05, 0.0, 0.2, 0.45, 0.499):
-            # At c = 0, the formula's argument t is the float x + 1/2.
-            t = x + 0.5
-            with mpmath.workdps(MPMATH_DIGITS):
-                expected = float(mpmath.betainc(n + 1, n + 1, 0, mpmath.mpf(t), regularized=True))
-            assert smoothstep_n(x, 0.0) == pytest.approx(expected, rel=1e-10, abs=1e-300), (n, x)
-
-
 @pytest.mark.parametrize("n", [1, 16, 1024])
 def test_smoothstep_is_symmetric_about_its_middle(n):
     """``S_n(1 - t) = 1 - S_n(t)`` to within 1e-12 at each order of the parametrization, so the sum of the Bernstein

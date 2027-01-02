@@ -11,7 +11,6 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from sunnbear._core.problems.core.taxonomy import FormulaTaxonomyNode
-from tests.problems.helpers import fixed_test_problems
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.precomputed_mpmath_values import load_precomputed_mpmath_values
 
@@ -31,18 +30,13 @@ def test_formula_agrees_with_mpmath(spec):
 
     # --- act / assert -----------------
     for test_problem in load_fixed_test_problems(formula):
-        if fixed_test_problems.needs_every_test_problem:
-            # the files hold only the values of the fixed test problems
-            mpmath_values = spec.compute_mpmath_values(test_problem)
-        else:
-            mpmath_values = precomputed_values.values_by_param_values[test_problem.id.param_values]
+        mpmath_values = precomputed_values.values_by_param_values[test_problem.id.param_values]
         assert spec.find_disagreements(test_problem, mpmath_values) == [], test_problem.id
 
 
-def test_precomputed_mpmath_values_are_up_to_date(monkeypatch):
+def test_precomputed_mpmath_values_are_up_to_date():
     """The files hold mpmath's values of exactly the formulas with a spec, and none of these values is stale."""
     # --- arrange ----------------------
-    monkeypatch.setattr(fixed_test_problems, "needs_every_test_problem", False)
     formulas_and_specs = [
         (FormulaRegistry.formula_from_number(spec.formula_number), spec) for spec in collect_mpmath_comparison_specs()
     ]

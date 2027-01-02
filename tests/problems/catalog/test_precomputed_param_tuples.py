@@ -1,10 +1,8 @@
-"""The precomputed tuples are those of every shipped recipe with an `n_tuples`, and no others."""
+"""The precomputed tuples are valid, and are those of every shipped recipe with an `n_tuples`, and no others."""
 
-import numpy as np
 import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
-from sunnbear._core.problems.core.param_tuple_building import ParamTupleSubsetProblem
 from sunnbear._core.problems.core.precomputed_param_tuples import PrecomputedParamTuplesStore
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 
@@ -34,20 +32,16 @@ def test_the_precomputed_tuples_are_those_of_the_shipped_recipes():
     assert len(precomputed_param_tuples.entries) == len(pairs_of_stable_id_and_recipe), "Run `make precomputed-data`."
 
 
-@pytest.mark.slow_test
 @pytest.mark.parametrize("formula", _FORMULAS_WITH_SUBSETS, ids=lambda formula: formula.format_number(formula.number))
-def test_the_precomputed_tuples_come_from_the_present_pool_and_meet_every_constraint(formula):
-    """The stored tuples of each recipe were picked from the pool that the formula's check gives now, and they meet
-    every constraint of `ParamTupleSubsetProblem`."""
+def test_every_precomputed_tuple_is_valid(formula):
+    """Each stored tuple meets the formula's conditions, on every platform.
+
+    `Formula.build_param_tuples` leaves out a stored tuple that is not valid, without a message. So if a condition gave
+    a different result on one platform, that platform would silently lose the tuple.
+    """
+    # --- act / assert -----------------
     for recipe in formula.recipes():
         if recipe.n_tuples is not None:
-            # --- arrange --------------
-            pool = formula.param_tuple_builder.build_pool(recipe)
-            entry = PrecomputedParamTuplesStore.load().find(formula.stable_id, recipe)
-
-            # --- act / assert ---------
-            assert entry.pool_hash == pool.compute_hash(), "Run `make precomputed-data`."
-            picked_rows = set(np.flatnonzero(np.isin(pool.combination_indices, entry.combination_indices)).tolist())
-            assert len(picked_rows) == recipe.n_tuples
-            for constraint in ParamTupleSubsetProblem(pool=pool, n_tuples=recipe.n_tuples).constraints():
-                assert len(picked_rows & constraint.int_set) >= constraint.min_count
+            for index in PrecomputedParamTuplesStore.load().find(formula.stable_id, recipe).combination_indices:
+                combination = recipe.combination_at(index)
+                assert formula.check_param_tuple_validity(*combination), combination

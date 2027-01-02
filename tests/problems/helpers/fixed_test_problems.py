@@ -20,18 +20,12 @@ from sunnbear._core.problems.core import CandidateTestProblem, Formula
 
 _FILE_PATH = Path(__file__).with_name("fixed_test_problems.csv")
 
-# With True, `load_fixed_test_problems` returns every test problem of a formula's recipes. `tests/conftest.py` sets this
-# to True when pytest gets the option `--include-slow-tests`.
-needs_every_test_problem = False
-
 
 # ==================================================================================================
 #  Main API
 # ==================================================================================================
 def load_fixed_test_problems(formula: Formula, *, needs_validation: bool = True) -> list[CandidateTestProblem]:
     """Return the formula's test problems from the file.
-
-    With pytest's option `--include-slow-tests`, the result holds every test problem of the formula's recipes.
 
     Args:
         needs_validation: Whether to check that the formula accepts the test problems. The check evaluates the formula,
@@ -41,25 +35,22 @@ def load_fixed_test_problems(formula: Formula, *, needs_validation: bool = True)
         ValueError: If the file has no test problem of the formula, or if `needs_validation` is True and the file
             has one that the formula rejects.
     """
-    if needs_every_test_problem:
-        return list(formula.build_all_candidates())
-    else:
-        how_to_write_rows = (
-            "Write its rows with `uv run python -m scripts.update_precomputed_data "
-            f"{formula.format_number(formula.number)}`."
-        )
-        param_tuples = _read_param_tuples_by_stable_id(_FILE_PATH).get(formula.stable_id, [])
-        if not param_tuples:
-            raise ValueError(f"{_FILE_PATH.name} has no test problem of {formula.label}. {how_to_write_rows}")
-        test_problems = [formula.build_candidate(param_values) for param_values in param_tuples]
-        if needs_validation:
-            for test_problem in test_problems:
-                if not formula.check_param_tuple_validity(*test_problem.id.param_values):
-                    raise ValueError(
-                        f"{_FILE_PATH.name} has the test problem {test_problem.id}, whose parameter values the formula "
-                        f"rejects. {how_to_write_rows}"
-                    )
-        return test_problems
+    how_to_write_rows = (
+        "Write its rows with `uv run python -m scripts.update_precomputed_data "
+        f"{formula.format_number(formula.number)}`."
+    )
+    param_tuples = _read_param_tuples_by_stable_id(_FILE_PATH).get(formula.stable_id, [])
+    if not param_tuples:
+        raise ValueError(f"{_FILE_PATH.name} has no test problem of {formula.label}. {how_to_write_rows}")
+    test_problems = [formula.build_candidate(param_values) for param_values in param_tuples]
+    if needs_validation:
+        for test_problem in test_problems:
+            if not formula.check_param_tuple_validity(*test_problem.id.param_values):
+                raise ValueError(
+                    f"{_FILE_PATH.name} has the test problem {test_problem.id}, whose parameter values the formula "
+                    f"rejects. {how_to_write_rows}"
+                )
+    return test_problems
 
 
 def stable_ids_with_fixed_test_problems() -> set[str]:

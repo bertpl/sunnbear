@@ -90,6 +90,8 @@ class NormalDensity(Formula):
         FormulaTestCase.invalid(params={"r": -1.0, "d1": 1.0, "d2": 3.0}),  # the 2nd root, at 1, inside
         FormulaTestCase.invalid(params={"r": -40.0, "d1": 0.025, "d2": 0.025}),  # the level exp(-800), below 2^-1000
         FormulaTestCase.invalid(params={"r": -9e-7, "d1": 1e6, "d2": 0.5}),  # the root closer to 0 than 10^-6
+        # f is about -7*10^-304 at the upper bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"r": 37.0, "d1": 0.5, "d2": 1e-09}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

@@ -89,6 +89,8 @@ class GumbelCDF(Formula):
         # the density at the root, exp(7 - e^7), below 2^-1000
         FormulaTestCase.invalid(params={"r": -7.0, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.invalid(params={"r": -1.5, "d1": 1e-20, "d2": 0.5}),  # the lower bound rounds to the root
+        # f is about -2*10^-304 at the lower bound, closer to 0 than 2^-1000
+        FormulaTestCase.invalid(params={"r": -6.55, "d1": 0.5, "d2": 0.5}),
         FormulaTestCase.interval_bounds(params={"r": -1.0, "d1": 1.0, "d2": 1.5}, expected=(-2.0, 0.5)),
     )
 

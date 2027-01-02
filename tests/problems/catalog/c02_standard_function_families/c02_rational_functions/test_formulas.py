@@ -22,9 +22,9 @@ MPMATH_DIGITS = 60
 # ==================================================================================================
 #  Secular equation
 # ==================================================================================================
-def test_secular_equation_is_finite_at_the_integers_and_changes_sign_right_after_them():
-    """At every integer inside the interval, `SecularEquation` is finite and positive, and at the next float it is
-    negative, because the pole next to that integer lies between those 2 floats."""
+def test_secular_equation_changes_sign_right_after_the_integers():
+    """At every integer inside the interval, `SecularEquation` is positive, and at the next float it is negative,
+    because the pole next to that integer lies between those 2 floats."""
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 2, 1))
     candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.b > 1.0]
@@ -33,9 +33,7 @@ def test_secular_equation_is_finite_at_the_integers_and_changes_sign_right_after
     assert candidates
     for candidate in candidates:
         for i in range(1, math.ceil(candidate.b)):
-            value_at_integer = candidate.xc_fun(float(i), 0.0)
-            assert math.isfinite(value_at_integer), (candidate.id, i)
-            assert value_at_integer > 0.0, (candidate.id, i)
+            assert candidate.xc_fun(float(i), 0.0) > 0.0, (candidate.id, i)
             assert candidate.xc_fun(math.nextafter(i, math.inf), 0.0) < 0.0, (candidate.id, i)
 
 
