@@ -89,7 +89,7 @@ class GeneralizedNormalDensity(Formula):
             shape_axes=(ParamAxis("beta", -3.0, 8.0, 0.05, ParamNotation.POW2),),
             left=WholeLineSideSpec(
                 n_tuples_before_origin=260,
-                n_tuples_past_origin=770,
+                n_tuples_past_origin=400,
                 remark_before_origin=remark,
                 remark_past_origin=remark,
             ),

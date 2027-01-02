@@ -166,7 +166,7 @@ class HurwitzZetaFunction(Formula):
                     ParamAxis("d1", -10.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", 1.0, 9.0, 0.25, ParamNotation.POW2),
                 ),
-                n_tuples=260,
+                n_tuples=90,
                 summary=(
                     "In nearly all test problems, the root lies right of the minimum, on the exponential growth. The "
                     "further the interval reaches up that growth, the harder the test problems."
@@ -179,7 +179,7 @@ class HurwitzZetaFunction(Formula):
                     ParamAxis("d1", -30.0, -4.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -6.0, 3.0, 0.25, ParamNotation.POW2),
                 ),
-                n_tuples=270,
+                n_tuples=90,
                 summary=(
                     "In most test problems, the root lies between the pole and the minimum, and the interval ends "
                     "before the function reaches the level again. In the others, the root lies right of the minimum."
@@ -192,7 +192,7 @@ class HurwitzZetaFunction(Formula):
                     ParamAxis("d1", -1.0, -1.0, 1.0),
                     ParamAxis("d2", -30.0, -3.0, 0.5, ParamNotation.NEG_POW2),
                 ),
-                n_tuples=210,
+                n_tuples=90,
                 summary=(
                     "The root lies left of the pole, where the function falls to minus infinity. The smaller the "
                     "shift, the higher it rises before that fall."

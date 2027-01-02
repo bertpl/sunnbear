@@ -93,7 +93,7 @@ class LogLogisticDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(ParamAxis("beta", 0.0, 5.0, 0.05, ParamNotation.POW2),),
             shape_axes_inside=(ParamAxis("beta", -1.0, 5.0, 0.05, ParamNotation.POW2),),
-            n_tuples_at_end=620,
+            n_tuples_at_end=250,
             n_tuples_inside=220,
             highest_log10_r_inside=4.0,
             remark_at_end=REMARK_AT_END_OF_DENSITY_WITH_POLES,

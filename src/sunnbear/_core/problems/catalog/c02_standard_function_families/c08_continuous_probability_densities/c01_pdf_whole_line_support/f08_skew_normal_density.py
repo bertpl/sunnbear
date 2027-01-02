@@ -79,8 +79,8 @@ class SkewNormalDensity(Formula):
                 remark_past_origin=HARDER_FURTHER_OUT_IN_LEFT_TAIL_REMARK,
             ),
             right=WholeLineSideSpec(
-                n_tuples_before_origin=250,
-                n_tuples_past_origin=180,
+                n_tuples_before_origin=120,
+                n_tuples_past_origin=60,
                 remark_before_origin=HARDER_FURTHER_OUT_IN_RIGHT_TAIL_REMARK,
                 remark_past_origin=MODE_RIGHT_OF_ORIGIN_REMARK,
             ),

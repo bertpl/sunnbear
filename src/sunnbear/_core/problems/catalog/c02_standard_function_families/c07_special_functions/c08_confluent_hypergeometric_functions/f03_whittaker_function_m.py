@@ -102,7 +102,7 @@ class WhittakerFunctionM(Formula):
                     ParamAxis("a", -40.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 3.0, 10.0, 0.1, ParamNotation.POW2),
                 ),
-                n_tuples=320,
+                n_tuples=150,
                 summary=(
                     "The function leaves 0 quickly, has 1 to many roots on its waves, and then in general grows like "
                     "an exponential. The wider the interval, the harder the test problems, until the difficulty levels "
@@ -116,7 +116,7 @@ class WhittakerFunctionM(Formula):
                     ParamAxis("a", -40.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 3.0, 10.0, 0.1, ParamNotation.POW2),
                 ),
-                n_tuples=310,
+                n_tuples=120,
                 summary=(
                     "The function starts flat, up to extremely flat, has 1 to many roots on its waves, and then in "
                     "general grows like an exponential. The number of roots and the flatness of the start hardly "

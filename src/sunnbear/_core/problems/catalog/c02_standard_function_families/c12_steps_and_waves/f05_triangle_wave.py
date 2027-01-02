@@ -89,7 +89,7 @@ class TriangleWave(Formula):
             ),
             ParamProductGrid(
                 axes=(ParamAxis("d", -0.9, 0.9, 0.1), ParamAxis("b", 1.5, 30.0, 0.1, ParamNotation.POW2)),
-                n_tuples=360,
+                n_tuples=300,
                 summary=(
                     "The interval holds from a few kinks to about a billion. The wider the interval, the harder the "
                     "test problems."

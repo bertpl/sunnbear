@@ -51,7 +51,7 @@ class LaplaceDensity(Formula):
         return whole_line_recipes(
             left=WholeLineSideSpec(
                 n_tuples_before_origin=200,
-                n_tuples_past_origin=600,
+                n_tuples_past_origin=250,
                 remark_before_origin=HARDER_FURTHER_OUT_REMARK,
                 remark_past_origin=HARDER_FURTHER_OUT_REMARK,
             ),

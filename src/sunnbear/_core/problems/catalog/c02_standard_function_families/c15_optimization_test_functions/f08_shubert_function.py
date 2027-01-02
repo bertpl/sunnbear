@@ -153,7 +153,7 @@ class ShubertFunction(Formula):
                     any_level_axis,
                     d2_axis,
                 ),
-                n_tuples=180,
+                n_tuples=70,
                 summary=(
                     "The interval holds a few periods, and the level lies anywhere between the function's lowest and "
                     "highest value."
@@ -165,7 +165,7 @@ class ShubertFunction(Formula):
                     any_level_axis,
                     d2_axis,
                 ),
-                n_tuples=240,
+                n_tuples=100,
                 summary=(
                     "The interval holds many periods, up to extremely many, and the level lies anywhere between the "
                     "function's lowest and highest value. Levels halfway up are the hardest. With still more periods, "

@@ -101,7 +101,7 @@ class ReciprocalGammaFunction(Formula):
                     ParamAxis("a", -90.0, -2.0, 0.4),
                     ParamAxis("b", 1.0, 96.0, 1.0),
                 ),
-                n_tuples=300,
+                n_tuples=120,
                 summary=(
                     "The interval holds 3 or more roots, on waves that grow extremely fast to the left. An interval "
                     "that reaches even further right hardly changes the difficulty."
@@ -125,7 +125,7 @@ class ReciprocalGammaFunction(Formula):
                     ParamAxis("a", -40.0, -3.0, 0.2),
                     ParamAxis("b", 1.0, 30.0, 0.5, ParamNotation.POW2),
                 ),
-                n_tuples=400,
+                n_tuples=150,
                 summary=(
                     "Only the highest waves, far to the left, rise above the level. Compared with those waves, the "
                     "function is nearly flat on the rest of the interval. The wider the interval, the harder the test "

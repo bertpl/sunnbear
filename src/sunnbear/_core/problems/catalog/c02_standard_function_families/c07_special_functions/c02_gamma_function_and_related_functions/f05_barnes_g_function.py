@@ -100,7 +100,7 @@ class BarnesGFunction(Formula):
                     ParamAxis("d1", 0.05, 0.95, 0.05),
                     ParamAxis("d2", 1.0, 34.0, 0.1),
                 ),
-                n_tuples=650,
+                n_tuples=500,
                 summary=(
                     "The interval holds 1 or more roots, which range from the simple root at 0 to very flat ones far "
                     "to the left, and it may end where the function grows extremely fast."

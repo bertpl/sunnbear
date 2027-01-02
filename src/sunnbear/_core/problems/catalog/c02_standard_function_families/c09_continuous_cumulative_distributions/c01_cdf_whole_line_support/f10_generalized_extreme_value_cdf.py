@@ -134,7 +134,7 @@ class GeneralizedExtremeValueCDF(Formula):
                     d1_axis_up_to_origin,
                     d2_axis_up_to_far_right,
                 ),
-                n_tuples=120,
+                n_tuples=50,
                 summary=(
                     "The root lies right of the median. The function nears 1 exponentially, or reaches it at a finite "
                     "point, which many of the intervals reach past. "

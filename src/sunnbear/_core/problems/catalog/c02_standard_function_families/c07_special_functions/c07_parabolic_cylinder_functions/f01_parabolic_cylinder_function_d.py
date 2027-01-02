@@ -107,7 +107,7 @@ class ParabolicCylinderFunctionD(Formula):
                     ParamAxis("a", -40.0, -1.0, 0.5),
                     ParamAxis("b", 1.0, 40.0, 0.5),
                 ),
-                n_tuples=380,
+                n_tuples=200,
                 summary=(
                     "The function has 1 to many roots on its waves. The interval reaches into the flat tail on the "
                     "right, and in most test problems also into the growth on the left. Roots beyond the first few "

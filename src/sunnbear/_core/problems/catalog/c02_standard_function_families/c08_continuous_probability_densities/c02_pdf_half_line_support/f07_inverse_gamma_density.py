@@ -83,7 +83,7 @@ class InverseGammaDensity(Formula):
         return half_line_recipes(
             shape_axes_at_end=(alpha_axis,),
             shape_axes_inside=(alpha_axis,),
-            n_tuples_at_end=890,
+            n_tuples_at_end=300,
             n_tuples_inside=240,
             remark_at_end=(
                 "The density is flat there, and the closer the root lies to that end, the harder the test problems."

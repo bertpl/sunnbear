@@ -57,7 +57,7 @@ class CauchyDensity(Formula):
         return whole_line_recipes(
             left=WholeLineSideSpec(
                 n_tuples_before_origin=200,
-                n_tuples_past_origin=300,
+                n_tuples_past_origin=120,
                 remark_before_origin=remark,
                 remark_past_origin=remark,
                 highest_log10_r=3.0,

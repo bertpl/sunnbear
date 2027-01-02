@@ -98,7 +98,7 @@ class WhittakerFunctionW(Formula):
                     ParamAxis("a", -40.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 10.0, 1200.0, 10.0),
                 ),
-                n_tuples=310,
+                n_tuples=150,
                 summary=(
                     "The function has 1 to many roots on its waves, and then falls to 0 like an exponential. Next to "
                     "0 it stays finite. The difficulty levels off as the interval gets wider, and more roots hardly "
@@ -112,7 +112,7 @@ class WhittakerFunctionW(Formula):
                     ParamAxis("a", -40.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 10.0, 1200.0, 10.0),
                 ),
-                n_tuples=310,
+                n_tuples=120,
                 summary=(
                     "The function has a pole at 0 in most test problems, then 1 to many roots on its waves, and then "
                     "a tail that falls to 0 like an exponential. The steeper the pole, the harder the test problems, "
