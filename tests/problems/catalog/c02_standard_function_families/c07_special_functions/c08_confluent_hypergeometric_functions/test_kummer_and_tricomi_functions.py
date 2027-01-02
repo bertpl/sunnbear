@@ -39,6 +39,9 @@ def test_kummer_function_m_agrees_with_mpmath_at_the_floats_next_to_a_root(c):
 def test_tricomi_function_u_agrees_with_mpmath_at_the_floats_next_to_a_root(c):
     """At each fixed test problem, ``U`` agrees with mpmath at the 2 floats next to a root.
 
+    The test does not use the limit of `MpmathValue.allowed_abs_error`, because next to a root that limit also accepts a
+    value with the wrong sign.
+
     The allowed error is the larger of 2 values:
 
     - 1% of the value;

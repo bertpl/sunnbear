@@ -60,8 +60,8 @@ def test_large_values_stay_within_the_limit_on_the_whole_interval(formula_number
     """At each test problem of the formula's recipes, ``|f|`` is at most `HIGHEST_ABS_FUNCTION_VALUE` at the bounds and
     on a grid inside the interval, over the c-range.
 
-    The test leaves out a test problem without a c-range, which validation rejects. This may hold for at most half of
-    the test problems.
+    Validation rejects a test problem without a c-range, so the test leaves it out. The test fails if more than half of
+    the test problems have no c-range, because it would then check too little.
     """
     # --- arrange ----------------------
     candidates = FormulaRegistry.formula_from_number(formula_number).build_all_candidates()

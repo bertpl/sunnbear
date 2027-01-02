@@ -49,8 +49,8 @@ class MpmathValue(NamedTuple):
         `value` is not None.
 
         The limit includes the change of the exact function from ``x`` to the point at distance ``dx``, the smallest
-        ``xtol`` of the benchmark. A formula rounds intermediate values such as ``x - r``, which has about the effect
-        of a small change of ``x``.
+        ``xtol`` of the benchmark. A formula rounds intermediate values, such as ``x - r`` for a root ``r``, and this
+        rounding has about the effect of a small change of ``x``.
 
         A solver finds a root only to within ``xtol``, so an error is acceptable if a change of ``x`` by at most ``dx``
         has the same effect.
@@ -68,8 +68,8 @@ class MpmathComparisonSpec:
     Computing mpmath's values (`compute_mpmath_values`) takes nearly all of the time of a comparison, so computing
     them is a separate step from comparing the formula with them (`find_disagreements`).
 
-    The comparison covers ``c = 0`` and both ends of the test problem's c-range, and only x-values in the interval
-    ``[a, b]``, because a solver evaluates the formula nowhere else.
+    By default, the comparison covers ``c = 0`` and both ends of the test problem's c-range. It covers only x-values in
+    the interval ``[a, b]``, because a solver evaluates the formula nowhere else.
 
     The formula and mpmath disagree where the formula's error exceeds the limit of `FORMULA_DESIGN.md`, which is the
     same for every formula.
@@ -139,8 +139,13 @@ class MpmathComparisonSpec:
     def compute_mpmath_values(
         self, test_problem: CandidateTestProblem, c_values: Iterable[float] | None = None
     ) -> tuple[MpmathValue, ...]:
-        """Compute mpmath's values at each pair of `x_and_c_values`, for these values of ``c``, or for those of
-        `compute_c_values` by default."""
+        """Compute mpmath's values at each pair of `x_and_c_values`.
+
+        Args:
+            test_problem: The test problem.
+            c_values: The values of ``c``, by default those of `compute_c_values`. They are used even if
+                `is_compared_at_c_0_only` is True, so an `mpmath_function` that ignores ``c`` allows only ``c = 0``.
+        """
         if c_values is None:
             c_values = self.compute_c_values(test_problem)
         a, b, param_values = test_problem.a, test_problem.b, test_problem.id.param_values

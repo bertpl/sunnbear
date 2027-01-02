@@ -47,15 +47,16 @@ from sunnbear._core.problems.presentation import EffectOfC, ScalesX, ShiftsOrStr
 # have a root or an extremum.
 _X_FRACTIONS = (0.13, 0.21, 0.29, 0.37, 0.43, 0.57, 0.63, 0.71, 0.79, 0.87)
 # _MIN_X_VALUES is the smallest number of x-values with accurate derivatives that the check needs to decide. It exceeds
-# the largest number of constants in a form, which is 3.
+# the largest number of constants in a form, because a form with as many constants as x-values fits any derivatives.
 _MIN_X_VALUES = 4
-# _FIRST_STEP is the largest step of a derivative: in c, or in x as a fraction of the interval's width. Each of the next
-# steps, _N_STEPS at most in all, is half the previous one. The last one is about 1e-15, where a derivative is mostly
-# rounding error.
+# _FIRST_STEP is the largest step of a derivative: in c, or in x as a fraction of the interval's width. Each later step
+# is half the previous one, and there are at most _MAX_N_STEPS steps, the first one included. The last one is so small
+# that a derivative is mostly rounding error there.
 _FIRST_STEP = 1e-2
-_N_STEPS = 44
-# _ROUNDING_ULPS bounds the rounding error of a difference of function values, in float64 units of the largest of them.
-_ROUNDING_ULPS = 8
+_MAX_N_STEPS = 44
+# _MAX_ROUNDING_ERROR_ULPS bounds the rounding error of a difference of function values, in units in the last place of
+# its largest term, which is a function value times its factor in the difference.
+_MAX_ROUNDING_ERROR_ULPS = 8
 # _DERIVATIVE_RTOL is the largest estimated error, relative to the derivative, at which a derivative counts as accurate.
 # It lies well below _RESIDUAL_RTOL, so that the errors of the derivatives alone cannot make the right way misfit.
 _DERIVATIVE_RTOL = 1e-5
@@ -118,9 +119,10 @@ def _is_fit(effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, df_dx: np.ndar
         case _:
             terms_that_move_x = [x * df_dx, df_dx]
 
-    # If the term in f alone explains df/dc, c may only multiply the function's values, and the form with that term
-    # would fit any way. So the terms that move x then have to explain df/dc alone. They do so for a power of x, where
-    # scaling x and multiplying the values are the same.
+    # If the term in f alone explains df/dc, c may only multiply the function's values. With that term, the form of
+    # every way would then fit, so the terms that move x have to explain df/dc without it.
+    #
+    # For a power of x, these terms do explain it, because scaling x and multiplying the values are the same there.
     if _largest_residual([f], df_dc) <= _RESIDUAL_RTOL:
         terms = terms_that_move_x
     else:
@@ -131,6 +133,7 @@ def _is_fit(effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, df_dx: np.ndar
 def _largest_residual(terms: list[np.ndarray], df_dc: np.ndarray) -> float:
     """Fit ``df/dc`` as a sum of `terms`, each times a constant, and return the largest residual, where each residual is
     relative to ``df/dc`` at its x-value."""
+    # df_dc holds no 0, because `_estimate_derivative_at_0` never counts a derivative of 0 as accurate
     relative_terms = np.column_stack(terms) / df_dc[:, np.newaxis]
     # The terms can differ by more orders of magnitude than a float64 has digits, and the fit would then drop the
     # smaller ones, so each term is scaled to unit length.
@@ -143,11 +146,21 @@ def _largest_residual(terms: list[np.ndarray], df_dc: np.ndarray) -> float:
 def _estimate_value_and_derivatives(
     candidate: CandidateTestProblem, x: float, sides: tuple[int, ...]
 ) -> tuple[float, ...] | None:
-    """Return ``f``, ``df/dx`` and, for each of `sides`, ``df/dc`` at ``c = 0``, or None if a derivative is not
-    accurate."""
+    """Return ``f``, ``df/dx`` and, for each of `sides`, ``df/dc``, all at `x` and ``c = 0``.
+
+    The result is None if the function raises an error or has no finite value at this point, or if a derivative is not
+    accurate.
+
+    Args:
+        candidate: The test problem.
+        x: The x-value.
+        sides: The sides of ``c = 0`` on which to estimate ``df/dc``, as `_estimate_derivative_at_0` takes them.
+    """
     try:
         f = candidate.xc_fun(x, 0.0)
     except (ArithmeticError, ValueError):
+        return None
+    if not math.isfinite(f):
         return None
     df_dx = _estimate_derivative_at_0(
         lambda h: candidate.xc_fun(x + h, 0.0),
@@ -155,7 +168,7 @@ def _estimate_value_and_derivatives(
         value_at_0=f,
         first_step=_FIRST_STEP * (candidate.b - candidate.a),
         # rounding x + h and x - h changes each by at most half a unit in the last place
-        x_rounding_error=lambda derivative: abs(derivative) * math.ulp(x),
+        compute_effect_of_x_rounding=lambda derivative: abs(derivative) * math.ulp(x),
     )
     if df_dx is None:
         return None
@@ -166,8 +179,9 @@ def _estimate_value_and_derivatives(
             side=side,
             value_at_0=f,
             first_step=_FIRST_STEP,
-            # the formula can round x more than once, such as in a shift and a stretch, so this bound is twice as large
-            x_rounding_error=lambda _derivative: 2.0 * abs(df_dx) * math.ulp(x),
+            # the formula can round x more than once, such as in a shift and a stretch, so this bound is twice the one
+            # for df/dx
+            compute_effect_of_x_rounding=lambda _derivative: 2.0 * abs(df_dx) * math.ulp(x),
         )
         if df_dc is None:
             return None
@@ -181,11 +195,11 @@ def _estimate_derivative_at_0(
     side: int,
     value_at_0: float,
     first_step: float,
-    x_rounding_error: Callable[[float], float],
+    compute_effect_of_x_rounding: Callable[[float], float],
 ) -> float | None:
     """Return the derivative of `fun` at 0, or None if no step gives it to within a relative `_DERIVATIVE_RTOL`.
 
-    A large step gives a derivative with a large truncation error, and a small step one with a large rounding error. So
+    With a large step, the derivative has a large truncation error; with a small step, it has a large rounding error. So
     the step is halved again and again, and the result is the derivative with the smallest estimated error, which is the
     sum of 2 parts:
 
@@ -193,17 +207,18 @@ def _estimate_derivative_at_0(
     - a bound on the rounding error. Once this bound alone exceeds the smallest estimated error, the halving stops.
 
     Args:
-        fun: The function, which takes the step.
+        fun: The function of the step in x or in ``c``, where a step of 0 gives the point of the derivative.
         side: 0 for a central difference, or +1 or -1 for a 1-sided difference of 2nd order from that side.
         value_at_0: The value of `fun` at 0, which only a 1-sided difference uses.
         first_step: The largest step.
-        x_rounding_error: Gives the effect of rounding x on a difference of 2 values of `fun`, from the derivative at
-            the current step. For a function with a great many waves, this effect is the largest rounding error.
+        compute_effect_of_x_rounding: Takes the derivative at the current step, and returns the effect of rounding x on
+            a difference of 2 values of `fun`. For a function with a great many waves, this effect is the largest
+            rounding error.
     """
     best_derivative, smallest_error = math.nan, math.inf
     previous_derivative = math.nan
     h = first_step
-    for _ in range(_N_STEPS):
+    for _ in range(_MAX_N_STEPS):
         try:
             if side == 0:
                 terms = (fun(h), -fun(-h))
@@ -215,8 +230,8 @@ def _estimate_derivative_at_0(
 
         # where the function has no finite value at this step or at the previous one, the error is unknown
         if math.isfinite(derivative) and math.isfinite(previous_derivative):
-            max_difference_error = _ROUNDING_ULPS * math.ulp(max(abs(term) for term in terms))
-            rounding_error = (max_difference_error + x_rounding_error(derivative)) / h
+            max_difference_error = _MAX_ROUNDING_ERROR_ULPS * math.ulp(max(abs(term) for term in terms))
+            rounding_error = (max_difference_error + compute_effect_of_x_rounding(derivative)) / h
             error = abs(derivative - previous_derivative) + rounding_error
             if error < smallest_error:
                 best_derivative, smallest_error = derivative, error

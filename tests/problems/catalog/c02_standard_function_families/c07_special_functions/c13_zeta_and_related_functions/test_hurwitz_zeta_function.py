@@ -13,8 +13,8 @@ def test_formula_is_finite_on_the_whole_interval():
     """At each fixed test problem, f is finite at the root, at both bounds and at the floats next to them, for every
     ``c`` at an end of the c-range and for ``c = 0``.
 
-    The test leaves out a test problem without a c-range, which validation rejects. This may hold for at most half of
-    the test problems.
+    Validation rejects a test problem without a c-range, so the test leaves it out. The test fails if more than half of
+    the test problems have no c-range, because it would then check too little.
     """
     # --- arrange ----------------------
     candidates = load_fixed_test_problems(FormulaRegistry.formula_from_number(_FORMULA_NUMBER))

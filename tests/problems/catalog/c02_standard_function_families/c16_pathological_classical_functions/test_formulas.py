@@ -1,6 +1,6 @@
 """These tests cover what the formulas of the pathological classical functions add to their test cases:
 
-- that every formula shifts x by ``c`` itself, bit for bit;
+- that ``f(x, c)`` equals ``f(x - c, 0)`` bit for bit, for every formula;
 - the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath,
   their symmetries, the known values of `TakagiLandsbergFunction`, and that f is not exactly 0 throughout any band
   around their roots;

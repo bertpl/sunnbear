@@ -179,12 +179,17 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
 
 
 def test_secant_is_finite_and_changes_sign_next_to_its_poles():
-    """At each fixed test problem with a pole, `Secant` is finite at the 9 floats around the 1st, the 2nd and the last
-    pole of the interval, counted from the upper bound, and has opposite signs on the 2 sides of each, for every ``c``
-    at an end of the c-range and for ``c = 0``.
+    """At each fixed test problem with a pole, `Secant` is finite next to its poles, and has opposite signs on the 2
+    sides of each.
 
-    A test problem without a c-range, which validation rejects, is checked only for ``c = 0``. This may hold for at most
-    half of the test problems.
+    The test covers:
+
+    - the 1st, the 2nd and the last pole of the interval, counted from the upper bound;
+    - the 9 floats around each of these poles;
+    - ``c = 0`` and both ends of the c-range.
+
+    Validation rejects a test problem without a c-range, so the test checks it only for ``c = 0``. The test fails if
+    more than half of these test problems have no c-range, because it would then check too little.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
@@ -202,8 +207,8 @@ def test_secant_is_finite_and_changes_sign_next_to_its_poles():
             c_values = (0.0,)
             n_without_c_range += 1
         for c, i in itertools.product(c_values, {i for i in (1, 2, int(n)) if i <= n}):
-            # With float64 values, the rounding error of pi/2 would move the pole by more than 4 floats where the root
-            # lies close to the pole at pi/2.
+            # Where the root lies close to the pole at pi/2, computing the pole in float64 would move it by more than
+            # the 4 floats that the test evaluates on each side.
             with mpmath.workdps(MPMATH_DIGITS):
                 if c >= 0.0:
                     stretch_factor = 1
