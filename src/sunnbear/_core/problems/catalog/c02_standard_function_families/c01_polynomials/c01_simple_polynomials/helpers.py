@@ -50,8 +50,10 @@ def weight_recipes(
       and neighboring weights give candidates that behave more alike than at larger weights, so a coarser step
       suffices. Below 10^-9, a smaller weight no longer changes how many evaluations the solvers need.
 
-    `power_term_name` names the formula's power term in a recipe's summary, such as ``"even power"``. The 1st recipe
-    keeps `n_tuples_of_main_recipe` of its combinations, or all of them if it is None.
+    `power_term_name` names the formula's power term in a recipe's summary, such as ``"even power"``.
+
+    The main recipe, which holds the weights from 10^-3 to 10^3, keeps `n_tuples_of_main_recipe` of its combinations, or
+    all of them if that argument is None.
     """
     main_weight_axis = ParamAxis("w", -3.0, 3.0, 0.2, ParamNotation.POW10)
     small_weight_axis = ParamAxis("w", -9.0, -3.5, 0.5, ParamNotation.POW10)

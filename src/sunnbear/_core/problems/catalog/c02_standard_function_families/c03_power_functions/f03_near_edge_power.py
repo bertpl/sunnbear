@@ -64,9 +64,9 @@ class NearEdgePower(Formula):
         - Near the edge: ``d`` from 10^-9 to 10^-1, with ``p`` up to 1. Above ``p = 1`` the function is flat near the
           edge, so a small ``d`` barely changes it.
 
-        Near the edge, ``d`` takes only whole decades, and the recipe keeps only part of the combinations, because the
-        benchmark suites pick that recipe's candidates far less often than a random draw within each difficulty bin
-        would.
+        The benchmark suites pick far fewer candidates from the near-edge recipe than a random draw within each
+        difficulty bin would. That recipe is therefore kept small: ``d`` takes only whole decades, and only part of the
+        combinations is kept.
 
         Both recipes start ``p`` at the same round value, ``10^LOWEST_LOG10_POWER``, and step ``log10(p)`` by
         `FINE_LOG10_POWER_STEP`, because in this formula the number of evaluations that the solvers need changes more
