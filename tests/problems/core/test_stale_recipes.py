@@ -28,11 +28,11 @@ def test_recipes_without_an_entry_or_with_another_pool_are_stale(monkeypatch):
     monkeypatch.setattr(ParamTupleBuilder, "select_combination_indices", lambda *_: pytest.fail("max-div ran"))
     monkeypatch.setattr(os, "cpu_count", lambda: 1)  # with 1 worker, the pools are built in this process
     formula = ExampleOddPower()
-    hash_of_fresh_recipe = formula.param_tuple_builder.build_pool(fresh_recipe).compute_hash()
+    pool_hash_of_fresh_recipe = formula.param_tuple_builder.build_pool(fresh_recipe).compute_hash()
     precomputed_param_tuples = PrecomputedParamTuples(
         entries=tuple(
             PrecomputedParamTuplesEntry.from_recipe(
-                recipe, formula_stable_id="oddpower", pool_hash=hash_of_fresh_recipe, combination_indices=(0, 2)
+                recipe, formula_stable_id="oddpower", pool_hash=pool_hash_of_fresh_recipe, combination_indices=(0, 2)
             )
             for recipe in (fresh_recipe, recipe_with_other_pool)
         )

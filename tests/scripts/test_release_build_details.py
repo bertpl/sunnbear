@@ -1,6 +1,9 @@
-"""The release script stops when the precomputed parameter tuples are stale, when the shipped benchmark suites build
-details cannot be read or are stale, or when a series' detailed results come from another pipeline run than the shipped
-build details."""
+"""The release script stops in each of these cases:
+
+- the precomputed parameter tuples are stale;
+- the shipped benchmark suites build details cannot be read or are stale;
+- a series' detailed results come from another pipeline run than the shipped build details.
+"""
 
 import re
 from collections.abc import Callable

@@ -17,8 +17,7 @@ class PrecomputedParamTuplesEntry:
         formula_stable_id: The stable id of the formula that has the recipe.
         recipe_definition: The values that determine the recipe's tuples, as `ParamRecipe.definition_to_json_values`
             gives them.
-        pool_hash: The hash of the pool from which the combinations were picked (`ParamTuplePool.compute_hash`). If the
-            recipe's pool now has another hash, the entry is stale.
+        pool_hash: The hash of the pool from which the combinations were picked (`ParamTuplePool.compute_hash`).
         combination_indices: The picked combinations, as ascending indices for `ParamRecipe.combination_at`.
     """
 

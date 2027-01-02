@@ -1,7 +1,8 @@
 """`ParamTuplePool` holds the valid combinations of a recipe from which a subset is picked.
 
-The largest recipes have billions of combinations, too many to check them all or to pick from. So a pool holds only
-part of the valid combinations of a large recipe, spread evenly over all of them.
+A combination is valid if the formula accepts it. The largest recipes have billions of combinations, which is too many
+to check, and too many to pick a subset from. So a pool holds only part of the valid combinations of a large recipe,
+spread evenly over all of them.
 
 `ParamTuplePool.from_recipe` finds the valid combinations with a walk (`GoldenRatioWalk`). The walk visits the
 combinations of the recipe by their index, in a fixed order. At any point of the walk, the visited combinations are
@@ -24,8 +25,10 @@ from sunnbear._core.utils.sampling import GoldenRatioWalk
 from .param_tuple_pool_settings import ParamTuplePoolSettings
 
 # To measure how even a walk is, the values of each parameter are divided into at most this many groups of neighboring
-# values. With 1 group per value, 2 parameters with many values could have more pairs of values than there are
-# combinations to compare, so most pairs would have a count of 0 or 1 even for an even walk.
+# values.
+#
+# With 1 group per value, 2 parameters with many values could have more pairs of values than the number of combinations
+# that are counted, so most pairs would have a count of 0 or 1 even for an even walk.
 _MAX_GROUPS_PER_PARAM = 12
 
 
@@ -68,7 +71,11 @@ class ParamTuplePool:
         return np.bincount(self.ranks[:, i_param]) / len(self)
 
     def compute_hash(self) -> str:
-        """Return a hash of the pool's combinations, which changes when other combinations of a recipe are valid."""
+        """Return a hash of the combinations' indices, by which to compare 2 pools of the same recipe.
+
+        Pools of different recipes can have the same hash, because the indices don't identify the recipe.
+        """
+        # the fixed integer size and byte order give the same hash on every platform
         return hashlib.sha256(self.combination_indices.astype("<i8").tobytes()).hexdigest()[:16]
 
     # --------------------------------------------------------------------------
@@ -143,16 +150,17 @@ class ParamTuplePool:
         after `max_visited_combinations` visited ones, and the pool then holds the valid ones among those.
 
         A recipe with at most `target_pool_size` combinations is visited as a whole. For a larger one, several walks are
-        compared first, because the first combinations of 1 fixed walk form stripes in some grids.
+        compared first, because in some grids, the first combinations of 1 fixed walk form stripes: parallel lines with
+        gaps between them.
 
         Args:
             recipe: The recipe, which has an `n_tuples`.
             check_validity: The formula's check of a parameter tuple, `Formula.check_param_tuple_validity`.
-            settings: The target size of the pool, the largest number of visited combinations, and the number of walks
-                to compare.
+            settings: The settings that decide when the walk stops, and how many walks are compared.
 
         Raises:
-            ValueError: If the recipe has no `n_tuples`, or if the walk finds fewer valid combinations than that.
+            ValueError: If the recipe has no `n_tuples`, or if the walk finds fewer valid combinations than its
+                `n_tuples`.
         """
         n_tuples, n_combinations = recipe.n_tuples, recipe.n_combinations
         if n_tuples is None:

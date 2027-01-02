@@ -24,7 +24,8 @@ def select_spread_grid_cells(*, n_selected: int, shape: tuple[int, ...]) -> np.n
     each index its quota, and keeps each point's order along every axis, so the cells keep the
     spacing of the sequence's points.
 
-    Each index of each axis is used `floor(n_selected/n_j)` or `ceil(n_selected/n_j)` times, `n_j` the axis's length.
+    Each index of each axis is used `floor(n_selected/n_j)` or `ceil(n_selected/n_j)` times, where `n_j` is the
+    axis's length.
 
     Select at most a quarter of the grid's cells for an even spread. For a larger share, many points have to move off
     their evenly spread positions, so the cells that are not selected form clusters.

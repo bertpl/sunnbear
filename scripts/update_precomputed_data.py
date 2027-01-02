@@ -5,13 +5,14 @@ changing how the tests compare a formula with mpmath, and then commits the chang
 stale, with 2 exceptions:
 
 - **A change to the conditions on a formula's parameters, or to how `ParamTuplePool` finds the valid combinations,**
-  after which max-div picks from other combinations. This script detects such a change, and so does the release script.
-- **The changes that the option ``--recompute-all`` below lists,** which this script does not detect either.
+  after which the library max-div picks the parameter tuples from other combinations. This script detects such a change,
+  and so do the release script and a test that runs only with pytest's option ``--include-slow-tests``.
+- **The changes that the option ``--recompute-all`` below lists,** which neither the tests nor this script detect.
 
 The script updates 3 kinds of data, in this order:
 
 - **the parameter tuples of every recipe with an `n_tuples`**, in the data artifact `precomputed_param_tuples`. The
-  tuples of such a recipe are an evenly spread subset of its valid combinations, which the library max-div picks;
+  tuples of such a recipe are an evenly spread subset of its valid combinations, which max-div picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
@@ -144,10 +145,11 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
 
     # --- pick the tuples ------------------------
     if formula_recipe_pairs_to_compute:
-        # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
+        # compile the functions of max-div once here, so that the processes of `process_pool` load them from the disk
+        # cache
         max_div.numba_precompile()
-        with ProcessPoolExecutor() as pool:
-            entries += pool.map(_compute_entry, *zip(*formula_recipe_pairs_to_compute, strict=True))
+        with ProcessPoolExecutor() as process_pool:
+            entries += process_pool.map(_compute_entry, *zip(*formula_recipe_pairs_to_compute, strict=True))
 
     # --- store them -----------------------------
     if formula_recipe_pairs_to_compute or n_removed > 0:
@@ -159,7 +161,7 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
 
 
 def _compute_entry(formula: Formula, recipe: ParamRecipe) -> PrecomputedParamTuplesEntry:
-    """Let max-div pick the tuples of this recipe, and return them with the hash of the pool that they come from."""
+    """Let max-div pick the tuples of this recipe, and return them with the hash of the recipe's pool."""
     builder = formula.param_tuple_builder
     return PrecomputedParamTuplesEntry.from_recipe(
         recipe,

@@ -244,7 +244,7 @@ def step_9_check_artifacts_staleness() -> None:
 
     The precomputed parameter tuples can go stale: they must come from the combinations that the formulas accept now.
     They are checked first, because they determine test problems, so stale ones make the build details stale too. The
-    check takes about half a minute, and `find_stale_recipes` says what it notices.
+    docstring of `find_stale_recipes` describes which changes it detects, and how long it takes.
 
     The benchmark suites build details can go stale: they must fit the release's test problems and core solver
     configs.

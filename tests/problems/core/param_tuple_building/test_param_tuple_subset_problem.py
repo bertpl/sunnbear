@@ -23,7 +23,7 @@ def _problem(recipe) -> ParamTupleSubsetProblem:
 
 
 def _mean_distance_within_range(width: float) -> float:
-    """Return the mean of ``sqrt(t*(1 - t))`` over the distance `t` between 2 random places in a range, from mpmath."""
+    """Return the mean of ``sqrt(t*(1 - t))`` over the distance `t` between 2 random points in a range, from mpmath."""
     integral = mpmath.quad(lambda t: (width - t) * mpmath.sqrt(t * (1 - t)), [0, width])
     return float(2 * integral / mpmath.mpf(width) ** 2)
 
@@ -80,8 +80,8 @@ def test_the_distance_along_the_params_adds_1_distance_per_parameter():
 
 
 def test_the_constraints_are_on_the_end_values_and_on_inner_values_with_a_share_of_1_tuple():
-    """Each end value gets a constraint with a large weight, and each inner value to which an even spread gives at least
-    1 tuple gets a constraint with a small weight."""
+    """Each end value gets a constraint with a large weight. An inner value gets a constraint with a small weight, if an
+    even spread has at least 1 tuple with that value."""
     # --- arrange ----------------------
     # an even spread of 4 tuples gives 1 tuple to the value 1 of `a`, and half a tuple to each of the values 2 and 3
     table = ParamTable(names=("a",), rows=((0.0,), (1.0,), (1.0,), (2.0,), (3.0,), (4.0,), (4.0,), (4.0,)), n_tuples=4)

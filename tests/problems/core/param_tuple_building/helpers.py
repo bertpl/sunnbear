@@ -1,4 +1,4 @@
-"""This module holds the checks of a parameter tuple, a grid and a pool that the tests of this package share."""
+"""The tests of this package share these checks of a parameter tuple, and builders of a grid and a pool."""
 
 from sunnbear._core.problems.core import (
     ParamAxis,
@@ -38,5 +38,5 @@ def build_grid(*axis_lengths: int, n_tuples: int) -> ParamProductGrid:
 
 
 def build_pool(recipe: ParamRecipe, check_validity=accept_all) -> ParamTuplePool:
-    """Return the pool from which a `ParamTupleBuilder` with this check picks."""
+    """Return the recipe's pool, built by a `ParamTupleBuilder` with this `check_validity`."""
     return ParamTupleBuilder(check_validity=check_validity).build_pool(recipe)

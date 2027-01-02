@@ -69,8 +69,8 @@ def test_the_picked_combinations_meet_every_constraint(recipe, check_validity):
 @pytest.mark.parametrize("recipe, check_validity", _RECIPES_WITH_CHECKS)
 def test_the_picked_combinations_are_spread_more_evenly_than_random_ones(recipe, check_validity):
     """The geometric mean of the distances to the nearest other combination is larger than in each of 20 random subsets.
-    Along each parameter, the largest deviation from an even spread, in the number of tuples in any range of values, is
-    at most the median over the random subsets."""
+    Along each parameter, the number of tuples in a range of values can differ from the number that an even spread
+    gives. The largest such difference is at most the median of that of the random subsets."""
     # --- arrange ----------------------
     pool = build_pool(recipe, check_validity)
     n_tuples = recipe.n_tuples

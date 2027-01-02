@@ -10,8 +10,8 @@ from .param_tuple_pool_settings import ParamTuplePoolSettings
 from .param_tuple_subset_problem import ParamTupleSubsetProblem
 from .param_tuple_subset_selector import ParamTupleSubsetSelector
 
-# This is the number of max-div iterations per picked tuple. More iterations take longer, and hardly make a subset more
-# even.
+# More max-div iterations per tuple take longer, and hardly make a subset more even. The shipped tuples are precomputed,
+# so another number changes them only after `make precomputed-data RECOMPUTE_ALL=1`.
 _N_ITERATIONS_PER_TUPLE = 10
 
 
@@ -36,7 +36,7 @@ class ParamTupleBuilder:
         """Return the pool of valid combinations from which max-div picks the subset of the recipe.
 
         Raises:
-            ValueError: If the recipe has no `n_tuples`, or if fewer valid combinations are found than that.
+            ValueError: If the recipe has no `n_tuples`, or if fewer valid combinations are found than its `n_tuples`.
         """
         return ParamTuplePool.from_recipe(
             recipe, check_validity=self.check_validity, settings=ParamTuplePoolSettings.for_catalog()

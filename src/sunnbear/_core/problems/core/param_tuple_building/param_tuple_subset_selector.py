@@ -37,7 +37,7 @@ class ParamTupleSubsetSelector:
     """`ParamTupleSubsetSelector` lets max-div solve a `ParamTupleSubsetProblem`.
 
     Attributes:
-        problem: The pool to pick from, the number of combinations to pick, and what makes a subset good.
+        problem: The pool to pick from, the number of combinations to pick, the objective and the constraints.
         n_iterations_per_tuple: The number of max-div iterations per picked combination. More iterations make the subset
             a little more even, and take longer.
     """

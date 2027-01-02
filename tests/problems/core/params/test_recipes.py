@@ -255,7 +255,7 @@ def test_recipe_takes_an_n_tuples_from_2_per_varied_parameter_to_all_combination
     for n_tuples in (min_tuples, max_tuples):
         assert recipe_cls(**arguments, n_tuples=n_tuples).n_tuples == n_tuples
     for n_tuples in (min_tuples - 1, max_tuples + 1):
-        with pytest.raises(ValueError, match=f"between {min_tuples} and {max_tuples} tuples"):
+        with pytest.raises(ValueError, match=f"between {min_tuples} and {max_tuples}, because"):
             recipe_cls(**arguments, n_tuples=n_tuples)
 
 

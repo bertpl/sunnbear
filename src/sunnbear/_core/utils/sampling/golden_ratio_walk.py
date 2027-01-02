@@ -1,4 +1,4 @@
-"""`GoldenRatioWalk` visits each item of a sequence once; its `new_walks` keep the visited items evenly spread."""
+"""`GoldenRatioWalk` visits each item of a sequence once, and can keep the visited items evenly spread at any point."""
 
 import itertools
 import math
@@ -82,7 +82,7 @@ class GoldenRatioWalk:
         so the walk needs many steps to come back near an index that it visited.
 
         But where an index stands for a combination of several values, as in a grid, the first combinations of a walk
-        can still form stripes, which another of these walks avoids.
+        can still form stripes: parallel lines with gaps between them. Another of these walks can avoid the stripes.
         """
         walks = []
         for j in range(1, n_walks + 1):

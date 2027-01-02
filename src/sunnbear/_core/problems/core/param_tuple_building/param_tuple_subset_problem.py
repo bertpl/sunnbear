@@ -4,15 +4,14 @@ A good subset is spread in 2 ways: its tuples lie far apart over all parameters 
 along each parameter on its own. For each of these 2 ways, the problem has 1 distance and 1 objective term. The library
 max-div solves the problem.
 
-In the formulas below, a pool has `N` combinations of `d` parameters, and a subset has `n` of them. Each value of a
-parameter has 3 numbers:
+In the formulas below, a subset has `n` combinations. Each value of a parameter has 3 numbers:
 
 - **its position `x`**, its rank among the parameter's values, scaled so that the lowest value in the pool is at 0 and
   the highest at 1;
 - **its share `m`**, the fraction of the pool's combinations that have this value. An even spread gives the value
   ``n*m`` tuples;
-- **its center `u`**. The values of a parameter, in ascending order, divide [0, 1] into 1 range each, as wide as the
-  value's share, and `u` is the middle of the value's range.
+- **its center `u`**, the middle of the value's range. Each value of a parameter has a range as wide as its share, and
+  these ranges, in the ascending order of the values, fill [0, 1].
 
 **The distance over all parameters** is the Euclidean distance between the positions of 2 combinations::
 
@@ -26,10 +25,10 @@ parameter has 3 numbers:
     k_a(i, j) = c(m)                                           for 2 combinations with the same value, of share m
 
 - When the 2 ends of [0, 1] are joined into a circle, `t` and ``1 - t`` are the lengths of the 2 arcs between the
-  centers, and ``sqrt(t*(1 - t))`` is their geometric mean. A circle has no ends and no middle, so the objective favors
-  neither the ends nor the middle of a parameter's range.
+  centers, and ``sqrt(t*(1 - t))`` is their geometric mean.
+- A circle has no ends and no middle, so the objective favors neither the ends nor the middle of a parameter's range.
 - The distance between 2 centers depends on how many combinations have the values in between, not on how many values
-  there are. So a value that few valid combinations have gets few tuples.
+  there are. So a value with a small share gets few tuples.
 - ``c(m)`` is the mean of ``sqrt(t*(1 - t))`` between 2 uniformly random points in the value's range. If ``c(m)`` were
   0, the values with a large share would get too few tuples.
 
@@ -161,7 +160,8 @@ class ParamTupleSubsetProblem:
 # numba compiles the 2 distances, which max-div calls, so they are module-level functions.
 
 
-# these flags let the compiler reorder and fuse the additions, which is faster
+# these flags let the compiler reorder and fuse the additions, which is faster, but the last bits of the distance can
+# then differ between platforms
 @numba.njit(fastmath={"reassoc", "contract"})
 def _distance_over_all_params(a: np.ndarray, b: np.ndarray) -> float:
     """Return the distance `e` between 2 vectors of `ParamTupleSubsetProblem.compute_vectors`."""

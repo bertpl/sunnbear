@@ -63,7 +63,7 @@ def test_the_walk_stops_at_the_target_size_or_at_n_tuples(n_tuples, expected_siz
 
 
 def test_the_walk_stops_at_the_maximum_number_of_visited_combinations():
-    """Where too few combinations are valid to reach the target size, the pool holds those among the visited ones."""
+    """If too few combinations are valid to reach the target size, the pool holds all valid ones that were visited."""
     # --- arrange ----------------------
     settings = ParamTuplePoolSettings(target_pool_size=100, max_visited_combinations=120, n_compared_walks=8)
 
@@ -96,7 +96,7 @@ def test_too_few_valid_combinations_raise(recipe, message):
 
 
 def test_a_recipe_without_n_tuples_has_no_pool():
-    """A recipe that keeps all its valid combinations raises a `ValueError`."""
+    """Building a pool for a recipe without an `n_tuples` raises a `ValueError`."""
     with pytest.raises(ValueError, match="needs a pool"):
         build_pool(ParamProductGrid(axes=(ParamAxis("a", 0.0, 1.0, 1.0),)))
 

@@ -42,7 +42,8 @@ def no_other_processes(monkeypatch):
 _KEPT_RECIPE, _STALE_RECIPE, _MISSING_RECIPE, _UNUSED_RECIPE = (
     ParamProductGrid(axes=(ParamAxis("p1", start, start + 1.0, 1.0),), n_tuples=2) for start in (0.0, 10.0, 20.0, 30.0)
 )
-_POOL_HASH = ExampleCubic().param_tuple_builder.build_pool(_KEPT_RECIPE).compute_hash()  # the same for each recipe
+# Every recipe above has this pool hash, because the hash covers only the indices of the valid combinations.
+_POOL_HASH = ExampleCubic().param_tuple_builder.build_pool(_KEPT_RECIPE).compute_hash()
 
 
 def _entry_of_cubic(recipe, combination_indices, *, pool_hash: str = _POOL_HASH) -> PrecomputedParamTuplesEntry:

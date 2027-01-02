@@ -22,8 +22,9 @@ A `ParamRecipe` numbers its combinations, so that each one can be looked up by i
 - **`ParamTable`** lists its combinations one by one, for parameter values that form no grid, such as a paper's
   published values.
 
-A recipe only describes combinations, and a formula can reject some of them. A recipe can also have an `n_tuples`, the
-size of an evenly spread subset of its valid combinations to keep.
+A recipe only describes combinations, and a formula can reject some of them; the others are the recipe's valid
+combinations. A recipe can also have an `n_tuples`: the formula then keeps only an evenly spread subset of that many
+valid combinations.
 
 So `Formula.build_param_tuples` gives the recipe's parameter tuples: all its valid combinations or, with an `n_tuples`,
 the evenly spread subset of them.
@@ -96,8 +97,8 @@ class ParamRecipe(ABC):
             min_tuples = max(1, 2 * n_varied_params)
             if not min_tuples <= self.n_tuples <= self.n_combinations:
                 raise ValueError(
-                    f"A recipe with {n_varied_params} parameters with several values and {self.n_combinations:_} "
-                    f"combinations takes between {min_tuples:_} and {self.n_combinations:_} tuples "
+                    f"The n_tuples of this recipe must lie between {min_tuples:_} and {self.n_combinations:_}, because "
+                    f"it has {n_varied_params} parameters with several values and {self.n_combinations:_} combinations "
                     f"(got n_tuples={self.n_tuples:_})."
                 )
 
@@ -163,7 +164,7 @@ class ParamRecipe(ABC):
     # --------------------------------------------------------------------------
     @property
     def _n_combinations_phrase(self) -> str:
-        """Return the phrase for a reader that gives the number of combinations, such as "40"."""
+        """Return the number of combinations as a text for a reader, such as "40"."""
         return str(self.n_combinations)
 
     def _check_combination_index(self, index: int) -> None:
@@ -367,8 +368,12 @@ class ParamTable(ParamRecipe):
         """Check the table's rows, their values and its `n_tuples`.
 
         Raises:
-            ValueError: If the table has no rows, a row's length differs from the number of names, a value is not a
-                valid parameter value, or `n_tuples` lies outside its limits.
+            ValueError: If one of these holds:
+
+                - the table has no rows;
+                - a row's length differs from the number of names;
+                - a value is not a valid parameter value;
+                - `n_tuples` lies outside its limits.
         """
         if not self.rows:
             raise ValueError("A ParamTable needs at least 1 row.")

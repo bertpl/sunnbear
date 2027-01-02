@@ -8,8 +8,8 @@ values of the MC tuple set.
 
 **Samplers of a grid or a sequence**, each with its own properties:
 
-- `GoldenRatioWalk` is deterministic: it visits all indices of a sequence, and a walk of its `new_walks` keeps the
-  visited ones evenly spread at any point. Use it where the number of items to visit is not known in advance.
+- `GoldenRatioWalk` is deterministic: it visits all indices of a sequence. If its method `new_walks` built the walk,
+  the visited indices are evenly spread at any point. Use it where the number of items to visit is not known in advance.
 - `select_spread_grid_cells` is deterministic: it picks distinct cells of a grid of any dimension, spread evenly over
   it, with each index of each axis used about equally often. Use it for a fixed, evenly spread part of a large grid.
 - `sample_shifted_spread_grid_cells` is random: each sample that it gives holds all the cells of

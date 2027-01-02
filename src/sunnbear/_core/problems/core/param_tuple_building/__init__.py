@@ -1,7 +1,7 @@
 """This package selects the combinations of a recipe that a formula may turn into parameter tuples.
 
-A recipe only describes combinations of parameter values. Its `n_tuples` is the number of valid ones to keep, or None to
-keep all of them. `ParamTupleBuilder` selects the combinations:
+A recipe only describes combinations of parameter values. Its `n_tuples` is the number of combinations to
+keep among those that the formula accepts, or None to keep all of them. `ParamTupleBuilder` selects the combinations:
 
 - **without an `n_tuples`**, it selects every combination that the formula accepts;
 - **with an `n_tuples`**, it lets the library max-div pick an evenly spread subset of that size from the combinations

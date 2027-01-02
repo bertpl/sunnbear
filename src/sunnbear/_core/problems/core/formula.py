@@ -268,8 +268,10 @@ class Formula(FormulaTaxonomyNode, ABC):
         For a recipe with an `n_tuples`, these are `n_tuples` of its valid combinations, spread evenly.
 
         They are the precomputed ones that sunnbear ships, if there are any. Otherwise, the library max-div picks them
-        at the first call for the recipe on this formula object, which can take long (`ParamRecipe.n_tuples`), and they
-        can differ slightly between platforms. Precomputed tuples that are no longer valid, because the formula's check
+        at the first call for the recipe on this formula object, which can take long (the docstring of `ParamRecipe`
+        says how long), and they can differ slightly between platforms.
+
+        Precomputed tuples that are no longer valid, because the formula's check
         changed, are left out.
 
         Raises:

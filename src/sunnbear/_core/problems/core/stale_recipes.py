@@ -1,7 +1,7 @@
-"""`find_stale_recipes` finds the recipes whose precomputed parameter tuples don't fit the formulas any more.
+"""`find_stale_recipes` finds the recipes whose precomputed parameter tuples don't fit the formulas anymore.
 
-This module stands beside `formula`, because it compares both sides that a formula uses: what a `ParamTupleBuilder`
-computes, and what `PrecomputedParamTuples` stores. Neither side has to know what "stale" means.
+This module stands beside `formula`, because it compares the pools that a `ParamTupleBuilder` builds with the pool
+hashes that `PrecomputedParamTuples` stores. The packages of these 2 classes don't import each other.
 """
 
 from collections.abc import Iterable
@@ -20,11 +20,14 @@ from .precomputed_param_tuples import PrecomputedParamTuples
 def find_stale_recipes(
     formulas: Iterable[Formula], precomputed_param_tuples: PrecomputedParamTuples
 ) -> list[tuple[Formula, ParamRecipe]]:
-    """Return the recipes with an `n_tuples` whose stored tuples are missing, or come from another pool than now.
+    """Return the recipes with an `n_tuples` whose stored tuples are missing, or were picked from a pool that changed.
 
-    The pool of a recipe changes with the conditions on the formula's parameters, and with how `ParamTuplePool` finds
-    the valid combinations. max-div sees only the pool, so it would select the same tuples again for every other recipe,
-    unless the selection itself changed, which this function does not notice.
+    The pool of a recipe (`ParamTuplePool`) holds the valid combinations from which the library max-div picks the
+    tuples. It changes with the conditions on the formula's parameters, and with how `ParamTuplePool` finds the
+    combinations.
+
+    Where the pool and the recipe are the same, max-div would pick the same tuples again. The exception is a change to
+    the selection itself, such as another number of iterations, which this function does not detect.
 
     The function builds the pools in worker processes, 1 per logical CPU, and never runs max-div. For the shipped
     formulas, this takes about half a minute on 14 CPUs.
@@ -34,16 +37,16 @@ def find_stale_recipes(
     ]
     entries = [precomputed_param_tuples.find(formula.stable_id, recipe) for formula, recipe in formula_recipe_pairs]
     tasks = {
-        i: _PoolHashTask(formula=formula, recipe=recipe)
+        i: _ParamTuplePoolHashTask(formula=formula, recipe=recipe)
         for i, ((formula, recipe), entry) in enumerate(zip(formula_recipe_pairs, entries, strict=True))
         if entry is not None
     }
     with WorkerPool(n_workers=None) as worker_pool:
-        present_hashes = dict(worker_pool.run(tasks))
+        current_pool_hashes = dict(worker_pool.run(tasks))
     return [
         pair
         for i, (pair, entry) in enumerate(zip(formula_recipe_pairs, entries, strict=True))
-        if entry is None or entry.pool_hash != present_hashes[i]
+        if entry is None or entry.pool_hash != current_pool_hashes[i]
     ]
 
 
@@ -51,12 +54,12 @@ def find_stale_recipes(
 #  Helpers
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
-class _PoolHashTask:
-    """`_PoolHashTask` computes the hash of a recipe's present pool, in a worker process."""
+class _ParamTuplePoolHashTask:
+    """`_ParamTuplePoolHashTask` computes the hash of a recipe's present `ParamTuplePool`, in a worker process."""
 
     formula: Formula
     recipe: ParamRecipe
 
     def run(self) -> str:
-        """Return the hash of the pool from which max-div would now pick the recipe's subset."""
+        """Return the hash of the recipe's present pool."""
         return self.formula.param_tuple_builder.build_pool(self.recipe).compute_hash()
