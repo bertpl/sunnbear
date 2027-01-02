@@ -28,12 +28,17 @@ class PrecomputedParamTuples:
         formula_stable_id: The stable id of the formula that has the recipe.
         recipe_definition: The recipe's axes or rows and its `n_tuples`, as `ParamRecipe.definition_to_json_values`
             gives them.
-        combination_indices: The picked combinations, as ascending indices for `ParamRecipe.combination_at`.
+        combination_indices: The picked combinations, as ascending indices for `ParamRecipe.combination_at`. They
+            include those that the formula rejects, which `ParamTupleBuilder.build` leaves out.
     """
 
     formula_stable_id: str
     recipe_definition: dict[str, Any]
     combination_indices: tuple[int, ...]
+
+    def belongs_to(self, *, formula_stable_id: str, recipe_definition: dict[str, Any]) -> bool:
+        """Return whether these are the tuples of this recipe of this formula."""
+        return self.formula_stable_id == formula_stable_id and self.recipe_definition == recipe_definition
 
     def to_json_values(self) -> dict[str, Any]:
         """Return the tuples as JSON values, 1 key per attribute."""
@@ -65,7 +70,7 @@ def find_precomputed_param_tuples(
     """Return the first of these precomputed tuples that belongs to this recipe of this formula, or None."""
     recipe_definition = recipe.definition_to_json_values()
     for param_tuples in precomputed_param_tuples:
-        if param_tuples.formula_stable_id == formula_stable_id and param_tuples.recipe_definition == recipe_definition:
+        if param_tuples.belongs_to(formula_stable_id=formula_stable_id, recipe_definition=recipe_definition):
             return param_tuples
     return None
 

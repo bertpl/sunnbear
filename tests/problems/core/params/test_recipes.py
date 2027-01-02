@@ -50,8 +50,8 @@ def test_product_grid_finds_the_index_of_a_combination():
     ],
 )
 def test_product_grid_takes_an_n_tuples_from_the_corners_to_all_combinations(axes, min_tuples, max_tuples):
-    """The number of corners and the number of combinations are valid sizes, and a size beyond them raises a
-    `ValueError`."""
+    """The number of corners and the number of combinations are valid sizes, and a size below the first or above
+    the second raises a `ValueError`."""
     # --- act / assert -----------------
     for n_tuples in (min_tuples, max_tuples):
         assert ParamProductGrid(axes=axes, n_tuples=n_tuples).n_tuples == n_tuples
@@ -78,10 +78,10 @@ def test_coupled_grid_unequal_lengths():
     )
 
     # --- act --------------------------
-    tuples = list(grid.combinations())
+    combinations = list(grid.combinations())
 
     # --- assert -----------------------
-    assert tuples == [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0), (3.0, 2.0), (4.0, 2.0)]
+    assert combinations == [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (2.0, 1.0), (3.0, 1.0), (3.0, 2.0), (4.0, 2.0)]
 
 
 @pytest.mark.parametrize("n_p1, n_p2", [(5, 3), (32, 50), (101, 11), (7, 7), (2, 9)])
@@ -93,14 +93,14 @@ def test_coupled_grid_covers_every_value(n_p1, n_p2):
     )
 
     # --- act --------------------------
-    tuples = list(grid.combinations())
+    combinations = list(grid.combinations())
 
     # --- assert -----------------------
-    assert {t[0] for t in tuples} == {float(i) for i in range(n_p1)}  # every p1 value appears
-    assert {t[1] for t in tuples} == {float(i) for i in range(n_p2)}  # every p2 value appears
-    assert max(n_p1, n_p2) <= len(tuples) <= (n_p1 - 1) + (n_p2 - 1) + 1
-    assert all(a != b for a, b in itertools.pairwise(tuples))  # no repeats
-    assert all(a <= b for a, b in itertools.pairwise(tuples))  # monotone in both axes
+    assert {t[0] for t in combinations} == {float(i) for i in range(n_p1)}  # every p1 value appears
+    assert {t[1] for t in combinations} == {float(i) for i in range(n_p2)}  # every p2 value appears
+    assert max(n_p1, n_p2) <= len(combinations) <= (n_p1 - 1) + (n_p2 - 1) + 1
+    assert all(a != b for a, b in itertools.pairwise(combinations))  # no repeats
+    assert all(a <= b for a, b in itertools.pairwise(combinations))  # monotone in both axes
 
 
 def test_coupled_grid_equal_lengths_is_a_zip():
@@ -168,10 +168,10 @@ def test_product_grid_mixed_notations_survive_combining_into_tuples():
     )
 
     # --- act --------------------------
-    tuples = list(grid.combinations())
+    combinations = list(grid.combinations())
 
     # --- assert -----------------------
-    assert tuples == [(0.0, 1.0), (0.0, 2.0), (1.0, 1.0), (1.0, 2.0)]
+    assert combinations == [(0.0, 1.0), (0.0, 2.0), (1.0, 1.0), (1.0, 2.0)]
 
 
 def test_coupled_grid_three_axes():
@@ -185,14 +185,14 @@ def test_coupled_grid_three_axes():
     )
 
     # --- act --------------------------
-    tuples = list(grid.combinations())
+    combinations = list(grid.combinations())
 
     # --- assert -----------------------
-    assert {t[0] for t in tuples} == {0.0, 1.0, 2.0}
-    assert {t[1] for t in tuples} == {0.0, 1.0}
-    assert {t[2] for t in tuples} == {0.0, 1.0, 2.0, 3.0}
-    assert tuples[0] == (0.0, 0.0, 0.0)
-    assert tuples[-1] == (2.0, 1.0, 3.0)
+    assert {t[0] for t in combinations} == {0.0, 1.0, 2.0}
+    assert {t[1] for t in combinations} == {0.0, 1.0}
+    assert {t[2] for t in combinations} == {0.0, 1.0, 2.0, 3.0}
+    assert combinations[0] == (0.0, 0.0, 0.0)
+    assert combinations[-1] == (2.0, 1.0, 3.0)
 
 
 def test_coupled_sweep_with_tiny_magnitude_axis():
@@ -218,12 +218,12 @@ def test_table_gives_its_rows_in_order_as_floats():
     table = ParamTable(names=("n", "a"), rows=((5, 0.5), (1, 0.25), (20, 1e-05)))
 
     # --- act --------------------------
-    tuples = list(table.combinations())
+    combinations = list(table.combinations())
 
     # --- assert -----------------------
     assert table.param_names() == ("n", "a")
-    assert tuples == [(5.0, 0.5), (1.0, 0.25), (20.0, 1e-05)]
-    assert all(isinstance(value, float) for row in tuples for value in row)
+    assert combinations == [(5.0, 0.5), (1.0, 0.25), (20.0, 1e-05)]
+    assert all(isinstance(value, float) for row in combinations for value in row)
 
 
 @pytest.mark.parametrize(
@@ -276,8 +276,8 @@ def test_recipe_gives_each_combination_by_its_index(recipe, n_combinations):
     ],
 )
 def test_recipe_definition_survives_a_round_trip_through_json(recipe, kind, other_keys):
-    """A recipe's definition equals the one read from its JSON text, and holds what determines the recipe's tuples, so
-    not its summary."""
+    """A recipe's definition stays equal after it is written to JSON and read back, and leaves out the recipe's
+    summary."""
     # --- act --------------------------
     definition = recipe.definition_to_json_values()
 

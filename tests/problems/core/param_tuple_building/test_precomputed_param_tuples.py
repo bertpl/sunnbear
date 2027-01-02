@@ -33,8 +33,7 @@ _OF_TABLE = _precomputed("id1", _TABLE, (0, 2))
 
 
 def test_the_file_has_1_line_per_recipe_in_an_order_that_does_not_depend_on_the_input(tmp_path):
-    """Reading the file returns the tuples that were written, in the same order whatever their order was, and each
-    recipe of a formula is 1 line, so that a changed recipe is 1 changed line in a diff."""
+    """The file holds the written tuples, 1 line per recipe of a formula, whatever order they are written in."""
     # --- arrange ----------------------
     path = tmp_path / "tuples.json"
     precomputed_param_tuples = [_OF_GRID_OF_OTHER_FORMULA, _OF_TABLE, _OF_GRID]

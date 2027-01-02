@@ -6,7 +6,7 @@ A recipe only describes combinations of parameter values. `ParamTupleBuilder` tu
 - **with an `n_tuples`**, it first reduces the combinations to an evenly spread subset of that size, and then keeps
   those that the formula accepts.
 
-The other modules serve the subset:
+The other modules pick the subset, or store and find it:
 
 - `GridSubsetSelector`, in `grid_subset_selector`, picks the subset with max-div.
 - `PrecomputedParamTuples`, in `precomputed_param_tuples`, holds the stored subset of 1 recipe. The same module has the

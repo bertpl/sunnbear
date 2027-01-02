@@ -19,8 +19,8 @@ LOG10_STEP = 0.05
 #   - it starts at 10^-6, so that for a root next to the lower end, where upper end - r is about the support's width,
 #     the upper bound comes as close to the root as the lower bound does;
 #   - its last value, 1, puts the bound on the upper end;
-#   - it steps by `LOG10_STEP_OF_D2_TWO_ENDED`, so that even the recipe with the smallest `n_tuples` of
-#     these formulas can use each of its values;
+#   - it steps by `LOG10_STEP_OF_D2_TWO_ENDED`, so that even the recipe of these formulas that has the
+#     smallest `n_tuples` can use every value of the axis of d2;
 # - of d1, to a lower bound inside the support; this range ends 1 step before d1 = 1, which puts the bound on the lower
 #   end.
 LOG10_RANGE_OF_D2_TWO_ENDED = (-6.0, 0.0)

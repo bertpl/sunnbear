@@ -16,8 +16,8 @@ The package `presentation_notes` holds the presentation notes that formulas of s
 `FORMULA_DESIGN.md` in this folder gives the guidelines for designing a formula and its recipes, and
 `PARAMETER_NAMES.md` is the guide to the names of the formulas' parameters.
 
-The file `precomputed_param_tuples.json` holds the tuples of every shipped recipe with an `n_tuples`.
-`make precomputed-data` updates the file after a change to a recipe.
+The file `precomputed_param_tuples.json` holds the tuples of every shipped recipe that uses only a subset of its
+combinations (`ParamRecipe.n_tuples`). `make precomputed-data` updates the file after a change to a recipe.
 
 Importing this package registers every shipped formula and category, and the file with the precomputed tuples.
 """

@@ -26,14 +26,14 @@ def test_param_conditions_leave_1_root_in_the_interval(formula_number):
         for d1 in (0.03, 0.2, 0.5, 5.0)
         for d2 in (0.03, 0.2, 0.5, 0.8, 5.0)
     ]
-    recipe_tuples = [t for recipe in formula.recipes() for t in recipe.combinations()]
+    recipe_combinations = [t for recipe in formula.recipes() for t in recipe.combinations()]
 
     # --- act --------------------------
     accepted_on_grid = [t for t in grid if formula.check_param_tuple_validity(*t)]
 
     # --- assert -----------------------
     assert len(accepted_on_grid) > 0
-    assert all(formula.check_param_tuple_validity(*t) for t in recipe_tuples)
+    assert all(formula.check_param_tuple_validity(*t) for t in recipe_combinations)
     for r, d1, d2 in accepted_on_grid:
         f = formula.bind_xc_fun((r, d1, d2))
         n = 400

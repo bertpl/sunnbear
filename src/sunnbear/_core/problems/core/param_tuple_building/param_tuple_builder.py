@@ -1,4 +1,4 @@
-"""`ParamTupleBuilder` turns the combinations that a recipe describes into the parameter tuples of a formula."""
+"""`ParamTupleBuilder` turns the combinations of a recipe into the parameter tuples of a formula."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -17,8 +17,16 @@ from .precomputed_param_tuples_registry import PrecomputedParamTuplesRegistry
 class ParamTupleBuilder:
     """`ParamTupleBuilder` builds the valid parameter tuples of 1 formula from its recipes.
 
-    It is the only class that knows the order of the steps from a recipe to its tuples, which the docstring of this
-    package describes.
+    Only this class implements the order of the steps from a recipe to its tuples. The docstring of this package
+    describes these steps.
+
+    The subsets of sunnbear's own formulas are precomputed (`PrecomputedParamTuplesRegistry`), so they are the same on
+    every platform. max-div runs only for other subsets, whose combinations can differ slightly between platforms:
+
+    - the first such subset after an installation takes about half a minute, because max-div then compiles its functions
+      once;
+    - after that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that
+      max-div picked.
 
     Attributes:
         check_validity: The formula's check of a parameter tuple, `Formula.check_param_tuple_validity`.
@@ -51,8 +59,8 @@ class ParamTupleBuilder:
 
         Args:
             recipe: The recipe to pick tuples of, which has an `n_tuples`.
-            stored: The tuples that are stored for the formula. They are up to date if they belong to this recipe. None
-                lets max-div pick the tuples in any case.
+            stored: The formula's stored tuples. They are up to date if they belong to this recipe. With None, max-div
+                always picks the tuples.
 
         Raises:
             ValueError: If the formula has no stable id, or if a recipe that is not a `ParamProductGrid` has an
@@ -61,7 +69,9 @@ class ParamTupleBuilder:
         if self.formula_stable_id is None:
             raise ValueError("Only a formula with a stable id can have precomputed parameter tuples.")
         recipe_definition = recipe.definition_to_json_values()
-        if stored is not None and stored.recipe_definition == recipe_definition:
+        if stored is not None and stored.belongs_to(
+            formula_stable_id=self.formula_stable_id, recipe_definition=recipe_definition
+        ):
             return stored
         else:
             return PrecomputedParamTuples(

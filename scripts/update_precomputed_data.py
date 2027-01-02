@@ -7,7 +7,7 @@ stale, except after a change that the tests cannot detect; the option ``--recomp
 The script updates 3 kinds of data, in this order:
 
 - **the parameter tuples of every recipe with an `n_tuples`**, in the file `PRECOMPUTED_PARAM_TUPLES_PATH`. The tuples
-  of such a recipe are an evenly spread subset of the combinations that it describes, which the library max-div picks;
+  of such a recipe are an evenly spread subset of its combinations, which the library max-div picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
@@ -52,10 +52,9 @@ from pathlib import Path
 import max_div
 
 from sunnbear._core.problems.catalog import PRECOMPUTED_PARAM_TUPLES_PATH
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, ParamRecipe
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
 from sunnbear._core.problems.core.param_tuple_building import (
     ParamTupleBuilder,
-    PrecomputedParamTuples,
     find_precomputed_param_tuples,
     load_precomputed_param_tuples,
     write_precomputed_param_tuples,
@@ -107,7 +106,7 @@ def main() -> None:
 #  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
 def update_precomputed_param_tuples(path: Path, formulas: Iterable[Formula], *, needs_recompute_all: bool) -> None:
-    """Store exactly the tuples of these formulas' recipes with an `n_tuples`, and print how many entries changed.
+    """Make the file hold only the tuples of these formulas' recipes with an `n_tuples`, and print what changed.
 
     Args:
         path: The file to update, which may not exist yet.
@@ -140,20 +139,17 @@ def update_precomputed_param_tuples(path: Path, formulas: Iterable[Formula], *, 
     # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
     max_div.numba_precompile()
     with ProcessPoolExecutor() as pool:
-        new_entries = list(pool.map(_precompute_tuples, builders, recipes, reusable_entry_per_recipe))
+        futures = [
+            pool.submit(builder.precompute_tuples, recipe, stored=entry)
+            for builder, recipe, entry in zip(builders, recipes, reusable_entry_per_recipe, strict=True)
+        ]
+        new_entries = [future.result() for future in futures]
 
     # --- write the file -------------------------
     write_precomputed_param_tuples(path, new_entries)
     n_picked = reusable_entry_per_recipe.count(None)
     n_removed = len(old_entries) - sum(old_entry is not None for old_entry in old_entry_per_recipe)
     print(f"{path.name}: the tuples of {len(recipes)} recipes, {n_picked} of them picked now; {n_removed} removed")
-
-
-def _precompute_tuples(
-    builder: ParamTupleBuilder, recipe: ParamRecipe, stored: PrecomputedParamTuples | None
-) -> PrecomputedParamTuples:
-    """Return the tuples of `ParamTupleBuilder.precompute_tuples`, whose keyword argument `map` cannot pass."""
-    return builder.precompute_tuples(recipe, stored=stored)
 
 
 # ==================================================================================================

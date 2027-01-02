@@ -1,6 +1,6 @@
 """A parameter recipe describes combinations of a formula's parameter values, as a grid or as a table.
 
-A `ParamRecipe` gives each of its combinations by an index, and comes in 2 kinds:
+A `ParamRecipe` numbers its combinations, so that each one can be looked up by its index, and comes in 2 kinds:
 
 - **`ParamGrid`** sweeps a grid. A grid composes 3 small pieces, innermost first::
 
@@ -23,7 +23,8 @@ A `ParamRecipe` gives each of its combinations by an index, and comes in 2 kinds
   published values.
 
 A recipe only describes combinations, and a formula can reject some of them. So `Formula.build_param_tuples` gives the
-recipe's parameter tuples: its valid combinations or, for a recipe with an `n_tuples`, a subset of them.
+recipe's parameter tuples: its valid combinations or, for a recipe with an `n_tuples`, the valid combinations in an
+evenly spread subset.
 
 A formula holds a *tuple* of recipes and its candidates are their concatenation,
 so recipes are additive: anything the small grammar above cannot express is
@@ -38,7 +39,7 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from .param_axis import ParamAxis
 from .param_values import CANONICAL_DIGITS, ParamNotation
@@ -49,7 +50,7 @@ from .param_values import CANONICAL_DIGITS, ParamNotation
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamRecipe(ABC):
-    r"""`ParamRecipe` describes combinations of parameter values, and how many of the valid ones to keep.
+    r"""`ParamRecipe` describes combinations of parameter values, and the size of the subset to take of them, if any.
 
     Attributes:
         summary: A text for a reader that says which behavior the recipe covers, or what sets it apart from the
@@ -61,8 +62,11 @@ class ParamRecipe(ABC):
             It is written in sunnbear's LaTeX notation (`sunnbear._core.problems.presentation`), with its math as
             ``$…$`` inline and ``$$…$$`` for display. The catalog's tests require a summary of every recipe of a
             shipped formula.
-        n_tuples: The number of combinations in the evenly spread subset to keep, or None to keep every valid
-            combination. Only a `ParamProductGrid` can have a subset.
+        n_tuples: The number of combinations in the evenly spread subset to use, or None to use every combination. The
+            formula then drops the combinations that it rejects, so it can get fewer tuples than `n_tuples`.
+
+            Only a `ParamProductGrid` can have a subset; for another recipe with an `n_tuples`,
+            `Formula.build_param_tuples` raises a `ValueError`.
     """
 
     summary: str | None = None
@@ -97,7 +101,8 @@ class ParamRecipe(ABC):
     def definition_to_json_values(self) -> dict[str, Any]:
         """Return what determines the recipe's tuples: its kind, its axes or rows, and `n_tuples`, without its texts.
 
-        The result equals the dictionary that Python reads back from its JSON text.
+        Writing the result to JSON and reading it back gives an equal dictionary, so the result can be compared with a
+        stored one.
         """
 
     # --------------------------------------------------------------------------
@@ -105,7 +110,7 @@ class ParamRecipe(ABC):
     # --------------------------------------------------------------------------
     @property
     def subset_summary(self) -> str | None:
-        """Return the sentence for a reader on the subset, or None without an `n_tuples`."""
+        """Return a sentence that describes the subset to a reader, or None without an `n_tuples`."""
         if self.n_tuples is None:
             return None
         else:
@@ -143,11 +148,21 @@ class ParamGrid(ParamRecipe):
     Each subclass combines the axes in its own way; the module docstring lists the subclasses.
     """
 
+    _kind_in_definition: ClassVar[str]
+
     axes: tuple[ParamAxis, ...]
 
     def param_names(self) -> tuple[str, ...]:
         """Return the axis names, in tuple position order."""
         return tuple(axis.param_name for axis in self.axes)
+
+    def definition_to_json_values(self) -> dict[str, Any]:
+        """Return the grid's kind, its `n_tuples` and its axes."""
+        return {
+            "kind": self._kind_in_definition,
+            "n_tuples": self.n_tuples,
+            "axes": [axis.to_json_values() for axis in self.axes],
+        }
 
     def texts_for_a_reader(self) -> tuple[str, ...]:
         """Return the grid's texts for a reader: those of every recipe, then each axis's label and summary."""
@@ -162,30 +177,26 @@ class ParamGrid(ParamRecipe):
 class ParamProductGrid(ParamGrid):
     """`ParamProductGrid` combines its axes into their Cartesian product, the last axis varying fastest.
 
-    With an `n_tuples`, only an evenly spread subset of the product is used, which a max-div solve picks
+    With an `n_tuples`, only an evenly spread subset of the product is used, which the library max-div picks
     (`GridSubsetSelector`):
 
     - it puts the combinations as far apart as it can, on the scale of each axis, linear or logarithmic;
     - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
       first and last values;
-    - each value between the ends of an axis is used at least as often as the values of that axis are used on average,
-      rounded down, unless `n_tuples` is too small for all axes together.
+    - on an axis of ``n`` values, each value between the ends is used in at least ``n_tuples // n`` combinations, unless
+      `n_tuples` is too small for all axes together.
 
     An axis with 1 value keeps that value in every combination and takes no part in choosing the subset.
 
-    The tuples of sunnbear's own formulas are precomputed (`PrecomputedParamTuplesRegistry`), so they are the same on
-    every platform. max-div runs only for other subsets, whose tuples can differ slightly between platforms:
-
-    - the first such subset after an installation takes about half a minute, because max-div then compiles its functions
-      once;
-    - after that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that
-      max-div chose.
-
     Attributes:
         n_tuples: The number of combinations in the subset, or None for the whole product. It is at least the number of
-            corners, `2^d`, and at most the number of combinations. An axis of ``n > 1`` values can have all of them in
-            the subset only if `n_tuples` is at least ``n + 2^d - 2``; with a smaller subset, some values stay unused.
+            corners, `2^d`, and at most the number of combinations.
+
+            An axis of ``n > 1`` values can have all of them in the subset only if `n_tuples` is at least
+            ``n + 2^d - 2``; with a smaller subset, some values stay unused.
     """
+
+    _kind_in_definition: ClassVar[str] = "product_grid"
 
     def __post_init__(self) -> None:
         """Check that `n_tuples`, if it is given, lies between the number of corners and the number of combinations.
@@ -228,14 +239,6 @@ class ParamProductGrid(ParamGrid):
             tuple_index = tuple_index * len(values) + index
         return tuple_index
 
-    def definition_to_json_values(self) -> dict[str, Any]:
-        """Return the grid's kind, its `n_tuples` and its axes."""
-        return {
-            "kind": "product_grid",
-            "n_tuples": self.n_tuples,
-            "axes": [axis.to_json_values() for axis in self.axes],
-        }
-
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
@@ -243,7 +246,7 @@ class ParamProductGrid(ParamGrid):
     def _combinations_phrase(self) -> str:
         r"""Return the shape of the axes' product as a phrase for a reader.
 
-        An example: "$100 \times 125$ combinations of the parameters' values". The shape lists every axis's number of
+        An example is "$100 \times 125$ combinations of the parameters' values". The shape lists every axis's number of
         values, in tuple position order, an axis with 1 value included.
         """
         shape = r" \times ".join(str(len(values)) for values in self._values_per_axis)
@@ -267,6 +270,8 @@ class ParamCoupledGrid(ParamGrid):
     lengths.
     """
 
+    _kind_in_definition: ClassVar[str] = "coupled_grid"
+
     @property
     def n_combinations(self) -> int:
         """Return the number of combinations of the sweep."""
@@ -281,33 +286,25 @@ class ParamCoupledGrid(ParamGrid):
         self._check_combination_index(index)
         return self._sweep[index]
 
-    def definition_to_json_values(self) -> dict[str, Any]:
-        """Return the grid's kind, its `n_tuples` and its axes."""
-        return {
-            "kind": "coupled_grid",
-            "n_tuples": self.n_tuples,
-            "axes": [axis.to_json_values() for axis in self.axes],
-        }
-
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
     @functools.cached_property
     def _sweep(self) -> tuple[tuple[float, ...], ...]:
-        """Advance every axis together along one shared position in ``[0, 1]``, whatever their lengths.
+        """Return the combinations of the sweep, which advances every axis along one shared position in ``[0, 1]``.
 
-        The combinations are cached, because `combination_at` needs all of them for every index.
+        They are cached, because `combination_at` needs all of them for every index.
 
         Each axis divides ``[0, 1]`` into the position ranges of its values (`ParamAxis.value_position_ranges`). The
-        sweep walks the *union* of all axes' boundaries from 0 to 1, adding the current value of every axis after
-        each crossing. The 5-point axis p1 (boundaries 1/8, 3/8, 5/8, 7/8) and the 3-point axis p2 (boundaries 1/4,
-        3/4) of `ParamAxis.value_position_ranges` line up like this::
+        sweep walks the *union* of all axes' boundaries from 0 to 1, appending a combination of every axis's current
+        value after each crossing. The 5-point axis p1 (boundaries 1/8, 3/8, 5/8, 7/8) and the 3-point axis p2
+        (boundaries 1/4, 3/4) of `ParamAxis.value_position_ranges` line up like this::
 
             shared position:  0 --+--+--+--+--+--+-- 1
                                  1/8 | 3/8 5/8 | 7/8
                                     1/4       3/4
 
-            added:    (0,0) (1,0) (1,1) (2,1) (3,1) (3,2) (4,2)
+            appended: (0,0) (1,0) (1,1) (2,1) (3,1) (3,2) (4,2)
 
         Two properties follow, and they are the whole point: each axis steps at
         its own resolution, and no axis ever loses a value — so axis lengths

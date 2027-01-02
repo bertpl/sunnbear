@@ -255,7 +255,9 @@ class Formula(FormulaTaxonomyNode, ABC):
     def build_param_tuples(self, recipe: ParamRecipe) -> tuple[tuple[float, ...], ...]:
         """Return the valid parameter tuples of 1 of the formula's recipes, in the order of the recipe's combinations.
 
-        For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset.
+        For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset, so
+        they can be fewer than `n_tuples`. If the formula has no precomputed tuples for the recipe, max-div picks the
+        subset, which can take long.
 
         Raises:
             ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
@@ -272,9 +274,9 @@ class Formula(FormulaTaxonomyNode, ABC):
         near-duplicates the tuple from the earliest recipe in `recipes` is kept**. The tuples go
         through 3 passes, in this order:
 
-        1. **Validity.** `build_param_tuples` drops the tuples that the formula
-           rejects first, so a rejected tuple can never displace a valid near-twin
-           by arriving ahead of it in the next pass.
+        1. **Validity.** First, `build_param_tuples` drops the tuples that the
+           formula rejects. Otherwise, the next pass could keep a rejected tuple
+           and drop a valid near-duplicate that comes after it.
         2. **Near-duplicate removal** at `digits` significant digits
            (`deduplicate_param_tuples`), which collapses values that differ
            only because of float rounding error. This happens on the parameter tuples, before identities

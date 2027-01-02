@@ -31,8 +31,8 @@ def _write_file(path, formula_stable_id, combination_indices) -> PrecomputedPara
 
 
 def test_the_registry_finds_the_tuples_of_every_registered_file(empty_registry, tmp_path):
-    """A file that is registered after the first search is searched too, and None is returned for a formula that no file
-    has."""
+    """A file that is registered after the first search is searched too, and None is returned for a formula
+    whose tuples are in no file."""
     # --- arrange ----------------------
     path_of_id1, path_of_id2 = tmp_path / "id1.json", tmp_path / "id2.json"
     tuples_of_id1 = _write_file(path_of_id1, "id1", (0, 9))

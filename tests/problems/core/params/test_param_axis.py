@@ -406,7 +406,7 @@ def test_axis_is_logarithmic_as_its_notation(notation):
     ],
 )
 def test_axis_definition_survives_a_round_trip_through_json(axis):
-    """An axis's JSON values equal those read from their JSON text, with 1 key per attribute."""
+    """An axis's JSON values, 1 per attribute, stay equal after they are written to JSON and read back."""
     # --- act --------------------------
     json_values = axis.to_json_values()
 

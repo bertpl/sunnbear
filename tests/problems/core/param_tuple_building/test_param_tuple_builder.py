@@ -91,8 +91,7 @@ def test_a_subset_spreads_over_the_axes_with_more_than_1_value(n_tuples):
 
 
 def test_a_subset_holds_the_valid_ones_of_the_cells_of_the_grid_subset_selector():
-    """`GridSubsetSelector` picks from all combinations of the axes with more than 1 value. The subset holds those
-    of its cells that the check accepts, in the order of the recipe."""
+    """The subset holds the valid ones of the cells that `GridSubsetSelector` picks, in the order of the recipe."""
     # --- arrange ----------------------
     a_axis, _, c_axis = _AXES
     selector = GridSubsetSelector(
@@ -146,7 +145,7 @@ def test_a_subset_takes_its_precomputed_tuples(monkeypatch, no_max_div):
     ],
 )
 def test_only_a_product_grid_can_have_a_subset(recipe):
-    """Another recipe with an `n_tuples` raises a `ValueError`."""
+    """A recipe that is not a `ParamProductGrid` raises a `ValueError` if it has an `n_tuples`."""
     with pytest.raises(ValueError, match="Only a ParamProductGrid"):
         _builder().build(recipe)
 
@@ -186,7 +185,7 @@ def test_precompute_tuples_picks_missing_and_stale_tuples(stored):
     assert precomputed_param_tuples == PrecomputedParamTuples(
         formula_stable_id="id1",
         recipe_definition=recipe.definition_to_json_values(),
-        combination_indices=(0, 9),  # the 2 corners of a grid with 1 axis
+        combination_indices=(0, 9),  # these are the 2 corners of a grid with 1 axis
     )
 
 
