@@ -3,18 +3,22 @@
 The maintainer runs this script, through ``make pre-check-formulas``, after designing or changing a formula or a recipe,
 so that a mistake shows before the benchmark suite pipeline runs over the whole catalog.
 
-**Which formulas changed:** the script computes what every shipped formula gives in the base version and in the
-checkout, with `scripts/formula_outputs.py`, and compares the 2 (`FormulaChange`). A formula counts as changed at any
-difference, however small. So the script also finds a formula that changed only through shared code. It misses a change
-that acts only between the points at which the functions are compared; the option ``--formulas`` is for that case.
+**Which formulas changed:** the script computes the outputs of every shipped formula in the base version and in the
+checkout, with `scripts/formula_outputs.py`, and compares the 2 (`FormulaChange`).
+
+- A formula counts as changed at any difference, however small. So the script also finds a formula that changed only
+  through shared code.
+- The functions are compared at a few points per test problem, so the script misses a change that acts only between
+  these points; the option ``--formulas`` is for that case.
 
 **Which test problems are checked:**
 
-- all test problems of a formula if one that both versions have gives other outputs, or if ``--formulas`` names the
-  formula;
+- all test problems of a formula, if the 2 versions compute different outputs for a test problem that both contain, or
+  if ``--formulas`` names the formula;
 - otherwise, only the new ones, because the outputs of the others are the same.
 
-**What is checked** (`check_formula`): the unit tests call the same functions, at only a few test problems per formula.
+**What is checked** (`check_formula`), with the same functions that the unit tests call at only a few test problems per
+formula:
 
 - candidate validation of the benchmark suite pipeline. Its rejections are only counted, because a formula may have a
   few test problems that validation rejects;
@@ -23,7 +27,8 @@ that acts only between the points at which the functions are compared; the optio
 - the effect of ``c`` that the formula's presentation declares.
 
 The report goes to the console and to ``script_outputs/pre_check/report.txt``. The script exits with status 1 if a check
-finds errors. Changed numbers alone never make it fail, because only the designer can say whether they are intended.
+finds errors. Changed outputs alone never make the script fail, because only the designer can say whether the changes
+are intended.
 
 Usage:
 
@@ -53,7 +58,6 @@ from enum import Enum
 from pathlib import Path
 from typing import Self
 
-from scripts.formula_outputs import FormulaOutputs, RecipeCounts, load_formula_outputs, shipped_formulas
 from sunnbear._core.benchmark.suites.pipeline.core import PipelineProgressTracker, PipelineStageId
 from sunnbear._core.benchmark.suites.pipeline.stages import CandidateValidationStage
 from sunnbear._core.benchmark.suites.pipeline.state import IntervalBounds, PipelineState
@@ -66,6 +70,8 @@ from tests.problems.helpers.effect_of_c_check import follows_declared_effect_of_
 from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.problems.helpers.sign_change import SignChangeSpec
 
+from .formula_outputs import FormulaOutputs, RecipeCounts, load_formula_outputs, shipped_formulas
+
 _ROOT_FOLDER = Path(__file__).resolve().parents[1]
 _REPORT_PATH = _ROOT_FOLDER / "script_outputs" / "pre_check" / "report.txt"
 
@@ -76,12 +82,14 @@ _MAX_TEST_PROBLEMS_PER_BATCH = 10
 # The report names at most this many test problems per check and formula.
 _MAX_REPORTED_ERRORS_PER_CHECK = 10
 
-# the names of the checks in the report
-_MPMATH_CHECK = "mpmath"
-_SIGN_CHECK = "sign next to a root"
-_EFFECT_OF_C_CHECK = "effect of c"
+# The report uses these names for the checks.
+_MPMATH_CHECK_NAME = "mpmath"
+_SIGN_CHECK_NAME = "sign next to a root"
+_EFFECT_OF_C_CHECK_NAME = "effect of c"
+_CHECK_NAMES = (_MPMATH_CHECK_NAME, _SIGN_CHECK_NAME, _EFFECT_OF_C_CHECK_NAME)
 
-_PASS = "pass"  # the key of `FormulaCheckResults.n_per_validation_result` for the test problems that pass validation
+# `FormulaCheckResults.n_per_validation_result` counts the test problems that pass validation under this key.
+_PASS = "pass"
 
 
 def main() -> None:
@@ -110,42 +118,46 @@ def main() -> None:
     # --- find the changes -----------------------
     t_start = time.perf_counter()
     base_commit = resolve_commit(args.base)
-    print(f"Computing what every formula gives in {args.base} ({base_commit}) and in the checkout ...")
-    base_outputs, current_outputs = compute_outputs_of_both_versions(base_commit)
-    changes_by_stable_id = {change.stable_id: change for change in compare(base_outputs, current_outputs)}
+    print(f"Computing the outputs of every formula in {args.base} ({base_commit}) and in the checkout ...")
+    base_outputs_by_stable_id, current_outputs_by_stable_id = compute_outputs_of_both_versions(base_commit)
+    changes_by_stable_id = {
+        change.stable_id: change for change in compare(base_outputs_by_stable_id, current_outputs_by_stable_id)
+    }
     print(f"{len(changes_by_stable_id)} formulas differ; found in {time.perf_counter() - t_start:.0f} s.")
 
     # --- check the test problems ----------------
     t_start = time.perf_counter()
     formulas_to_report = []
-    param_values_to_check = {}
+    param_values_to_check_by_stable_id = {}
     for formula in formulas:
         change = changes_by_stable_id.get(formula.stable_id)
         is_given_by_hand = formula.stable_id in stable_ids_given_by_hand
         is_changed = change is not None and change.kind in (FormulaChangeKind.NEW, FormulaChangeKind.CHANGED)
         if is_given_by_hand or is_changed:
             formulas_to_report.append(formula)
-            param_values_to_check[formula.stable_id] = select_param_values_to_check(
-                current_outputs[formula.stable_id], change, is_given_by_hand=is_given_by_hand
+            param_values_to_check_by_stable_id[formula.stable_id] = select_param_values_to_check(
+                current_outputs_by_stable_id[formula.stable_id], change, is_given_by_hand=is_given_by_hand
             )
-    n_to_check = sum(map(len, param_values_to_check.values()))
+    n_to_check = sum(map(len, param_values_to_check_by_stable_id.values()))
     print(f"Checking {n_to_check:,} test problems of {len(formulas_to_report)} formulas ...")
-    results_by_stable_id = check_formulas(formulas_to_report, param_values_to_check)
-    pool_counts_by_stable_id = compute_pool_counts_of_formulas(formulas_to_report)
+    results_by_stable_id = check_formulas(formulas_to_report, param_values_to_check_by_stable_id)
+    param_tuple_pool_counts_by_stable_id = compute_param_tuple_pool_counts_of_formulas(formulas_to_report)
     print(f"Checked in {time.perf_counter() - t_start:.0f} s.\n")
 
     # --- write the report -----------------------
     blocks = [
         describe_formula(
-            current_outputs[formula.stable_id],
+            current_outputs_by_stable_id[formula.stable_id],
             changes_by_stable_id.get(formula.stable_id),
             results_by_stable_id[formula.stable_id],
-            pool_counts_per_recipe=pool_counts_by_stable_id[formula.stable_id],
+            param_tuple_pool_counts_per_recipe=param_tuple_pool_counts_by_stable_id[formula.stable_id],
             base_commit=base_commit,
         )
         for formula in formulas_to_report
     ]
-    table = describe_all_changes(base_outputs, current_outputs, changes_by_stable_id, results_by_stable_id)
+    table = describe_all_changes(
+        base_outputs_by_stable_id, current_outputs_by_stable_id, changes_by_stable_id, results_by_stable_id
+    )
     report = "\n\n".join([f"Pre-check of the formulas, compared with {args.base} ({base_commit})", *blocks, table])
     _REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     _REPORT_PATH.write_text(report + "\n")
@@ -184,12 +196,12 @@ class FormulaChange:
 
     @property
     def kind(self) -> FormulaChangeKind:
-        """Return how the formula differs."""
+        """Return how the formula differs, which is only meaningful if `has_difference` returns True."""
         if self.base_outputs is None:
             return FormulaChangeKind.NEW
         elif self.current_outputs is None:
             return FormulaChangeKind.REMOVED
-        elif self._computes_something_else():
+        elif self._has_changed_outputs():
             return FormulaChangeKind.CHANGED
         else:
             return FormulaChangeKind.RENUMBERED
@@ -201,7 +213,10 @@ class FormulaChange:
         else:
             is_renumbered = self.base_outputs.number != self.current_outputs.number
             is_renamed = self.base_outputs.name != self.current_outputs.name
-            return is_renumbered or is_renamed or self._computes_something_else()
+            if is_renumbered or is_renamed:
+                return True
+            else:
+                return self._has_changed_outputs()
 
     def new_param_values(self) -> set[tuple[float, ...]]:
         """Return the parameter values of the test problems that only the checkout has."""
@@ -234,24 +249,25 @@ class FormulaChange:
         largest_change = 0.0
         for param_values in self.common_param_values():
             current = self.current_outputs.candidate_outputs[param_values]
-            for old, new in current.changed_function_values(self.base_outputs.candidate_outputs[param_values]):
+            for old, new in current.changed_function_value_pairs(self.base_outputs.candidate_outputs[param_values]):
                 if isinstance(old, str) or isinstance(new, str) or not (math.isfinite(old) and math.isfinite(new)):
                     return math.inf
-                largest_abs_value = max(abs(old), abs(new))
+                larger_abs_value = max(abs(old), abs(new))
                 # each term is divided on its own, because the difference of 2 large values can overflow
-                largest_change = max(largest_change, abs(new / largest_abs_value - old / largest_abs_value))
+                largest_change = max(largest_change, abs(new / larger_abs_value - old / larger_abs_value))
         return largest_change
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    def _computes_something_else(self) -> bool:
+    def _has_changed_outputs(self) -> bool:
         """Return whether anything but the number and the name differs, for a formula that both versions have."""
-        return (
-            self.base_outputs.counts_per_recipe != self.current_outputs.counts_per_recipe
-            or self._param_values_of(self.base_outputs) != self._param_values_of(self.current_outputs)
-            or len(self.changed_param_values()) > 0
-        )
+        if self.base_outputs.counts_per_recipe != self.current_outputs.counts_per_recipe or self._param_values_of(
+            self.base_outputs
+        ) != self._param_values_of(self.current_outputs):
+            return True
+        else:
+            return len(self.changed_param_values()) > 0
 
     @staticmethod
     def _param_values_of(outputs: FormulaOutputs | None) -> set[tuple[float, ...]]:
@@ -263,16 +279,16 @@ class FormulaChange:
 
 
 def compare(
-    base_outputs: Mapping[str, FormulaOutputs], current_outputs: Mapping[str, FormulaOutputs]
+    base_outputs_by_stable_id: Mapping[str, FormulaOutputs], current_outputs_by_stable_id: Mapping[str, FormulaOutputs]
 ) -> list[FormulaChange]:
     """Return 1 `FormulaChange` per formula that differs between the 2 versions, given their outputs by stable id."""
     changes = [
         FormulaChange(
             stable_id=stable_id,
-            base_outputs=base_outputs.get(stable_id),
-            current_outputs=current_outputs.get(stable_id),
+            base_outputs=base_outputs_by_stable_id.get(stable_id),
+            current_outputs=current_outputs_by_stable_id.get(stable_id),
         )
-        for stable_id in sorted(base_outputs.keys() | current_outputs.keys())
+        for stable_id in sorted(base_outputs_by_stable_id.keys() | current_outputs_by_stable_id.keys())
     ]
     return [change for change in changes if change.has_difference()]
 
@@ -284,8 +300,10 @@ def select_param_values_to_check(
 
     Args:
         current_outputs: The formula's outputs in the checkout.
-        change: How the formula differs from the base version, or None if it doesn't.
-        is_given_by_hand: Whether the maintainer asked for a check of all test problems.
+        change: How the formula differs from the base version. It may be None, for a formula that doesn't differ, only
+            if `is_given_by_hand` is True.
+        is_given_by_hand: Whether the option ``--formulas`` names the formula, so that all its test problems are
+            checked.
     """
     all_param_values = list(current_outputs.candidate_outputs)
     if is_given_by_hand or change.changed_param_values():
@@ -305,15 +323,20 @@ class FormulaCheckResults:
     Attributes:
         n_per_validation_result: The number of test problems per result of candidate validation: `_PASS`, or the reason
             of the rejection.
-        n_not_judged_per_check: The number of test problems that each check can't judge, without the checks that judge
-            all of them.
+        n_not_judged_per_check: For each check that can't judge some of the test problems, the number of those test
+            problems.
         errors: The name of the check and the test problem, for each test problem that fails a check. If the check
-            raises an error, the name also holds the name of the error's class.
+            raises an error, the name of the error's class follows the name of the check.
     """
 
     n_per_validation_result: Mapping[str, int]
     n_not_judged_per_check: Mapping[str, int]
     errors: tuple[tuple[str, ProblemId], ...]
+
+    @property
+    def n_checked(self) -> int:
+        """Return the number of checked test problems, each of which has 1 validation result."""
+        return sum(self.n_per_validation_result.values())
 
     # --------------------------------------------------------------------------
     #  Factory methods
@@ -348,7 +371,7 @@ def check_formula(formula: Formula, param_values_to_check: Iterable[tuple[float,
         for check_name, check in checks.items():
             try:
                 verdict = check(test_problem)
-            except Exception as error:  # noqa: BLE001 -- 1 broken formula must not hide the results of the others
+            except Exception as error:  # noqa: BLE001 -- 1 broken formula must not stop the checks of the others
                 errors.append((f"{check_name}, which raised {type(error).__name__}", test_problem.id))
             else:
                 if verdict is None:
@@ -363,13 +386,13 @@ def check_formula(formula: Formula, param_values_to_check: Iterable[tuple[float,
 
 
 def check_formulas(
-    formulas: Iterable[Formula], param_values_to_check: Mapping[str, Sequence[tuple[float, ...]]]
+    formulas: Iterable[Formula], param_values_to_check_by_stable_id: Mapping[str, Sequence[tuple[float, ...]]]
 ) -> dict[str, FormulaCheckResults]:
     """Run `check_formula` on all formulas in worker processes, which share the work of each formula.
 
     Args:
         formulas: The formulas to check.
-        param_values_to_check: The parameter values of the test problems to check, by the formula's stable id.
+        param_values_to_check_by_stable_id: The parameter values of the test problems to check of each formula.
 
     Returns:
         The results by stable id.
@@ -377,36 +400,37 @@ def check_formulas(
     formula_batch_pairs = [
         (formula, batch)
         for formula in formulas
-        for batch in itertools.batched(param_values_to_check[formula.stable_id], _MAX_TEST_PROBLEMS_PER_BATCH)
+        for batch in itertools.batched(
+            param_values_to_check_by_stable_id[formula.stable_id], _MAX_TEST_PROBLEMS_PER_BATCH
+        )
     ]
-    results_per_batch = {formula.stable_id: [] for formula in formulas}
+    batch_results_by_stable_id = {formula.stable_id: [] for formula in formulas}
     if formula_batch_pairs:
         n_batches = len(formula_batch_pairs)
         with ProcessPoolExecutor() as process_pool:
             results = process_pool.map(check_formula, *zip(*formula_batch_pairs, strict=True))
             for i_batch, ((formula, _), batch_results) in enumerate(zip(formula_batch_pairs, results, strict=True)):
-                results_per_batch[formula.stable_id].append(batch_results)
+                batch_results_by_stable_id[formula.stable_id].append(batch_results)
                 # print a line each time that another 10% is done
                 percentage_done = 100 * (i_batch + 1) // n_batches
                 if percentage_done // 10 > 100 * i_batch // n_batches // 10:
                     print(f"  {percentage_done}% done")
-    return {stable_id: FormulaCheckResults.merge(results) for stable_id, results in results_per_batch.items()}
+    return {stable_id: FormulaCheckResults.merge(results) for stable_id, results in batch_results_by_stable_id.items()}
 
 
 def _create_checks(formula: Formula) -> dict[str, Callable[[CandidateTestProblem], bool | None]]:
     """Return the checks of 1 test problem of this formula, by their names in the report."""
-    mpmath_spec = _find_spec(formula, collect_mpmath_comparison_specs())
-    sign_change_spec = _find_spec(formula, collect_sign_change_specs())
+    mpmath_spec = next(
+        (spec for spec in collect_mpmath_comparison_specs() if spec.formula_number == formula.number), None
+    )
+    sign_change_spec = next(
+        (spec for spec in collect_sign_change_specs() if spec.formula_number == formula.number), None
+    )
     return {
-        _MPMATH_CHECK: functools.partial(_agrees_with_mpmath, spec=mpmath_spec),
-        _SIGN_CHECK: functools.partial(_has_expected_signs_next_to_roots, spec=sign_change_spec),
-        _EFFECT_OF_C_CHECK: follows_declared_effect_of_c,
+        _MPMATH_CHECK_NAME: functools.partial(_agrees_with_mpmath, spec=mpmath_spec),
+        _SIGN_CHECK_NAME: functools.partial(_has_expected_signs_next_to_roots, spec=sign_change_spec),
+        _EFFECT_OF_C_CHECK_NAME: follows_declared_effect_of_c,
     }
-
-
-def _find_spec[S: (MpmathComparisonSpec, SignChangeSpec)](formula: Formula, specs: Iterable[S]) -> S | None:
-    """Return the formula's spec, or None if it has none."""
-    return next((spec for spec in specs if spec.formula_number == formula.number), None)
 
 
 def _agrees_with_mpmath(test_problem: CandidateTestProblem, *, spec: MpmathComparisonSpec | None) -> bool | None:
@@ -423,7 +447,7 @@ def _agrees_with_mpmath(test_problem: CandidateTestProblem, *, spec: MpmathCompa
 def _has_expected_signs_next_to_roots(
     test_problem: CandidateTestProblem, *, spec: SignChangeSpec | None
 ) -> bool | None:
-    """Return whether the formula has the expected signs next to its roots, or None if the spec doesn't check it."""
+    """Return whether the signs next to the roots are as expected, or None if no spec checks this test problem."""
     if spec is None or not spec.is_checked(test_problem):
         return None
     else:
@@ -452,21 +476,24 @@ def _count_validation_results(test_problems: Iterable[CandidateTestProblem]) -> 
 # ==================================================================================================
 #  The pools of the recipes with an `n_tuples`
 # ==================================================================================================
-def compute_pool_counts_of_formulas(formulas: Collection[Formula]) -> dict[str, tuple[RecipeCounts | None, ...]]:
-    """Return the result of `compute_pool_counts` of each formula, by stable id, computed in worker processes."""
+def compute_param_tuple_pool_counts_of_formulas(
+    formulas: Collection[Formula],
+) -> dict[str, tuple[RecipeCounts | None, ...]]:
+    """Return the result of `compute_param_tuple_pool_counts` of each formula, by stable id, from worker processes."""
     with ProcessPoolExecutor() as process_pool:
-        pool_counts = process_pool.map(compute_pool_counts, formulas)
-        return dict(zip([formula.stable_id for formula in formulas], pool_counts, strict=True))
+        param_tuple_pool_counts = process_pool.map(compute_param_tuple_pool_counts, formulas)
+        return dict(zip([formula.stable_id for formula in formulas], param_tuple_pool_counts, strict=True))
 
 
-def compute_pool_counts(formula: Formula) -> tuple[RecipeCounts | None, ...]:
-    """Count the combinations from which the tuples of each recipe with an `n_tuples` are picked.
+def compute_param_tuple_pool_counts(formula: Formula) -> tuple[RecipeCounts | None, ...]:
+    """Count the visited and the valid combinations for the pool of each recipe with an `n_tuples`.
 
     Such a recipe gives only valid tuples, so its own counts don't show how many combinations the formula rejects. The
-    counts of its `ParamTuplePool` do: the combinations that were visited to build the pool, and the valid ones of them.
+    counts of its `ParamTuplePool` show that number: they give the combinations that were visited to build the pool, and
+    how many of those are valid.
 
     Returns:
-        1 item per recipe, which is None for a recipe without an `n_tuples`.
+        One item per recipe, which is None for a recipe without an `n_tuples`.
     """
     return tuple(
         None if recipe.n_tuples is None else _count_pool_combinations(formula, recipe) for recipe in formula.recipes()
@@ -474,11 +501,11 @@ def compute_pool_counts(formula: Formula) -> tuple[RecipeCounts | None, ...]:
 
 
 def _count_pool_combinations(formula: Formula, recipe: ParamRecipe) -> RecipeCounts:
-    """Build the pool of this recipe, and count the combinations visited for it, and the valid ones of them."""
+    """Build the pool of this recipe, and count the combinations that were visited for it and those that are valid."""
     n_visited = 0
 
     def check_validity_and_count(*combination: float) -> ParamTupleValidity:
-        """Return the formula's verdict on a combination, each of which is checked once: when it is visited."""
+        """Return the validity of a combination, and count it as visited, because each combination is checked once."""
         nonlocal n_visited
         n_visited += 1
         return formula.check_param_tuple_validity(*combination)
@@ -490,21 +517,21 @@ def _count_pool_combinations(formula: Formula, recipe: ParamRecipe) -> RecipeCou
 # ==================================================================================================
 #  The 2 versions
 # ==================================================================================================
-def resolve_commit(base: str) -> str:
-    """Return the short hash of the commit that `base` names.
+def resolve_commit(base_version: str) -> str:
+    """Return the short hash of the commit that `base_version` names.
 
     Raises:
         SystemExit: If git knows no such commit.
     """
     result = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", "--short=8", f"{base}^{{commit}}"],
+        ["git", "rev-parse", "--verify", "--quiet", "--short=8", f"{base_version}^{{commit}}"],
         cwd=_ROOT_FOLDER,
         capture_output=True,
         text=True,
         check=False,
     )
     if result.returncode != 0:
-        sys.exit(f"git knows no tag, branch or commit {base!r}.")
+        sys.exit(f"git knows no tag, branch or commit {base_version!r}.")
     else:
         return result.stdout.strip()
 
@@ -551,7 +578,7 @@ def describe_formula(
     change: FormulaChange | None,
     results: FormulaCheckResults,
     *,
-    pool_counts_per_recipe: Sequence[RecipeCounts | None],
+    param_tuple_pool_counts_per_recipe: Sequence[RecipeCounts | None],
     base_commit: str,
 ) -> str:
     """Return the report's block of 1 formula: how it differs from the base version, and what the checks found.
@@ -560,7 +587,7 @@ def describe_formula(
         current_outputs: The formula's outputs in the checkout.
         change: How the formula differs from the base version, or None if it doesn't.
         results: What the checks found.
-        pool_counts_per_recipe: The result of `compute_pool_counts`.
+        param_tuple_pool_counts_per_recipe: The result of `compute_param_tuple_pool_counts`.
         base_commit: The short hash of the base version's commit.
     """
     if change is None:
@@ -570,7 +597,7 @@ def describe_formula(
     title = f"f{Formula.format_number(current_outputs.number)}  {current_outputs.name}"
     lines_per_label = {
         "changed": _describe_change(change),
-        "recipes": _describe_recipes(current_outputs, base_outputs, pool_counts_per_recipe),
+        "recipes": _describe_recipes(current_outputs, base_outputs, param_tuple_pool_counts_per_recipe),
         **_describe_check_results(results, n_test_problems=len(current_outputs.candidate_outputs)),
     }
     lines = [f"{title:<72}base: {base_commit}"]
@@ -588,7 +615,7 @@ def _describe_change(change: FormulaChange | None) -> list[str]:
     """Return the lines on how the formula differs from the base version."""
     if change is None:
         return ["nothing"]
-    elif change.kind is FormulaChangeKind.NEW:
+    if change.kind is FormulaChangeKind.NEW:
         return ["new formula"]
 
     base, current = change.base_outputs, change.current_outputs
@@ -602,20 +629,20 @@ def _describe_change(change: FormulaChange | None) -> list[str]:
         for param_values in change.common_param_values()
     ]
     of_common = f"of {len(pairs):,} test problems"
-    n_other_values = sum(len(new.changed_function_values(old)) > 0 for old, new in pairs)
-    if n_other_values > 0:
+    n_with_changed_function_values = sum(len(new.changed_function_value_pairs(old)) > 0 for old, new in pairs)
+    if n_with_changed_function_values > 0:
         largest_change = change.largest_relative_change_of_function_values()
         if math.isinf(largest_change):
             size = "some of them to or from an error, NaN or infinity"
         else:
             size = f"by a relative {largest_change:.1e} at most"
-        lines.append(f"function values of {n_other_values:,} {of_common}, {size}")
-    n_other_intervals = sum((old.a, old.b) != (new.a, new.b) for old, new in pairs)
-    if n_other_intervals > 0:
-        lines.append(f"interval of {n_other_intervals:,} {of_common}")
-    n_other_c_ranges = sum(old.c_range != new.c_range for old, new in pairs)
-    if n_other_c_ranges > 0:
-        lines.append(f"c-range of {n_other_c_ranges:,} {of_common}")
+        lines.append(f"function values of {n_with_changed_function_values:,} {of_common}, {size}")
+    n_with_changed_interval = sum((old.a, old.b) != (new.a, new.b) for old, new in pairs)
+    if n_with_changed_interval > 0:
+        lines.append(f"interval of {n_with_changed_interval:,} {of_common}")
+    n_with_changed_c_range = sum(old.c_range != new.c_range for old, new in pairs)
+    if n_with_changed_c_range > 0:
+        lines.append(f"c-range of {n_with_changed_c_range:,} {of_common}")
 
     # --- other test problems --------------------
     n_new, n_removed = len(change.new_param_values()), len(change.removed_param_values())
@@ -628,17 +655,22 @@ def _describe_change(change: FormulaChange | None) -> list[str]:
 
 
 def _describe_recipes(
-    current: FormulaOutputs, base: FormulaOutputs | None, pool_counts_per_recipe: Sequence[RecipeCounts | None]
+    current_outputs: FormulaOutputs,
+    base_outputs: FormulaOutputs | None,
+    param_tuple_pool_counts_per_recipe: Sequence[RecipeCounts | None],
 ) -> list[str]:
     """Return the lines with the counts per recipe, and those of the base version where they differ."""
     # --- 1 line per recipe ----------------------
-    if base is None:
+    if base_outputs is None:
         base_counts_per_recipe = ()
     else:
-        base_counts_per_recipe = base.counts_per_recipe
+        base_counts_per_recipe = base_outputs.counts_per_recipe
     lines = ["recipe    tuples   valid   rejected by conditions"]
-    for i_recipe, (counts, base_counts, pool_counts) in enumerate(
-        itertools.zip_longest(current.counts_per_recipe, base_counts_per_recipe, pool_counts_per_recipe), start=1
+    for i_recipe, (counts, base_counts, param_tuple_pool_counts) in enumerate(
+        itertools.zip_longest(
+            current_outputs.counts_per_recipe, base_counts_per_recipe, param_tuple_pool_counts_per_recipe
+        ),
+        start=1,
     ):
         if counts is None:
             line = f"{i_recipe:>6}   removed"
@@ -646,24 +678,26 @@ def _describe_recipes(
             numbers = f"{counts.n_generated_tuples:>10,}{counts.n_valid_tuples:>8,}"
             line = f"{i_recipe:>6}{numbers}   {_describe_rejected(counts)}"
         remarks = []
-        if base is not None and base_counts is None:
+        if base_outputs is not None and base_counts is None:
             remarks.append("base: none")
         elif base_counts is not None and base_counts != counts:
             remarks.append(f"base: {base_counts.n_generated_tuples:,} tuples, {base_counts.n_valid_tuples:,} valid")
-        if pool_counts is not None:
-            share = pool_counts.n_valid_tuples / pool_counts.n_generated_tuples
-            remarks.append(f"pool: {share:.0%} of {pool_counts.n_generated_tuples:,} visited combinations valid")
+        if param_tuple_pool_counts is not None:
+            share = param_tuple_pool_counts.n_valid_tuples / param_tuple_pool_counts.n_generated_tuples
+            remarks.append(
+                f"pool: {share:.0%} of {param_tuple_pool_counts.n_generated_tuples:,} visited combinations valid"
+            )
         lines.append(f"{line:<46}{'; '.join(remarks)}")
 
     # --- totals ---------------------------------
-    totals = _describe_totals(current)
-    if base is None:
+    totals = _describe_totals(current_outputs)
+    if base_outputs is None:
         lines.append(totals)
-    elif _describe_totals(base) == totals:
+    elif _describe_totals(base_outputs) == totals:
         lines.append(f"{totals:<57}base: the same")
     else:
         lines.append(totals)
-        lines.append(f"base: {_describe_totals(base)}")
+        lines.append(f"base: {_describe_totals(base_outputs)}")
     return lines
 
 
@@ -681,6 +715,8 @@ def _describe_totals(outputs: FormulaOutputs) -> str:
     n_test_problems = len(outputs.candidate_outputs)
     if outputs.counts_per_recipe:
         n_valid_tuples = sum(counts.n_valid_tuples for counts in outputs.counts_per_recipe)
+        # of several near-duplicate tuples, `Formula.build_all_candidates` keeps only 1, so the others give no test
+        # problem
         n_near_duplicates = n_valid_tuples - n_test_problems
         if n_near_duplicates == 1:
             near_duplicates = "1 near-duplicate"
@@ -694,10 +730,11 @@ def _describe_totals(outputs: FormulaOutputs) -> str:
 def _describe_check_results(results: FormulaCheckResults, *, n_test_problems: int) -> dict[str, list[str]]:
     """Return the lines on the checks, by their label."""
     # --- what was checked -----------------------
-    n_checked = sum(results.n_per_validation_result.values())
+    n_checked = results.n_checked
     if n_checked == 0:
         return {"checked": ["nothing, because there are no new or changed test problems"]}
-    elif n_checked == n_test_problems:
+
+    if n_checked == n_test_problems:
         checked = f"all {n_test_problems:,} test problems"
     else:
         checked = f"only the new ones, {n_checked:,} of {n_test_problems:,} test problems"
@@ -725,11 +762,9 @@ def _describe_check_results(results: FormulaCheckResults, *, n_test_problems: in
             if len(problem_ids) > _MAX_REPORTED_ERRORS_PER_CHECK:
                 error_lines.append(f"        and {len(problem_ids) - _MAX_REPORTED_ERRORS_PER_CHECK:,} more")
     else:
-        # a check that could judge none of the test problems found no errors either, but that says nothing
+        # a check that could judge none of the test problems is left out, because it finds no errors in any case
         checks_that_judged = [
-            check_name
-            for check_name in (_MPMATH_CHECK, _SIGN_CHECK, _EFFECT_OF_C_CHECK)
-            if results.n_not_judged_per_check.get(check_name, 0) < n_checked
+            check_name for check_name in _CHECK_NAMES if results.n_not_judged_per_check.get(check_name, 0) < n_checked
         ]
         error_lines = [f"none   ({', '.join(checks_that_judged) or 'no check could judge a test problem'})"]
     lines_per_label["errors"] = error_lines
@@ -737,8 +772,8 @@ def _describe_check_results(results: FormulaCheckResults, *, n_test_problems: in
 
 
 def describe_all_changes(
-    base_outputs: Mapping[str, FormulaOutputs],
-    current_outputs: Mapping[str, FormulaOutputs],
+    base_outputs_by_stable_id: Mapping[str, FormulaOutputs],
+    current_outputs_by_stable_id: Mapping[str, FormulaOutputs],
     changes_by_stable_id: Mapping[str, FormulaChange],
     results_by_stable_id: Mapping[str, FormulaCheckResults],
 ) -> str:
@@ -747,10 +782,10 @@ def describe_all_changes(
     The sums cover all formulas, also those without a row.
     """
     rows = []
-    numbers_by_category = {}
-    for stable_id in base_outputs.keys() | current_outputs.keys():
-        # --- the numbers of 1 formula -----------
-        base, current = base_outputs.get(stable_id), current_outputs.get(stable_id)
+    counts_by_category = {}
+    for stable_id in base_outputs_by_stable_id.keys() | current_outputs_by_stable_id.keys():
+        # --- the counts of 1 formula ------------
+        base, current = base_outputs_by_stable_id.get(stable_id), current_outputs_by_stable_id.get(stable_id)
         change, results = changes_by_stable_id.get(stable_id), results_by_stable_id.get(stable_id)
         outputs = current or base
         n_new = n_removed = n_checked = n_errors = 0
@@ -761,36 +796,39 @@ def describe_all_changes(
             if base is not None and base.number != outputs.number:
                 kind += f", was f{Formula.format_number(base.number)}"
         if results is not None:
-            n_checked, n_errors = sum(results.n_per_validation_result.values()), len(results.errors)
+            n_checked, n_errors = results.n_checked, len(results.errors)
         n_before, n_after = (0 if version is None else len(version.candidate_outputs) for version in (base, current))
-        numbers = (n_before, n_after, n_new, n_removed, n_checked, n_errors)
+        counts = (n_before, n_after, n_new, n_removed, n_checked, n_errors)
 
         # --- its row and the sums ---------------
         if change is not None or results is not None:
-            rows.append((outputs.number, outputs.name, kind, numbers))
+            rows.append((outputs.number, outputs.name, kind, counts))
         # a removed formula counts for the category that it had
-        numbers_by_category.setdefault(outputs.number[0], []).append(numbers)
+        counts_by_category.setdefault(outputs.number[0], []).append(counts)
 
-    def format_row(formula: str, name: str, kind: str, numbers: Iterable[int | str]) -> str:
+    def format_row(formula: str, name: str, kind: str, cells: Iterable[int | str]) -> str:
         """Return 1 line of the table."""
-        columns = "".join(f"{number:>10,}" if isinstance(number, int) else f"{number:>10}" for number in numbers)
+        columns = "".join(f"{cell:>10,}" if isinstance(cell, int) else f"{cell:>10}" for cell in cells)
         return f"{formula:<13}{name:<42}{kind:<22}{columns}"
 
     header = format_row("formula", "name", "change", ("before", "after", "new", "removed", "checked", "errors"))
     lines = [header, "-" * len(header)]
     lines += [
-        format_row(f"f{Formula.format_number(number)}", name, kind, numbers)
-        for number, name, kind, numbers in sorted(rows)
+        format_row(f"f{Formula.format_number(number)}", name, kind, counts)
+        for number, name, kind, counts in sorted(rows)
     ]
     lines.append("-" * len(header))
     lines += [
         format_row(
-            "sum", f"all {len(numbers):,} formulas of category {category}", "", map(sum, zip(*numbers, strict=True))
+            "sum",
+            f"all {len(counts_per_formula):,} formulas of category {category}",
+            "",
+            map(sum, zip(*counts_per_formula, strict=True)),
         )
-        for category, numbers in sorted(numbers_by_category.items())
+        for category, counts_per_formula in sorted(counts_by_category.items())
     ]
-    all_numbers = list(itertools.chain.from_iterable(numbers_by_category.values()))
-    lines.append(format_row("sum", f"all {len(all_numbers):,} formulas", "", map(sum, zip(*all_numbers, strict=True))))
+    all_counts = list(itertools.chain.from_iterable(counts_by_category.values()))
+    lines.append(format_row("sum", f"all {len(all_counts):,} formulas", "", map(sum, zip(*all_counts, strict=True))))
     return "\n".join(lines)
 
 

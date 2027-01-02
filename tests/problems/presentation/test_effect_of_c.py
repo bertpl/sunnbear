@@ -279,6 +279,7 @@ def test_check_rejects_a_way_that_it_does_not_judge(effect_of_c):
 
 def test_each_formula_follows_its_declared_way(formula_cls):
     """`follows_declared_effect_of_c` accepts a formula that applies ``c`` as its presentation declares."""
+    # --- act / assert -----------------
     assert follows_declared_effect_of_c(formula_cls().build_all_candidates()[-1]) is True
 
 
@@ -293,8 +294,7 @@ def test_each_formula_follows_its_declared_way(formula_cls):
     ],
 )
 def test_the_declared_way_decides_which_check_runs(monkeypatch, effect_of_c, expected):
-    """`follows_declared_effect_of_c` checks the exact shifts where they are declared, and can't judge a way that states
-    no change of the function's values."""
+    """`follows_declared_effect_of_c` runs the check that fits the declared way, and returns None if none does."""
     # --- arrange ----------------------
     monkeypatch.setattr(ExampleCubicPresentation, "effect_of_c", effect_of_c)
 

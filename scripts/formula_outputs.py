@@ -1,4 +1,4 @@
-"""Compute what every shipped formula of 1 version of sunnbear gives, and write it to a JSON file.
+"""Compute the outputs of every shipped formula of 1 version of sunnbear, and write them to a JSON file.
 
 `scripts/pre_check_formulas.py` runs this script twice, once in a copy of an earlier version and once in the checkout,
 and compares the 2 files. Each version runs its own copy of this script, so that each one computes its outputs with its
@@ -30,7 +30,7 @@ from typing import Any, Self
 import max_div
 
 import sunnbear
-from sunnbear._core.problems.core import CandidateTestProblem, CRange, Formula, FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, CRange, Formula, FormulaRegistry, ParamRecipe
 from sunnbear._core.problems.core.precomputed_param_tuples import PrecomputedParamTuplesStore
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
@@ -68,13 +68,35 @@ class RecipeCounts:
     n_generated_tuples: int
     n_valid_tuples: int
 
+    def to_json_values(self) -> list[int]:
+        """Return the counts as a list of values that JSON can store."""
+        return [self.n_generated_tuples, self.n_valid_tuples]
+
+    # --------------------------------------------------------------------------
+    #  Factory methods
+    # --------------------------------------------------------------------------
+    @classmethod
+    def compute(cls, formula: Formula, recipe: ParamRecipe) -> Self:
+        """Count the recipe's parameter tuples, and those of them that the formula accepts."""
+        if recipe.n_tuples is None:
+            n_generated_tuples = recipe.n_combinations
+        else:
+            n_generated_tuples = recipe.n_tuples
+        return cls(n_generated_tuples=n_generated_tuples, n_valid_tuples=len(formula.build_param_tuples(recipe)))
+
+    @classmethod
+    def from_json_values(cls, values: list[int]) -> Self:
+        """Rebuild the counts from `values`, the result of `to_json_values`."""
+        n_generated_tuples, n_valid_tuples = values
+        return cls(n_generated_tuples=n_generated_tuples, n_valid_tuples=n_valid_tuples)
+
 
 # ==================================================================================================
 #  CandidateOutputs
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class CandidateOutputs:
-    """`CandidateOutputs` holds what was computed for 1 candidate test problem.
+    """`CandidateOutputs` holds the outputs of 1 candidate test problem.
 
     Attributes:
         a: The lower bound of the interval.
@@ -92,23 +114,26 @@ class CandidateOutputs:
 
     def is_equal_to(self, other: Self) -> bool:
         """Return whether all outputs are equal, where NaN equals NaN, unlike with ``==``."""
-        return (
-            (self.a, self.b, self.c_range) == (other.a, other.b, other.c_range)
-            and len(self.function_values) == len(other.function_values)
-            and all(map(self._is_same_function_value, self.function_values, other.function_values))
-        )
-
-    def changed_function_values(self, base: Self) -> list[tuple[float | str, float | str]]:
-        """Return each pair of a base value and the present value that differ, at the points that both have.
-
-        If the intervals differ, no points are the same. If the c-ranges differ, only those at ``c = 0`` are.
-        """
-        if (self.a, self.b) != (base.a, base.b):
-            return []
-        elif self.c_range == base.c_range:
-            pairs = zip(base.function_values, self.function_values, strict=True)
+        if (self.a, self.b, self.c_range) != (other.a, other.b, other.c_range) or len(self.function_values) != len(
+            other.function_values
+        ):
+            return False
         else:
-            pairs = zip(base.function_values_at_c_0(), self.function_values_at_c_0(), strict=True)
+            return all(map(self._is_same_function_value, self.function_values, other.function_values))
+
+    def changed_function_value_pairs(self, base_outputs: Self) -> list[tuple[float | str, float | str]]:
+        """Return the pairs of a base value and a current value that differ, at the points that both versions evaluate.
+
+        If the intervals differ, no points are compared. If only the c-ranges differ, only the points at ``c = 0`` are
+        compared.
+        """
+        if (self.a, self.b) != (base_outputs.a, base_outputs.b):
+            return []
+
+        if self.c_range == base_outputs.c_range:
+            pairs = zip(base_outputs.function_values, self.function_values, strict=True)
+        else:
+            pairs = zip(base_outputs.function_values_at_c_0(), self.function_values_at_c_0(), strict=True)
         return [(old, new) for old, new in pairs if not self._is_same_function_value(old, new)]
 
     def function_values_at_c_0(self) -> tuple[float | str, ...]:
@@ -165,7 +190,7 @@ class CandidateOutputs:
 
     @classmethod
     def from_json_values(cls, values: list[Any]) -> Self:
-        """Return the outputs that `to_json_values` returned as `values`."""
+        """Rebuild the outputs from `values`, the result of `to_json_values`."""
         a, b, c_range, function_values = values
         if isinstance(c_range, list):
             c_range = CRange(*c_range)
@@ -177,7 +202,7 @@ class CandidateOutputs:
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class FormulaOutputs:
-    """`FormulaOutputs` holds what 1 formula computes: its recipes' counts, and the outputs of each of its candidates.
+    """`FormulaOutputs` holds the outputs of 1 formula: its recipes' counts, and the outputs of each of its candidates.
 
     Attributes:
         number: The formula's number.
@@ -196,9 +221,7 @@ class FormulaOutputs:
         return {
             "number": list(self.number),
             "name": self.name,
-            "counts_per_recipe": [
-                [counts.n_generated_tuples, counts.n_valid_tuples] for counts in self.counts_per_recipe
-            ],
+            "counts_per_recipe": [counts.to_json_values() for counts in self.counts_per_recipe],
             "candidate_outputs": [
                 [list(param_values), outputs.to_json_values()]
                 for param_values, outputs in self.candidate_outputs.items()
@@ -211,20 +234,10 @@ class FormulaOutputs:
     @classmethod
     def compute(cls, formula: Formula) -> Self:
         """Compute the formula's outputs, over all of its recipes."""
-        counts_per_recipe = []
-        for recipe in formula.recipes():
-            if recipe.n_tuples is None:
-                n_generated_tuples = recipe.n_combinations
-            else:
-                n_generated_tuples = recipe.n_tuples
-            counts = RecipeCounts(
-                n_generated_tuples=n_generated_tuples, n_valid_tuples=len(formula.build_param_tuples(recipe))
-            )
-            counts_per_recipe.append(counts)
         return cls(
             number=formula.number,
             name=formula.name,
-            counts_per_recipe=tuple(counts_per_recipe),
+            counts_per_recipe=tuple(RecipeCounts.compute(formula, recipe) for recipe in formula.recipes()),
             candidate_outputs={
                 test_problem.id.param_values: CandidateOutputs.compute(test_problem)
                 for test_problem in formula.build_all_candidates()
@@ -233,14 +246,11 @@ class FormulaOutputs:
 
     @classmethod
     def from_json_values(cls, values: dict[str, Any]) -> Self:
-        """Return the outputs that `to_json_values` returned as `values`."""
+        """Rebuild the outputs from `values`, the result of `to_json_values`."""
         return cls(
             number=tuple(values["number"]),
             name=values["name"],
-            counts_per_recipe=tuple(
-                RecipeCounts(n_generated_tuples=n_generated_tuples, n_valid_tuples=n_valid_tuples)
-                for n_generated_tuples, n_valid_tuples in values["counts_per_recipe"]
-            ),
+            counts_per_recipe=tuple(RecipeCounts.from_json_values(counts) for counts in values["counts_per_recipe"]),
             candidate_outputs={
                 tuple(param_values): CandidateOutputs.from_json_values(outputs)
                 for param_values, outputs in values["candidate_outputs"]
@@ -259,7 +269,8 @@ def shipped_formulas() -> list[Formula]:
 def compute_formula_outputs(formulas: Iterable[Formula]) -> dict[str, FormulaOutputs]:
     """Compute the outputs of these formulas in worker processes, and return them by stable id.
 
-    The library max-div first picks the tuples of each recipe with an `n_tuples` that has no precomputed ones.
+    This can take long if a recipe with an `n_tuples` has no precomputed tuples, because the library max-div then has to
+    pick them, after its functions are compiled.
 
     Raises:
         ValueError: If a formula has no stable id, by which 2 versions of the formula are matched.
@@ -272,11 +283,11 @@ def compute_formula_outputs(formulas: Iterable[Formula]) -> dict[str, FormulaOut
 
     # --- prepare max-div ------------------------
     stored_tuples = PrecomputedParamTuplesStore.load()
-    is_max_div_needed = any(
-        recipe.n_tuples is not None and stored_tuples.find(formula.stable_id, recipe) is None
-        for formula in formulas
-        for recipe in formula.recipes()
-    )
+    is_max_div_needed = False
+    for formula in formulas:
+        for recipe in formula.recipes():
+            if recipe.n_tuples is not None and stored_tuples.find(formula.stable_id, recipe) is None:
+                is_max_div_needed = True
     if is_max_div_needed:
         # compile the functions of max-div once here, so that the worker processes load them from the disk cache
         max_div.numba_precompile()

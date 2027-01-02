@@ -1,4 +1,4 @@
-"""`scripts/formula_outputs.py` computes what a formula gives, and its file holds exactly those outputs."""
+"""`scripts/formula_outputs.py` computes the outputs of a formula, and its file holds exactly those outputs."""
 
 import math
 import sys
@@ -144,18 +144,14 @@ def test_reading_the_file_gives_equal_outputs(tmp_path):
 # ==================================================================================================
 #  The outputs of several formulas
 # ==================================================================================================
-@pytest.fixture
-def no_other_processes(monkeypatch):
-    """Let the script use threads in place of processes, which take seconds to start."""
-    monkeypatch.setattr(formula_outputs, "ProcessPoolExecutor", ThreadPoolExecutor)
-
-
 @pytest.mark.parametrize("n_tuples, n_precompilations", [(None, 0), (4, 1)])
 def test_max_div_is_compiled_only_for_a_recipe_without_precomputed_tuples(
-    no_other_processes, temporary_precomputed_param_tuples_store, monkeypatch, n_tuples, n_precompilations
+    temporary_precomputed_param_tuples_store, monkeypatch, n_tuples, n_precompilations
 ):
     """The outputs are returned by stable id, and max-div is compiled once if it has to pick tuples."""
     # --- arrange ----------------------
+    # threads stand in for processes, which take seconds to start
+    monkeypatch.setattr(formula_outputs, "ProcessPoolExecutor", ThreadPoolExecutor)
     PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=()))
     precompilations = []
     monkeypatch.setattr(max_div, "numba_precompile", lambda: precompilations.append(1))
@@ -173,7 +169,8 @@ def test_max_div_is_compiled_only_for_a_recipe_without_precomputed_tuples(
 
 
 def test_a_formula_without_a_stable_id_is_an_error():
-    """2 versions of a formula are matched by its stable id, so the script can't compare a formula without one."""
+    """A formula without a stable id raises an error, because its 2 versions can't be matched without one."""
+    # --- act / assert -----------------
     with pytest.raises(ValueError, match=r"ExampleCubic \(99\.801\) has no stable_id"):
         compute_formula_outputs([ExampleCubic()])
 

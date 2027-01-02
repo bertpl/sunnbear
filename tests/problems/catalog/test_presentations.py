@@ -47,8 +47,9 @@ _FORMULAS_WITH_CURVE_SHIFTS = [
     for formula in _SHIPPED_FORMULAS
     if isinstance(presentation_of_shipped_formula(formula).effect_of_c, ShiftsXOrY)
 ]
-# _FORMULAS_TO_CHECK_FOR_C holds the other formulas whose declared effect_of_c can be checked; only the formula's own
-# test cases check a ShiftsSinePhase or an OtherEffectOfC
+# _FORMULAS_TO_CHECK_FOR_C holds the other formulas whose declared effect_of_c can be checked, except those of category
+# 1, which the tests of the package c01_published_test_problems check; only the formula's own test cases check a
+# ShiftsSinePhase or an OtherEffectOfC
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
@@ -311,7 +312,7 @@ def test_formula_applies_c_as_declared(formula):
     """At its fixed test problems, a formula applies ``c`` as its presentation's `effect_of_c` says.
 
     `follows_declared_effect_of_c` cannot judge some test problems, such as one whose function is flat almost
-    everywhere. The test fails if it can judge none of a formula's fixed test problems.
+    everywhere. The test fails if the check can judge none of a formula's fixed test problems.
     """
     # --- act --------------------------
     results = [follows_declared_effect_of_c(candidate) for candidate in load_fixed_test_problems(formula)]

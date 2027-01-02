@@ -1,10 +1,10 @@
-"""This module checks, by evaluating a test problem's function, whether it applies ``c`` in a given way.
+"""This module checks whether a test problem's function applies ``c`` in a given way, by evaluating the function.
 
-`follows_declared_effect_of_c` checks the way that the formula's presentation declares, with the strictest check for it:
-`follows_curve_shifts` or `follows_effect_of_c`. The rest of this docstring describes `follows_effect_of_c`.
+`follows_declared_effect_of_c` checks the way that the formula's presentation declares. It uses `follows_curve_shifts`
+for a `ShiftsXOrY`, whose shifts are declared exactly, and `follows_effect_of_c` for the other ways that can be checked.
 
-The check judges the way alone, not a declared amount: `follows_curve_shifts` checks the declared shifts of a
-`ShiftsXOrY`.
+`follows_effect_of_c` judges the way alone, not a declared amount: `follows_curve_shifts` checks the declared shifts of
+a `ShiftsXOrY`.
 
 For each way that the check judges, the derivative ``df/dc`` at ``c = 0`` takes a known form in terms of ``f`` and
 ``df/dx``:
@@ -87,8 +87,8 @@ def follows_declared_effect_of_c(candidate: CandidateTestProblem) -> bool | None
     """Return whether `candidate`'s function applies ``c`` as the presentation of its formula declares.
 
     Returns:
-        True or False, or None if the check can't judge the candidate. That is always so for a `ShiftsSinePhase` or an
-        `OtherEffectOfC`, because neither states a change of the function's values that could be compared with its
+        True or False, or None if the check can't judge the candidate. The result is always None for a `ShiftsSinePhase`
+        or an `OtherEffectOfC`, because neither states a change of the function's values that could be compared with its
         values at ``c = 0``.
     """
     presentation = presentation_of_shipped_formula(candidate.formula)
