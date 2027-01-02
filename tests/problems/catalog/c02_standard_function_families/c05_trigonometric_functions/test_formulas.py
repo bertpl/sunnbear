@@ -188,8 +188,9 @@ def test_secant_is_finite_and_changes_sign_next_to_its_poles():
     - the 9 floats around each of these poles;
     - ``c = 0`` and both ends of the c-range.
 
-    Validation rejects a test problem without a c-range, so the test checks it only for ``c = 0``. The test fails if
-    more than half of these test problems have no c-range, because it would then check too little.
+    The benchmark's candidate validation rejects a test problem without a c-range, so the test checks it only for
+    ``c = 0``. The test fails if more than half of the test problems with a pole have no c-range, because it would then
+    check too little.
     """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
@@ -207,8 +208,8 @@ def test_secant_is_finite_and_changes_sign_next_to_its_poles():
             c_values = (0.0,)
             n_without_c_range += 1
         for c, i in itertools.product(c_values, {i for i in (1, 2, int(n)) if i <= n}):
-            # Where the root lies close to the pole at pi/2, computing the pole in float64 would move it by more than
-            # the 4 floats that the test evaluates on each side.
+            # Where the root lies close to the pole at pi/2, computing the i-th pole in float64 would give a value that
+            # is off by more than the 4 floats that the test evaluates on each side of the i-th pole.
             with mpmath.workdps(MPMATH_DIGITS):
                 if c >= 0.0:
                     stretch_factor = 1

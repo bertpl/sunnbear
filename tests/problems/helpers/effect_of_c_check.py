@@ -13,12 +13,14 @@ For each way that the check judges, the derivative ``df/dc`` at ``c = 0`` takes 
   nearer bound of the interval: on each side of ``c = 0``, the 1-sided derivative has the form
   ``df/dc = (k1*x + k0)*df/dx``, for constants ``k1`` and ``k0`` per side.
 
-For this last way, ``f`` generally has no derivative in ``c`` at ``c = 0``: the 2 sides of ``c = 0`` move x in different
-ways, a shift on one side and a stretch on the other, or stretches about the 2 ends of the domain.
+For `ShiftsOrStretchesX`, the way that stretches x about an end of the domain, ``f`` generally has no derivative in
+``c`` at ``c = 0``: the 2 sides of ``c = 0`` move x in different ways, a shift on one side and a stretch on the other,
+or stretches about the 2 ends of the domain.
 
 The check does not require that the 2 sides' derivatives differ, because on a narrow interval a stretch about a
-distant end of the domain moves every x-value by nearly the same amount, as a shift does. So the check also
-accepts `ShiftsOrStretchesX` for a function whose ``c`` only shifts or only scales x.
+distant end of the domain moves every x-value by nearly the same amount, as a shift does.
+
+The check therefore also accepts `ShiftsOrStretchesX` for a function whose ``c`` only shifts or only scales x.
 
 A formula whose ``c`` moves x may also multiply the function's values by a positive factor ``g(c)``, which moves no
 root; the factor adds a term ``g'(0)*f`` to ``df/dc``.
@@ -55,10 +57,11 @@ _MIN_X_VALUES = 4
 _FIRST_STEP = 1e-2
 _MAX_N_STEPS = 44
 # _MAX_ROUNDING_ERROR_ULPS bounds the rounding error of a difference of function values, in units in the last place of
-# its largest term, which is a function value times its factor in the difference.
+# the difference's largest term. Each term is a function value times a fixed factor, such as 4 in a 1-sided difference.
 _MAX_ROUNDING_ERROR_ULPS = 8
 # _DERIVATIVE_RTOL is the largest estimated error, relative to the derivative, at which a derivative counts as accurate.
-# It lies well below _RESIDUAL_RTOL, so that the errors of the derivatives alone cannot make the right way misfit.
+# It lies well below _RESIDUAL_RTOL, so that the errors of the derivatives alone cannot make the check reject a
+# formula that applies c as declared.
 _DERIVATIVE_RTOL = 1e-5
 # _RESIDUAL_RTOL is the largest residual of the fit at an x-value, relative to df/dc there, that still counts as a fit.
 _RESIDUAL_RTOL = 1e-4
@@ -119,10 +122,12 @@ def _is_fit(effect_of_c: EffectOfC, x: np.ndarray, f: np.ndarray, df_dx: np.ndar
         case _:
             terms_that_move_x = [x * df_dx, df_dx]
 
-    # If the term in f alone explains df/dc, c may only multiply the function's values. With that term, the form of
-    # every way would then fit, so the terms that move x have to explain df/dc without it.
+    # If the term in f alone explains df/dc, it is possible that c only multiplies the function's values. With that
+    # term, the form of every way that moves x would then fit, so the terms that move x have to explain df/dc without
+    # it.
     #
-    # For a power of x, these terms do explain it, because scaling x and multiplying the values are the same there.
+    # For a power of x, the term x*df/dx does explain df/dc, because scaling x and multiplying the values are the same
+    # there.
     if _largest_residual([f], df_dc) <= _RESIDUAL_RTOL:
         terms = terms_that_move_x
     else:
@@ -137,8 +142,8 @@ def _largest_residual(terms: list[np.ndarray], df_dc: np.ndarray) -> float:
     relative_terms = np.column_stack(terms) / df_dc[:, np.newaxis]
     # The terms can differ by more orders of magnitude than a float64 has digits, and the fit would then drop the
     # smaller ones, so each term is scaled to unit length.
-    lengths = np.linalg.norm(relative_terms, axis=0)
-    scaled_terms = relative_terms / np.where(lengths > 0.0, lengths, 1.0)
+    term_norms = np.linalg.norm(relative_terms, axis=0)
+    scaled_terms = relative_terms / np.where(term_norms > 0.0, term_norms, 1.0)
     coefficients, *_ = np.linalg.lstsq(scaled_terms, np.ones(len(df_dc)), rcond=None)
     return float(np.max(np.abs(scaled_terms @ coefficients - 1.0)))
 
@@ -152,8 +157,6 @@ def _estimate_value_and_derivatives(
     accurate.
 
     Args:
-        candidate: The test problem.
-        x: The x-value.
         sides: The sides of ``c = 0`` on which to estimate ``df/dc``, as `_estimate_derivative_at_0` takes them.
     """
     try:
@@ -200,7 +203,7 @@ def _estimate_derivative_at_0(
     """Return the derivative of `fun` at 0, or None if no step gives it to within a relative `_DERIVATIVE_RTOL`.
 
     With a large step, the derivative has a large truncation error; with a small step, it has a large rounding error. So
-    the step is halved again and again, and the result is the derivative with the smallest estimated error, which is the
+    the step is halved repeatedly, and the result is the derivative with the smallest estimated error, which is the
     sum of 2 parts:
 
     - the change of the derivative by the last halving, which estimates the truncation error;
@@ -210,7 +213,6 @@ def _estimate_derivative_at_0(
         fun: The function of the step in x or in ``c``, where a step of 0 gives the point of the derivative.
         side: 0 for a central difference, or +1 or -1 for a 1-sided difference of 2nd order from that side.
         value_at_0: The value of `fun` at 0, which only a 1-sided difference uses.
-        first_step: The largest step.
         compute_effect_of_x_rounding: Takes the derivative at the current step, and returns the effect of rounding x on
             a difference of 2 values of `fun`. For a function with a great many waves, this effect is the largest
             rounding error.

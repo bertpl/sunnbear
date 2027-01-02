@@ -33,8 +33,9 @@ def test_formula_changes_sign_at_the_floats_next_to_a_root(formula_number, mpmat
     """At each fixed test problem, the formula has the sign of mpmath's function at the 2 floats next to the leftmost,
     the middle and the rightmost root, or is 0 where a float is the exact root.
 
-    The test can't fully judge a test problem where mpmath's series doesn't converge at one of these floats. It fails if
-    that holds for more than half of the formula's test problems, because it would then check too little.
+    The test can't fully judge a test problem where mpmath's series doesn't converge at one of these floats. The
+    test fails if it can't fully judge more than half of the formula's test problems, because it would then check too
+    little.
     """
     # --- arrange ----------------------
     candidates = load_fixed_test_problems(FormulaRegistry.formula_from_number(formula_number))

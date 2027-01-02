@@ -2,7 +2,8 @@
 
 - `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems. It computes mpmath's values,
   and checks that the formula's error stays within the limit of `FORMULA_DESIGN.md`.
-- `MpmathValue` holds mpmath's 2 values at 1 pair ``(x, c)`` of such a comparison, and gives the limit of the error.
+- `MpmathValue` holds mpmath's 2 values at 1 pair ``(x, c)`` of such a comparison, and gives the largest error
+  that the formula may have there.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
@@ -142,9 +143,8 @@ class MpmathComparisonSpec:
         """Compute mpmath's values at each pair of `x_and_c_values`.
 
         Args:
-            test_problem: The test problem.
-            c_values: The values of ``c``, by default those of `compute_c_values`. They are used even if
-                `is_compared_at_c_0_only` is True, so an `mpmath_function` that ignores ``c`` allows only ``c = 0``.
+            c_values: The values of ``c``, by default those of `compute_c_values`. Values given here are used even if
+                `is_compared_at_c_0_only` is True. If `mpmath_function` ignores ``c``, pass only ``c = 0``.
         """
         if c_values is None:
             c_values = self.compute_c_values(test_problem)

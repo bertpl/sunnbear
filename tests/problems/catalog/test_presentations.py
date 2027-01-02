@@ -313,7 +313,7 @@ def test_formula_applies_c_as_declared(formula):
     """At its fixed test problems, a formula applies ``c`` as its presentation's `effect_of_c` says.
 
     `follows_effect_of_c` cannot judge some test problems, such as one whose function is flat almost everywhere. The
-    test fails if it can judge none of a formula's fixed test problems.
+    test fails if `follows_effect_of_c` can judge none of a formula's fixed test problems.
 
     A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
     declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at

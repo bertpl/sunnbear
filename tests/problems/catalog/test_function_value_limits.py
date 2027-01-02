@@ -60,14 +60,14 @@ def test_large_values_stay_within_the_limit_on_the_whole_interval(formula_number
     """At each test problem of the formula's recipes, ``|f|`` is at most `HIGHEST_ABS_FUNCTION_VALUE` at the bounds and
     on a grid inside the interval, over the c-range.
 
-    Validation rejects a test problem without a c-range, so the test leaves it out. The test fails if more than half of
-    the test problems have no c-range, because it would then check too little.
+    The benchmark's candidate validation rejects a test problem without a c-range, so the test leaves it out. The test
+    fails if more than half of the test problems have no c-range, because it would then check too little.
     """
     # --- arrange ----------------------
     candidates = FormulaRegistry.formula_from_number(formula_number).build_all_candidates()
 
     # --- act / assert -----------------
-    n_not_judged = 0
+    n_without_c_range = 0
     for candidate in candidates:
         c_range = c_range_or_rejection_reason(candidate)
         if isinstance(c_range, CRange):
@@ -75,8 +75,8 @@ def test_large_values_stay_within_the_limit_on_the_whole_interval(formula_number
             assert highest_inside <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
             assert highest_at_bounds <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
         else:
-            n_not_judged += 1
-    assert n_not_judged <= len(candidates) / 2
+            n_without_c_range += 1
+    assert n_without_c_range <= len(candidates) / 2
 
 
 @pytest.mark.parametrize(
