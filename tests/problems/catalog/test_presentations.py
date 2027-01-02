@@ -31,7 +31,6 @@ from tests.problems.helpers.curve_shifts_check import follows_curve_shifts
 from tests.problems.helpers.effect_of_c_check import follows_effect_of_c
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 from tests.problems.helpers.presentations import presentation_of_shipped_formula
-from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 _CATALOG_PREFIX = f"{catalog.__name__}."
 _SHIPPED_FORMULAS = [
@@ -56,16 +55,9 @@ _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
     if formula.number[0] != 1
-    and formula.number not in ROUGH_FORMULA_NUMBERS
     and formula not in _FORMULAS_WITH_CURVE_SHIFTS
     and not isinstance(presentation_of_shipped_formula(formula).effect_of_c, (ShiftsSinePhase, OtherEffectOfC))
 ]
-# follows_effect_of_c cannot judge any fixed test problem of these formulas. For each formula number,
-# _PARAM_VALUES_TO_JUDGE_C_AT holds the parameter values of a test problem that it can judge.
-_PARAM_VALUES_TO_JUDGE_C_AT = {
-    (2, 6, 4): (1.0, 0.25, 2.0),  # the fixed test problems of the hyperbolic cotangent are flat almost everywhere
-}
-_ROUGH_FORMULAS = [formula for formula in _SHIPPED_FORMULAS if formula.number in ROUGH_FORMULA_NUMBERS]
 
 
 # ==================================================================================================
@@ -320,8 +312,8 @@ def test_shared_function_has_the_arguments_of_its_code_and_several_formulas(shar
 def test_formula_applies_c_as_declared(formula):
     """At its fixed test problems, a formula applies ``c`` as its presentation's `effect_of_c` says.
 
-    `follows_effect_of_c` cannot judge every test problem, such as one whose function is flat almost everywhere. If it
-    can judge none of a formula's fixed test problems, `_PARAM_VALUES_TO_JUDGE_C_AT` adds a test problem.
+    `follows_effect_of_c` cannot judge some test problems, such as one whose function is flat almost everywhere. The
+    test fails if `follows_effect_of_c` can judge none of a formula's fixed test problems.
 
     A formula whose presentation declares a `ShiftsSinePhase` or an `OtherEffectOfC` is not checked here: neither
     declaration states a change of the function's values that `follows_effect_of_c` could compare with its values at
@@ -330,8 +322,6 @@ def test_formula_applies_c_as_declared(formula):
     # --- arrange ----------------------
     effect_of_c = presentation_of_shipped_formula(formula).effect_of_c
     candidates = load_fixed_test_problems(formula)
-    if formula.number in _PARAM_VALUES_TO_JUDGE_C_AT:
-        candidates.append(formula.build_candidate(_PARAM_VALUES_TO_JUDGE_C_AT[formula.number]))
 
     # --- act --------------------------
     results = [follows_effect_of_c(candidate, effect_of_c) for candidate in candidates]
@@ -368,26 +358,3 @@ def test_formula_moves_its_curve_by_its_declared_shifts(formula):
     judged = [result for result in results if result is not None]
     assert judged
     assert all(judged)
-
-
-@pytest.mark.parametrize("formula", _ROUGH_FORMULAS, ids=[formula.label for formula in _ROUGH_FORMULAS])
-def test_the_check_of_c_does_not_confirm_a_rough_formula(formula):
-    """`follows_effect_of_c` does not confirm a rough formula: it rejects at least 1 of the formula's fixed test
-    problems, or can judge none of them, so that `ROUGH_FORMULA_NUMBERS` holds no formula that
-    `test_formula_applies_c_as_declared` could check."""
-    # --- act --------------------------
-    results = [
-        follows_effect_of_c(candidate, presentation_of_shipped_formula(formula).effect_of_c)
-        for candidate in load_fixed_test_problems(formula)
-    ]
-
-    # --- assert -----------------------
-    judged = [result for result in results if result is not None]
-    assert not judged or not all(judged)
-
-
-def test_every_rough_formula_is_shipped():
-    """`ROUGH_FORMULA_NUMBERS` names only shipped formulas, so that
-    `test_the_check_of_c_does_not_confirm_a_rough_formula` covers each of them."""
-    # --- act / assert -----------------
-    assert {formula.number for formula in _ROUGH_FORMULAS} == ROUGH_FORMULA_NUMBERS

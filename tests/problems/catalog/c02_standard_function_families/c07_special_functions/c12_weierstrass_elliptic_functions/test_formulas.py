@@ -92,20 +92,28 @@ def test_zeta_function_changes_sign_at_its_roots():
     Far from the origin, a root lies so close to the pole left of it that an x-value smaller than the root by a relative
     1e-14 would lie left of the pole. On each side of the root, the test then evaluates ``zeta`` at a distance of half
     the gap between the pole and the root.
+
+    Still farther from the origin, no float lies between the pole and the root, so the test can't judge that root. The
+    test fails if more than half of the test problems have such a root, because it would then check too little.
     """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_ZETA_FUNCTION_NUMBER)
+    candidates = load_fixed_test_problems(FormulaRegistry.formula_from_number(_ZETA_FUNCTION_NUMBER))
 
     # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
+    ids_not_fully_judged = set()
+    for candidate in candidates:
         n1, n2, q1, *_ = candidate.id.param_values
         for j in {n2, n2 + n1 // 2, n2 + n1}:
             pole, next_pole = 2.0 * j, 2.0 * (j + 1.0)
             left, right = floats_next_to_root(candidate, pole, math.nextafter(next_pole, -math.inf), c=0.0)
+            if left == pole:
+                ids_not_fully_judged.add(candidate.id)
+                continue
             with mpmath.workdps(_MPMATH_DIGITS):
                 margin = min(1e-14 * mpmath.mpf(right), 0.5 * (mpmath.mpf(left) - pole))
                 assert mpmath_weierstrass_zeta(left - margin, q1) > 0.0, (candidate.id, j)
                 assert mpmath_weierstrass_zeta(right + margin, q1) < 0.0, (candidate.id, j)
+    assert len(ids_not_fully_judged) <= len(candidates) / 2
 
 
 # ==================================================================================================

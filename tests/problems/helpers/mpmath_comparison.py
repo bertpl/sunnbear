@@ -2,7 +2,8 @@
 
 - `MpmathComparisonSpec` holds the data for comparing 1 formula at its fixed test problems. It computes mpmath's values,
   and checks that the formula's error stays within the limit of `FORMULA_DESIGN.md`.
-- `MpmathValue` holds mpmath's 2 values at 1 pair ``(x, c)`` of such a comparison.
+- `MpmathValue` holds mpmath's 2 values at 1 pair ``(x, c)`` of such a comparison, and gives the largest error
+  that the formula may have there.
 - `assert_agrees_with_mpmath` serves the tests that compare a formula at parameter values chosen by hand.
 """
 
@@ -43,6 +44,20 @@ class MpmathValue(NamedTuple):
     value: float | None
     value_at_distance_dx: float | None
 
+    @property
+    def allowed_abs_error(self) -> float:
+        """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at this pair ``(x, c)``, where
+        `value` is not None.
+
+        The limit includes the change of the exact function from ``x`` to the point at distance ``dx``, the smallest
+        ``xtol`` of the benchmark. A formula rounds intermediate values, such as ``x - r`` for a root ``r``, and this
+        rounding has about the effect of a small change of ``x``.
+
+        A solver finds a root only to within ``xtol``, so an error is acceptable if a change of ``x`` by at most ``dx``
+        has the same effect.
+        """
+        return max(1e-10 * abs(self.value), abs(self.value_at_distance_dx - self.value))
+
 
 # ==================================================================================================
 #  MpmathComparisonSpec
@@ -54,8 +69,8 @@ class MpmathComparisonSpec:
     Computing mpmath's values (`compute_mpmath_values`) takes nearly all of the time of a comparison, so computing
     them is a separate step from comparing the formula with them (`find_disagreements`).
 
-    The comparison covers ``c = 0`` and both ends of the test problem's c-range, and only x-values in the interval
-    ``[a, b]``, because a solver evaluates the formula nowhere else.
+    By default, the comparison covers ``c = 0`` and both ends of the test problem's c-range. It covers only x-values in
+    the interval ``[a, b]``, because a solver evaluates the formula nowhere else.
 
     The formula and mpmath disagree where the formula's error exceeds the limit of `FORMULA_DESIGN.md`, which is the
     same for every formula.
@@ -122,12 +137,21 @@ class MpmathComparisonSpec:
             x_and_c_values += [(x, c) for x in x_values if test_problem.a <= x <= test_problem.b]
         return tuple(x_and_c_values)
 
-    def compute_mpmath_values(self, test_problem: CandidateTestProblem) -> tuple[MpmathValue, ...]:
-        """Compute mpmath's values at each pair of `x_and_c_values`, for the values of ``c`` of `compute_c_values`."""
+    def compute_mpmath_values(
+        self, test_problem: CandidateTestProblem, c_values: Iterable[float] | None = None
+    ) -> tuple[MpmathValue, ...]:
+        """Compute mpmath's values at each pair of `x_and_c_values`.
+
+        Args:
+            c_values: The values of ``c``, by default those of `compute_c_values`. Values given here are used even if
+                `is_compared_at_c_0_only` is True. If `mpmath_function` ignores ``c``, pass only ``c = 0``.
+        """
+        if c_values is None:
+            c_values = self.compute_c_values(test_problem)
         a, b, param_values = test_problem.a, test_problem.b, test_problem.id.param_values
         dx, _ = compute_xtol_range(a=a, b=b, n_bisection_fevals=DEFAULT_N_BISECTION_FEVALS)
         mpmath_values = []
-        for x, c in self.x_and_c_values(test_problem, self.compute_c_values(test_problem)):
+        for x, c in self.x_and_c_values(test_problem, c_values):
             value = self.mpmath_function(x, c, *param_values)
             if value is None:
                 mpmath_values.append(MpmathValue(x, c, None, None))
@@ -149,27 +173,13 @@ class MpmathComparisonSpec:
             if value is not None:
                 abs_error = abs(test_problem.xc_fun(x, c) - value)
                 # the comparison is written with `not`, so that a NaN from the formula counts as a disagreement
-                if not abs_error <= self._allowed_abs_error(mpmath_value):
+                if not abs_error <= mpmath_value.allowed_abs_error:
                     disagreements.append((x, c))
         return disagreements
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
-    @staticmethod
-    def _allowed_abs_error(mpmath_value: MpmathValue) -> float:
-        """Return the largest absolute error that `FORMULA_DESIGN.md` allows a formula at 1 pair ``(x, c)``.
-
-        The limit includes the change of the exact function from ``x`` to the point at distance ``dx``, the smallest
-        ``xtol`` of the benchmark. A formula rounds intermediate values such as ``x - r``, which has about the effect
-        of a small change of ``x``.
-
-        A solver finds a root only to within ``xtol``, so an error is acceptable if a change of ``x`` by at most ``dx``
-        has the same effect.
-        """
-        value_change_at_distance_dx = abs(mpmath_value.value_at_distance_dx - mpmath_value.value)
-        return max(1e-10 * abs(mpmath_value.value), value_change_at_distance_dx)
-
     @classmethod
     def _describe_for_hash(cls, value: Any) -> str:
         """Return a text that describes a function, or a value that a function holds, for `mpmath_function_hash`.
