@@ -46,6 +46,7 @@ New formulas and recipes follow these guidelines, unless their docstring says wh
 
 - **A formula neither avoids nor targets a solver's failure in float64 on purpose.** `OVERFLOW_AND_UNDERFLOW.md` says why such failures are accepted.
 - **The search for the c-range keeps |f| at or below 10^150 at both bounds of the interval, for every c.** A formula therefore needs an upper limit of its own only where |f| can be larger inside the interval. |f| has no lower limit, except to prevent a stretch where `f` is exactly 0, and there is no limit on how far 2 values lie apart.
+- **A condition limits the quantity that matters, not a value derived from it.** A condition that keeps |f| at or below 10^150 reads `|f| <= 2*e^w <= 10^150`, in its text and in its code, not `w <= 344.7`. A reader then sees what is limited, and why.
 
 ## Recipes
 

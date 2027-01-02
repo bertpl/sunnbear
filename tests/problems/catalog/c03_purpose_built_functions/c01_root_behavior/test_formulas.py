@@ -7,7 +7,8 @@
 - the agreement of `XDependentSignedPowerSine` and `XDependentSplitPowerSine` with mpmath around their lowest, middle
   and highest root, and of `SignedPowerTopologistsSine` around its highest root;
 - the jump of `LineWithDiscontinuousRoot`: ``c`` moves it, and the formula's parameters set the 2 steps and the
-  value at the jump.
+  value at the jump;
+- the log-periodic swings, which are the same curve at every scale.
 """
 
 import math
@@ -253,3 +254,19 @@ def test_c_moves_the_jump_and_the_function_keeps_its_2_steps_beside_it(c):
         assert value_below <= -alpha * d, candidate.id
         assert candidate.xc_fun(c, c) == beta * d, candidate.id
         assert candidate.xc_fun(math.nextafter(c, math.inf), c) >= d, candidate.id
+
+
+# ==================================================================================================
+#  Log-periodic swings
+# ==================================================================================================
+@pytest.mark.parametrize("log_amplitude, beta", [(1.0, 1.0), (5.0, 3.0), (100.0, 10.0)])
+def test_log_periodic_swings_are_the_same_curve_at_every_scale(log_amplitude, beta):
+    """Dividing the distance to the root by ``exp(2*pi/beta)`` divides the function by the same factor."""
+    # --- arrange ----------------------
+    candidate = FormulaRegistry.formula_from_number((3, 1, 6, 1)).build_candidate((log_amplitude, beta))
+    zoom_factor = math.exp(2.0 * math.pi / beta)
+
+    # --- act / assert -----------------
+    for x in (-0.9, -0.3, 0.05, 0.7):
+        value, value_one_swing_closer = candidate.xc_fun(x, 0.0), candidate.xc_fun(x / zoom_factor, 0.0)
+        assert value_one_swing_closer * zoom_factor == pytest.approx(value, rel=1e-10), x

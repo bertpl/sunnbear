@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Move "Log-periodic swings" to the new subcategory "Irregular root" (cat. 3), which changes the ids of its test problems
+
 ### Deprecated
 
 ### Removed

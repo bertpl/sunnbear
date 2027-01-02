@@ -47,7 +47,7 @@ class LogPeriodicSwings(Formula):
     ``c`` shifts x, so the root lies at ``x = c``.
     """
 
-    number = (3, 3, 1, 3)
+    number = (3, 1, 6, 1)
     name = "Log-periodic swings"
     stable_id = "d2wmw1e7"
     param_names = ("log_amplitude", "beta")
@@ -77,14 +77,14 @@ class LogPeriodicSwings(Formula):
         beta_axis = ParamAxis("beta", 0.0, 2.0, 0.1, ParamNotation.POW10)
         return (
             ParamProductGrid(
-                axes=(ParamAxis("log_amplitude", 0.0, 2.4, 0.1, ParamNotation.POW10), beta_axis),
+                axes=(ParamAxis("log_amplitude", 0.0, 2.5, 0.1, ParamNotation.POW10), beta_axis),
                 n_tuples=120,
                 summary=(
                     "Moderate to extremely large swings. Larger swings are harder, until the difficulty levels off."
                 ),
             ),
             ParamProductGrid(
-                axes=(ParamAxis("log_amplitude", 1.4, 2.4, 0.05, ParamNotation.POW10), beta_axis),
+                axes=(ParamAxis("log_amplitude", 1.4, 2.5, 0.05, ParamNotation.POW10), beta_axis),
                 n_tuples=100,
                 summary=(
                     "Extremely large swings, over many orders of magnitude, which add more of the hardest test "
@@ -102,8 +102,9 @@ class LogPeriodicSwings(Formula):
             return ParamTupleValidity.new_invalid(conditions.BETA_IS_POSITIVE)
 
         # For a ``c`` other than 0, ``abs(f)`` can be largest inside the interval, where the search for the c-range does
-        # not check it.
-        if not log_amplitude <= math.log(0.5 * HIGHEST_ABS_FUNCTION_VALUE):
+        # not check it. The exponent is capped so that the power does not overflow; at the cap, the power already
+        # exceeds the limit.
+        if not 2.0 * math.exp(min(log_amplitude, 700.0)) <= HIGHEST_ABS_FUNCTION_VALUE:
             return ParamTupleValidity.new_invalid(conditions.FUNCTION_VALUES_ARE_WITHIN_LIMIT)
         else:
             return ParamTupleValidity.new_valid()
