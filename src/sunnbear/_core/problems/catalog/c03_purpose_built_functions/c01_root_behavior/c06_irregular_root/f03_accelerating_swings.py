@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
-# `AcceleratingSwings` limits the argument of its cosine to this value, because the quotient ``d/abs(u)`` can overflow at
-# the floats closest to the root, and the cosine of infinity is undefined.
+# `AcceleratingSwings` limits the argument of its cosine to this value, because the quotient ``d/abs(u)`` can overflow
+# at the floats closest to the root, and the cosine of infinity is undefined.
 _HIGHEST_COSINE_ARGUMENT = 1e300
 
 
