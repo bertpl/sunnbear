@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Ship precomputed tuples for every recipe with `n_tuples`, to give every platform the same test problems
+- Ship precomputed tuples for every recipe of the catalog with `n_tuples`, to give every platform the same test problems
 - Replace `ParamRecipe.tuples` with `Formula.build_param_tuples`, to leave out tuples that the formula rejects
 
 ### Deprecated
