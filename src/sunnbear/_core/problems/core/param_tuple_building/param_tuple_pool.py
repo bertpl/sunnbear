@@ -5,8 +5,8 @@ to check, and too many to pick a subset from. So a pool holds only part of the v
 spread evenly over all of them.
 
 `ParamTuplePool.from_recipe` finds the valid combinations with a walk (`GoldenRatioWalk`). The walk visits the
-combinations of the recipe by their index, in a fixed order. At any point of the walk, the visited combinations are
-spread evenly over all combinations of the recipe.
+combinations of the recipe by their index, in a fixed order. For a recipe that is too large to visit as a whole, the
+visited combinations are spread evenly over all its combinations at any point of the walk.
 
 The walk stops when it has found enough valid combinations, or after a maximum number of visited ones.
 """
@@ -42,8 +42,8 @@ class ParamTuplePool:
     The rank of a value is its position among the sorted distinct values of its parameter in the recipe, 0 for the
     lowest one.
 
-    A parameter that has the same value in all combinations of the pool has no column in `ranks`, because it makes no
-    difference between them.
+    A parameter that has the same value in all combinations of the pool has no column in `ranks`, because such a
+    parameter does not distinguish the combinations.
 
     Attributes:
         combination_indices: The index of each combination in the recipe (`ParamRecipe.combination_at`), ascending.
@@ -54,21 +54,17 @@ class ParamTuplePool:
     combination_indices: np.ndarray
     ranks: np.ndarray
 
-    def __len__(self) -> int:
-        """Return the number of combinations."""
-        return len(self.combination_indices)
-
     def compute_positions(self) -> np.ndarray:
         """Return the ranks, scaled so that the lowest rank in the pool is at 0 and the highest at 1, per parameter."""
         lowest_ranks = self.ranks.min(axis=0)
         return (self.ranks - lowest_ranks) / (self.ranks.max(axis=0) - lowest_ranks)
 
-    def compute_share_per_rank(self, i_param: int) -> np.ndarray:
-        """Return the share of the pool's combinations at each rank, for the parameter in column `i_param`.
+    def compute_share_per_rank(self, i_column: int) -> np.ndarray:
+        """Return the share of the pool's combinations at each rank of the parameter in column `i_column` of `ranks`.
 
         The shares start at rank 0 and end at the highest rank in the pool. A rank that no combination has gets 0.
         """
-        return np.bincount(self.ranks[:, i_param]) / len(self)
+        return np.bincount(self.ranks[:, i_column]) / len(self.ranks)
 
     def compute_hash(self) -> str:
         """Return a hash of the combinations' indices, by which to compare 2 pools of the same recipe.

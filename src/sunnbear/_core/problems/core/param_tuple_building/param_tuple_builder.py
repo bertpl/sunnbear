@@ -11,7 +11,7 @@ from .param_tuple_subset_problem import ParamTupleSubsetProblem
 from .param_tuple_subset_selector import ParamTupleSubsetSelector
 
 # More max-div iterations per tuple take longer, and hardly make a subset more even. The shipped tuples are precomputed,
-# so another number changes them only after `make precomputed-data RECOMPUTE_ALL=1`.
+# so another number of iterations changes them only after `make precomputed-data RECOMPUTE_ALL=1`.
 _N_ITERATIONS_PER_TUPLE = 10
 
 

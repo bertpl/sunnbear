@@ -75,7 +75,7 @@ class ParamTupleSubsetProblem:
 
     Attributes:
         pool: The combinations to pick from.
-        n_tuples: The number of combinations to pick.
+        n_tuples: The number of combinations to pick, at most the number of combinations in the pool.
     """
 
     pool: ParamTuplePool
@@ -84,15 +84,18 @@ class ParamTupleSubsetProblem:
     def compute_vectors(self) -> np.ndarray:
         """Return the input vectors of both distances, 1 row per combination of the pool.
 
-        For `d` parameters, a row holds the `d` positions `x`, then the `d` centers `u`, and then the `d` distances
-        ``c(m)`` to another combination with the same value.
+        For `d` parameters, a row holds these values, in this order:
+
+        - the `d` positions `x`;
+        - the `d` centers `u`;
+        - the `d` distances ``c(m)`` to another combination with the same value.
         """
         centers, same_value_distances = np.empty(self.pool.ranks.shape), np.empty(self.pool.ranks.shape)
-        for i_param in range(self.pool.ranks.shape[1]):
-            ranks = self.pool.ranks[:, i_param]
-            share_per_rank = self.pool.compute_share_per_rank(i_param)
-            centers[:, i_param] = (np.cumsum(share_per_rank) - share_per_rank / 2)[ranks]
-            same_value_distances[:, i_param] = self._compute_same_value_distance(share_per_rank[ranks])
+        for i_column in range(self.pool.ranks.shape[1]):
+            ranks = self.pool.ranks[:, i_column]
+            share_per_rank = self.pool.compute_share_per_rank(i_column)
+            centers[:, i_column] = (np.cumsum(share_per_rank) - share_per_rank / 2)[ranks]
+            same_value_distances[:, i_column] = self._compute_same_value_distance(share_per_rank[ranks])
         # max-div computes in float32
         return np.hstack([self.pool.compute_positions(), centers, same_value_distances]).astype(np.float32)
 
@@ -146,7 +149,7 @@ class ParamTupleSubsetProblem:
 
             c(m) = 2/m^2 * (integral over t from 0 to m of (m - t) * sqrt(t*(1 - t)))
 
-        The code evaluates its closed form.
+        The code evaluates the closed form of this integral.
         """
         z = 2 * shares - 1
         q = 2 * np.sqrt(shares * (1 - shares))

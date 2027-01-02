@@ -1,4 +1,4 @@
-"""`ParamTuplePoolSettings` holds the settings that decide how even a `ParamTuplePool` is, and its build time."""
+"""`ParamTuplePoolSettings` holds the settings for building a `ParamTuplePool`."""
 
 from dataclasses import dataclass
 from typing import Self
@@ -9,7 +9,7 @@ from typing import Self
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamTuplePoolSettings:
-    """`ParamTuplePoolSettings` holds the settings that decide how even a `ParamTuplePool` is, and its build time.
+    """These settings determine how even a `ParamTuplePool` is and how long building it takes.
 
     A walk (`GoldenRatioWalk`) visits the combinations of a recipe 1 by 1, to find the valid ones for its pool
     (`ParamTuplePool`).

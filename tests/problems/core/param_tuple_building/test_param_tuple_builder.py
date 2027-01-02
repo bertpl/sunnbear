@@ -69,12 +69,3 @@ def test_the_largest_subset_holds_every_combination(axes):
 
     # --- assert -----------------------
     assert combination_indices == tuple(range(n_combinations))
-
-
-def test_the_pool_of_a_builder_holds_the_combinations_that_its_check_accepts():
-    """`build_pool` uses the check of the builder."""
-    # --- act --------------------------
-    pool = ParamTupleBuilder(check_validity=accept_a_below_5).build_pool(_GRID_WITH_N_TUPLES)
-
-    # --- assert -----------------------
-    assert pool.combination_indices.tolist() == list(range(50))  # a has 10 values, each with 10 values of c

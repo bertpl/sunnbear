@@ -25,7 +25,8 @@ def stale_recipes(release, monkeypatch) -> list:
 
 
 def test_the_release_stops_on_stale_precomputed_tuples(release, capsys, stale_recipes):
-    """Stale tuples stop the release before the build details are read, with the formulas and a hint to update them."""
+    """Stale tuples stop the release before the build details are read. The error names the formulas of the stale tuples
+    and the command that updates the tuples."""
     # --- arrange ----------------------
     formula = ExampleCubic()
     stale_recipes += [(formula, recipe) for recipe in 2 * formula.recipes()]

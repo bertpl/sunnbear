@@ -249,8 +249,7 @@ def test_recipe_gives_each_combination_by_its_index(recipe, n_combinations):
 def test_recipe_takes_an_n_tuples_from_2_per_varied_parameter_to_all_combinations(
     recipe_cls, arguments, min_tuples, max_tuples
 ):
-    """The smallest `n_tuples` is 2 per parameter with several values, or 1 without such a parameter. A smaller one, and
-    one above the number of combinations, raise a `ValueError`."""
+    """An `n_tuples` is valid from 2 per parameter with several values (at least 1) to the number of combinations."""
     # --- act / assert -----------------
     for n_tuples in (min_tuples, max_tuples):
         assert recipe_cls(**arguments, n_tuples=n_tuples).n_tuples == n_tuples

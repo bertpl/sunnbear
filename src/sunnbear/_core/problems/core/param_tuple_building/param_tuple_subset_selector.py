@@ -52,7 +52,7 @@ class ParamTupleSubsetSelector:
         machine. If the pool holds exactly as many combinations as are asked for, all are returned without a solve.
         """
         pool, n_tuples = self.problem.pool, self.problem.n_tuples
-        if n_tuples == len(pool):
+        if n_tuples == len(pool.combination_indices):
             i_selected = np.arange(n_tuples)
         else:
             i_selected = self._solve_max_div_problem()
@@ -62,7 +62,7 @@ class ParamTupleSubsetSelector:
     #  Helpers
     # --------------------------------------------------------------------------
     def _solve_max_div_problem(self) -> np.ndarray:
-        """Return the rows of the pool that max-div picks, ascending."""
+        """Return the indices of the pool's rows that max-div picks, ascending."""
         max_div_problem = MaxDivProblem.new(
             self.problem.compute_vectors(),
             self.problem.n_tuples,

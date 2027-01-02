@@ -7,7 +7,8 @@ stale, with 2 exceptions:
 - **A change to the conditions on a formula's parameters, or to how `ParamTuplePool` finds the valid combinations,**
   after which the library max-div picks the parameter tuples from other combinations. This script detects such a change,
   and so do the release script and a test that runs only with pytest's option ``--include-slow-tests``.
-- **The changes that the option ``--recompute-all`` below lists,** which neither the tests nor this script detect.
+- **The changes that the option ``--recompute-all`` below lists,** after which no test fails, and this script doesn't
+  compute the data again by itself.
 
 The script updates 3 kinds of data, in this order:
 
@@ -18,7 +19,8 @@ The script updates 3 kinds of data, in this order:
   family of formulas. A test compares the formulas with these values.
 
 The script computes only the data that is missing, and the parameter tuples and mpmath's values that are stale. To find
-stale parameter tuples, it looks for the valid combinations of each recipe again, which takes less than a minute.
+stale parameter tuples, it looks for the valid combinations of each recipe again; the docstring of `find_stale_recipes`
+says how long that takes.
 
 The script removes the parameter tuples and mpmath's values that no formula uses anymore, but not the fixed test
 problems of a removed formula: the maintainer deletes those rows by hand.

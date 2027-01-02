@@ -73,8 +73,7 @@ def test_the_update_picks_missing_and_stale_tuples_and_removes_unused_ones(
     combination_indices_of_kept_recipe,
     n_picked,
 ):
-    """Only missing and stale tuples are picked, unless all are picked again, and unused ones are removed. A recipe
-    without an `n_tuples` gets no entry."""
+    """Missing and stale tuples are picked, or all tuples on request, and the unused entries are removed."""
     # --- arrange ----------------------
     recipe_without_subset = ParamProductGrid(axes=_KEPT_RECIPE.axes)
     recipes = (_KEPT_RECIPE, recipe_without_subset, _STALE_RECIPE, _MISSING_RECIPE)

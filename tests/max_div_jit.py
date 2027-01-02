@@ -1,7 +1,7 @@
 """`import_max_div_with_jit` keeps max-div compiled in a test run without numba's JIT.
 
-Without JIT, the functions of sunnbear are plain Python, so coverage.py sees their lines. The functions of max-div would
-be plain Python too, and a solve would take far longer.
+Without JIT, the functions of sunnbear are plain Python, so coverage.py sees their lines. If max-div were not kept
+compiled, its functions would be plain Python too, and each max-div solve would take far longer.
 
 A compiled max-div cannot call a plain Python function. So without JIT, a solve whose distance metric calls a function
 of sunnbear (`DistanceMetric.custom`) crashes the process, and a test that runs one needs the mark

@@ -32,17 +32,15 @@ def test_the_pool_of_a_small_recipe_holds_all_its_valid_combinations(recipe):
     # --- assert -----------------------
     valid_indices = [index for index, (a, _) in enumerate(recipe.combinations()) if a < 5.0]
     assert pool.combination_indices.tolist() == valid_indices
-    assert len(pool) == len(valid_indices)
 
 
 def test_the_pool_of_a_large_recipe_covers_each_pair_of_parameters_evenly():
-    """A pool of 10,000 of 1,000,000 combinations has, for each pair of parameters, about the same number of
-    combinations in each of 10 x 10 blocks of neighboring values. A 4th parameter with 1 value changes nothing."""
+    """For each pair of parameters, the pool has about the same number of combinations in each block of values."""
     # --- act --------------------------
     pool = build_pool(build_grid(100, 100, 100, 1, n_tuples=20))
 
     # --- assert -----------------------
-    assert len(pool) == 10_000
+    assert len(pool.combination_indices) == 10_000
     blocks = pool.ranks // 10
     for i, j in ((0, 1), (0, 2), (1, 2)):
         counts = np.bincount(blocks[:, i] * 10 + blocks[:, j], minlength=100)
@@ -59,7 +57,7 @@ def test_the_walk_stops_at_the_target_size_or_at_n_tuples(n_tuples, expected_siz
     )
 
     # --- assert -----------------------
-    assert len(pool) == expected_size
+    assert len(pool.combination_indices) == expected_size
 
 
 def test_the_walk_stops_at_the_maximum_number_of_visited_combinations():
@@ -73,7 +71,7 @@ def test_the_walk_stops_at_the_maximum_number_of_visited_combinations():
     )
 
     # --- assert -----------------------
-    assert 15 <= len(pool) <= 25  # of the 120 visited combinations, 1/6 are valid
+    assert 15 <= len(pool.combination_indices) <= 25  # of the 120 visited combinations, 1/6 are valid
 
 
 @pytest.mark.parametrize(

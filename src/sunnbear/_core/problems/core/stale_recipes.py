@@ -1,7 +1,8 @@
 """`find_stale_recipes` finds the recipes whose precomputed parameter tuples don't fit the formulas anymore.
 
-This module stands beside `formula`, because it compares the pools that a `ParamTupleBuilder` builds with the pool
-hashes that `PrecomputedParamTuples` stores. The packages of these 2 classes don't import each other.
+This module lies outside the packages of `ParamTupleBuilder` and `PrecomputedParamTuples`, because it needs both
+classes, and these 2 packages don't import each other. It compares the pools that a `ParamTupleBuilder` builds with the
+pool hashes that `PrecomputedParamTuples` stores.
 """
 
 from collections.abc import Iterable

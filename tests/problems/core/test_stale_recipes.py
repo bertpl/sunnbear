@@ -12,10 +12,9 @@ from tests.problems.helpers.example_formulas import ExampleOddPower
 
 
 def test_recipes_without_an_entry_or_with_another_pool_are_stale(monkeypatch):
-    """A recipe is stale if it has no entry, or if its pool has another hash than the entry, and max-div never runs. A
-    recipe without an `n_tuples` is never stale."""
+    """Only recipes with an `n_tuples` can be stale: those without an entry, and those with another pool hash."""
     # --- arrange ----------------------
-    fresh_recipe, recipe_with_other_pool, missing_recipe = (
+    fresh_recipe, recipe_with_other_pool, recipe_without_entry = (
         ParamProductGrid(axes=(ParamAxis("p1", 1.0, last_value, 1.0),), n_tuples=2) for last_value in (5.0, 7.0, 9.0)
     )
     recipe_without_subset = ParamProductGrid(axes=(ParamAxis("p1", 1.0, 5.0, 1.0),))
@@ -23,7 +22,7 @@ def test_recipes_without_an_entry_or_with_another_pool_are_stale(monkeypatch):
     monkeypatch.setattr(
         ExampleOddPower,
         "recipes",
-        lambda _self: (missing_recipe, fresh_recipe, recipe_without_subset, recipe_with_other_pool),
+        lambda _self: (recipe_without_entry, fresh_recipe, recipe_without_subset, recipe_with_other_pool),
     )
     monkeypatch.setattr(ParamTupleBuilder, "select_combination_indices", lambda *_: pytest.fail("max-div ran"))
     monkeypatch.setattr(os, "cpu_count", lambda: 1)  # with 1 worker, the pools are built in this process
@@ -42,4 +41,4 @@ def test_recipes_without_an_entry_or_with_another_pool_are_stale(monkeypatch):
     stale_recipes = find_stale_recipes([formula], precomputed_param_tuples)
 
     # --- assert -----------------------
-    assert stale_recipes == [(formula, missing_recipe), (formula, recipe_with_other_pool)]
+    assert stale_recipes == [(formula, recipe_without_entry), (formula, recipe_with_other_pool)]
