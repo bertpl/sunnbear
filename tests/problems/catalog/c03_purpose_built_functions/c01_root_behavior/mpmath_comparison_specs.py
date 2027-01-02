@@ -1,4 +1,4 @@
-"""This module holds the data for comparing 4 functions with an irregular root with mpmath."""
+"""This module holds the data for comparing functions that have an irregular root with mpmath."""
 
 import math
 
@@ -19,8 +19,8 @@ def fading_log_periodic_swings_in_mpmath(x, c, log_amplitude, beta, d):
         if u == 0:
             return mpmath.mpf(0)
         else:
-            amplitude = mpmath.mpf(log_amplitude) / (1 + (u / mpmath.mpf(d)) ** 2)
-            return u * mpmath.exp(amplitude * mpmath.cos(mpmath.mpf(beta) * mpmath.log(abs(u))))
+            log_amplitude_at_u = mpmath.mpf(log_amplitude) / (1 + (u / mpmath.mpf(d)) ** 2)
+            return u * mpmath.exp(log_amplitude_at_u * mpmath.cos(mpmath.mpf(beta) * mpmath.log(abs(u))))
 
 
 def accelerating_swings_in_mpmath(x, c, w, d):
@@ -47,7 +47,10 @@ def alternating_power_in_mpmath(x, c, p, q):
         return mpmath.mpf(0)
     is_layer_even = math.floor(math.log2(abs(u)) / math.log2(q)) % 2 == 0
     with mpmath.workdps(50):
-        power = 1 / mpmath.mpf(p) if is_layer_even else mpmath.mpf(p)
+        if is_layer_even:
+            power = 1 / mpmath.mpf(p)
+        else:
+            power = mpmath.mpf(p)
         exact_u = mpmath.mpf(x) - mpmath.mpf(c)
         return mpmath.sign(exact_u) * abs(exact_u) ** power + mpmath.mpf(TINY_LINEAR_TERM_SLOPE) * exact_u
 
@@ -66,18 +69,18 @@ def line_with_notches_in_mpmath(x, c, n, eps, d):
         return value
 
 
-_x_values_from_bounds_to_root = x_values_from_bounds_to_root(
+_x_values_of_irregular_root = x_values_from_bounds_to_root(
     lambda _problem, c: c, x_values_close_to_root=x_values_close_to_root_at_fraction_of_width(1e-9)
 )
 
 
-def x_values_from_bounds_to_root_and_at_distance_d(problem, c):
+def x_values_of_swings_and_notches(problem, c):
     """Return the x-values from the bounds to the root ``x = c``, and those at the distances ``d`` and ``d/4`` from it.
 
     ``d`` is the last parameter of the formulas with swings or notches, which lie at about this distance or closer.
     """
     d = problem.id.param_values[-1]
-    return *_x_values_from_bounds_to_root(problem, c), c - d, c - 0.25 * d, c + 0.25 * d, c + d
+    return *_x_values_of_irregular_root(problem, c), c - d, c - 0.25 * d, c + 0.25 * d, c + d
 
 
 MPMATH_COMPARISON_SPECS = tuple(
@@ -85,9 +88,9 @@ MPMATH_COMPARISON_SPECS = tuple(
         formula_number=formula_number, mpmath_function=mpmath_function, x_values_at_each_c=x_values_at_each_c
     )
     for formula_number, mpmath_function, x_values_at_each_c in (
-        ((3, 1, 6, 2), fading_log_periodic_swings_in_mpmath, x_values_from_bounds_to_root_and_at_distance_d),
-        ((3, 1, 6, 3), accelerating_swings_in_mpmath, x_values_from_bounds_to_root_and_at_distance_d),
-        ((3, 1, 6, 4), alternating_power_in_mpmath, _x_values_from_bounds_to_root),
-        ((3, 1, 6, 5), line_with_notches_in_mpmath, x_values_from_bounds_to_root_and_at_distance_d),
+        ((3, 1, 6, 2), fading_log_periodic_swings_in_mpmath, x_values_of_swings_and_notches),
+        ((3, 1, 6, 3), accelerating_swings_in_mpmath, x_values_of_swings_and_notches),
+        ((3, 1, 6, 4), alternating_power_in_mpmath, _x_values_of_irregular_root),
+        ((3, 1, 6, 5), line_with_notches_in_mpmath, x_values_of_swings_and_notches),
     )
 )

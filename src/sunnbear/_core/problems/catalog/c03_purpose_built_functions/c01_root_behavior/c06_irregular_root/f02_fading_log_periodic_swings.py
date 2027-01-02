@@ -25,7 +25,7 @@ class FadingLogPeriodicSwingsParamConditions(ParamConditionsEnum):
         "the benchmark"
     )
     BETA_IS_POSITIVE = r"$\param{beta} > 0$"
-    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$, the distance from the root to both bounds at $\c = 0$"
+    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$, where 1 is the distance from the root to both bounds at $\c = 0$"
 
 
 class FadingLogPeriodicSwings(Formula):
@@ -67,13 +67,11 @@ class FadingLogPeriodicSwings(Formula):
         """Return 4 recipes, by the size of the swings: weak, moderate, extremely large, and hardly any.
 
         - The 3 recipes with clear swings keep ``d`` small, and smaller for larger swings, so that f is nearly a line
-          outside a narrow zone around the root. Large swings over the whole interval are what `LogPeriodicSwings`
-          covers.
+          outside a narrow zone around the root. `LogPeriodicSwings` covers large swings over the whole interval.
         - ``d`` is not much smaller than 2^-15 in the recipe of moderate swings, because candidate validation then
           rejects most test problems as linear.
-        - The recipe with hardly any swings adds the easiest test problems. It starts at a ``log_amplitude`` of 10^-8,
-          where the difficulty has leveled off, and takes a large ``d``, because f would otherwise be too close to a
-          line.
+        - The recipe with hardly any swings starts at a ``log_amplitude`` of 10^-8, where the difficulty has leveled
+          off, and takes a large ``d``, because f would otherwise be too close to a line.
         """
         beta_axis = ParamAxis("beta", 0.0, 2.0, 0.1, ParamNotation.POW10)
         return (

@@ -1,5 +1,5 @@
 """This module holds the data for checking that the functions with an irregular root are finite at the root and next to
-it, where they divide by the distance to the root or take its logarithm."""
+it, where most of them divide by the distance to the root or take its logarithm."""
 
 import math
 

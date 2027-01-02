@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import LOWEST_ABS_VALUE_AWAY_FROM_ROOTS
 
-# The time of an evaluation of `LineWithNotches` grows with its number of notches. At this number, the innermost pair
-# already lies far closer to the root than a solver ever looks.
+# The time of an evaluation of `LineWithNotches` grows with its number of notches. At this highest ``n``, the innermost
+# pair already lies far closer to the root than any x-value that a solver evaluates.
 _HIGHEST_N = 50.0
 
 
@@ -27,8 +27,8 @@ class LineWithNotchesParamConditions(ParamConditionsEnum):
         r"$\param{n}$ is an integer from 1 to 50, because the time of an evaluation grows with $\param{n}$"
     )
     EPS_IS_BETWEEN_0_AND_1 = r"$0 < \param{eps} < 1$"
-    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$, the distance from the root to both bounds at $\c = 0$"
-    FUNCTION_DOES_NOT_UNDERFLOW = (
+    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$, where 1 is the distance from the root to both bounds at $\c = 0$"
+    FUNCTION_IS_NONZERO_IN_INNERMOST_NOTCHES = (
         r"$|f| \ge 2^{-1000}$ in the middle of the innermost notches, where $|f|$ is smallest, so that $f$ does not "
         "underflow there"
     )
@@ -60,21 +60,22 @@ class LineWithNotches(Formula):
 
     @staticmethod
     def parametrized_fun(x: float, c: float, n: float, eps: float, d: float) -> float:
-        """Evaluate the line times the factors of its notches, without cancellation in a notch.
-
-        With ``r = (1 - t^2)/(1 + t^2)`` and ``s = 2*t/(1 + t^2)``, ``r^2 + s^2`` is 1, so a factor is
-        ``r^2 + eps*s^2``, a sum of 2 positive terms. Both ``r^2`` and ``s^2`` stay the same if ``1/t`` replaces ``t``,
-        so the code takes the one of the 2 that is at most 1, whose square can't overflow.
-        """
+        """Evaluate the line times the factors of its notches, without cancellation in a notch."""
         u = x - c
         distance_to_root = abs(u)
         value = u
         for i in range(int(n)):
-            distance_of_notch = d * 4.0**-i
-            smaller, larger = min(distance_to_root, distance_of_notch), max(distance_to_root, distance_of_notch)
+            notch_distance_to_root = d * 4.0**-i
+            # A factor stays the same if 1/t_i replaces t_i, so t is the one of the 2 that is at most 1, whose square
+            # can't overflow.
+            smaller = min(distance_to_root, notch_distance_to_root)
+            larger = max(distance_to_root, notch_distance_to_root)
             t = smaller / larger
+            # r is (1 - t^2)/(1 + t^2). Its part 1 - t is computed from the 2 distances, because rounding t first would
+            # lose digits of 1 - t in the middle of a notch, where t is close to 1.
             r = ((larger - smaller) / larger) * (1.0 + t) / (1.0 + t * t)
             s = 2.0 * t / (1.0 + t * t)
+            # r^2 + s^2 is 1, so the factor 1 - (1 - eps)*s^2 equals r^2 + eps*s^2, a sum of 2 terms that can't cancel.
             value *= r * r + eps * s * s
         return value
 
@@ -83,11 +84,12 @@ class LineWithNotches(Formula):
         return (-1.0, 1.0)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 3 recipes: 1 with a few notches, and 2 with many notches, shallow and deep ones.
+        """Return 3 recipes: 1 with a few notches, 1 with many shallow notches, and 1 with many deep notches.
 
-        - ``n`` stops at 20, where the innermost notches are about as close to the root as a solver ever looks.
+        - ``n`` stops at 20, where the innermost notches are about as close to the root as the closest x-values that a
+          solver evaluates.
         - ``eps`` stops at 2^-200, where the difficulty levels off.
-        - ``d`` stops at 2^-5, because fewer notches lie close to the root at a larger one, so the root is less
+        - ``d`` stops at 2^-5, because at a larger ``d``, fewer notches lie close to the root, so the root is less
           irregular.
         """
         d_axis = ParamAxis("d", -15.0, -5.0, 0.5, ParamNotation.POW2)
@@ -104,16 +106,16 @@ class LineWithNotches(Formula):
                 axes=(many_notches_axis, ParamAxis("eps", -10.0, -1.0, 0.5, ParamNotation.POW2), d_axis),
                 n_tuples=100,
                 summary=(
-                    "Many shallow notches, up to so many that they come as close to the root as a solver ever looks. "
-                    "Deeper notches are harder."
+                    "Many shallow notches, up to so many that the innermost ones lie as close to the root as the "
+                    "closest x-values that a solver evaluates. Deeper notches are harder."
                 ),
             ),
             ParamProductGrid(
                 axes=(many_notches_axis, ParamAxis("eps", -200.0, -10.0, 5.0, ParamNotation.POW2), d_axis),
                 n_tuples=90,
                 summary=(
-                    "Many deep notches, in which the function nearly touches 0. The depth stops where deeper notches "
-                    "are hardly harder."
+                    "Many deep notches, in which the function nearly touches 0. Notches deeper than the deepest ones "
+                    "here are hardly harder."
                 ),
             ),
         )
@@ -131,9 +133,9 @@ class LineWithNotches(Formula):
         distance_of_innermost_notch = d * 4.0 ** (1.0 - n)
         if distance_of_innermost_notch < LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
             # ``abs(f)`` is at most the distance to the root, and the distance itself may have underflowed to 0
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_DOES_NOT_UNDERFLOW)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_IN_INNERMOST_NOTCHES)
         elif not self.parametrized_fun(distance_of_innermost_notch, 0.0, n, eps, d) >= LOWEST_ABS_VALUE_AWAY_FROM_ROOTS:
-            return ParamTupleValidity.new_invalid(conditions.FUNCTION_DOES_NOT_UNDERFLOW)
+            return ParamTupleValidity.new_invalid(conditions.FUNCTION_IS_NONZERO_IN_INNERMOST_NOTCHES)
         else:
             return ParamTupleValidity.new_valid()
 
@@ -152,7 +154,7 @@ class LineWithNotches(Formula):
             expected=0.125 * (1.0 - 32.0 / 289.0),
             rtol=1e-14,
         ),
-        # a notch far deeper than the rounding error of 1
+        # eps is far smaller than the rounding error of 1
         FormulaTestCase.value(
             params={"n": 1.0, "eps": 2.0**-200, "d": 0.25}, x=0.25, c=0.0, expected=2.0**-202, rtol=1e-14, atol=0.0
         ),
@@ -167,7 +169,7 @@ class LineWithNotches(Formula):
         FormulaTestCase.invalid(params={"n": 1.0, "eps": 1.0, "d": 0.5}),
         FormulaTestCase.invalid(params={"n": 1.0, "eps": 0.5, "d": 0.0}),
         FormulaTestCase.invalid(params={"n": 1.0, "eps": 0.5, "d": 2.0}),
-        FormulaTestCase.invalid(params={"n": 1.0, "eps": 2.0**-1000, "d": 0.5}),  # f underflows in the notch
+        FormulaTestCase.invalid(params={"n": 1.0, "eps": 2.0**-1000, "d": 0.5}),  # |f| is too small in the notch
         FormulaTestCase.invalid(params={"n": 1.0, "eps": 0.5, "d": 2.0**-1001}),  # the notch lies too close to the root
         FormulaTestCase.interval_bounds(params={"n": 3.0, "eps": 0.5, "d": 0.5}, expected=(-1.0, 1.0)),
     )
@@ -188,7 +190,7 @@ class LineWithNotchesPresentation(FormulaPresentation, formula=LineWithNotches):
         ParamPresentation(
             "eps",
             latex_symbol=r"\varepsilon",
-            meaning="The factor in the middle of a notch. A smaller one brings the function closer to 0 there.",
+            meaning="The factor by which a notch scales the line in its middle. A smaller one gives a deeper notch.",
         ),
         ParamPresentation(
             "d", latex_symbol="d", meaning="The distance from the root to the middle of the outermost pair of notches."

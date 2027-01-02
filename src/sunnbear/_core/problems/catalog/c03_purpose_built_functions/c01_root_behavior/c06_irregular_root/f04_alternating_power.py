@@ -75,11 +75,10 @@ class AlternatingPower(Formula):
     def recipes(self) -> tuple[ParamRecipe, ...]:
         """Return 5 recipes: 4 by how far the 2 powers lie from 1, and 1 with wide layers.
 
-        - ``p`` stops at 4 in the recipe of powers further from 1 and in that of wide layers, because larger powers make
-          the size of f vary by many orders of magnitude over much of the interval. The recipe of powers far from 1
-          covers those, and adds the hardest test problems.
-        - ``p`` stops at 2^5 there, because the test problems get easier again at a larger one.
-        - The recipe of powers extremely close to 1 adds the easiest test problems.
+        - ``p`` stops at 2^2 in the recipe of powers moderately far from 1 and in the one with wide layers, because
+          larger powers make the size of f vary by many orders of magnitude over much of the interval. The recipe of
+          the powers furthest from 1 covers those.
+        - ``p`` stops at 2^5 in that last recipe, because the test problems get easier again at a larger ``p``.
         """
         return (
             ParamProductGrid(
@@ -89,8 +88,8 @@ class AlternatingPower(Formula):
                 ),
                 n_tuples=130,
                 summary=(
-                    "The root is slightly flat and slightly steep in turn. The more the 2 differ, the harder the test "
-                    "problems."
+                    "The root is slightly flat and slightly steep in turn. The more the flat and the steep parts "
+                    "differ, the harder the test problems."
                 ),
             ),
             ParamProductGrid(
@@ -178,7 +177,10 @@ class AlternatingPowerPresentation(FormulaPresentation, formula=AlternatingPower
         ParamPresentation(
             "p",
             latex_symbol="p",
-            meaning=r"The power in every other layer. The layers between them have the power $\frac{1}{\param{p}}$.",
+            meaning=(
+                r"The distances to the root are divided into layers. The power is $\param{p}$ in every other layer, "
+                r"and $\frac{1}{\param{p}}$ in the layers between them."
+            ),
         ),
         ParamPresentation(
             "q",
@@ -203,7 +205,7 @@ class AlternatingPowerPresentation(FormulaPresentation, formula=AlternatingPower
         "root. The root looks flat at some distances and steep at others, and the function jumps at each change."
     )
     notes = (
-        r"The distances to the root are divided into layers, which shrink toward the root by the factor $\param{q}$. "
+        r"The layers shrink toward the root by the factor $\param{q}$. "
         r"$\tmp{k}$ is the number of the layer that holds $|\tmp{u}|$.",
         r"The function never changes sign at a jump, so its only root is $\x = \c$.",
         r"Next to the root, a large power of $|\tmp{u}|$ underflows to 0, so the function is "

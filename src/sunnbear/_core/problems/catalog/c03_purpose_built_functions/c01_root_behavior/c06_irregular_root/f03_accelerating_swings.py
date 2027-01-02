@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
-# `AcceleratingSwings` limits the argument of its cosine to this value, because the quotient that gives the argument can
-# overflow at the floats closest to the root, and the cosine of infinity is undefined.
+# `AcceleratingSwings` limits the argument of its cosine to this value, because the quotient ``d/abs(u)`` can overflow at
+# the floats closest to the root, and the cosine of infinity is undefined.
 _HIGHEST_COSINE_ARGUMENT = 1e300
 
 
@@ -27,7 +27,7 @@ class AcceleratingSwingsParamConditions(ParamConditionsEnum):
     FUNCTION_VALUES_ARE_WITHIN_LIMIT = (
         r"$|f| \le 2 e^{\param{w}} \le 10^{150}$, so that $f$ stays far from overflow for every $\c$ of the benchmark"
     )
-    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$, the distance from the root to both bounds at $\c = 0$"
+    D_IS_IN_RANGE = r"$0 < \param{d} \le 1$, where 1 is the distance from the root to both bounds at $\c = 0$"
 
 
 class AcceleratingSwings(Formula):
@@ -38,8 +38,8 @@ class AcceleratingSwings(Formula):
     - much farther from the root than ``d``, ``d/u`` is nearly 0, so the factor is nearly constant and f is nearly a
       line;
     - the outermost minimum of the factor lies at the distance ``d/pi`` from the root;
-    - closer to the root, the swings get ever faster. 2 successive x-values of a solver then lie many swings apart, so
-      the size of f looks random to the solver.
+    - closer to the root, the swings get ever faster. There, 2 successive x-values of a solver lie many swings apart,
+      so the size of f varies between them without a visible pattern.
 
     The factor is always positive, so f changes sign only at its root. `Chirp` also oscillates ever faster toward 0, but
     it has infinitely many roots.
@@ -72,8 +72,8 @@ class AcceleratingSwings(Formula):
         - The 3 recipes with clear swings keep ``d`` small, and smaller for larger swings, so that f is nearly a line
           outside a narrow zone around the root. In a wide zone, large swings would make the size of f vary by many
           orders of magnitude over much of the interval.
-        - The recipe with hardly any swings adds the easiest test problems. It starts at a ``w`` of 10^-8, where the
-          difficulty has leveled off, and takes a large ``d``, because f would otherwise be too close to a line.
+        - The recipe with hardly any swings starts at a ``w`` of 10^-8, where the difficulty has leveled off, and takes
+          a large ``d``, because f would otherwise be too close to a line.
         """
         return (
             ParamProductGrid(
@@ -192,7 +192,7 @@ class AcceleratingSwingsPresentation(FormulaPresentation, formula=AcceleratingSw
     )
     notes = (
         r"The factor is always positive, so $f$ changes sign only at its root $\x = \c$.",
-        "Close to the root, 2 x-values that a solver tries lie many swings apart, so the size of the function looks "
-        "random to the solver.",
+        "Close to the root, 2 successive x-values of a solver lie many swings apart, so the size of the function "
+        "varies between them without a visible pattern.",
     )
     effect_of_c = ShiftsXOrY(x_shift_per_unit_of_c=1.0)
