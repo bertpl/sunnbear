@@ -4,6 +4,9 @@
 and compares the 2 files. Each version runs its own copy of this script, so that each one computes its outputs with its
 own code.
 
+The checkout's `load_formula_outputs` reads both files. So a change of the file's schema, or of the points at which the
+functions are evaluated, can make a comparison with an earlier version fail, or report changes that no formula has.
+
 The outputs of a formula (`FormulaOutputs`) are:
 
 - the number of parameter tuples of each of its recipes, and how many of those the formula accepts;
@@ -21,6 +24,7 @@ Run it as a module, with `-m`: as a file, it can't import from `tests/`.
 
 import argparse
 import json
+import math
 from collections.abc import Iterable, Mapping
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -134,7 +138,28 @@ class CandidateOutputs:
             pairs = zip(base_outputs.function_values, self.function_values, strict=True)
         else:
             pairs = zip(base_outputs.function_values_at_c_0(), self.function_values_at_c_0(), strict=True)
-        return [(old, new) for old, new in pairs if not self._is_same_function_value(old, new)]
+        return [
+            (base_value, current_value)
+            for base_value, current_value in pairs
+            if not self._is_same_function_value(base_value, current_value)
+        ]
+
+    def largest_relative_change_of_function_values(self, base_outputs: Self) -> float:
+        """Return the largest change of a function value from `base_outputs`, relative to the larger of the 2 values.
+
+        The result is infinite if a finite value changed to an error, NaN or infinity, or the other way around. It is 0
+        if no function value changed.
+        """
+        largest_change = 0.0
+        for base_value, current_value in self.changed_function_value_pairs(base_outputs):
+            for value in (base_value, current_value):
+                if isinstance(value, str) or not math.isfinite(value):
+                    return math.inf
+            larger_abs_value = max(abs(base_value), abs(current_value))
+            # each term is divided on its own, because the difference of 2 large values can overflow
+            change = abs(current_value / larger_abs_value - base_value / larger_abs_value)
+            largest_change = max(largest_change, change)
+        return largest_change
 
     def function_values_at_c_0(self) -> tuple[float | str, ...]:
         """Return the function's values at ``c = 0``, 1 per x-value."""
@@ -161,7 +186,7 @@ class CandidateOutputs:
         return value == other or (value != value and other != other)
 
     @staticmethod
-    def _evaluate(test_problem: CandidateTestProblem, x: float, c: float) -> float | str:
+    def _evaluate_function(test_problem: CandidateTestProblem, x: float, c: float) -> float | str:
         """Return the function's value at 1 point, or the name of the error's class if the function raises one."""
         try:
             return float(test_problem.xc_fun(x, c))
@@ -182,7 +207,7 @@ class CandidateOutputs:
         else:
             c_values = (0.0,)
         function_values = tuple(
-            cls._evaluate(test_problem, x, c)
+            cls._evaluate_function(test_problem, x, c)
             for x in (a, a + width / 4, a + width / 2, a + 3 * width / 4, b)
             for c in c_values
         )

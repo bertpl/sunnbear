@@ -1,5 +1,5 @@
-"""`scripts/pre_check_formulas.py` finds each kind of change of a formula, checks the test problems that can hold a new
-mistake, and fails only if a check finds an error."""
+"""`scripts/pre_check_formulas.py` finds each kind of change of a formula, checks the test problems of new and
+changed formulas that the change can affect, and fails only if a check finds an error."""
 
 import functools
 import math
@@ -12,7 +12,7 @@ import mpmath
 import pytest
 
 from scripts import pre_check_formulas
-from scripts.formula_outputs import CandidateOutputs, FormulaOutputs, RecipeCounts
+from scripts.formula_outputs import CandidateOutputs, FormulaOutputs, RecipeCounts, save_formula_outputs
 from scripts.pre_check_formulas import (
     FormulaChange,
     FormulaChangeKind,
@@ -21,6 +21,7 @@ from scripts.pre_check_formulas import (
     compare,
     compute_outputs_of_both_versions,
     compute_param_tuple_pool_counts,
+    describe_all_formulas,
     describe_formula,
     resolve_commit,
     select_param_values_to_check,
@@ -48,7 +49,7 @@ def _with_candidate_outputs(**changes: object) -> FormulaOutputs:
     )
 
 
-def _with_function_value(index: int, value: float | str) -> FormulaOutputs:
+def _with_function_value(value: float | str, *, index: int) -> FormulaOutputs:
     """Return `_FORMULA_OUTPUTS`, with this function value of its 1st candidate changed."""
     values = list(_CANDIDATE_OUTPUTS.function_values)
     values[index] = value
@@ -59,10 +60,10 @@ def _with_function_value(index: int, value: float | str) -> FormulaOutputs:
 #  What changed
 # ==================================================================================================
 @pytest.mark.parametrize(
-    "base, current, expected_kind",
+    "base_outputs, current_outputs, expected_kind",
     [
         # a NaN from `float("nan")` is another object than `math.nan`, as after reading a file
-        pytest.param(_FORMULA_OUTPUTS, _with_function_value(13, float("nan")), None, id="nothing"),
+        pytest.param(_FORMULA_OUTPUTS, _with_function_value(float("nan"), index=13), None, id="nothing"),
         pytest.param(None, _FORMULA_OUTPUTS, FormulaChangeKind.NEW, id="new"),
         pytest.param(_FORMULA_OUTPUTS, None, FormulaChangeKind.REMOVED, id="removed"),
         pytest.param(
@@ -73,13 +74,15 @@ def _with_function_value(index: int, value: float | str) -> FormulaOutputs:
         ),
         pytest.param(
             _FORMULA_OUTPUTS,
-            _with_function_value(1, math.nextafter(1.0, 2.0)),
+            _with_function_value(math.nextafter(1.0, 2.0), index=1),
             FormulaChangeKind.CHANGED,
             id="last_bit",
         ),
-        pytest.param(_FORMULA_OUTPUTS, _with_function_value(13, 1.0), FormulaChangeKind.CHANGED, id="nan_to_value"),
         pytest.param(
-            _FORMULA_OUTPUTS, _with_function_value(14, "TypeError"), FormulaChangeKind.CHANGED, id="other_error"
+            _FORMULA_OUTPUTS, _with_function_value(1.0, index=13), FormulaChangeKind.CHANGED, id="nan_to_value"
+        ),
+        pytest.param(
+            _FORMULA_OUTPUTS, _with_function_value("TypeError", index=14), FormulaChangeKind.CHANGED, id="other_error"
         ),
         pytest.param(_FORMULA_OUTPUTS, _with_candidate_outputs(b=3.0), FormulaChangeKind.CHANGED, id="interval"),
         pytest.param(
@@ -108,20 +111,20 @@ def _with_function_value(index: int, value: float | str) -> FormulaOutputs:
         ),
     ],
 )
-def test_the_comparison_finds_each_kind_of_change(base, current, expected_kind):
+def test_the_comparison_finds_each_kind_of_change(base_outputs, current_outputs, expected_kind):
     """A formula is reported with the kind of its change, and not at all if it gives the same outputs."""
     # --- arrange ----------------------
-    base_outputs, current_outputs = (
+    base_outputs_by_stable_id, current_outputs_by_stable_id = (
         {
             stable_id: outputs
             for stable_id, outputs in (("cubic", outputs), ("other", _FORMULA_OUTPUTS))
             if outputs is not None
         }
-        for outputs in (base, current)
+        for outputs in (base_outputs, current_outputs)
     )
 
     # --- act --------------------------
-    changes = compare(base_outputs, current_outputs)
+    changes = compare(base_outputs_by_stable_id, current_outputs_by_stable_id)
 
     # --- assert -----------------------
     if expected_kind is None:
@@ -132,13 +135,13 @@ def test_the_comparison_finds_each_kind_of_change(base, current, expected_kind):
 
 
 @pytest.mark.parametrize(
-    "current, expected_change",
+    "current_outputs, expected_change",
     [
         pytest.param(_FORMULA_OUTPUTS, 0.0, id="nothing"),
-        pytest.param(_with_function_value(4, 5.0), 0.2, id="value"),
-        pytest.param(_with_function_value(4, -4.0), 2.0, id="sign"),
-        pytest.param(_with_function_value(4, math.nan), math.inf, id="to_nan"),
-        pytest.param(_with_function_value(14, 1.0), math.inf, id="from_error"),
+        pytest.param(_with_function_value(5.0, index=4), 0.2, id="value"),
+        pytest.param(_with_function_value(-4.0, index=4), 2.0, id="sign"),
+        pytest.param(_with_function_value(math.nan, index=4), math.inf, id="to_nan"),
+        pytest.param(_with_function_value(1.0, index=14), math.inf, id="from_error"),
         # without the same c-range, the values at index 1 belong to different values of c
         pytest.param(
             _with_candidate_outputs(
@@ -151,17 +154,17 @@ def test_the_comparison_finds_each_kind_of_change(base, current, expected_kind):
         pytest.param(_with_candidate_outputs(b=3.0, function_values=(1.0,) * 15), 0.0, id="other_x_values"),
     ],
 )
-def test_the_largest_change_compares_function_values_at_the_same_points(current, expected_change):
+def test_the_largest_change_compares_function_values_at_the_same_points(current_outputs, expected_change):
     """The change is relative to the larger value, and infinite if a value becomes or stops being finite."""
     # --- arrange ----------------------
-    change = FormulaChange(stable_id="cubic", base_outputs=_FORMULA_OUTPUTS, current_outputs=current)
+    change = FormulaChange(stable_id="cubic", base_outputs=_FORMULA_OUTPUTS, current_outputs=current_outputs)
 
     # --- act / assert -----------------
     assert change.largest_relative_change_of_function_values() == pytest.approx(expected_change)
 
 
 @pytest.mark.parametrize(
-    "base, is_given_by_hand, expected",
+    "base_outputs, is_given_by_hand, expected",
     [
         pytest.param(None, False, [(0.0,), (1.0,)], id="new_formula"),
         pytest.param(
@@ -176,17 +179,17 @@ def test_the_largest_change_compares_function_values_at_the_same_points(current,
             [(0.0,), (1.0,)],
             id="by_hand",
         ),
-        pytest.param(_with_function_value(0, 1.0), False, [(0.0,), (1.0,)], id="changed_value"),
+        pytest.param(_with_function_value(1.0, index=0), False, [(0.0,), (1.0,)], id="changed_value"),
         pytest.param(_FORMULA_OUTPUTS, True, [(0.0,), (1.0,)], id="unchanged_and_by_hand"),
     ],
 )
-def test_all_test_problems_are_checked_unless_only_recipes_changed(base, is_given_by_hand, expected):
+def test_only_new_test_problems_are_checked_if_the_others_did_not_change(base_outputs, is_given_by_hand, expected):
     """Only the new test problems are checked, unless another one changed or `--formulas` names the formula."""
     # --- arrange ----------------------
-    if base is _FORMULA_OUTPUTS:
+    if base_outputs is _FORMULA_OUTPUTS:
         change = None
     else:
-        change = FormulaChange(stable_id="cubic", base_outputs=base, current_outputs=_FORMULA_OUTPUTS)
+        change = FormulaChange(stable_id="cubic", base_outputs=base_outputs, current_outputs=_FORMULA_OUTPUTS)
 
     # --- act / assert -----------------
     assert select_param_values_to_check(_FORMULA_OUTPUTS, change, is_given_by_hand=is_given_by_hand) == expected
@@ -317,23 +320,23 @@ def test_the_counts_of_a_pool_hold_every_visited_combination(monkeypatch):
 # ==================================================================================================
 #  The 2 versions
 # ==================================================================================================
-# This script stands in for `formula_outputs.py`. It writes the name of the version whose sunnbear it imports.
+# This script replaces `formula_outputs.py` in the tests. It copies the outputs that lie beside the sunnbear that it
+# imports.
 _FAKE_FORMULA_OUTPUTS_SCRIPT = """
-import json
+import shutil
 import sys
 from pathlib import Path
 
 import sunnbear
 
-outputs = {"number": [99, 801], "name": sunnbear.VERSION_NAME, "counts_per_recipe": [], "candidate_outputs": []}
-Path(sys.argv[1]).write_text(json.dumps({"cubic": outputs}))
+shutil.copyfile(Path(sunnbear.__file__).with_name("outputs.json"), sys.argv[1])
 """
 
 
 @pytest.fixture
 def git_repo(tmp_path, monkeypatch):
     """Return a temporary git repo with 2 commits, of which only the 2nd one has `formula_outputs.py`, and let
-    `pre_check_formulas.py` use this repo. The checkout has another version name than the commits."""
+    `pre_check_formulas.py` use this repo. The checkout has other outputs than the commits."""
 
     def run_git(*args: str) -> None:
         """Run 1 git command in the repo."""
@@ -342,7 +345,9 @@ def git_repo(tmp_path, monkeypatch):
 
     init_path = tmp_path / "src" / "sunnbear" / "__init__.py"
     init_path.parent.mkdir(parents=True)
-    init_path.write_text('VERSION_NAME = "base"')
+    init_path.touch()
+    outputs_path = init_path.with_name("outputs.json")
+    save_formula_outputs(outputs_path, {"cubic": replace(_FORMULA_OUTPUTS, name="base")})
     run_git("init", "--quiet")
     run_git("add", ".")
     run_git("commit", "--quiet", "-m", "without the script")
@@ -350,7 +355,7 @@ def git_repo(tmp_path, monkeypatch):
     (tmp_path / "scripts" / "formula_outputs.py").write_text(_FAKE_FORMULA_OUTPUTS_SCRIPT)
     run_git("add", ".")
     run_git("commit", "--quiet", "-m", "with the script")
-    init_path.write_text('VERSION_NAME = "checkout"')
+    save_formula_outputs(outputs_path, {"cubic": replace(_FORMULA_OUTPUTS, name="checkout")})
     monkeypatch.setattr(pre_check_formulas, "_ROOT_FOLDER", tmp_path)
     return tmp_path
 
@@ -358,11 +363,11 @@ def git_repo(tmp_path, monkeypatch):
 def test_each_version_computes_its_outputs_with_its_own_code(git_repo):
     """The base version runs its committed files, and the current version the files of the checkout."""
     # --- act --------------------------
-    base_outputs, current_outputs = compute_outputs_of_both_versions(resolve_commit("HEAD"))
+    base_outputs_by_stable_id, current_outputs_by_stable_id = compute_outputs_of_both_versions(resolve_commit("HEAD"))
 
     # --- assert -----------------------
-    assert base_outputs["cubic"].name == "base"
-    assert current_outputs["cubic"].name == "checkout"
+    assert base_outputs_by_stable_id["cubic"].name == "base"
+    assert current_outputs_by_stable_id["cubic"].name == "checkout"
 
 
 def test_an_unusable_base_version_gives_a_message(git_repo):
@@ -381,8 +386,8 @@ def test_the_block_of_a_changed_formula():
     """The block compares the recipes with the base version, and lists what the checks found."""
     # --- arrange ----------------------
     formula = ExampleOddPower()
-    current = replace(
-        _with_function_value(4, 5.0),
+    current_outputs = replace(
+        _with_function_value(5.0, index=4),
         counts_per_recipe=(
             RecipeCounts(n_generated_tuples=50, n_valid_tuples=1),
             RecipeCounts(n_generated_tuples=2, n_valid_tuples=2),
@@ -396,8 +401,8 @@ def test_the_block_of_a_changed_formula():
 
     # --- act --------------------------
     block = describe_formula(
-        current,
-        FormulaChange(stable_id="cubic", base_outputs=_FORMULA_OUTPUTS, current_outputs=current),
+        current_outputs,
+        FormulaChange(stable_id="cubic", base_outputs=_FORMULA_OUTPUTS, current_outputs=current_outputs),
         results,
         param_tuple_pool_counts_per_recipe=(None, RecipeCounts(n_generated_tuples=1000, n_valid_tuples=250)),
         base_commit="abcd1234",
@@ -435,7 +440,7 @@ f99.801  Example cubic                                                  base: ab
 
 
 @pytest.mark.parametrize(
-    "base, expected_lines",
+    "base_outputs, expected_lines",
     [
         pytest.param(None, ["new formula"], id="new"),
         pytest.param(
@@ -448,7 +453,7 @@ f99.801  Example cubic                                                  base: ab
             id="number_interval_and_c_range",
         ),
         pytest.param(
-            _with_function_value(0, math.inf),
+            _with_function_value(math.inf, index=0),
             ["function values of 1 of 2 test problems, some of them to or from an error, NaN or infinity"],
             id="from_infinity",
         ),
@@ -467,12 +472,12 @@ f99.801  Example cubic                                                  base: ab
         ),
     ],
 )
-def test_the_block_says_how_the_formula_changed(base, expected_lines):
+def test_the_block_says_how_the_formula_changed(base_outputs, expected_lines):
     """Each kind of difference has a line of its own, and the lines on the checks are left out if nothing is checked."""
     # --- act --------------------------
     block = describe_formula(
         _FORMULA_OUTPUTS,
-        FormulaChange(stable_id="cubic", base_outputs=base, current_outputs=_FORMULA_OUTPUTS),
+        FormulaChange(stable_id="cubic", base_outputs=base_outputs, current_outputs=_FORMULA_OUTPUTS),
         FormulaCheckResults(n_per_validation_result={}, n_not_judged_per_check={}, errors=()),
         param_tuple_pool_counts_per_recipe=(None,),
         base_commit="abcd1234",
@@ -489,7 +494,7 @@ def test_the_block_says_how_the_formula_changed(base, expected_lines):
 #  The command
 # ==================================================================================================
 @pytest.fixture
-def current_outputs(monkeypatch, tmp_path, set_specs):
+def current_outputs_by_stable_id(monkeypatch, tmp_path, set_specs):
     """Let the command find only the 2 example formulas in the checkout, and return their outputs."""
     monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
     monkeypatch.setattr(ExampleOddPower, "stable_id", "oddpower")
@@ -502,10 +507,12 @@ def current_outputs(monkeypatch, tmp_path, set_specs):
     return {formula.stable_id: FormulaOutputs.compute(formula) for formula in formulas}
 
 
-def _run_command(monkeypatch, *args: str, base_outputs, current_outputs) -> None:
+def _run_command(monkeypatch, *args: str, base_outputs_by_stable_id, current_outputs_by_stable_id) -> None:
     """Run the command with these arguments, and with these outputs of the 2 versions."""
     monkeypatch.setattr(
-        pre_check_formulas, "compute_outputs_of_both_versions", lambda _commit: (base_outputs, current_outputs)
+        pre_check_formulas,
+        "compute_outputs_of_both_versions",
+        lambda _commit: (base_outputs_by_stable_id, current_outputs_by_stable_id),
     )
     monkeypatch.setattr(sys, "argv", ["pre_check_formulas", *args])
     pre_check_formulas.main()
@@ -518,19 +525,23 @@ def _rows_of_table(report: str) -> list[str]:
 
 
 @pytest.mark.only_with_numba_jit
-def test_the_command_passes_if_only_numbers_changed(monkeypatch, capsys, current_outputs):
+def test_the_command_passes_if_no_check_finds_an_error(monkeypatch, capsys, current_outputs_by_stable_id):
     """A new test problem is checked, and a removed and a renumbered formula are only listed."""
     # --- arrange ----------------------
-    cubic, odd_power = current_outputs["cubic"], current_outputs["oddpower"]
+    cubic, odd_power = current_outputs_by_stable_id["cubic"], current_outputs_by_stable_id["oddpower"]
     all_but_1 = {key: value for key, value in cubic.candidate_outputs.items() if key != (0.2,)}
-    base_outputs = {
+    base_outputs_by_stable_id = {
         "cubic": replace(cubic, candidate_outputs=all_but_1),
         "oddpower": replace(odd_power, number=(99, 1)),
         "gone": replace(odd_power, number=(98, 1), name="Removed formula"),
     }
 
     # --- act --------------------------
-    _run_command(monkeypatch, base_outputs=base_outputs, current_outputs=current_outputs)
+    _run_command(
+        monkeypatch,
+        base_outputs_by_stable_id=base_outputs_by_stable_id,
+        current_outputs_by_stable_id=current_outputs_by_stable_id,
+    )
 
     # --- assert -----------------------
     report = pre_check_formulas._REPORT_PATH.read_text()
@@ -547,15 +558,37 @@ def test_the_command_passes_if_only_numbers_changed(monkeypatch, capsys, current
     ]
 
 
+def test_the_table_tells_a_renamed_formula_from_a_renumbered_one():
+    """A formula of which only the name changed is listed as renamed, under its new name."""
+    # --- arrange ----------------------
+    base_outputs_by_stable_id = {"cubic": _FORMULA_OUTPUTS}
+    current_outputs_by_stable_id = {"cubic": replace(_FORMULA_OUTPUTS, name="Cubic")}
+    [change] = compare(base_outputs_by_stable_id, current_outputs_by_stable_id)
+
+    # --- act --------------------------
+    table = describe_all_formulas(
+        base_outputs_by_stable_id, current_outputs_by_stable_id, {"cubic": change}, results_by_stable_id={}
+    )
+
+    # --- assert -----------------------
+    assert _rows_of_table(table)[0] == "f99.801 Cubic renamed 2 2 0 0 0 0"
+
+
 @pytest.mark.only_with_numba_jit
-def test_the_command_fails_if_a_check_finds_an_error(monkeypatch, set_specs, current_outputs):
-    """A formula that `--formulas` names is checked although unchanged, and the report precedes the failure."""
+def test_the_command_fails_if_a_check_finds_an_error(monkeypatch, set_specs, current_outputs_by_stable_id):
+    """An unchanged formula that `--formulas` names is checked, and the command writes the report before it fails."""
     # --- arrange ----------------------
     set_specs(functools.partial(_mpmath_cubic, error=1e-3))
 
     # --- act --------------------------
     with pytest.raises(SystemExit, match="The checks found 6 errors"):
-        _run_command(monkeypatch, "--formulas", "99.801", base_outputs=current_outputs, current_outputs=current_outputs)
+        _run_command(
+            monkeypatch,
+            "--formulas",
+            "99.801",
+            base_outputs_by_stable_id=current_outputs_by_stable_id,
+            current_outputs_by_stable_id=current_outputs_by_stable_id,
+        )
 
     # --- assert -----------------------
     report = pre_check_formulas._REPORT_PATH.read_text()
@@ -566,26 +599,33 @@ def test_the_command_fails_if_a_check_finds_an_error(monkeypatch, set_specs, cur
 
 
 @pytest.mark.parametrize("number, is_known", [("99", True), ("99.8", False)])
-def test_the_option_formulas_selects_a_formula_or_a_family(monkeypatch, capsys, current_outputs, number, is_known):
+def test_the_option_formulas_selects_a_formula_or_a_family(
+    monkeypatch, capsys, current_outputs_by_stable_id, number, is_known
+):
     """A family's number selects each of its formulas, and a number that selects none is an error."""
     # --- arrange ----------------------
-    checked_formulas = []
+    checked_stable_ids = []
 
-    def check_formulas(formulas, _param_values_to_check):
+    def check_formulas(formulas, _param_values_to_check_by_stable_id):
         """Keep the formulas, and return empty results."""
-        checked_formulas.extend(formula.stable_id for formula in formulas)
+        checked_stable_ids.extend(formula.stable_id for formula in formulas)
         empty_results = FormulaCheckResults(n_per_validation_result={}, n_not_judged_per_check={}, errors=())
-        return dict.fromkeys(checked_formulas, empty_results)
+        return dict.fromkeys(checked_stable_ids, empty_results)
 
     monkeypatch.setattr(pre_check_formulas, "check_formulas", check_formulas)
     run_command = functools.partial(
-        _run_command, monkeypatch, "--formulas", number, base_outputs=current_outputs, current_outputs=current_outputs
+        _run_command,
+        monkeypatch,
+        "--formulas",
+        number,
+        base_outputs_by_stable_id=current_outputs_by_stable_id,
+        current_outputs_by_stable_id=current_outputs_by_stable_id,
     )
 
     # --- act / assert -----------------
     if is_known:
         run_command()
-        assert checked_formulas == ["cubic", "oddpower"]
+        assert checked_stable_ids == ["cubic", "oddpower"]
     else:
         with pytest.raises(SystemExit):
             run_command()

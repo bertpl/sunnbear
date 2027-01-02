@@ -3,8 +3,8 @@
 `follows_declared_effect_of_c` checks the way that the formula's presentation declares. It uses `follows_curve_shifts`
 for a `ShiftsXOrY`, whose shifts are declared exactly, and `follows_effect_of_c` for the other ways that can be checked.
 
-`follows_effect_of_c` judges the way alone, not a declared amount: `follows_curve_shifts` checks the declared shifts of
-a `ShiftsXOrY`.
+`follows_effect_of_c` is the check that the rest of this docstring describes. It judges the way alone, not a declared
+amount.
 
 For each way that the check judges, the derivative ``df/dc`` at ``c = 0`` takes a known form in terms of ``f`` and
 ``df/dx``:

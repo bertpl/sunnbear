@@ -147,7 +147,7 @@ def test_reading_the_file_gives_equal_outputs(tmp_path):
 def test_max_div_is_compiled_only_for_a_recipe_without_precomputed_tuples(monkeypatch, n_tuples, n_precompilations):
     """The outputs are returned by stable id, and max-div is compiled once if it has to pick tuples."""
     # --- arrange ----------------------
-    # threads stand in for processes, which take seconds to start
+    # threads replace the worker processes, which take seconds to start
     monkeypatch.setattr(formula_outputs, "ProcessPoolExecutor", ThreadPoolExecutor)
     precompilations = []
     monkeypatch.setattr(max_div, "numba_precompile", lambda: precompilations.append(1))

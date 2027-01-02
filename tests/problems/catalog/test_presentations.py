@@ -47,9 +47,9 @@ _FORMULAS_WITH_CURVE_SHIFTS = [
     for formula in _SHIPPED_FORMULAS
     if isinstance(presentation_of_shipped_formula(formula).effect_of_c, ShiftsXOrY)
 ]
-# _FORMULAS_TO_CHECK_FOR_C holds the other formulas whose declared effect_of_c can be checked, except those of category
-# 1, which the tests of the package c01_published_test_problems check; only the formula's own test cases check a
-# ShiftsSinePhase or an OtherEffectOfC
+# _FORMULAS_TO_CHECK_FOR_C holds the formulas that are not in _FORMULAS_WITH_CURVE_SHIFTS and whose declared effect_of_c
+# can be checked. A ShiftsSinePhase or an OtherEffectOfC can't be checked here; only the formula's own test cases check
+# it. The formulas of category 1 are left out, because the tests of the package c01_published_test_problems check them.
 _FORMULAS_TO_CHECK_FOR_C = [
     formula
     for formula in _SHIPPED_FORMULAS
