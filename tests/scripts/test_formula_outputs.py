@@ -26,7 +26,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
 )
-from sunnbear._core.problems.core.precomputed_param_tuples import PrecomputedParamTuples, PrecomputedParamTuplesStore
 from tests.problems.helpers.example_formulas import ExampleCubic, ExampleOddPower
 
 
@@ -145,16 +144,14 @@ def test_reading_the_file_gives_equal_outputs(tmp_path):
 #  The outputs of several formulas
 # ==================================================================================================
 @pytest.mark.parametrize("n_tuples, n_precompilations", [(None, 0), (4, 1)])
-def test_max_div_is_compiled_only_for_a_recipe_without_precomputed_tuples(
-    temporary_precomputed_param_tuples_store, monkeypatch, n_tuples, n_precompilations
-):
+def test_max_div_is_compiled_only_for_a_recipe_without_precomputed_tuples(monkeypatch, n_tuples, n_precompilations):
     """The outputs are returned by stable id, and max-div is compiled once if it has to pick tuples."""
     # --- arrange ----------------------
     # threads stand in for processes, which take seconds to start
     monkeypatch.setattr(formula_outputs, "ProcessPoolExecutor", ThreadPoolExecutor)
-    PrecomputedParamTuplesStore.save(PrecomputedParamTuples(entries=()))
     precompilations = []
     monkeypatch.setattr(max_div, "numba_precompile", lambda: precompilations.append(1))
+    # the shipped precomputed tuples hold none for this stable id
     monkeypatch.setattr(ExampleOddPower, "stable_id", "oddpower")
     recipe = ParamProductGrid(axes=(ParamAxis("p1", 1.0, 7.0, 2.0),), n_tuples=n_tuples)
     monkeypatch.setattr(ExampleOddPower, "recipes", lambda _self: (recipe,))

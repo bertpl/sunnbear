@@ -566,9 +566,7 @@ def test_the_command_fails_if_a_check_finds_an_error(monkeypatch, set_specs, cur
 
 
 @pytest.mark.parametrize("number, is_known", [("99", True), ("99.8", False)])
-def test_the_option_formulas_selects_a_formula_or_a_family(
-    monkeypatch, capsys, current_outputs, number, is_known
-):
+def test_the_option_formulas_selects_a_formula_or_a_family(monkeypatch, capsys, current_outputs, number, is_known):
     """A family's number selects each of its formulas, and a number that selects none is an error."""
     # --- arrange ----------------------
     checked_formulas = []
