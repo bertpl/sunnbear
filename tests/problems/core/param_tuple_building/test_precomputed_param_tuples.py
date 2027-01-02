@@ -18,7 +18,7 @@ _GRID = ParamProductGrid(
 _TABLE = ParamTable(names=("n",), rows=((1,), (5.0,), (20.0,)), n_tuples=2)
 
 
-def _precomputed(formula_stable_id, recipe, combination_indices) -> PrecomputedParamTuples:
+def _precomputed_tuples(formula_stable_id, recipe, combination_indices) -> PrecomputedParamTuples:
     """Return precomputed tuples of `recipe`."""
     return PrecomputedParamTuples(
         formula_stable_id=formula_stable_id,
@@ -27,9 +27,9 @@ def _precomputed(formula_stable_id, recipe, combination_indices) -> PrecomputedP
     )
 
 
-_OF_GRID = _precomputed("id1", _GRID, (0, 5, 54, 59))
-_OF_GRID_OF_OTHER_FORMULA = _precomputed("id2", _GRID, (0, 6, 54, 59))
-_OF_TABLE = _precomputed("id1", _TABLE, (0, 2))
+_OF_GRID = _precomputed_tuples("id1", _GRID, (0, 5, 54, 59))
+_OF_GRID_OF_OTHER_FORMULA = _precomputed_tuples("id2", _GRID, (0, 6, 54, 59))
+_OF_TABLE = _precomputed_tuples("id1", _TABLE, (0, 2))
 
 
 def test_the_file_has_1_line_per_recipe_in_an_order_that_does_not_depend_on_the_input(tmp_path):

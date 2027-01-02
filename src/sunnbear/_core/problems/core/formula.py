@@ -295,7 +295,8 @@ class Formula(FormulaTaxonomyNode, ABC):
 
         Raises:
             ValueError: If a recipe disagrees with `param_names`, if
-                `param_names` disagrees with `parametrized_fun`'s signature, or
+                `param_names` disagrees with `parametrized_fun`'s signature, if
+                a recipe that is not a `ParamProductGrid` has an `n_tuples`, or
                 if no candidate survives `check_param_tuple_validity`.
         """
         recipes = self.recipes()

@@ -36,7 +36,7 @@ def no_other_processes(monkeypatch):
 # ==================================================================================================
 #  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-def _precomputed(formula_stable_id, recipe, combination_indices) -> PrecomputedParamTuples:
+def _precomputed_tuples(formula_stable_id, recipe, combination_indices) -> PrecomputedParamTuples:
     """Return precomputed tuples of `recipe`."""
     return PrecomputedParamTuples(
         formula_stable_id=formula_stable_id,
@@ -45,9 +45,9 @@ def _precomputed(formula_stable_id, recipe, combination_indices) -> PrecomputedP
     )
 
 
-@pytest.mark.parametrize("needs_recompute_all, indices_of_kept_recipe", [(False, (3, 4)), (True, (0, 9))])
+@pytest.mark.parametrize("needs_recompute_all, combination_indices_of_kept_recipe", [(False, (3, 4)), (True, (0, 9))])
 def test_the_update_adds_missing_tuples_and_removes_unused_ones(
-    tmp_path, capsys, monkeypatch, needs_recompute_all, indices_of_kept_recipe
+    tmp_path, capsys, monkeypatch, needs_recompute_all, combination_indices_of_kept_recipe
 ):
     """The tuples that the file lacks are added, and those that no recipe uses are removed. The tuples that the file
     already has stay as they are, unless all are picked again. A recipe without an `n_tuples` gets no entry."""
@@ -62,7 +62,7 @@ def test_the_update_adds_missing_tuples_and_removes_unused_ones(
     monkeypatch.setattr(ExampleCubic, "stable_id", "cubic")
     monkeypatch.setattr(ExampleCubic, "recipes", lambda _self: (kept_recipe, recipe_without_subset, missing_recipe))
     write_precomputed_param_tuples(
-        path, [_precomputed("cubic", recipe, (3, 4)) for recipe in (kept_recipe, unused_recipe)]
+        path, [_precomputed_tuples("cubic", recipe, (3, 4)) for recipe in (kept_recipe, unused_recipe)]
     )
 
     # --- act --------------------------
@@ -70,8 +70,8 @@ def test_the_update_adds_missing_tuples_and_removes_unused_ones(
 
     # --- assert -----------------------
     assert load_precomputed_param_tuples(path) == [
-        _precomputed("cubic", kept_recipe, indices_of_kept_recipe),
-        _precomputed("cubic", missing_recipe, (0, 9)),
+        _precomputed_tuples("cubic", kept_recipe, combination_indices_of_kept_recipe),
+        _precomputed_tuples("cubic", missing_recipe, (0, 9)),
     ]
     assert f"2 recipes, {2 if needs_recompute_all else 1} of them picked now; 1 removed" in capsys.readouterr().out
 
@@ -88,7 +88,7 @@ def test_the_update_writes_a_new_file(tmp_path, monkeypatch):
     update_precomputed_param_tuples(path, [ExampleCubic()], needs_recompute_all=False)
 
     # --- assert -----------------------
-    assert load_precomputed_param_tuples(path) == [_precomputed("cubic", recipe, (0, 9))]
+    assert load_precomputed_param_tuples(path) == [_precomputed_tuples("cubic", recipe, (0, 9))]
 
 
 # ==================================================================================================

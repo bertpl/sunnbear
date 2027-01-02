@@ -22,9 +22,11 @@ A `ParamRecipe` numbers its combinations, so that each one can be looked up by i
 - **`ParamTable`** lists its combinations one by one, for parameter values that form no grid, such as a paper's
   published values.
 
-A recipe only describes combinations, and a formula can reject some of them. So `Formula.build_param_tuples` gives the
-recipe's parameter tuples: its valid combinations or, for a recipe with an `n_tuples`, the valid combinations in an
-evenly spread subset.
+A recipe only describes combinations, and a formula can reject some of them. A recipe can also have an `n_tuples`, the
+size of an evenly spread subset of its combinations to use in place of all of them.
+
+So `Formula.build_param_tuples` gives the recipe's parameter tuples: the valid ones among all its combinations or, with
+an `n_tuples`, among those of the subset.
 
 A formula holds a *tuple* of recipes and its candidates are their concatenation,
 so recipes are additive: anything the small grammar above cannot express is
@@ -82,18 +84,21 @@ class ParamRecipe(ABC):
     @property
     @abstractmethod
     def n_combinations(self) -> int:
-        """Return the number of combinations, including those that a formula rejects."""
+        """Return the number of combinations, also those that a formula rejects or that lie outside the subset."""
 
     @abstractmethod
     def combination_at(self, index: int) -> tuple[float, ...]:
-        """Return the combination at this index, without listing the others.
+        """Return the combination at this index.
 
         Raises:
             IndexError: If `index` is negative or at least `n_combinations`.
         """
 
     def combinations(self) -> Iterator[tuple[float, ...]]:
-        """Yield every combination in the order of its index, also those that a formula rejects."""
+        """Yield every combination in the order of its index.
+
+        These include the combinations that a formula rejects, and those outside the subset of `n_tuples`.
+        """
         for index in range(self.n_combinations):
             yield self.combination_at(index)
 
@@ -184,7 +189,7 @@ class ParamProductGrid(ParamGrid):
     - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
       first and last values;
     - on an axis of ``n`` values, each value between the ends is used in at least ``n_tuples // n`` combinations, unless
-      `n_tuples` is too small for all axes together.
+      `n_tuples` is too small to reach this minimum on all axes at once.
 
     An axis with 1 value keeps that value in every combination and takes no part in choosing the subset.
 
@@ -246,8 +251,7 @@ class ParamProductGrid(ParamGrid):
     def _combinations_phrase(self) -> str:
         r"""Return the shape of the axes' product as a phrase for a reader.
 
-        An example is "$100 \times 125$ combinations of the parameters' values". The shape lists every axis's number of
-        values, in tuple position order, an axis with 1 value included.
+        An example is "$100 \times 125$ combinations of the parameters' values".
         """
         shape = r" \times ".join(str(len(values)) for values in self._values_per_axis)
         return f"${shape}$ combinations of the parameters' values"
@@ -265,9 +269,8 @@ class ParamProductGrid(ParamGrid):
 class ParamCoupledGrid(ParamGrid):
     """`ParamCoupledGrid` combines its axes into a coupled sweep, in which they advance together.
 
-    The axes advance together as 1 shared position moves through ``[0, 1]``, each at its own resolution (see
-    `_sweep`), so their lengths need not match, and the sweep has about as many combinations as the sum of the axes'
-    lengths.
+    The axes advance together as 1 shared position moves through ``[0, 1]``, each at its own resolution, so their
+    lengths need not match, and the sweep has about as many combinations as the sum of the axes' lengths.
     """
 
     _kind_in_definition: ClassVar[str] = "coupled_grid"
@@ -293,12 +296,14 @@ class ParamCoupledGrid(ParamGrid):
     def _sweep(self) -> tuple[tuple[float, ...], ...]:
         """Return the combinations of the sweep, which advances every axis along one shared position in ``[0, 1]``.
 
-        They are cached, because `combination_at` needs all of them for every index.
+        The combinations are cached, because every call of `combination_at` would otherwise walk the whole sweep again.
 
         Each axis divides ``[0, 1]`` into the position ranges of its values (`ParamAxis.value_position_ranges`). The
         sweep walks the *union* of all axes' boundaries from 0 to 1, appending a combination of every axis's current
-        value after each crossing. The 5-point axis p1 (boundaries 1/8, 3/8, 5/8, 7/8) and the 3-point axis p2
-        (boundaries 1/4, 3/4) of `ParamAxis.value_position_ranges` line up like this::
+        value after each crossing.
+
+        The 5-point axis p1 (boundaries 1/8, 3/8, 5/8, 7/8) and the 3-point axis p2 (boundaries 1/4, 3/4) of
+        `ParamAxis.value_position_ranges` line up like this::
 
             shared position:  0 --+--+--+--+--+--+-- 1
                                  1/8 | 3/8 5/8 | 7/8

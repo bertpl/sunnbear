@@ -110,7 +110,7 @@ def update_precomputed_param_tuples(path: Path, formulas: Iterable[Formula], *, 
 
     Args:
         path: The file to update, which may not exist yet.
-        formulas: The formulas whose recipes have their tuples in the file after the update.
+        formulas: The formulas to store tuples of. Each one that has a recipe with an `n_tuples` needs a stable id.
         needs_recompute_all: Whether max-div picks the tuples of every recipe, also where the file already holds them.
     """
     # --- find the stored tuples -----------------

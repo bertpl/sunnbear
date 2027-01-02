@@ -17,11 +17,12 @@ from .precomputed_param_tuples_registry import PrecomputedParamTuplesRegistry
 class ParamTupleBuilder:
     """`ParamTupleBuilder` builds the valid parameter tuples of 1 formula from its recipes.
 
-    Only this class implements the order of the steps from a recipe to its tuples. The docstring of this package
-    describes these steps.
+    For a recipe with an `n_tuples`, it first takes the recipe's evenly spread subset, and then drops the combinations
+    that the formula rejects.
 
     The subsets of sunnbear's own formulas are precomputed (`PrecomputedParamTuplesRegistry`), so they are the same on
-    every platform. max-div runs only for other subsets, whose combinations can differ slightly between platforms:
+    every platform. The library max-div, which picks a subset, runs only for other subsets. Their combinations can
+    differ slightly between platforms:
 
     - the first such subset after an installation takes about half a minute, because max-div then compiles its functions
       once;

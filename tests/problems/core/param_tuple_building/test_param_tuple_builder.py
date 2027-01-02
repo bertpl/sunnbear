@@ -91,7 +91,7 @@ def test_a_subset_spreads_over_the_axes_with_more_than_1_value(n_tuples):
 
 
 def test_a_subset_holds_the_valid_ones_of_the_cells_of_the_grid_subset_selector():
-    """The subset holds the valid ones of the cells that `GridSubsetSelector` picks, in the order of the recipe."""
+    """The tuples are the valid ones among the cells that `GridSubsetSelector` picks, in the order of the recipe."""
     # --- arrange ----------------------
     a_axis, _, c_axis = _AXES
     selector = GridSubsetSelector(
