@@ -13,9 +13,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -128,7 +128,7 @@ class MichalewiczFunction(Formula):
         interval starts below 0.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", 0.05, 0.8, 0.05),
@@ -141,7 +141,7 @@ class MichalewiczFunction(Formula):
                     "The valley ranges from wide to very narrow."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m", 0.0, 40.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -100.0, -10.0, 2.0, ParamNotation.POW2),
@@ -155,7 +155,7 @@ class MichalewiczFunction(Formula):
                     "part is only slightly harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m", 0.0, 40.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -100.0, -2.0, 2.0, ParamNotation.POW2),
@@ -169,7 +169,7 @@ class MichalewiczFunction(Formula):
                     "still closer to the flat part is only slightly harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m", 0.0, 14.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -100.0, -1.0, 1.0, ParamNotation.POW2),

@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -71,7 +70,7 @@ class RastriginFunction(Formula):
             fraction of the interval's width, is no longer small beside the waves, and they get easier again.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 20.0, 1.0, ParamNotation.POW2),
@@ -86,7 +85,7 @@ class RastriginFunction(Formula):
                 axes=(ParamAxis("d", 2.0, 20.0, 2.0), ParamAxis("b", 0.5, 5.5, 0.5)),
                 summary="The interval holds at most a few high waves, and some or all of them cross the level.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 5.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", 3.0, 28.0, 0.5, ParamNotation.POW2),

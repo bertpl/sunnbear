@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -96,7 +95,7 @@ class FresnelIntegralC(Formula):
         the 1st kind.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 0.3, 0.05),
                     ParamAxis("d1", -4.0, 6.0, 0.5, ParamNotation.POW2),

@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -78,7 +78,7 @@ class LogitFunction(Formula):
           or 1, and the one whose bounds coincide at 0.5.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -100.0, -50.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -10.0, -1.0, 0.25, ParamNotation.POW2),
@@ -86,7 +86,7 @@ class LogitFunction(Formula):
                 n_tuples=60,
                 summary="The lower bound lies extremely close to 0, and the upper bound much less close to 1.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -50.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -1.0, 0.5, ParamNotation.POW2),
@@ -97,7 +97,7 @@ class LogitFunction(Formula):
                     "end, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", 0.0, 0.5, 0.02),
                     ParamAxis("d2", 0.0, 0.5, 0.02),

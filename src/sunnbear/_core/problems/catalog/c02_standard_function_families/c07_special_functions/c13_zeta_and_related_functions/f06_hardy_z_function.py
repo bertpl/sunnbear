@@ -7,9 +7,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -109,7 +109,7 @@ class HardyZFunction(Formula):
         - Many waves: ``t0`` from 2^6 to 2^20, with ``b`` from 4 to 2^20 and ``d`` from -3 to 3.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("t0", 0.0, 0.0, 1.0),
                     ParamAxis("a", 0.0, 0.0, 1.0),
@@ -122,7 +122,7 @@ class HardyZFunction(Formula):
                     "waves. Few of these waves reach a level further from 0 than the levels here."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("t0", 6.0, 20.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("a", 0.0, 0.0, 1.0),
@@ -135,7 +135,7 @@ class HardyZFunction(Formula):
                     "very far out."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("t0", 7005.0, 7005.0, 1.0),
                     ParamAxis("a", 0.06, 0.11, 0.001),
@@ -148,7 +148,7 @@ class HardyZFunction(Formula):
                     "high wave follows right of them."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("t0", 7005.0, 7005.0, 1.0),
                     ParamAxis("a", -1.0, 0.0, 0.05),
@@ -161,7 +161,7 @@ class HardyZFunction(Formula):
                     "almost 0 at that bound."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("t0", 6.0, 20.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("a", 0.0, 0.0, 1.0),

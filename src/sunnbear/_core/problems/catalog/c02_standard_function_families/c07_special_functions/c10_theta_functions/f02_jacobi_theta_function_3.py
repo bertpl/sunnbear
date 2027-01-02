@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -118,7 +118,7 @@ class JacobiThetaFunction3(Formula):
         down the side of a peak that the formula hardly falls below 0.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.2, 1.0, 0.05),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -131,7 +131,7 @@ class JacobiThetaFunction3(Formula):
                     "crest or on its flank."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -20.0, -3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -144,7 +144,7 @@ class JacobiThetaFunction3(Formula):
                     "the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -40.0, -20.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -157,7 +157,7 @@ class JacobiThetaFunction3(Formula):
                     "crest and far down its side. The further down, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.0, 0.1, 0.005),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -170,7 +170,7 @@ class JacobiThetaFunction3(Formula):
                     "flat. The closer, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -30.0, -3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),

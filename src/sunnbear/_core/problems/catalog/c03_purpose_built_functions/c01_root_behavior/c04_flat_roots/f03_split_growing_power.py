@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -88,7 +88,7 @@ class SplitGrowingPower(Formula):
         """
         alpha_axis = ParamAxis("alpha", 0.1, 1.0, 0.1)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", -10.0, -2.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0), alpha_axis),
                 n_tuples=150,
                 summary=(
@@ -96,7 +96,7 @@ class SplitGrowingPower(Formula):
                     "test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", -2.0, 1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d", -8.0, 0.0, 0.2, ParamNotation.POW10),
@@ -108,7 +108,7 @@ class SplitGrowingPower(Formula):
                     "close to that root. The hardest test problems lie between the least and the most flat roots."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", -1.0, 1.0, 0.1, ParamNotation.POW2),
                     ParamAxis("d", -8.0, -3.0, 0.2, ParamNotation.POW10),
@@ -120,12 +120,12 @@ class SplitGrowingPower(Formula):
                     "gives the hardest test problems of this formula."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", -5.0, -2.0, 0.1, ParamNotation.POW10), ParamAxis("d", 1.0, 1.0, 1.0), alpha_axis),
                 n_tuples=50,
                 summary="A barely to slightly flat root, which adds test problems of low to medium difficulty.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", -2.0, -1.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d", -8.0, 0.0, 0.2, ParamNotation.POW10),

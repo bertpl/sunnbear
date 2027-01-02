@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -103,7 +103,7 @@ class HyperbolicCosecant(Formula):
         2^40 next to the pole and on the tail, because the difficulty levels off there.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", -30.0, -2.0, 0.5, ParamNotation.POW2),
@@ -115,7 +115,7 @@ class HyperbolicCosecant(Formula):
                     "nearly flat tail. Wider intervals are harder, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.0, 8.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", -30.0, 0.0, 0.5, ParamNotation.POW2),
@@ -127,7 +127,7 @@ class HyperbolicCosecant(Formula):
                     "and the wider the interval, the harder the test problems, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -2.0, 2.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", -4.0, 1.0, 0.5, ParamNotation.POW2),

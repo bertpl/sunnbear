@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -92,7 +92,7 @@ class KaiserWindow(Formula):
         In every recipe, ``b`` stops at 2^30, because the test problems get easier in a wider interval.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 2.0, 20.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", 0.0, 1.0, 0.05),
@@ -105,7 +105,7 @@ class KaiserWindow(Formula):
                     "interval would make them easier again."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 4.0, 20.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -40.0, -5.0, 0.5, ParamNotation.POW2),
@@ -117,7 +117,7 @@ class KaiserWindow(Formula):
                     "reached 0. An even wider interval would give easier test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", -5.0, 3.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d", -40.0, -1.0, 0.5, ParamNotation.POW2),

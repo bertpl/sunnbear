@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -81,7 +81,7 @@ class RationalChebyshevFunction(Formula):
         ``b``, not with ``n``. Tuples with ``b`` left of the last root are invalid.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 15.0, 2.0),
                     ParamAxis("b", 1.0, 45.0, 0.5, ParamNotation.POW2),
@@ -92,7 +92,7 @@ class RationalChebyshevFunction(Formula):
                     "Test problems get harder as the interval reaches further."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 4.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("b", 9.0, 60.0, 1.0, ParamNotation.POW2),

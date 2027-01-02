@@ -6,8 +6,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -65,7 +65,7 @@ class NearPolePower(Formula):
         interval.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     power_axis(-2.0, 6.0),
                     ParamAxis("d", -12.0, 0.0, 0.25, ParamNotation.POW10),

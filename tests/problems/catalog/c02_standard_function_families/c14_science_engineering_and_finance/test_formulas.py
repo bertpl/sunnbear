@@ -189,7 +189,7 @@ def test_van_der_waals_isotherm_below_the_critical_temperature_has_3_roots():
     recipe = formula.recipes()[-1]
 
     # --- act / assert -----------------
-    for param_values in recipe.tuples():
+    for param_values in formula.build_param_tuples(recipe):
         f = formula.bind_xc_fun(param_values)
         temperature, _, a, b = param_values
         first_root = 1.0 / (1.0 + 2.0 * math.sqrt(1.0 - temperature))

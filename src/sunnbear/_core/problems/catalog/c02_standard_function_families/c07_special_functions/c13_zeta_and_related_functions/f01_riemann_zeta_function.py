@@ -16,7 +16,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -180,7 +179,7 @@ class RiemannZetaFunction(Formula):
                     "harder, because the wave left of the root increasingly outgrows the one on its right."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("x0", -2.0, -2.0, 1.0),
                     no_level_axis,
@@ -193,7 +192,7 @@ class RiemannZetaFunction(Formula):
                     "More waves are harder, until the difficulty levels off at about 59 roots."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     at_pole_axis,
                     ParamAxis("d", -20.0, 0.0, 0.5, ParamNotation.NEG_POW2),
@@ -206,7 +205,7 @@ class RiemannZetaFunction(Formula):
                     "The function falls to minus infinity at the pole."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     at_pole_axis,
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
@@ -219,7 +218,7 @@ class RiemannZetaFunction(Formula):
                     "extremely far into the flat tail. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     at_pole_axis,
                     ParamAxis("d", 0.0, 9.0, 0.25, ParamNotation.POW2),

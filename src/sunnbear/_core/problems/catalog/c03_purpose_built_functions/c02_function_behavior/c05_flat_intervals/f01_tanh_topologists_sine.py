@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsSinePhase
@@ -65,7 +65,7 @@ class TanhTopologistsSine(Formula):
         ``s`` stops at 10^8, because at a larger ``s`` the test problems differ little from each other.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", 1.0, 8.0, 0.05, ParamNotation.POW10),
                     ParamAxis("k", 0.0, 9.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),

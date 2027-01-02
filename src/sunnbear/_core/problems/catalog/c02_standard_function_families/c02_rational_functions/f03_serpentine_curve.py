@@ -9,7 +9,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -76,7 +75,7 @@ class SerpentineCurve(Formula):
           bound up to 2^20 from the root.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 0.0, 1.0),
                     ParamAxis("d1", -6.0, 40.0, 1.0, ParamNotation.POW2),
@@ -99,7 +98,7 @@ class SerpentineCurve(Formula):
                     "the interval reaches further left."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 1.0, 6.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", 0.5, 0.5, 1.0),

@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -85,7 +85,7 @@ class GompertzFunction(Formula):
         parameter.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("x0", -15.0, 6.0, 0.5),
                     ParamAxis("a", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10),

@@ -6,8 +6,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -70,7 +70,7 @@ class Hyperbola(Formula):
         The presentation's `notes` say why ``d`` has an upper limit, and why 1 recipe takes fine steps of ``d``.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 25.0, 35.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", -10.0, 4.0, 0.25, ParamNotation.POW2),
@@ -82,7 +82,7 @@ class Hyperbola(Formula):
                     "intervals would hardly make them easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 24.0, 25.0, 0.1, ParamNotation.POW2),
                     ParamAxis("b", -10.0, -2.0, 0.1, ParamNotation.POW2),
@@ -94,7 +94,7 @@ class Hyperbola(Formula):
                     "would hardly make them easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 24.0, 0.25, ParamNotation.POW2),
                     ParamAxis("b", -10.0, 4.0, 0.25, ParamNotation.POW2),
@@ -106,7 +106,7 @@ class Hyperbola(Formula):
                     "narrower intervals would hardly make them easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -40.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 0.0, 40.0, 0.5, ParamNotation.POW2),

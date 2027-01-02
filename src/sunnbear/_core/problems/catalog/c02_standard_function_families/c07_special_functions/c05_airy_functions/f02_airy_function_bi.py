@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -111,7 +110,7 @@ class AiryFunctionBi(Formula):
                     "up the growth, which is faster than any exponential."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     no_level_axis,
@@ -123,7 +122,7 @@ class AiryFunctionBi(Formula):
                     "reach far up the growth."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 1.0, 1.0), r_on_growth_axis, b_on_growth_axis),
                 n_tuples=190,
                 summary=(
@@ -131,7 +130,7 @@ class AiryFunctionBi(Formula):
                     "starts at the last trough."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2), r_on_growth_axis, b_on_growth_axis),
                 n_tuples=200,
                 summary=(

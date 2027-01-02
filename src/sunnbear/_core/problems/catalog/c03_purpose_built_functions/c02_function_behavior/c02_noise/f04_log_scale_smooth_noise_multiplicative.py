@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -85,7 +85,7 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
         """
         s_axis = ParamAxis("s", -1.0, 2.0, 0.1, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", -10.0, -2.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=120,
                 summary=(
@@ -93,7 +93,7 @@ class LogScaleSmoothNoiseMultiplicative(Formula):
                     "test problems of this formula."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", -2.0, 2.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=300,
                 summary=(

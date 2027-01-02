@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -94,7 +93,7 @@ class HyperbolicTangent(Formula):
                     "nearly a jump, and steeper steps are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("b", -1.0, 12.0, 0.1, ParamNotation.POW10),
                     ParamAxis("d", -15.0, 0.0, 0.1, ParamNotation.POW10),

@@ -12,7 +12,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -89,7 +88,7 @@ class SineIntegralSi(Formula):
           the tuples whose last crest lies below the level.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -1.5, -0.1, 0.1),
@@ -107,7 +106,7 @@ class SineIntegralSi(Formula):
                 ),
                 summary="The level is the function's limit, so every wave crosses it.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),

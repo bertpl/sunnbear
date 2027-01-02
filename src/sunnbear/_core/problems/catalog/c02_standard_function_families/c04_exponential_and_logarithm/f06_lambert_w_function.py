@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -95,7 +94,7 @@ class LambertWFunction(Formula):
         A pair whose root lies at or above ``b`` is invalid.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", -1.0, 30.0, 0.5, ParamNotation.POW2),
@@ -106,7 +105,7 @@ class LambertWFunction(Formula):
                     "closer to the start is easier to find."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.25, 40.0, 0.25),
                     ParamAxis("b", 0.0, 60.0, 0.5, ParamNotation.POW2),
@@ -127,7 +126,7 @@ class LambertWFunction(Formula):
                     "levels off toward the widest ones."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -7.0, 0.5, ParamNotation.NEG_POW2),
                     ParamAxis("b", -1000.0, -50.0, 50.0, ParamNotation.NEG_POW2),
@@ -140,7 +139,7 @@ class LambertWFunction(Formula):
                     "next to 0."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -7.0, 5.0, 0.25, ParamNotation.NEG_POW2),
                     ParamAxis("b", -500.0, -10.0, 10.0, ParamNotation.NEG_POW2),

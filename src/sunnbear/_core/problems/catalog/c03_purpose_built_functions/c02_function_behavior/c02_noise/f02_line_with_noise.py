@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -90,7 +89,7 @@ class LineWithNoise(Formula):
                     "but far less so than strong multiplicative noise."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w1", -6.0, 2.0, 0.1, ParamNotation.POW10), w2_axis),
                 n_tuples=200,
                 summary=(

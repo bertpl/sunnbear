@@ -14,8 +14,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation
@@ -88,7 +88,7 @@ class ScorerFunctionHi(Formula):
         a_up_to_minus_4_axis = ParamAxis("a", 2.0, 40.0, 0.5, ParamNotation.NEG_POW2)
         b_up_to_64_axis = ParamAxis("b", 4.0, 64.0, 4.0)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(r_left_of_0_axis, a_up_to_minus_4_axis, ParamAxis("b", 0.0, 3.0, 1.0)),
                 n_tuples=110,
                 summary=(
@@ -97,7 +97,7 @@ class ScorerFunctionHi(Formula):
                     "is easier to find."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(r_left_of_0_axis, a_up_to_minus_4_axis, b_up_to_64_axis),
                 n_tuples=130,
                 summary=(
@@ -106,7 +106,7 @@ class ScorerFunctionHi(Formula):
                     "to find."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(r_on_growth_axis, ParamAxis("a", -8.0, -1.0, 1.0), b_up_to_64_axis),
                 n_tuples=80,
                 summary=(
@@ -114,7 +114,7 @@ class ScorerFunctionHi(Formula):
                     "starts near 0."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(r_on_growth_axis, ParamAxis("a", 4.0, 40.0, 0.5, ParamNotation.NEG_POW2), b_up_to_64_axis),
                 n_tuples=130,
                 summary=(

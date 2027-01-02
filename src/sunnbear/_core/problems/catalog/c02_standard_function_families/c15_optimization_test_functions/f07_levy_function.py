@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -79,7 +78,7 @@ class LevyFunction(Formula):
         fraction of the interval's width, is no longer small beside the waves, and the test problems get easier again.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 2.0, 20.0, 0.5, ParamNotation.POW2),
@@ -91,7 +90,7 @@ class LevyFunction(Formula):
                 axes=(ParamAxis("d", 1.0, 6.0, 1.0), ParamAxis("b", 5.0, 25.0, 2.0)),
                 summary="The interval holds a few waves on the parabola, and some of them cross the level.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 10.0, 0.5, ParamNotation.POW2),
                     ParamAxis("b", 5.0, 30.0, 0.5, ParamNotation.POW2),

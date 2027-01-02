@@ -12,7 +12,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -86,7 +85,7 @@ class TanXEqualsXWithoutItsPoles(Formula):
                 axes=(ParamAxis("a", -3.0, -1.0, 1.0), ParamAxis("n", 0.0, 0.0, 1.0), ParamAxis("d", 2.0, 4.0, 1.0)),
                 summary="The interval holds only the root at 0, which is a triple root.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("a", -4.0, -0.5, 0.25),
                     ParamAxis("n", 0.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
@@ -97,7 +96,7 @@ class TanXEqualsXWithoutItsPoles(Formula):
                     "The interval holds the triple root at 0 and many single roots, on waves that get ever higher."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("a", -10.0, 2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),

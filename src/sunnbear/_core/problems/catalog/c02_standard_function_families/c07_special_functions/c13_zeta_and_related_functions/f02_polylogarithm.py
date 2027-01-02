@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -84,7 +84,7 @@ class Polylogarithm(Formula):
         In both, ``d1`` goes from 1 to 2^40, because the test problems get harder as the interval reaches further left.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", -1.0, 1.0, 0.1),
                     ParamAxis("d1", 0.0, 40.0, 0.5, ParamNotation.POW2),
@@ -96,7 +96,7 @@ class Polylogarithm(Formula):
                     "problems get harder as the interval reaches further left."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", 1.1, 4.0, 0.1),
                     ParamAxis("d1", 0.0, 40.0, 0.5, ParamNotation.POW2),

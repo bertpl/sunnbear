@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -80,7 +80,7 @@ class BlackScholesPriceAgainstTheVolatility(Formula):
         would underflow to 0 left of the root.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("k", -6.0, 1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("r", -5.0, 2.0, 0.5, ParamNotation.POW2),

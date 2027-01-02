@@ -1,5 +1,7 @@
 """The recipes of the CDFs with whole-line support cover both sides of the origin, and share no tuple."""
 
+import itertools
+
 import pytest
 
 from sunnbear._core.problems.catalog.c02_standard_function_families.c09_continuous_cumulative_distributions import (
@@ -28,7 +30,7 @@ def test_whole_line_recipes_put_the_root_on_each_side_that_has_settings(right, e
     recipes = whole_line_recipes(left=_SIDE_SPEC, right=right)
 
     # --- assert -----------------------
-    signs_of_r = [{1 if t[0] > 0.0 else -1 for t in recipe.tuples()} for recipe in recipes]
+    signs_of_r = [{1 if r > 0.0 else -1 for r in recipe.axes[0].values()} for recipe in recipes]
     assert signs_of_r == [{sign} for sign in expected_signs_of_r]
 
 
@@ -45,8 +47,10 @@ def test_whole_line_recipes_share_no_tuple(shape_axes_next_to_origin):
     )
 
     # --- assert -----------------------
-    tuples = [t for recipe in recipes for t in recipe.tuples()]
-    assert len(set(tuples)) == len(tuples)
+    # 2 grids share no combination if the values of 1 of their parameters have nothing in common
+    for recipe, other_recipe in itertools.combinations(recipes, 2):
+        pairs_of_axes = zip(recipe.axes, other_recipe.axes, strict=True)
+        assert any(set(axis.values()).isdisjoint(other_axis.values()) for axis, other_axis in pairs_of_axes)
 
 
 def test_whole_line_recipes_sweep_the_narrower_shape_axes_next_to_the_origin_only():
@@ -57,6 +61,6 @@ def test_whole_line_recipes_sweep_the_narrower_shape_axes_next_to_the_origin_onl
     )
 
     # --- assert -----------------------
-    shape_values = [{t[0] for t in recipe.tuples()} for recipe in recipes]
+    shape_values = [set(recipe.axes[0].values()) for recipe in recipes]
     narrower_values, all_values = set(_NARROWER_SHAPE_AXES[0].values()), set(_SHAPE_AXES[0].values())
     assert shape_values == [narrower_values, narrower_values, all_values, all_values]

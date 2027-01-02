@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -83,7 +82,7 @@ class CosineIntegralCi(Formula):
                 ),
                 summary=("The interval holds only the first root and reaches extremely close to the singularity at 0."),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("a", -60.0, -1.0, 1.0, ParamNotation.POW2),

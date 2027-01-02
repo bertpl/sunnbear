@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -86,7 +86,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
         ``nu`` goes no higher, because `bessel_iv` is verified only up to `_HIGHEST_ORDER`.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 1.0, 100.0, 1.0),
                     ParamAxis("r", -4.0, 3.0, 0.1, ParamNotation.POW2),
@@ -98,7 +98,7 @@ class ModifiedBesselFunctionOfTheFirstKind(Formula):
                     "the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 100.0, 1.0),
                     ParamAxis("r", 0.0, 6.0, 0.1, ParamNotation.POW2),

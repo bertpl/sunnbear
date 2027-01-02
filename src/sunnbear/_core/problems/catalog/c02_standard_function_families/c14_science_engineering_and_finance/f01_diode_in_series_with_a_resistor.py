@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -73,7 +73,7 @@ class DiodeInSeriesWithAResistor(Formula):
         - Reverse: ``s`` from 4 to 4096 and ``d`` from -2 to -1/32.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", 0.0, 12.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -6.0, 10.0, 0.25, ParamNotation.POW2),
@@ -84,7 +84,7 @@ class DiodeInSeriesWithAResistor(Formula):
                     "or to the left of it. The rise can be extremely steep."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("s", 2.0, 12.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d", -5.0, 1.0, 0.25, ParamNotation.NEG_POW2),

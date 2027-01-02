@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -67,7 +67,7 @@ class AnnuityValueAgainstTheInterestRate(Formula):
         interest rate of any loan, because they give the hardest test problems.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 10.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", -4.0, 0.0, 0.25, ParamNotation.POW10),

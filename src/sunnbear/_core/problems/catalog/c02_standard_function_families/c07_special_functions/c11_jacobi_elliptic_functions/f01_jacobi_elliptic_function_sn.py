@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -84,7 +84,7 @@ class JacobiEllipticFunctionSn(Formula):
         In each recipe, ``d1`` and ``d2`` go from 1/4 to 7/4.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -30.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -94,7 +94,7 @@ class JacobiEllipticFunctionSn(Formula):
                 n_tuples=90,
                 summary="The interval holds 1 root, on a wave between a sine and one with long, flat crests.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -1000.0, -50.0, 50.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -104,7 +104,7 @@ class JacobiEllipticFunctionSn(Formula):
                 n_tuples=70,
                 summary="The interval holds 1 root, on a wave that is nearly a square wave.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -30.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),
@@ -117,7 +117,7 @@ class JacobiEllipticFunctionSn(Formula):
                     "are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -1000.0, -50.0, 50.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 20.0, 1.0, ParamNotation.POW2),

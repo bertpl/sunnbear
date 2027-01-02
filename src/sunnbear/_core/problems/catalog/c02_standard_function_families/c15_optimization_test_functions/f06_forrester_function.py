@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -89,7 +88,7 @@ class ForresterFunction(Formula):
                 axes=(ParamAxis("d", 0.0, 0.0, 1.0), ParamAxis("a", 0.1, 0.3, 0.05), ParamAxis("b", 0.4, 0.55, 0.05)),
                 summary="The root is a triple root, where the function is very flat.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -24.0, -1.0, 0.5, ParamNotation.POW10),
                     ParamAxis("a", 0.1, 0.3, 0.05),

@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -108,7 +108,7 @@ class KummerFunctionM(Formula):
         - A plateau: ``alpha`` from -2^-5 to -2^-500 and ``d = 0``, with ``a`` from -2^40 to -1, and ``b`` from 50.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -30.0, 0.0, 0.1),
                     ParamAxis("beta", 0.0, 20.0, 0.25),
@@ -123,7 +123,7 @@ class KummerFunctionM(Formula):
                     "the test problems. From about 10 roots on, more roots don't make them harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", 0.0, 20.0, 0.25),
                     ParamAxis("beta", 0.0, 20.0, 0.5),
@@ -138,7 +138,7 @@ class KummerFunctionM(Formula):
                     "harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", 1.0, 30.0, 0.1),
                     ParamAxis("beta", 0.0, 20.0, 0.25),
@@ -153,7 +153,7 @@ class KummerFunctionM(Formula):
                     "More roots hardly make the test problems harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -500.0, -5.0, 5.0, ParamNotation.NEG_POW2),
                     ParamAxis("beta", 0.0, 20.0, 0.5),

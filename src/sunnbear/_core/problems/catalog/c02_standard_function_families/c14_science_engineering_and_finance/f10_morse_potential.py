@@ -13,8 +13,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -116,7 +116,7 @@ class MorsePotential(Formula):
         a_on_steep_side_axis = ParamAxis("a", 0.0, 8.0, 0.25, ParamNotation.NEG_POW2)
         r_on_steep_side_axis = ParamAxis("r", -1.0, 6.0, 0.25, ParamNotation.NEG_POW2)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, 0.0, 0.5, ParamNotation.POW2),
                     ParamAxis("a", 0.0, 0.0, 1.0),
@@ -129,7 +129,7 @@ class MorsePotential(Formula):
                     "close to the minimum, intervals wider than those of this recipe are easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 8.0, 0.25, ParamNotation.POW2),
                     ParamAxis("a", -1.0, 1.0, 0.1),
@@ -142,7 +142,7 @@ class MorsePotential(Formula):
                     "difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -20.0, -2.0, 0.5, ParamNotation.NEG_POW2),
                     a_on_steep_side_axis,
@@ -154,7 +154,7 @@ class MorsePotential(Formula):
                     "test problems extremely far up."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     r_on_steep_side_axis,
                     a_on_steep_side_axis,
@@ -166,7 +166,7 @@ class MorsePotential(Formula):
                     "tail. The further the interval reaches up the steep side, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     r_on_steep_side_axis,
                     a_on_steep_side_axis,

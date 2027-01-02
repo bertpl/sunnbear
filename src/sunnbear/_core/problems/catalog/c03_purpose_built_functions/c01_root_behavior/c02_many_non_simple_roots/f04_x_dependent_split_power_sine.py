@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -90,7 +90,7 @@ class XDependentSplitPowerSine(Formula):
           everywhere and the function is nearly a plain sine.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 3.0, 31.0, 2.0), ParamAxis("s", -3.0, 1.0, 0.025, ParamNotation.POW10)),
                 n_tuples=400,
                 summary=(
@@ -99,7 +99,7 @@ class XDependentSplitPowerSine(Formula):
                     "contrasts."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 5.0, 10.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("s", 0.2, 10.0, 0.2),

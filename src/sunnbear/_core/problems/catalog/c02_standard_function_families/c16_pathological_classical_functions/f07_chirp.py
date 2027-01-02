@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -122,7 +121,7 @@ class Chirp(Formula):
                     "The difficulty hardly changes."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("alpha", 0.0, 4.0, 0.1), ParamAxis("beta", -6.0, 5.0, 0.1, ParamNotation.POW2)),
                 n_tuples=650,
                 summary=(

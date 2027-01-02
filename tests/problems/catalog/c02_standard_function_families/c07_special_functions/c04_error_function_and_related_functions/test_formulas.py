@@ -26,7 +26,7 @@ def test_param_conditions_leave_1_root_in_the_interval(formula_number):
         for d1 in (0.03, 0.2, 0.5, 5.0)
         for d2 in (0.03, 0.2, 0.5, 0.8, 5.0)
     ]
-    recipe_tuples = [t for recipe in formula.recipes() for t in recipe.tuples()]
+    recipe_tuples = [t for recipe in formula.recipes() for t in recipe.combinations()]
 
     # --- act --------------------------
     accepted_on_grid = [t for t in grid if formula.check_param_tuple_validity(*t)]

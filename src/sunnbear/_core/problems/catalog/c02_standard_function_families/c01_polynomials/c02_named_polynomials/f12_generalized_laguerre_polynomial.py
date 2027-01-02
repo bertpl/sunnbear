@@ -9,9 +9,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -121,7 +121,7 @@ class GeneralizedLaguerrePolynomial(Formula):
         n_up_to_33_axis = ParamAxis("n", 1.5, 5.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER)
         unit_reach_axis = ParamAxis("reach", 1.0, 1.0, 1.0)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_up_to_129_axis, ParamAxis("alpha", -1.0, 5.0, 0.1), unit_reach_axis),
                 n_tuples=100,
                 summary=(
@@ -129,7 +129,7 @@ class GeneralizedLaguerrePolynomial(Formula):
                     "more roots are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(n_up_to_129_axis, ParamAxis("alpha", 4.0, 40.0, 0.25, ParamNotation.POW2), unit_reach_axis),
                 n_tuples=160,
                 summary=(
@@ -137,7 +137,7 @@ class GeneralizedLaguerrePolynomial(Formula):
                     "compared with the width of the interval. The further out the roots, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_up_to_33_axis,
                     ParamAxis("alpha", -1.0, 10.0, 0.1),
@@ -150,7 +150,7 @@ class GeneralizedLaguerrePolynomial(Formula):
                     r"problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     n_up_to_33_axis,
                     ParamAxis("alpha", 4.0, 20.0, 0.5, ParamNotation.POW2),

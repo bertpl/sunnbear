@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -109,7 +109,7 @@ class DirichletEtaFunction(Formula):
         `HIGHEST_ABS_FUNCTION_VALUE` for a ``c`` of the c-range, or the lower bound is a root of ``eta``.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -2.0, -2.0, 1.0),
                     ParamAxis("d1", 0.5, 120.0, 0.5),
@@ -121,7 +121,7 @@ class DirichletEtaFunction(Formula):
                     "to the left. More waves and wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", 0.1, 2.0, 0.1),
@@ -133,7 +133,7 @@ class DirichletEtaFunction(Formula):
                     "interval holds no waves. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", 0.0, 9.0, 0.25, ParamNotation.POW2),
                     ParamAxis("d1", 4.0, 150.0, 1.0),
@@ -145,7 +145,7 @@ class DirichletEtaFunction(Formula):
                     "grow extremely fast to the left."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("r", -4.0, 1.0, 0.05),
                     ParamAxis("d1", -2.0, 7.0, 0.25, ParamNotation.POW2),

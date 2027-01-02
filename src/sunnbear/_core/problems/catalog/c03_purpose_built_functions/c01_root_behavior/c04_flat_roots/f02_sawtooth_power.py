@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -78,7 +78,7 @@ class SawtoothPower(Formula):
         with flatter roots, and easier with more teeth.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 6.0, 0.25, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("p", 1.0, 5.0, 0.25, ParamNotation.POW2),
@@ -89,7 +89,7 @@ class SawtoothPower(Formula):
                     "flatter roots, and easier with more teeth."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 3.0, 0.25, ParamNotation.POW10, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("p", 3.0, 5.0, 0.1, ParamNotation.POW2),

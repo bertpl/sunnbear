@@ -41,7 +41,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.distribution
     HIGHEST_LOG10_DISTANCE_ALONG_TAIL,
     LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK,
 )
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # These are shared sentences of the recipes' summaries.
 HARDER_FURTHER_OUT_REMARK = "Test problems get harder further out in the tail."
@@ -60,8 +60,8 @@ class HalfLineRecipeKind(Enum):
     Each value holds the arguments of `__init__`, in order. The exponents of ``d1`` are at most 0, because at ``d1 = 1``
     the lower bound lies on the support's end.
 
-    A `ParamSubsetGrid` uses every value of an axis only if it has more tuples than the axis has values, so an axis
-    takes a coarser step where a fine step would give it too many values for the recipe's number of tuples:
+    A recipe with an `n_tuples` uses every value of an axis only if it has more tuples than the axis has values, so an
+    axis takes a coarser step where a fine step would give it too many values for the recipe's number of tuples:
 
     - the body recipe, with few tuples, has coarse steps of ``r`` and of the distances;
     - the distances that reach along the right tail span by far the widest range, so they have a coarser step.
@@ -119,7 +119,7 @@ class HalfLineRecipeKind(Enum):
         self.summary_start = summary_start
         self.default_remark = default_remark
 
-    def recipe(self, spec: "HalfLineRecipeSpec") -> ParamSubsetGrid:
+    def recipe(self, spec: "HalfLineRecipeSpec") -> ParamProductGrid:
         """Return the recipe of this kind: a subset of the grid of the shapes, ``r``, ``d1`` and ``d2``."""
         if spec.log10_step_of_r is None:
             log10_step_of_r = self.default_log10_step_of_r
@@ -128,7 +128,7 @@ class HalfLineRecipeKind(Enum):
         remark = self.default_remark if spec.remark is None else spec.remark
         if self.d2_axis.stop == HIGHEST_LOG10_DISTANCE_ALONG_TAIL:
             remark = f"{remark} {LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
-        return ParamSubsetGrid(
+        return ParamProductGrid(
             axes=(
                 *spec.shape_axes,
                 ParamAxis("r", *spec.log10_range_of_r, log10_step_of_r, ParamNotation.POW10),

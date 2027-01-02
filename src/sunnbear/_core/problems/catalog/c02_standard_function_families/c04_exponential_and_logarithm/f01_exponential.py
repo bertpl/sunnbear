@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamConditionsEnum,
     ParamCoupledGrid,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -72,7 +72,7 @@ class Exponential(Formula):
                     "part and steeper growth, are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("a", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10),
                     ParamAxis("b", -1.0, 2.0, 0.05, ParamNotation.POW10),

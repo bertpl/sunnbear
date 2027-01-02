@@ -8,7 +8,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -87,7 +86,7 @@ class LineWithDiscontinuousRoot(Formula):
                     "the step, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     zero_alpha_axis,
                     ParamAxis("beta", -12.0, 0.0, 0.5, ParamNotation.POW10),
@@ -106,7 +105,7 @@ class LineWithDiscontinuousRoot(Formula):
                     "That is harder than a step of the same height on 1 side only."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -10.0, 0.0, 0.25, ParamNotation.POW10),
                     zero_beta_axis,

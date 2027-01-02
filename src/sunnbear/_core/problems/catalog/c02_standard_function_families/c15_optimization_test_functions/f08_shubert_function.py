@@ -13,9 +13,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -127,7 +127,7 @@ class ShubertFunction(Formula):
         any_level_axis = ParamAxis("d", 1.0, 28.0, 0.5)
         d2_axis = ParamAxis("d2", 0.0, 6.5, 0.25)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("n", 0.0, 0.0, 1.0), low_level_axis, d2_axis),
                 n_tuples=70,
                 summary=(
@@ -135,7 +135,7 @@ class ShubertFunction(Formula):
                     "The closer, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     low_level_axis,
@@ -147,7 +147,7 @@ class ShubertFunction(Formula):
                     "lowest value, so the level only crosses the deepest valley of each period, near its bottom."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     any_level_axis,
@@ -159,7 +159,7 @@ class ShubertFunction(Formula):
                     "highest value."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 5.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     any_level_axis,

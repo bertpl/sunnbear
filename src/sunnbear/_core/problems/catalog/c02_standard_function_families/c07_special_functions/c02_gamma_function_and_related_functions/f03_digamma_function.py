@@ -9,9 +9,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -113,7 +113,7 @@ class DigammaFunction(Formula):
         positive, so `check_param_tuple_validity` drops those tuples.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
@@ -126,7 +126,7 @@ class DigammaFunction(Formula):
                     "extremely close, and ends where the function grows slowly. Wider intervals are harder."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 1.0, 100.0, 1.0),
@@ -140,7 +140,7 @@ class DigammaFunction(Formula):
                     "the right one."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 6.0, 1.0, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("n2", 0.0, 0.0, 1.0),

@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     FormulaTestCase,
     ParamAxis,
     ParamConditionsEnum,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -82,7 +82,7 @@ class BarnesGFunction(Formula):
         ``|f|`` can exceed `HIGHEST_ABS_FUNCTION_VALUE` for a ``c`` of the c-range.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 2.0, 14.0, 2.0),
                     ParamAxis("d1", 0.05, 0.95, 0.05),
@@ -94,7 +94,7 @@ class BarnesGFunction(Formula):
                     "harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 14.0, 1.0),
                     ParamAxis("d1", 0.05, 0.95, 0.05),

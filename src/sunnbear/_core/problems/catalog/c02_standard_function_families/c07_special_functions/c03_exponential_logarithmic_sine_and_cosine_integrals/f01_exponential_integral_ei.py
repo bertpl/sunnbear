@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -123,7 +122,7 @@ class ExponentialIntegralEi(Formula):
         `check_param_tuple_validity` drops the tuples whose interval would reach the singularity.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", 0.0, 0.0, 1.0),
                     ParamAxis("r", 0.4, 0.4, 1.0),
@@ -136,7 +135,7 @@ class ExponentialIntegralEi(Formula):
                     "further into the exponential growth on its right."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
                     ParamAxis("r", 0.1, 0.1, 1.0),
@@ -150,7 +149,7 @@ class ExponentialIntegralEi(Formula):
                     "reaches further into the exponential growth on its right."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
                     ParamAxis("r", -15.0, -3.0, 0.5, ParamNotation.NEG_POW2),
@@ -175,7 +174,7 @@ class ExponentialIntegralEi(Formula):
                     "exponentially. Test problems get harder as the interval extends further beyond the root."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", 1.0, 1.0, 1.0),
                     ParamAxis("r", -3.0, 8.0, 1.0, ParamNotation.NEG_POW2),

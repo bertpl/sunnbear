@@ -32,8 +32,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -96,7 +96,7 @@ class BurrXIIDensity(Formula):
         d1_axis_at_support_end = ParamAxis("d1", 1.0, 1.0, 1.0)
         d2_axis_up_to_far_into_tail = ParamAxis("d2", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 1.0, 1.0, 1.0),
                     k_axis,
@@ -111,7 +111,7 @@ class BurrXIIDensity(Formula):
                     f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 0.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
@@ -125,7 +125,7 @@ class BurrXIIDensity(Formula):
                     "get harder as the density is flatter at 0."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", -1.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
@@ -140,7 +140,7 @@ class BurrXIIDensity(Formula):
                     f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 0.0, 1.0, 0.05),
                     k_axis,

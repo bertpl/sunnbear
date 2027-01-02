@@ -27,8 +27,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -89,7 +89,7 @@ class BurrXIICDF(Formula):
         k_axis = ParamAxis("k", -10.0, 10.0, 0.25, ParamNotation.POW2)
         d1_axis_up_to_support_end = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", -1.0, 3.0, 0.25, ParamNotation.POW2),
                     ParamAxis("k", -10.0, 10.0, 1.0, ParamNotation.POW2),
@@ -102,7 +102,7 @@ class BurrXIICDF(Formula):
                     "The interval is narrow, and over it the function ranges from nearly straight to strongly curved."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 0.0, 4.0, 0.1, ParamNotation.POW2),
                     ParamAxis("k", -10.0, 10.0, 0.5, ParamNotation.POW2),
@@ -116,7 +116,7 @@ class BurrXIICDF(Formula):
                     r"$\x$. There, the higher that power, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", -1.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,
@@ -131,7 +131,7 @@ class BurrXIICDF(Formula):
                     f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("beta", 0.0, 10.0, 0.1, ParamNotation.POW2),
                     k_axis,

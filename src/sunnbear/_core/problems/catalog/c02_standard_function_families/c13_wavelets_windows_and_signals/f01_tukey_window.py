@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -78,7 +78,7 @@ class TukeyWindow(Formula):
         - The taper: 280 triples of ``alpha`` from 2^-18 to 1, ``d`` from 0.1 to 0.9 and ``b`` from 1/2 to 2^30.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -4.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -40.0, -4.0, 1.0, ParamNotation.POW2),
@@ -90,7 +90,7 @@ class TukeyWindow(Formula):
                     "The closer the root lies to that end, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -18.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", 0.1, 0.9, 0.1),

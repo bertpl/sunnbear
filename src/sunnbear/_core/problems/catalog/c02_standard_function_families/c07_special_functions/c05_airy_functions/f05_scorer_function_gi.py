@@ -14,7 +14,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -132,7 +131,7 @@ class ScorerFunctionGi(Formula):
                     "into the tail, which falls as slowly as 1/x."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 30.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     no_level_axis,
@@ -144,7 +143,7 @@ class ScorerFunctionGi(Formula):
                     "reach far into the slow tail."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     no_waves_axis,
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
@@ -156,7 +155,7 @@ class ScorerFunctionGi(Formula):
                     "closer root is mostly harder to find. Even wider intervals would mostly be easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     no_waves_axis,
                     ParamAxis("d", -1.0, 30.0, 0.5, ParamNotation.POW2),
@@ -168,7 +167,7 @@ class ScorerFunctionGi(Formula):
                     "extremely far out is easier to find."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 30.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d", -2.0, 20.0, 0.5, ParamNotation.POW2),

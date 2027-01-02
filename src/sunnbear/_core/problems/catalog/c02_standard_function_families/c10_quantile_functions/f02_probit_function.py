@@ -8,7 +8,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -70,7 +69,7 @@ class ProbitFunction(Formula):
           smallest ``d1`` is close to 2^-1022, the smallest normal float64.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -28.0, -2.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -28.0, -2.0, 1.0, ParamNotation.POW2),
@@ -91,7 +90,7 @@ class ProbitFunction(Formula):
                     "interval."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -1000.0, -60.0, 10.0, ParamNotation.POW2),
                     ParamAxis("d2", -53.0, -2.0, 1.0, ParamNotation.POW2),

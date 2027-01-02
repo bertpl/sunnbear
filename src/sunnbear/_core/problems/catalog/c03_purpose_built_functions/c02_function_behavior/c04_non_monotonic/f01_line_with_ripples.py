@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -76,7 +76,7 @@ class LineWithRipples(Formula):
         """
         s_axis = ParamAxis("s", 0.0, 12.0, 0.2, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", -10.0, -7.0, 0.05, ParamNotation.POW10), s_axis),
                 n_tuples=160,
                 summary=(
@@ -84,7 +84,7 @@ class LineWithRipples(Formula):
                     "problems of this formula."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", -7.0, 0.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=120,
                 summary=(
@@ -92,7 +92,7 @@ class LineWithRipples(Formula):
                     "Stronger ripples are harder, and the stronger they are, the more their frequency matters."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("w", 0.0, 2.0, 0.1, ParamNotation.POW10), s_axis),
                 n_tuples=150,
                 summary=(

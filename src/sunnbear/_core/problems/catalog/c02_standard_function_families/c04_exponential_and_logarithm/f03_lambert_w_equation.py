@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -85,7 +85,7 @@ class LambertWEquation(Formula):
         those with a ``b`` at which the function is too large.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -8.0, 1.0, 0.05, ParamNotation.POW10),
                     ParamAxis("b", -1.0, 3.0, 0.05, ParamNotation.POW10),
@@ -97,7 +97,7 @@ class LambertWEquation(Formula):
                     "hardest. A root still closer to the minimum is easier to find."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 2.0, 100.0, 1.0),
                     ParamAxis("b", 1.0, 3.0, 0.05, ParamNotation.POW10),

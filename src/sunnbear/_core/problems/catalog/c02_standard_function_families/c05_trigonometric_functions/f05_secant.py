@@ -11,9 +11,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -150,7 +150,7 @@ class Secant(Formula):
         upper bound.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -40.0, -2.0, 0.5, ParamNotation.POW2),
@@ -162,7 +162,7 @@ class Secant(Formula):
                     "the bottom. The closer the root is to the bottom, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("d", -2.0, 25.0, 0.5, ParamNotation.POW2),
@@ -174,7 +174,7 @@ class Secant(Formula):
                     "the pole."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 5.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -20.0, -4.0, 0.5, ParamNotation.POW2),
@@ -186,7 +186,7 @@ class Secant(Formula):
                     "valleys."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 5.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_ODD_INTEGER),
                     ParamAxis("d", -20.0, -4.0, 0.5, ParamNotation.POW2),
@@ -198,7 +198,7 @@ class Secant(Formula):
                     "valleys. The number of poles is odd, so the interval starts at the top of an upside-down valley."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -2.0, 20.0, 0.5, ParamNotation.POW2),

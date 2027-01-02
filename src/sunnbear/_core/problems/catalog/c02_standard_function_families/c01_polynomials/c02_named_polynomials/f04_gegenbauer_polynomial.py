@@ -7,8 +7,8 @@ from sunnbear._core.problems.core import (
     FormulaTestCase,
     ParamAxis,
     ParamConditionsEnum,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -104,7 +104,7 @@ class GegenbauerPolynomial(Formula):
         return jacobi_interval_bounds(n, alpha - 0.5, alpha - 0.5)
 
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return 1 subset grid of the degrees of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid range of ``alpha``.
+        """Return 1 subset of a grid of `GEGENBAUER_JACOBI_DEGREE_AXIS` and the valid range of ``alpha``.
 
         ``alpha`` starts 1 step above `ALPHA_EXCLUSIVE_LOWER_LIMIT`, which is not a valid value, and ends at
         `ALPHA_INCLUSIVE_UPPER_LIMIT`, the highest ``alpha`` at which the tests check the interval bounds.
@@ -116,7 +116,7 @@ class GegenbauerPolynomial(Formula):
             "From 1 root to almost 1000 roots. The amplitude shrinks toward the bounds for some test "
             "problems, and grows strongly toward them for others. Test problems tend to get harder with more roots."
         )
-        return (ParamSubsetGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis), n_tuples=500, summary=summary),)
+        return (ParamProductGrid(axes=(GEGENBAUER_JACOBI_DEGREE_AXIS, alpha_axis), n_tuples=500, summary=summary),)
 
     def check_param_tuple_validity(self, n: float, alpha: float) -> ParamTupleValidity:
         """Check the conditions in `param_conditions`."""

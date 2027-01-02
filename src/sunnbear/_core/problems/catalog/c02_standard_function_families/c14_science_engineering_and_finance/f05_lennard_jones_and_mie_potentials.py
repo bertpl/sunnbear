@@ -8,9 +8,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -101,7 +101,7 @@ class LennardJonesAndMiePotentials(Formula):
         which ``b^(-p)`` would underflow to 0, so a large ``p`` allows only a smaller upper bound there.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     _POWER_AXIS,
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -114,7 +114,7 @@ class LennardJonesAndMiePotentials(Formula):
                     "a nearly flat part at large distances."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     _POWER_AXIS,
                     ParamAxis("d", -4.0, 20.0, 1.0, ParamNotation.POW2),
@@ -127,7 +127,7 @@ class LennardJonesAndMiePotentials(Formula):
                     "steep. A still higher level hardly changes the difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     _POWER_AXIS,
                     ParamAxis("d", -30.0, -3.0, 1.0, ParamNotation.NEG_POW2),

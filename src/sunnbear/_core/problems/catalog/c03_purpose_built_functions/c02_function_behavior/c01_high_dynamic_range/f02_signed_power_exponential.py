@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -83,7 +83,7 @@ class SignedPowerExponential(Formula):
         """
         tail_length_axis = ParamAxis("d1", -1.0, 6.0, 0.25, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
                     ParamAxis("z0", 1.0, 1.0, 1.0),
@@ -93,7 +93,7 @@ class SignedPowerExponential(Formula):
                 n_tuples=120,
                 summary="Almost exactly a straight line, which gives the easiest test problems of this formula.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 2.0, 2.0, 1.0),
                     ParamAxis("z0", 1.0, 1.0, 1.0),
@@ -103,7 +103,7 @@ class SignedPowerExponential(Formula):
                 n_tuples=80,
                 summary="From almost a straight line to a slightly bent one, as the interval gets wider.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 1.0, 2.0, 0.01),
                     ParamAxis("z0", 0.0, 0.0, 1.0),
@@ -116,7 +116,7 @@ class SignedPowerExponential(Formula):
                     r"tail would leave $\c$ too narrow a range."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 1.0, 4.0, 0.1, ParamNotation.POW2),
                     ParamAxis("z0", 0.0, 0.0, 1.0),
@@ -129,7 +129,7 @@ class SignedPowerExponential(Formula):
                     "roots are harder, except with the longest left tails."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("p", 0.0, 3.0, 0.1, ParamNotation.POW2),
                     ParamAxis("z0", 1.0, 1.0, 1.0),

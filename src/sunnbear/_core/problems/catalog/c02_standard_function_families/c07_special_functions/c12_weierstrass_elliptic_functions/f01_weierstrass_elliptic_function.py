@@ -12,9 +12,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -154,7 +154,7 @@ class WeierstrassEllipticFunction(Formula):
         - a tiny ``q1`` makes the valley so flat that the formula hardly falls below 0.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.1, 1.0, 0.1),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -168,7 +168,7 @@ class WeierstrassEllipticFunction(Formula):
                     "pole, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.2, 1.0, 0.05),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -182,7 +182,7 @@ class WeierstrassEllipticFunction(Formula):
                     "nearly flat for the largest."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -20.0, -3.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -197,7 +197,7 @@ class WeierstrassEllipticFunction(Formula):
                     "problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", 0.0, 1.0, 0.01),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -210,7 +210,7 @@ class WeierstrassEllipticFunction(Formula):
                     "The root lies close to the lowest point of a valley. The closer, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("q1", -20.0, -2.0, 0.5, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),

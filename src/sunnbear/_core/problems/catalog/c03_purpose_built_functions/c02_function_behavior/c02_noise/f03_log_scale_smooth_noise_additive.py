@@ -6,8 +6,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -71,7 +71,7 @@ class LogScaleSmoothNoiseAdditive(Formula):
         - ``s`` stops at 10^6, because at a larger ``s`` the test problems hardly get harder.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("w", -11.0, 0.0, 0.1, ParamNotation.POW10),
                     ParamAxis("s", -1.0, 6.0, 0.1, ParamNotation.POW10),

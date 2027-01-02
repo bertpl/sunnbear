@@ -10,7 +10,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -88,7 +87,7 @@ class TriangleWave(Formula):
                     "kink."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("d", -0.9, 0.9, 0.1), ParamAxis("b", 1.5, 30.0, 0.1, ParamNotation.POW2)),
                 n_tuples=360,
                 summary=(

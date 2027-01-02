@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -123,7 +123,7 @@ class CosineSumWindow(Formula):
         In every recipe, ``b`` stops at 2^30, because the test problems get easier in a wider interval.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("window", 1.0, 8.0, 1.0),
                     ParamAxis("d", 0.0, 1.0, 0.05),
@@ -135,7 +135,7 @@ class CosineSumWindow(Formula):
                     "interval, the harder the test problems. An even wider interval would make them easier again."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("window", 1.0, 3.0, 1.0),
                     ParamAxis("d", -40.0, -5.0, 0.5, ParamNotation.POW2),
@@ -147,7 +147,7 @@ class CosineSumWindow(Formula):
                     "harder the test problems. An even wider interval would make them easier."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("window", 4.0, 7.0, 1.0),
                     ParamAxis("d", -40.0, -5.0, 0.5, ParamNotation.POW2),
@@ -160,7 +160,7 @@ class CosineSumWindow(Formula):
                     "test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("window", 8.0, 8.0, 1.0),
                     ParamAxis("d", -40.0, -5.0, 0.5, ParamNotation.POW2),

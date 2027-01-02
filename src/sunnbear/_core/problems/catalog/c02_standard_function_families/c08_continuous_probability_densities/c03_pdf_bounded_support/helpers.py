@@ -3,7 +3,7 @@
 The category's docstring describes the interval of each kind of density.
 """
 
-from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamRecipe, ParamSubsetGrid
+from sunnbear._core.problems.core import ParamAxis, ParamNotation, ParamProductGrid, ParamRecipe
 
 # These are shared closing sentences of the densities' recipe summaries.
 EASIER_WHEN_INTERVAL_STARTS_INSIDE_SUPPORT_REMARK = (
@@ -19,8 +19,8 @@ LOG10_STEP = 0.05
 #   - it starts at 10^-6, so that for a root next to the lower end, where upper end - r is about the support's width,
 #     the upper bound comes as close to the root as the lower bound does;
 #   - its last value, 1, puts the bound on the upper end;
-#   - it steps by `LOG10_STEP_OF_D2_TWO_ENDED`, so that even the `ParamSubsetGrid` with the fewest tuples of these
-#     formulas' recipes can use each of its values;
+#   - it steps by `LOG10_STEP_OF_D2_TWO_ENDED`, so that even the recipe with the smallest `n_tuples` of
+#     these formulas can use each of its values;
 # - of d1, to a lower bound inside the support; this range ends 1 step before d1 = 1, which puts the bound on the lower
 #   end.
 LOG10_RANGE_OF_D2_TWO_ENDED = (-6.0, 0.0)
@@ -66,7 +66,7 @@ def two_ended_recipe(
         d1_axis = ParamAxis("d1", *LOG10_RANGE_OF_D1_INSIDE, LOG10_STEP, ParamNotation.POW10)
         interval_sentence = "The interval starts inside the support."
     d2_axis = ParamAxis("d2", *LOG10_RANGE_OF_D2_TWO_ENDED, LOG10_STEP_OF_D2_TWO_ENDED, ParamNotation.POW10)
-    return ParamSubsetGrid(
+    return ParamProductGrid(
         axes=(*shape_axes, r_axis, d1_axis, d2_axis),
         n_tuples=n_tuples,
         summary=f"{summary_start if summary_start is not None else interval_sentence} {remark}",
@@ -95,7 +95,7 @@ def periodic_recipes(
     ):
         d1_axis = ParamAxis("d1", *d1_range, LOG10_STEP, ParamNotation.POW10)
         recipes.append(
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(shape_axis, r_axis, d1_axis, d2_axis),
                 n_tuples=n_tuples,
                 summary=f"The interval starts on the {start_flank_text}. {remark}",

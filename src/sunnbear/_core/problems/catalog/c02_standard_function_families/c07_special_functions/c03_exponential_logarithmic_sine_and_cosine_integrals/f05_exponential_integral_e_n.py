@@ -15,9 +15,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -103,7 +103,7 @@ class ExponentialIntegralEn(Formula):
         ``n`` stops at `_HIGHEST_ORDER`. A higher order would hardly change the difficulty.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 1.0, 1.0),
                     ParamAxis("r", -20.0, -1.0, 0.5, ParamNotation.POW2),
@@ -116,7 +116,7 @@ class ExponentialIntegralEn(Formula):
                     "into the flat tail. The wider the interval, the harder the test problems tend to be."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 1.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", -20.0, -1.0, 0.5, ParamNotation.POW2),
@@ -130,7 +130,7 @@ class ExponentialIntegralEn(Formula):
                     "that."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", 0.0, 3.0, 0.25, ParamNotation.POW2),
@@ -144,7 +144,7 @@ class ExponentialIntegralEn(Formula):
                     "difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 5.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("r", 3.0, 9.0, 0.25, ParamNotation.POW2),

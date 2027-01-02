@@ -9,8 +9,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -124,7 +124,7 @@ class JacobiEllipticFunctionDn(Formula):
         ``m1`` stops at 2^-700, because a smaller ``m1`` hardly changes the difficulty.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -60.0, 0.0, 1.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -137,7 +137,7 @@ class JacobiEllipticFunctionDn(Formula):
                     "test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -700.0, -20.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -150,7 +150,7 @@ class JacobiEllipticFunctionDn(Formula):
                     "harder the test problems, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -700.0, -10.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 0.0, 1.0),
@@ -163,7 +163,7 @@ class JacobiEllipticFunctionDn(Formula):
                     "for pulses that lie far apart. Pulses even further apart hardly change the difficulty."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("m1", -700.0, -20.0, 10.0, ParamNotation.POW2),
                     ParamAxis("n", 0.0, 30.0, 1.0, ParamNotation.POW2),

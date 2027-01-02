@@ -14,8 +14,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -92,7 +92,7 @@ class LogarithmicIntegralLi(Formula):
         interval's width, that a solver would have almost found it from the start.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", -20.0, -1.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -30.0, -2.0, 0.5, ParamNotation.POW2),
@@ -104,7 +104,7 @@ class LogarithmicIntegralLi(Formula):
                     "closer, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d", 0.0, 20.0, 0.5, ParamNotation.POW2),
                     ParamAxis("d1", -20.0, 0.0, 0.5, ParamNotation.POW2),

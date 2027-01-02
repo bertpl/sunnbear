@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ScalesX
@@ -118,7 +118,7 @@ class TricomiFunctionU(Formula):
           to 2^40.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", -30.0, 0.0, 0.1),
                     ParamAxis("beta", 1.0, 10.0, 0.25),
@@ -133,7 +133,7 @@ class TricomiFunctionU(Formula):
                     "interval can make them easier again. With more waves, the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", 0.25, 30.0, 0.25),
                     ParamAxis("beta", 1.0, 10.0, 0.25),
@@ -148,7 +148,7 @@ class TricomiFunctionU(Formula):
                     "the test problems, until the difficulty levels off."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("alpha", 0.25, 30.0, 0.25),
                     ParamAxis("beta", 1.0, 10.0, 0.25),

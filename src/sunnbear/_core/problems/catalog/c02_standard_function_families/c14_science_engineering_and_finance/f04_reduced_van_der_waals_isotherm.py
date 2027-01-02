@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -95,7 +94,7 @@ class ReducedVanDerWaalsIsotherm(Formula):
                 ),
                 summary="The root is the gas's critical point, a triple root.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("T", 1.0, 1.0, 1.0),
                     ParamAxis("d", -30.0, 0.0, 0.5, ParamNotation.POW2),
@@ -108,7 +107,7 @@ class ReducedVanDerWaalsIsotherm(Formula):
                     "problems extremely close to it. The closer the root, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("T", 1.05, 2.0, 0.05),
                     ParamAxis("d", 0.0, 0.0, 1.0),
@@ -121,7 +120,7 @@ class ReducedVanDerWaalsIsotherm(Formula):
                     "the interval reaches further right."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("T", 0.86, 0.99, 0.01),
                     ParamAxis("d", 0.0, 0.0, 1.0),

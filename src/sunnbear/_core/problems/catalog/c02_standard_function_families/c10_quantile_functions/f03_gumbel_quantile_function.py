@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -73,7 +73,7 @@ class GumbelQuantileFunction(Formula):
           close to 2^-1022, the smallest normal float64.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -30.0, -2.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -30.0, -2.0, 1.0, ParamNotation.POW2),
@@ -81,7 +81,7 @@ class GumbelQuantileFunction(Formula):
                 n_tuples=120,
                 summary="The interval holds the middle of the function and stays clear of its extreme ends.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -30.0, -1.0, 1.0, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -30.0, 1.0, ParamNotation.POW2),
@@ -89,7 +89,7 @@ class GumbelQuantileFunction(Formula):
                 n_tuples=90,
                 summary="The upper bound lies extremely close to 1, where the function is steep.",
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("d1", -1000.0, -50.0, 10.0, ParamNotation.POW2),
                     ParamAxis("d2", -50.0, -1.0, 1.0, ParamNotation.POW2),

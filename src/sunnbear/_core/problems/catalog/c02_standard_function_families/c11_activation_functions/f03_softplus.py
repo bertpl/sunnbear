@@ -8,8 +8,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -74,7 +74,7 @@ class Softplus(Formula):
         a_axis = ParamAxis("a", -1.0, 12.0, 0.25, ParamNotation.NEG_POW10)
         b_axis = ParamAxis("b", -1.0, 12.0, 0.25, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("x0", -1.0, 2.0, 0.05, ParamNotation.NEG_POW10), a_axis, b_axis),
                 n_tuples=250,
                 summary=(
@@ -82,7 +82,7 @@ class Softplus(Formula):
                     "from the bend, the easier the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("x0", -1.0, 2.0, 0.05, ParamNotation.POW10), a_axis, b_axis),
                 n_tuples=150,
                 summary=(
@@ -90,7 +90,7 @@ class Softplus(Formula):
                     "extremely small. The difficulty levels off far from the bend."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(ParamAxis("x0", 0.0, 0.0, 1.0), a_axis, b_axis),
                 n_tuples=70,
                 summary=(

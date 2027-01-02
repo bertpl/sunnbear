@@ -11,7 +11,7 @@ half_line_recipes = c02_cdf_half_line_support.helpers.half_line_recipes
 
 
 def test_half_line_recipes_give_1_recipe_per_kind_with_its_distances():
-    """The 4 recipes come in the order of `HalfLineRecipeKind`, and each keeps d1 and d2 within its kind's ranges."""
+    """The 4 recipes come in the order of `HalfLineRecipeKind`, and each has its kind's axes of d1 and d2."""
     # --- arrange ----------------------
     spec = HalfLineRecipeSpec(
         shape_axes=(ParamAxis("k", 0.0, 2.0, 0.5, ParamNotation.POW2),), log10_range_of_r=(-0.5, 0.5), n_tuples=180
@@ -23,9 +23,7 @@ def test_half_line_recipes_give_1_recipe_per_kind_with_its_distances():
     # --- assert -----------------------
     for recipe, kind in zip(recipes, HalfLineRecipeKind, strict=True):
         assert recipe.summary.startswith(kind.summary_start)
-        for _, _, d1, d2 in recipe.tuples():
-            assert 10.0**kind.d1_axis.start <= d1 <= 10.0**kind.d1_axis.stop * (1.0 + 1e-12)
-            assert 10.0**kind.d2_axis.start * (1.0 - 1e-12) <= d2 <= 10.0**kind.d2_axis.stop * (1.0 + 1e-12)
+        assert recipe.axes[-2:] == (kind.d1_axis, kind.d2_axis)
 
 
 def test_half_line_recipe_takes_its_own_step_of_r():

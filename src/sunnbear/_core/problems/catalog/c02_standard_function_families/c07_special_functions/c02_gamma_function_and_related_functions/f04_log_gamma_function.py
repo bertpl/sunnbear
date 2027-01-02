@@ -14,7 +14,6 @@ from sunnbear._core.problems.core import (
     ParamNotation,
     ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, OtherEffectOfC, ParamPresentation
@@ -127,7 +126,7 @@ class LogGammaFunction(Formula):
           the function lies above the level at the lower bound, or the root lies outside the interval.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("m", 0.0, 0.0, 1.0),
@@ -152,7 +151,7 @@ class LogGammaFunction(Formula):
                     "the minimum, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("m", 0.0, 0.0, 1.0),
@@ -165,7 +164,7 @@ class LogGammaFunction(Formula):
                     "closer to the minimum, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 4.0, 1.0, ParamNotation.POW2),
                     ParamAxis("m", 0.0, 0.0, 1.0),
@@ -178,7 +177,7 @@ class LogGammaFunction(Formula):
                     "closer to the minimum, the harder the test problems."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 0.0, 1.0),
                     ParamAxis("m", 1.0, 16.0, 1.0),

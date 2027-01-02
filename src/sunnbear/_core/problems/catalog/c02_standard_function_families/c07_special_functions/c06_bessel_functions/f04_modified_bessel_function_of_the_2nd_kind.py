@@ -15,8 +15,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsOrStretchesX
@@ -117,7 +117,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
         invalid tuples for that reason.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 20.0, 0.5),
                     ParamAxis("r", -20.0, 0.0, 0.5, ParamNotation.POW2),
@@ -131,7 +131,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                     "A lower bound even closer to the pole gives valid test problems only at the lowest orders."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 21.0, 50.0, 1.0),
                     ParamAxis("r", -10.0, 0.0, 0.25, ParamNotation.POW2),
@@ -145,7 +145,7 @@ class ModifiedBesselFunctionOfTheSecondKind(Formula):
                     "higher order, or closer to the pole, the function is too large at the lower bound."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("nu", 0.0, 100.0, 1.0),
                     ParamAxis("r", 1.0, 8.0, 0.1, ParamNotation.POW2),

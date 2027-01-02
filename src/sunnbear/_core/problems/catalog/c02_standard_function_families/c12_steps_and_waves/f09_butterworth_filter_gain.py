@@ -11,7 +11,6 @@ from sunnbear._core.problems.core import (
     ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -102,7 +101,7 @@ class ButterworthFilterGain(Formula):
                 ),
                 summary=ROOT_HALFWAY_DOWN_GAIN_STEP_SUMMARY,
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n", 0.0, 30.0, 0.25, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("d", -30.0, -1.0, 0.2, ParamNotation.POW2),

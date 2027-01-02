@@ -9,9 +9,9 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
     ParamRounding,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -109,7 +109,7 @@ class WeierstrassZetaFunction(Formula):
         interval lies too far from 0 for its width.
         """
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 0.0, 0.0, 1.0),
@@ -123,7 +123,7 @@ class WeierstrassZetaFunction(Formula):
                     "below it, steeply next to a bound that lies close to its pole."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 0.0, 1.0),
                     ParamAxis("n2", 1.0, 100.0, 1.0),
@@ -137,7 +137,7 @@ class WeierstrassZetaFunction(Formula):
                     "of these poles, up to extremely close."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("n1", 0.0, 20.0, 0.5, ParamNotation.POW2, ParamRounding.NEAREST_INTEGER),
                     ParamAxis("n2", 0.0, 100.0, 1.0),

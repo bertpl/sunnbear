@@ -20,8 +20,8 @@ from sunnbear._core.problems.core import (
     ParamAxis,
     ParamConditionsEnum,
     ParamNotation,
+    ParamProductGrid,
     ParamRecipe,
-    ParamSubsetGrid,
     ParamTupleValidity,
 )
 from sunnbear._core.problems.presentation import FormulaPresentation, ParamPresentation, ShiftsXOrY
@@ -86,7 +86,7 @@ class GeneralizedExtremeValueCDF(Formula):
         d1_axis_up_to_origin = ParamAxis("d1", -2.0, 0.0, 0.05, ParamNotation.POW10)
         d2_axis_up_to_far_right = ParamAxis("d2", -2.0, HIGHEST_LOG10_DISTANCE_ALONG_TAIL, 0.2, ParamNotation.POW10)
         return (
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", -1.0, 1.0, 0.05),
                     r_axis_near_origin,
@@ -99,7 +99,7 @@ class GeneralizedExtremeValueCDF(Formula):
                     "These test problems are easy."
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", -1.0, 10.0, 0.2),
                     r_axis_near_origin,
@@ -113,7 +113,7 @@ class GeneralizedExtremeValueCDF(Formula):
                     f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", 0.1, 10.0, 0.1),
                     ParamAxis("r", 0.0, 4.0, 0.05, ParamNotation.POW10),
@@ -127,7 +127,7 @@ class GeneralizedExtremeValueCDF(Formula):
                     f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", -1.0, 0.0, 0.05),
                     ParamAxis("r", 0.0, 1.0, 0.05, ParamNotation.POW10),
@@ -141,7 +141,7 @@ class GeneralizedExtremeValueCDF(Formula):
                     f"{LEVELS_OFF_FOR_WIDEST_INTERVALS_REMARK}"
                 ),
             ),
-            ParamSubsetGrid(
+            ParamProductGrid(
                 axes=(
                     ParamAxis("xi", -1.0, 1.0, 0.05),
                     ParamAxis("r", -2.0, 2.0, 0.05, ParamNotation.NEG_POW10),
