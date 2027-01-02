@@ -1,6 +1,6 @@
-"""A parameter recipe specifies a formula's parameter tuples, as a grid or as a table.
+"""A parameter recipe describes combinations of a formula's parameter values, as a grid or as a table.
 
-A `ParamRecipe` materializes parameter tuples, and comes in 2 kinds:
+A `ParamRecipe` gives each of its combinations by an index, and comes in 2 kinds:
 
 - **`ParamGrid`** sweeps a grid. A grid composes 3 small pieces, innermost first::
 
@@ -12,17 +12,18 @@ A `ParamRecipe` materializes parameter tuples, and comes in 2 kinds:
           │          the axis's notation (a POW2 axis emits 2^g), and optionally
           │          rounded to integers (ParamRounding)
           │
-      ParamGrid      1 or more axes, combined into parameter tuples by tuples(),
-                     in 1 of these ways, 1 subclass each:
+      ParamGrid      1 or more axes, combined in 1 of these ways, 1 subclass
+                     each:
                      - ParamProductGrid -> the axes' Cartesian product
                      - ParamCoupledGrid -> a coupled sweep, in which the axes
                        advance together at their own resolutions and their
                        lengths need not match
-                     - ParamSubsetGrid  -> an evenly spread subset of the axes'
-                       Cartesian product, of `n_tuples` tuples
 
-- **`ParamTable`** lists its tuples one by one, for parameter values that form no grid, such as a paper's
+- **`ParamTable`** lists its combinations one by one, for parameter values that form no grid, such as a paper's
   published values.
+
+A recipe only describes combinations, and a formula can reject some of them. So `Formula.build_param_tuples` gives the
+recipe's parameter tuples: its valid combinations or, for a recipe with an `n_tuples`, a subset of them.
 
 A formula holds a *tuple* of recipes and its candidates are their concatenation,
 so recipes are additive: anything the small grammar above cannot express is
@@ -37,12 +38,10 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
-from .grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
 from .param_axis import ParamAxis
-from .param_grid_subset_spec import ParamGridSubsetSpec
 from .param_values import CANONICAL_DIGITS, ParamNotation
-from .precomputed_param_grid_subset_registry import PrecomputedParamGridSubsetRegistry
 
 
 # ==================================================================================================
@@ -50,7 +49,7 @@ from .precomputed_param_grid_subset_registry import PrecomputedParamGridSubsetRe
 # ==================================================================================================
 @dataclass(frozen=True, kw_only=True)
 class ParamRecipe(ABC):
-    r"""`ParamRecipe` is the base class of a recipe that materializes parameter tuples: a grid or a table.
+    r"""`ParamRecipe` describes combinations of parameter values, and how many of the valid ones to keep.
 
     Attributes:
         summary: A text for a reader that says which behavior the recipe covers, or what sets it apart from the
@@ -62,24 +61,76 @@ class ParamRecipe(ABC):
             It is written in sunnbear's LaTeX notation (`sunnbear._core.problems.presentation`), with its math as
             ``$…$`` inline and ``$$…$$`` for display. The catalog's tests require a summary of every recipe of a
             shipped formula.
+        n_tuples: The number of combinations in the evenly spread subset to keep, or None to keep every valid
+            combination. Only a `ParamProductGrid` can have a subset.
     """
 
     summary: str | None = None
+    n_tuples: int | None = None
 
-    def texts_for_a_reader(self) -> tuple[str, ...]:
-        """Return the recipe's texts for a reader: its summary, if it has one."""
-        if self.summary is None:
-            return ()
-        else:
-            return (self.summary,)
-
+    # --------------------------------------------------------------------------
+    #  Combinations
+    # --------------------------------------------------------------------------
     @abstractmethod
     def param_names(self) -> tuple[str, ...]:
         """Return the names of the recipe's parameters, in tuple position order."""
 
+    @property
     @abstractmethod
-    def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the recipe's parameter tuples."""
+    def n_combinations(self) -> int:
+        """Return the number of combinations, including those that a formula rejects."""
+
+    @abstractmethod
+    def combination_at(self, index: int) -> tuple[float, ...]:
+        """Return the combination at this index, without listing the others.
+
+        Raises:
+            IndexError: If `index` is negative or at least `n_combinations`.
+        """
+
+    def combinations(self) -> Iterator[tuple[float, ...]]:
+        """Yield every combination in the order of its index, also those that a formula rejects."""
+        for index in range(self.n_combinations):
+            yield self.combination_at(index)
+
+    @abstractmethod
+    def definition_to_json_values(self) -> dict[str, Any]:
+        """Return what determines the recipe's tuples: its kind, its axes or rows, and `n_tuples`, without its texts.
+
+        The result equals the dictionary that Python reads back from its JSON text.
+        """
+
+    # --------------------------------------------------------------------------
+    #  Texts for a reader
+    # --------------------------------------------------------------------------
+    @property
+    def subset_summary(self) -> str | None:
+        """Return the sentence for a reader on the subset, or None without an `n_tuples`."""
+        if self.n_tuples is None:
+            return None
+        else:
+            return f"An evenly spread subset of {self.n_tuples} of the {self._combinations_phrase}."
+
+    def texts_for_a_reader(self) -> tuple[str, ...]:
+        """Return the recipe's texts for a reader: its summary and the sentence on its subset, if it has them."""
+        return tuple(text for text in (self.summary, self.subset_summary) if text is not None)
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @property
+    def _combinations_phrase(self) -> str:
+        """Return the number of combinations as a phrase for a reader, such as "40 combinations"."""
+        return f"{self.n_combinations} combinations"
+
+    def _check_combination_index(self, index: int) -> None:
+        """Check that the recipe has a combination with this index.
+
+        Raises:
+            IndexError: If `index` is negative or at least `n_combinations`.
+        """
+        if not 0 <= index < self.n_combinations:
+            raise IndexError(f"The recipe has {self.n_combinations} combinations, and none with the index {index}.")
 
 
 # ==================================================================================================
@@ -87,10 +138,9 @@ class ParamRecipe(ABC):
 # ==================================================================================================
 @dataclass(frozen=True)
 class ParamGrid(ParamRecipe):
-    """`ParamGrid` is the base class of a recipe that combines 1 axis per parameter into parameter tuples.
+    """`ParamGrid` is the base class of a recipe that combines the values of its axes, 1 axis per parameter.
 
-    Each subclass combines the axes into parameter tuples in its own way, in `tuples`; the module docstring lists the
-    subclasses.
+    Each subclass combines the axes in its own way; the module docstring lists the subclasses.
     """
 
     axes: tuple[ParamAxis, ...]
@@ -100,7 +150,7 @@ class ParamGrid(ParamRecipe):
         return tuple(axis.param_name for axis in self.axes)
 
     def texts_for_a_reader(self) -> tuple[str, ...]:
-        """Return the grid's texts for a reader: its summary, if it has one, then each axis's label and summary."""
+        """Return the grid's texts for a reader: those of every recipe, then each axis's label and summary."""
         axis_texts = (text for axis in self.axes for text in (axis.values_label, axis.values_summary))
         return (*super().texts_for_a_reader(), *axis_texts)
 
@@ -110,41 +160,98 @@ class ParamGrid(ParamRecipe):
 # ==================================================================================================
 @dataclass(frozen=True)
 class ParamProductGrid(ParamGrid):
-    """`ParamProductGrid` combines its axes into their Cartesian product."""
+    """`ParamProductGrid` combines its axes into their Cartesian product, the last axis varying fastest.
 
-    def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize every combination of the axes' values, the last axis varying fastest."""
-        yield from itertools.product(*self._values_per_axis)
+    With an `n_tuples`, only an evenly spread subset of the product is used, which a max-div solve picks
+    (`GridSubsetSelector`):
+
+    - it puts the combinations as far apart as it can, on the scale of each axis, linear or logarithmic;
+    - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
+      first and last values;
+    - each value between the ends of an axis is used at least as often as the values of that axis are used on average,
+      rounded down, unless `n_tuples` is too small for all axes together.
+
+    An axis with 1 value keeps that value in every combination and takes no part in choosing the subset.
+
+    The tuples of sunnbear's own formulas are precomputed (`PrecomputedParamTuplesRegistry`), so they are the same on
+    every platform. max-div runs only for other subsets, whose tuples can differ slightly between platforms:
+
+    - the first such subset after an installation takes about half a minute, because max-div then compiles its functions
+      once;
+    - after that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that
+      max-div chose.
+
+    Attributes:
+        n_tuples: The number of combinations in the subset, or None for the whole product. It is at least the number of
+            corners, `2^d`, and at most the number of combinations. An axis of ``n > 1`` values can have all of them in
+            the subset only if `n_tuples` is at least ``n + 2^d - 2``; with a smaller subset, some values stay unused.
+    """
+
+    def __post_init__(self) -> None:
+        """Check that `n_tuples`, if it is given, lies between the number of corners and the number of combinations.
+
+        Raises:
+            ValueError: If `n_tuples` lies outside these limits.
+        """
+        if self.n_tuples is not None:
+            axis_lengths = tuple(len(values) for values in self._values_per_axis)
+            min_tuples = 2 ** sum(n_values > 1 for n_values in axis_lengths)
+            if not min_tuples <= self.n_tuples <= self.n_combinations:
+                raise ValueError(
+                    f"A subset of a ParamProductGrid of axes of lengths {axis_lengths} takes between {min_tuples} and "
+                    f"{self.n_combinations} tuples (got n_tuples={self.n_tuples})."
+                )
+
+    @property
+    def n_combinations(self) -> int:
+        """Return the product of the axes' numbers of values."""
+        return math.prod(len(values) for values in self._values_per_axis)
+
+    def combination_at(self, index: int) -> tuple[float, ...]:
+        """Return the combination at this index in the axes' Cartesian product, without listing the others.
+
+        Raises:
+            IndexError: If `index` is negative or at least `n_combinations`.
+        """
+        self._check_combination_index(index)
+        remaining_index = index
+        reversed_combination = []
+        for values in reversed(self._values_per_axis):
+            remaining_index, index_on_axis = divmod(remaining_index, len(values))
+            reversed_combination.append(values[index_on_axis])
+        return tuple(reversed(reversed_combination))
 
     def tuple_index(self, index_per_axis: tuple[int, ...]) -> int:
-        """Return the position of a tuple in the order of `tuples`, given the index of its value on each axis."""
+        """Return the index of a combination, given the index of its value on each axis."""
         tuple_index = 0
         for index, values in zip(index_per_axis, self._values_per_axis, strict=True):
             tuple_index = tuple_index * len(values) + index
         return tuple_index
 
-    def tuple_at(self, tuple_index: int) -> tuple[float, ...]:
-        """Return the tuple at this position in `tuples`, without listing the others.
-
-        Raises:
-            IndexError: If `tuples` has no such position.
-        """
-        remaining_index = tuple_index
-        reversed_param_tuple = []
-        for values in reversed(self._values_per_axis):
-            remaining_index, index = divmod(remaining_index, len(values))
-            reversed_param_tuple.append(values[index])
-        if remaining_index != 0:
-            raise IndexError(f"The grid has no tuple with the index {tuple_index}.")
-        else:
-            return tuple(reversed(reversed_param_tuple))
+    def definition_to_json_values(self) -> dict[str, Any]:
+        """Return the grid's kind, its `n_tuples` and its axes."""
+        return {
+            "kind": "product_grid",
+            "n_tuples": self.n_tuples,
+            "axes": [axis.to_json_values() for axis in self.axes],
+        }
 
     # --------------------------------------------------------------------------
     #  Helpers
     # --------------------------------------------------------------------------
+    @property
+    def _combinations_phrase(self) -> str:
+        r"""Return the shape of the axes' product as a phrase for a reader.
+
+        An example: "$100 \times 125$ combinations of the parameters' values". The shape lists every axis's number of
+        values, in tuple position order, an axis with 1 value included.
+        """
+        shape = r" \times ".join(str(len(values)) for values in self._values_per_axis)
+        return f"${shape}$ combinations of the parameters' values"
+
     @functools.cached_property
     def _values_per_axis(self) -> tuple[tuple[float, ...], ...]:
-        """Return the values of each axis. They are cached, because `tuple_at` needs them for every tuple."""
+        """Return the values of each axis. They are cached, because `combination_at` needs them for every index."""
         return tuple(axis.values() for axis in self.axes)
 
 
@@ -156,15 +263,43 @@ class ParamCoupledGrid(ParamGrid):
     """`ParamCoupledGrid` combines its axes into a coupled sweep, in which they advance together.
 
     The axes advance together as 1 shared position moves through ``[0, 1]``, each at its own resolution (see
-    `tuples`), so
-    their lengths need not match, and the sweep has about as many tuples as the sum of the axes' lengths.
+    `_sweep`), so their lengths need not match, and the sweep has about as many combinations as the sum of the axes'
+    lengths.
     """
 
-    def tuples(self) -> Iterator[tuple[float, ...]]:
+    @property
+    def n_combinations(self) -> int:
+        """Return the number of combinations of the sweep."""
+        return len(self._sweep)
+
+    def combination_at(self, index: int) -> tuple[float, ...]:
+        """Return the combination at this index in the order of the sweep.
+
+        Raises:
+            IndexError: If `index` is negative or at least `n_combinations`.
+        """
+        self._check_combination_index(index)
+        return self._sweep[index]
+
+    def definition_to_json_values(self) -> dict[str, Any]:
+        """Return the grid's kind, its `n_tuples` and its axes."""
+        return {
+            "kind": "coupled_grid",
+            "n_tuples": self.n_tuples,
+            "axes": [axis.to_json_values() for axis in self.axes],
+        }
+
+    # --------------------------------------------------------------------------
+    #  Helpers
+    # --------------------------------------------------------------------------
+    @functools.cached_property
+    def _sweep(self) -> tuple[tuple[float, ...], ...]:
         """Advance every axis together along one shared position in ``[0, 1]``, whatever their lengths.
 
+        The combinations are cached, because `combination_at` needs all of them for every index.
+
         Each axis divides ``[0, 1]`` into the position ranges of its values (`ParamAxis.value_position_ranges`). The
-        sweep walks the *union* of all axes' boundaries from 0 to 1, emitting the current value of every axis after
+        sweep walks the *union* of all axes' boundaries from 0 to 1, adding the current value of every axis after
         each crossing. The 5-point axis p1 (boundaries 1/8, 3/8, 5/8, 7/8) and the 3-point axis p2 (boundaries 1/4,
         3/4) of `ParamAxis.value_position_ranges` line up like this::
 
@@ -172,7 +307,7 @@ class ParamCoupledGrid(ParamGrid):
                                  1/8 | 3/8 5/8 | 7/8
                                     1/4       3/4
 
-            emitted:  (0,0) (1,0) (1,1) (2,1) (3,1) (3,2) (4,2)
+            added:    (0,0) (1,0) (1,1) (2,1) (3,1) (3,2) (4,2)
 
         Two properties follow, and they are the whole point: each axis steps at
         its own resolution, and no axis ever loses a value — so axis lengths
@@ -182,10 +317,10 @@ class ParamCoupledGrid(ParamGrid):
         Usually one coordinate steps at a time; axes whose boundaries coincide
         step together (any 2 unrounded even-length axes share the boundary
         ``1/2``). Unrounded axes of equal length reduce to a plain zip, and
-        axes that each hold a single value yield exactly one tuple.
+        axes that each hold a single value give exactly one combination.
 
         An axis has a boundary only where its value changes, so the sweep
-        never emits the same tuple twice in a row.
+        never holds the same combination twice in a row.
 
         The implementation is a merge walk: instead of sampling positions and
         locating each axis within them, the boundaries become a sorted event
@@ -202,118 +337,12 @@ class ParamCoupledGrid(ParamGrid):
             for value_position_range in ranges[:-1]
         )
         indices = [0] * len(per_axis)
-        yield tuple(ranges[0].value for ranges in per_axis)
+        combinations = [tuple(ranges[0].value for ranges in per_axis)]
         for _, coinciding in itertools.groupby(events, key=lambda event: event[0]):
             for _, axis in coinciding:
                 indices[axis] += 1
-            yield tuple(ranges[index].value for ranges, index in zip(per_axis, indices, strict=True))
-
-
-# ==================================================================================================
-#  ParamSubsetGrid
-# ==================================================================================================
-@dataclass(frozen=True, kw_only=True)
-class ParamSubsetGrid(ParamGrid):
-    """`ParamSubsetGrid` combines its axes into an evenly spread subset of their product, of `n_tuples` tuples.
-
-    A max-div solve chooses the combinations (`GridSubsetSelector`):
-
-    - it puts them as far apart as it can, on the scale of each axis, linear or logarithmic;
-    - for the `d` axes with more than 1 value, the subset holds the `2^d` corners: every combination of these axes'
-      first and last values;
-    - each value between the ends of an axis is used at least as often as the values of that axis are used on average,
-      rounded down, unless `n_tuples` is too small for all axes together.
-
-    An axis with 1 value keeps that value in every tuple and takes no part in choosing the subset.
-
-    The tuples of sunnbear's own formulas are precomputed (`PrecomputedParamGridSubsetRegistry`), so they are the same
-    on every platform. max-div runs only for other subsets, whose tuples can differ slightly between platforms:
-
-    - the first such subset after an installation takes about half a minute, because max-div then compiles its functions
-      once;
-    - after that, a subset takes from less than a second to about 20 seconds, and each process caches the subsets that
-      max-div chose.
-
-    Attributes:
-        n_tuples: The number of tuples: at least the number of corners, `2^d`, and at most the number of combinations of
-            the axes' values. An axis of ``n > 1`` values can have all of them in the subset only if `n_tuples` is at
-            least ``n + 2^d - 2``; with fewer tuples, some values stay unused.
-    """
-
-    n_tuples: int
-
-    def __post_init__(self) -> None:
-        """Check that `n_tuples` lies between the number of corners and the number of combinations of the grid.
-
-        Raises:
-            ValueError: If `n_tuples` lies outside these limits.
-        """
-        axis_lengths = tuple(len(axis.values()) for axis in self.axes)
-        min_tuples = 2 ** sum(n_values > 1 for n_values in axis_lengths)
-        max_tuples = math.prod(axis_lengths)
-        if not min_tuples <= self.n_tuples <= max_tuples:
-            raise ValueError(
-                f"A ParamSubsetGrid of axes of lengths {axis_lengths} takes between {min_tuples} and "
-                f"{max_tuples} tuples (got n_tuples={self.n_tuples})."
-            )
-
-    def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the subset's tuples in the order in which the axes' Cartesian product lists them.
-
-        If the subset is precomputed, these are the stored tuples; otherwise, max-div picks them, which can take long.
-        """
-        precomputed_subset = PrecomputedParamGridSubsetRegistry.find(self.subset_spec)
-        if precomputed_subset is not None:
-            tuple_indices = precomputed_subset.tuple_indices
-        else:
-            tuple_indices = self.pick_tuple_indices()
-        full_grid = ParamProductGrid(axes=self.axes)
-        for tuple_index in tuple_indices:
-            yield full_grid.tuple_at(tuple_index)
-
-    @property
-    def subset_spec(self) -> ParamGridSubsetSpec:
-        """Return the spec that identifies the subset's tuples: the axes and the number of tuples."""
-        return ParamGridSubsetSpec(axes=self.axes, n_tuples=self.n_tuples)
-
-    def pick_tuple_indices(self) -> tuple[int, ...]:
-        """Let max-div pick the tuples, and return their positions in the axes' Cartesian product, in ascending order.
-
-        max-div picks the tuples even if the subset has precomputed ones.
-        """
-        varied_axis_indices = [i_axis for i_axis, axis in enumerate(self.axes) if len(axis.values()) > 1]
-        selector = GridSubsetSelector(
-            positions_per_axis=tuple(
-                self.axes[i_axis].values_scaled_to_unit_interval() for i_axis in varied_axis_indices
-            ),
-            n_tuples=self.n_tuples,
-            settings=GridSubsetSelectionSettings.for_catalog(),
-        )
-        full_grid = ParamProductGrid(axes=self.axes)
-        tuple_indices = []
-        for cell in selector.select_cells():
-            index_per_axis = [0] * len(self.axes)
-            for i_axis, index in zip(varied_axis_indices, cell, strict=True):
-                index_per_axis[i_axis] = index
-            tuple_indices.append(full_grid.tuple_index(tuple(index_per_axis)))
-        return tuple(sorted(tuple_indices))
-
-    # --------------------------------------------------------------------------
-    #  Texts for a reader
-    # --------------------------------------------------------------------------
-    @property
-    def subset_summary(self) -> str:
-        r"""Return a sentence for a reader that gives the subset's size and the shape of the axes' product.
-
-        An example: "An evenly spread subset of 500 of the $100 \times 125$ combinations of the parameters' values."
-        The shape lists every axis's number of values, in tuple position order, an axis with 1 value included.
-        """
-        shape = r" \times ".join(str(len(axis.values())) for axis in self.axes)
-        return f"An evenly spread subset of {self.n_tuples} of the ${shape}$ combinations of the parameters' values."
-
-    def texts_for_a_reader(self) -> tuple[str, ...]:
-        """Return the grid's texts for a reader: those of every grid, then the subset's summary."""
-        return (*super().texts_for_a_reader(), self.subset_summary)
+            combinations.append(tuple(ranges[index].value for ranges, index in zip(per_axis, indices, strict=True)))
+        return tuple(combinations)
 
 
 # ==================================================================================================
@@ -321,7 +350,7 @@ class ParamSubsetGrid(ParamGrid):
 # ==================================================================================================
 @dataclass(frozen=True)
 class ParamTable(ParamRecipe):
-    """`ParamTable` lists parameter tuples and materializes them in the order listed.
+    """`ParamTable` lists combinations of parameter values one by one.
 
     A table holds values that form no grid, such as a paper's published values (``n = 1, 5, 15, 20``), or
     the combinations of several parameters that the paper gives, where the product of the parameters' values would
@@ -329,7 +358,7 @@ class ParamTable(ParamRecipe):
 
     Attributes:
         names: The names of the parameters, in tuple position order.
-        rows: The parameter tuples, each with 1 value per name. Every value must be a valid parameter value
+        rows: The combinations, each with 1 value per name. Every value must be a valid parameter value
             (`ParamNotation.is_valid_value`), so that each candidate's `ProblemId` can spell its parameter values.
     """
 
@@ -359,7 +388,25 @@ class ParamTable(ParamRecipe):
         """Return the names of the table's parameters, in tuple position order."""
         return self.names
 
-    def tuples(self) -> Iterator[tuple[float, ...]]:
-        """Materialize the table's rows, in order, with each value as a float."""
-        for row in self.rows:
-            yield tuple(float(value) for value in row)
+    @property
+    def n_combinations(self) -> int:
+        """Return the number of rows."""
+        return len(self.rows)
+
+    def combination_at(self, index: int) -> tuple[float, ...]:
+        """Return the row at this index, with each value as a float.
+
+        Raises:
+            IndexError: If `index` is negative or at least `n_combinations`.
+        """
+        self._check_combination_index(index)
+        return tuple(float(value) for value in self.rows[index])
+
+    def definition_to_json_values(self) -> dict[str, Any]:
+        """Return the table's kind, its `n_tuples`, the names of its parameters and its rows."""
+        return {
+            "kind": "table",
+            "n_tuples": self.n_tuples,
+            "param_names": list(self.names),
+            "rows": [list(row) for row in self.rows],
+        }

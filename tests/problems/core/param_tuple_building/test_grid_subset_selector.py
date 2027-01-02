@@ -7,8 +7,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from sunnbear._core.problems.core.params import grid_subset_selector
-from sunnbear._core.problems.core.params.grid_subset_selector import GridSubsetSelectionSettings, GridSubsetSelector
+from sunnbear._core.problems.core.param_tuple_building import grid_subset_selector
+from sunnbear._core.problems.core.param_tuple_building.grid_subset_selector import (
+    GridSubsetSelectionSettings,
+    GridSubsetSelector,
+)
 
 
 def _selector(

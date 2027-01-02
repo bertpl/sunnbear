@@ -6,9 +6,8 @@ stale, except after a change that the tests cannot detect; the option ``--recomp
 
 The script updates 3 kinds of data, in this order:
 
-- **the parameter tuples of every `ParamSubsetGrid`**, in the file `PRECOMPUTED_PARAM_GRID_SUBSETS_PATH`. A
-  `ParamSubsetGrid` is a recipe whose parameter tuples are an evenly spread subset of a grid, which the library max-div
-  picks;
+- **the parameter tuples of every recipe with an `n_tuples`**, in the file `PRECOMPUTED_PARAM_TUPLES_PATH`. The tuples
+  of such a recipe are an evenly spread subset of the combinations that it describes, which the library max-div picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
@@ -52,12 +51,14 @@ from pathlib import Path
 
 import max_div
 
-from sunnbear._core.problems.catalog import PRECOMPUTED_PARAM_GRID_SUBSETS_PATH
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, ParamSubsetGrid
-from sunnbear._core.problems.core.params import (
-    PrecomputedParamGridSubset,
-    load_precomputed_param_grid_subsets,
-    write_precomputed_param_grid_subsets,
+from sunnbear._core.problems.catalog import PRECOMPUTED_PARAM_TUPLES_PATH
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, ParamRecipe
+from sunnbear._core.problems.core.param_tuple_building import (
+    ParamTupleBuilder,
+    PrecomputedParamTuples,
+    find_precomputed_param_tuples,
+    load_precomputed_param_tuples,
+    write_precomputed_param_tuples,
 )
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs
@@ -95,63 +96,64 @@ def main() -> None:
     shipped_formulas = [
         formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)
     ]
-    shipped_subset_grids = [
-        recipe for formula in shipped_formulas for recipe in formula.recipes() if isinstance(recipe, ParamSubsetGrid)
-    ]
-    update_precomputed_param_grid_subsets(
-        PRECOMPUTED_PARAM_GRID_SUBSETS_PATH, shipped_subset_grids, needs_recompute_all=args.needs_recompute_all
+    update_precomputed_param_tuples(
+        PRECOMPUTED_PARAM_TUPLES_PATH, shipped_formulas, needs_recompute_all=args.needs_recompute_all
     )
     update_fixed_test_problems(shipped_formulas, formula_numbers_to_pick_again=args.formula_numbers)
     update_precomputed_mpmath_values(needs_recompute_all=args.needs_recompute_all)
 
 
 # ==================================================================================================
-#  The parameter tuples of the subset grids
+#  The parameter tuples of the recipes with an `n_tuples`
 # ==================================================================================================
-def update_precomputed_param_grid_subsets(
-    path: Path, subset_grids: Iterable[ParamSubsetGrid], *, needs_recompute_all: bool
-) -> None:
-    """Store exactly the tuples of these subset grids in the file, and print how many subsets were picked and removed.
+def update_precomputed_param_tuples(path: Path, formulas: Iterable[Formula], *, needs_recompute_all: bool) -> None:
+    """Store exactly the tuples of these formulas' recipes with an `n_tuples`, and print how many entries changed.
 
     Args:
         path: The file to update, which may not exist yet.
-        subset_grids: The recipes whose tuples the file holds after the update.
+        formulas: The formulas whose recipes have their tuples in the file after the update.
         needs_recompute_all: Whether max-div picks the tuples of every recipe, also where the file already holds them.
     """
-    # --- find what to compute -------------------
-    # recipes with the same spec share 1 entry
-    subset_grids_by_spec = {subset_grid.subset_spec: subset_grid for subset_grid in subset_grids}
+    # --- find the stored tuples -----------------
     if path.exists():
-        old_subsets_by_spec = {subset.subset_spec: subset for subset in load_precomputed_param_grid_subsets(path)}
+        old_entries = load_precomputed_param_tuples(path)
     else:
-        old_subsets_by_spec = {}
-    subset_grids_to_compute = [
-        subset_grid
-        for spec, subset_grid in subset_grids_by_spec.items()
-        if needs_recompute_all or spec not in old_subsets_by_spec
-    ]
+        old_entries = []
+    builders, recipes, old_entry_per_recipe = [], [], []
+    for formula in formulas:
+        builder = ParamTupleBuilder(
+            check_validity=formula.check_param_tuple_validity, formula_stable_id=formula.stable_id
+        )
+        for recipe in formula.recipes():
+            if recipe.n_tuples is not None:
+                builders.append(builder)
+                recipes.append(recipe)
+                old_entry_per_recipe.append(
+                    find_precomputed_param_tuples(old_entries, formula_stable_id=formula.stable_id, recipe=recipe)
+                )
 
-    # --- pick the tuples ------------------------
-    picked_subsets = []
-    if subset_grids_to_compute:
-        # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
-        max_div.numba_precompile()
-        with ProcessPoolExecutor() as pool:
-            for subset_grid, tuple_indices in zip(
-                subset_grids_to_compute,
-                pool.map(ParamSubsetGrid.pick_tuple_indices, subset_grids_to_compute),
-                strict=True,
-            ):
-                picked_subsets.append(PrecomputedParamGridSubset(axes=subset_grid.axes, tuple_indices=tuple_indices))
+    # --- pick the missing tuples ----------------
+    if needs_recompute_all:
+        reusable_entry_per_recipe = [None] * len(recipes)
+    else:
+        reusable_entry_per_recipe = old_entry_per_recipe
+    # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
+    max_div.numba_precompile()
+    with ProcessPoolExecutor() as pool:
+        new_entries = list(pool.map(_precompute_tuples, builders, recipes, reusable_entry_per_recipe))
 
     # --- write the file -------------------------
-    subsets_by_spec = {spec: subset for spec, subset in old_subsets_by_spec.items() if spec in subset_grids_by_spec}
-    subsets_by_spec |= {subset.subset_spec: subset for subset in picked_subsets}
-    write_precomputed_param_grid_subsets(path, subsets_by_spec.values())
-    print(
-        f"{path.name}: {len(subsets_by_spec)} subsets, {len(picked_subsets)} of them picked now; "
-        f"{len(old_subsets_by_spec.keys() - subset_grids_by_spec.keys())} removed"
-    )
+    write_precomputed_param_tuples(path, new_entries)
+    n_picked = reusable_entry_per_recipe.count(None)
+    n_removed = len(old_entries) - sum(old_entry is not None for old_entry in old_entry_per_recipe)
+    print(f"{path.name}: the tuples of {len(recipes)} recipes, {n_picked} of them picked now; {n_removed} removed")
+
+
+def _precompute_tuples(
+    builder: ParamTupleBuilder, recipe: ParamRecipe, stored: PrecomputedParamTuples | None
+) -> PrecomputedParamTuples:
+    """Return the tuples of `ParamTupleBuilder.precompute_tuples`, whose keyword argument `map` cannot pass."""
+    return builder.precompute_tuples(recipe, stored=stored)
 
 
 # ==================================================================================================

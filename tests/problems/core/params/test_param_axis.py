@@ -405,12 +405,11 @@ def test_axis_is_logarithmic_as_its_notation(notation):
         ParamAxis("n", 0.0, 3.0, 0.02, ParamNotation.POW10, ParamRounding.NEAREST_ODD_EVEN_INTEGER),
     ],
 )
-def test_axis_survives_a_round_trip_through_json(axis):
-    """An axis is rebuilt from the JSON text of its values, with the members of its enums."""
+def test_axis_definition_survives_a_round_trip_through_json(axis):
+    """An axis's JSON values equal those read from their JSON text, with 1 key per attribute."""
     # --- act --------------------------
-    rebuilt_axis = ParamAxis.from_json_values(json.loads(json.dumps(axis.to_json_values())))
+    json_values = axis.to_json_values()
 
     # --- assert -----------------------
-    assert rebuilt_axis == axis
-    assert type(rebuilt_axis.notation) is ParamNotation
-    assert type(rebuilt_axis.rounding) is type(axis.rounding)
+    assert json.loads(json.dumps(json_values)) == json_values
+    assert json_values == vars(axis)

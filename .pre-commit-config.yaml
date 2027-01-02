@@ -66,7 +66,7 @@ repos:
         # These files are larger than the limit on purpose:
         # - the splash without version info, because create_splash.sh stamps the version onto it at full size and only then shrinks the splash;
         # - the precomputed parameter tuples of the catalog's formulas, because the package ships all of them in 1 file.
-        exclude: ^(images/_splash_without_version\.webp|src/sunnbear/_core/problems/catalog/precomputed_param_grid_subsets\.json)$
+        exclude: ^(images/_splash_without_version\.webp|src/sunnbear/_core/problems/catalog/precomputed_param_tuples\.json)$
       - id: check-merge-conflict
       - id: check-case-conflict
       - id: debug-statements

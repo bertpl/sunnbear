@@ -28,6 +28,7 @@ import numba
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 
 from .identity import ProblemId
+from .param_tuple_building import ParamTupleBuilder
 from .params import DEDUP_DIGITS, ParamConditionsEnum, ParamRecipe, ParamTupleValidity, deduplicate_param_tuples
 from .registry import FormulaRegistry
 from .taxonomy import FormulaTaxonomyNode
@@ -143,7 +144,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
     @abstractmethod
     def recipes(self) -> tuple[ParamRecipe, ...]:
-        """Return the recipes, grids or tables, that materialize candidate parameter tuples.
+        """Return the recipes, grids or tables, that describe the candidate parameter tuples.
 
         The order matters where recipes overlap: among near-duplicate tuples, the one from the
         first recipe is kept (see `build_all_candidates`).
@@ -251,16 +252,29 @@ class Formula(FormulaTaxonomyNode, ABC):
 
         return x_fun
 
+    def build_param_tuples(self, recipe: ParamRecipe) -> tuple[tuple[float, ...], ...]:
+        """Return the valid parameter tuples of 1 of the formula's recipes, in the order of the recipe's combinations.
+
+        For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset.
+
+        Raises:
+            ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
+        """
+        builder = ParamTupleBuilder(
+            check_validity=self.check_param_tuple_validity, formula_stable_id=type(self).stable_id
+        )
+        return builder.build(recipe)
+
     def build_all_candidates(self, digits: int = DEDUP_DIGITS) -> "tuple[CandidateTestProblem, ...]":
         """Build every candidate this formula defines: recipe tuples, filtered and deduplicated.
 
-        Candidates come back in the order the recipes generate their tuples, and **among
+        Candidates come back in the order of the recipes and of each recipe's tuples, and **among
         near-duplicates the tuple from the earliest recipe in `recipes` is kept**. The tuples go
         through 3 passes, in this order:
 
-        1. **Validity.** Tuples the formula rejects are dropped first, so a
-           rejected tuple can never displace a valid near-twin by arriving ahead
-           of it in the next pass.
+        1. **Validity.** `build_param_tuples` drops the tuples that the formula
+           rejects first, so a rejected tuple can never displace a valid near-twin
+           by arriving ahead of it in the next pass.
         2. **Near-duplicate removal** at `digits` significant digits
            (`deduplicate_param_tuples`), which collapses values that differ
            only because of float rounding error. This happens on the parameter tuples, before identities
@@ -286,10 +300,13 @@ class Formula(FormulaTaxonomyNode, ABC):
         self._validate_recipes(recipes)
         self._validate_param_name_consistency()
 
-        param_tuples = (p for recipe in recipes for p in recipe.tuples()) if recipes else iter([()])
-        valid_tuples = (param_values for param_values in param_tuples if self.check_param_tuple_validity(*param_values))
+        if recipes:
+            param_tuples = [p for recipe in recipes for p in self.build_param_tuples(recipe)]
+        else:
+            # a formula without parameters has 1 parameter tuple, the empty one
+            param_tuples = [()]
         candidates = [
-            self.build_candidate(param_values) for param_values in deduplicate_param_tuples(valid_tuples, digits)
+            self.build_candidate(param_values) for param_values in deduplicate_param_tuples(param_tuples, digits)
         ]
 
         if not candidates:
