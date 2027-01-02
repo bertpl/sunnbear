@@ -1,7 +1,6 @@
 """These tests cover what the formulas of the pathological classical functions add to their test cases:
 
-- that every formula shifts x by ``c`` itself, bit for bit, which `follows_effect_of_c` cannot judge for the rough
-  formulas;
+- that every formula shifts x by ``c`` itself, bit for bit;
 - the sums of `WeierstrassFunction`, `RiemannNonDifferentiableFunction` and `TakagiLandsbergFunction` against mpmath,
   their symmetries, the known values of `TakagiLandsbergFunction`, and that f is not exactly 0 throughout any band
   around their roots;
@@ -30,7 +29,6 @@ from sunnbear._core.problems.core import FormulaRegistry, ParamNotation, ParamTa
 from sunnbear._core.problems.presentation import FormulaPresentationRegistry, ShiftsXOrY
 from sunnbear._core.utils.math_functions import TINY_LINEAR_TERM_SLOPE
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
-from tests.problems.helpers.rough_formulas import ROUGH_FORMULA_NUMBERS
 
 # mpmath computes the reference values with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -56,16 +54,6 @@ def test_c_shifts_x_by_c_itself(formula):
         for x in np.linspace(candidate.a, candidate.b, 11):
             for c in (-0.1, -0.01, 0.0, 0.003, 0.1):
                 assert candidate.xc_fun(float(x), c) == candidate.xc_fun(float(x) - c, 0.0), (candidate.id, x, c)
-
-
-def test_the_test_of_the_shift_covers_every_rough_formula():
-    """`test_c_shifts_x_by_c_itself` covers every formula of `ROUGH_FORMULA_NUMBERS`; the catalog's test of how a
-    formula applies ``c`` skips those formulas."""
-    # --- act --------------------------
-    formula_numbers = {formula.number for formula in _FAMILY_FORMULAS}
-
-    # --- assert -----------------------
-    assert formula_numbers >= ROUGH_FORMULA_NUMBERS
 
 
 # ==================================================================================================

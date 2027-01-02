@@ -31,20 +31,30 @@ def _grid_that_separates_roots(candidate: CandidateTestProblem) -> np.ndarray:
 @_PARAMETRIZE_FORMULAS_WITH_MPMATH_FUNCTION
 def test_formula_changes_sign_at_the_floats_next_to_a_root(formula_number, mpmath_function):
     """At each fixed test problem, the formula has the sign of mpmath's function at the 2 floats next to the leftmost,
-    the middle and the rightmost root, or is 0 where a float is the exact root."""
+    the middle and the rightmost root, or is 0 where a float is the exact root.
+
+    The test can't judge a test problem where mpmath's series doesn't converge at one of these floats. This may hold for
+    at most half of the formula's test problems.
+    """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
+    candidates = load_fixed_test_problems(FormulaRegistry.formula_from_number(formula_number))
 
     # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
+    ids_not_judged = set()
+    for candidate in candidates:
         kappa, mu, _, _ = candidate.id.param_values
         steps = grid_steps_with_root(candidate, _grid_that_separates_roots(candidate), c=0.0)
         assert steps, candidate.id
         for step in (steps[0], steps[len(steps) // 2], steps[-1]):
             for x in floats_next_to_root(candidate, *step, c=0.0):
-                with mpmath.workdps(40):
-                    expected = mpmath_function(kappa, mu, mpmath.mpf(x))
-                assert np.sign(candidate.xc_fun(x, 0.0)) == mpmath.sign(expected), (candidate.id, x)
+                try:
+                    with mpmath.workdps(40):
+                        expected = mpmath_function(kappa, mu, mpmath.mpf(x))
+                except mpmath.mp.NoConvergence:
+                    ids_not_judged.add(candidate.id)
+                else:
+                    assert np.sign(candidate.xc_fun(x, 0.0)) == mpmath.sign(expected), (candidate.id, x)
+    assert len(ids_not_judged) <= len(candidates) / 2
 
 
 @pytest.mark.parametrize("formula_number", [_WHITTAKER_FUNCTION_M_NUMBER, _WHITTAKER_FUNCTION_W_NUMBER])

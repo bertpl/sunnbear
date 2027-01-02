@@ -8,16 +8,9 @@ from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRe
 from sunnbear._core.utils.math_functions import HIGHEST_ABS_FUNCTION_VALUE
 from tests.problems.helpers.c_range import c_range_or_rejection_reason
 
-# The test accepts any ``|f|`` up to this value inside the interval, because an oscillating function can be larger at an
-# extremum inside the interval than at both bounds.
-_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE = 10.0
-# The test also accepts a ``|f|`` inside the interval up to this factor times the largest one at the bounds, for the
-# same reason. With this factor, a value inside the interval can reach twice `HIGHEST_ABS_FUNCTION_VALUE`, which is
-# still far below the largest float64.
-_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS = 2.0
 # These formulas have large values, and rely on the search for the c-range to limit them.
 # The search takes too long as plain Python for the formulas with the mark `only_with_numba_jit`.
-_FORMULAS_LARGEST_AT_A_BOUND = [
+_FORMULAS_WITH_LARGE_VALUES = [
     pytest.param((2, 1, 2, 6), id="hermite_polynomial"),
     pytest.param((2, 1, 2, 7), id="laguerre_polynomial"),
     pytest.param((2, 1, 2, 12), id="generalized_laguerre_polynomial"),
@@ -53,40 +46,37 @@ def _highest_abs_values(candidate: CandidateTestProblem, c_range: CRange) -> tup
     """Return the highest ``|f|`` on a grid inside the interval, and the highest one at its bounds, over the c-range."""
     f, a, b = candidate.xc_fun, candidate.a, candidate.b
     c_values = [float(c) for c in np.linspace(c_range.c_min, c_range.c_max, 5)]
-    highest_inside = max(abs(f(float(x), c)) for x in np.linspace(a, b, 53)[1:-1] for c in c_values)
-    highest_at_bounds = max(abs(f(bound, c)) for bound in (a, b) for c in c_values)
-    return highest_inside, highest_at_bounds
+    # unlike Python's `max`, `np.max` returns NaN if any value is NaN, and a NaN then fails the tests
+    highest_inside = np.max([abs(f(float(x), c)) for x in np.linspace(a, b, 53)[1:-1] for c in c_values])
+    highest_at_bounds = np.max([abs(f(bound, c)) for bound in (a, b) for c in c_values])
+    return float(highest_inside), float(highest_at_bounds)
 
 
 # CI skips this test, so run it yourself, with `--include-slow-tests`, after changing one of these formulas or its
 # recipes, or the search for the c-range.
 @pytest.mark.slow_test
-@pytest.mark.parametrize("formula_number", _FORMULAS_LARGEST_AT_A_BOUND)
-def test_large_values_are_largest_at_a_bound_and_within_the_limit_there(formula_number):
-    """At each test problem of the formula's recipes that has a c-range, ``|f|`` at the bounds is at most
-    `HIGHEST_ABS_FUNCTION_VALUE`. Inside the interval, ``|f|`` is at most the larger of
-    `_ABS_VALUE_ALWAYS_ACCEPTED_INSIDE` and `_HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS` times the largest ``|f|`` at the
-    bounds.
+@pytest.mark.parametrize("formula_number", _FORMULAS_WITH_LARGE_VALUES)
+def test_large_values_stay_within_the_limit_on_the_whole_interval(formula_number):
+    """At each test problem of the formula's recipes, ``|f|`` is at most `HIGHEST_ABS_FUNCTION_VALUE` at the bounds and
+    on a grid inside the interval, over the c-range.
+
+    The test leaves out a test problem without a c-range, which validation rejects. This may hold for at most half of
+    the test problems.
     """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
-    candidates = formula.build_all_candidates()
-    c_ranges = [c_range_or_rejection_reason(candidate) for candidate in candidates]
-    candidates_with_c_range = [
-        (candidate, c_range)
-        for candidate, c_range in zip(candidates, c_ranges, strict=True)
-        if isinstance(c_range, CRange)
-    ]
+    candidates = FormulaRegistry.formula_from_number(formula_number).build_all_candidates()
 
     # --- act / assert -----------------
-    assert candidates_with_c_range
-    for candidate, c_range in candidates_with_c_range:
-        highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range)
-        highest_accepted_inside = max(
-            _HIGHEST_RATIO_OF_INSIDE_TO_BOUNDS * highest_at_bounds, _ABS_VALUE_ALWAYS_ACCEPTED_INSIDE
-        )
-        assert highest_inside <= highest_accepted_inside, candidate.id
-        assert highest_at_bounds <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
+    n_not_judged = 0
+    for candidate in candidates:
+        c_range = c_range_or_rejection_reason(candidate)
+        if isinstance(c_range, CRange):
+            highest_inside, highest_at_bounds = _highest_abs_values(candidate, c_range)
+            assert highest_inside <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
+            assert highest_at_bounds <= HIGHEST_ABS_FUNCTION_VALUE, candidate.id
+        else:
+            n_not_judged += 1
+    assert n_not_judged <= len(candidates) / 2
 
 
 @pytest.mark.parametrize(

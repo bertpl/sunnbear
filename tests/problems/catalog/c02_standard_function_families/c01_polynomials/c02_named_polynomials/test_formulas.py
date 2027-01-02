@@ -23,6 +23,7 @@ from sunnbear._core.problems.catalog.c02_standard_function_families.c01_polynomi
 )
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
+from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec, x_values_at_fractions_from_a_to_b
 
 # The reference functions compute with this many decimal digits.
 MPMATH_DIGITS = 50
@@ -343,25 +344,23 @@ def test_the_range_of_values_exceeds_its_limit_just_above_the_highest_degree_wit
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])
-def test_the_associated_legendre_polynomial_agrees_with_mpmath_relative_to_its_size(c):
-    """At each fixed test problem, and at the highest order, the formula agrees with mpmath across the interval,
-    relative to the size of each value.
-
-    At a high degree ``n``, the allowed error is the effect of rounding ``u = (x - c)/(1 + abs(c))`` by 1 float: next to
-    ``u = 1`` or ``u = -1``, the relative change of the polynomial is ``n^2/4`` times the change of ``u``.
-    """
+def test_the_associated_legendre_polynomial_agrees_with_mpmath_across_the_interval(c):
+    """At each fixed test problem, and at the highest order, the formula's error stays within the limit of
+    `MpmathValue.allowed_abs_error` across the interval."""
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number((2, 1, 2, 11))
+    spec = MpmathComparisonSpec(
+        formula_number=(2, 1, 2, 11),
+        mpmath_function=_associated_legendre,
+        x_values_at_each_c=x_values_at_fractions_from_a_to_b(0.0, 0.03, 0.37, 0.77, 1.0),
+    )
+    formula = FormulaRegistry.formula_from_number(spec.formula_number)
     candidates = load_fixed_test_problems(formula)
     candidates += [formula.build_candidate((n, 4096.0, 0.85, 0.85)) for n in (3.0, 65.0)]
 
     # --- act / assert -----------------
     for candidate in candidates:
-        rel_tolerance = max(1e-11, 0.25 * candidate.id.param_values[0] ** 2 * 2.0**-53)
-        for share in (0.0, 0.03, 0.37, 0.77, 1.0):
-            x = candidate.a + share * (candidate.b - candidate.a)
-            expected = _associated_legendre(x, c, *candidate.id.param_values)
-            assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=rel_tolerance, abs=0.0), (candidate.id, x)
+        mpmath_values = spec.compute_mpmath_values(candidate, c_values=(c,))
+        assert spec.find_disagreements(candidate, mpmath_values) == [], candidate.id
 
 
 @pytest.mark.parametrize("c", [0.0, 0.25, -0.25])

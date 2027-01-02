@@ -8,22 +8,36 @@ import pytest
 
 from sunnbear._core.problems.core import FormulaRegistry
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
+from tests.problems.helpers.mpmath_comparison import MpmathComparisonSpec
 from tests.problems.helpers.roots_of_candidates import floats_next_to_root, grid_steps_with_root
 
 from .mpmath_comparison_specs import kummer_function_m_in_mpmath, tricomi_function_u_in_mpmath
 
 _KUMMER_FUNCTION_M_NUMBER = (2, 7, 8, 1)
 _TRICOMI_FUNCTION_U_NUMBER = (2, 7, 8, 2)
-_FORMULAS = [
-    pytest.param(_KUMMER_FUNCTION_M_NUMBER, kummer_function_m_in_mpmath, id="kummer_function_m"),
-    pytest.param(_TRICOMI_FUNCTION_U_NUMBER, tricomi_function_u_in_mpmath, id="tricomi_function_u"),
-]
 
 
 @pytest.mark.parametrize("c", [0.0, 2.0**-30])
-@pytest.mark.parametrize("formula_number, mpmath_function", _FORMULAS)
-def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number, mpmath_function, c):
-    """At each fixed test problem, the formula agrees with mpmath at the 2 floats next to a root.
+def test_kummer_function_m_agrees_with_mpmath_at_the_floats_next_to_a_root(c):
+    """At each fixed test problem, the error of ``M`` stays within the limit of `MpmathValue.allowed_abs_error` at the 2
+    floats next to a root."""
+    # --- arrange ----------------------
+    spec = MpmathComparisonSpec(
+        formula_number=_KUMMER_FUNCTION_M_NUMBER,
+        mpmath_function=kummer_function_m_in_mpmath,
+        x_values_at_each_c=lambda candidate, c: floats_next_to_root(candidate, candidate.a, candidate.b, c=c),
+    )
+    formula = FormulaRegistry.formula_from_number(spec.formula_number)
+
+    # --- act / assert -----------------
+    for candidate in load_fixed_test_problems(formula):
+        mpmath_values = spec.compute_mpmath_values(candidate, c_values=(c,))
+        assert spec.find_disagreements(candidate, mpmath_values) == [], candidate.id
+
+
+@pytest.mark.parametrize("c", [0.0, 2.0**-30])
+def test_tricomi_function_u_agrees_with_mpmath_at_the_floats_next_to_a_root(c):
+    """At each fixed test problem, ``U`` agrees with mpmath at the 2 floats next to a root.
 
     The allowed error is the larger of 2 values:
 
@@ -33,21 +47,18 @@ def test_formula_agrees_with_mpmath_at_the_floats_next_to_a_root(formula_number,
 
     There, the difference of the function and its level is about as small as the rounding error of a float64, so a
     difference of 2 float64 values could be 0 or have the wrong sign.
-
-    ``M`` equals a level of 1 at ``x = 0``. The value at the float next to that root is subnormal, so it can be off by 1
-    unit in the last place.
     """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(formula_number)
+    formula = FormulaRegistry.formula_from_number(_TRICOMI_FUNCTION_U_NUMBER)
 
     # --- act / assert -----------------
     for candidate in load_fixed_test_problems(formula):
         for x in floats_next_to_root(candidate, candidate.a, candidate.b, c=c):
-            expected = float(mpmath_function(x, c, *candidate.id.param_values))
-            change_to_next_float = (
-                float(mpmath_function(math.nextafter(x, math.inf), c, *candidate.id.param_values)) - expected
+            expected = float(tricomi_function_u_in_mpmath(x, c, *candidate.id.param_values))
+            value_at_next_float = float(
+                tricomi_function_u_in_mpmath(math.nextafter(x, math.inf), c, *candidate.id.param_values)
             )
-            abs_tolerance = max(0.01 * abs(change_to_next_float), math.ulp(0.0))
+            abs_tolerance = 0.01 * abs(value_at_next_float - expected)
             assert candidate.xc_fun(x, c) == pytest.approx(expected, rel=0.01, abs=abs_tolerance), (candidate.id, x)
 
 

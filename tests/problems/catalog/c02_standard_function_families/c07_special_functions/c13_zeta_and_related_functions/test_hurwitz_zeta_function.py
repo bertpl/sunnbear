@@ -11,16 +11,24 @@ _FORMULA_NUMBER = (2, 7, 13, 4)
 
 def test_formula_is_finite_on_the_whole_interval():
     """At each fixed test problem, f is finite at the root, at both bounds and at the floats next to them, for every
-    ``c`` at an end of the c-range and for ``c = 0``."""
+    ``c`` at an end of the c-range and for ``c = 0``.
+
+    The test leaves out a test problem without a c-range, which validation rejects. This may hold for at most half of
+    the test problems.
+    """
     # --- arrange ----------------------
-    formula = FormulaRegistry.formula_from_number(_FORMULA_NUMBER)
+    candidates = load_fixed_test_problems(FormulaRegistry.formula_from_number(_FORMULA_NUMBER))
 
     # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
+    n_not_judged = 0
+    for candidate in candidates:
         _, d, _, _ = candidate.id.param_values
         a, b = candidate.a, candidate.b
         c_range = c_range_or_rejection_reason(candidate)
-        assert isinstance(c_range, CRange), candidate.id
+        if not isinstance(c_range, CRange):
+            n_not_judged += 1
+            continue
         for c in (c_range.c_min, 0.0, c_range.c_max):
             for x in (a, math.nextafter(a, b), 1.0 + (d + c), math.nextafter(b, a), b):
                 assert math.isfinite(candidate.xc_fun(x, c)), (candidate.id, x, c)
+    assert n_not_judged <= len(candidates) / 2

@@ -16,7 +16,8 @@ import pytest
 from sunnbear._core.problems.catalog.c02_standard_function_families.c05_trigonometric_functions.f05_secant import (
     smallest_positive_root_of_secant_minus_level,
 )
-from sunnbear._core.problems.core import CandidateTestProblem, FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, CRange, FormulaRegistry
+from tests.problems.helpers.c_range import c_range_or_rejection_reason
 from tests.problems.helpers.fixed_test_problems import load_fixed_test_problems
 
 # mpmath computes the reference values with this many decimal digits.
@@ -177,27 +178,45 @@ def test_secant_agrees_with_mpmath_far_from_its_upper_bound():
                 assert abs(candidate.xc_fun(x, 0.0) - expected) <= max_error, (candidate.id, x)
 
 
-@pytest.mark.parametrize("c", [0.0, 2.0**-30, -(2.0**-30)])
-def test_secant_is_finite_and_changes_sign_next_to_its_poles(c):
-    """At each fixed test problem, `Secant` is finite at the 9 floats around the 1st, the 2nd and the last pole of the
-    interval, counted from the upper bound, and has opposite signs on the 2 sides of each."""
+def test_secant_is_finite_and_changes_sign_next_to_its_poles():
+    """At each fixed test problem with a pole, `Secant` is finite at the 9 floats around the 1st, the 2nd and the last
+    pole of the interval, counted from the upper bound, and has opposite signs on the 2 sides of each, for every ``c``
+    at an end of the c-range and for ``c = 0``.
+
+    A test problem without a c-range, which validation rejects, is checked only for ``c = 0``. This may hold for at most
+    half of the test problems.
+    """
     # --- arrange ----------------------
     formula = FormulaRegistry.formula_from_number((2, 5, 5))
+    candidates = [candidate for candidate in load_fixed_test_problems(formula) if candidate.id.param_values[0] >= 1.0]
 
     # --- act / assert -----------------
-    for candidate in load_fixed_test_problems(formula):
+    assert candidates
+    n_without_c_range = 0
+    for candidate in candidates:
         n, d, _ = candidate.id.param_values
-        for i in {i for i in (1, 2, int(n)) if 1 <= i <= n}:
-            if c >= 0.0:
-                pole = 0.5 * math.pi - i * math.pi + c
-            else:
-                distance_from_root_to_pole = 0.5 * math.pi - smallest_positive_root_of_secant_minus_level(d)
-                pole = 0.5 * math.pi - i * math.pi * (1.0 - c / distance_from_root_to_pole)
+        c_range = c_range_or_rejection_reason(candidate)
+        if isinstance(c_range, CRange):
+            c_values = (c_range.c_min, 0.0, c_range.c_max)
+        else:
+            c_values = (0.0,)
+            n_without_c_range += 1
+        for c, i in itertools.product(c_values, {i for i in (1, 2, int(n)) if i <= n}):
+            # With float64 values, the rounding error of pi/2 would move the pole by more than 4 floats where the root
+            # lies close to the pole at pi/2.
+            with mpmath.workdps(MPMATH_DIGITS):
+                if c >= 0.0:
+                    stretch_factor = 1
+                else:
+                    distance_from_root_to_pole = mpmath.pi / 2 - smallest_positive_root_of_secant_minus_level(d)
+                    stretch_factor = distance_from_root_to_pole / (distance_from_root_to_pole - c)
+                pole = float(mpmath.pi / 2 - i * mpmath.pi / stretch_factor + max(c, 0.0))
             values = [candidate.xc_fun(pole + k * math.ulp(pole), c) for k in range(-4, 5)]
-            assert all(math.isfinite(value) for value in values), (candidate.id, i)
+            assert all(math.isfinite(value) for value in values), (candidate.id, i, c)
             # right of every pole with an odd i lies a valley, in which f goes to infinity next to the pole
             sign_right_of_pole = 1.0 if i % 2 == 1 else -1.0
-            assert sign_right_of_pole * values[0] < 0.0 < sign_right_of_pole * values[-1], (candidate.id, i)
+            assert sign_right_of_pole * values[0] < 0.0 < sign_right_of_pole * values[-1], (candidate.id, i, c)
+    assert n_without_c_range <= len(candidates) / 2
 
 
 def test_secant_is_nan_for_a_c_that_moves_its_root_or_a_pole_across_a_bound():
