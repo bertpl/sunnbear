@@ -19,7 +19,7 @@ _TABLE = ParamTable(names=("n",), rows=((1,), (5.0,), (20.0,)), n_tuples=2)
 
 _ENTRY_OF_GRID, _ENTRY_OF_GRID_OF_OTHER_FORMULA, _ENTRY_OF_TABLE = (
     PrecomputedParamTuplesEntry.from_recipe(
-        recipe, formula_stable_id=formula_stable_id, combination_indices=combination_indices
+        recipe, formula_stable_id=formula_stable_id, pool_hash="0123abcd", combination_indices=combination_indices
     )
     for recipe, formula_stable_id, combination_indices in (
         (_GRID, "id1", (0, 5, 54, 59)),

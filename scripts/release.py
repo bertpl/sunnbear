@@ -38,6 +38,10 @@ from sunnbear._core.benchmark.suites.pipeline import (
     BenchmarkSuitesBuildDetailsDeclaration,
     load_benchmark_suites_detailed_results,
 )
+from sunnbear._core.problems.core import FormulaRegistry
+from sunnbear._core.problems.core.precomputed_param_tuples import PrecomputedParamTuplesStore
+from sunnbear._core.problems.core.stale_recipes import find_stale_recipes
+from sunnbear._core.utils.class_origin import is_sunnbear_module
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT = REPO_ROOT / "pyproject.toml"
@@ -238,6 +242,10 @@ def step_8_check_stamping_inputs(last_release_version: str) -> None:
 def step_9_check_artifacts_staleness() -> None:
     """Check that no built-in artifact is stale for the release.
 
+    The precomputed parameter tuples can go stale: they must come from the combinations that the formulas accept now.
+    They are checked first, because they determine test problems, so stale ones make the build details stale too. The
+    check takes about half a minute, and `find_stale_recipes` says what it notices.
+
     The benchmark suites build details can go stale: they must fit the release's test problems and core solver
     configs.
 
@@ -253,6 +261,16 @@ def step_9_check_artifacts_staleness() -> None:
     an artifact downloads its data files, unless the cache holds them.
     """
     print_step(9, "built-in artifacts are not stale")
+    shipped_formulas = [
+        formula for formula in FormulaRegistry.formulas() if is_sunnbear_module(type(formula).__module__)
+    ]
+    stale_recipes = find_stale_recipes(shipped_formulas, PrecomputedParamTuplesStore.load())
+    if stale_recipes:
+        labels = ", ".join(dict.fromkeys(formula.label for formula, _ in stale_recipes))
+        fail_with_message(
+            f"the precomputed parameter tuples of {len(stale_recipes)} recipes are stale ({labels}); update them with "
+            "'make precomputed-data' and commit the changed files"
+        )
     rebuild_hint = "rebuild them with 'make benchmark-suites-build-details' and commit the new manifests"
     try:
         build_details = ArtifactStore.load(BenchmarkSuitesBuildDetailsDeclaration)

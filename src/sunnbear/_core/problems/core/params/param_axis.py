@@ -207,25 +207,6 @@ class ParamAxis:
         """Return the axis's values, each value once, sorted ascending or descending as the unrounded grid runs."""
         return tuple(value_position_range.value for value_position_range in self.value_position_ranges())
 
-    def values_scaled_to_unit_interval(self) -> tuple[float, ...]:
-        """Return each value of `values` as a position in ``[0, 1]``: 0 for the first value and 1 for the last.
-
-        The scale is that of the axis: linear for a decimal axis, and logarithmic for an axis of a power notation. The
-        positions are computed from the rounded values, so they are unevenly spaced where rounding makes the values
-        uneven on that scale.
-
-        A rounded axis can hold the value 0, which has no logarithm. The value 0 is placed where a value of 1/2 would
-        lie, so on the logarithmic scale it lies as far from 1 as the value 2 does. An axis with 1 value has the
-        position 0.
-        """
-        values = self.values()
-        if self.is_logarithmic:
-            values = tuple(math.log(abs(value) if value != 0.0 else 0.5) for value in values)
-        if len(values) == 1:
-            return (0.0,)
-        else:
-            return tuple((value - values[0]) / (values[-1] - values[0]) for value in values)
-
     def value_position_ranges(self) -> tuple[ValuePositionRange, ...]:
         """Return each value of `values` with its position range in ``[0, 1]``, for a coupled sweep.
 

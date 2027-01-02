@@ -1,5 +1,6 @@
-"""The release script stops when the shipped benchmark suites build details cannot be read or are stale, or when a
-series' detailed results come from another pipeline run than the shipped build details."""
+"""The release script stops when the precomputed parameter tuples are stale, when the shipped benchmark suites build
+details cannot be read or are stale, or when a series' detailed results come from another pipeline run than the shipped
+build details."""
 
 import re
 from collections.abc import Callable
@@ -8,6 +9,32 @@ from types import SimpleNamespace
 import pytest
 
 from sunnbear._core.artifacts import ArtifactError, ArtifactStore
+from tests.problems.helpers.example_formulas import ExampleCubic
+
+
+@pytest.fixture(autouse=True)
+def stale_recipes(release, monkeypatch) -> list:
+    """Return the list of stale recipes that the release script finds, which is empty unless the test adds some."""
+    stale_recipes = []
+    monkeypatch.setattr(release.PrecomputedParamTuplesStore, "load", lambda: None)
+    monkeypatch.setattr(release, "find_stale_recipes", lambda _formulas, _precomputed_param_tuples: stale_recipes)
+    return stale_recipes
+
+
+def test_the_release_stops_on_stale_precomputed_tuples(release, capsys, stale_recipes):
+    """Stale tuples stop the release before the build details are read, with the formulas and a hint to update them."""
+    # --- arrange ----------------------
+    formula = ExampleCubic()
+    stale_recipes += [(formula, recipe) for recipe in 2 * formula.recipes()]
+
+    # --- act --------------------------
+    with pytest.raises(SystemExit):
+        release.step_9_check_artifacts_staleness()
+
+    # --- assert -----------------------
+    error = capsys.readouterr().err
+    assert f"2 recipes are stale ({formula.label})" in error
+    assert "make precomputed-data" in error
 
 
 def _raise_artifact_error() -> SimpleNamespace:

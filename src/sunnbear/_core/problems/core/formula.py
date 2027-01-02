@@ -265,15 +265,15 @@ class Formula(FormulaTaxonomyNode, ABC):
     def build_param_tuples(self, recipe: ParamRecipe) -> tuple[tuple[float, ...], ...]:
         """Return the valid parameter tuples of 1 of the formula's recipes, in the order of the recipe's combinations.
 
-        For a recipe with an `n_tuples`, these are the valid ones among the combinations of its evenly spread subset, so
-        they can be fewer than `n_tuples`.
+        For a recipe with an `n_tuples`, these are `n_tuples` of its valid combinations, spread evenly.
 
-        The subset is the precomputed one that sunnbear ships, if there is any. Otherwise, the library max-div picks it
-        at the first call for the recipe on this formula object, which can take about half a minute, and the subset can
-        differ slightly between platforms.
+        They are the precomputed ones that sunnbear ships, if there are any. Otherwise, the library max-div picks them
+        at the first call for the recipe on this formula object, which can take long (`ParamRecipe.n_tuples`), and they
+        can differ slightly between platforms. Precomputed tuples that are no longer valid, because the formula's check
+        changed, are left out.
 
         Raises:
-            ValueError: If a recipe that is not a `ParamProductGrid` has an `n_tuples`.
+            ValueError: If fewer valid combinations are found than the recipe's `n_tuples`.
         """
         if recipe.n_tuples is None or self.stable_id is None:
             precomputed_entry = None
@@ -317,7 +317,7 @@ class Formula(FormulaTaxonomyNode, ABC):
 
                 - a recipe disagrees with `param_names`;
                 - `param_names` disagrees with `parametrized_fun`'s signature;
-                - a recipe that is not a `ParamProductGrid` has an `n_tuples`;
+                - fewer valid combinations are found than a recipe's `n_tuples`;
                 - no candidate passes `check_param_tuple_validity`.
         """
         recipes = self.recipes()

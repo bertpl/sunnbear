@@ -2,19 +2,25 @@
 
 The maintainer runs this script, through ``make precomputed-data``, after changing a recipe, adding a formula, or
 changing how the tests compare a formula with mpmath, and then commits the changed files. A test fails when a file is
-stale, except after a change that the tests cannot detect; the option ``--recompute-all`` below lists those changes.
+stale, with 2 exceptions:
+
+- **A change to the conditions on a formula's parameters, or to how `ParamTuplePool` finds the valid combinations,**
+  after which max-div picks from other combinations. This script detects such a change, and so does the release script.
+- **The changes that the option ``--recompute-all`` below lists,** which this script does not detect either.
 
 The script updates 3 kinds of data, in this order:
 
 - **the parameter tuples of every recipe with an `n_tuples`**, in the data artifact `precomputed_param_tuples`. The
-  tuples of such a recipe are an evenly spread subset of its combinations, which the library max-div picks;
+  tuples of such a recipe are an evenly spread subset of its valid combinations, which the library max-div picks;
 - **the fixed test problems**, at which the tests evaluate each formula, in `fixed_test_problems.csv`;
 - **mpmath's values of the formulas** at their fixed test problems, in 1 file `precomputed_mpmath_values.json` per
   family of formulas. A test compares the formulas with these values.
 
-The script computes only the data that is missing, and mpmath's values that are stale. It removes the parameter tuples
-and mpmath's values that no formula uses anymore, but not the fixed test problems of a removed formula: the maintainer
-deletes those rows by hand.
+The script computes only the data that is missing, and the parameter tuples and mpmath's values that are stale. To find
+stale parameter tuples, it looks for the valid combinations of each recipe again, which takes less than a minute.
+
+The script removes the parameter tuples and mpmath's values that no formula uses anymore, but not the fixed test
+problems of a removed formula: the maintainer deletes those rows by hand.
 
 The script computes more with either of these options:
 
@@ -53,13 +59,14 @@ from concurrent.futures import ProcessPoolExecutor
 
 import max_div
 
-from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry
+from sunnbear._core.problems.core import CandidateTestProblem, Formula, FormulaRegistry, ParamRecipe
 from sunnbear._core.problems.core.precomputed_param_tuples import (
     PrecomputedParamTuples,
     PrecomputedParamTuplesDeclaration,
     PrecomputedParamTuplesEntry,
     PrecomputedParamTuplesStore,
 )
+from sunnbear._core.problems.core.stale_recipes import find_stale_recipes
 from sunnbear._core.utils.class_origin import is_sunnbear_module
 from tests.problems.catalog.spec_collection import collect_mpmath_comparison_specs
 from tests.problems.helpers.fixed_test_problems import (
@@ -118,34 +125,29 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
     _report_other_max_div_version()
 
     # --- find what to compute -------------------
-    entries, formula_recipe_pairs_to_compute = [], []
-    n_found = 0
-    for formula in formulas:
-        for recipe in formula.recipes():
-            if recipe.n_tuples is not None:
-                entry = stored_tuples.find(formula.stable_id, recipe)
-                n_found += entry is not None
-                if entry is None or needs_recompute_all:
-                    formula_recipe_pairs_to_compute.append((formula, recipe))
-                else:
-                    entries.append(entry)
-    n_removed = len(stored_tuples.entries) - n_found
+    formulas = list(formulas)
+    formula_recipe_pairs = [
+        (formula, recipe) for formula in formulas for recipe in formula.recipes() if recipe.n_tuples is not None
+    ]
+    if needs_recompute_all:
+        formula_recipe_pairs_to_compute = formula_recipe_pairs
+    else:
+        formula_recipe_pairs_to_compute = find_stale_recipes(formulas, stored_tuples)
+    entries = []
+    n_removed = len(stored_tuples.entries)
+    for formula, recipe in formula_recipe_pairs:
+        entry = stored_tuples.find(formula.stable_id, recipe)
+        if entry is not None:
+            n_removed -= 1
+            if (formula, recipe) not in formula_recipe_pairs_to_compute:
+                entries.append(entry)
 
     # --- pick the tuples ------------------------
     if formula_recipe_pairs_to_compute:
         # compile the functions of max-div once here, so that the processes of the pool load them from the disk cache
         max_div.numba_precompile()
         with ProcessPoolExecutor() as pool:
-            futures = [
-                pool.submit(formula.param_tuple_builder.select_combination_indices, recipe)
-                for formula, recipe in formula_recipe_pairs_to_compute
-            ]
-            for (formula, recipe), future in zip(formula_recipe_pairs_to_compute, futures, strict=True):
-                entries.append(
-                    PrecomputedParamTuplesEntry.from_recipe(
-                        recipe, formula_stable_id=formula.stable_id, combination_indices=future.result()
-                    )
-                )
+            entries += pool.map(_compute_entry, *zip(*formula_recipe_pairs_to_compute, strict=True))
 
     # --- store them -----------------------------
     if formula_recipe_pairs_to_compute or n_removed > 0:
@@ -153,6 +155,17 @@ def update_precomputed_param_tuples(formulas: Iterable[Formula], *, needs_recomp
     print(
         f"{PrecomputedParamTuplesDeclaration.name}: the tuples of {len(entries)} recipes, "
         f"{len(formula_recipe_pairs_to_compute)} of them picked now; {n_removed} removed"
+    )
+
+
+def _compute_entry(formula: Formula, recipe: ParamRecipe) -> PrecomputedParamTuplesEntry:
+    """Let max-div pick the tuples of this recipe, and return them with the hash of the pool that they come from."""
+    builder = formula.param_tuple_builder
+    return PrecomputedParamTuplesEntry.from_recipe(
+        recipe,
+        formula_stable_id=formula.stable_id,
+        pool_hash=builder.build_pool(recipe).compute_hash(),
+        combination_indices=builder.select_combination_indices(recipe),
     )
 
 
